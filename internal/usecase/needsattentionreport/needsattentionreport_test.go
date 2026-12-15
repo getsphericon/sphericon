@@ -61,7 +61,7 @@ func TestAFailedReaderFailsTheRead(t *testing.T) {
 }
 
 // Fixtures: Acme's Sending domain lost.acme.com lost its DKIM record, and two of its Webhook
-// endpoints disabled themselves; two of its enabled email Integrations name no Preset.
+// endpoints disabled themselves; two of its enabled email Integrations name no Inbound adapter.
 func TestWhatStopsMailComesBeforeWhatFailed(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -69,8 +69,8 @@ func TestWhatStopsMailComesBeforeWhatFailed(t *testing.T) {
 
 	assert.Equal(t, []needsattentionreport.Kind{
 		needsattentionreport.KindSendingDomainVerificationLost,
-		needsattentionreport.KindIntegrationNoPreset,
-		needsattentionreport.KindIntegrationNoPreset,
+		needsattentionreport.KindIntegrationNoInboundAdapter,
+		needsattentionreport.KindIntegrationNoInboundAdapter,
 		needsattentionreport.KindWebhookDisabled,
 		needsattentionreport.KindWebhookDisabled,
 	}, kinds(items))

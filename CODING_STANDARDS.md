@@ -519,7 +519,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   for the cases that document a business rule. A counterexample rapid saves under `testdata/rapid`
   is committed as a regression.
 - **Code that parses outside input has a fuzz target.** A parser or validator that takes bytes from
-  an operator, an agent or the network (a document, a Preset file, a key) gets a `Fuzz…` test next
+  an operator, an agent or the network (a document, a provider payload, a key) gets a `Fuzz…` test next
   to it that states what must hold for any input (no panic, a result or an error and never both, a
   refusal of a known kind), seeded from the real files. `mise run test:fuzz` runs the targets (the
   nightly workflow for minutes each); a crash is saved under `testdata/fuzz` and committed. The

@@ -134,29 +134,21 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
             'hookUrl' => fn(ParseNode $n) => $o->setHookUrl($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
+            'inbound' => fn(ParseNode $n) => $o->setInbound($n->getObjectValue([InboundResource::class, 'createFromDiscriminatorValue'])),
+            'inboundAdapters' => fn(ParseNode $n) => $o->setInboundAdapters($n->getCollectionOfEnumValues(InboundAdapterName::class)),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([IntegrationResource_maxPerDay::class, 'createFromDiscriminatorValue'])),
             'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([IntegrationResource_maxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'params' => fn(ParseNode $n) => $o->setParams($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
-            'preset' => fn(ParseNode $n) => $o->setPreset($n->getObjectValue([IntegrationResource_preset::class, 'createFromDiscriminatorValue'])),
             'provider' => fn(ParseNode $n) => $o->setProvider($n->getEnumValue(IntegrationProvider::class)),
             'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
-            'secretsRetiring' => function (ParseNode $n) {
-                $val = $n->getCollectionOfPrimitiveValues();
-                if (is_array($val)) {
-                    TypeUtils::validateCollectionValues($val, 'string');
-                }
-                /** @var array<string>|null $val */
-                $this->setSecretsRetiring($val);
-            },
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
     }
 
     /**
-     * Gets the hookUrl property value. Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset's signature or secret is)
+     * Gets the hookUrl property value. Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is)
      * @return string|null
     */
     public function getHookUrl(): ?string {
@@ -177,6 +169,32 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'id'");
+    }
+
+    /**
+     * Gets the inbound property value. The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none
+     * @return InboundResource|null
+    */
+    public function getInbound(): ?InboundResource {
+        $val = $this->getBackingStore()->get('inbound');
+        if (is_null($val) || $val instanceof InboundResource) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'inbound'");
+    }
+
+    /**
+     * Gets the inboundAdapters property value. The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)
+     * @return array<InboundAdapterName>|null
+    */
+    public function getInboundAdapters(): ?array {
+        $val = $this->getBackingStore()->get('inboundAdapters');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, InboundAdapterName::class);
+            /** @var array<InboundAdapterName>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'inboundAdapters'");
     }
 
     /**
@@ -228,30 +246,6 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the params property value. The Preset's params as saved. A secret param (`writeOnly` in the Preset's schema) is shown as `********`, never its value
-     * @return JsonObject|null
-    */
-    public function getParams(): ?JsonObject {
-        $val = $this->getBackingStore()->get('params');
-        if (is_null($val) || $val instanceof JsonObject) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'params'");
-    }
-
-    /**
-     * Gets the preset property value. The Preset this Integration's provider callbacks are read with; null when it receives none
-     * @return IntegrationResource_preset|null
-    */
-    public function getPreset(): ?IntegrationResource_preset {
-        $val = $this->getBackingStore()->get('preset');
-        if (is_null($val) || $val instanceof IntegrationResource_preset) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'preset'");
-    }
-
-    /**
      * Gets the provider property value. Concrete provider
      * @return IntegrationProvider|null
     */
@@ -288,20 +282,6 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the secretsRetiring property value. Names of the secret params that are rotating: a retiring value is still accepted beside the current one
-     * @return array<string>|null
-    */
-    public function getSecretsRetiring(): ?array {
-        $val = $this->getBackingStore()->get('secretsRetiring');
-        if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, 'string');
-            /** @var array<string>|null $val */
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'secretsRetiring'");
-    }
-
-    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return DateTime|null
     */
@@ -325,16 +305,15 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeBooleanValue('enabled', $this->getEnabled());
         $writer->writeStringValue('hookUrl', $this->getHookUrl());
         $writer->writeStringValue('id', $this->getId());
+        $writer->writeObjectValue('inbound', $this->getInbound());
+        $writer->writeCollectionOfEnumValues('inboundAdapters', $this->getInboundAdapters());
         $writer->writeBooleanValue('isDefault', $this->getIsDefault());
         $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
         $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeObjectValue('params', $this->getParams());
-        $writer->writeObjectValue('preset', $this->getPreset());
         $writer->writeEnumValue('provider', $this->getProvider());
         $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
         $writer->writeIntegerValue('revision', $this->getRevision());
-        $writer->writeCollectionOfPrimitiveValues('secretsRetiring', $this->getSecretsRetiring());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -396,7 +375,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the hookUrl property value. Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset's signature or secret is)
+     * Sets the hookUrl property value. Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is)
      * @param string|null $value Value to set for the hookUrl property.
     */
     public function setHookUrl(?string $value): void {
@@ -409,6 +388,22 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setId(?string $value): void {
         $this->getBackingStore()->set('id', $value);
+    }
+
+    /**
+     * Sets the inbound property value. The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none
+     * @param InboundResource|null $value Value to set for the inbound property.
+    */
+    public function setInbound(?InboundResource $value): void {
+        $this->getBackingStore()->set('inbound', $value);
+    }
+
+    /**
+     * Sets the inboundAdapters property value. The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)
+     * @param array<InboundAdapterName>|null $value Value to set for the inboundAdapters property.
+    */
+    public function setInboundAdapters(?array $value): void {
+        $this->getBackingStore()->set('inboundAdapters', $value);
     }
 
     /**
@@ -444,22 +439,6 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the params property value. The Preset's params as saved. A secret param (`writeOnly` in the Preset's schema) is shown as `********`, never its value
-     * @param JsonObject|null $value Value to set for the params property.
-    */
-    public function setParams(?JsonObject $value): void {
-        $this->getBackingStore()->set('params', $value);
-    }
-
-    /**
-     * Sets the preset property value. The Preset this Integration's provider callbacks are read with; null when it receives none
-     * @param IntegrationResource_preset|null $value Value to set for the preset property.
-    */
-    public function setPreset(?IntegrationResource_preset $value): void {
-        $this->getBackingStore()->set('preset', $value);
-    }
-
-    /**
      * Sets the provider property value. Concrete provider
      * @param IntegrationProvider|null $value Value to set for the provider property.
     */
@@ -481,14 +460,6 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setRevision(?int $value): void {
         $this->getBackingStore()->set('revision', $value);
-    }
-
-    /**
-     * Sets the secretsRetiring property value. Names of the secret params that are rotating: a retiring value is still accepted beside the current one
-     * @param array<string>|null $value Value to set for the secretsRetiring property.
-    */
-    public function setSecretsRetiring(?array $value): void {
-        $this->getBackingStore()->set('secretsRetiring', $value);
     }
 
     /**

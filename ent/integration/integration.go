@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -35,10 +36,12 @@ const (
 	FieldProvider = "provider"
 	// FieldConfigEncrypted holds the string denoting the config_encrypted field in the database.
 	FieldConfigEncrypted = "config_encrypted"
-	// FieldPreset holds the string denoting the preset field in the database.
-	FieldPreset = "preset"
-	// FieldParamsEncrypted holds the string denoting the params_encrypted field in the database.
-	FieldParamsEncrypted = "params_encrypted"
+	// FieldInboundAdapter holds the string denoting the inbound_adapter field in the database.
+	FieldInboundAdapter = "inbound_adapter"
+	// FieldInboundForm holds the string denoting the inbound_form field in the database.
+	FieldInboundForm = "inbound_form"
+	// FieldInboundSettingsEncrypted holds the string denoting the inbound_settings_encrypted field in the database.
+	FieldInboundSettingsEncrypted = "inbound_settings_encrypted"
 	// FieldIngestKey holds the string denoting the ingest_key field in the database.
 	FieldIngestKey = "ingest_key"
 	// FieldEnabled holds the string denoting the enabled field in the database.
@@ -137,8 +140,9 @@ var Columns = []string{
 	FieldChannel,
 	FieldProvider,
 	FieldConfigEncrypted,
-	FieldPreset,
-	FieldParamsEncrypted,
+	FieldInboundAdapter,
+	FieldInboundForm,
+	FieldInboundSettingsEncrypted,
 	FieldIngestKey,
 	FieldEnabled,
 	FieldIsDefault,
@@ -169,8 +173,6 @@ var (
 	RevisionValidator func(int64) error
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
-	// PresetValidator is a validator for the "preset" field. It is called by the builders before save.
-	PresetValidator func(string) error
 	// IngestKeyValidator is a validator for the "ingest_key" field. It is called by the builders before save.
 	IngestKeyValidator func(string) error
 	// DefaultIsDefault holds the default value on creation for the "is_default" field.
@@ -198,6 +200,26 @@ func ProviderValidator(pr providers.Provider) error {
 		return nil
 	default:
 		return fmt.Errorf("integration: invalid enum value for provider field: %q", pr)
+	}
+}
+
+// InboundAdapterValidator is a validator for the "inbound_adapter" field enum values. It is called by the builders before save.
+func InboundAdapterValidator(ia inboundadapter.Adapter) error {
+	switch ia {
+	case "ses", "postmark", "mailgun", "telegram", "twilio", "generic":
+		return nil
+	default:
+		return fmt.Errorf("integration: invalid enum value for inbound_adapter field: %q", ia)
+	}
+}
+
+// InboundFormValidator is a validator for the "inbound_form" field enum values. It is called by the builders before save.
+func InboundFormValidator(_if inboundadapter.Form) error {
+	switch _if {
+	case "sns", "eventPublishing":
+		return nil
+	default:
+		return fmt.Errorf("integration: invalid enum value for inbound_form field: %q", _if)
 	}
 }
 
@@ -254,14 +276,19 @@ func ByConfigEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConfigEncrypted, opts...).ToFunc()
 }
 
-// ByPreset orders the results by the preset field.
-func ByPreset(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPreset, opts...).ToFunc()
+// ByInboundAdapter orders the results by the inbound_adapter field.
+func ByInboundAdapter(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInboundAdapter, opts...).ToFunc()
 }
 
-// ByParamsEncrypted orders the results by the params_encrypted field.
-func ByParamsEncrypted(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldParamsEncrypted, opts...).ToFunc()
+// ByInboundForm orders the results by the inbound_form field.
+func ByInboundForm(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInboundForm, opts...).ToFunc()
+}
+
+// ByInboundSettingsEncrypted orders the results by the inbound_settings_encrypted field.
+func ByInboundSettingsEncrypted(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInboundSettingsEncrypted, opts...).ToFunc()
 }
 
 // ByIngestKey orders the results by the ingest_key field.

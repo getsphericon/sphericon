@@ -79,7 +79,6 @@ const (
 	IntegrationsRegenerateKeyOperation   OperationName = "IntegrationsRegenerateKey"
 	IntegrationsUpdateOperation          OperationName = "IntegrationsUpdate"
 	MessagesGetOperation                 OperationName = "MessagesGet"
-	PresetsListOperation                 OperationName = "PresetsList"
 	RuleFiringsListOperation             OperationName = "RuleFiringsList"
 	RulesCreateOperation                 OperationName = "RulesCreate"
 	RulesDeactivateOperation             OperationName = "RulesDeactivate"

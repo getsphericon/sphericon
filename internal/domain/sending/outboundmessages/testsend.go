@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // A Test send (GLOSSARY) goes to an address the author names, through the Channel's renderer and
@@ -224,9 +225,7 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 	if err != nil {
 		return failedContent(err)
 	}
-	if route.Integration != nil && route.Integration.Preset != nil {
-		msg.TestSendPreset = *route.Integration.Preset
-	}
+	msg.TestSendAdapter = testSendAdapter(route.Integration)
 	res, err := m.sendTestMessage(ctx, s, route, route.Sender, g.as, msg, to)
 	res.Captured = res.Outcome == Sent && g.captured()
 	if res.Outcome == Sent {
@@ -370,4 +369,14 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 		res.Sender = SenderSystem
 	}
 	return res, err
+}
+
+// testSendAdapter is what an Integration reads its callbacks with, which decides the header a Test
+// send carries for the provider to echo: the Inbound adapter (ADR 0254); the zero value for an
+// Integration that reads none.
+func testSendAdapter(integ *ent.Integration) inboundadapter.Adapter {
+	if integ == nil || integ.InboundAdapter == nil {
+		return ""
+	}
+	return *integ.InboundAdapter
 }

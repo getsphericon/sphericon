@@ -14,6 +14,9 @@ import (
 // every field (review rule 15).
 type FieldsError struct {
 	Fields []FieldRefusal
+	// Summary is what the refusal says as a whole, where no field shows it (a problem's detail, a
+	// toast), when that says more than its fields' messages: "" for Detail's own wording.
+	Summary string
 }
 
 // FieldRefusal is one refused field of a form: its json name, the label the form words it with for
@@ -47,6 +50,9 @@ func (e *FieldsError) Messages() map[string][]string {
 // otherwise the failed fields, each once, in the order the module reported them, each by its label
 // or, for a field its form gives no label, by its json name.
 func (e *FieldsError) Detail() string {
+	if e.Summary != "" {
+		return e.Summary
+	}
 	if len(e.Fields) == 1 && len(e.Fields[0].Messages) == 1 {
 		return e.Fields[0].Messages[0]
 	}
@@ -136,7 +142,7 @@ func (e *FieldsError) add(name string, label i18n.ID, code Code, messages []stri
 // keeping its label, its failures and its place: a form a part of a write refused, placed where the
 // write holds that part. e is left as it is.
 func (e *FieldsError) Under(parent string) *FieldsError {
-	nested := &FieldsError{Fields: make([]FieldRefusal, len(e.Fields))}
+	nested := &FieldsError{Fields: make([]FieldRefusal, len(e.Fields)), Summary: e.Summary}
 	for i, f := range e.Fields {
 		f.Name = Nested(parent, f.Name)
 		nested.Fields[i] = f

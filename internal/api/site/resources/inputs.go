@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -99,7 +100,6 @@ import (
 // goverter:extend dateOffsetDaysIn
 // goverter:extend nameIn
 // goverter:extend namePtrIn
-// goverter:extend nilStringPatch
 // goverter:extend boolPatch
 // goverter:extend maxPerSecondPatch
 // goverter:extend maxPerDayPatch
@@ -125,6 +125,8 @@ import (
 // goverter:extend frequencyCapMaxMessagesIn
 // goverter:extend frequencyCapPeriodMinutesIn
 // goverter:extend integrationConfigIn
+// goverter:extend inboundPtrIn
+// goverter:extend inboundPatch
 // goverter:extend integrationCreateConfigIn
 // goverter:extend integrationConfigSet
 // goverter:extend optNameIn
@@ -134,8 +136,6 @@ import (
 // goverter:extend automationStepsIn
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
-// goverter:extend objectIn
-// goverter:extend objectPatch
 // goverter:extend signupSourcePtrIn
 // goverter:extend customFieldTypePatch
 // goverter:extend broadcastChannelPtrIn
@@ -469,7 +469,7 @@ type Inputs interface {
 	// goverter:ignore Config
 	IntegrationUpdate(source *siteapi.SiteUpdateIntegrationInput) (integrations.UpdateInput, error)
 	// A save of the credentials changes the config alone.
-	// goverter:ignore Revision Name Enabled IsDefault MaxPerSecond MaxPerDay Preset Params RetireSecrets
+	// goverter:ignore Revision Name Enabled IsDefault MaxPerSecond MaxPerDay Inbound RetireSecrets
 	IntegrationCredentials(source *siteapi.SiteSaveIntegrationCredentialsInput) (integrations.UpdateInput, error)
 
 	// goverter:map Condition | createSegmentCondition
@@ -575,6 +575,12 @@ type Inputs interface {
 	// The session a link is followed in is the request's, which the handler sets.
 	// goverter:ignore Session
 	ContactImportReport(source siteapi.SiteContactImportsReportParams) contactimports.ReportInput
+	// A kind of notice a generic sender declares: the two enums hold the same members, so one added
+	// on either side alone fails generation, here or in GenericReportToResource.
+	// goverter:enum:transform value
+	GenericReportIn(source siteapi.GenericReport) inbound.Report
+	// goverter:useEmptyOnNil:slice
+	GenericReportsIn(source []siteapi.GenericReport) []inbound.Report
 	// goverter:enum:transform value
 	ContactImportDateFormatIn(source siteapi.ContactImportDateFormat) csvimport.DateFormat
 	// goverter:enum:transform value
@@ -661,7 +667,6 @@ func namePtrIn(o siteapi.OptName) *string                 { return (*string)(o.P
 func customFieldTypePatch(o siteapi.OptCustomFieldType) patch.Field[string] {
 	return convert.StringPatch(o)
 }
-func nilStringPatch(o siteapi.OptNilString) patch.Field[string]       { return convert.Patch(o) }
 func boolPatch(o siteapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
 func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
@@ -1149,12 +1154,6 @@ func ruleConditionSetIn(in siteapi.RuleConditionInput) (*conditiontree.Rule, err
 	}
 	return &cond, nil
 }
-
-// objectIn is an opaque object of a write as plain values; nil when absent.
-func objectIn(o siteapi.OptJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
-
-// objectPatch is an opaque object of an update: an absent key keeps it.
-func objectPatch(o siteapi.OptJsonObject) patch.Field[map[string]any] { return convert.MapPatch(o) }
 
 func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
 	return convert.PtrVia(o, func(v T) int { return int(v) })

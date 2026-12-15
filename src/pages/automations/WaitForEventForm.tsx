@@ -1,4 +1,4 @@
-import { Box, Input, SegmentedControl, Stack } from '@mantine/core'
+import { Input, SegmentedControl, Stack } from '@mantine/core'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -92,7 +92,7 @@ export function WaitForEventForm({
           />
         )}
       </form.AppField>
-      <Input.Wrapper label={t(($) => $.automations.waitForEvent.formLabel)}>
+      <Input.Wrapper withBlockChildren label={t(($) => $.automations.waitForEvent.formLabel)}>
         <SegmentedControl
           display="flex"
           data={AWAITED_FORMS.map((awaited) => ({ value: awaited, label: forms[awaited] }))}
@@ -174,16 +174,15 @@ export function WaitForEventForm({
           <form.AppField name="condition">
             {() => (
               <Input.Wrapper
+                withBlockChildren
                 label={t(($) => $.automations.waitForEvent.conditionLabel)}
                 description={t(($) => $.automations.waitForEvent.conditionHint)}
               >
-                <Box mt="xs">
-                  <ConditionField
-                    workspaceId={workspaceId}
-                    label={t(($) => $.automations.waitForEvent.conditionLabel)}
-                    place="waitForEvent"
-                  />
-                </Box>
+                <ConditionField
+                  workspaceId={workspaceId}
+                  label={t(($) => $.automations.waitForEvent.conditionLabel)}
+                  place="waitForEvent"
+                />
               </Input.Wrapper>
             )}
           </form.AppField>

@@ -1,4 +1,15 @@
-import { Badge, Button, EmptyState, Group, List, Menu, Modal, Select, Stack } from '@mantine/core'
+import {
+  Badge,
+  Box,
+  Button,
+  EmptyState,
+  Group,
+  List,
+  Menu,
+  Modal,
+  Select,
+  Stack,
+} from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -91,28 +102,31 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
         <EmptyState title={t(($) => $.console.members.noPermissions)} />
       )}
       {grantable.length > 0 && (
-        <Group align="end">
-          <Select
-            label={t(($) => $.console.members.permission)}
-            value={selected}
-            onChange={(value) =>
-              setSelected(grantable.find((permission) => permission === value) ?? null)
-            }
-            data={grantable.map((permission) => ({ value: permission, label: label(permission) }))}
-            searchable
-          />
-          <Button
-            disabled={selected === null || !grantable.includes(selected)}
-            loading={grant.isPending}
-            onClick={() => {
-              if (selected !== null) {
-                grant.mutate({ path: { id: member.id, permission: selected } })
-              }
-            }}
-          >
-            {t(($) => $.console.members.grant)}
-          </Button>
-        </Group>
+        <Select
+          label={t(($) => $.console.members.permission)}
+          value={selected}
+          onChange={(value) =>
+            setSelected(grantable.find((permission) => permission === value) ?? null)
+          }
+          data={grantable.map((permission) => ({ value: permission, label: label(permission) }))}
+          searchable
+          inputContainer={(input) => (
+            <Group gap="xs" wrap="nowrap">
+              <Box flex={1}>{input}</Box>
+              <Button
+                disabled={selected === null || !grantable.includes(selected)}
+                loading={grant.isPending}
+                onClick={() => {
+                  if (selected !== null) {
+                    grant.mutate({ path: { id: member.id, permission: selected } })
+                  }
+                }}
+              >
+                {t(($) => $.console.members.grant)}
+              </Button>
+            </Group>
+          )}
+        />
       )}
       {totp.dialog}
     </Stack>

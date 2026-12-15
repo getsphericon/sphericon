@@ -23,6 +23,6 @@ const (
 	KindBroadcastFailed               Kind = "broadcastFailed"
 	KindWebhookDisabled               Kind = "webhookDisabled"
 	KindSendingDomainNotBulkReady     Kind = "sendingDomainNotBulkReady"
-	KindIntegrationNoPreset           Kind = "integrationNoPreset"
+	KindIntegrationNoInboundAdapter   Kind = "integrationNoInboundAdapter"
 	KindPostalAddressMissing          Kind = "postalAddressMissing"
 )

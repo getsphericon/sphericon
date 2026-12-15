@@ -815,15 +815,6 @@ func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetP
 	return r, ht.ErrNotImplemented
 }
 
-// PresetsList implements Presets_list operation.
-//
-// List the Presets the Instance offers, with the params schema of each.
-//
-// GET /presets
-func (UnimplementedHandler) PresetsList(ctx context.Context) (r *PresetList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // RuleFiringsList implements RuleFirings_list operation.
 //
 // List a Rule's Firings, newest first. Needs the automations:read scope.

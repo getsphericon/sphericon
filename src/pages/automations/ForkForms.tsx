@@ -1,4 +1,5 @@
-import { ActionIcon, Button, Fieldset, Group, Stack, Text } from '@mantine/core'
+import { ActionIcon, Box, Button, Fieldset, Group, Stack, Text } from '@mantine/core'
+import type { ActionIconProps } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -38,14 +39,17 @@ export interface ForkFormProps<S extends ListedFork> {
   onMovePath: (pathId: string, by: -1 | 1) => void
 }
 
-// The buttons beside a path: move it up or down the order (a Branch's), and remove it.
+// The buttons beside a path: move it up or down the order (a Branch's), and remove it. `size` is
+// the buttons', the input's (`input-sm`) when they stand beside one.
 function PathActions({
   canRemove,
   onRemove,
   move,
+  size = 'md',
 }: {
   canRemove: boolean
   onRemove: () => void
+  size?: NonNullable<ActionIconProps['size']>
   // A Branch's path moves: where it stands, and the move.
   move?: { onMove: (by: -1 | 1) => void; first: boolean; last: boolean }
 }) {
@@ -57,6 +61,7 @@ function PathActions({
           <ActionIcon
             variant="subtle"
             color="gray"
+            size={size}
             aria-label={t(($) => $.automations.movePathUp)}
             disabled={move.first}
             onClick={() => move.onMove(-1)}
@@ -66,6 +71,7 @@ function PathActions({
           <ActionIcon
             variant="subtle"
             color="gray"
+            size={size}
             aria-label={t(($) => $.automations.movePathDown)}
             disabled={move.last}
             onClick={() => move.onMove(1)}
@@ -77,6 +83,7 @@ function PathActions({
       <ActionIcon
         variant="subtle"
         color="gray"
+        size={size}
         aria-label={t(($) => $.automations.removePath)}
         disabled={!canRemove}
         onClick={onRemove}
@@ -246,21 +253,27 @@ export function SplitForm({
           m={0}
           aria-label={t(($) => $.automations.pathNumbered, { number: i + 1 })}
         >
-          <Group align="flex-end" wrap="nowrap">
-            <form.AppField name={`paths[${i}].weight`}>
-              {(field) => (
-                <field.NumberField
-                  flex={1}
-                  label={t(($) => $.automations.pathWeightLabel, { number: i + 1 })}
-                  suffix="%"
-                  min={WEIGHT.min}
-                  allowDecimal={false}
-                  allowNegative={false}
-                />
-              )}
-            </form.AppField>
-            <PathActions canRemove={canRemovePath(step)} onRemove={() => onRemovePath(path.id)} />
-          </Group>
+          <form.AppField name={`paths[${i}].weight`}>
+            {(field) => (
+              <field.NumberField
+                label={t(($) => $.automations.pathWeightLabel, { number: i + 1 })}
+                suffix="%"
+                min={WEIGHT.min}
+                allowDecimal={false}
+                allowNegative={false}
+                inputContainer={(input) => (
+                  <Group gap="xs" wrap="nowrap">
+                    <Box flex={1}>{input}</Box>
+                    <PathActions
+                      size="input-sm"
+                      canRemove={canRemovePath(step)}
+                      onRemove={() => onRemovePath(path.id)}
+                    />
+                  </Group>
+                )}
+              />
+            )}
+          </form.AppField>
         </Fieldset>
       ))}
       <Text size="sm" {...(error?.kind === 'sum' && { c: 'red' })}>

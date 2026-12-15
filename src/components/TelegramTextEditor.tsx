@@ -170,7 +170,7 @@ export function TelegramTextEditor({
 
   return (
     <Stack gap="xs">
-      <Input.Wrapper error={error}>
+      <Input.Wrapper withBlockChildren error={error}>
         <RichTextEditor
           editor={forMantine(editor)}
           className={editorClass}

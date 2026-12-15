@@ -6,6 +6,8 @@ terms: [Revenue per recipient]
 
 # Revenue per recipient is attributed revenue over the same tracked messages
 
+> **Amended by [[0262-the-overviews-channels-lead-with-revenue-and-its-revenue-per-recipient]]:** the overview shows the figure per Channel, over each Channel's send cohort; only its totals row has none.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no Withdrawal tombstone: the withdrawal stays on the Outbound message, which is never deleted by age.
 
 > Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] (the

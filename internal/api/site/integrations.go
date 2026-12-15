@@ -100,11 +100,6 @@ func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params sit
 	return &res, nil
 }
 
-// SitePresetsList returns the Presets the Instance offers with their params schemas.
-func (h *Handlers) SitePresetsList(_ context.Context) ([]siteapi.PresetResource, error) {
-	return mapper.PresetsToResources(h.Integrations.Choosable()), nil
-}
-
 // SiteIntegrationsDelete deletes an integration for good (ADR 0049): it leaves the list and gives
 // up the default, unless live work uses it (409). Owners and admins only.
 func (h *Handlers) SiteIntegrationsDelete(ctx context.Context, params siteapi.SiteIntegrationsDeleteParams) error {

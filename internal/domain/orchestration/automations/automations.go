@@ -123,9 +123,9 @@ func StoredSteps(p automationstep.Path) automationstep.Path {
 }
 
 // refuse is ErrInvalidStep naming the Step by its id and kind (ADR 0122), and why. The save places
-// it at the Step's location in the request (placeStep).
+// it at the Step's location in the request (placeStep), where it says why alone.
 func refuse(st *automationstep.Step, why string) error {
-	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why)}
+	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why), why: why}
 }
 
 // stepRefusalError is ErrInvalidStep of one Step, which its detail names by its id and kind, reported
@@ -133,9 +133,12 @@ func refuse(st *automationstep.Step, why string) error {
 // the contract a part of the Step breaks is the kernel's refusal instead (bound, refuseStep), in its
 // one form, reported against the part's field within the Step's (boundAt).
 type stepRefusalError struct {
-	step    automationstep.ID
-	field   string
-	detail  string
+	step   automationstep.ID
+	field  string
+	detail string
+	// why is the detail without the Step's name: what a refusal placed at the Step says, beside the
+	// Step it is shown with.
+	why     string
 	bound   *validation.RefusalError
 	boundAt string
 	// content is the refusal of an email step's content (refuseContent): every reason under its
@@ -143,7 +146,13 @@ type stepRefusalError struct {
 	content *validation.FieldsError
 }
 
-func (e *stepRefusalError) Error() string { return e.refusal().Error() }
+// Error names the Step by its id and kind wherever the refusal is placed, for the logs.
+func (e *stepRefusalError) Error() string {
+	if e.content == nil && e.bound == nil {
+		return ErrInvalidStep.With(e.detail).Error()
+	}
+	return e.refusal().Error()
+}
 
 // Unwrap is the refusal, and ErrInvalidStep for the refusal of a step's content, which is the
 // fields the content refused.
@@ -165,21 +174,23 @@ func (e *stepRefusalError) refusal() error {
 	case e.field == "":
 		return ErrInvalidStep.With(e.detail)
 	}
-	return ErrInvalidStep.On(e.field).With(e.detail)
+	return ErrInvalidStep.Reason(e.field, e.why, validation.Message(ErrInvalidStep.With(e.detail)))
 }
 
 // contentRefusal is the refusal of the step's content, each field at its path within the Step's
-// location in the request, each reason after the Step's name.
+// location in the request, where it says its reason alone; unplaced, each reason after the Step's
+// name.
 func (e *stepRefusalError) contentRefusal() *validation.FieldsError {
-	placed := e.content
-	if e.field != "" {
-		placed = placed.Under(e.field)
+	named := &validation.FieldsError{}
+	for _, f := range e.content.Fields {
+		named.Add(f.Name, f.Label, lo.Map(f.Messages, func(reason string, _ int) string { return e.detail + ": " + reason })...)
 	}
-	refused := &validation.FieldsError{}
-	for _, f := range placed.Fields {
-		refused.Add(f.Name, f.Label, lo.Map(f.Messages, func(reason string, _ int) string { return e.detail + ": " + reason })...)
+	if e.field == "" {
+		return named
 	}
-	return refused
+	placed := e.content.Under(e.field)
+	placed.Summary = named.Detail()
+	return placed
 }
 
 // refuseContent is the refusal of an email step's content (emailrender.Build): every field it

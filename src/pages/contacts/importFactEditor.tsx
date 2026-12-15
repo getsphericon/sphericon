@@ -1,4 +1,4 @@
-import { ActionIcon, Button, Fieldset, Group, SimpleGrid, Stack } from '@mantine/core'
+import { ActionIcon, Box, Button, Fieldset, Group, SimpleGrid, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
@@ -109,7 +109,7 @@ export const FactColumnFields = withForm({
                 unmounts, its error from the change included. */}
           {column.values.map((_, i) => (
             // oxlint-disable-next-line react/no-array-index-key -- a value's fields are named by its place in the form (`columns[1].values[0].value`), as the library's array fields are
-            <Group key={i} align="end" wrap="nowrap">
+            <Group key={i} align="flex-start" wrap="nowrap">
               <form.AppField name={`columns[${at}].values[${i}].value`}>
                 {(field) => (
                   <field.TextField
@@ -134,21 +134,27 @@ export const FactColumnFields = withForm({
                     })}
                     data={refusals}
                     allowDeselect={false}
+                    inputContainer={(input) => (
+                      <Group gap="xs" wrap="nowrap">
+                        <Box flex={1}>{input}</Box>
+                        <ActionIcon
+                          variant="subtle"
+                          color="gray"
+                          size="input-sm"
+                          aria-label={t(($) => $.contactImports.facts.removeValueOf, {
+                            column: name,
+                            at: i + 1,
+                          })}
+                          disabled={column.values.length === 1}
+                          onClick={() => void form.removeFieldValue(`columns[${at}].values`, i)}
+                        >
+                          <IconTrash size={16} />
+                        </ActionIcon>
+                      </Group>
+                    )}
                   />
                 )}
               </form.AppField>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                aria-label={t(($) => $.contactImports.facts.removeValueOf, {
-                  column: name,
-                  at: i + 1,
-                })}
-                disabled={column.values.length === 1}
-                onClick={() => void form.removeFieldValue(`columns[${at}].values`, i)}
-              >
-                <IconTrash size={16} />
-              </ActionIcon>
             </Group>
           ))}
           <Group>
@@ -186,7 +192,7 @@ export const FactColumnFields = withForm({
       // field, so its column picker is told apart from the others'.
       const part = (key: 'wording' | 'source' | 'brand', label: string) => (
         <Fieldset variant="unstyled" m={0} aria-label={label}>
-          <Group grow align="end">
+          <Group grow align="flex-start">
             <form.AppField name={`columns[${at}].evidence.${key}`}>
               {(field) => (
                 <field.TextField

@@ -21,7 +21,6 @@ require_relative "./engagement_tracking_consents/engagement_tracking_consents_re
 require_relative "./events/events_request_builder"
 require_relative "./integrations/integrations_request_builder"
 require_relative "./messages/messages_request_builder"
-require_relative "./presets/presets_request_builder"
 require_relative "./rules/rules_request_builder"
 require_relative "./segments/segments_request_builder"
 require_relative "./sending_domains/sending_domains_request_builder"
@@ -116,11 +115,6 @@ module Sphericon
       # The messages property
       def messages
         Sphericon::Generated::Messages::MessagesRequestBuilder.new(@path_parameters, @request_adapter)
-      end
-
-      # The presets property
-      def presets
-        Sphericon::Generated::Presets::PresetsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The rules property

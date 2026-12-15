@@ -280,7 +280,7 @@ model SiteTwilioAuthTokenConfigInputOf<Secret extends string> {
   @minLength(1)
   accountSid: string;
 
-  /** The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` Preset's `auth_token` */
+  /** The account's Auth Token. A save takes blank as keeping the stored one while a create requires it, and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's `authToken` setting */
   secret: Secret;
 
   /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
@@ -339,6 +339,250 @@ union SiteCreateIntegrationConfigInput {
   twilioAuthToken: SiteCreateTwilioAuthTokenConfigInput,
 }
 
+// The console reads an Integration's Inbound adapter in the shape it writes it, as it does its
+// config (ADR 0206): a secret is never read back, so the read gives it blank (`''`), which an update
+// takes as keeping the saved one. What only a read shows (which secrets are set or rotating) is
+// taken back and ignored.
+
+/** SES's SNS form as the console reads it */
+model SiteSesSnsForm {
+  form: "sns";
+
+  /** The topic the notifications are read from */
+  topic: string;
+}
+
+/** SES's event-publishing form as the console reads it */
+model SiteSesEventPublishingForm {
+  form: "eventPublishing";
+
+  /** The HTTP basic auth user name */
+  user: string;
+
+  /** Never read back: always `''` */
+  secret: string;
+
+  /** The secret settings that have a stored value */
+  secretsSet: SesEventPublishingSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: SesEventPublishingSecret[];
+}
+
+/** The form SES's callbacks are read in, as the console reads it */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
+union SiteSesForm {
+  sns: SiteSesSnsForm,
+  eventPublishing: SiteSesEventPublishingForm,
+}
+
+/** Amazon SES's Inbound adapter as the console reads it */
+model SiteSesInbound {
+  adapter: "ses";
+  form: SiteSesForm;
+}
+
+/** Postmark's Inbound adapter as the console reads it */
+model SitePostmarkInbound {
+  adapter: "postmark";
+
+  /** The basic auth user name the webhook is verified with */
+  user: string;
+
+  /** Never read back: always `''` */
+  secret: string;
+
+  /** The secret settings that have a stored value */
+  secretsSet: PostmarkSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: PostmarkSecret[];
+}
+
+/** Mailgun's Inbound adapter as the console reads it */
+model SiteMailgunInbound {
+  adapter: "mailgun";
+
+  /** Never read back: always `''` */
+  signingKey: string;
+
+  /** The secret settings that have a stored value */
+  secretsSet: MailgunSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: MailgunSecret[];
+}
+
+/** Twilio's Inbound adapter as the console reads it */
+model SiteTwilioInbound {
+  adapter: "twilio";
+
+  /** Never read back: always `''` */
+  authToken: string;
+
+  /** The secret settings that have a stored value */
+  secretsSet: TwilioSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: TwilioSecret[];
+}
+
+/** The `generic` Inbound adapter as the console reads it */
+model SiteGenericInbound {
+  adapter: "generic";
+
+  /** Never read back: always `''` */
+  secret: string;
+
+  /** What the sender reports besides bounces, delays and drops */
+  reports: GenericReport[];
+
+  /** The secret settings that have a stored value */
+  secretsSet: GenericSecret[];
+
+  /** The secret settings that are rotating: a retiring value is still accepted beside the current one */
+  secretsRetiring: GenericSecret[];
+}
+
+/** Telegram's Inbound adapter as the console reads it: it has no setting */
+model SiteTelegramInbound {
+  adapter: "telegram";
+}
+
+/** An Integration's Inbound adapter as the console reads it, discriminated by `adapter` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
+union SiteInbound {
+  ses: SiteSesInbound,
+  postmark: SitePostmarkInbound,
+  mailgun: SiteMailgunInbound,
+  twilio: SiteTwilioInbound,
+  generic: SiteGenericInbound,
+  telegram: SiteTelegramInbound,
+}
+
+/** SES's SNS form as the console writes it */
+@takesTheRead(SiteSesSnsForm)
+model SiteSesSnsFormInput {
+  ...SesSnsFormInput;
+}
+
+/** SES's event-publishing form as the console writes it */
+@takesTheRead(SiteSesEventPublishingForm)
+model SiteSesEventPublishingFormInputOf<Secret extends string> {
+  ...SesEventPublishingFormInputOf<Secret>;
+}
+
+/** SES's event-publishing form as an update writes it: a blank secret keeps the saved one */
+model SiteSesEventPublishingFormInput
+  is SiteSesEventPublishingFormInputOf<KeptSecret>;
+
+/** SES's event-publishing form as a create writes it: its secret is required */
+model SiteCreateSesEventPublishingFormInput
+  is SiteSesEventPublishingFormInputOf<NewSecret>;
+
+/** The form SES's callbacks are read in, as an update writes it */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
+union SiteSesFormInput {
+  sns: SiteSesSnsFormInput,
+  eventPublishing: SiteSesEventPublishingFormInput,
+}
+
+/** The form SES's callbacks are read in, as a create writes it */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "form" })
+union SiteCreateSesFormInput {
+  sns: SiteSesSnsFormInput,
+  eventPublishing: SiteCreateSesEventPublishingFormInput,
+}
+
+/** Amazon SES's Inbound adapter as the console writes it */
+@takesTheRead(SiteSesInbound)
+model SiteSesInboundInput {
+  adapter: "ses";
+  form: SiteSesFormInput;
+}
+
+/** Amazon SES's Inbound adapter as a create writes it */
+model SiteCreateSesInboundInput {
+  adapter: "ses";
+  form: SiteCreateSesFormInput;
+}
+
+/** Postmark's Inbound adapter as the console writes it */
+@takesTheRead(SitePostmarkInbound)
+model SitePostmarkInboundInputOf<Secret extends string> {
+  ...PostmarkInboundInputOf<Secret>;
+}
+
+/** Postmark's Inbound adapter as an update writes it: a blank secret keeps the saved one */
+model SitePostmarkInboundInput is SitePostmarkInboundInputOf<KeptSecret>;
+
+/** Postmark's Inbound adapter as a create writes it: its secret is required */
+model SiteCreatePostmarkInboundInput is SitePostmarkInboundInputOf<NewSecret>;
+
+/** Mailgun's Inbound adapter as the console writes it */
+@takesTheRead(SiteMailgunInbound)
+model SiteMailgunInboundInputOf<Secret extends string> {
+  ...MailgunInboundInputOf<Secret>;
+}
+
+/** Mailgun's Inbound adapter as an update writes it: a blank signing key keeps the saved one */
+model SiteMailgunInboundInput is SiteMailgunInboundInputOf<KeptSecret>;
+
+/** Mailgun's Inbound adapter as a create writes it: its signing key is required */
+model SiteCreateMailgunInboundInput is SiteMailgunInboundInputOf<NewSecret>;
+
+/** Twilio's Inbound adapter as the console writes it */
+@takesTheRead(SiteTwilioInbound)
+model SiteTwilioInboundInputOf<Secret extends string> {
+  ...TwilioInboundInputOf<Secret>;
+}
+
+/** Twilio's Inbound adapter as an update writes it: a blank Auth Token keeps the saved one */
+model SiteTwilioInboundInput is SiteTwilioInboundInputOf<KeptSecret>;
+
+/** Twilio's Inbound adapter as a create writes it: its Auth Token may be blank for an account that sends with its Auth Token, which signs the callbacks too */
+model SiteCreateTwilioInboundInput is SiteTwilioInboundInputOf<KeptSecret>;
+
+/** The `generic` Inbound adapter as the console writes it */
+@takesTheRead(SiteGenericInbound)
+model SiteGenericInboundInputOf<Secret extends string> {
+  ...GenericInboundInputOf<Secret>;
+}
+
+/** The `generic` Inbound adapter as an update writes it: a blank secret keeps the saved one */
+model SiteGenericInboundInput is SiteGenericInboundInputOf<KeptSecret>;
+
+/** The `generic` Inbound adapter as a create writes it: its secret is required */
+model SiteCreateGenericInboundInput is SiteGenericInboundInputOf<NewSecret>;
+
+/** Telegram's Inbound adapter as the console writes it */
+@takesTheRead(SiteTelegramInbound)
+model SiteTelegramInboundInput {
+  ...TelegramInboundInput;
+}
+
+/** An Integration's Inbound adapter as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
+union SiteInboundInput {
+  ses: SiteSesInboundInput,
+  postmark: SitePostmarkInboundInput,
+  mailgun: SiteMailgunInboundInput,
+  twilio: SiteTwilioInboundInput,
+  generic: SiteGenericInboundInput,
+  telegram: SiteTelegramInboundInput,
+}
+
+/** An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a create has no stored one of required (ADR 0234) */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
+union SiteCreateInboundInput {
+  ses: SiteCreateSesInboundInput,
+  postmark: SiteCreatePostmarkInboundInput,
+  mailgun: SiteCreateMailgunInboundInput,
+  twilio: SiteCreateTwilioInboundInput,
+  generic: SiteCreateGenericInboundInput,
+  telegram: SiteTelegramInboundInput,
+}
+
 /** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400 */
 model SiteCreateIntegrationInput {
   /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
@@ -358,17 +602,17 @@ model SiteCreateIntegrationInput {
 
   config: SiteCreateIntegrationConfigInput;
 
-  /** Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes */
-  preset?: string | null;
-
-  /** The Preset's params, validated against its `paramsSchema`. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, which a Twilio account that sends with its Auth Token takes from its secret when blank or absent */
-  params?: JsonObject;
+  /** The Inbound adapter to read provider callbacks with, and its settings. */
+  inbound?: SiteCreateInboundInput | null;
 }
 
-/** Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), and without its `config`, which the credentials are saved with (`saveCredentials`) */
+/** Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), without its `config`, which the credentials are saved with (`saveCredentials`), and with its own `inbound` */
 @takesTheRead(SiteIntegrationResource)
 model SiteUpdateIntegrationInput {
-  ...OmitProperties<UpdateIntegrationInput, "revision" | "config">;
+  ...OmitProperties<UpdateIntegrationInput, "revision" | "config" | "inbound">;
+
+  /** The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it */
+  inbound?: SiteInboundInput | null;
 }
 
 /** Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew */
@@ -416,19 +660,13 @@ model SiteIntegrationResource {
   /** Provider config, its secrets blank */
   config: SiteIntegrationConfig;
 
-  /** The Preset this Integration's provider callbacks are read with; null when it receives none */
-  preset: string | null;
+  /** The Inbound adapter this Integration's provider callbacks are read with, with its settings; null when it names none */
+  inbound: SiteInbound | null;
 
-  /** The Preset's params as saved, without its secrets (`writeOnly` in the Preset's schema), which are never read back: an update that leaves one out keeps it */
-  params: JsonObject;
+  /** The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox) */
+  inboundAdapters: InboundAdapterName[];
 
-  /** Names of the secret params that have a stored value */
-  secretsSet: string[];
-
-  /** Names of the secret params that are rotating: a retiring value is still accepted beside the current one */
-  secretsRetiring: string[];
-
-  /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset's signature or secret is) */
+  /** Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is) */
   hookUrl: string;
 
   /** When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks (a Telegram bot's webhook is removed, so Telegram sends it none). */
@@ -521,17 +759,4 @@ namespace SiteIntegrations {
   op delete(...ResourceParameters<SiteIntegrationResource>):
     | NoContentResponse
     | Problem;
-}
-
-// A Preset's params are dynamic by nature, so the contract carries the Preset's JSON Schema
-// and an Integration's values as opaque objects, validated server side (ADR 0037): the
-// recorded exception to "type fixed structures in the contract". ADR 0066 asks the app to
-// edit the params in a form generated from that schema.
-
-@route("/presets")
-@tag("Site Integrations")
-namespace SitePresets {
-  /** List the Presets the Instance offers, with the params schema of each */
-  @get
-  op list(): PresetResource[] | Problem;
 }

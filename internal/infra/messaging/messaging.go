@@ -16,6 +16,7 @@ import (
 	"crypto"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -42,9 +43,10 @@ type EmailMessage struct {
 	// Origin says which send the message belongs to. A provider that delivers outside ignores
 	// it; the Test inbox records it on the Captured message. Nil for a message with no send behind it.
 	Origin *Origin
-	// TestSendPreset is the Integration's callback Preset for a Test send. SMTP relays each
-	// have their own header for the metadata they return in a notification.
-	TestSendPreset string
+	// TestSendAdapter is the Inbound adapter the Integration reads its callbacks with, for a Test
+	// send; the zero value for an Integration that reads none. SMTP relays each have their own
+	// header for the metadata they return in a notification.
+	TestSendAdapter inboundadapter.Adapter
 }
 
 // Origin is where a message came from: the Outbound message of its send (zero for a

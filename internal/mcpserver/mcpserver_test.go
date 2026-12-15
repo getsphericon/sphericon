@@ -77,7 +77,7 @@ var (
 		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "events_actions_list",
-		"integrations_get", "integrations_list", "messages_get", "presets_list", "rule_firings_list", "rules_get", "rules_list", "rules_review",
+		"integrations_get", "integrations_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
@@ -246,15 +246,14 @@ func TestMCPCancelNeedsNoMCPSend(t *testing.T) {
 }
 
 // Regenerating an Integration's hook key is hidden from agents: the new URL is a secret an
-// agent should not be handed, and the old one stops working at once. The Presets list is a tool.
-func TestMCPRegenerateKeyIsHiddenAndPresetsListIsATool(t *testing.T) {
+// agent should not be handed, and the old one stops working at once.
+func TestMCPRegenerateKeyIsHidden(t *testing.T) {
 	env := testhelper.Setup(t)
 	got := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead)))
 
 	for _, name := range toolNames(got) {
 		assert.NotContains(t, name, "integrations_regenerate")
 	}
-	assert.Contains(t, toolNames(got), "presets_list")
 }
 
 // Captured messages can be listed, read and deleted one by one by an agent, but wiping all of
@@ -929,7 +928,7 @@ func TestMCPBoundedListToolsAnswerOnlyItems(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeSendingDomainsRead))
 	tools := listedTools(t, s)
 
-	for _, name := range []string{"presets_list", "sending_domains_rates"} {
+	for _, name := range []string{"sending_domains_rates"} {
 		t.Run(name, func(t *testing.T) {
 			raw, err := json.Marshal(tools[name].InputSchema)
 			require.NoError(t, err)

@@ -4,49 +4,33 @@ import (
 	"context"
 	"maps"
 	"slices"
-	"strconv"
-
-	"github.com/go-faster/jx"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // View is an Integration as its Workspace's members and agents read it, built once for every
-// surface (ADR 0111): the row, the provider config and the params without a secret, the hook URL
+// surface (ADR 0111): the row, the provider config, the Inbound adapter's settings without a secret, the hook URL
 // its provider posts callbacks to and its Provider limit with the last 24 hours of sends. Each
 // surface maps it to its own resource.
 type View struct {
 	Row *ent.Integration
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
-	// Params are the params as saved without their secrets, as the opaque values of a response.
-	Params map[string]jx.Raw
-	// SecretsSet names the secrets of the params that have a stored value, which no read shows.
-	SecretsSet []string
-	// SecretsRetiring names the secrets of the params that are rotating.
-	SecretsRetiring []string
+	// Inbound is the Inbound adapter the Integration reads its callbacks with, nil when it names none.
+	Inbound *InboundView
+	// InboundAdapters are the Inbound adapters the Integration's provider lets a caller choose
+	// among: none where its adapter is fixed or it takes none.
+	InboundAdapters []inboundadapter.Adapter
 	// HookURL is where the provider posts the Integration's callbacks.
 	HookURL string
 	// ProviderLimit is the Provider limit as enforced, with the messages sent over the last 24
 	// hours.
 	ProviderLimit providerlimit.Status
-}
-
-// MaskedParams is the params as /api reads them: each secret with a stored value shown as
-// SecretMask, which a write may send back to keep it (Update accepts it).
-func (v View) MaskedParams() map[string]jx.Raw {
-	out := maps.Clone(v.Params)
-	if out == nil {
-		out = map[string]jx.Raw{}
-	}
-	for _, name := range v.SecretsSet {
-		out[name] = jx.Raw(strconv.Quote(SecretMask))
-	}
-	return out
 }
 
 // View reads the Integration of the id as a View. An unknown id is ErrNotFound.
@@ -120,16 +104,19 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		if err != nil {
 			return nil, err
 		}
-		params, err := m.paramsView(row)
+		inb, err := m.inboundView(row)
+		if err != nil {
+			return nil, err
+		}
+		kind, err := kindOf(row.Provider)
 		if err != nil {
 			return nil, err
 		}
 		out[i] = View{
 			Row:             row,
+			Inbound:         inb,
+			InboundAdapters: kind.adapters.choices(),
 			Config:          cfg,
-			Params:          RawOf(params.Values),
-			SecretsSet:      params.SecretsSet,
-			SecretsRetiring: params.SecretsRetiring,
 			HookURL:         m.HookURL(row),
 			ProviderLimit:   limits[row.ID],
 		}

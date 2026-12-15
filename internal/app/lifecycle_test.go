@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"net"
 	"net/http"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -169,7 +168,7 @@ func TestStartOnAnUnmigratedDatabaseServesOnceTheMigrationsRan(t *testing.T) {
 // Close.
 func TestNewThatFailsClosesItsListener(t *testing.T) {
 	noDatabase(t)
-	t.Setenv("SPHERICON_PRESETS_DIR", filepath.Join(t.TempDir(), "absent"))
+	t.Setenv("SPHERICON_ENCRYPTION_KEY", "not-a-keyset")
 	ln := listen(t)
 
 	_, err := app.New("test", app.WithListener(ln))

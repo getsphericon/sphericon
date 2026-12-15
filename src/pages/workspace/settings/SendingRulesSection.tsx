@@ -1,4 +1,14 @@
-import { Button, CloseButton, DataList, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import {
+  Box,
+  Button,
+  CloseButton,
+  DataList,
+  Divider,
+  Group,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -304,25 +314,28 @@ function SendingWindowsForm({ workspaceId, onClose }: FormProps) {
             {windows.state.value.map((_, i) => (
               // oxlint-disable-next-line react/no-array-index-key -- a window has no id: its fields are named by its place, as TanStack Form's arrays are
               <Stack key={i} gap="xs">
-                <Group align="flex-end">
-                  <form.AppField name={`sendingWindows[${i}].country`}>
-                    {(field) => (
-                      <field.SelectField
-                        label={t(($) => $.settings.sendingRules.countryLabel)}
-                        placeholder={t(($) => $.settings.sendingRules.everyCountry)}
-                        data={countryOptions}
-                        searchable
-                        clearable
-                        w={180}
-                      />
-                    )}
-                  </form.AppField>
-                  <CloseButton
-                    mb={4}
-                    aria-label={t(($) => $.settings.sendingRules.removeWindow)}
-                    onClick={() => windows.removeValue(i)}
-                  />
-                </Group>
+                <form.AppField name={`sendingWindows[${i}].country`}>
+                  {(field) => (
+                    <field.SelectField
+                      label={t(($) => $.settings.sendingRules.countryLabel)}
+                      placeholder={t(($) => $.settings.sendingRules.everyCountry)}
+                      data={countryOptions}
+                      searchable
+                      clearable
+                      w={220}
+                      inputContainer={(input) => (
+                        <Group gap="xs" wrap="nowrap">
+                          <Box flex={1}>{input}</Box>
+                          <CloseButton
+                            size="input-sm"
+                            aria-label={t(($) => $.settings.sendingRules.removeWindow)}
+                            onClick={() => windows.removeValue(i)}
+                          />
+                        </Group>
+                      )}
+                    />
+                  )}
+                </form.AppField>
                 {WEEKDAYS.map((day) => {
                   const name = weekdayName(day, i18n.language)
                   return (

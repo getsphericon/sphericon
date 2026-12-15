@@ -164,7 +164,6 @@ const (
 	SitePersonalTokensListOperation                     OperationName = "SitePersonalTokensList"
 	SitePostalAddressFormatsGetOperation                OperationName = "SitePostalAddressFormatsGet"
 	SitePostalAddressFormatsListCountriesOperation      OperationName = "SitePostalAddressFormatsListCountries"
-	SitePresetsListOperation                            OperationName = "SitePresetsList"
 	SitePublicConfirmationsPerformOperation             OperationName = "SitePublicConfirmationsPerform"
 	SitePublicConfirmationsReadOperation                OperationName = "SitePublicConfirmationsRead"
 	SitePublicConfirmationsRenewOperation               OperationName = "SitePublicConfirmationsRenew"

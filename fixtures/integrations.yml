@@ -25,20 +25,21 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@codebasics.dev\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:acme-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:acme-ses-events\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
-- id: 5 # fixture: IntegrationAcmeSesNoPreset
+- id: 5 # fixture: IntegrationAcmeSesNoAdapter
   revision: 1
-  ingest_key: omik_test_integrationacmesesnopreset
-  name: Amazon SES (names no Preset)
+  ingest_key: omik_test_integrationacmesesnoadapter
+  name: Amazon SES (names no Inbound adapter)
   channel: email
   provider: ses
-  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIANOPRESET\",\"from\":\"hello@codebasics.dev\"}" }}'
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIANOADAPTER\",\"from\":\"hello@codebasics.dev\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 1
@@ -54,8 +55,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"old-relay.example.com\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUMwMTIzNDU2Nzg5\"}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUMwMTIzNDU2Nzg5\"}}" }}'
   enabled: true
   is_default: false
   discarded_at: '{{daysAgo 10}}'
@@ -104,7 +105,7 @@
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# A row that names no topic cannot be saved (the `ses` Preset requires one); the hook still fails
+# A row that names no topic cannot be saved (the `ses` adapter requires one); the hook still fails
 # closed on it and refuses its notifications.
 - id: 901 # fixture: IntegrationGlobexSesNoTopic
   revision: 1
@@ -113,8 +114,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAGLOBEX\",\"from\":\"hello@globex.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{}" }}'
   enabled: true
   is_default: false
   workspace_id: 2
@@ -151,17 +153,17 @@
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 5}}'
 
-# Two Integrations of Acme read their callbacks with the generic Preset, each with a secret of its
+# Two Integrations of Acme read their callbacks with the generic adapter, each with a secret of its
 # own: a callback signed for one must never be accepted by the other.
 - id: 3 # fixture: IntegrationAcmeGenericA
   revision: 1
   ingest_key: omik_test_integrationacmegenerica
-  name: Relay A (generic Preset)
+  name: Relay A (generic adapter)
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay-a.example.com\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -170,12 +172,12 @@
 - id: 4 # fixture: IntegrationAcmeGenericB
   revision: 1
   ingest_key: omik_test_integrationacmegenericb
-  name: Relay B (generic Preset)
+  name: Relay B (generic adapter)
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay-b.example.com\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUIwMTIzNDU2Nzg5\"}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUIwMTIzNDU2Nzg5\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -198,7 +200,7 @@
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
 
-# An Acme Integration per built-in provider Preset: an SMTP relay whose provider reports
+# An Acme Integration per provider Inbound adapter: an SMTP relay whose provider reports
 # bounces and complaints to the Integration's hook.
 - id: 20 # fixture: IntegrationAcmePostmark
   revision: 1
@@ -207,8 +209,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"smtp.postmarkapp.example\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  preset: postmark
-  params_encrypted: '{{ encrypt "{\"user\":\"postmark-user\",\"secret\":\"postmark-test-token-0123456789\"}" }}'
+  inbound_adapter: postmark
+  inbound_settings_encrypted: '{{ encrypt "{\"user\":\"postmark-user\",\"secret\":{\"current\":\"postmark-test-token-0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -221,8 +223,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"smtp.mailgun.example\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  preset: mailgun
-  params_encrypted: '{{ encrypt "{\"signing_key\":\"mailgun-test-signing-key-0123456789\"}" }}'
+  inbound_adapter: mailgun
+  inbound_settings_encrypted: '{{ encrypt "{\"signingKey\":{\"current\":\"mailgun-test-signing-key-0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -290,7 +292,7 @@
 
 # Acme's Twilio account on the `sms` Channel, sending from a number with the Auth Token: the Send
 # route never routes another Channel's send through it, named or not (ADR 0079). Its callbacks are
-# signed with the Auth Token in its params, which is also the secret it calls Twilio with.
+# signed with the Auth Token in its inbound settings, which is also the secret it calls Twilio with.
 # `env.AcmeTwilio` adds the account and its number to the fake Twilio.
 - id: 8 # fixture: IntegrationAcmeSms
   revision: 1
@@ -299,8 +301,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000000001\",\"secret\":\"fixtureacmetwilioauthtoken000001\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixtureacmetwilioauthtoken000001\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixtureacmetwilioauthtoken000001\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -319,8 +321,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7800:AAfixturetokenacmesecondbot00000000\",\"bot_id\":7800,\"username\":\"acme_second_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-acme-second-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-acme-second-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 1
@@ -333,8 +335,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7001:AAfixturetokenacmebot00000000000000\",\"bot_id\":7001,\"username\":\"acme_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-acme-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-acme-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 1
@@ -347,8 +349,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7002:AAfixturetokenglobexbot000000000000\",\"bot_id\":7002,\"username\":\"globex_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-globex-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-globex-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 2
@@ -363,8 +365,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7003:AAfixturetokensabrebot0000000000000\",\"bot_id\":7003,\"username\":\"sabre_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-sabre-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-sabre-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 79
@@ -406,8 +408,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7402:fixture-token-meridian\",\"botId\":7402,\"username\":\"meridian_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-meridian-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-meridian-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 83
@@ -539,8 +541,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7700:AAfixturetokenduffbot00000000000000\",\"bot_id\":7700,\"username\":\"duff_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-duff-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-duff-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 94
@@ -556,8 +558,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000007720\",\"secret\":\"fixturekrustytwilioauthtoken7720\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturekrustytwilioauthtoken7720\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturekrustytwilioauthtoken7720\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 95
@@ -575,8 +577,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000007740\",\"secret\":\"fixturelacunatwilioauthtoken7740\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturelacunatwilioauthtoken7740\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturelacunatwilioauthtoken7740\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 96
@@ -589,8 +591,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7741:AAfixturetokenlacunabot000000000000\",\"bot_id\":7741,\"username\":\"lacuna_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-lacuna-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-lacuna-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 96
@@ -603,8 +605,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7742:AAfixturetokenlacunaotherbot0000000\",\"bot_id\":7742,\"username\":\"lacuna_other_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-lacuna-other-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-lacuna-other-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 96
@@ -617,8 +619,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7743:AAfixturetokenlacunathirdbot0000000\",\"bot_id\":7743,\"username\":\"lacuna_third_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-lacuna-third-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-lacuna-third-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 96
@@ -633,8 +635,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000022001\",\"secret\":\"fixturebrightpathtwilioauthtoken\",\"from\":\"+13125550100\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturebrightpathtwilioauthtoken\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturebrightpathtwilioauthtoken\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 20
@@ -647,8 +649,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"22002:AAfixturetokenbrightpathbot00000000\",\"bot_id\":22002,\"username\":\"brightpath_study_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-brightpath-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-brightpath-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 20
@@ -662,8 +664,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"2232:AAfixturetokenvantagebot000000000000\",\"bot_id\":2232,\"username\":\"vantage_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-vantage-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-vantage-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 2232
@@ -704,8 +706,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000900300\",\"secret\":\"fixturepostlesssmstwilioauthtoken900300\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepostlesssmstwilioauthtoken900300\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturepostlesssmstwilioauthtoken900300\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 900300
@@ -743,8 +745,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"9700:AAfixturetokenquietbot0000000000000\",\"bot_id\":9700,\"username\":\"quiet_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-quiet-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-quiet-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 970002
@@ -770,8 +772,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTA\",\"from\":\"hello@quota.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:quota-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:quota-ses-events\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 975000
@@ -822,8 +825,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7904:AAfixturetokencontrolledbot00000000000000\",\"bot_id\":7904,\"username\":\"controlled_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-controlled-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-controlled-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 904100
@@ -849,8 +852,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"7901:AAfixturetokennobot0000000000000000\",\"bot_id\":7901,\"username\":\"nobot_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-nobot-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-nobot-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 901000
@@ -884,12 +887,12 @@
 - id: 902101 # fixture: IntegrationDoomedGeneric
   revision: 1
   ingest_key: omik_test_integrationdoomedgeneric
-  name: Doomed relay (generic Preset)
+  name: Doomed relay (generic adapter)
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay-doomed.example.com\",\"port\":587,\"from\":\"hello@mail.doomed.test\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 902100
@@ -939,8 +942,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"smtp.mailgun.example\",\"port\":587,\"from\":\"hello@mail.dispatch.test\"}" }}'
-  preset: mailgun
-  params_encrypted: '{{ encrypt "{\"signing_key\":\"mailgun-test-signing-key-0123456789\"}" }}'
+  inbound_adapter: mailgun
+  inbound_settings_encrypted: '{{ encrypt "{\"signingKey\":{\"current\":\"mailgun-test-signing-key-0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 903100
@@ -953,8 +956,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@mail.dispatch.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:dispatch-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:dispatch-ses-events\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 903100
@@ -1022,7 +1026,7 @@
   workspace_id: 930500
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Postmaster, Retired, Refused, Strained, Benched and Presetless: the Integrations.
+# Postmaster, Retired, Refused, Strained, Benched and NoAdapter: the Integrations.
 - id: 980020 # fixture: IntegrationPostmaster
   revision: 1
   ingest_key: omik_test_integrationpostmaster
@@ -1042,7 +1046,7 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.retired.test\"}" }}'
-  preset: generic
+  inbound_adapter: generic
   enabled: true
   is_default: true
   workspace_id: 980030
@@ -1055,8 +1059,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.retired.test\"}" }}'
-  preset: mailgun
-  params_encrypted: '{{ encrypt "{\"signing_key\":\"mailgun-test-signing-key-0123456789\"}" }}'
+  inbound_adapter: mailgun
+  inbound_settings_encrypted: '{{ encrypt "{\"signingKey\":{\"current\":\"mailgun-test-signing-key-0123456789\"}}" }}'
   enabled: true
   is_default: false
   discarded_at: '{{daysAgo 5}}'
@@ -1082,7 +1086,7 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.refused.test\"}" }}'
-  preset: generic
+  inbound_adapter: generic
   enabled: true
   is_default: true
   workspace_id: 980040
@@ -1095,8 +1099,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.refused.test\"}" }}'
-  preset: mailgun
-  params_encrypted: '{{ encrypt "{\"signing_key\":\"mailgun-test-signing-key-0123456789\"}" }}'
+  inbound_adapter: mailgun
+  inbound_settings_encrypted: '{{ encrypt "{\"signingKey\":{\"current\":\"mailgun-test-signing-key-0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 980040
@@ -1109,7 +1113,7 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.strained.test\"}" }}'
-  preset: generic
+  inbound_adapter: generic
   enabled: true
   is_default: true
   max_per_day: 1
@@ -1123,8 +1127,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"980080:AAfixturetokenbenched980080000000000000\",\"bot_id\":980080,\"username\":\"benched_980080_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-benched-980080-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-benched-980080-webhook-secret\"}}" }}'
   enabled: false
   is_default: true
   workspace_id: 980080
@@ -1137,20 +1141,20 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"980081:AAfixturetokenbenched980081000000000000\",\"bot_id\":980081,\"username\":\"benched_980081_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-benched-980081-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-benched-980081-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 980080
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 980100 # fixture: IntegrationPresetlessDefault
+- id: 980100 # fixture: IntegrationNoAdapterDefault
   revision: 1
-  ingest_key: omik_test_integrationpresetlessdefault
-  name: Presetless SMTP
+  ingest_key: omik_test_integrationnoadapterdefault
+  name: No-adapter SMTP
   channel: email
   provider: smtp
-  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.presetless.test\"}" }}'
+  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@mail.noadapter.test\"}" }}'
   enabled: true
   is_default: true
   workspace_id: 980100
@@ -1177,8 +1181,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"smtp.mailgun.example\",\"port\":587,\"from\":\"hello@mail.bcrelay.test\"}" }}'
-  preset: mailgun
-  params_encrypted: '{{ encrypt "{\"signing_key\":\"mailgun-test-signing-key-0123456789\"}" }}'
+  inbound_adapter: mailgun
+  inbound_settings_encrypted: '{{ encrypt "{\"signingKey\":{\"current\":\"mailgun-test-signing-key-0123456789\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 920000
@@ -1458,8 +1462,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000910300\",\"secret\":\"fixturepacertwilioauthtoken910300\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepacertwilioauthtoken910300\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturepacertwilioauthtoken910300\"}}" }}'
   enabled: true
   is_default: true
   max_per_second: 4
@@ -1473,8 +1477,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"910301:AAfixturetokenpacerbot0000000000000\",\"bot_id\":910301,\"username\":\"pacer_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-pacer-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-pacer-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   max_per_second: 2
@@ -1501,8 +1505,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"910302:AAfixturetokenpacerfree000000000000\",\"bot_id\":910302,\"username\":\"pacer_free_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-pacer-free-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-pacer-free-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 910300
@@ -1552,8 +1556,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"910403:AAfixturetokengonebot00000000000000\",\"bot_id\":910403,\"username\":\"gone_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-gone-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-gone-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   discarded_at: '2026-01-02 00:00:00'
@@ -1567,8 +1571,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@codebasics.dev\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:gone-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:gone-ses-events\"}" }}'
   enabled: true
   is_default: false
   discarded_at: '2026-01-02 00:00:00'
@@ -1583,8 +1588,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"950012:AAfixturetokenchatsbot00000000000\",\"bot_id\":950012,\"username\":\"chats_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-chats-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-chats-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 950012
@@ -1625,8 +1630,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIABYGONE\",\"from\":\"hello@bygone.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:bygone-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:bygone-ses-events\"}" }}'
   enabled: true
   is_default: false
   discarded_at: '{{daysAgo 10}}'
@@ -1641,8 +1647,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTAS\",\"from\":\"hello@quotas.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:quotas-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:quotas-ses-events\"}" }}'
   enabled: true
   is_default: true
   max_per_second: 5
@@ -1656,8 +1663,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTAD\",\"from\":\"hello@quotas.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:quotas-day-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:quotas-day-ses-events\"}" }}'
   enabled: true
   is_default: false
   max_per_day: 1000
@@ -1672,8 +1680,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"stored\",\"endpoint\":\"https://email.example.com\",\"from\":\"a@acme.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:compat-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:compat-ses-events\"}" }}'
   enabled: true
   is_default: true
   max_per_second: 1
@@ -1689,8 +1698,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"950047:AAfixturetokenunpluggedbot00000000\",\"bot_id\":950047,\"username\":\"unplugged_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-unplugged-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-unplugged-webhook-secret\"}}" }}'
   enabled: false
   is_default: false
   workspace_id: 950045
@@ -1704,8 +1713,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTAB\",\"from\":\"hello@quotas.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:quotas-both-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:quotas-both-ses-events\"}" }}'
   enabled: true
   is_default: false
   max_per_second: 5
@@ -1820,7 +1830,7 @@
   name: Limited relay S2
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1834,7 +1844,7 @@
   name: Limited relay S1
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1848,7 +1858,7 @@
   name: Limited relay D2
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1862,7 +1872,7 @@
   name: Limited relay S1D2
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1877,7 +1887,7 @@
   name: Limited relay S10
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
   enabled: true
   is_default: false
@@ -1891,7 +1901,7 @@
   name: Relay
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domroute.test\"}" }}'
   enabled: true
   is_default: true
@@ -1907,8 +1917,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950080\",\"secret\":\"fixturedomcap1twilioauthtoken950080\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedomcap1twilioauthtoken950080\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedomcap1twilioauthtoken950080\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 950062
@@ -1920,7 +1930,7 @@
   name: Relay
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domwindow820.test\"}" }}'
   enabled: true
   is_default: true
@@ -1934,8 +1944,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950101\",\"secret\":\"fixturedomwindow820twilioauthtoken950101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedomwindow820twilioauthtoken950101\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedomwindow820twilioauthtoken950101\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 950091
@@ -1947,7 +1957,7 @@
   name: Relay
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domwindowlate.test\"}" }}'
   enabled: true
   is_default: true
@@ -1961,8 +1971,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000950102\",\"secret\":\"fixturedomwindowlatetwilioauthtoken950102\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedomwindowlatetwilioauthtoken950102\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedomwindowlatetwilioauthtoken950102\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 950092
@@ -1974,7 +1984,7 @@
   name: Relay
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@domtelegram.test\"}" }}'
   enabled: true
   is_default: true
@@ -1988,8 +1998,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"9503:AAfixturetokendomtelegrambot0000000\",\"bot_id\":9503,\"username\":\"domtelegram_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-domtelegram-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-domtelegram-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 950093
@@ -2051,8 +2061,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@mail.allowance.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:allowance-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:allowance-ses-events\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 946400
@@ -2079,8 +2090,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@mail.metered.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:metered-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:metered-ses-events\"}" }}'
   enabled: false
   is_default: false
   workspace_id: 946500
@@ -2094,9 +2106,41 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@codebasics.dev\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{\"topic_arn\":\"arn:aws:sns:eu-west-1:123456789012:acme-ses-events\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:acme-ses-events\"}" }}'
   enabled: true
+  is_default: false
+  workspace_id: 1
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+# Acme: SES Integrations on the event-publishing form (basic auth user `hook`); the second is rotating its password (new `pw-new`, retiring `pw-old`).
+- id: 946610 # fixture: IntegrationAcmeSesEventPublishing
+  revision: 1
+  ingest_key: omik_test_integrationacmeseseventpublishing
+  name: Amazon SES (event publishing)
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@codebasics.dev\"}" }}'
+  inbound_adapter: ses
+  inbound_form: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"user\":\"hook\",\"secret\":{\"current\":\"pw\"}}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 1
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 946611 # fixture: IntegrationAcmeSesEventPublishingRotating
+  revision: 1
+  ingest_key: omik_test_integrationacmeseseventpublishingrotating
+  name: Amazon SES (event publishing, rotating)
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@codebasics.dev\"}" }}'
+  inbound_adapter: ses
+  inbound_form: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"user\":\"hook\",\"secret\":{\"current\":\"pw-new\",\"retiring\":\"pw-old\"}}" }}'
+  enabled: false
   is_default: false
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -2207,8 +2251,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000955100\",\"secret\":\"fixturedmtextertwilioauthtoken955100\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedmtextertwilioauthtoken955100\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedmtextertwilioauthtoken955100\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 955100
@@ -2221,8 +2265,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000955101\",\"secret\":\"fixturedmtexterday1twilioauthtoken955101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturedmtexterday1twilioauthtoken955101\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedmtexterday1twilioauthtoken955101\"}}" }}'
   enabled: true
   is_default: false
   max_per_day: 1
@@ -2236,7 +2280,7 @@
   name: Relay
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@dmsuspended.test\"}" }}'
   enabled: true
   is_default: true
@@ -2289,8 +2333,9 @@
   channel: 'email'
   provider: 'ses'
   config_encrypted: 'AZnMUwaTkHTMuc+0u74iFG4fLUTpi+5jBH365c7qUgPsU7zSb/N95VgnwdeoefxNKdSCov0gM4pQulE4uJFbb2IqEqlHpUDg+WrSoJYM9wvVltQ5Nv4yjr907djlWhuoiH+aFdIwjxjeDP5nAO01FW8='
-  preset: 'ses'
-  params_encrypted: 'AZnMUwb7OdEisGXFF8RpHNji8NTydnF9zrBIAsZOMvl0x2kVAhIAY4xPCpO+VjAIrebvxWWV2S6NIru0h4RYyqK9dOhik3R3EwJC8JQyq/a6mp4Yq3P5VwJaSQFWmL2dureM'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:acme-ses-events\"}" }}'
   ingest_key: 'omik_test_integrationacmeses-inrazedall'
   enabled: false
   is_default: false
@@ -2316,8 +2361,8 @@
   channel: 'telegram'
   provider: 'telegram'
   config_encrypted: 'AZnMUwY9FhSmvVBszVkCQ5hJg4/rLrvZZGnFjLuCRi/99Y/XaxGH/wceCkwpgc7Dvv4hDezlftA4lsB2w/c7C/+0v4c4fuKiofuNoKjfXj4X5l/vVKN3YV+0MGoqtithpExE33XmzabhSHXORboiS8Cd7l5InHG9pECrPtk6hSYw'
-  preset: 'telegram'
-  params_encrypted: 'AZnMUwZk8qqOlsaP5p6QkttDP40EJjQm5y8BF9o87Q1akINeyguqzDseiWFpt/rH2yj9Ii4xspxbHhy6Qo1L4dS3qogrA0DQOg=='
+  inbound_adapter: 'telegram'
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-acme-webhook-secret\"}}" }}'
   ingest_key: 'omik_test_integrationacmetelegram-inrazedall'
   enabled: true
   is_default: true
@@ -2343,8 +2388,8 @@
   channel: 'telegram'
   provider: 'telegram'
   config_encrypted: 'AZnMUwbtpwIQMMcyOv7YvH96Wrp2Vk0TqZXnWqHDS2UBruW9YYQwGQPOiXfRBqBxYqFTNOZOw4tzUiF2zxziYegBRhIZft779XHfkGNfscFzwIBVohsysPzlofP0hgDMVsSd7z3nlxol1VxYl8o/XMn+qyryVX6neAhjGZrAWrkLUg=='
-  preset: 'telegram'
-  params_encrypted: 'AZnMUwadAgWpGXyZn5eT94cuXUd9Fs081v8YbCKw4XN5rIIjyA4n+5rDwTuaT2CQgMJ2y3s6IS6o9nsQio7VZzDPQwV4ZbqF6Pg='
+  inbound_adapter: 'telegram'
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-quiet-webhook-secret\"}}" }}'
   ingest_key: 'omik_test_integrationquiettelegram-quiet'
   enabled: true
   is_default: false
@@ -2383,8 +2428,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"secret\":\"fixturejcsmstwilioauthtoken928020\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcsmstwilioauthtoken928020\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 928020
@@ -2397,8 +2442,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"secret\":\"fixturejcsmstwilioauthtoken928020\",\"from\":\"MG00000000000000000000000000928021\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcsmstwilioauthtoken928020\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 928020
@@ -2411,8 +2456,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"api_key_sid\":\"SK00000000000000000000000000928022\",\"secret\":\"fixturejcsmskeysecret928022\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcsmstwilioauthtoken928020\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 928020
@@ -2438,8 +2483,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928030\",\"secret\":\"fixturejcwindowtwilioauthtoken928030\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcwindowtwilioauthtoken928030\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcwindowtwilioauthtoken928030\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 928030
@@ -2453,8 +2498,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928040\",\"secret\":\"fixturejcwindowautotwilioauthtoken928040\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcwindowautotwilioauthtoken928040\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcwindowautotwilioauthtoken928040\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 928040
@@ -2521,8 +2566,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000938081\",\"secret\":\"fixtureorsmstwilioauthtoken938081\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixtureorsmstwilioauthtoken938081\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixtureorsmstwilioauthtoken938081\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 938080
@@ -2575,8 +2620,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928020\",\"api_key_sid\":\"SK00000000000000000000000000928024\",\"secret\":\"fixturejcsmskeysecret928024\",\"from\":\"Jc Shop\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejcsmstwilioauthtoken928020\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 928020
@@ -2590,8 +2635,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000928230\",\"secret\":\"fixturejccaptwilioauthtoken928230\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturejccaptwilioauthtoken928230\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturejccaptwilioauthtoken928230\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 928230
@@ -2618,8 +2663,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000938202\",\"secret\":\"fixtureorscenariostwilioauthtoken938202\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixtureorscenariostwilioauthtoken938202\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixtureorscenariostwilioauthtoken938202\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 938200
@@ -2632,8 +2677,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"9382:AAfixturetokenorscenariosbot0000000\",\"bot_id\":9382,\"username\":\"orscenarios_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-orscenarios-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-orscenarios-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 938200
@@ -2725,7 +2770,7 @@
   name: Relay
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\"}" }}'
   enabled: false
   is_default: true
@@ -2741,8 +2786,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"9194:AAfixturetokenjttelegrambota0000000\",\"bot_id\":9194,\"username\":\"jttelegram_a_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jttelegram-a-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jttelegram-a-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 919400
@@ -2755,8 +2800,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"9195:AAfixturetokenjttelegrambotb0000000\",\"bot_id\":9195,\"username\":\"jttelegram_b_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jttelegram-b-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jttelegram-b-webhook-secret\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 919400
@@ -2769,7 +2814,7 @@
   name: Relay
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\"}" }}'
   enabled: true
   is_default: true
@@ -2796,8 +2841,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000974010\",\"api_key_sid\":\"SK00000000000000000000000000974011\",\"secret\":\"fixturesqtwilioapikeysecret974011\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturesqtwilioauthtoken974010\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturesqtwilioauthtoken974010\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 974010
@@ -2889,8 +2934,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"922101:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922101,\"username\":\"jl_fixture_bot_922101\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922101\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922101\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 922101
@@ -2903,8 +2948,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"922102:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922102,\"username\":\"jl_fixture_bot_922102\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922102\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922102\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 922101
@@ -2917,8 +2962,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"922110:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922110,\"username\":\"jl_fixture_bot_922110\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922110\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922110\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 922110
@@ -2931,8 +2976,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"922111:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922111,\"username\":\"jl_fixture_bot_922111\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922111\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922111\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 922110
@@ -2945,8 +2990,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"922120:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922120,\"username\":\"jl_fixture_bot_922120\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922120\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922120\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 922120
@@ -2959,8 +3004,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"922121:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922121,\"username\":\"jl_fixture_bot_922121\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922121\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922121\"}}" }}'
   enabled: true
   is_default: false
   workspace_id: 922120
@@ -2973,8 +3018,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"922130:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922130,\"username\":\"jl_fixture_bot_922130\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922130\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922130\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 922130
@@ -2987,8 +3032,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"922140:AAfixturetokenjlbot0000000000000000\",\"bot_id\":922140,\"username\":\"jl_fixture_bot_922140\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-jl-webhook-secret-922140\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-jl-webhook-secret-922140\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 922140
@@ -3001,7 +3046,7 @@
   name: Relay
   channel: email
   provider: smtp
-  preset: generic
+  inbound_adapter: generic
   config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\"}" }}'
   enabled: true
   is_default: true
@@ -3016,8 +3061,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"995010:AAfixturetokentrackerasure00000000\",\"bot_id\":995010,\"username\":\"track_erasure_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-track-erasure-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-track-erasure-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 995010
@@ -3045,8 +3090,8 @@
   channel: 'sms'
   provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996000\",\"secret\":\"fixturepennanttwilioauthtoken996000\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: 'twilio'
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepennanttwilioauthtoken996000\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturepennanttwilioauthtoken996000\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 996000
@@ -3059,8 +3104,8 @@
   channel: 'sms'
   provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996001\",\"secret\":\"fixturepennantbaretwilioauthtoken996001\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: 'twilio'
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturepennantbaretwilioauthtoken996001\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturepennantbaretwilioauthtoken996001\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 996001
@@ -3074,8 +3119,8 @@
   channel: 'sms'
   provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996100\",\"secret\":\"fixturecartwheeltwilioauthtoken996100\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: 'twilio'
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturecartwheeltwilioauthtoken996100\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturecartwheeltwilioauthtoken996100\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 996100
@@ -3088,8 +3133,8 @@
   channel: 'sms'
   provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996101\",\"secret\":\"fixturecartwheelbaretwilioauthtoken996101\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: 'twilio'
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturecartwheelbaretwilioauthtoken996101\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturecartwheelbaretwilioauthtoken996101\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 996101
@@ -3103,8 +3148,8 @@
   channel: 'sms'
   provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000996200\",\"secret\":\"fixturelumentwilioauthtoken996200\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: 'twilio'
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturelumentwilioauthtoken996200\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturelumentwilioauthtoken996200\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 996200
@@ -3117,8 +3162,8 @@
   channel: 'telegram'
   provider: 'telegram'
   config_encrypted: '{{ encrypt "{\"token\":\"996201:AAfixturetokenlumenbot0000000000000\",\"bot_id\":996201,\"username\":\"lumen_fixture_bot\"}" }}'
-  preset: 'telegram'
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-lumen-webhook-secret\"}" }}'
+  inbound_adapter: 'telegram'
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-lumen-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 996200
@@ -3184,8 +3229,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"998200:AAfixturetokentgoneoftwo00000000000000\",\"bot_id\":998200,\"username\":\"tgoneoftwo_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgoneoftwo-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-tgoneoftwo-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 998200
@@ -3199,8 +3244,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"998210:AAfixturetokentgbothgranted00000000000000\",\"bot_id\":998210,\"username\":\"tgbothgranted_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgbothgranted-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-tgbothgranted-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 998210
@@ -3214,8 +3259,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"998220:AAfixturetokentgonedenied00000000000000\",\"bot_id\":998220,\"username\":\"tgonedenied_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgonedenied-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-tgonedenied-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 998220
@@ -3229,8 +3274,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"998230:AAfixturetokentgvisitor0000000000000\",\"bot_id\":998230,\"username\":\"tgvisitor_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-tgvisitor-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-tgvisitor-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 998230
@@ -3271,8 +3316,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001020001\",\"secret\":\"fixturetrackchannelstwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturetrackchannelstwilioauthtoken\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturetrackchannelstwilioauthtoken\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 1020001
@@ -3285,8 +3330,8 @@
   channel: telegram
   provider: telegram
   config_encrypted: '{{ encrypt "{\"token\":\"9602:AAfixturetokentrackchannelsbot00000\",\"bot_id\":9602,\"username\":\"trackchannels_fixture_bot\"}" }}'
-  preset: telegram
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-trackchannels-webhook-secret\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-trackchannels-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 1020001
@@ -3300,8 +3345,8 @@
   channel: sms
   provider: twilio
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001020004\",\"secret\":\"fixturetextscheduledtwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: twilio
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturetextscheduledtwilioauthtoken\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturetextscheduledtwilioauthtoken\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 1020004
@@ -3315,8 +3360,9 @@
   channel: email
   provider: ses
   config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAENVBROKEN\",\"from\":\"hello@envelopebroken.test\"}" }}'
-  preset: ses
-  params_encrypted: '{{ encrypt "{}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{}" }}'
   enabled: true
   is_default: true
   workspace_id: 1040001
@@ -3330,8 +3376,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay-sendrace.example.com\",\"port\":587,\"from\":\"hello@codebasics.dev\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 1040002
@@ -3345,8 +3391,8 @@
   channel: 'sms'
   provider: 'twilio'
   config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001050000\",\"secret\":\"fixturegrantingtwilioauthtoken1050000\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
-  preset: 'twilio'
-  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturegrantingtwilioauthtoken1050000\"}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturegrantingtwilioauthtoken1050000\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 1050000
@@ -3359,8 +3405,8 @@
   channel: 'telegram'
   provider: 'telegram'
   config_encrypted: '{{ encrypt "{\"token\":\"1050001:AAfixturetokengrantingbot00000000000\",\"bot_id\":1050001,\"username\":\"granting_fixture_bot\"}" }}'
-  preset: 'telegram'
-  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-granting-webhook-secret\"}" }}'
+  inbound_adapter: 'telegram'
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"fixture-granting-webhook-secret\"}}" }}'
   enabled: true
   is_default: true
   workspace_id: 1050000
@@ -3416,7 +3462,7 @@
   workspace_id: 1060032
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Declared: generic-Preset Integrations declaring no report kind, complaints, deliveries, and both in either order.
+# Declared: generic-adapter Integrations declaring no report kind, complaints, deliveries, and both in either order.
 - id: 1070005 # fixture: IntegrationDeclaredNone
   revision: 1
   ingest_key: omik_test_integrationdeclarednone
@@ -3424,8 +3470,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[]}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[]}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3438,8 +3484,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[\"complaint\"]}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"complaint\"]}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3452,8 +3498,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[\"delivery\"]}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"delivery\"]}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3466,8 +3512,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[\"delivery\",\"complaint\"]}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"delivery\",\"complaint\"]}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010
@@ -3480,8 +3526,8 @@
   channel: email
   provider: smtp
   config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
-  preset: generic
-  params_encrypted: '{{ encrypt "{\"secret\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\",\"reports\":[\"complaint\",\"delivery\"]}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"complaint\",\"delivery\"]}" }}'
   enabled: true
   is_default: false
   workspace_id: 1070010

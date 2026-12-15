@@ -84,7 +84,6 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.IntegrationsRegenerateKeyOperation:   {apitokens.ScopeIntegrationsWrite},
 	externalapi.IntegrationsUpdateOperation:          {apitokens.ScopeIntegrationsWrite},
 	externalapi.MessagesGetOperation:                 {apitokens.ScopeMessagesRead},
-	externalapi.PresetsListOperation:                 {apitokens.ScopeIntegrationsRead},
 	externalapi.RuleFiringsListOperation:             {apitokens.ScopeAutomationsRead},
 	externalapi.RulesCreateOperation:                 {apitokens.ScopeAutomationsWrite},
 	externalapi.RulesDeactivateOperation:             {apitokens.ScopeAutomationsWrite},

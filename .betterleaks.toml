@@ -20,7 +20,8 @@ paths = [
   '''^\.env\.test$''',
   '''^\.mise\.toml$''',
   '''^\.env\.docker\.sample$''',
-  # The built-in Presets' own tests carry throwaway secrets and their signatures.
+  # The built-in Presets' own tests carried throwaway secrets and their signatures: the files are gone,
+  # the history scan still reads them.
   '''^internal/(domain/sending/)?preset/builtin/(generic|postmark|mailgun|telegram)\.yaml$''',
 ]
 

@@ -21,7 +21,7 @@ module Sphericon
         BroadcastFailed: "broadcastFailed",
         WebhookDisabled: "webhookDisabled",
         SendingDomainNotBulkReady: "sendingDomainNotBulkReady",
-        IntegrationNoPreset: "integrationNoPreset",
+        IntegrationNoInboundAdapter: "integrationNoInboundAdapter",
         PostalAddressMissing: "postalAddressMissing"
       }.freeze
     end

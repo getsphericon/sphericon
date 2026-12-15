@@ -43,5 +43,4 @@ namespace Sphericon;
 @@mcp(CustomFields.list, #{ name: "custom_fields_list" });
 @@mcp(SendingDomains.list, #{ name: "sending_domains_list" });
 @@mcp(Integrations.list, #{ name: "integrations_list" });
-@@mcp(Presets.list, #{ name: "presets_list" });
 @@mcp(SendingDomainRates.list, #{ name: "sending_domains_rates" });

@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -92,14 +93,9 @@ func ConfigEncrypted(v string) predicate.Integration {
 	return predicate.Integration(sql.FieldEQ(FieldConfigEncrypted, v))
 }
 
-// Preset applies equality check predicate on the "preset" field. It's identical to PresetEQ.
-func Preset(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldPreset, v))
-}
-
-// ParamsEncrypted applies equality check predicate on the "params_encrypted" field. It's identical to ParamsEncryptedEQ.
-func ParamsEncrypted(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldParamsEncrypted, v))
+// InboundSettingsEncrypted applies equality check predicate on the "inbound_settings_encrypted" field. It's identical to InboundSettingsEncryptedEQ.
+func InboundSettingsEncrypted(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldEQ(FieldInboundSettingsEncrypted, v))
 }
 
 // IngestKey applies equality check predicate on the "ingest_key" field. It's identical to IngestKeyEQ.
@@ -507,154 +503,159 @@ func ConfigEncryptedContainsFold(v string) predicate.Integration {
 	return predicate.Integration(sql.FieldContainsFold(FieldConfigEncrypted, v))
 }
 
-// PresetEQ applies the EQ predicate on the "preset" field.
-func PresetEQ(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldPreset, v))
+// InboundAdapterEQ applies the EQ predicate on the "inbound_adapter" field.
+func InboundAdapterEQ(v inboundadapter.Adapter) predicate.Integration {
+	vc := v
+	return predicate.Integration(sql.FieldEQ(FieldInboundAdapter, vc))
 }
 
-// PresetNEQ applies the NEQ predicate on the "preset" field.
-func PresetNEQ(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldNEQ(FieldPreset, v))
+// InboundAdapterNEQ applies the NEQ predicate on the "inbound_adapter" field.
+func InboundAdapterNEQ(v inboundadapter.Adapter) predicate.Integration {
+	vc := v
+	return predicate.Integration(sql.FieldNEQ(FieldInboundAdapter, vc))
 }
 
-// PresetIn applies the In predicate on the "preset" field.
-func PresetIn(vs ...string) predicate.Integration {
-	return predicate.Integration(sql.FieldIn(FieldPreset, vs...))
+// InboundAdapterIn applies the In predicate on the "inbound_adapter" field.
+func InboundAdapterIn(vs ...inboundadapter.Adapter) predicate.Integration {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Integration(sql.FieldIn(FieldInboundAdapter, v...))
 }
 
-// PresetNotIn applies the NotIn predicate on the "preset" field.
-func PresetNotIn(vs ...string) predicate.Integration {
-	return predicate.Integration(sql.FieldNotIn(FieldPreset, vs...))
+// InboundAdapterNotIn applies the NotIn predicate on the "inbound_adapter" field.
+func InboundAdapterNotIn(vs ...inboundadapter.Adapter) predicate.Integration {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Integration(sql.FieldNotIn(FieldInboundAdapter, v...))
 }
 
-// PresetGT applies the GT predicate on the "preset" field.
-func PresetGT(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldGT(FieldPreset, v))
+// InboundAdapterIsNil applies the IsNil predicate on the "inbound_adapter" field.
+func InboundAdapterIsNil() predicate.Integration {
+	return predicate.Integration(sql.FieldIsNull(FieldInboundAdapter))
 }
 
-// PresetGTE applies the GTE predicate on the "preset" field.
-func PresetGTE(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldGTE(FieldPreset, v))
+// InboundAdapterNotNil applies the NotNil predicate on the "inbound_adapter" field.
+func InboundAdapterNotNil() predicate.Integration {
+	return predicate.Integration(sql.FieldNotNull(FieldInboundAdapter))
 }
 
-// PresetLT applies the LT predicate on the "preset" field.
-func PresetLT(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldLT(FieldPreset, v))
+// InboundFormEQ applies the EQ predicate on the "inbound_form" field.
+func InboundFormEQ(v inboundadapter.Form) predicate.Integration {
+	vc := v
+	return predicate.Integration(sql.FieldEQ(FieldInboundForm, vc))
 }
 
-// PresetLTE applies the LTE predicate on the "preset" field.
-func PresetLTE(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldLTE(FieldPreset, v))
+// InboundFormNEQ applies the NEQ predicate on the "inbound_form" field.
+func InboundFormNEQ(v inboundadapter.Form) predicate.Integration {
+	vc := v
+	return predicate.Integration(sql.FieldNEQ(FieldInboundForm, vc))
 }
 
-// PresetContains applies the Contains predicate on the "preset" field.
-func PresetContains(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldContains(FieldPreset, v))
+// InboundFormIn applies the In predicate on the "inbound_form" field.
+func InboundFormIn(vs ...inboundadapter.Form) predicate.Integration {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Integration(sql.FieldIn(FieldInboundForm, v...))
 }
 
-// PresetHasPrefix applies the HasPrefix predicate on the "preset" field.
-func PresetHasPrefix(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldHasPrefix(FieldPreset, v))
+// InboundFormNotIn applies the NotIn predicate on the "inbound_form" field.
+func InboundFormNotIn(vs ...inboundadapter.Form) predicate.Integration {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Integration(sql.FieldNotIn(FieldInboundForm, v...))
 }
 
-// PresetHasSuffix applies the HasSuffix predicate on the "preset" field.
-func PresetHasSuffix(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldHasSuffix(FieldPreset, v))
+// InboundFormIsNil applies the IsNil predicate on the "inbound_form" field.
+func InboundFormIsNil() predicate.Integration {
+	return predicate.Integration(sql.FieldIsNull(FieldInboundForm))
 }
 
-// PresetIsNil applies the IsNil predicate on the "preset" field.
-func PresetIsNil() predicate.Integration {
-	return predicate.Integration(sql.FieldIsNull(FieldPreset))
+// InboundFormNotNil applies the NotNil predicate on the "inbound_form" field.
+func InboundFormNotNil() predicate.Integration {
+	return predicate.Integration(sql.FieldNotNull(FieldInboundForm))
 }
 
-// PresetNotNil applies the NotNil predicate on the "preset" field.
-func PresetNotNil() predicate.Integration {
-	return predicate.Integration(sql.FieldNotNull(FieldPreset))
+// InboundSettingsEncryptedEQ applies the EQ predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedEQ(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldEQ(FieldInboundSettingsEncrypted, v))
 }
 
-// PresetEqualFold applies the EqualFold predicate on the "preset" field.
-func PresetEqualFold(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldEqualFold(FieldPreset, v))
+// InboundSettingsEncryptedNEQ applies the NEQ predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedNEQ(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldNEQ(FieldInboundSettingsEncrypted, v))
 }
 
-// PresetContainsFold applies the ContainsFold predicate on the "preset" field.
-func PresetContainsFold(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldContainsFold(FieldPreset, v))
+// InboundSettingsEncryptedIn applies the In predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedIn(vs ...string) predicate.Integration {
+	return predicate.Integration(sql.FieldIn(FieldInboundSettingsEncrypted, vs...))
 }
 
-// ParamsEncryptedEQ applies the EQ predicate on the "params_encrypted" field.
-func ParamsEncryptedEQ(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedNotIn applies the NotIn predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedNotIn(vs ...string) predicate.Integration {
+	return predicate.Integration(sql.FieldNotIn(FieldInboundSettingsEncrypted, vs...))
 }
 
-// ParamsEncryptedNEQ applies the NEQ predicate on the "params_encrypted" field.
-func ParamsEncryptedNEQ(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldNEQ(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedGT applies the GT predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedGT(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldGT(FieldInboundSettingsEncrypted, v))
 }
 
-// ParamsEncryptedIn applies the In predicate on the "params_encrypted" field.
-func ParamsEncryptedIn(vs ...string) predicate.Integration {
-	return predicate.Integration(sql.FieldIn(FieldParamsEncrypted, vs...))
+// InboundSettingsEncryptedGTE applies the GTE predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedGTE(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldGTE(FieldInboundSettingsEncrypted, v))
 }
 
-// ParamsEncryptedNotIn applies the NotIn predicate on the "params_encrypted" field.
-func ParamsEncryptedNotIn(vs ...string) predicate.Integration {
-	return predicate.Integration(sql.FieldNotIn(FieldParamsEncrypted, vs...))
+// InboundSettingsEncryptedLT applies the LT predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedLT(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldLT(FieldInboundSettingsEncrypted, v))
 }
 
-// ParamsEncryptedGT applies the GT predicate on the "params_encrypted" field.
-func ParamsEncryptedGT(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldGT(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedLTE applies the LTE predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedLTE(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldLTE(FieldInboundSettingsEncrypted, v))
 }
 
-// ParamsEncryptedGTE applies the GTE predicate on the "params_encrypted" field.
-func ParamsEncryptedGTE(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldGTE(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedContains applies the Contains predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedContains(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldContains(FieldInboundSettingsEncrypted, v))
 }
 
-// ParamsEncryptedLT applies the LT predicate on the "params_encrypted" field.
-func ParamsEncryptedLT(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldLT(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedHasPrefix applies the HasPrefix predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedHasPrefix(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldHasPrefix(FieldInboundSettingsEncrypted, v))
 }
 
-// ParamsEncryptedLTE applies the LTE predicate on the "params_encrypted" field.
-func ParamsEncryptedLTE(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldLTE(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedHasSuffix applies the HasSuffix predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedHasSuffix(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldHasSuffix(FieldInboundSettingsEncrypted, v))
 }
 
-// ParamsEncryptedContains applies the Contains predicate on the "params_encrypted" field.
-func ParamsEncryptedContains(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldContains(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedIsNil applies the IsNil predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedIsNil() predicate.Integration {
+	return predicate.Integration(sql.FieldIsNull(FieldInboundSettingsEncrypted))
 }
 
-// ParamsEncryptedHasPrefix applies the HasPrefix predicate on the "params_encrypted" field.
-func ParamsEncryptedHasPrefix(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldHasPrefix(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedNotNil applies the NotNil predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedNotNil() predicate.Integration {
+	return predicate.Integration(sql.FieldNotNull(FieldInboundSettingsEncrypted))
 }
 
-// ParamsEncryptedHasSuffix applies the HasSuffix predicate on the "params_encrypted" field.
-func ParamsEncryptedHasSuffix(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldHasSuffix(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedEqualFold applies the EqualFold predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedEqualFold(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldEqualFold(FieldInboundSettingsEncrypted, v))
 }
 
-// ParamsEncryptedIsNil applies the IsNil predicate on the "params_encrypted" field.
-func ParamsEncryptedIsNil() predicate.Integration {
-	return predicate.Integration(sql.FieldIsNull(FieldParamsEncrypted))
-}
-
-// ParamsEncryptedNotNil applies the NotNil predicate on the "params_encrypted" field.
-func ParamsEncryptedNotNil() predicate.Integration {
-	return predicate.Integration(sql.FieldNotNull(FieldParamsEncrypted))
-}
-
-// ParamsEncryptedEqualFold applies the EqualFold predicate on the "params_encrypted" field.
-func ParamsEncryptedEqualFold(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldEqualFold(FieldParamsEncrypted, v))
-}
-
-// ParamsEncryptedContainsFold applies the ContainsFold predicate on the "params_encrypted" field.
-func ParamsEncryptedContainsFold(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldContainsFold(FieldParamsEncrypted, v))
+// InboundSettingsEncryptedContainsFold applies the ContainsFold predicate on the "inbound_settings_encrypted" field.
+func InboundSettingsEncryptedContainsFold(v string) predicate.Integration {
+	return predicate.Integration(sql.FieldContainsFold(FieldInboundSettingsEncrypted, v))
 }
 
 // IngestKeyEQ applies the EQ predicate on the "ingest_key" field.

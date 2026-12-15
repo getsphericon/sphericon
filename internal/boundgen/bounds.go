@@ -523,6 +523,14 @@ var TransportOnly = []TransportBound{
 		Spec: site, Schema: "SiteSesConfigurationSet",
 		Doc: "is the console's SES configuration set, blank naming none: the module checks a name against SesConfigurationSet.",
 	},
+	{
+		Spec: site, Schema: "SnsTopicArn",
+		Doc: "is the form of an SNS topic ARN, which the contract alone refuses a write of: the Inbound adapter's settings carry it as the contract checked it.",
+	},
+	{
+		Spec: site, Schema: "BasicAuthUser",
+		Doc: "is a basic auth user name an Inbound adapter is posted with, never blank, which the contract alone refuses a write of.",
+	},
 	{Spec: external, Operation: "AuditEntries_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
 	{Spec: external, Operation: "Contacts_list", Parameter: limit, Doc: "is the size of a page of the Contacts a read returns."},
 	{Spec: external, Operation: "Confirmations_list", Parameter: limit, Doc: "is the size of a page of the Confirmations a read returns."},

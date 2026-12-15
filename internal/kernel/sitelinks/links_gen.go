@@ -367,11 +367,6 @@ func PostalAddressFormatsListCountries() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/postal-address-formats").Link()
 }
 
-// PresetsList is the link of GET /site/presets (SitePresets_list).
-func PresetsList() applink.Link {
-	return applink.NewEndpoint(paths.Site + "/presets").Link()
-}
-
 // PublicConfirmationsRead is the link of GET /site/confirmations/{token} (SitePublicConfirmations_read).
 func PublicConfirmationsRead(token string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/confirmations/{token}").Link(token)

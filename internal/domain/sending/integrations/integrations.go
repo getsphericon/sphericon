@@ -1,6 +1,6 @@
 // Package integrations is the domain module of a Workspace's sending-provider Integrations:
 // config validation, credential sealing, the default-per-channel rule, the provider's send quota
-// stored on the row and the View every surface answers with (the redacted config and params, the
+// stored on the row and the View every surface answers with (the redacted config and Inbound adapter, the
 // hook URL and the Provider limit). /site and /api only map it, so the two surfaces cannot diverge
 // on how a credential is stored, what is refused or what is shown. Deleting one is the use case
 // internal/usecase/integrationdeletion, which checks its Live use first (ADR 0102).
@@ -15,7 +15,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"maps"
 	"net/url"
 	"strings"
 	"time"
@@ -27,7 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -46,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -112,21 +112,22 @@ type Module struct {
 	bus     *events.Bus
 	cipher  *secrets.Cipher
 	catalog *messaging.Catalog
-	presets *preset.Registry
-	appURL  origin.Origin
-	confirm Confirmer
-	chats   *bindings.Chats
-	limits  *providerlimit.Module
-	now     func() time.Time
+	// adapters are the Inbound adapters the Instance has built in (ADR 0254).
+	adapters *inbound.Registry
+	appURL   origin.Origin
+	confirm  Confirmer
+	chats    *bindings.Chats
+	limits   *providerlimit.Module
+	now      func() time.Time
 }
 
-// New builds the module. presets is the Instance's Preset registry, appURL the public origin the
-// hook URLs are built from, confirm performs a Preset's confirm action (WebConfirmer; a test's
+// New builds the module. adapters is the Instance's Inbound adapters, appURL the public origin the
+// hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, presets *preset.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, now func() time.Time) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, adapters *inbound.Registry, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, now func() time.Time) *Module {
 	return &Module{
-		bus: bus, cipher: cipher, catalog: catalog, presets: presets, appURL: appURL, confirm: confirm,
+		bus: bus, cipher: cipher, catalog: catalog, adapters: adapters, appURL: appURL, confirm: confirm,
 		limits: limits, chats: chats, now: now,
 	}
 }
@@ -198,9 +199,8 @@ type CreateInput struct {
 	MaxPerSecond *int
 	MaxPerDay    *int
 	Config       ConfigInput
-	// Preset and Params are the inbound side (ADR 0037); Params without a Preset is refused.
-	Preset *string
-	Params map[string]any
+	// Inbound is the Inbound adapter to read callbacks with, and its settings (ADR 0254).
+	Inbound inbound.Settings
 }
 
 // UpdateInput is a patch of an Integration: a field that keeps leaves the stored value. A Provider
@@ -216,10 +216,9 @@ type UpdateInput struct {
 	MaxPerSecond patch.Field[int]
 	MaxPerDay    patch.Field[int]
 	Config       patch.Field[ConfigInput]
-	// Preset, Params and RetireSecrets edit the inbound side; see sealInbound. A Preset clears to
-	// none; Params are merged over the stored ones.
-	Preset        patch.Field[string]
-	Params        patch.Field[map[string]any]
+	// Inbound sets the Inbound adapter and its settings in full, or clears it; RetireSecrets drops
+	// the retiring value of every rotating secret (see sealInbound).
+	Inbound       patch.Field[inbound.Settings]
 	RetireSecrets bool
 }
 
@@ -243,10 +242,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 	if err != nil {
 		return View{}, err
 	}
-	in.Params = signedWithAuthToken(in.Config, in.Params)
-	if err := kind.preset.fits(patch.FromPtr(in.Preset), nil, in.Params); err != nil {
-		return View{}, err
-	}
+	in.Inbound = kind.adapters.defaulted(in.Inbound, in.Config)
 	isDefault, err := becomesDefault(ctx, s, provider, channel, in.IsDefault)
 	if err != nil {
 		return View{}, err
@@ -260,8 +256,10 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 		}
 	}
 	enabled := lo.FromPtrOr(in.Enabled, true)
-	presetName, params := kind.preset.of(in.Preset, in.Params)
-	inb, err := m.sealInbound(nil, inboundChange{preset: patch.FromPtr(presetName), params: params})
+	adapter, settings := kind.adapters.created(in.Inbound)
+	inb, err := m.sealInbound(nil, inboundChange{
+		adapter: setIf(adapter), adapterRule: kind.adapters,
+	})
 	if err != nil {
 		return View{}, err
 	}
@@ -270,7 +268,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 	if kind.hook != nil {
 		// The provider is pointed at the hook before the save: it refuses a wrong credential or a
 		// hook it cannot reach, and the save is refused with it.
-		c := connection{plaintext: plaintext, key: key, params: params, enabled: enabled}
+		c := connection{plaintext: plaintext, key: key, settings: settings, enabled: enabled}
 		if plaintext, undo, err = kind.hook.connect(m, ctx, c); err != nil {
 			return View{}, err
 		}
@@ -288,13 +286,14 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Vie
 			SetProvider(provider).
 			SetConfigEncrypted(sealed).
 			SetIngestKey(key).
-			SetNillablePreset(inb.preset).
+			SetNillableInboundAdapter(inb.adapter).
+			SetNillableInboundForm(inb.form).
 			SetEnabled(enabled).
 			SetIsDefault(isDefault).
 			SetNillableMaxPerSecond(in.MaxPerSecond).
 			SetNillableMaxPerDay(in.MaxPerDay)
 		if inb.sealed != nil {
-			create.SetParamsEncrypted(*inb.sealed)
+			create.SetInboundSettingsEncrypted(*inb.sealed)
 		}
 		if err := constraints.Write(ctx, ts, func() (err error) {
 			row, err = create.Save(ctx)
@@ -355,9 +354,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err != nil {
 		return View{}, err
 	}
-	if cfg, ok := in.Config.Get(); ok && in.Params.IsKeep() {
-		if params := signedWithAuthToken(cfg, nil); params != nil {
-			in.Params = patch.Set(params)
+	if cfg, ok := in.Config.Get(); ok && in.Inbound.IsKeep() {
+		if signed := signedWithAuthToken(cfg, nil); signed != nil {
+			in.Inbound = patch.Set(signed)
 		}
 	}
 
@@ -374,8 +373,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err := checkProviderLimit(in.MaxPerSecond.Ptr(), in.MaxPerDay.Ptr()); err != nil {
 		return View{}, err
 	}
-	params, _ := in.Params.Get()
-	if err := kind.preset.fits(in.Preset, row.Preset, params); err != nil {
+	if err := kind.adapters.fitsWrite(in.Inbound); err != nil {
 		return View{}, err
 	}
 	var edit configEdit
@@ -393,7 +391,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		return View{}, err
 	}
 
-	inb, err := m.sealInbound(row, inboundChange{preset: in.Preset, params: params, retireSecrets: in.RetireSecrets})
+	inb, err := m.sealInbound(row, inboundChange{
+		adapter: in.Inbound, retireSecrets: in.RetireSecrets, adapterRule: kind.adapters,
+	})
 	if err != nil {
 		return View{}, err
 	}
@@ -550,7 +550,7 @@ func (m *Module) sealEditedConfig(ctx context.Context, kind providerKind, row *e
 
 // applyEdit sets on upd what an Update changes: the validated name, the sealed config, the inbound
 // side and the plain settings the edit names.
-func applyEdit(upd *ent.IntegrationScopedUpdateOne, in UpdateInput, name, sealed *string, inb inbound) {
+func applyEdit(upd *ent.IntegrationScopedUpdateOne, in UpdateInput, name, sealed *string, inb inboundSide) {
 	if name != nil {
 		upd.SetName(*name)
 	}
@@ -560,10 +560,13 @@ func applyEdit(upd *ent.IntegrationScopedUpdateOne, in UpdateInput, name, sealed
 		upd.SetConfigEncrypted(*sealed)
 	}
 	if inb.apply {
-		if inb.preset == nil {
-			upd.ClearPreset().ClearParamsEncrypted()
+		if inb.adapter == nil {
+			upd.ClearInboundAdapter().ClearInboundForm().ClearInboundSettingsEncrypted()
 		} else {
-			upd.SetPreset(*inb.preset).SetParamsEncrypted(*inb.sealed)
+			upd.SetInboundAdapter(*inb.adapter).SetNillableInboundForm(inb.form).SetInboundSettingsEncrypted(*inb.sealed)
+			if inb.form == nil {
+				upd.ClearInboundForm()
+			}
 		}
 	}
 	in.MaxPerSecond.Apply(upd.SetMaxPerSecond, upd.ClearMaxPerSecond)
@@ -871,27 +874,26 @@ func becomesDefault(ctx context.Context, s *ent.Scoped, provider providers.Provi
 	return !kept, err
 }
 
-// authTokenParam is the `twilio` Preset's param its callbacks are verified with.
-const authTokenParam = "auth_token"
-
-// signedWithAuthToken is the params of a write whose config is a Twilio account that sends with its
-// Auth Token: Twilio signs the callbacks with that token too, so a token typed as the send secret is
-// also the `twilio` Preset's auth_token, unless the params give one. Any other write's params are as
-// given.
-func signedWithAuthToken(c ConfigInput, params map[string]any) map[string]any {
+// signedWithAuthToken is the twilio adapter a write names, given the adapter it names (nil: none)
+// and its config. A Twilio account that sends with its Auth Token has its callbacks signed with that
+// token too, so a token typed as the send secret is also the adapter's Auth Token, unless the write
+// gives one. Any other write's adapter is as given: nil when it names none.
+func signedWithAuthToken(c ConfigInput, given inbound.Settings) inbound.Settings {
 	if c.Twilio == nil || twilioKind(strings.TrimSpace(c.Twilio.APIKeySID)) != KindTwilioAuthToken {
-		return params
+		return given
+	}
+	if given != nil && given.Adapter() != inboundadapter.Twilio {
+		return given
 	}
 	secret := strings.TrimSpace(c.Twilio.Secret)
-	if given, _ := params[authTokenParam].(string); secret == "" || strings.TrimSpace(given) != "" {
-		return params
+	if given == nil && secret == "" {
+		return nil
 	}
-	out := maps.Clone(params)
-	if out == nil {
-		out = map[string]any{}
+	twilioSettings, _ := given.(inbound.TwilioSettings)
+	if secret != "" && strings.TrimSpace(twilioSettings.AuthToken.Current) == "" {
+		twilioSettings.AuthToken = inbound.NewSecret(secret)
 	}
-	out[authTokenParam] = secret
-	return out
+	return twilioSettings
 }
 
 // configError is a provider config the catalog refuses, worded by the catalog's own reason.
@@ -1038,4 +1040,12 @@ func redactInbox([]byte) (RedactedConfig, error) {
 // ASCII (ADR 0244), refused on the config's `from` field.
 func parseFrom(raw string) (emailaddress.Address, error) {
 	return validation.ParseEmail(validation.Nested(fieldname.Config, fieldname.From), raw)
+}
+
+// setIf is a patch that sets the settings a create names, and keeps (names nothing) when it names none.
+func setIf(s inbound.Settings) patch.Field[inbound.Settings] {
+	if s == nil {
+		return patch.Keep[inbound.Settings]()
+	}
+	return patch.Set(s)
 }

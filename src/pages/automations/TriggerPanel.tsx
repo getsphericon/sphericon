@@ -36,7 +36,7 @@ export function TriggerPanel({
 
   return (
     <Stack>
-      <Input.Wrapper label={t(($) => $.automations.triggerKindLabel)}>
+      <Input.Wrapper withBlockChildren label={t(($) => $.automations.triggerKindLabel)}>
         <SegmentedControl
           display="flex"
           data={TRIGGER_KINDS.map((kind) => ({ value: kind, label: kinds[kind] }))}

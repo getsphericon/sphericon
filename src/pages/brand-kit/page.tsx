@@ -225,6 +225,7 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
               </form.AppField>
             </SimpleGrid>
             <Input.Wrapper
+              withBlockChildren
               label={t(($) => $.brandKit.footerLabel)}
               description={t(($) => $.brandKit.footerDescription)}
             >

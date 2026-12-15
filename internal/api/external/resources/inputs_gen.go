@@ -22,6 +22,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	inbound "github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -635,6 +636,26 @@ func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.
 	// rulesFiringsFilter.Search: ignore
 	return rulesFiringsFilter
 }
+func (c *InputsImpl) GenericReportIn(source external.GenericReport) inbound.Report {
+	var inboundReport inbound.Report
+	switch source {
+	case external.GenericReportComplaint:
+		inboundReport = inbound.ReportComplaint
+	case external.GenericReportDelivery:
+		inboundReport = inbound.ReportDelivery
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return inboundReport
+}
+func (c *InputsImpl) GenericReportsIn(source []external.GenericReport) []inbound.Report {
+	var inboundReportList []inbound.Report
+	inboundReportList = make([]inbound.Report, len(source))
+	for i := 0; i < len(source); i++ {
+		inboundReportList[i] = c.GenericReportIn(source[i])
+	}
+	return inboundReportList
+}
 func (c *InputsImpl) HttpStepIn(source external.HttpStepInput) automationstep.HTTP {
 	var automationstepHTTP automationstep.HTTP
 	automationstepHTTP.Call = c.externalapiHttpStepInputToHttpspecCall(source)
@@ -654,8 +675,7 @@ func (c *InputsImpl) IntegrationCreate(source *external.CreateIntegrationInput) 
 			return integrationsCreateInput, err
 		}
 		integrationsCreateInput.Config = integrationsConfigInput
-		integrationsCreateInput.Preset = nilStringPtrIn((*source).Preset)
-		integrationsCreateInput.Params = objectIn((*source).Params)
+		integrationsCreateInput.Inbound = inboundPtrIn(c, (*source).Inbound)
 	}
 	return integrationsCreateInput, nil
 }
@@ -677,8 +697,7 @@ func (c *InputsImpl) IntegrationUpdate(source *external.UpdateIntegrationInput, 
 			return integrationsUpdateInput, err
 		}
 		integrationsUpdateInput.Config = patchField
-		integrationsUpdateInput.Preset = nilStringPatch((*source).Preset)
-		integrationsUpdateInput.Params = objectPatch((*source).Params)
+		integrationsUpdateInput.Inbound = inboundPatch(c, (*source).Inbound)
 		integrationsUpdateInput.RetireSecrets = boolIn((*source).RetireSecrets)
 	}
 	return integrationsUpdateInput, nil

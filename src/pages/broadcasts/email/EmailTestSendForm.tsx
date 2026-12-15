@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Box, Button, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -50,14 +50,22 @@ export function EmailTestSendForm({ path }: { path: { workspaceId: string; id: s
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack gap={4}>
-        <Group gap="xs" align="flex-end" wrap="nowrap">
-          <form.AppField name="email">
-            {(f) => <f.TextField type="email" label={t(($) => $.broadcasts.testSendEmailLabel)} />}
-          </form.AppField>
-          <Button type="submit" variant="default" loading={mutation.isPending}>
-            {t(($) => $.broadcasts.testSendButton)}
-          </Button>
-        </Group>
+        <form.AppField name="email">
+          {(f) => (
+            <f.TextField
+              type="email"
+              label={t(($) => $.broadcasts.testSendEmailLabel)}
+              inputContainer={(input) => (
+                <Group gap="xs" wrap="nowrap">
+                  <Box flex={1}>{input}</Box>
+                  <Button type="submit" variant="default" loading={mutation.isPending}>
+                    {t(($) => $.broadcasts.testSendButton)}
+                  </Button>
+                </Group>
+              )}
+            />
+          )}
+        </form.AppField>
         {mutation.data && (
           <Text size="sm" c="dimmed">
             {mutation.data.captured

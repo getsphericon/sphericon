@@ -65,9 +65,15 @@ const MaxHTTPActionsPerRule = 5 // Counts a Rule's http Actions among its Action
 // Domain errors returned by Module. Callers match with errors.Is.
 var (
 	// ErrInvalid: the Rule does not fit the rules of a Rule (no Trigger event, an unknown
-	// Action, a tag Action without a tag, a Condition that does not parse or does not fit
-	// the Contact schema). The wrapped message is safe to show to the author.
+	// Action, a Condition that does not parse or does not fit the Contact schema). The wrapped
+	// message is safe to show to the author. A refusal of one Action's field is reported under that
+	// field, which places it in its Action, so its message does not number the Action again.
 	ErrInvalid = validation.Refuse("rules: invalid rule", i18n.ErrorsRuleInvalid)
+	// ErrActionTagRequired: a tag Action without a tag, reported under that Action's tag.
+	ErrActionTagRequired = validation.Refuse("rules: a tag action needs a tag", i18n.ErrorsRuleActionTagRequired)
+	// ErrActionAutomationRequired: an enroll Action without an Automation, reported under that
+	// Action's automationId.
+	ErrActionAutomationRequired = validation.Refuse("rules: an enroll action needs an automation", i18n.ErrorsRuleActionAutomationRequired)
 	// ErrNotFound: no such Rule in this Workspace.
 	ErrNotFound = validation.NotFound("rules: rule not found", i18n.ErrorsRuleNotFound)
 	// ErrEventNotFound: no such Event in this Workspace (a dry run reads a stored Event).
@@ -372,7 +378,7 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 // whose Automation is gone.
 func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent.RuleVersion) error {
 	if len(v.Actions) == 0 {
-		return ErrInvalid.On("actions").With("a Rule needs at least one Action to be published")
+		return ErrInvalid.Reason("actions", "a rule needs at least one action to be published", "")
 	}
 	return requireAutomations(ctx, l, v.Actions)
 }
@@ -506,12 +512,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		case ruleaction.ApplyTag, ruleaction.RemoveTag:
 			tag := strings.TrimSpace(a.Tag)
 			if tag == "" {
-				return nil, ErrInvalid.On(actionField(i, "tag")).With(fmt.Sprintf("action %d: a tag action needs a tag", i+1))
+				return nil, ErrActionTagRequired.On(actionField(i, "tag"))
 			}
 			out = append(out, ruleaction.Action{Type: a.Type, Tag: tag})
 		case ruleaction.Enroll:
 			if a.AutomationID <= 0 {
-				return nil, ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: an enroll action needs an automation", i+1))
+				return nil, ErrActionAutomationRequired.On(actionField(i, "automationId"))
 			}
 			out = append(out, ruleaction.Action{Type: a.Type, AutomationID: a.AutomationID})
 		case ruleaction.HTTP:
@@ -520,7 +526,7 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 			}
 			sealed, err := m.sealHTTP(*a, prev)
 			if bad, ok := errors.AsType[httpcall.InvalidError](err); ok {
-				return nil, ErrInvalid.On(actionField(i, bad.Field)).With(fmt.Sprintf("action %d: %s", i+1, bad))
+				return nil, refuseAction(i, bad.Field, bad.Reason)
 			}
 			if err != nil {
 				return nil, err
@@ -535,6 +541,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		}
 	}
 	return out, nil
+}
+
+// refuseAction is ErrInvalid of field of the Action at index i for reason: under the field it says
+// reason alone, and as a whole it names the Action by its place.
+func refuseAction(i int, field, reason string) error {
+	return ErrInvalid.Reason(actionField(i, field), reason, validation.Message(ErrInvalid.With(fmt.Sprintf("action %d: %s", i+1, reason))))
 }
 
 // actionField is the request field of the Action at index i that a refusal is about: field is the
@@ -906,10 +918,10 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 		}
 		target, ok := kept[a.AutomationID]
 		if !ok {
-			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: automation %d not found", i+1, a.AutomationID))
+			return refuseAction(i, "automationId", fmt.Sprintf("automation %d not found", a.AutomationID))
 		}
 		if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
-			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: automation %q starts on a date, and a rule cannot enroll into it", i+1, target.Name))
+			return refuseAction(i, "automationId", fmt.Sprintf("automation %q starts on a date, and a rule cannot enroll into it", target.Name))
 		}
 	}
 	return nil

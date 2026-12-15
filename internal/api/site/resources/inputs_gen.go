@@ -41,6 +41,7 @@ import (
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	inbound "github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -938,6 +939,26 @@ func (c *InputsImpl) FrequencyCapIn(source site.FrequencyCapInput) workspaces.Fr
 	workspacesFrequencyCap.PeriodMinutes = frequencyCapPeriodMinutesIn(source.PeriodMinutes)
 	return workspacesFrequencyCap
 }
+func (c *InputsImpl) GenericReportIn(source site.GenericReport) inbound.Report {
+	var inboundReport inbound.Report
+	switch source {
+	case site.GenericReportComplaint:
+		inboundReport = inbound.ReportComplaint
+	case site.GenericReportDelivery:
+		inboundReport = inbound.ReportDelivery
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return inboundReport
+}
+func (c *InputsImpl) GenericReportsIn(source []site.GenericReport) []inbound.Report {
+	var inboundReportList []inbound.Report
+	inboundReportList = make([]inbound.Report, len(source))
+	for i := 0; i < len(source); i++ {
+		inboundReportList[i] = c.GenericReportIn(source[i])
+	}
+	return inboundReportList
+}
 func (c *InputsImpl) HttpStepIn(source site.HttpStepInput) automationstep.HTTP {
 	var automationstepHTTP automationstep.HTTP
 	automationstepHTTP.Call = c.siteapiHttpStepInputToHttpspecCall(source)
@@ -971,8 +992,7 @@ func (c *InputsImpl) IntegrationCreate(source *site.SiteCreateIntegrationInput) 
 			return integrationsCreateInput, err
 		}
 		integrationsCreateInput.Config = integrationsConfigInput
-		integrationsCreateInput.Preset = nilStringPtrIn((*source).Preset)
-		integrationsCreateInput.Params = objectIn((*source).Params)
+		integrationsCreateInput.Inbound = inboundPtrIn(c, (*source).Inbound)
 	}
 	return integrationsCreateInput, nil
 }
@@ -990,8 +1010,7 @@ func (c *InputsImpl) IntegrationCredentials(source *site.SiteSaveIntegrationCred
 			return integrationsUpdateInput, err
 		}
 		integrationsUpdateInput.Config = patchField
-		// integrationsUpdateInput.Preset: ignore
-		// integrationsUpdateInput.Params: ignore
+		// integrationsUpdateInput.Inbound: ignore
 		// integrationsUpdateInput.RetireSecrets: ignore
 	}
 	return integrationsUpdateInput, nil
@@ -1006,8 +1025,7 @@ func (c *InputsImpl) IntegrationUpdate(source *site.SiteUpdateIntegrationInput) 
 		integrationsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		integrationsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 		// integrationsUpdateInput.Config: ignore
-		integrationsUpdateInput.Preset = nilStringPatch((*source).Preset)
-		integrationsUpdateInput.Params = objectPatch((*source).Params)
+		integrationsUpdateInput.Inbound = inboundPatch(c, (*source).Inbound)
 		integrationsUpdateInput.RetireSecrets = boolIn((*source).RetireSecrets)
 	}
 	return integrationsUpdateInput, nil

@@ -1,4 +1,4 @@
-import { Button, Group } from '@mantine/core'
+import { Box, Button, Group } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -39,19 +39,22 @@ export function SmsTestSendForm({ path }: { path: { workspaceId: string; id: str
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>
-      <Group gap="xs" align="flex-end" wrap="nowrap">
-        <form.AppField name="phone">
-          {(f) => (
-            <f.PhoneField
-              label={t(($) => $.broadcasts.testSendPhoneLabel)}
-              description={t(($) => $.broadcasts.testSendPhoneHint)}
-            />
-          )}
-        </form.AppField>
-        <Button type="submit" variant="default" loading={mutation.isPending}>
-          {t(($) => $.broadcasts.testSendButton)}
-        </Button>
-      </Group>
+      <form.AppField name="phone">
+        {(f) => (
+          <f.PhoneField
+            label={t(($) => $.broadcasts.testSendPhoneLabel)}
+            description={t(($) => $.broadcasts.testSendPhoneHint)}
+            inputContainer={(input) => (
+              <Group gap="xs" wrap="nowrap">
+                <Box flex={1}>{input}</Box>
+                <Button type="submit" variant="default" loading={mutation.isPending}>
+                  {t(($) => $.broadcasts.testSendButton)}
+                </Button>
+              </Group>
+            )}
+          />
+        )}
+      </form.AppField>
     </SaveForm>
   )
 }
