@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -193,11 +194,11 @@ func TestAnEventOfTheInstanceNamesNoWorkspaceAndHasNoEventRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := logIDs(env.StoredEvents(t))
 
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.LinkRequested{
-		Action: events.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true,
+	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.LinkRequested{
+		Action: identityevents.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true,
 	}))
 
-	published := env.QueuedEnvelopes(t, events.NameUserPasswordResetRequested)
+	published := env.QueuedEnvelopes(t, identityevents.NameUserPasswordResetRequested)
 	workspaces := lo.Map(published, func(envelope events.Envelope, _ int) int64 { return envelope.WorkspaceID })
 	require.Equal(t, []int64{0}, workspaces)
 	stored := logIDs(env.StoredEvents(t))

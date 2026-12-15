@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -28,8 +29,8 @@ func requests(env *testhelper.TestEnv) *users.Requests {
 func published(t *testing.T, env *testhelper.TestEnv) []events.DomainEvent {
 	t.Helper()
 	return env.QueuedEvents(t,
-		events.NameUserPasswordResetRequested, events.NameUserVerificationRequested,
-		events.NameUserEmailChangeRequested, events.NameUserDeletionRequested, events.NameUserAddressClaimed)
+		identityevents.NameUserPasswordResetRequested, identityevents.NameUserVerificationRequested,
+		identityevents.NameUserEmailChangeRequested, identityevents.NameUserDeletionRequested, identityevents.NameUserAddressClaimed)
 }
 
 // ADR 0031: a known and an unknown address do the same work and each publish one request; only the
@@ -45,9 +46,9 @@ func TestAPasswordResetIsPublishedForEveryAddressAndDeliveredOnlyToAUser(t *test
 
 	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
-		&events.LinkRequested{Action: events.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true},
-		&events.LinkRequested{Action: events.NameUserPasswordResetRequested, Email: "nobody@example.com"},
-		&events.LinkRequested{Action: events.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail},
+		&identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true},
+		&identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, Email: "nobody@example.com"},
+		&identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail},
 	}, queued, "the second request of the address is past its budget; a blank address asks for nothing")
 }
 
@@ -64,12 +65,12 @@ func TestAVerificationIsDeliveredOnlyToAnUnverifiedUser(t *testing.T) {
 
 	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
-		&events.LinkRequested{
-			Action: events.NameUserVerificationRequested, UserID: fixtures.FreshUnverifiedUserID, Email: fixtures.FreshUnverifiedUserEmail,
+		&identityevents.LinkRequested{
+			Action: identityevents.NameUserVerificationRequested, UserID: fixtures.FreshUnverifiedUserID, Email: fixtures.FreshUnverifiedUserEmail,
 			BrowserHash: users.BrowserHash("browser-1"), Deliver: true,
 		},
-		&events.LinkRequested{
-			Action: events.NameUserVerificationRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail,
+		&identityevents.LinkRequested{
+			Action: identityevents.NameUserVerificationRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail,
 			BrowserHash: users.BrowserHash(""),
 		},
 	}, queued, "a Verified User's request is not delivered")
@@ -87,8 +88,8 @@ func TestAnEmailChangeAsksForTheLinkOrClaimsATakenAddress(t *testing.T) {
 
 	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
-		&events.LinkRequested{Action: events.NameUserEmailChangeRequested, UserID: fixtures.OwnerJohnID, Email: "john.new@example.com", Deliver: true},
-		&events.AddressClaimed{Email: fixtures.OwnerJaneEmail, Deliver: true},
+		&identityevents.LinkRequested{Action: identityevents.NameUserEmailChangeRequested, UserID: fixtures.OwnerJohnID, Email: "john.new@example.com", Deliver: true},
+		&identityevents.AddressClaimed{Email: fixtures.OwnerJaneEmail, Deliver: true},
 	}, queued)
 }
 
@@ -120,6 +121,6 @@ func TestADeletionLinkIsAskedOnlyByAUserWithNoPassword(t *testing.T) {
 	require.ErrorIs(t, err, users.ErrDeletionUsePassword)
 	queued := published(t, env)
 	assert.Equal(t, []events.DomainEvent{
-		&events.LinkRequested{Action: events.NameUserDeletionRequested, UserID: fixtures.ProviderOnlyPiaID, Email: fixtures.ProviderOnlyPiaEmail, Deliver: true},
+		&identityevents.LinkRequested{Action: identityevents.NameUserDeletionRequested, UserID: fixtures.ProviderOnlyPiaID, Email: fixtures.ProviderOnlyPiaEmail, Deliver: true},
 	}, queued)
 }

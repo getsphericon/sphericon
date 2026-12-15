@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -47,7 +48,7 @@ func (m *Module) verified(ctx context.Context, write func(tx *ent.Client, pub ev
 			return err
 		}
 		if usr.EmailProvenAt != nil {
-			return pub.Publish(ctx, &events.UserEmailConfirmed{UserID: usr.ID, OccurredAt: *usr.EmailProvenAt})
+			return pub.Publish(ctx, &identityevents.UserEmailConfirmed{UserID: usr.ID, OccurredAt: *usr.EmailProvenAt})
 		}
 		return nil
 	})
@@ -101,7 +102,7 @@ type PasswordReset struct {
 // `workspace.create` and `user.email_verify` in that Workspace's Audit log and returns the User. The address was just
 // proven, so it is a domain-join step (ADR 0051): a verified Join domain equal to its domain,
 // with the switch on, makes the User a `member` of that Workspace before the first Workspace is
-// created. The Sign-up is complete, so it publishes events.UserSignedUp, which welcomes the
+// created. The Sign-up is complete, so it publishes identityevents.UserSignedUp, which welcomes the
 // User. Landing is where the User goes next: the joined Workspace, else the first one.
 // users.ErrAlreadyVerified when the User is no longer Unverified (a used link).
 func (m *Module) VerifyEmail(ctx context.Context, in VerifyEmailInput) (*Verified, error) {
@@ -172,7 +173,7 @@ func (m *Module) ResetPasswordLink(ctx context.Context, token, password string) 
 // 0030): in one transaction it creates a User that is Verified at once with its password and the
 // Consent records of its answers (ADR 0062), and the first Workspace (users.FirstWorkspaceName),
 // exactly as VerifyEmail does. A taken address is users.ErrEmailTaken. SurveyDue marks the User as
-// owing the Sign-up survey. A closed sign-up is ErrSignupClosed, nothing created. The Sign-up is complete, so it publishes events.UserSignedUp, which
+// owing the Sign-up survey. A closed sign-up is ErrSignupClosed, nothing created. The Sign-up is complete, so it publishes identityevents.UserSignedUp, which
 // welcomes the User (ADR 0105).
 func (m *Module) SignUpVerified(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	// Verification is off: the address is recorded as verified, never proven, so nothing joins.
@@ -191,8 +192,8 @@ func (m *Module) SignUpVerified(ctx context.Context, n users.NewUser) (*ent.User
 }
 
 // signUpCompleted is the event of usr's completed Sign-up.
-func signUpCompleted(usr *ent.User) *events.UserSignedUp {
-	return &events.UserSignedUp{UserID: usr.ID, Email: usr.Email.String(), Name: usr.Name}
+func signUpCompleted(usr *ent.User) *identityevents.UserSignedUp {
+	return &identityevents.UserSignedUp{UserID: usr.ID, Email: usr.Email.String(), Name: usr.Name}
 }
 
 // CreateOwner is the Instance operator's way to make an Owner from a shell (ADR 0042): a

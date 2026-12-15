@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -305,6 +306,6 @@ func TestRecheckOfAPendingDomainChangesNothing(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, lost)
-	told := testhelper.Queued[*events.JoinDomainLost](t, env, events.NameJoinDomainLost)
+	told := testhelper.Queued[*identityevents.JoinDomainLost](t, env, identityevents.NameJoinDomainLost)
 	assert.Empty(t, told)
 }

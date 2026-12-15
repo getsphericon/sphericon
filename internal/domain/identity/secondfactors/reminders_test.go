@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -27,7 +27,7 @@ var (
 // remindedUsers are the Users of the reminders the test's sweeps claimed, in claim order.
 func remindedUsers(t *testing.T, env *testhelper.TestEnv) []int64 {
 	t.Helper()
-	reminders := testhelper.Queued[*events.SecondFactorReminderDue](t, env, events.NameMembershipSecondFactorReminderDue)
+	reminders := testhelper.Queued[*identityevents.SecondFactorReminderDue](t, env, identityevents.NameMembershipSecondFactorReminderDue)
 	ids := make([]int64, 0, len(reminders))
 	for _, due := range reminders {
 		m, err := env.Unscoped.Membership.Get(t.Context(), due.MembershipID)
@@ -77,7 +77,7 @@ func TestRemindDeadlinesPublishesTheDeadline(t *testing.T) {
 
 	reminded := remindedUsers(t, env)
 	require.Equal(t, []int64{fixtures.UmbrellaOwnerRitaID}, reminded)
-	due := testhelper.Queued[*events.SecondFactorReminderDue](t, env, events.NameMembershipSecondFactorReminderDue)
+	due := testhelper.Queued[*identityevents.SecondFactorReminderDue](t, env, identityevents.NameMembershipSecondFactorReminderDue)
 	reminder := due[0]
 	assert.True(t, ritaGraceEnds.Equal(reminder.Deadline))
 	assert.EqualValues(t, fixtures.UmbrellaID, reminder.WorkspaceID)

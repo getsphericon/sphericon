@@ -91,7 +91,7 @@ func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module
 // Workspace in the window does not block and is erased on schedule. Every Membership then goes
 // through its Workspace's scope with the User as actor of a `membership.delete` Audit entry, and
 // the User's Internal Contacts (ADR 0231) are erased in every Workspace that holds one, and the
-// deletion is applied, which publishes events.UserDeleted.
+// deletion is applied, which publishes identityevents.UserDeleted.
 func (uc *UseCase) Delete(ctx context.Context, req Request) error {
 	u, err := uc.users.DeletionSubject(ctx, req.UserID, req.Email)
 	if err != nil {

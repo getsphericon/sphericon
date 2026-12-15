@@ -1,4 +1,4 @@
-package events
+package identityevents
 
 import "time"
 

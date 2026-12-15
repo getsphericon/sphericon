@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -64,7 +65,7 @@ func TestPurgeEventJobsLeavesAnInvitationToTheContactsAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	const address = "erasable@example.com"
-	publishAlone(t, env, &events.InvitationCreated{WorkspaceID: fixtures.InitechID, InvitationID: 1, Email: address, Token: "invite"})
+	publishAlone(t, env, &identityevents.InvitationCreated{WorkspaceID: fixtures.InitechID, InvitationID: 1, Email: address, Token: "invite"})
 	publishAlone(t, env, &sendingevents.SmsStopObserved{WorkspaceID: fixtures.InitechID, Phone: "+14155550123", Via: events.UnsubscribedByKeyword, DedupID: "stop"})
 	publishAlone(t, env, hardBounce(fixtures.InitechID, fixtures.ContactErasableID, address, "bounce"))
 
@@ -74,5 +75,5 @@ func TestPurgeEventJobsLeavesAnInvitationToTheContactsAddress(t *testing.T) {
 	}))
 
 	left := lo.Uniq(lo.Map(env.QueuedEnvelopes(t), func(e events.Envelope, _ int) string { return e.Name }))
-	assert.Equal(t, []string{events.NameInvitationCreated}, left, "the bounce and the stop of the Contact's number go, the invitation stays")
+	assert.Equal(t, []string{identityevents.NameInvitationCreated}, left, "the bounce and the stop of the Contact's number go, the invitation stays")
 }

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -44,10 +45,10 @@ func Of(ev events.DomainEvent, envID string) *Fact {
 	// per occurrence: each delivery of one event is one occurrence, each event another.
 	occurrence := func(kind systemevent.ActivityKind) string { return string(kind) + ":" + envID }
 	switch e := ev.(type) {
-	case *events.UserSignUpStarted:
+	case *identityevents.UserSignUpStarted:
 		kind := systemevent.InstanceActivitySignupStarted
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, UserOnly: true, Key: string(kind) + ":" + id(e.UserID)}
-	case *events.UserEmailConfirmed:
+	case *identityevents.UserEmailConfirmed:
 		kind := systemevent.InstanceActivityEmailConfirmed
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, UserOnly: true, Key: string(kind) + ":" + id(e.UserID)}
 	case *events.WorkspaceCreated:

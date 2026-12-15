@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -45,8 +46,8 @@ func TestACommittedEnvsWriteIsSeenByAnotherConnectionOnceItCommits(t *testing.T)
 func TestACommittedEnvWorksTheJobsItsPublishQueued(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.LinkRequested{
-		Action: events.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true,
+	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.LinkRequested{
+		Action: identityevents.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Deliver: true,
 	}))
 
 	env.PerformEnqueuedJobs(t)

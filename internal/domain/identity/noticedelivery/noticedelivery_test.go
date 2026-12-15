@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -34,17 +35,17 @@ func TestALinkRequestMailsItsLink(t *testing.T) {
 		userID      int64
 		email, page string
 	}{
-		events.NameUserPasswordResetRequested: {fixtures.OwnerJohnID, fixtures.OwnerJohnEmail, "/reset-password?token="},
-		events.NameUserVerificationRequested:  {fixtures.FreshUnverifiedUserID, fixtures.FreshUnverifiedUserEmail, "/verify-email?token="},
-		events.NameUserEmailChangeRequested:   {fixtures.OwnerJohnID, "john.new@example.com", "/confirm-email-change?token="},
+		identityevents.NameUserPasswordResetRequested: {fixtures.OwnerJohnID, fixtures.OwnerJohnEmail, "/reset-password?token="},
+		identityevents.NameUserVerificationRequested:  {fixtures.FreshUnverifiedUserID, fixtures.FreshUnverifiedUserEmail, "/verify-email?token="},
+		identityevents.NameUserEmailChangeRequested:   {fixtures.OwnerJohnID, "john.new@example.com", "/confirm-email-change?token="},
 		// Only a User with no password confirms a deletion with a link (ADR 0050).
-		events.NameUserDeletionRequested: {fixtures.ProviderOnlyPiaID, fixtures.ProviderOnlyPiaEmail, "/delete-account?token="},
+		identityevents.NameUserDeletionRequested: {fixtures.ProviderOnlyPiaID, fixtures.ProviderOnlyPiaEmail, "/delete-account?token="},
 	}
 	for action, c := range cases {
 		t.Run(action, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
-			publish(t, env, &events.LinkRequested{Action: action, UserID: c.userID, Email: c.email, Deliver: true})
+			publish(t, env, &identityevents.LinkRequested{Action: action, UserID: c.userID, Email: c.email, Deliver: true})
 
 			msgs := env.SystemMail.Messages()
 			to := testhelper.MailRecipients(msgs)
@@ -59,9 +60,9 @@ func TestALinkRequestMailsItsLink(t *testing.T) {
 func TestALinkRequestThatIsNotDeliveredMailsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	publish(t, env, &events.LinkRequested{Action: events.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail})
-	publish(t, env, &events.LinkRequested{Action: events.NameUserPasswordResetRequested, Email: "nobody@example.com", Deliver: true})
-	publish(t, env, &events.LinkRequested{Action: events.NameUserPasswordResetRequested, UserID: 999999, Email: "gone@example.com", Deliver: true})
+	publish(t, env, &identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail})
+	publish(t, env, &identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, Email: "nobody@example.com", Deliver: true})
+	publish(t, env, &identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, UserID: 999999, Email: "gone@example.com", Deliver: true})
 
 	assert.Empty(t, env.SystemMail.Messages())
 }
@@ -71,8 +72,8 @@ func TestALinkRequestThatIsNotDeliveredMailsNothing(t *testing.T) {
 func TestTheTakenAddressNoticeCarriesNoToken(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	publish(t, env, &events.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: true})
-	publish(t, env, &events.AddressClaimed{Email: fixtures.OwnerJaneEmail})
+	publish(t, env, &identityevents.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: true})
+	publish(t, env, &identityevents.AddressClaimed{Email: fixtures.OwnerJaneEmail})
 
 	msgs := env.SystemMail.Messages()
 	to := testhelper.MailRecipients(msgs)
@@ -86,8 +87,8 @@ func TestTheTakenAddressNoticeCarriesNoToken(t *testing.T) {
 func TestACompletedSignUpIsWelcomed(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	publish(t, env, &events.UserSignedUp{UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Name: "Wendy"})
-	publish(t, env, &events.UserSignedUp{UserID: fixtures.OwnerJaneID, Email: fixtures.OwnerJaneEmail})
+	publish(t, env, &identityevents.UserSignedUp{UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail, Name: "Wendy"})
+	publish(t, env, &identityevents.UserSignedUp{UserID: fixtures.OwnerJaneID, Email: fixtures.OwnerJaneEmail})
 
 	msgs := env.SystemMail.Messages()
 	to := testhelper.MailRecipients(msgs)
@@ -101,7 +102,7 @@ func TestACompletedSignUpIsWelcomed(t *testing.T) {
 func TestASecondFactorResetIsMailedToTheMember(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	publish(t, env, &events.SecondFactorReset{UserID: fixtures.SecondFactorSamID, Email: fixtures.SecondFactorSamEmail})
+	publish(t, env, &identityevents.SecondFactorReset{UserID: fixtures.SecondFactorSamID, Email: fixtures.SecondFactorSamEmail})
 
 	msgs := env.SystemMail.Messages()
 	to := testhelper.MailRecipients(msgs)
@@ -118,8 +119,8 @@ func TestASecondFactorResetIsMailedToTheMember(t *testing.T) {
 func TestAnInvitationMailsItsLink(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	publish(t, env, &events.InvitationCreated{WorkspaceID: fixtures.AcmeID, InvitationID: 1, Email: "i@example.com", Token: "tok-1", InvitedBy: fixtures.OwnerJohnID})
-	publish(t, env, &events.InvitationCreated{WorkspaceID: fixtures.AcmeID, InvitationID: 2, Email: "j@example.com", Token: "tok-2", InvitedBy: 999999})
+	publish(t, env, &identityevents.InvitationCreated{WorkspaceID: fixtures.AcmeID, InvitationID: 1, Email: "i@example.com", Token: "tok-1", InvitedBy: fixtures.OwnerJohnID})
+	publish(t, env, &identityevents.InvitationCreated{WorkspaceID: fixtures.AcmeID, InvitationID: 2, Email: "j@example.com", Token: "tok-2", InvitedBy: 999999})
 
 	msgs := env.SystemMail.Messages()
 	to := testhelper.MailRecipients(msgs)
@@ -189,7 +190,7 @@ func TestASuspensionNoticeNamesSystemOrSphericonStaffAsTheActor(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
-			publish(t, env, &events.WorkspaceSuspended{WorkspaceID: tc.id})
+			publish(t, env, &identityevents.WorkspaceSuspended{WorkspaceID: tc.id})
 
 			msgs := env.SystemMail.Messages()
 			to := testhelper.MailRecipients(msgs)
@@ -207,7 +208,7 @@ func TestALiftedSuspensionTellsNobody(t *testing.T) {
 	// test writes: the lift is the operation under test: it must tell nobody, and neither must the notice of the suspension it lifted, handled after it
 	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.ThawingID, suspension.CLI)
 	require.NoError(t, err)
-	publish(t, env, &events.WorkspaceSuspended{WorkspaceID: fixtures.ThawingID})
+	publish(t, env, &identityevents.WorkspaceSuspended{WorkspaceID: fixtures.ThawingID})
 
 	assert.Empty(t, env.SystemMail.Messages())
 }

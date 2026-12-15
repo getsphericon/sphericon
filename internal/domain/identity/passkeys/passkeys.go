@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -225,7 +226,7 @@ type RemoveInput struct {
 
 // Remove deletes the Passkey in.ID of the User u once they prove their identity with in.Proof
 // (users.Module.ProveIdentity), and bumps the session epoch, ending every session of the User, in
-// one transaction, which publishes events.PasskeyChange (the owner is told, ADR 0105).
+// one transaction, which publishes identityevents.PasskeyChange (the owner is told, ADR 0105).
 // ErrPasskeyNotFound when the Passkey is not theirs; ErrLastSignIn when it is the last way the
 // User can sign in.
 func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Removal, error) {
@@ -268,7 +269,7 @@ func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Remov
 			return err
 		}
 		removal = Removal{User: saved, Passkey: row, NoneLeft: !others}
-		return pub.Publish(ctx, &events.PasskeyChange{Action: events.NameUserPasskeyRemoved, UserID: held.ID, Email: held.Email.String(), Name: row.Name})
+		return pub.Publish(ctx, &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyRemoved, UserID: held.ID, Email: held.Email.String(), Name: row.Name})
 	})
 	if err != nil {
 		return Removal{}, err
@@ -332,7 +333,7 @@ type Registration struct {
 // FinishRegistration completes the ceremony begun for the User u and stores the Passkey under its
 // name (checked first), once the User proves their identity with in.Proof
 // (users.Module.ProveIdentity). One transaction spends the
-// challenge, stores the Passkey and publishes events.PasskeyChange (the owner is told, ADR 0105);
+// challenge, stores the Passkey and publishes identityevents.PasskeyChange (the owner is told, ADR 0105);
 // it returns the stored Passkey. The session
 // epoch stays: a new way to sign in takes nothing from the sessions already open (ADR 0052).
 //
@@ -406,7 +407,7 @@ func (p *Module) finishRegistration(ctx context.Context, userID int64, ceremony 
 		}); err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &events.PasskeyChange{Action: events.NameUserPasskeyAdded, UserID: u.ID, Email: u.Email.String(), Name: row.Name})
+		return pub.Publish(ctx, &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded, UserID: u.ID, Email: u.Email.String(), Name: row.Name})
 	})
 	if err != nil {
 		return nil, err

@@ -997,7 +997,7 @@ examples:
     to: internal/usecase/contacterasure/contacterasure.go
     expect: rejected
     because: no other use case imports Contact Erasure
-  - from: internal/infra/events/account.go
+  - from: internal/infra/events/identityevents/account.go
     to: internal/domain/contacts/contacts/bounds.go
     expect: rejected
     because: the bus imports no domain module

@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -125,7 +126,7 @@ type Issued struct {
 // expiry, role), and records `invitation.create` in
 // the same transaction. It generates the one-time token, stores only its hash, sets
 // the expiry InviteTokenTTL ahead and returns it with the raw token for the caller's link;
-// the token itself is never logged. It publishes events.InvitationCreated in the same
+// the token itself is never logged. It publishes identityevents.InvitationCreated in the same
 // transaction, which mails the invitee their link (ADR 0105). A bad address is refused by the
 // account email rule (validation.AccountEmail); ErrAlreadyMember when the address already has a
 // Membership in the Workspace.
@@ -178,7 +179,7 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		}); err != nil {
 			return err
 		}
-		return pub.Publish(ctx, &events.InvitationCreated{
+		return pub.Publish(ctx, &identityevents.InvitationCreated{
 			WorkspaceID: s.WorkspaceID(), InvitationID: inv.ID, Email: lo.FromPtr(inv.Email).String(), Token: token, InvitedBy: in.InvitedBy,
 		})
 	})

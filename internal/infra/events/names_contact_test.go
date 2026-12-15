@@ -10,15 +10,16 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 )
 
 // notAContact are the events whose address names a User or an invitee of the Workspace, never a
 // Contact: Erasure leaves their jobs queued (PurgeEventJobs).
 var notAContact = []string{
-	events.NameInvitationCreated, events.NameUserAddressClaimed, events.NameUserDeleted,
-	events.NameUserDeletionRequested, events.NameUserEmailChangeRequested, events.NameUserEmailChanged, events.NameUserPasswordChanged, events.NameUserIdentityLinked,
-	events.NameUserPasskeyAdded, events.NameUserPasskeyRemoved, events.NameUserPasswordResetRequested,
-	events.NameUserSecondFactorReset, events.NameUserSignedUp, events.NameUserVerificationRequested,
+	identityevents.NameInvitationCreated, identityevents.NameUserAddressClaimed, identityevents.NameUserDeleted,
+	identityevents.NameUserDeletionRequested, identityevents.NameUserEmailChangeRequested, identityevents.NameUserEmailChanged, identityevents.NameUserPasswordChanged, identityevents.NameUserIdentityLinked,
+	identityevents.NameUserPasskeyAdded, identityevents.NameUserPasskeyRemoved, identityevents.NameUserPasswordResetRequested,
+	identityevents.NameUserSecondFactorReset, identityevents.NameUserSignedUp, identityevents.NameUserVerificationRequested,
 }
 
 // carriesAPerson reports whether the events of name have a field that names a person: an id of a

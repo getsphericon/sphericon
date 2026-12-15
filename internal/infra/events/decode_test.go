@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -31,23 +32,23 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		events.NameCollected,
 		events.NameAuditEntry,
 		sendingevents.NameTrackingDomainChanged,
-		events.NameUserVerificationRequested,
-		events.NameUserPasswordResetRequested,
-		events.NameUserEmailChangeRequested,
-		events.NameUserDeletionRequested,
-		events.NameUserAddressClaimed,
-		events.NameUserSignedUp,
-		events.NameUserEmailChanged, events.NameUserPasswordChanged, events.NameUserIdentityLinked,
-		events.NameUserDeleted,
-		events.NameUserPasskeyAdded,
-		events.NameUserPasskeyRemoved,
-		events.NameUserSecondFactorReset,
-		events.NameInvitationCreated,
-		events.NameWorkspaceSecondFactorRequired,
-		events.NameMembershipSecondFactorReminderDue,
-		events.NameWorkspaceSuspended,
+		identityevents.NameUserVerificationRequested,
+		identityevents.NameUserPasswordResetRequested,
+		identityevents.NameUserEmailChangeRequested,
+		identityevents.NameUserDeletionRequested,
+		identityevents.NameUserAddressClaimed,
+		identityevents.NameUserSignedUp,
+		identityevents.NameUserEmailChanged, identityevents.NameUserPasswordChanged, identityevents.NameUserIdentityLinked,
+		identityevents.NameUserDeleted,
+		identityevents.NameUserPasskeyAdded,
+		identityevents.NameUserPasskeyRemoved,
+		identityevents.NameUserSecondFactorReset,
+		identityevents.NameInvitationCreated,
+		identityevents.NameWorkspaceSecondFactorRequired,
+		identityevents.NameMembershipSecondFactorReminderDue,
+		identityevents.NameWorkspaceSuspended,
 		events.NameWorkspaceAbuseWarned,
-		events.NameJoinDomainLost,
+		identityevents.NameJoinDomainLost,
 		sendingevents.NameSendingDomainVerificationLost,
 		sendingevents.NameTrackingDomainReplaced,
 		sendingevents.NameTrackingDomainRemoved,

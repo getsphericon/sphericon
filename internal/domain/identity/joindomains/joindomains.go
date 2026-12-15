@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -72,7 +73,7 @@ type Module struct {
 
 // New builds the module. lookup is the injectable TXT resolver Sending domain
 // verification uses; now is the clock the check times are stamped with. A Workspace that loses a
-// verified domain publishes events.JoinDomainLost in the transaction of the loss, which tells its
+// verified domain publishes identityevents.JoinDomainLost in the transaction of the loss, which tells its
 // Owners (ADR 0105).
 func New(unscoped *ent.Unscoped, bus *events.Bus, lookup domainname.TXTLookup, now func() time.Time) *Module {
 	return &Module{unscoped: unscoped, bus: bus, lookup: lookup, now: now}
@@ -218,7 +219,7 @@ func (m *Module) Due(ctx context.Context, limit int) ([]*ent.JoinDomain, error) 
 
 // Recheck re-reads a verified domain's TXT record. A record that is gone (or carries
 // another value) reverts the domain to unverified at once, under the system actor, and
-// publishes events.JoinDomainLost in the same transaction; it reports whether it did. Only the
+// publishes identityevents.JoinDomainLost in the same transaction; it reports whether it did. Only the
 // verification it read is reverted: one made since (the domain handed over and verified again)
 // stays. A resolver failure is returned and changes nothing, so the job retries. A domain that is
 // not verified (it changed since the job was queued) is left alone. Memberships are never touched.
@@ -262,8 +263,8 @@ func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) (bool, er
 }
 
 // lost is the event of the Join domain row, as it was read, losing its verification.
-func lost(row *ent.JoinDomain) *events.JoinDomainLost {
-	return &events.JoinDomainLost{WorkspaceID: row.WorkspaceID, JoinDomainID: row.ID, Domain: row.Domain, Record: RecordOf(row).Host}
+func lost(row *ent.JoinDomain) *identityevents.JoinDomainLost {
+	return &identityevents.JoinDomainLost{WorkspaceID: row.WorkspaceID, JoinDomainID: row.ID, Domain: row.Domain, Record: RecordOf(row).Host}
 }
 
 // Holder returns the Join domain row that has the domain verified, across every

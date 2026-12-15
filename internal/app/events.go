@@ -2,6 +2,7 @@ package app
 
 import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 )
@@ -16,5 +17,6 @@ func EventRegistry() *events.Registry {
 	events.Register(r)
 	sendingevents.Register(r)
 	orchestrationevents.Register(r)
+	identityevents.Register(r)
 	return r
 }

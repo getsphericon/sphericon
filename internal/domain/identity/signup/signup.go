@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
@@ -156,12 +157,12 @@ func (m *Module) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, erro
 	// hash or the address is verified, and it trusts the Sign-up browser drawn here. A Verified
 	// User draws the same browser, and the notice to its owner carries no token.
 	browser, browserHash := newBrowser()
-	var request events.DomainEvent = &events.LinkRequested{
-		Action: events.NameUserVerificationRequested, UserID: usr.ID, Email: usr.Email.String(),
+	var request events.DomainEvent = &identityevents.LinkRequested{
+		Action: identityevents.NameUserVerificationRequested, UserID: usr.ID, Email: usr.Email.String(),
 		BrowserHash: browserHash, SessionEpoch: usr.SessionEpoch, Deliver: true,
 	}
 	if usr.EmailVerifiedAt != nil {
-		request = &events.AddressClaimed{Email: usr.Email.String(), Deliver: true}
+		request = &identityevents.AddressClaimed{Email: usr.Email.String(), Deliver: true}
 	}
 	if !cfg.SystemSender && usr.EmailVerifiedAt == nil {
 		// The operator's alert: links requested after a sender is configured go out.
@@ -270,7 +271,7 @@ func (m *Module) createUnverified(ctx context.Context, n users.NewUser) (*ent.Us
 
 // signUpVerified is a Sign-up on an Instance that does not require email verification: the
 // User is Verified with its first Workspace at once, and the Sign-up completes as it does after
-// a verification link (events.UserSignedUp, which welcomes the User). No session starts; the
+// a verification link (identityevents.UserSignedUp, which welcomes the User). No session starts; the
 // User signs in next. An address that belongs to a User is users.ErrEmailTaken, and nothing is
 // created: with no mail to tell the owner, the Taken address is the answer (ADR 0031's one
 // exception).
