@@ -5,7 +5,7 @@ import type { SiteNewPeoplePoint } from '../../../generated/site/types.gen.ts'
 type Source = Exclude<keyof SiteNewPeoplePoint, 'date'>
 
 // useNewPeopleSeries is the Contact sources of the New people series with their labels and
-// colours, so the report and the overview's Contacts card draw them alike.
+// colours, so the report and the overview's Contacts card name them alike.
 export function useNewPeopleSeries(): { name: Source; label: string; color: string }[] {
   const { t } = useTranslation()
   return [

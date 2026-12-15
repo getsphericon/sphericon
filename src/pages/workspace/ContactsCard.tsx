@@ -1,5 +1,4 @@
-import { BarChart } from '@mantine/charts'
-import { Badge, Grid, Group, Stack, Text } from '@mantine/core'
+import { SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -37,9 +36,9 @@ function Figure({
 }
 
 // ContactsCard is the period's audience, which every Channel shares (ADR 0211): how many Contacts
-// the Workspace has and how many the period added, against the previous period, and the period's
-// new Contacts per day by source from the New people report, drawn as the report draws them. It
-// is absent until the first Contact, and its chart until the period adds one.
+// the Workspace has and how many the period added, against the previous period, then the period's
+// new Contacts by source from the New people report, each with its share of them. The figures fill
+// one row; the per-day chart is the report's, one link away. It is absent until the first Contact.
 export function ContactsCard({
   workspaceId,
   range,
@@ -50,7 +49,7 @@ export function ContactsCard({
   overview: SiteAnalyticsOverview
 }) {
   const { t } = useTranslation()
-  const { formatChange, formatDay, formatNumber } = useFormat()
+  const { formatChange, formatNumber, formatPercent } = useFormat()
   const series = useNewPeopleSeries()
   const people = useSuspenseQuery(
     siteAnalyticsNewPeopleOptions({ path: { workspaceId }, query: { range } }),
@@ -71,54 +70,31 @@ export function ContactsCard({
           {t(($) => $.overview.contacts.report)}
         </AnchorLink>
       </PageHeader>
-      <Grid gap="xl">
-        <Grid.Col span={{ base: 12, md: 4 }}>
-          <Stack gap="md">
-            <Figure
-              label={t(($) => $.overview.contacts.total)}
-              value={
-                <AnchorLink to={contactsRoute.to} params={{ workspaceId }} inherit>
-                  {formatNumber(contacts.total)}
-                </AnchorLink>
-              }
-            />
-            <Figure
-              label={t(($) => $.overview.contacts.new)}
-              value={formatNumber(current.newContacts)}
-            >
-              <Text size="xs" c="dimmed">
-                {t(($) => $.overview.previous[range])}: {formatNumber(previous.newContacts)}
-                {change === null ? null : ` (${change})`}
-              </Text>
-            </Figure>
-            {bySource.length > 0 && (
-              <Stack gap={4}>
-                {bySource.map((s) => (
-                  <Group key={s.name} justify="space-between" gap="xs">
-                    <Badge variant="dot" color={s.color} size="sm" tt="none" fw={400}>
-                      {s.label}
-                    </Badge>
-                    <Text size="sm">{formatNumber(s.count)}</Text>
-                  </Group>
-                ))}
-              </Stack>
-            )}
-          </Stack>
-        </Grid.Col>
-        {current.newContacts > 0 && (
-          <Grid.Col span={{ base: 12, md: 8 }}>
-            <BarChart
-              h={180}
-              data={people.timeseries}
-              dataKey="date"
-              type="stacked"
-              xAxisProps={{ tickFormatter: formatDay }}
-              valueFormatter={formatNumber}
-              series={series}
-            />
-          </Grid.Col>
-        )}
-      </Grid>
+      <SimpleGrid cols={{ base: 2, md: 2 + bySource.length }} spacing="xl" verticalSpacing="lg">
+        <Figure
+          label={t(($) => $.overview.contacts.total)}
+          value={
+            <AnchorLink to={contactsRoute.to} params={{ workspaceId }} inherit>
+              {formatNumber(contacts.total)}
+            </AnchorLink>
+          }
+        />
+        <Figure label={t(($) => $.overview.contacts.new)} value={formatNumber(current.newContacts)}>
+          <Text size="xs" c="dimmed">
+            {t(($) => $.overview.previous[range])}: {formatNumber(previous.newContacts)}
+            {change === null ? null : ` (${change})`}
+          </Text>
+        </Figure>
+        {bySource.map((s) => (
+          <Figure key={s.name} label={s.label} value={formatNumber(s.count)}>
+            <Text size="xs" c="dimmed">
+              {t(($) => $.overview.contacts.share, {
+                share: formatPercent(s.count / current.newContacts),
+              })}
+            </Text>
+          </Figure>
+        ))}
+      </SimpleGrid>
     </Stack>
   )
 }
