@@ -645,6 +645,12 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 	// The Brand kit is read once, and only when a step takes its style.
 	kitStyle := sync.OnceValues(func() (emailblocks.Style, error) { return m.kits.StyleOr(ctx, s, nil) })
 	return automationstep.Map(steps, func(_ int, st *automationstep.Step) (automationstep.Step, error) {
+		if sp, isSplit := st.Payload.(automationstep.Split); isSplit && sp.ConversionWindowDays == 0 {
+			// A Split saved with no Conversion window gets the contract's default (ADR 0192): the module
+			// applies it, so every driver that leaves it out meets it once.
+			sp.ConversionWindowDays = bounds.SplitConversionWindowDefault
+			return automationstep.Step{ID: st.ID, Payload: sp}, nil
+		}
 		e, ok := st.Payload.(automationstep.Email)
 		if !ok {
 			return *st, nil
