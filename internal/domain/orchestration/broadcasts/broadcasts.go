@@ -233,9 +233,77 @@ func (l LocalTime) Span() (localspan.Span, error) {
 	return localspan.Of(l.Date, l.Time)
 }
 
+// check refuses a time that is of no shape the contract allows, unless a caller built it by hand, on
+// the field it was given at.
+func (l LocalTime) check() error {
+	_, err := validation.ParseMoment(validation.Nested(fieldname.Schedule, fieldname.Time), localspan.Value(l.Date, l.Time), time.UTC)
+	return err
+}
+
+// dueFor is when a Contact whose time zone is contactZone is due under the schedule: the time on its
+// date in the Contact's zone, else the Workspace's (workspaceZone), else UTC (localcalendar.Zone: a
+// zone the database does not know is the Workspace's). The plan freezes it on each Recipient and the
+// Sending window question judges each Contact at it, so the two agree.
+func (l LocalTime) dueFor(contactZone, workspaceZone *string) (time.Time, error) {
+	loc, err := localcalendar.Zone(contactZone, workspaceZone)
+	if err != nil {
+		return time.Time{}, err
+	}
+	due, err := localspan.DueIn(l.Date, l.Time, loc)
+	return due.UTC(), err
+}
+
+// localTimeOf is the Local-time schedule a Broadcast is armed by, if it is.
+func localTimeOf(b *ent.Broadcast) (LocalTime, bool) {
+	if b.LocalDate == nil || b.LocalTime == nil {
+		return LocalTime{}, false
+	}
+	return LocalTime{Date: localcalendar.DateOf(*b.LocalDate), Time: *b.LocalTime}, true
+}
+
+// ScheduleOf is the Schedule a Broadcast is armed by, nil while it has none.
+func ScheduleOf(b *ent.Broadcast) Schedule {
+	if b.ScheduledAt == nil {
+		return nil
+	}
+	if l, ok := localTimeOf(b); ok {
+		return l
+	}
+	return Moment{At: *b.ScheduledAt}
+}
+
+// LocalSchedule is a schedule as the console names it (ADR 0206, ADR 0157): a moment as a local date
+// and time on the Workspace's clock, or a local time in each Recipient's zone. The zero value is
+// none: now.
+type LocalSchedule struct {
+	// At is the local date and time of a moment, `YYYY-MM-DDTHH:MM`.
+	At string
+	// LocalTime is the Local-time schedule, instead of At.
+	LocalTime *LocalTime
+}
+
+// None reports that no schedule is named: the Broadcast would go out now.
+func (l LocalSchedule) None() bool { return l.At == "" && l.LocalTime == nil }
+
+// resolve reads the schedule on the Workspace's clock, whose time zone is workspaceZone (nil: none
+// is set): the Moment its local date and time names, or the LocalTime, refused on its field when it
+// is of no shape.
+func (l LocalSchedule) resolve(workspaceZone *string) (Schedule, error) {
+	if l.LocalTime != nil {
+		if err := l.LocalTime.check(); err != nil {
+			return nil, err
+		}
+		return *l.LocalTime, nil
+	}
+	at, err := onWorkspaceClock(validation.Nested(fieldname.Schedule, fieldname.At), l.At, workspaceZone)
+	if err != nil {
+		return nil, err
+	}
+	return Moment{At: at}, nil
+}
+
 func (l LocalTime) arm(now time.Time) (armed, error) {
-	// The time is of the contract's shape unless a caller built it by hand: refused on its field.
-	if _, err := validation.ParseMoment(validation.Nested(fieldname.Schedule, fieldname.Time), l.Date.String()+"T"+l.Time, time.UTC); err != nil {
+	if err := l.check(); err != nil {
 		return armed{}, err
 	}
 	span, err := l.Span()
@@ -923,15 +991,14 @@ type Report struct {
 	MachineOpens
 	Figures
 	Earned
+	// Due is how a Local-time schedule spread the sending (ADR 0157).
+	Due
 
 	SendState  broadcast.SendState
 	HoldReason *holdreason.Reason
 	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
 	// domain (ADR 0185); nil off email (mailboxProviders).
 	MailboxProviders []mailboxproviders.Figures
-
-	// Due is how a Local-time schedule spread the sending (ADR 0157).
-	Due
 }
 
 // Report reads the Broadcast's delivery figures (see Stats).

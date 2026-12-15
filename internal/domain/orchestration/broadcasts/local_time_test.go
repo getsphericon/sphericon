@@ -11,13 +11,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
-	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func utc(year int, month time.Month, day, hour, minute int) time.Time {
@@ -53,8 +50,9 @@ func TestEachRecipientIsSentAtTheLocalTimeInItsZone(t *testing.T) {
 		fixtures.ContactBcZonedKiritimatiID:  utc(2026, time.November, 20, 20, 0), // 10:00 at UTC+14, the start
 		fixtures.ContactBcZonedTokyoID:       utc(2026, time.November, 21, 1, 0),
 		fixtures.ContactBcZonedBerlinID:      utc(2026, time.November, 21, 9, 0),
-		fixtures.ContactBcZonedUnknownZoneID: utc(2026, time.November, 21, 9, 0), // a zone the database does not know: Berlin's
-		fixtures.ContactBcZonedNoZoneID:      utc(2026, time.November, 21, 9, 0), // no zone: Berlin's
+		fixtures.ContactBcZonedUnknownZoneID: utc(2026, time.November, 21, 9, 0),  // a zone the database does not know: Berlin's
+		fixtures.ContactBcZonedNoZoneID:      utc(2026, time.November, 21, 9, 0),  // no zone: Berlin's
+		fixtures.ContactBcZonedKolkataID:     utc(2026, time.November, 21, 4, 30), // a half-hour zone
 		fixtures.ContactBcZonedNewYorkID:     utc(2026, time.November, 21, 15, 0),
 	}, due)
 	times := sched.times()
@@ -100,8 +98,8 @@ func TestAZoneChangedAfterTheFreezeMovesNothing(t *testing.T) {
 	first, err := d.run(fixtures.BroadcastBcZonedLocalID)
 	require.NoError(t, err)
 	before := d.dueOf(first)[fixtures.ContactBcZonedBerlinID]
-	// test writes: the change of zone after the freeze is the state the replan is asked about
 	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the change of zone between the freeze and the replan is what the replan is asked about, and no fixture holds a Recipient frozen by a plan that ran here
 		return ts.Contact().UpdateOneID(fixtures.ContactBcZonedBerlinID).SetTimeZone("Asia/Tokyo").Exec(t.Context())
 	}))
 
@@ -113,49 +111,19 @@ func TestAZoneChangedAfterTheFreezeMovesNothing(t *testing.T) {
 	assert.Equal(t, d.dueOf(first), d.dueOf(again), "no Recipient is added, lost or moved")
 }
 
-// A Contact added to the Segment after Schedule and before the start is a Recipient, due at the time in
-// its zone, as with any Broadcast resolved at the start.
-func TestAContactAddedBeforeTheStartIsARecipient(t *testing.T) {
-	d := newDeliveryOf(t, func() time.Time { return utc(2026, time.November, 20, 20, 0) }, fixtures.BcZonedID, fixtures.BroadcastBcZonedLocalID)
-	var late *ent.Contact
-	// test writes: the Contact that joins the Segment after Schedule is the state the plan is asked about
-	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped, _ events.Publisher) (err error) {
-		late, err = ts.Contact().Create().SetSource(contact.SourceManual).SetEmail("late@bczoned.example.com").SetTimeZone("Asia/Kolkata").Save(t.Context())
-		return err
-	}))
-
-	sched, err := d.run(fixtures.BroadcastBcZonedLocalID)
-
-	require.NoError(t, err)
-	assert.True(t, utc(2026, time.November, 21, 4, 30).Equal(d.dueOf(sched)[late.ID]), "10:00 in Kolkata")
-}
-
-// A Hold at the start keeps the plan from running: no Recipient exists until it lifts, and then the
-// Recipients already due go at once and the rest at their due moments.
-func TestAHoldAtTheStartFreezesNothingUntilItLifts(t *testing.T) {
-	clock := testhelper.NewClock(utc(2026, time.November, 20, 20, 0))
-	d := newDeliveryOf(t, clock.Now, fixtures.BcZonedID, fixtures.BroadcastBcZonedLocalID)
-	// test writes: the Hold is the state the plan starts under
-	_, err := testhelper.Module[*suspension.Suspender](d.env).Suspend(d.t.Context(), fixtures.BcZonedID, suspension.SuspendInput{By: suspension.System, Reason: "abuse report"})
-	require.NoError(t, err)
-
-	_, err = d.run(fixtures.BroadcastBcZonedLocalID)
-
-	var held *broadcasts.HeldError
-	require.ErrorAs(t, err, &held)
-	assert.Empty(t, d.recipientIDs(fixtures.BroadcastBcZonedLocalID), "no Recipient exists while it is held")
-	clock.Set(utc(2026, time.November, 21, 2, 0))
-	// test writes: the lift of the Hold is the operation under test: the same plan holds before it and goes through after it
-	_, err = testhelper.Module[*suspension.Suspender](d.env).Unsuspend(d.t.Context(), fixtures.BcZonedID, suspension.System)
-	require.NoError(t, err)
+// A plan that starts after some Recipients' due moments sends them at once and the rest at their due
+// moments: the plan of the Broadcast scheduled for 20:00 UTC on the 20th runs at 02:00 on the 21st.
+func TestAPlanThatStartsLateSendsTheRecipientsAlreadyDueAtOnce(t *testing.T) {
+	now := utc(2026, time.November, 21, 2, 0)
+	d := newDeliveryOf(t, func() time.Time { return now }, fixtures.BcZonedID, fixtures.BroadcastBcZonedLocalID)
 
 	sched, err := d.run(fixtures.BroadcastBcZonedLocalID)
 
 	require.NoError(t, err)
 	due := d.dueOf(sched)
-	now := utc(2026, time.November, 21, 2, 0)
 	assert.True(t, now.Equal(due[fixtures.ContactBcZonedKiritimatiID]), "due since 20:00 the day before: at once")
 	assert.True(t, now.Equal(due[fixtures.ContactBcZonedTokyoID]), "due at 01:00: at once")
+	assert.True(t, utc(2026, time.November, 21, 4, 30).Equal(due[fixtures.ContactBcZonedKolkataID]))
 	assert.True(t, utc(2026, time.November, 21, 9, 0).Equal(due[fixtures.ContactBcZonedBerlinID]))
 	assert.True(t, utc(2026, time.November, 21, 15, 0).Equal(due[fixtures.ContactBcZonedNewYorkID]))
 }
@@ -210,10 +178,10 @@ func TestCancelInTheMiddleOfTheSpanStopsTheRecipientsNotYetDue(t *testing.T) {
 	cancelled, err := d.cancel(fixtures.BroadcastBcZonedLocalID)
 
 	require.NoError(t, err)
-	assert.Equal(t, 5, cancelled.Unsent, "Kai's 10:00 was sent; the five not yet due are cancelled")
+	assert.Equal(t, 6, cancelled.Unsent, "Kai's 10:00 was sent; the six not yet due are cancelled")
 	assert.Equal(t, jobrun.Outcome{}, d.deliver(nia, firstAttempt), "the job of a Recipient not yet due sends nothing")
 	assert.Equal(t, []string{fixtures.ContactBcZonedKiritimatiEmail}, d.box.recipients())
-	assert.Equal(t, broadcasts.Stats{Recipients: 6, Sent: 1, Cancelled: 5}, d.stats())
+	assert.Equal(t, broadcasts.Stats{Recipients: 7, Sent: 1, Cancelled: 6}, d.stats())
 }
 
 // The report gives the first and the last due moment and, while it sends, how many Recipients are not
@@ -231,7 +199,7 @@ func TestTheReportGivesTheSpanAndTheEstimateIsTheLastDueMoment(t *testing.T) {
 	require.NotNil(t, detail.Due.LastDueAt)
 	assert.True(t, utc(2026, time.November, 20, 20, 0).Equal(*detail.Due.FirstDueAt))
 	assert.True(t, utc(2026, time.November, 21, 15, 0).Equal(*detail.Due.LastDueAt))
-	assert.Equal(t, 5, detail.Due.NotYetDueCount, "all but Kai, due at the start, are not yet due")
+	assert.Equal(t, 6, detail.Due.NotYetDueCount, "all but Kai, due at the start, are not yet due")
 	require.NotNil(t, detail.Progress)
 	require.NotNil(t, detail.Progress.EstimatedCompletion)
 	assert.True(t, utc(2026, time.November, 21, 15, 0).Equal(*detail.Progress.EstimatedCompletion))

@@ -89,6 +89,13 @@ func SiteMoment(t time.Time) siteapi.SiteBroadcastScheduleInput {
 		siteapi.SiteMomentScheduleInput{Kind: siteapi.SiteMomentScheduleInputKindMoment, At: SiteLocal(t)})}
 }
 
+// SiteLocalTime is the console's local-time schedule (ADR 0157): the time of day ("10:00") on the
+// date of date, reached in each Recipient's time zone.
+func SiteLocalTime(date time.Time, timeOfDay string) siteapi.SiteBroadcastScheduleInput {
+	return siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(
+		siteapi.LocalTimeScheduleInput{Kind: siteapi.LocalTimeScheduleInputKindLocalTime, Date: date, Time: siteapi.LocalTime(timeOfDay)})}
+}
+
 // ExternalMoment is the External API's and MCP's schedule (ADR 0157) at the instant t.
 func ExternalMoment(t time.Time) externalapi.BroadcastScheduleInput {
 	return externalapi.BroadcastScheduleInput{OneOf: externalapi.NewMomentScheduleInputBroadcastScheduleInputSum(

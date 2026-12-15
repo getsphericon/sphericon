@@ -29,6 +29,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { shownSchedule } from '../../utils/broadcastSchedule.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
 import type { ChannelFigures } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
@@ -135,6 +136,7 @@ export function BroadcastReportView({
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const { scheduleText } = useScheduleText()
+  const schedule = shownSchedule(broadcast.sendState, broadcast.schedule)
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
@@ -205,10 +207,10 @@ export function BroadcastReportView({
           changed. */}
       <StatusLine status={<BroadcastSendStateBadge sendState={broadcast.sendState} />}>
         {details}
-        {broadcast.sendState === BroadcastSendState.SCHEDULED && broadcast.schedule ? (
+        {schedule ? (
           <Text size="sm">
             {t(($) => $.broadcasts.scheduledFor, {
-              date: scheduleText(broadcast.schedule),
+              date: scheduleText(schedule),
             })}
           </Text>
         ) : null}

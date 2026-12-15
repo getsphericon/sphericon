@@ -36,7 +36,7 @@ export function broadcastReads() {
     handleSiteSegmentsList({ body: page([EVERYONE]) }),
     handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow({ body: { held: 0 } }),
+    handleSiteBroadcastsOutsideWindow({ body: { held: 0, schedule: null } }),
     handleSiteBroadcastsReview({ body: { revision: REVIEWED, authors: [], hosts: [] } }),
   ]
 }

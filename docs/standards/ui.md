@@ -303,9 +303,9 @@ How loud the reason is follows what it blocks:
 ## Scheduling
 
 When scheduling a Broadcast for a single moment, the date and time are read on the Workspace's clock
-(ADR 0206), and the field names its time zone in its description. **Target**
-([#1803](https://github.com/getsphericon/sphericon/issues/1803)): repeat the date, time and zone in
-the confirmation.
+(ADR 0206), and the field names its time zone in its description; the confirmation repeats the date,
+time and zone. A local time reached in each Recipient's zone (ADR 0157) is a send that starts and
+ends over a span: the confirmation shows both, in the User's zone, as the server reads them.
 [Timestamps](https://cloudscape.design/patterns/general/timestamps/).
 
 ## Lists and tables

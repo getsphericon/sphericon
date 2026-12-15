@@ -175,6 +175,7 @@ import (
 // goverter:extend workspaceTimezone
 // goverter:extend nilTimestamp
 // goverter:extend nilSchedule
+// goverter:extend nilScheduleOf
 // goverter:extend jsonObject
 // goverter:extend emailBlocks
 // goverter:extend broadcastStyle
@@ -1751,27 +1752,34 @@ func nilFrequencyCapPeriodMinutes(v *int) siteapi.NilFrequencyCapPeriodMinutes {
 // nilSchedule is a Broadcast's schedule as the contract shows it (ADR 0157): its moment, or its local
 // time with the span it runs over, or null while it is not scheduled.
 func nilSchedule(b *ent.Broadcast) siteapi.NilBroadcastSchedule {
-	switch {
-	case b.ScheduledAt == nil:
-		return siteapi.NilBroadcastSchedule{Null: true}
-	case b.LocalDate != nil && b.LocalTime != nil:
-		span, err := broadcasts.LocalTime{Date: localcalendar.DateOf(*b.LocalDate), Time: *b.LocalTime}.Span()
+	return nilScheduleOf(broadcasts.ScheduleOf(b))
+}
+
+// nilScheduleOf is a schedule as the contract shows it, null for none. A stored or a resolved
+// schedule was checked whole by the module: a time of another shape is a fault.
+func nilScheduleOf(schedule broadcasts.Schedule) siteapi.NilBroadcastSchedule {
+	switch s := schedule.(type) {
+	case broadcasts.Moment:
+		return siteapi.NewNilBroadcastSchedule(siteapi.BroadcastSchedule{OneOf: siteapi.NewMomentScheduleBroadcastScheduleSum(siteapi.MomentSchedule{
+			Kind: siteapi.MomentScheduleKindMoment,
+			At:   siteapi.Timestamp(s.At),
+		})})
+	case broadcasts.LocalTime:
+		span, err := s.Span()
 		if err != nil {
-			// A stored schedule was written whole by Schedule: a time of another shape is a fault.
-			panic(fmt.Sprintf("broadcast %d: stored local time: %v", b.ID, err))
+			panic(fmt.Sprintf("local time %s %s: %v", s.Date, s.Time, err))
 		}
 		return siteapi.NewNilBroadcastSchedule(siteapi.BroadcastSchedule{OneOf: siteapi.NewLocalTimeScheduleBroadcastScheduleSum(siteapi.LocalTimeSchedule{
 			Kind:     siteapi.LocalTimeScheduleKindLocalTime,
-			Date:     *b.LocalDate,
-			Time:     siteapi.LocalTime(*b.LocalTime),
+			Date:     s.Date.Midnight(),
+			Time:     siteapi.LocalTime(s.Time),
 			StartsAt: siteapi.Timestamp(span.Start),
 			EndsAt:   siteapi.Timestamp(span.End),
 		})})
+	case nil:
+		return siteapi.NilBroadcastSchedule{Null: true}
 	}
-	return siteapi.NewNilBroadcastSchedule(siteapi.BroadcastSchedule{OneOf: siteapi.NewMomentScheduleBroadcastScheduleSum(siteapi.MomentSchedule{
-		Kind: siteapi.MomentScheduleKindMoment,
-		At:   siteapi.Timestamp(*b.ScheduledAt),
-	})})
+	panic(fmt.Sprintf("unknown schedule %T", schedule))
 }
 
 // nilTimestamp is a required time that may be null (the first Order of a Workspace that sent none).

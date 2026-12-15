@@ -90,7 +90,7 @@ func zoneNames(t *testing.T) []string {
 	require.NoError(t, err)
 	archive, err := zip.OpenReader(filepath.Join(strings.TrimSpace(string(out)), "lib", "time", "zoneinfo.zip"))
 	require.NoError(t, err)
-	defer archive.Close()
+	t.Cleanup(func() { assert.NoError(t, archive.Close()) })
 	var names []string
 	for _, f := range archive.File {
 		if !f.FileInfo().IsDir() && f.Name != "UTC" && !strings.HasPrefix(f.Name, "posix") && !strings.HasPrefix(f.Name, "right") {

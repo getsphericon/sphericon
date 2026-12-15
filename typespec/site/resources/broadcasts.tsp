@@ -301,20 +301,8 @@ model SiteBroadcastOutsideWindowInput {
   /** The Integration the broadcast routes through; null or absent is the Channel's default */
   integrationId?: EntityId | null;
 
-  /** The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now */
-  scheduledAt?: LocalDateTime;
-
-  /** The local time the broadcast would be scheduled for in each recipient's zone (ADR 0157): each recipient is judged at its own due moment. Not with `scheduledAt` */
-  localTime?: LocalTimeWindowInput;
-}
-
-/** A local-time schedule's date and time of day, as Schedule reads them (ADR 0157) */
-model LocalTimeWindowInput {
-  /** The date the local time is on */
-  date: plainDate;
-
-  /** The local time of day, in whole minutes */
-  time: LocalTime;
+  /** What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now */
+  schedule?: SiteBroadcastScheduleInput;
 }
 
 /** A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
@@ -347,7 +335,7 @@ union SiteBroadcastScheduleInput {
   localTime: LocalTimeScheduleInput,
 }
 
-/** How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134) */
+/** How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is */
 model SiteBroadcastOutsideWindowResult {
   /**
    * How many of the recipients the broadcast would take would wait for their Sending window to
@@ -358,6 +346,9 @@ model SiteBroadcastOutsideWindowResult {
 
   /** When the last of them is reached: the latest moment their windows open. Absent when none is held. */
   reachedAt?: Timestamp;
+
+  /** The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a local time, when the send starts and ends, read on any Channel and whoever is held; null for now */
+  schedule: BroadcastSchedule | null;
 }
 
 /** The order of the broadcast list */

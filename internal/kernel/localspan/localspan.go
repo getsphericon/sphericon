@@ -26,15 +26,27 @@ type Span struct {
 	End time.Time
 }
 
+// Value is the local date and time a date and a local time of day name, `YYYY-MM-DDTHH:MM`: the one
+// place the two are joined.
+func Value(date localcalendar.Date, localTime string) string {
+	return date.String() + "T" + localTime
+}
+
+// DueIn is the moment the local time of day on date comes in loc, by the local calendar's rules for a
+// time a daylight-saving change skips or repeats (localcalendar.Moment). A time that is none is
+// refused (localcalendar.ErrLocalDateTime).
+func DueIn(date localcalendar.Date, localTime string, loc *time.Location) (time.Time, error) {
+	return localcalendar.Moment(Value(date, localTime), loc)
+}
+
 // Of is the span of the local time of day localTime (HH:MM) on date. A time that is none is
 // refused (localcalendar.ErrLocalDateTime).
 func Of(date localcalendar.Date, localTime string) (Span, error) {
-	value := date.String() + "T" + localTime
-	start, err := localcalendar.Moment(value, time.FixedZone("UTC+14", int(easternmost/time.Second)))
+	start, err := DueIn(date, localTime, time.FixedZone("UTC+14", int(easternmost/time.Second)))
 	if err != nil {
 		return Span{}, err
 	}
-	end, err := localcalendar.Moment(value, time.FixedZone("UTC-12", int(westernmost/time.Second)))
+	end, err := DueIn(date, localTime, time.FixedZone("UTC-12", int(westernmost/time.Second)))
 	if err != nil {
 		return Span{}, err
 	}

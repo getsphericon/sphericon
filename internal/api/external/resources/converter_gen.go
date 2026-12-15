@@ -886,10 +886,12 @@ func (c *ConverterImpl) BroadcastSendStateToResource(source broadcast.SendState)
 	}
 	return externalapiBroadcastSendState
 }
-func (c *ConverterImpl) BroadcastSummarized(source external.BroadcastSummary) external.BroadcastSummaryHeaders {
+func (c *ConverterImpl) BroadcastSummarized(source *external.BroadcastSummary) external.BroadcastSummaryHeaders {
 	var externalapiBroadcastSummaryHeaders external.BroadcastSummaryHeaders
-	externalapiBroadcastSummaryHeaders.ETag = revisionETag(source.Revision)
-	externalapiBroadcastSummaryHeaders.Response = keepSummary(source)
+	if source != nil {
+		externalapiBroadcastSummaryHeaders.ETag = revisionETag((*source).Revision)
+		externalapiBroadcastSummaryHeaders.Response = keepSummary(source)
+	}
 	return externalapiBroadcastSummaryHeaders
 }
 func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.BroadcastSummary {

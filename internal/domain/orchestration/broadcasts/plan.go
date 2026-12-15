@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
 // recipientInsertChunk bounds a single CreateBulk so a very large audience is planned in
@@ -254,24 +253,20 @@ func (d *Delivery) recipientsOf(ctx context.Context, s *ent.Scoped, b *ent.Broad
 	for i, r := range rows {
 		planned[i].contactID = r.ID
 	}
-	if b.LocalDate == nil || b.LocalTime == nil {
+	schedule, ok := localTimeOf(b)
+	if !ok {
 		return planned, nil
 	}
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	value := localcalendar.DateOf(*b.LocalDate).String() + "T" + *b.LocalTime
 	for i, r := range rows {
-		zone, err := localcalendar.Zone(r.TimeZone, ws.Timezone)
+		at, err := schedule.dueFor(r.TimeZone, ws.Timezone)
 		if err != nil {
 			return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
 		}
-		at, err := localcalendar.Moment(value, zone)
-		if err != nil {
-			return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
-		}
-		planned[i].dueAt = new(at.UTC())
+		planned[i].dueAt = &at
 	}
 	slices.SortStableFunc(planned, func(a, b plannedRecipient) int { return a.dueAt.Compare(*b.dueAt) })
 	return planned, nil

@@ -32,13 +32,12 @@ function remainingText(t: TFunction, completionAt: string): string {
 // told apart, so nobody looks for a Send cap slowdown in their provider; a Local-time schedule
 // (ADR 0157) is the Recipients' own time, which no limit slows.
 function limitText(t: TFunction, limitedBy: SiteBroadcastLimit): string {
-  if (limitedBy === 'sendCap') {
-    return t(($) => $.broadcasts.progress.limitedBySendCap)
+  const text: Record<SiteBroadcastLimit, string> = {
+    sendCap: t(($) => $.broadcasts.progress.limitedBySendCap),
+    providerLimit: t(($) => $.broadcasts.progress.limitedByProviderLimit),
+    localTime: t(($) => $.broadcasts.progress.limitedByLocalTime),
   }
-  if (limitedBy === 'localTime') {
-    return t(($) => $.broadcasts.progress.limitedByLocalTime)
-  }
-  return t(($) => $.broadcasts.progress.limitedByProviderLimit)
+  return text[limitedBy]
 }
 
 interface BroadcastProgressProps {

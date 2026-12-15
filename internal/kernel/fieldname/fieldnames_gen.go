@@ -269,7 +269,6 @@ const (
 	Saturday                           = "saturday"
 	Saved                              = "saved"
 	Schedule                           = "schedule"
-	ScheduledAt                        = "scheduledAt"
 	Scope                              = "scope"
 	Scopes                             = "scopes"
 	Search                             = "search"

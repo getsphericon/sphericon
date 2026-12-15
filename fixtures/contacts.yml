@@ -6474,7 +6474,7 @@
   workspace_id: 1555
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# BcZoned: the Contacts, one for each zone a Local-time schedule meets.
+# BcZoned: the Contacts, one for each zone a Local-time schedule meets, Kolkata's half an hour off the hour.
 - id: 920700 # fixture: ContactBcZonedBerlin
   source: manual
   revision: 1
@@ -6525,6 +6525,15 @@
   revision: 1
   email: zed@bczoned.example.com
   first_name: Zed
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920706 # fixture: ContactBcZonedKolkata
+  source: manual
+  revision: 1
+  email: kala@bczoned.example.com
+  first_name: Kala
+  time_zone: Asia/Kolkata
   workspace_id: 920700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

@@ -23,6 +23,7 @@ import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { shownSchedule } from '../../utils/broadcastSchedule.ts'
 import { broadcastsListQuery } from '../../utils/listQueries.ts'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
@@ -113,22 +114,25 @@ export function BroadcastsListPage() {
             accessorKey: 'sendState',
             header: t(($) => $.broadcasts.statusLabel),
             filterFn: selectFilterFn,
-            cell: ({ row: { original: record } }) => (
-              <Group gap="xs">
-                <BroadcastSendStateBadge sendState={record.sendState} />
-                {record.holdReason && <BroadcastHoldBadge />}
-                {record.sendState === 'scheduled' && record.schedule && (
-                  <Text size="sm" c="dimmed">
-                    {scheduleText(record.schedule)}
-                  </Text>
-                )}
-                {record.sendState === 'cancelled' && (
-                  <Text size="sm" c="dimmed">
-                    {t(($) => $.broadcasts.cancel.unsent, { count: record.stats.cancelledCount })}
-                  </Text>
-                )}
-              </Group>
-            ),
+            cell: ({ row: { original: record } }) => {
+              const schedule = shownSchedule(record.sendState, record.schedule)
+              return (
+                <Group gap="xs">
+                  <BroadcastSendStateBadge sendState={record.sendState} />
+                  {record.holdReason && <BroadcastHoldBadge />}
+                  {schedule && (
+                    <Text size="sm" c="dimmed">
+                      {scheduleText(schedule)}
+                    </Text>
+                  )}
+                  {record.sendState === 'cancelled' && (
+                    <Text size="sm" c="dimmed">
+                      {t(($) => $.broadcasts.cancel.unsent, { count: record.stats.cancelledCount })}
+                    </Text>
+                  )}
+                </Group>
+              )
+            },
           },
           {
             id: 'recipients',

@@ -1,4 +1,4 @@
-import { Skeleton, Text } from '@mantine/core'
+import { Alert, Skeleton, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,8 +21,8 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { localTimeSpan } from '../../utils/broadcastSchedule.ts'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 
 // What the confirmation reads of a Broadcast of any Channel (ADR 0210): its audience and Integration.
 type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id'> &
@@ -31,8 +31,9 @@ type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id'> &
 // What Schedule or Send now arms, shown before it does: the Recipients the saved Broadcast would
 // take now (ADR 0149), whether or not a Send cap applies, and on SMS how many of them the Sending
 // window would hold when it goes out (ADR 0134): at the schedule Schedule names, a local date and
-// time on the Workspace's clock (ADR 0206) or a local time in each Recipient's zone (ADR 0157), whose
-// start and end it shows in the User's zone, or now for Send now (null); its review, who wrote it
+// time on the Workspace's clock (ADR 0206), which it repeats with the zone, or a local time in each
+// Recipient's zone (ADR 0157), whose start and end the server answers and it shows in the User's
+// zone, or now for Send now (null); its review, who wrote it
 // and where it links (ADR 0132); and what its Channel's page adds under them (`notes`: email's lint
 // warnings of the saved message, ADR 0188). The count and the review are two reads, each under its
 // own boundary, and neither holds the confirm button back: the review and the notes warn. Nothing
@@ -44,6 +45,8 @@ export function DeliveryConfirmation({
   schedule,
   consequence,
   confirmLabel,
+  pending,
+  refusal,
   onConfirm,
   onCancel,
 }: {
@@ -54,29 +57,25 @@ export function DeliveryConfirmation({
   // What confirming does, when the title does not say it all (Send now starts at once).
   consequence?: string
   confirmLabel: string
+  // The delivery is under way: the confirm button waits.
+  pending: boolean
+  // Why the delivery was refused, shown here and not as a toast behind the dialog (a local time
+  // that has passed); null while nothing was.
+  refusal: string | null
   onConfirm: () => void
   onCancel: () => void
 }) {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
-  // A local time starts and ends being reached around the world: UTC+14 is the first time zone to
-  // reach it and UTC-12 the last. The span is shown in the User's zone.
-  const span = schedule?.kind === 'localTime' ? localTimeSpan(schedule.date, schedule.time) : null
   return (
     <ReviewConfirmation
-      consequence={
-        span === null
-          ? consequence
-          : t(($) => $.broadcasts.scheduleConfirm.span, {
-              startsAt: formatDateTime(span.startsAt),
-              endsAt: formatDateTime(span.endsAt),
-            })
-      }
+      {...(consequence !== undefined && { consequence })}
+      pending={pending}
       summary={
         <QueryBoundary
           fallback={<Skeleton height={40} />}
           errorTitle={t(($) => $.broadcasts.scheduleConfirm.countError)}
         >
+          {schedule?.kind === 'moment' && <Moment at={schedule.at} />}
           {broadcast.segmentId ? (
             <Recipients
               broadcast={broadcast}
@@ -92,6 +91,11 @@ export function DeliveryConfirmation({
       onConfirm={onConfirm}
       onCancel={onCancel}
     >
+      {refusal !== null && (
+        <Alert color="red" title={t(($) => $.alerts.broadcastSendErrorTitle)}>
+          {refusal}
+        </Alert>
+      )}
       {notes}
     </ReviewConfirmation>
   )
@@ -139,7 +143,7 @@ function Recipients({
   return (
     <>
       <Text>{t(($) => $.broadcasts.scheduleConfirm.recipients, { count: recipients })}</Text>
-      {hasSendingWindow(channel) && (
+      {asksTheServer(channel, schedule) && (
         <QueryBoundary
           fallback={<Skeleton height={24} />}
           errorTitle={t(($) => $.broadcasts.scheduleConfirm.outsideWindowError)}
@@ -151,14 +155,39 @@ function Recipients({
   )
 }
 
-// The share of the recipients the Sending window would hold at the time chosen, asked of the same
-// audience as the count, and when the last of them is reached; nothing while none is held.
+// Whether the confirmation asks the server about the schedule: a Channel with a Sending window asks
+// at any time, now included, and a local time asks on any Channel, for the server alone knows when
+// its send starts and ends.
+function asksTheServer(channel: BroadcastChannel, schedule: SiteBroadcastScheduleInput | null) {
+  return hasSendingWindow(channel) || schedule?.kind === 'localTime'
+}
+
+// When a moment goes out, as the Workspace's clock reads it, with the zone (ADR 0206).
+function Moment({ at }: { at: string }) {
+  const { t } = useTranslation()
+  const { formatLocalDateTime } = useFormat()
+  const { workspaceId } = workspaceRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  return (
+    <Text>
+      {t(($) => $.broadcasts.scheduleConfirm.moment, {
+        at: formatLocalDateTime(at),
+        zone: workspace?.timezone ?? 'UTC',
+      })}
+    </Text>
+  )
+}
+
+// What the server answers of the schedule: when a local time's send starts and ends, in the User's
+// zone, whatever the Channel and whoever is held; then, on a Channel with a Sending window, the
+// share of the recipients the window would hold at the time chosen, asked of the same audience as the
+// count, and when the last of them is reached, nothing while none is held.
 function OutsideWindow({
   audience,
   schedule,
   recipients,
 }: {
-  audience: Omit<SiteBroadcastOutsideWindowInput, 'scheduledAt' | 'localTime'>
+  audience: Omit<SiteBroadcastOutsideWindowInput, 'schedule'>
   schedule: SiteBroadcastScheduleInput | null
   recipients: number
 }) {
@@ -168,33 +197,29 @@ function OutsideWindow({
   const { data } = useSuspenseQuery(
     siteBroadcastsOutsideWindowOptions({
       path: { workspaceId },
-      body: { ...audience, ...windowMoment(schedule) },
+      body: { ...audience, ...(schedule !== null && { schedule }) },
     }),
   )
-  if (data.held === 0 || data.reachedAt === undefined) {
-    return null
-  }
+  const answered = data.schedule
   return (
-    <Text>
-      {t(($) => $.broadcasts.scheduleConfirm.outsideWindow, {
-        count: data.held,
-        share: formatPercent(recipients > 0 ? data.held / recipients : 1),
-        reachedAt: formatDateTime(data.reachedAt),
-      })}
-    </Text>
+    <>
+      {answered?.kind === 'localTime' && (
+        <Text>
+          {t(($) => $.broadcasts.scheduleConfirm.span, {
+            startsAt: formatDateTime(answered.startsAt),
+            endsAt: formatDateTime(answered.endsAt),
+          })}
+        </Text>
+      )}
+      {data.held > 0 && data.reachedAt !== undefined && (
+        <Text>
+          {t(($) => $.broadcasts.scheduleConfirm.outsideWindow, {
+            count: data.held,
+            share: formatPercent(recipients > 0 ? data.held / recipients : 1),
+            reachedAt: formatDateTime(data.reachedAt),
+          })}
+        </Text>
+      )}
+    </>
   )
-}
-
-// The moment a Sending window is asked at: the Workspace-local date and time of a moment, the date
-// and time of day of a local time (each Recipient is judged at its own due moment, ADR 0157), or none
-// for now.
-function windowMoment(
-  schedule: SiteBroadcastScheduleInput | null,
-): Pick<SiteBroadcastOutsideWindowInput, 'scheduledAt' | 'localTime'> {
-  if (schedule === null) {
-    return {}
-  }
-  return schedule.kind === 'moment'
-    ? { scheduledAt: schedule.at }
-    : { localTime: { date: schedule.date, time: schedule.time } }
 }

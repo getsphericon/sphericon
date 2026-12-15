@@ -171,7 +171,7 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
     handleSiteBroadcastsOutsideWindow(
-      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z' }),
+      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
@@ -188,7 +188,11 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
     )
     .toBeVisible()
   expect(asked).toEqual([
-    { condition: EVERYONE.condition, channel: 'sms', scheduledAt: '2030-05-06T21:00' },
+    {
+      condition: EVERYONE.condition,
+      channel: 'sms',
+      schedule: { kind: 'moment', at: '2030-05-06T21:00' },
+    },
   ])
 })
 
@@ -199,7 +203,7 @@ test('scheduling an SMS broadcast for a local time asks the Sending window share
   serve()
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0 })),
+    handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0, schedule: null })),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
@@ -212,7 +216,7 @@ test('scheduling an SMS broadcast for a local time asks the Sending window share
       {
         condition: EVERYONE.condition,
         channel: 'sms',
-        localTime: { date: '2030-05-06', time: '21:00' },
+        schedule: { kind: 'localTime', date: '2030-05-06', time: '21:00' },
       },
     ])
 })
@@ -224,7 +228,7 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
     handleSiteBroadcastsOutsideWindow(
-      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z' }),
+      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)

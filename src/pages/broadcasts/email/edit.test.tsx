@@ -57,7 +57,7 @@ import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithR
 import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { formatDateTime } from '../../../utils/datetime.ts'
+import { formatDateTime, formatLocalDateTime } from '../../../utils/datetime.ts'
 import { EmailBroadcastEditPage } from './edit.tsx'
 
 const EDIT_ROUTE = routeMount(emailEditRoute, {
@@ -495,7 +495,16 @@ test("scheduling a draft posts the chosen time as the Workspace's clock reads it
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await scheduleAt(screen, '2030-05-06T07:08')
-  await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
+  // The confirmation repeats the date, the time and the zone it is read in.
+  await expect
+    .element(
+      dialog.getByText(
+        `It is sent ${formatLocalDateTime('2030-05-06T07:08', 'en')} on the workspace's clock: UTC`,
+      ),
+    )
+    .toBeVisible()
+  await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
   expect(bodies).toEqual([
@@ -511,6 +520,18 @@ test('scheduling for a local time posts the union and shows the start and end of
   serveDraft()
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
+    handleSiteBroadcastsOutsideWindow({
+      body: {
+        held: 0,
+        schedule: {
+          kind: 'localTime',
+          date: '2030-05-06',
+          time: '10:00',
+          startsAt: '2030-05-05T20:00:00Z',
+          endsAt: '2030-05-06T22:00:00Z',
+        },
+      },
+    }),
     handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ sendState: 'scheduled' }))),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -521,7 +542,7 @@ test('scheduling for a local time posts the union and shows the start and end of
   await expect
     .element(
       dialog.getByText(
-        `The send starts ${formatDateTime('2030-05-05T20:00:00Z', 'en')} and ends ${formatDateTime('2030-05-06T22:00:00Z', 'en')}, in your time zone.`,
+        `The send starts ${formatDateTime('2030-05-05T20:00:00Z', 'en')} and ends ${formatDateTime('2030-05-06T22:00:00Z', 'en')}, in your time zone`,
       ),
     )
     .toBeVisible()
@@ -551,13 +572,14 @@ test('a local time that has passed shows the detail of the 409', async () => {
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await scheduleForLocalTime(screen, '2030-05-06', '10:00')
-  await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
+  await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect
     .element(
-      screen.getByText('That time has passed in every zone; the earliest date is 2030-05-07'),
+      dialog.getByText('That time has passed in every zone; the earliest date is 2030-05-07'),
     )
-    .toBeInTheDocument()
+    .toBeVisible()
   expect(router.state.location.pathname).toBe(EDIT_ROUTE.initialPath)
 })
 
@@ -648,7 +670,7 @@ test('scheduling an email broadcast says nothing of a Sending window', async () 
   serveDraft()
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0 })),
+    handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0, schedule: null })),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 

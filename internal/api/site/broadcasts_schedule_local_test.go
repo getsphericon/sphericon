@@ -9,9 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -105,20 +103,42 @@ func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 }
 
 // Send now of a Broadcast scheduled by a local time (ADR 0157) sends at once whatever schedule it had,
-// and drops it with the local date and time.
+// and drops it with the local date and time. BcZoned's Local is scheduled for 10:00 on 21 November.
 func TestSiteSendNowOfAScheduledLocalTimeBroadcastSendsAtOnce(t *testing.T) {
 	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	ctx := t.Context()
-	// test writes: the local-time schedule is the state Send now starts from, which the /site contract cannot arm
-	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalLocalTime(time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC), "10:00")},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
-	require.NoError(t, err)
 
-	sent, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID))},
-		siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+	sent, err := env.SiteActor(t, fixtures.BcZonedOwnerEmail).SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastBcZonedLocalID))},
+		siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), ID: idStr(fixtures.BroadcastBcZonedLocalID)})
 
 	require.NoError(t, err)
 	assert.NotEqual(t, siteapi.BroadcastSendStateScheduled, sent.SendState, "it is sent, not waiting for the local time")
 	assert.True(t, sent.Schedule.Null, "the local time is dropped with the schedule")
+}
+
+// A Broadcast sending under a Local-time schedule reports how it spread (ADR 0157): its first and
+// last due moment, the Recipients not yet due, and the local time as what the estimate waits for.
+// BcZoned's Backlog is sending with Bea and Nia due at 11:00 and Tomo at 18:00 on 4 March 2030.
+func TestSiteBroadcastUnderALocalTimeReportsItsSpreadAndLimit(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	got, err := env.SiteActor(t, fixtures.BcZonedOwnerEmail).SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
+		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastBcZonedBacklogID),
+	})
+
+	require.NoError(t, err)
+	first, ok := got.Stats.FirstDueAt.Get()
+	require.True(t, ok)
+	last, ok := got.Stats.LastDueAt.Get()
+	require.True(t, ok)
+	assert.True(t, time.Date(2030, time.March, 4, 11, 0, 0, 0, time.UTC).Equal(time.Time(first)))
+	assert.True(t, time.Date(2030, time.March, 4, 18, 0, 0, 0, time.UTC).Equal(time.Time(last)))
+	assert.Equal(t, int32(3), got.Stats.NotYetDueCount)
+	progress, ok := got.Progress.Get()
+	require.True(t, ok)
+	assert.Equal(t, siteapi.NewNilSiteBroadcastLimit(siteapi.SiteBroadcastLimitLocalTime), progress.LimitedBy)
+	estimate, ok := progress.EstimatedCompletionAt.Get()
+	require.True(t, ok)
+	assert.True(t, time.Time(last).Equal(time.Time(estimate)), "the estimate is the last due moment")
 }

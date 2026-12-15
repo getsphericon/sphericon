@@ -29,12 +29,14 @@ import type {
   SiteBroadcastFields,
   SiteBroadcastScheduleInput,
   SiteBroadcastState,
+  SiteScheduleBroadcastInput,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { getProblemMessage, isLocalTimePassedError } from '../../utils/apiErrors.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import type { ChecklistProps } from './BroadcastForm.tsx'
@@ -53,14 +55,9 @@ export type BroadcastAction =
   | { action: 'review'; schedule: SiteBroadcastScheduleInput | null }
   | { action: 'send'; revision: number }
 export type BroadcastSubmits = ReturnType<typeof useSubmitActions<BroadcastAction>>
-interface ScheduleAction {
-  action: 'schedule'
-  schedule: SiteBroadcastScheduleInput
-  revision: number
-}
-interface Confirming {
+type ScheduleAction = SiteScheduleBroadcastInput & { action: 'schedule' }
+type Confirming = Omit<SiteScheduleBroadcastInput, 'schedule'> & {
   schedule: SiteBroadcastScheduleInput | null
-  revision: number
 }
 
 // No time picked yet: Schedule's form starts blank.
@@ -73,6 +70,8 @@ function DeliveryModal({
   broadcast,
   channel,
   notes,
+  pending,
+  refusal,
   onClose,
   onConfirm,
 }: {
@@ -80,6 +79,8 @@ function DeliveryModal({
   broadcast: SiteBroadcastState & SiteBroadcastFields
   channel: BroadcastChannel
   notes: ReactNode
+  pending: boolean
+  refusal: string | null
   onClose: () => void
   onConfirm: (delivery: Confirming) => void
 }) {
@@ -107,6 +108,8 @@ function DeliveryModal({
               ? t(($) => $.broadcasts.sendConfirm.confirm)
               : t(($) => $.broadcasts.scheduleConfirm.confirm)
           }
+          pending={pending}
+          refusal={refusal}
           onCancel={onClose}
           onConfirm={() => onConfirm(confirming)}
         />
@@ -212,11 +215,23 @@ export function BroadcastEditor({
     form,
     onDone: toReport,
   })
+  // The confirmation stays open while Schedule is written: a local time that has passed is refused
+  // with a detail, shown in it, where the person can read it and change the time (ADR 0157). Any
+  // other refusal closes it, for it shows at a field of the form or as a toast.
+  const [passed, setPassed] = useState<string | null>(null)
   const schedule = useResourceMutation({
     mutation: siteBroadcastsScheduleMutation(),
     successMessage: t(($) => $.notifications.broadcastScheduled),
     errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
     form: scheduleForm,
+    handleError: (error) => {
+      if (isLocalTimePassedError(error)) {
+        setPassed(getProblemMessage(error) ?? null)
+        return true
+      }
+      setConfirming(null)
+      return false
+    },
     onDone: toReport,
   })
   // What each action of the Broadcast's submit does, besides its Save (the page's).
@@ -239,10 +254,16 @@ export function BroadcastEditor({
       broadcast={broadcast}
       channel={channel}
       notes={confirmationNotes}
-      onClose={() => setConfirming(null)}
-      onConfirm={(delivery) => {
+      pending={schedule.isPending}
+      refusal={passed}
+      onClose={() => {
         setConfirming(null)
+        setPassed(null)
+      }}
+      onConfirm={(delivery) => {
+        setPassed(null)
         if (delivery.schedule === null) {
+          setConfirming(null)
           void submits.submit(form, { action: 'send', revision: delivery.revision })
         } else {
           void scheduleSubmits.submit(scheduleForm, {

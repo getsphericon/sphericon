@@ -80,7 +80,8 @@ test("shows a scheduled local time as the recipient's local time and a moment as
     name: 'Moment launch',
     schedule: { kind: 'moment', at: '2030-05-06T07:08:00Z' },
   }
-  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([local, moment]))))
+  const sending = { ...local, id: testId(5), name: 'Sending launch', sendState: 'sending' }
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([local, moment, sending]))))
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
 
@@ -88,6 +89,16 @@ test("shows a scheduled local time as the recipient's local time and a moment as
     .element(
       screen
         .getByRole('row', { name: /Local launch/ })
+        .getByText(
+          `${formatDate('2030-05-06', 'en')}, ${formatLocalTime('10:00', 'en')} recipient's local time`,
+        ),
+    )
+    .toBeInTheDocument()
+  // Its Recipients are sent at their own times while it sends, so the label stays.
+  await expect
+    .element(
+      screen
+        .getByRole('row', { name: /Sending launch/ })
         .getByText(
           `${formatDate('2030-05-06', 'en')}, ${formatLocalTime('10:00', 'en')} recipient's local time`,
         ),

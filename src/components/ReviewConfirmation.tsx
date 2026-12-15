@@ -16,6 +16,7 @@ export function ReviewConfirmation({
   review,
   children,
   confirmLabel,
+  pending = false,
   onConfirm,
   onCancel,
 }: {
@@ -24,6 +25,8 @@ export function ReviewConfirmation({
   review: ReactNode
   children?: ReactNode
   confirmLabel: string
+  // The move is under way: the confirm button waits, so it is not made twice.
+  pending?: boolean
   onConfirm: () => void
   onCancel: () => void
 }) {
@@ -40,7 +43,9 @@ export function ReviewConfirmation({
         <Button variant="default" onClick={onCancel}>
           {t(($) => $.actions.cancel)}
         </Button>
-        <Button onClick={onConfirm}>{confirmLabel}</Button>
+        <Button loading={pending} onClick={onConfirm}>
+          {confirmLabel}
+        </Button>
       </Group>
     </Stack>
   )

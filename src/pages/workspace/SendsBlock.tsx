@@ -25,7 +25,7 @@ import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import { scheduleStart } from '../../utils/broadcastSchedule.ts'
+import { scheduleStart, shownSchedule } from '../../utils/broadcastSchedule.ts'
 
 const LIMIT = 5
 
@@ -130,8 +130,9 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
               header: t(($) => $.overview.sends.when),
               cell: ({ row: { original: b } }) => {
                 // A local time is the Recipient's own: it reads as such, not as the instant it starts.
-                if (b.sendState === 'scheduled' && b.schedule?.kind === 'localTime') {
-                  return scheduleText(b.schedule)
+                const schedule = shownSchedule(b.sendState, b.schedule)
+                if (schedule?.kind === 'localTime') {
+                  return scheduleText(schedule)
                 }
                 const at = when(b)
                 return at ? <RelativeTime value={at} /> : '-'

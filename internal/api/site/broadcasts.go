@@ -87,16 +87,6 @@ func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.Site
 
 	id := resources.EntityKey(params.ID)
 
-	if l, ok := req.Schedule.OneOf.GetLocalTimeScheduleInput(); ok {
-		v, err := h.BroadcastViews.ScheduleAt(ctx, ws, id, broadcasts.ScheduleInput{
-			Revision: int64(req.Revision),
-			Schedule: resources.LocalTimeScheduleIn(l),
-		})
-		if err != nil {
-			return nil, err
-		}
-		return new(broadcastSummary(v)), nil
-	}
 	in := inputs.BroadcastSchedule(req)
 	zone, err := workspaceZone(ctx)
 	if err != nil {

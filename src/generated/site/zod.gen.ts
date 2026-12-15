@@ -1838,14 +1838,6 @@ export const zLocalTimeScheduleInput = z.strictObject({
 });
 
 /**
- * A local-time schedule's date and time of day, as Schedule reads them (ADR 0157)
- */
-export const zLocalTimeWindowInput = z.strictObject({
-  date: z.iso.date(),
-  time: zLocalTime
-});
-
-/**
  * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
  */
 export const zLocaleTag = z.string().max(35).regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
@@ -7871,11 +7863,12 @@ export const zSiteBroadcastLifecycle = z.object({
 });
 
 /**
- * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134)
+ * How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is
  */
 export const zSiteBroadcastOutsideWindowResult = z.object({
   held: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  reachedAt: zTimestamp.exactOptional()
+  reachedAt: zTimestamp.exactOptional(),
+  schedule: zBroadcastSchedule.nullable()
 });
 
 /**
@@ -10766,8 +10759,7 @@ export const zSiteBroadcastOutsideWindowInput = z.strictObject({
   condition: zSegmentConditionInput,
   channel: zBroadcastChannel,
   integrationId: zEntityId.nullable().exactOptional(),
-  scheduledAt: zLocalDateTime.exactOptional(),
-  localTime: zLocalTimeWindowInput.exactOptional()
+  schedule: zSiteBroadcastScheduleInput.exactOptional()
 });
 
 /**

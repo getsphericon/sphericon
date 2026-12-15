@@ -2677,6 +2677,24 @@ const (
 	BcZonedID = 920700
 	// BcZonedName is from fixtures/workspaces.
 	BcZonedName = "BcZoned"
+	// BcZonedOwnerEmail is from fixtures/users.
+	BcZonedOwnerEmail = "owner@bczoned.example.com"
+	// BcZonedOwnerID is from fixtures/users.
+	BcZonedOwnerID = 920700
+	// BcZonedOwnerMembershipID is from fixtures/memberships.
+	BcZonedOwnerMembershipID = 920700
+	// BcZonedOwnerName is from fixtures/users.
+	BcZonedOwnerName = "BcZoned owner"
+	// BcZonedOwnerPassword is from fixtures/users.
+	BcZonedOwnerPassword = "password"
+	// BcZonedReaderID is from fixtures/api_tokens.
+	BcZonedReaderID = 920700
+	// BcZonedReaderName is from fixtures/api_tokens.
+	BcZonedReaderName = "BcZoned reader"
+	// BcZonedReaderPrefix is from fixtures/api_tokens.
+	BcZonedReaderPrefix = "bczonedrd001"
+	// BcZonedReaderSecret is from fixtures/api_tokens.
+	BcZonedReaderSecret = "bczoned-reader-secret-000000000000000000"
 	// BenchedCollectKey is from fixtures/workspaces.
 	BenchedCollectKey = "omck_test_benched_collect_key"
 	// BenchedID is from fixtures/workspaces.
@@ -5123,6 +5141,10 @@ const (
 	ContactBcZonedKiritimatiEmail = "kai@bczoned.example.com"
 	// ContactBcZonedKiritimatiID is from fixtures/contacts.
 	ContactBcZonedKiritimatiID = 920703
+	// ContactBcZonedKolkataEmail is from fixtures/contacts.
+	ContactBcZonedKolkataEmail = "kala@bczoned.example.com"
+	// ContactBcZonedKolkataID is from fixtures/contacts.
+	ContactBcZonedKolkataID = 920706
 	// ContactBcZonedNewYorkEmail is from fixtures/contacts.
 	ContactBcZonedNewYorkEmail = "nia@bczoned.example.com"
 	// ContactBcZonedNewYorkID is from fixtures/contacts.

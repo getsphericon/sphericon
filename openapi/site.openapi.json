@@ -29639,23 +29639,6 @@
         "description": "The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take",
         "additionalProperties": false
       },
-      "LocalTimeWindowInput": {
-        "type": "object",
-        "required": ["date", "time"],
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date",
-            "description": "The date the local time is on"
-          },
-          "time": {
-            "$ref": "#/components/schemas/LocalTime",
-            "description": "The local time of day, in whole minutes"
-          }
-        },
-        "description": "A local-time schedule's date and time of day, as Schedule reads them (ADR 0157)",
-        "additionalProperties": false
-      },
       "LocaleTag": {
         "type": "string",
         "maxLength": 35,
@@ -35721,13 +35704,9 @@
             ],
             "description": "The Integration the broadcast routes through; null or absent is the Channel's default"
           },
-          "scheduledAt": {
-            "$ref": "#/components/schemas/LocalDateTime",
-            "description": "The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now"
-          },
-          "localTime": {
-            "$ref": "#/components/schemas/LocalTimeWindowInput",
-            "description": "The local time the broadcast would be scheduled for in each recipient's zone (ADR 0157): each recipient is judged at its own due moment. Not with `scheduledAt`"
+          "schedule": {
+            "$ref": "#/components/schemas/SiteBroadcastScheduleInput",
+            "description": "What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now"
           }
         },
         "description": "Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment",
@@ -35735,7 +35714,7 @@
       },
       "SiteBroadcastOutsideWindowResult": {
         "type": "object",
-        "required": ["held"],
+        "required": ["held", "schedule"],
         "properties": {
           "held": {
             "type": "integer",
@@ -35745,9 +35724,20 @@
           "reachedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the last of them is reached: the latest moment their windows open. Absent when none is held."
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastSchedule"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a local time, when the send starts and ends, read on any Channel and whoever is held; null for now"
           }
         },
-        "description": "How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134)"
+        "description": "How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is"
       },
       "SiteBroadcastProgress": {
         "type": "object",

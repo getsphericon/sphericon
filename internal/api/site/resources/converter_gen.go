@@ -3889,6 +3889,7 @@ func (c *ConverterImpl) OutsideWindowToResource(source broadcasts.OutsideWindow)
 	var siteapiSiteBroadcastOutsideWindowResult site.SiteBroadcastOutsideWindowResult
 	siteapiSiteBroadcastOutsideWindowResult.Held = count(source.Held)
 	siteapiSiteBroadcastOutsideWindowResult.ReachedAt = optTimestamp(source.ReachedAt)
+	siteapiSiteBroadcastOutsideWindowResult.Schedule = nilScheduleOf(source.Schedule)
 	return siteapiSiteBroadcastOutsideWindowResult
 }
 func (c *ConverterImpl) OwnershipRecordToResource(source trackingdomains.OwnershipRecord) site.DnsRecord {

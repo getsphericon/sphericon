@@ -5724,6 +5724,8 @@
   scheduled_at: '2030-03-03 22:00:00+00'
   local_date: '2030-03-04'
   local_time: '12:00'
+  first_due_at: '2030-03-04 11:00:00+00'
+  last_due_at: '2030-03-04 18:00:00+00'
   integration_id: 920701
   workspace_id: 920700
   segment_id: 920700
