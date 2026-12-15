@@ -64,6 +64,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -268,7 +269,7 @@ func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Re
 		return err
 	}
 	return u.bus.WithinScopedPurgeTx(ctx, s, func(ts *ent.Scoped, pub events.PurgingPublisher) error {
-		return u.erase(ctx, ts, pub, subj, by)
+		return u.erase(ctx, ts, pub, subj, by, originOf(by))
 	})
 }
 
@@ -298,7 +299,7 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 			if err != nil {
 				return err
 			}
-			if err := u.erase(ctx, s, pub, subj, Requester{Kind: RequesterUser, ID: id}); err != nil {
+			if err := u.erase(ctx, s, pub, subj, Requester{Kind: RequesterUser, ID: id}, intakemetrics.OriginInstance); err != nil {
 				return err
 			}
 		}
@@ -307,7 +308,10 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 }
 
 // erase runs every step of the Erasure of subj in the transaction s and pub are bound to.
-func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, pub events.PurgingPublisher, subj subject, by Requester) error {
+//
+// A Contact it erases is counted as erased from origin, the door the Erasure came through (ADR 0260);
+// an Erasure that finds no Contact, an address or a visitor id alone, counts none.
+func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, pub events.PurgingPublisher, subj subject, by Requester, origin intakemetrics.Origin) error {
 	target, err := u.resolve(ctx, s, subj)
 	if err != nil {
 		return err
@@ -318,7 +322,22 @@ func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, pub events.PurgingPu
 			return err
 		}
 	}
+	if target.ContactID != 0 {
+		intakemetrics.ContactWrite(ctx, intakemetrics.OpErased, origin)
+	}
 	return nil
+}
+
+// originOf is the door an Erasure the requester asked for came through: a User's through the
+// console, an API token's through the external API or an Agent connection.
+func originOf(by Requester) intakemetrics.Origin {
+	switch by.Kind {
+	case RequesterAPIToken:
+		return intakemetrics.OriginAPI
+	case RequesterUser:
+		return intakemetrics.OriginManual
+	}
+	return intakemetrics.OriginManual
 }
 
 // steps is the ordered erasure: first the cancellation of work still queued for the

@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 )
 
 // WithinCollectionTx runs an intake in one transaction: fn gets the scope bound to it, whose
@@ -48,5 +49,11 @@ func (b *Bus) ReserveAndPublishIn(ctx context.Context, s *ent.Scoped, ev *Collec
 	if err != nil || !publish || !available {
 		return err
 	}
-	return pub.publish(ctx, ev, ev.DedupID != "")
+	if err := pub.publish(ctx, ev, ev.DedupID != ""); err != nil {
+		return err
+	}
+	// Counted as stored when published in the transaction, under the door ctx carries (none for
+	// the Instance's own Events): a rollback after it is not subtracted (ADR 0260).
+	intakemetrics.Written(ctx)
+	return nil
 }

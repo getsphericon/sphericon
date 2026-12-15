@@ -72,6 +72,16 @@ func (s Scrape) Value(t *testing.T, name string, labels map[string]string) float
 	return 0
 }
 
+// Reader is Value bound to t, for a test that asserts on a value it reads in the same statement:
+// the assertion is then not passed t twice (the ast-grep rule read-before-go-assertion).
+func (s Scrape) Reader(t *testing.T) func(name string, labels map[string]string) float64 {
+	t.Helper()
+	return func(name string, labels map[string]string) float64 {
+		t.Helper()
+		return s.Value(t, name, labels)
+	}
+}
+
 // LabelValues returns the values the label holds across every sample of every metric of the
 // scrape, so a test asserts what a label says rather than a substring of the whole body, where a
 // number such as a duration may hold the same digits.

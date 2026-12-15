@@ -81,12 +81,14 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		h.record(r, s, &attempt, nil, outcomeRejected, "Could not read the request body")
+		h.intake.CountUnreadable(ctx, string(platform), err)
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
 	message, err := segmentspec.Parse(body)
 	if err != nil {
 		h.record(r, s, &attempt, item(message, body), outcomeRejected, validation.Message(err))
+		h.intake.CountUnreadable(ctx, string(platform), err)
 		problem.ErrorHandler(ctx, w, r, err)
 		return
 	}
@@ -94,7 +96,7 @@ func (h *handler) serve(platform eventsources.Platform, w http.ResponseWriter, r
 	attempt.Call = callOfMessage(message.Type)
 	rows := h.record(r, s, &attempt, item(message, body), outcomePending, "")
 	ctx, observation := trackingintake.Observe(ctx, 1)
-	result, err := h.intake.Receive(trackingintake.At(ctx, 0), s, eventsourceintake.Input{SourceID: authed.Source.ID, ServerOnly: authed.Source.ServerOnly, Message: message})
+	result, err := h.intake.Receive(trackingintake.At(ctx, 0), s, eventsourceintake.Input{Platform: string(platform), SourceID: authed.Source.ID, ServerOnly: authed.Source.ServerOnly, Message: message})
 	settled := events.AttemptResult{Outcome: outcomeAccepted, Verification: observation.Verification, ContactID: observation.Items[0].ContactID}
 	switch {
 	case err != nil:

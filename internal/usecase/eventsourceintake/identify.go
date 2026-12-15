@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 )
 
@@ -63,6 +64,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	if err != nil {
 		return Result{}, err
 	}
+	intakemetrics.Written(ctx)
 	return Result{Outcome: Stored}, nil
 }
 

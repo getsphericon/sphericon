@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -100,6 +101,18 @@ var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity t
 // Bindings on every Channel (ADR 0179).
 // A token that does not verify refuses the call. A newly created Contact emits contact.created.
 func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) error {
+	// The tracker's door (ADR 0260): the call is counted as read, then stored or refused.
+	ctx = intakemetrics.WithDoor(ctx, intakemetrics.TrackerDoor)
+	intakemetrics.Received(ctx, 1)
+	if err := u.identify(ctx, s, input); err != nil {
+		events.CountRefusal(ctx, 1, err)
+		return err
+	}
+	intakemetrics.Written(ctx)
+	return nil
+}
+
+func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) error {
 	// The device is refused before the token is read.
 	visitorID, err := visitors.VisitorID(input.VisitorID)
 	if err != nil {

@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -251,7 +252,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contact.Source, 
 		if len(typed) > 0 {
 			q = q.SetCustomFields(typed)
 		}
-		if c, err = m.written(ctx, ts, nil, q.Save, true); err != nil {
+		if c, err = m.written(ctx, ts, intakemetrics.Origin(src), nil, q.Save, true); err != nil {
 			return err
 		}
 		if len(in.Tags) == 0 {
@@ -307,7 +308,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if in.CustomFields.IsClear() {
 			q.ClearCustomFields()
 		}
-		if _, err := m.written(ctx, ts, before, q.Save, true); err != nil {
+		if _, err := m.written(ctx, ts, intakemetrics.OriginOf(ctx), before, q.Save, true); err != nil {
 			return err
 		}
 		names, ok := in.Tags.Get()
@@ -477,7 +478,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 		return Result{Contact: existing, Phone: in.Phone, Kept: true}, nil
 	}
 	if existing != nil {
-		c, err := m.enrich(ctx, s, existing.ID, in, typed, ch)
+		c, err := m.enrich(ctx, s, src, existing.ID, in, typed, ch)
 		if err != nil {
 			return Result{}, err
 		}
@@ -493,7 +494,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 	if len(typed) > 0 {
 		q.SetCustomFields(typed)
 	}
-	c, err := m.written(ctx, s, nil, q.Save, ch == recordChanges)
+	c, err := m.written(ctx, s, intakemetrics.Origin(src), nil, q.Save, ch == recordChanges)
 	if err != nil {
 		return Result{}, err
 	}
@@ -503,8 +504,11 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contact.Source
 // written saves a Contact through save, under the constraints' refusals (ErrEmailTaken and its
 // kin), then does what every writer of a Contact owes: its dates kept (keepDates), contact.created
 // for a Contact new to the Workspace (before nil), and, when record, each Custom field it changed
-// recorded (publishFieldChanges).
-func (m *Module) written(ctx context.Context, s *ent.Scoped, before *ent.Contact, save func(context.Context) (*ent.Contact, error), record bool) (*ent.Contact, error) {
+// recorded (publishFieldChanges). origin is the door the write came through, the one it is counted
+// under (intakemetrics.ContactWrite, ADR 0260): created for a new Contact, updated for one that
+// existed. An Update names its door in ctx (intakemetrics.WithOrigin), which the drivers of the
+// console and the external API set.
+func (m *Module) written(ctx context.Context, s *ent.Scoped, origin intakemetrics.Origin, before *ent.Contact, save func(context.Context) (*ent.Contact, error), record bool) (*ent.Contact, error) {
 	var c *ent.Contact
 	if err := constraints.Write(ctx, s, func() (err error) { c, err = save(ctx); return err }); err != nil {
 		return nil, err
@@ -517,8 +521,10 @@ func (m *Module) written(ctx context.Context, s *ent.Scoped, before *ent.Contact
 		if err := m.publishCreated(ctx, s, c); err != nil {
 			return nil, err
 		}
+		intakemetrics.ContactWrite(ctx, intakemetrics.OpCreated, origin)
 	} else {
 		fieldsBefore = before.CustomFields
+		intakemetrics.ContactWrite(ctx, intakemetrics.OpUpdated, origin)
 	}
 	if !record {
 		return c, nil
@@ -570,7 +576,7 @@ func createCore(q *ent.ContactScopedCreate, c Core) {
 // Contact merge, and record, one after the other. An enrichment that changes nothing writes
 // nothing: the Contact keeps its revision and updated_at, so an editor open on it can still save
 // (ADR 0119), and a tracker that identifies on every page view does not rewrite the row.
-func (m *Module) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertInput, typed map[string]any, ch changes) (*ent.Contact, error) {
+func (m *Module) enrich(ctx context.Context, s *ent.Scoped, src contact.Source, id int64, in UpsertInput, typed map[string]any, ch changes) (*ent.Contact, error) {
 	locked, err := m.locks.Lock(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -593,7 +599,7 @@ func (m *Module) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertI
 	if len(typed) > 0 {
 		q.SetCustomFields(lo.Assign(existing.CustomFields, typed))
 	}
-	return m.written(ctx, s, existing, q.Save, ch == recordChanges)
+	return m.written(ctx, s, intakemetrics.Origin(src), existing, q.Save, ch == recordChanges)
 }
 
 // claimedOver is a claimed assertion as it may touch existing (ADR 0171): no alias key, since one
