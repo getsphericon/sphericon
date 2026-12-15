@@ -8,7 +8,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -110,8 +109,7 @@ func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi
 // AutomationsReport reads the engagement of the Automation's emails and its results over the
 // period the request names; the contract's default fills it in when the request names none.
 func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.AutomationsReportParams) (*externalapi.AutomationReport, error) {
-	period := inputs.AutomationReportPeriod(params.Period.Value)
-	report, err := h.Automations.ReportOf(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), period, int(params.Version.Or(automations.LiveVersion)))
+	report, err := h.Automations.ReportOf(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), inputs.AutomationReportInput(params))
 	if err != nil {
 		return nil, err
 	}

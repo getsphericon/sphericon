@@ -22,9 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
-// LiveVersion is the version ReportOf reads when the caller names none: the live one.
-const LiveVersion = 0
-
 // Figure is what a Split's paths are compared on (ADR 0192).
 type Figure string
 
@@ -97,21 +94,25 @@ type PathComparison struct {
 // splitMinimum is what each side of a comparison needs before it is judged (ADR 0192).
 var splitMinimum = statistics.Minimum{Samples: 100, Successes: 10}
 
-// ErrVersionNotFound: the Automation has no such published version.
+// ErrVersionNotFound is the refusal for a version the Automation has not published.
 var ErrVersionNotFound = validation.NotFound("automations: version not found", i18n.ErrorsAutomationVersionNotFound)
 
-// splitsOf is the figures of each Split of the version number n of the Automation a (LiveVersion
-// for the live one), at the Instance clock's now. An Automation never published has none.
-func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation, n int) ([]SplitFigures, error) {
+// splitsOf is the figures of each Split of the version number n of the Automation a (the live one
+// when n is nil), at the Instance clock's now, with the message figures read from the Step figures
+// steps of the report. An Automation never published has none.
+func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation, n *int, steps []VersionStepFigures) ([]SplitFigures, error) {
 	v := a.LiveVersion()
-	if n != LiveVersion {
+	if n != nil {
 		var err error
 		v, err = s.AutomationVersion().Query().Where(
-			automationversion.AutomationID(a.ID), automationversion.Version(n),
-			automationversion.PublicationStateNEQ(automationversion.PublicationStateDraft),
+			automationversion.AutomationID(a.ID), automationversion.Version(*n),
 		).Only(ctx)
 		if err != nil {
 			return nil, db.NotFoundAs(err, ErrVersionNotFound)
+		}
+		// A draft was never published: it has no Enrollments to compare.
+		if v.PublicationState == automationversion.PublicationStateDraft {
+			return nil, ErrVersionNotFound
 		}
 	}
 	figures := []SplitFigures{}
@@ -123,7 +124,7 @@ func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation,
 		if !ok {
 			continue
 		}
-		f, err := m.splitFiguresOf(ctx, s, v, st.ID, split)
+		f, err := m.splitFiguresOf(ctx, s, v, st.ID, split, steps)
 		if err != nil {
 			return nil, err
 		}
@@ -132,14 +133,14 @@ func (m *Module) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation,
 	return figures, nil
 }
 
-func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split) (SplitFigures, error) {
+func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split, steps []VersionStepFigures) (SplitFigures, error) {
 	window := time.Duration(split.ConversionWindowDays) * 24 * time.Hour
 	counted := m.now().Add(-window)
-	took, err := leftBy(ctx, s, v, stepID, nil, nil)
+	took, err := pathCounts(ctx, s, v, stepID, nil, nil)
 	if err != nil {
 		return SplitFigures{}, err
 	}
-	past, err := leftBy(ctx, s, v, stepID, &counted, nil)
+	past, err := pathCounts(ctx, s, v, stepID, []predicate.AutomationStepRecord{automationsteprecord.LeftAtLTE(counted)}, nil)
 	if err != nil {
 		return SplitFigures{}, err
 	}
@@ -149,7 +150,8 @@ func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.Autom
 		if err != nil {
 			return SplitFigures{}, err
 		}
-		if converted, err = leftBy(ctx, s, v, stepID, &counted, &conversion{goal: goal, window: window}); err != nil {
+		converted, err = pathCounts(ctx, s, v, stepID, []predicate.AutomationStepRecord{automationsteprecord.LeftAtLTE(counted)}, &conversion{goal: goal, window: window})
+		if err != nil {
 			return SplitFigures{}, err
 		}
 	}
@@ -170,10 +172,7 @@ func (m *Module) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.Autom
 			return statistics.Proportion(p.Counted, *p.Conversions)
 		})
 	}
-	messages, content, err := m.messageArmsOf(ctx, s, v, split)
-	if err != nil {
-		return SplitFigures{}, err
-	}
+	messages, content := messageArmsOf(steps, v.Version, split)
 	if content {
 		figures[ClickRate], figures[RevenuePerRecipient] = messages[ClickRate], messages[RevenuePerRecipient]
 	} else {
@@ -220,20 +219,15 @@ type conversion struct {
 	window time.Duration
 }
 
-// leftBy counts the Enrollments of the version that took each path of the Split, by path id: all of
-// them, or only those that left it by the moment `by` and, with c, whose Contact converted (live
-// Events only: loaded history converts nobody).
-func leftBy(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, by *time.Time, c *conversion) (map[automationstep.ID]int, error) {
+// pathCounts counts the Enrollments of the version that took each path of the Split, by path id,
+// among those whose Step record of the Split satisfies where; with c, only those whose Contact
+// converted too (live Events only: loaded history converts nobody).
+func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, where []predicate.AutomationStepRecord, c *conversion) (map[automationstep.ID]int, error) {
 	var rows []struct {
 		PathID automationstep.ID `sql:"path_id"`
 		N      int               `sql:"n"`
 	}
-	where := []predicate.AutomationStepRecord{
-		automationsteprecord.StepID(stepID), automationsteprecord.OutcomeEQ(automationsteprecord.OutcomePath),
-	}
-	if by != nil {
-		where = append(where, automationsteprecord.LeftAtLTE(*by))
-	}
+	where = append(where, automationsteprecord.StepID(stepID), automationsteprecord.OutcomeEQ(automationsteprecord.OutcomePath))
 	err := s.AutomationStepRecord().Query().Where(where...).Modify(func(sel *sql.Selector) {
 		run := joinRunsOf(sel, v.AutomationID)
 		sel.Where(sql.EQ(run.C(automationrun.FieldVersionID), v.ID))
@@ -265,6 +259,7 @@ func goalOf(record *sql.Selector, run *sql.SelectTable, c *conversion) *sql.Sele
 		sql.ColumnsEQ(goals.C(event.FieldWorkspaceID), record.C(automationsteprecord.FieldWorkspaceID)),
 		sql.ColumnsEQ(goals.C(event.FieldContactID), run.C(automationrun.FieldContactID)),
 		sql.ColumnsGTE(goals.C(event.FieldOccurredAt), record.C(automationsteprecord.FieldLeftAt)),
+		// raw sql: ent has no interval arithmetic; the end of the window after the record left the Split.
 		sql.P(func(b *sql.Builder) {
 			b.WriteString(goals.C(event.FieldOccurredAt) + " <= " + record.C(automationsteprecord.FieldLeftAt) + " + make_interval(hours => ")
 			b.Arg(int(c.window.Hours()))

@@ -2,6 +2,7 @@ import { sumBy } from 'es-toolkit'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import type { EmailBlock, MessageStyle } from '../../generated/site/types.gen.ts'
+import { zSplitStepInput } from '../../generated/site/zod.gen.ts'
 import {
   allSteps,
   forkPaths,
@@ -34,8 +35,8 @@ import type {
 const NEW_WAIT_SECONDS = 3600
 // A new Split shares its Contacts evenly between its two paths.
 const NEW_SPLIT_WEIGHT = 50
-// The Conversion window a new Split starts with, as the contract defaults it (ADR 0192).
-const NEW_SPLIT_WINDOW = 7
+// The Conversion window a new Split starts with: the contract's default (ADR 0192).
+const NEW_SPLIT_WINDOW = zSplitStepInput.shape.conversionWindowDays.parse(undefined)
 // A new Wait for event waits a day.
 const NEW_TIMEOUT_SECONDS = 86_400
 

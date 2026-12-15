@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -610,6 +611,10 @@ type Inputs interface {
 	// goverter:enum:map AutomationReportPeriod30d ReportPeriod30Days
 	// goverter:enum:map AutomationReportPeriod90d ReportPeriod90Days
 	AutomationReportPeriod(source siteapi.AutomationReportPeriod) automations.ReportPeriod
+	// The report's period and the version whose Splits it reads, the live one when the request names none.
+	// goverter:map Period.Value Period
+	// goverter:map Version | reportVersionIn
+	AutomationReportInput(source siteapi.SiteAutomationReportsGetParams) automations.ReportInput
 	// The contract names a send state BroadcastSendState<Member>, ent SendState<Member>: each member is mapped.
 	// goverter:enum:map BroadcastSendStateDraft SendStateDraft
 	// goverter:enum:map BroadcastSendStateScheduled SendStateScheduled
@@ -888,7 +893,7 @@ func branchStepIn(c Inputs, in *siteapi.BranchStepInput) (automationstep.Step, e
 // splitStepIn maps a Split: each path with its weight and its Steps. The save checks the weights.
 func splitStepIn(c Inputs, in *siteapi.SplitStepInput) (automationstep.Step, error) {
 	sp := automationstep.Split{
-		ConversionWindowDays: int(in.ConversionWindowDays.Or(automationstep.DefaultConversionWindowDays)),
+		ConversionWindowDays: int(in.ConversionWindowDays.Or(bounds.SplitConversionWindowDefault)),
 		Paths:                make([]automationstep.SplitPath, len(in.Paths)),
 	}
 	for i := range in.Paths {
@@ -1470,4 +1475,13 @@ func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Fie
 // Automation, its id; sendingsource.Of refuses a kind and an id that do not go together.
 func requiredSendingSourceIn(c Inputs, v siteapi.SendingSourceInput) (sendingsource.Source, error) {
 	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+}
+
+// reportVersionIn is the version number a report names, nil for the live version.
+func reportVersionIn(o siteapi.OptInt32) *int {
+	v, named := o.Get()
+	if !named {
+		return nil
+	}
+	return new(int(v))
 }

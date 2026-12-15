@@ -83,6 +83,22 @@ func Sample(n, successes int, mean, variance float64) Arm {
 	return Arm{N: n, Successes: successes, Mean: mean, Variance: variance}
 }
 
+// Moments is the arm of n samples known by their sum and the sum of their squares, of which
+// successes count towards the minimum: the mean and the sample variance follow from the two sums,
+// so a caller that cannot hold every sample (a message's revenue, zero for most) still gives an
+// arm. A variance the rounding of the sums took below zero is zero.
+func Moments(n, successes int, sum, sumSquares float64) Arm {
+	if n <= 0 {
+		return Arm{}
+	}
+	mean := sum / float64(n)
+	var variance float64
+	if n > 1 {
+		variance = max(0, (sumSquares-float64(n)*mean*mean)/float64(n-1))
+	}
+	return Arm{N: n, Successes: successes, Mean: mean, Variance: variance}
+}
+
 // Minimum is what each arm needs before a comparison is judged. The zero value asks for nothing.
 type Minimum struct {
 	Samples   int

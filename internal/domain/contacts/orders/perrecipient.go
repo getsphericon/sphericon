@@ -56,7 +56,9 @@ func countedColumn(sel *sql.Selector, o *sql.SelectTable) {
 // credit's values it is grouped by, each scanned only when the grouping selects it.
 type countedGroup struct {
 	Amount    int64             `sql:"amount"`
+	Orders    int               `sql:"orders"`
 	ID        int64             `sql:"id"`
+	MessageID int64             `sql:"message_id"`
 	VersionID int64             `sql:"version_id"`
 	StepID    automationstep.ID `sql:"step_id"`
 }
@@ -96,12 +98,39 @@ var byStep = grouping[automationstep.VersionStep]{
 	},
 }
 
+// byStepMessage groups a per-recipient sum by the version, the Step and the clicked message: the
+// samples of a Step's per-message revenue (Spread).
+var byStepMessage = grouping[stepMessage]{
+	columns: []groupColumn{
+		{column: order.FieldCreditedVersionID, as: "version_id"},
+		{column: order.FieldCreditedStepID, as: "step_id"},
+		{column: order.FieldCreditedMessageID, as: "message_id"},
+	},
+	key: func(g countedGroup) stepMessage {
+		return stepMessage{Step: automationstep.VersionStep{VersionID: g.VersionID, StepID: g.StepID}, MessageID: g.MessageID}
+	},
+}
+
+// stepMessage is one message of a Step of a version.
+type stepMessage struct {
+	Step      automationstep.VersionStep
+	MessageID int64
+}
+
+// summed is what a per-recipient sum finds of one group: the net revenue, and how many Orders it
+// is the revenue of.
+type summed struct {
+	amount int64
+	orders int
+}
+
 // perRecipientAmounts is the one per-recipient sum: the net revenue in the Reporting currency cur
 // of the Orders that of selects and whose credit a Revenue per recipient counts
-// (countsPerRecipient), refunds included, whenever their Movements are dated, grouped as by says. A
-// key that earned nothing is absent; with no currency nothing is summed.
-func perRecipientAmounts[K comparable](ctx context.Context, s *ent.Scoped, cur *string, of predicate.Order, by grouping[K]) (map[K]int64, error) {
-	out := map[K]int64{}
+// (countsPerRecipient), refunds included, whenever their Movements are dated, grouped as by says,
+// with the number of those Orders. A key that earned nothing is absent; with no currency nothing is
+// summed.
+func perRecipientAmounts[K comparable](ctx context.Context, s *ent.Scoped, cur *string, of predicate.Order, by grouping[K]) (map[K]summed, error) {
+	out := map[K]summed{}
 	if cur == nil {
 		return out, nil
 	}
@@ -111,7 +140,7 @@ func perRecipientAmounts[K comparable](ctx context.Context, s *ent.Scoped, cur *
 		Modify(func(sel *sql.Selector) {
 			o := sql.Table(order.Table)
 			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
-			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount"))
+			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount"), sql.As(sql.Count(sql.Distinct(o.C(order.FieldID))), "orders"))
 			for _, c := range by.columns {
 				sel.AppendSelectAs(o.C(c.column), c.as).GroupBy(o.C(c.column))
 			}
@@ -120,7 +149,7 @@ func perRecipientAmounts[K comparable](ctx context.Context, s *ent.Scoped, cur *
 		return nil, fmt.Errorf("sum the revenue a per-recipient figure counts: %w", err)
 	}
 	for _, r := range rows {
-		out[by.key(r)] = r.Amount
+		out[by.key(r)] = summed{amount: r.Amount, orders: r.Orders}
 	}
 	return out, nil
 }
@@ -181,9 +210,13 @@ func amounts[K comparable](ctx context.Context, s *ent.Scoped, of predicate.Orde
 
 // amountsIn is amounts for the Workspace ws the caller has read.
 func amountsIn[K comparable](ctx context.Context, s *ent.Scoped, ws *ent.Workspace, of predicate.Order, by grouping[K]) (Amounts[K], error) {
-	counted, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, of, by)
+	sums, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, of, by)
 	if err != nil {
 		return Amounts[K]{}, err
+	}
+	counted := make(map[K]int64, len(sums))
+	for k, v := range sums {
+		counted[k] = v.amount
 	}
 	return Amounts[K]{currency: ws.ReportingCurrency, windowDays: ws.AttributionWindowDays, counted: counted}, nil
 }
@@ -303,7 +336,7 @@ func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []in
 	if err != nil {
 		return nil, err
 	}
-	earned := map[int64]int64{}
+	earned := map[int64]summed{}
 	if len(messageIDs) > 0 {
 		earned, err = perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.CreditedMessageIDIn(messageIDs...), byColumn(order.FieldCreditedMessageID))
 		if err != nil {
@@ -312,9 +345,22 @@ func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []in
 	}
 	out := make([]MessageAmount, 0, len(messageIDs))
 	for _, id := range messageIDs {
-		out = append(out, MessageAmount{MessageID: id, Amount: earned[id]})
+		out = append(out, MessageAmount{MessageID: id, Amount: earned[id].amount})
 	}
 	return out, nil
+}
+
+// Spread is what a test of significance needs of a Step's per-message revenue beside its
+// per-recipient amount (PerRecipient): how many Orders the amount is the net revenue of, and the sum
+// of the squares of each message's revenue. With the Step's tracked messages and its amount, the two
+// give the mean and the sample variance of the revenue of a tracked message, zero for one that
+// earned nothing (statistics.Moments).
+type Spread struct {
+	// Orders is the credited Orders the per-recipient amount counts.
+	Orders int
+	// SumSquares is the sum over the Step's messages of the square of their revenue, in the minor
+	// unit of the Reporting currency.
+	SumSquares float64
 }
 
 // AutomationRevenue is what an Automation earned over its whole history, as its report shows it.
@@ -324,6 +370,8 @@ type AutomationRevenue struct {
 	// Steps is what a Revenue per recipient counts by the version and the Step of the message whose
 	// click earned each credit.
 	Steps Amounts[automationstep.VersionStep]
+	// Spreads is the Orders and the spread of the revenue per message, by the same key.
+	Spreads map[automationstep.VersionStep]Spread
 }
 
 // CreditedToAutomation reads what the Automation id earned over its whole history, as its report
@@ -343,7 +391,18 @@ func (r *Revenues) CreditedToAutomation(ctx context.Context, s *ent.Scoped, id i
 	if err != nil {
 		return AutomationRevenue{}, err
 	}
-	return AutomationRevenue{Figures: h, Steps: steps}, nil
+	messages, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.AutomationID(id), byStepMessage)
+	if err != nil {
+		return AutomationRevenue{}, err
+	}
+	spreads := map[automationstep.VersionStep]Spread{}
+	for k, v := range messages {
+		sp := spreads[k.Step]
+		sp.Orders += v.orders
+		sp.SumSquares += float64(v.amount) * float64(v.amount)
+		spreads[k.Step] = sp
+	}
+	return AutomationRevenue{Figures: h, Steps: steps, Spreads: spreads}, nil
 }
 
 // CohortCreditedToAutomation reads what a Revenue per recipient counts of the Automation id's

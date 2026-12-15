@@ -297,9 +297,6 @@ func (b Branch) WithForks(paths []Path) Fork {
 	return out
 }
 
-// DefaultConversionWindowDays is the Conversion window of a Split saved without one (ADR 0192).
-const DefaultConversionWindowDays = 7
-
 // Split sends an Enrollment down one of its Paths by weight (ADR 0124): a draw of its Contact, its
 // Step and its round (Draw) lands on a path by the running total of the weights (At). An empty path
 // is a holdout, sent nothing. Its paths rejoin at the Step after it.

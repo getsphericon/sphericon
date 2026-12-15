@@ -79,6 +79,16 @@ func TestMeansCarryTheirOwnVariance(t *testing.T) {
 	assert.InDelta(t, 0.043276, (got.Upper-got.Lower)/2, 1e-5)
 }
 
+// An arm known by the sum of its samples and of their squares has the mean and the sample variance
+// of the samples themselves: 0, 0, 2 and 4 sum to 6 and their squares to 20, a mean of 1.5 and a
+// variance of 11/3; a lone sample has none.
+func TestMomentsGiveTheMeanAndSampleVarianceOfTheirSamples(t *testing.T) {
+	got := statistics.Moments(4, 2, 6, 20)
+
+	assert.Equal(t, statistics.Arm{N: 4, Successes: 2, Mean: 1.5, Variance: 11.0 / 3}, got)
+	assert.Equal(t, statistics.Arm{N: 1, Mean: 5}, statistics.Moments(1, 0, 5, 25))
+}
+
 // run reads the comparison after every sample of a stream and calls visit with each reading.
 // Arm sizes follow the weights; the control gets the first weight.
 // The comparison is judged only past the minimum the report uses: with fewer samples the arm's

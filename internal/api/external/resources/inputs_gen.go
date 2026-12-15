@@ -122,6 +122,12 @@ func (c *InputsImpl) AutomationPath(source external.AutomationPathInput) (automa
 	automationstepPath.Steps = automationstepStepList
 	return automationstepPath, nil
 }
+func (c *InputsImpl) AutomationReportInput(source external.AutomationsReportParams) automations.ReportInput {
+	var automationsReportInput automations.ReportInput
+	automationsReportInput.Period = c.AutomationReportPeriod(source.Period.Value)
+	automationsReportInput.Version = reportVersionIn(source.Version)
+	return automationsReportInput
+}
 func (c *InputsImpl) AutomationReportPeriod(source external.AutomationReportPeriod) automations.ReportPeriod {
 	var automationsReportPeriod automations.ReportPeriod
 	switch source {
