@@ -101,7 +101,7 @@ func TestASetFieldAndANotifyAfterAWaitThatTimedOutFindNoCopy(t *testing.T) {
 	runID := enrollmentOf(t, env, auto, contactID)
 	record := recordOfStep(t, env, runID, 1)
 	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
-	assert.Equal(t, automationsteprecord.EffectSkipReasonNoProperty, lo.FromPtr(record.EffectSkipReason))
+	assert.Equal(t, automationstep.SkipNoProperty, lo.FromPtr(record.SkipReason))
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Nil(t, plan)
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)

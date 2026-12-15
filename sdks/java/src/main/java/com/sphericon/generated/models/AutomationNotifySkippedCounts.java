@@ -64,10 +64,11 @@ public class AutomationNotifySkippedCounts implements AdditionalDataHolder, Back
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("noMembers", (n) -> { this.setNoMembers(n.getIntegerValue()); });
         deserializerMap.put("noSystemSender", (n) -> { this.setNoSystemSender(n.getIntegerValue()); });
         deserializerMap.put("notifyCap", (n) -> { this.setNotifyCap(n.getIntegerValue()); });
+        deserializerMap.put("renderFailed", (n) -> { this.setRenderFailed(n.getIntegerValue()); });
         return deserializerMap;
     }
     /**
@@ -95,6 +96,14 @@ public class AutomationNotifySkippedCounts implements AdditionalDataHolder, Back
         return this.backingStore.get("notifyCap");
     }
     /**
+     * Gets the renderFailed property value. The text could not be rendered with the Contact&apos;s data
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getRenderFailed() {
+        return this.backingStore.get("renderFailed");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -103,6 +112,7 @@ public class AutomationNotifySkippedCounts implements AdditionalDataHolder, Back
         writer.writeIntegerValue("noMembers", this.getNoMembers());
         writer.writeIntegerValue("noSystemSender", this.getNoSystemSender());
         writer.writeIntegerValue("notifyCap", this.getNotifyCap());
+        writer.writeIntegerValue("renderFailed", this.getRenderFailed());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -140,5 +150,12 @@ public class AutomationNotifySkippedCounts implements AdditionalDataHolder, Back
      */
     public void setNotifyCap(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("notifyCap", value);
+    }
+    /**
+     * Sets the renderFailed property value. The text could not be rendered with the Contact&apos;s data
+     * @param value Value to set for the renderFailed property.
+     */
+    public void setRenderFailed(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("renderFailed", value);
     }
 }

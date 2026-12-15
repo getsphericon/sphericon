@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 @dataclass
 class SetFieldProperty(AdditionalDataHolder, BackedModel, Parsable):
     """
-    A Set field that copies one property of an Event: whose it is in `subject`, its key in a fieldof its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Wherethe Event lacks the property, the Action is skipped with `no_property`; where the Customfield's type does not read the value, with `type_mismatch`.
+    A Set field that copies one property of an Event: whose it is in `subject`, its key in a fieldof its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Wherethe Event lacks the property, the Action is skipped with `no_property`; where the Customfield's type does not read the value, with `type_mismatch`; where the field is gone from thecatalogue, with `no_field`.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

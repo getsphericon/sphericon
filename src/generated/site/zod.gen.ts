@@ -344,7 +344,8 @@ export const zAutomationHttpHeaderInput = z.strictObject({
 export const zAutomationNotifySkippedCounts = z.object({
   noMembers: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   notifyCap: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  noSystemSender: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+  noSystemSender: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  renderFailed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -2110,6 +2111,9 @@ export const zCreateTwilioAuthTokenConfigInput = z.object({
  * An Action that mails chosen Members of the Workspace a Notice about the Contact, from the
  * System sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The
  * recipients are Memberships, never addresses: a Member who left the Workspace stops getting it.
+ * Over the Workspace's hourly cap, with no Member left, with no System sender or with a text that
+ * cannot be rendered with the Contact's data, the Action is skipped, with `notify_cap`,
+ * `no_members`, `no_system_sender` or `render_failed`.
  */
 export const zNotifyAction = z.object({
   type: z.enum(['notify']),
@@ -6220,7 +6224,7 @@ export const zEnrollStepInput = z.strictObject({
 });
 
 /**
- * A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`.
+ * A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`; where the text cannot be rendered with the Contact's data (it goes past what a render may do), with `render_failed`. The Enrollment goes on in every case.
  */
 export const zNotifyStep = z.object({
   id: zStepId,
@@ -8703,7 +8707,8 @@ export const zRulePropertyLeaf = z.object({
  * A Set field that copies one property of an Event: whose it is in `subject`, its key in a field
  * of its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where
  * the Event lacks the property, the Action is skipped with `no_property`; where the Custom
- * field's type does not read the value, with `type_mismatch`.
+ * field's type does not read the value, with `type_mismatch`; where the field is gone from the
+ * catalogue, with `no_field`.
  */
 export const zSetFieldProperty = z.object({
   kind: z.enum(['property']),

@@ -4164,6 +4164,8 @@ type AutomationNotifySkippedCounts struct {
 	NotifyCap int32 `json:"notifyCap"`
 	// The Instance has no outbound mail, so no System sender.
 	NoSystemSender int32 `json:"noSystemSender"`
+	// The text could not be rendered with the Contact's data.
+	RenderFailed int32 `json:"renderFailed"`
 }
 
 // GetNoMembers returns the value of NoMembers.
@@ -4181,6 +4183,11 @@ func (s *AutomationNotifySkippedCounts) GetNoSystemSender() int32 {
 	return s.NoSystemSender
 }
 
+// GetRenderFailed returns the value of RenderFailed.
+func (s *AutomationNotifySkippedCounts) GetRenderFailed() int32 {
+	return s.RenderFailed
+}
+
 // SetNoMembers sets the value of NoMembers.
 func (s *AutomationNotifySkippedCounts) SetNoMembers(val int32) {
 	s.NoMembers = val
@@ -4194,6 +4201,11 @@ func (s *AutomationNotifySkippedCounts) SetNotifyCap(val int32) {
 // SetNoSystemSender sets the value of NoSystemSender.
 func (s *AutomationNotifySkippedCounts) SetNoSystemSender(val int32) {
 	s.NoSystemSender = val
+}
+
+// SetRenderFailed sets the value of RenderFailed.
+func (s *AutomationNotifySkippedCounts) SetRenderFailed(val int32) {
+	s.RenderFailed = val
 }
 
 // A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
@@ -33782,7 +33794,10 @@ func (o NilVisitorNamespace) Ptr() *VisitorNamespace {
 
 // An Action that mails chosen Members of the Workspace a Notice about the Contact, from the System
 // sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The recipients
-// are Memberships, never addresses: a Member who left the Workspace stops getting it.
+// are Memberships, never addresses: a Member who left the Workspace stops getting it. Over the
+// Workspace's hourly cap, with no Member left, with no System sender or with a text that cannot be
+// rendered with the Contact's data, the Action is skipped, with `notify_cap`, `no_members`,
+// `no_system_sender` or `render_failed`.
 // Ref: #/components/schemas/NotifyAction
 type NotifyAction struct {
 	Type NotifyActionType `json:"type"`
@@ -33939,7 +33954,9 @@ func (s *NotifyActionType) UnmarshalText(data []byte) error {
 // It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the
 // Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed
 // delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no
-// System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`.
+// System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`; where the
+// text cannot be rendered with the Contact's data (it goes past what a render may do), with
+// `render_failed`. The Enrollment goes on in every case.
 // Ref: #/components/schemas/NotifyStep
 type NotifyStep struct {
 	// The Step's id.
@@ -50903,7 +50920,8 @@ func (s *SetFieldLiteralKind) UnmarshalText(data []byte) error {
 // A Set field that copies one property of an Event: whose it is in `subject`, its key in a field of
 // its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where the
 // Event lacks the property, the Action is skipped with `no_property`; where the Custom field's type
-// does not read the value, with `type_mismatch`.
+// does not read the value, with `type_mismatch`; where the field is gone from the catalogue, with
+// `no_field`.
 // Ref: #/components/schemas/SetFieldProperty
 type SetFieldProperty struct {
 	Kind SetFieldPropertyKind `json:"kind"`

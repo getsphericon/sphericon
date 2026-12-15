@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -78,7 +79,7 @@ func TestReencryptRacingARuleEditKeepsTheEdit(t *testing.T) {
 	storedIDs := lo.Map(stored, func(a ruleaction.Action, _ int) string { return a.ID })
 	require.Equal(t, []string{draft.Actions[0].ID}, storedIDs)
 	assert.JSONEq(t, `{"v":2}`, stored[0].Body, "the edit stays")
-	opened, err := rules.New(retired, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil).OpenHTTP(stored[0])
+	opened, err := rules.New(retired, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now).OpenHTTP(stored[0])
 	require.NoError(t, err, "the edited draft is sealed under the new key")
 	assert.Equal(t, "https://hooks.example.com/sealed", opened.URL)
 }

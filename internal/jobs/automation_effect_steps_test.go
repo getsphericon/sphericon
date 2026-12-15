@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"errors"
 	"strconv"
 	"testing"
 	"time"
@@ -28,7 +29,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -161,11 +164,35 @@ func TestASetFieldStepWithNoPropertyOrAMismatchedValueIsSkippedAndTheEnrollmentG
 	runID := enrollmentOf(t, env, auto, contactID)
 	first, second := recordOfStep(t, env, runID, 0), recordOfStep(t, env, runID, 1)
 	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(first.Outcome))
-	assert.Equal(t, automationsteprecord.EffectSkipReasonNoProperty, lo.FromPtr(first.EffectSkipReason))
-	assert.Equal(t, automationsteprecord.EffectSkipReasonTypeMismatch, lo.FromPtr(second.EffectSkipReason))
+	assert.Equal(t, automationstep.SkipNoProperty, lo.FromPtr(first.SkipReason))
+	assert.Equal(t, automationstep.SkipTypeMismatch, lo.FromPtr(second.SkipReason))
 	got7 := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "kept", got7, "the Enrollment went on")
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+}
+
+// overBudgetText loops over an Event's list inside a loop over it: it parses, and renders nothing
+// while the list is empty, but passes the render's budget with no list longer than about seventy.
+const overBudgetText = "{% for a in event.properties.list %}{% for b in event.properties.list %}x{% endfor %}{% endfor %}"
+
+// A Notify whose text goes past the render's budget with this Contact's data is skipped with
+// `render_failed`, never failed, and the Enrollment goes on: missing data never fails a flow.
+func TestANotifyStepWhoseTextCannotBeRenderedWithTheContactsDataIsSkippedAndTheEnrollmentGoesOn(t *testing.T) {
+	env := testhelper.Setup(t)
+	auto := effectAutomation(t, env, "Too much", notifyStep(notifyMembers[:1], overBudgetText),
+		setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("kept")))
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+
+	demoRequestedBy(t, env, contactID, map[string]any{"list": lo.Times(80, func(i int) any { return i })})
+
+	runID := enrollmentOf(t, env, auto, contactID)
+	record := recordOfStep(t, env, runID, 0)
+	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationstep.SkipRenderFailed, lo.FromPtr(record.SkipReason))
+	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
+	assert.Equal(t, "kept", plan, "the Enrollment went on")
+	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Empty(t, env.SystemMail.Messages(), "no Notice went out")
 }
 
 // A Step job run twice writes once and notifies once.
@@ -202,10 +229,28 @@ func TestANotifyStepMailsEachMemberAndTheNoticeGoesOutAfterAnEnd(t *testing.T) {
 	assert.ElementsMatch(t, []string{ownerAddress, adminAddress}, recipients(env))
 }
 
+// A Notice that cannot be delivered is the mail job's to retry: the Enrollment completes and the
+// Step is done, whatever the System sender did.
+func TestANotifyStepWhoseNoticeFailsToDeliverLeavesTheEnrollmentCompleted(t *testing.T) {
+	env := testhelper.Setup(t)
+	auto := effectAutomation(t, env, "Hand-off", notifyStep(notifyMembers[:1], "hello"))
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+	env.SystemMail.SetErr(errors.New("the System sender is down"))
+
+	demoRequestedBy(t, env, contactID, nil)
+
+	runID := enrollmentOf(t, env, auto, contactID)
+	record := recordOfStep(t, env, runID, 0)
+	assert.Equal(t, automationsteprecord.OutcomeDone, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Empty(t, env.SystemMail.Messages(), "nothing went out")
+}
+
 // A Notify over the Workspace's hourly cap, or whose Members all left, is skipped with its reason
 // and the Enrollment goes on.
 func TestANotifyStepOverTheCapIsSkippedWithItsReason(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.NotifyCapPerHour = 1 }))
+	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.NotifyCapPerHour = 1 }))
 	auto := effectAutomation(t, env, "Capped", notifyStep(notifyMembers[:1], "hello"))
 	first := notifyContact(t, env, "first@example.org", "Fay")
 	second := notifyContact(t, env, "second@example.org", "Sam")
@@ -215,8 +260,15 @@ func TestANotifyStepOverTheCapIsSkippedWithItsReason(t *testing.T) {
 
 	record := recordOfStep(t, env, enrollmentOf(t, env, auto, second), 0)
 	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
-	assert.Equal(t, automationsteprecord.EffectSkipReasonNotifyCap, lo.FromPtr(record.EffectSkipReason))
+	assert.Equal(t, automationstep.SkipNotifyCap, lo.FromPtr(record.SkipReason))
 	assert.Equal(t, []string{ownerAddress}, recipients(env))
+	shown := notifyCapShown(t, env)
+	assert.True(t, shown, "Needs attention shows the cap while a skip lies in the last hour")
+
+	clock.Set(clock.Now().Add(time.Hour + time.Minute))
+
+	gone := notifyCapShown(t, env)
+	assert.False(t, gone, "and stops showing it an hour later")
 }
 
 // Publishing a version with a Notify on an Instance with no System sender is refused.
@@ -307,9 +359,10 @@ func TestASetFieldStepWhoseChangeMatchesItsOwnTriggerIsSkippedAsACycle(t *testin
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, got10)
 }
 
-// A Set field step of an older version whose field has since changed type is skipped with `no_field`,
-// and the Enrollment goes on: the save checked the literal against the type it had then.
-func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsNoField(t *testing.T) {
+// A Set field step of an older version whose field has since changed type is skipped with
+// `type_mismatch`, as a copied value the type does not read is, and the Enrollment goes on: the save
+// checked the literal against the type it had then. `no_field` is only a field gone from the catalogue.
+func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsATypeMismatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -335,7 +388,7 @@ func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsNoField(t 
 	env.PerformEnqueuedJobs(t, automations.RunStepArgs{})
 
 	record := recordOfStep(t, env, runID, 0)
-	assert.Equal(t, automationsteprecord.EffectSkipReasonNoField, lo.FromPtr(record.EffectSkipReason))
+	assert.Equal(t, automationstep.SkipTypeMismatch, lo.FromPtr(record.SkipReason))
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 }
 
@@ -358,4 +411,42 @@ func TestTheReportCountsWhatEachSetFieldAndNotifyStepDidAndSkipped(t *testing.T)
 	assert.Equal(t, []externalapi.AutomationSetFieldFigures{{
 		StepId: externalapi.StepId(setStep), Done: 1, SkippedTotal: 1, Skipped: externalapi.AutomationSetFieldSkippedCounts{NoProperty: 1}}}, report.SetFieldSteps)
 	assert.Equal(t, []externalapi.AutomationNotifyFigures{{StepId: externalapi.StepId(notifyStepID), Done: 2}}, report.NotifySteps)
+}
+
+// A Set field on a datetime field gives the Contact the date a date Trigger reads: the Automation
+// that starts on the field enrolls the Contact at that date's next occurrence, and not before.
+func TestASetFieldStepOnADateFieldLetsTheDateTriggerEnrollAtTheNextOccurrence(t *testing.T) {
+	clock := testhelper.NewClock(time.Date(2027, time.March, 1, 12, 0, 0, 0, time.UTC))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	effectAutomation(t, env, "Dates", setFieldStep(fixtures.CustomFieldAcmeRenewalOnKey, literal("2027-03-14")))
+	m := testhelper.Module[*automations.Module](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: the date Automation that starts on the field, published so the date scheduler reaches it
+	dated, err := m.Create(t.Context(), s, automations.CreateInput{
+		Name: "Renewal", Trigger: automations.DateTrigger{Date: datetrigger.Date{
+			Field: datetrigger.Field{Kind: datetrigger.CustomField, Key: fixtures.CustomFieldAcmeRenewalOnKey}, Recurrence: localcalendar.Once, LocalTime: "10:00"}},
+		Steps: new(automationstep.Root(automationstep.New(automationstep.End{}))),
+	})
+	require.NoError(t, err)
+	// test writes: the Publish arms the date Automation so that the scheduler reaches it
+	_, err = m.Publish(t.Context(), s, dated.ID, testhelper.AutomationRevisionIn(t.Context(), t, s, dated.ID))
+	require.NoError(t, err)
+
+	demoRequestedBy(t, env, fixtures.ContactBobID, nil)
+	tick := func() {
+		env.EnqueueJob(t, jobs.DateTickArgs{})
+		env.PerformEnqueuedJobs(t, jobs.DateTickArgs{}, jobs.DecideOccurrencesArgs{})
+	}
+	enrolled := func() bool {
+		return env.Unscoped.AutomationRun.Query().
+			Where(automationrun.AutomationID(dated.ID), automationrun.ContactID(fixtures.ContactBobID)).ExistX(t.Context())
+	}
+	tick()
+	before := enrolled()
+	clock.Set(time.Date(2027, time.March, 14, 20, 0, 0, 0, time.UTC))
+	tick()
+	after := enrolled()
+
+	assert.False(t, before, "not before the date")
+	assert.True(t, after, "the tick after the date enrolls the Contact")
 }

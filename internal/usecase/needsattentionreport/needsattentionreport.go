@@ -147,10 +147,10 @@ type UseCase struct {
 // New is the use case: watch is the abuse detector's warning tier, nil where the detector does not
 // run; out is the send path, which says which Send cap applies (ADR 0067) and whether marketing
 // email lacks its postal address (ADR 0156); catalogue, senders, domains and integs answer what of
-// the Broadcasts, the Automations, the Sending domains and the Integrations needs attention; and now
-// is the Instance clock. The observer reads Workspace standing from holds and records observations
+// the Broadcasts, the Automations, the Sending domains and the Integrations needs attention; notifier
+// reads when the Workspace's Notify cap was reached; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
 // with endpoints in a transaction of the bus.
-func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, now func() time.Time, notifier *notifies.Module) *UseCase {
+func New(watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, notifier *notifies.Module, now func() time.Time) *UseCase {
 	return &UseCase{notifies: notifier, holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs}
 }
 

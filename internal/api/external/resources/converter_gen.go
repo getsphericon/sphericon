@@ -4136,6 +4136,7 @@ func (c *ConverterImpl) automationsNotifySkippedToExternalapiAutomationNotifySki
 	externalapiAutomationNotifySkippedCounts.NoMembers = count(source.NoMembers)
 	externalapiAutomationNotifySkippedCounts.NotifyCap = count(source.NotifyCap)
 	externalapiAutomationNotifySkippedCounts.NoSystemSender = count(source.NoSystemSender)
+	externalapiAutomationNotifySkippedCounts.RenderFailed = count(source.RenderFailed)
 	return externalapiAutomationNotifySkippedCounts
 }
 func (c *ConverterImpl) automationsPathFiguresToExternalapiAutomationPathFigures(source automations.PathFigures) external.AutomationPathFigures {

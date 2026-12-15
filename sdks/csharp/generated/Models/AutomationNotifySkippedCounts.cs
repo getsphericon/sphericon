@@ -40,6 +40,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("notifyCap"); }
             set { BackingStore?.Set("notifyCap", value); }
         }
+        /// <summary>The text could not be rendered with the Contact&apos;s data</summary>
+        public int? RenderFailed
+        {
+            get { return BackingStore?.Get<int?>("renderFailed"); }
+            set { BackingStore?.Set("renderFailed", value); }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AutomationNotifySkippedCounts"/> and sets the default values.
         /// </summary>
@@ -69,6 +75,7 @@ namespace Sphericon.Generated.Models
                 { "noMembers", n => { NoMembers = n.GetIntValue(); } },
                 { "noSystemSender", n => { NoSystemSender = n.GetIntValue(); } },
                 { "notifyCap", n => { NotifyCap = n.GetIntValue(); } },
+                { "renderFailed", n => { RenderFailed = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -81,6 +88,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("noMembers", NoMembers);
             writer.WriteIntValue("noSystemSender", NoSystemSender);
             writer.WriteIntValue("notifyCap", NotifyCap);
+            writer.WriteIntValue("renderFailed", RenderFailed);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

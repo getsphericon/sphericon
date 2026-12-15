@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// An Action that mails chosen Members of the Workspace a Notice about the Contact, from theSystem sender, in a fixed frame that names the Rule, the Contact and links to the Contact. Therecipients are Memberships, never addresses: a Member who left the Workspace stops getting it.
+    /// An Action that mails chosen Members of the Workspace a Notice about the Contact, from theSystem sender, in a fixed frame that names the Rule, the Contact and links to the Contact. Therecipients are Memberships, never addresses: a Member who left the Workspace stops getting it.Over the Workspace&apos;s hourly cap, with no Member left, with no System sender or with a text thatcannot be rendered with the Contact&apos;s data, the Action is skipped, with `notify_cap`,`no_members`, `no_system_sender` or `render_failed`.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class NotifyAction : IAdditionalDataHolder, IBackedModel, IParsable

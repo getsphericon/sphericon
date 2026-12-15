@@ -131,6 +131,7 @@ const (
 	SkipReasonNoMembers      SkipReason = "no_members"
 	SkipReasonNoSystemSender SkipReason = "no_system_sender"
 	SkipReasonNotifyCap      SkipReason = "notify_cap"
+	SkipReasonRenderFailed   SkipReason = "render_failed"
 )
 
 func (sr SkipReason) String() string {
@@ -140,7 +141,7 @@ func (sr SkipReason) String() string {
 // SkipReasonValidator is a validator for the "skip_reason" field enum values. It is called by the builders before save.
 func SkipReasonValidator(sr SkipReason) error {
 	switch sr {
-	case SkipReasonNoMembers, SkipReasonNoSystemSender, SkipReasonNotifyCap:
+	case SkipReasonNoMembers, SkipReasonNoSystemSender, SkipReasonNotifyCap, SkipReasonRenderFailed:
 		return nil
 	default:
 		return fmt.Errorf("notify: invalid enum value for skip_reason field: %q", sr)
@@ -268,5 +269,5 @@ func (Outcome) Values() []string {
 
 // Values is every value of the SkipReason enum, in the schema's order.
 func (SkipReason) Values() []string {
-	return []string{"no_members", "no_system_sender", "notify_cap"}
+	return []string{"no_members", "no_system_sender", "notify_cap", "render_failed"}
 }

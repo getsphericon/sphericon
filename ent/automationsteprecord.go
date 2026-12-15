@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // AutomationStepRecord is the model entity for the AutomationStepRecord schema.
@@ -40,11 +39,7 @@ type AutomationStepRecord struct {
 	// Outcome holds the value of the "outcome" field.
 	Outcome *automationsteprecord.Outcome `json:"outcome,omitempty"`
 	// SkipReason holds the value of the "skip_reason" field.
-	SkipReason *skipreason.Reason `json:"skip_reason,omitempty"`
-	// EntrySkipReason holds the value of the "entry_skip_reason" field.
-	EntrySkipReason *automationsteprecord.EntrySkipReason `json:"entry_skip_reason,omitempty"`
-	// EffectSkipReason holds the value of the "effect_skip_reason" field.
-	EffectSkipReason *automationsteprecord.EffectSkipReason `json:"effect_skip_reason,omitempty"`
+	SkipReason *automationstep.SkipReason `json:"skip_reason,omitempty"`
 	// PathID holds the value of the "path_id" field.
 	PathID *automationstep.ID `json:"path_id,omitempty"`
 	// PathOutcomes holds the value of the "path_outcomes" field.
@@ -121,7 +116,7 @@ func (*AutomationStepRecord) scanValues(columns []string) ([]any, error) {
 			values[i] = new(automationstep.ID)
 		case automationsteprecord.FieldID, automationsteprecord.FieldWorkspaceID, automationsteprecord.FieldRunID, automationsteprecord.FieldAwaitedEventID, automationsteprecord.FieldHTTPStatus:
 			values[i] = new(sql.NullInt64)
-		case automationsteprecord.FieldOutcome, automationsteprecord.FieldSkipReason, automationsteprecord.FieldEntrySkipReason, automationsteprecord.FieldEffectSkipReason, automationsteprecord.FieldWentOn, automationsteprecord.FieldAwaitedAction, automationsteprecord.FieldHTTPDropped:
+		case automationsteprecord.FieldOutcome, automationsteprecord.FieldSkipReason, automationsteprecord.FieldWentOn, automationsteprecord.FieldAwaitedAction, automationsteprecord.FieldHTTPDropped:
 			values[i] = new(sql.NullString)
 		case automationsteprecord.FieldCreatedAt, automationsteprecord.FieldUpdatedAt, automationsteprecord.FieldReachedAt, automationsteprecord.FieldLeftAt, automationsteprecord.FieldDueAt:
 			values[i] = new(sql.NullTime)
@@ -200,22 +195,8 @@ func (_m *AutomationStepRecord) assignValues(columns []string, values []any) err
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field skip_reason", values[i])
 			} else if value.Valid {
-				_m.SkipReason = new(skipreason.Reason)
-				*_m.SkipReason = skipreason.Reason(value.String)
-			}
-		case automationsteprecord.FieldEntrySkipReason:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field entry_skip_reason", values[i])
-			} else if value.Valid {
-				_m.EntrySkipReason = new(automationsteprecord.EntrySkipReason)
-				*_m.EntrySkipReason = automationsteprecord.EntrySkipReason(value.String)
-			}
-		case automationsteprecord.FieldEffectSkipReason:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field effect_skip_reason", values[i])
-			} else if value.Valid {
-				_m.EffectSkipReason = new(automationsteprecord.EffectSkipReason)
-				*_m.EffectSkipReason = automationsteprecord.EffectSkipReason(value.String)
+				_m.SkipReason = new(automationstep.SkipReason)
+				*_m.SkipReason = automationstep.SkipReason(value.String)
 			}
 		case automationsteprecord.FieldPathID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
@@ -381,16 +362,6 @@ func (_m *AutomationStepRecord) String() string {
 	builder.WriteString(", ")
 	if v := _m.SkipReason; v != nil {
 		builder.WriteString("skip_reason=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.EntrySkipReason; v != nil {
-		builder.WriteString("entry_skip_reason=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.EffectSkipReason; v != nil {
-		builder.WriteString("effect_skip_reason=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

@@ -8,8 +8,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -63,28 +61,11 @@ func (AutomationStepRecord) Fields() []ent.Field {
 			Annotations(Latch()).
 			Optional().
 			Nillable(),
-		// Why a skipped Step was skipped; the reasons are skipreason's, the one closed list (ADR
-		// 0178).
+		// Why a skipped Step was skipped, the one column of every Step's skip: a send's reason, an
+		// Enroll step's entry reason, the reason a Set field or a Notify step did nothing (ADR 0125);
+		// the reasons are automationstep.SkipReason's, the send's the same as skipreason's (ADR 0178).
 		field.Enum("skip_reason").
-			GoType(skipreason.Reason("")).
-			Optional().
-			Nillable(),
-		// Why an Enroll step (ADR 0125) was skipped, the reason of the entry check that refused the
-		// entry into its target, or, when no check was made, `inactive_target` (the target was inactive or
-		// archived) or `date_trigger` (its live version has a date Trigger, ADR 0126). Set with the outcome `skipped`, which an Enroll step's skip shares with a
-		// send's (skip_reason is a send's and stays null here). Null for any other Step.
-		field.Enum("entry_skip_reason").
-			Values("no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger").
-			Optional().
-			Nillable(),
-		// Why a Set field or a Notify step (ADR 0125) was skipped: `no_property` (the `event` copy lacks
-		// the property), `type_mismatch` (the field's type does not read the value) or `no_field` (the
-		// field is gone from the catalogue, or its type changed since the version was published) for a
-		// Set field; `no_members`, `notify_cap` or `no_system_sender` for a Notify. Set with the outcome
-		// `skipped`, which these Steps' skip shares with a send's (skip_reason is a send's and stays
-		// null here). Null for any other Step.
-		field.Enum("effect_skip_reason").
-			Values("no_property", "type_mismatch", "no_field", "no_members", "notify_cap", "no_system_sender").
+			GoType(automationstep.SkipReason("")).
 			Optional().
 			Nillable(),
 		// The path of its fork the Enrollment was sent down, by the path's id (ADR 0124): decided

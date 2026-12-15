@@ -2907,6 +2907,8 @@ type AutomationNotifySkippedCounts struct {
 	NotifyCap int32 `json:"notifyCap"`
 	// The Instance has no outbound mail, so no System sender.
 	NoSystemSender int32 `json:"noSystemSender"`
+	// The text could not be rendered with the Contact's data.
+	RenderFailed int32 `json:"renderFailed"`
 }
 
 // GetNoMembers returns the value of NoMembers.
@@ -2924,6 +2926,11 @@ func (s *AutomationNotifySkippedCounts) GetNoSystemSender() int32 {
 	return s.NoSystemSender
 }
 
+// GetRenderFailed returns the value of RenderFailed.
+func (s *AutomationNotifySkippedCounts) GetRenderFailed() int32 {
+	return s.RenderFailed
+}
+
 // SetNoMembers sets the value of NoMembers.
 func (s *AutomationNotifySkippedCounts) SetNoMembers(val int32) {
 	s.NoMembers = val
@@ -2937,6 +2944,11 @@ func (s *AutomationNotifySkippedCounts) SetNotifyCap(val int32) {
 // SetNoSystemSender sets the value of NoSystemSender.
 func (s *AutomationNotifySkippedCounts) SetNoSystemSender(val int32) {
 	s.NoSystemSender = val
+}
+
+// SetRenderFailed sets the value of RenderFailed.
+func (s *AutomationNotifySkippedCounts) SetRenderFailed(val int32) {
+	s.RenderFailed = val
 }
 
 // A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
@@ -26437,7 +26449,9 @@ func (o NilVisitorNamespace) Ptr() *VisitorNamespace {
 // It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the
 // Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed
 // delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no
-// System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`.
+// System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`; where the
+// text cannot be rendered with the Contact's data (it goes past what a render may do), with
+// `render_failed`. The Enrollment goes on in every case.
 // Ref: #/components/schemas/NotifyStep
 type NotifyStep struct {
 	// The Step's id.

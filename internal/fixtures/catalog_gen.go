@@ -379,6 +379,12 @@ const (
 	AutomationDefinitionsOnTriggerTagName = "On a tag"
 	// AutomationDefinitionsOnTriggerTagVersionID is from fixtures/automation_versions.
 	AutomationDefinitionsOnTriggerTagVersionID = 930107
+	// AutomationDefinitionsSetsFieldID is from fixtures/automations.
+	AutomationDefinitionsSetsFieldID = 930121
+	// AutomationDefinitionsSetsFieldName is from fixtures/automations.
+	AutomationDefinitionsSetsFieldName = "Sets the field"
+	// AutomationDefinitionsSetsFieldVersionID is from fixtures/automation_versions.
+	AutomationDefinitionsSetsFieldVersionID = 930121
 	// AutomationDefinitionsTrialEndingID is from fixtures/automations.
 	AutomationDefinitionsTrialEndingID = 930106
 	// AutomationDefinitionsTrialEndingName is from fixtures/automations.
@@ -6923,6 +6929,12 @@ const (
 	CustomFieldDefinitionsPlanKey = "plan"
 	// CustomFieldDefinitionsPlanName is from fixtures/custom_fields.
 	CustomFieldDefinitionsPlanName = "Plan"
+	// CustomFieldDefinitionsSetByDefinitionsID is from fixtures/custom_fields.
+	CustomFieldDefinitionsSetByDefinitionsID = 930108
+	// CustomFieldDefinitionsSetByDefinitionsKey is from fixtures/custom_fields.
+	CustomFieldDefinitionsSetByDefinitionsKey = "set_by_definitions"
+	// CustomFieldDefinitionsSetByDefinitionsName is from fixtures/custom_fields.
+	CustomFieldDefinitionsSetByDefinitionsName = "Set by definitions"
 	// CustomFieldDefinitionsTierID is from fixtures/custom_fields.
 	CustomFieldDefinitionsTierID = 930102
 	// CustomFieldDefinitionsTierKey is from fixtures/custom_fields.
@@ -13773,6 +13785,12 @@ const (
 	RuleBabelHookName = "Call the partner"
 	// RuleBabelHookVersionID is from fixtures/rule_versions.
 	RuleBabelHookVersionID = 8410
+	// RuleDefinitionsSetsFieldID is from fixtures/rules.
+	RuleDefinitionsSetsFieldID = 930100
+	// RuleDefinitionsSetsFieldName is from fixtures/rules.
+	RuleDefinitionsSetsFieldName = "Sets the field"
+	// RuleDefinitionsSetsFieldVersionID is from fixtures/rule_versions.
+	RuleDefinitionsSetsFieldVersionID = 930100
 	// RuleEnrollArchivedDraftID is from fixtures/rules.
 	RuleEnrollArchivedDraftID = 7320
 	// RuleEnrollArchivedDraftName is from fixtures/rules.

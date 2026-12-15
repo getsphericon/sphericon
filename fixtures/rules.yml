@@ -367,3 +367,11 @@
   workspace_id: 1130000
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 1}}'
+# Definitions: a Rule whose only version is a draft that clears a Custom field (removalcheck's Set field test).
+- id: 930100 # fixture: RuleDefinitionsSetsField
+  revision: 1
+  name: Sets the field
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

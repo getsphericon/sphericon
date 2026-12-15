@@ -114,3 +114,21 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleActivityStateInactive, inactive.Response.ActivityState)
 }
+
+// A Rule's enroll Action is spelled `enroll`, as a Step's is: the earlier spelling `enroll_automation`
+// is no Action type of the contract and is refused.
+func TestExternalRuleRefusesTheEarlierSpellingOfAnEnrollAction(t *testing.T) {
+	env := testhelper.Setup(t)
+	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+		body["actions"].([]any)[0].(map[string]any)["type"] = "enroll_automation"
+	}))
+
+	_, err := edited.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
+		Name: "Enroll", TriggerEvents: []string{"checkout"},
+		Actions: []externalapi.RuleActionInput{{OneOf: externalapi.NewEnrollActionInputRuleActionInputSum(externalapi.EnrollActionInput{
+			Type: externalapi.EnrollActionInputTypeEnroll, AutomationId: entityIDString(fixtures.AutomationJobsGreetingID),
+		})}},
+	}, externalapi.RulesCreateParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+}

@@ -4361,3 +4361,14 @@
   updated_at: '{{daysAgo 12}}'
   entry_policy: once
   cooldown_seconds: 3600
+- id: 930121 # fixture: AutomationDefinitionsSetsFieldVersion
+  automation_id: 930121
+  trigger_action: x
+  version: 1
+  publication_state: draft
+  steps: '{"id":"3f0d2a9c-6a41-4c52-9b7e-5d2b0c1a7e11","steps":[{"id":"8a6b3e7d-1c2f-4f0e-a3b4-6d7e8f901a22","type":"set_field","field":"set_by_definitions","value":{"kind":"clear"}}]}'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600

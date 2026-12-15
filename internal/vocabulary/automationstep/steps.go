@@ -200,28 +200,19 @@ func (p ApplyTag) TagName() string  { return p.Tag }
 func (p RemoveTag) TagName() string { return p.Tag }
 
 // Enroll enrolls the Contact in the Automation AutomationID, by its live version, while the
-// Enrollment goes on to its next Step (ADR 0125). It is no fork and holds no path.
-type Enroll struct {
-	AutomationID int64 `json:"automationId"`
-}
+// Enrollment goes on to its next Step (ADR 0125). It is no fork and holds no path. It is the Rule
+// Action's member of the same name, the Step's id beside it.
+type Enroll ruleaction.EnrollMember
 
 // SetField gives the Custom field Field of the Contact the Value, or clears it, as the Enrollment
-// goes on (ADR 0125). It is the Rule Action of the same type with the Step's id beside it: the
-// Value is the Action's (ruleaction.Value), whose property reads the Enrollment's `event`.
-type SetField struct {
-	// Field is the key of the Custom field, one of the Workspace's catalogue.
-	Field string           `json:"field"`
-	Value ruleaction.Value `json:"value"`
-}
+// goes on (ADR 0125). It is the Rule Action's member of the same name with the Step's id beside it:
+// the Value is the Action's (ruleaction.Value), whose property reads the Enrollment's `event`.
+type SetField ruleaction.SetFieldMember
 
 // Notify mails the Memberships MembershipIDs a Notice about the Contact, with the author's Text,
-// as the Enrollment goes on (ADR 0125). It is the Rule Action of the same type with the Step's id
-// beside it.
-type Notify struct {
-	MembershipIDs []int64 `json:"membershipIds"`
-	// Text is the author's text, Liquid in plain text that names the Contact's fields and `event`.
-	Text string `json:"text"`
-}
+// as the Enrollment goes on (ADR 0125). It is the Rule Action's member of the same name with the
+// Step's id beside it.
+type Notify ruleaction.NotifyMember
 
 // HTTP calls a hook (ADR 0039): the call, stored beside Name. In a step being saved, the call's
 // empty URL, header value or secret keeps the stored value of the step with the same id. Name is
@@ -420,21 +411,7 @@ func (p End) Stored() Payload    { return p }
 func (p Enroll) Stored() Payload { return p }
 
 // Stored is the SetField with the fields of its value that do not belong to its kind dropped.
-func (p SetField) Stored() Payload {
-	switch p.Value.Kind {
-	case ruleaction.Literal:
-		p.Value = ruleaction.Value{Kind: p.Value.Kind, Literal: p.Value.Literal}
-	case ruleaction.Clear:
-		p.Value = ruleaction.Value{Kind: p.Value.Kind}
-	case ruleaction.Property:
-		name := ""
-		if p.Value.Source == conditiontree.SourceHttp || p.Value.Source == conditiontree.SourceAwaited {
-			name = p.Value.Name
-		}
-		p.Value = ruleaction.Value{Kind: p.Value.Kind, Source: p.Value.Source, Name: name, Key: p.Value.Key}
-	}
-	return p
-}
+func (p SetField) Stored() Payload { return SetField(ruleaction.SetFieldMember(p).Stored()) }
 
 // Stored is the Notify with its Members as given.
 func (p Notify) Stored() Payload {

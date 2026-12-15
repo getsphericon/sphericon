@@ -1,5 +1,6 @@
 import { Select, Stack } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -88,9 +89,9 @@ function sourceValue(source: Source): string {
     case 'awaited':
       return awaitedEvent(source.name)
     case 'http':
-    default:
-      return httpResponse(source.name)
+      break
   }
+  return httpResponse(source.name)
 }
 
 function sourceOf(value: string): Source | null {
@@ -103,6 +104,22 @@ function sourceOf(value: string): Source | null {
   return value.startsWith(HTTP_PREFIX)
     ? { kind: 'http', name: value.slice(HTTP_PREFIX.length) }
     : null
+}
+
+// What the picker shows for a source's value: the same three kinds `sourceValue` and `sourceOf` read.
+function sourceLabel(t: TFunction, value: string): string {
+  const source = sourceOf(value)
+  switch (source?.kind) {
+    case 'trigger':
+      return t(($) => $.automations.setField.sourceEvent)
+    case 'awaited':
+      return t(($) => $.automations.setField.sourceAwaited, { name: source.name })
+    case undefined:
+      return value
+    case 'http':
+      break
+  }
+  return t(($) => $.automations.setField.sourceHttp, { name: source.name })
 }
 
 // A Set field's panel: a Custom field of the catalogue, a literal fit for its type, a clear, or a
@@ -122,18 +139,7 @@ export function SetFieldForm({
     onEdit: (draft) => onEdit({ ...step, draft }),
   })
   const fields = catalogue.data?.items ?? []
-  const sourceLabel = (source: string): string => {
-    if (source === EVENT) {
-      return t(($) => $.automations.setField.sourceEvent)
-    }
-    if (source.startsWith(AWAITED_PREFIX)) {
-      return t(($) => $.automations.setField.sourceAwaited, {
-        name: source.slice(AWAITED_PREFIX.length),
-      })
-    }
-    return t(($) => $.automations.setField.sourceHttp, { name: source.slice(HTTP_PREFIX.length) })
-  }
-  const sources = bound.sources.map((source) => ({ value: source, label: sourceLabel(source) }))
+  const sources = bound.sources.map((source) => ({ value: source, label: sourceLabel(t, source) }))
 
   return (
     <Stack>

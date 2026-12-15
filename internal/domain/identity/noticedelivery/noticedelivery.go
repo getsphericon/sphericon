@@ -55,10 +55,25 @@ type Notice struct {
 	Subject      string
 	Text         string
 	Verification bool
-	// ContactID is the Contact a Notify's Notice is about, 0 for any other Notice: the Contact's
-	// values are in its text, so its send job names the Contact for an Erasure to find.
+	// Delivery is how its send job is made: a Notice about a Contact is delivered by a job that names
+	// the Contact.
+	Delivery Delivery
+	// ContactID is the Contact a Notice of DeliveryAboutContact is about: the Contact's values are
+	// in its text, so its send job names the Contact for an Erasure to find. 0 for any other Notice.
 	ContactID int64
 }
+
+// Delivery is how a Notice is delivered.
+type Delivery int
+
+// The ways a Notice is delivered.
+const (
+	// DeliveryPlain is a Notice that holds no value of a Contact.
+	DeliveryPlain Delivery = iota
+	// DeliveryAboutContact is a Notify's Notice about a Contact, whose text holds the Contact's
+	// values: its job is kept for an Erasure to purge (jobkind.SendNotifyNotice).
+	DeliveryAboutContact
+)
 
 // Config is what the copy of the Notices needs from the Instance's configuration.
 type Config struct {
@@ -599,9 +614,14 @@ func (u *Module) notify(ctx context.Context, e *events.NotifyQueued) ([]Notice, 
 	if err != nil {
 		return nil, fmt.Errorf("notice: load the members of notify in workspace %d: %w", e.WorkspaceID, err)
 	}
-	subject, body := i18n.EmailNotifyRuleSubject, i18n.EmailNotifyRuleBody
-	if e.Source == events.NotifySourceAutomation {
+	var subject, body i18n.ID
+	switch e.Source {
+	case events.NotifySourceRule:
+		subject, body = i18n.EmailNotifyRuleSubject, i18n.EmailNotifyRuleBody
+	case events.NotifySourceAutomation:
 		subject, body = i18n.EmailNotifyAutomationSubject, i18n.EmailNotifyAutomationBody
+	default:
+		return nil, fmt.Errorf("notice: the notify in workspace %d has the source %q", e.WorkspaceID, e.Source)
 	}
 	data := map[string]any{
 		workspaceKey: ws.Name,
@@ -618,7 +638,7 @@ func (u *Module) notify(ctx context.Context, e *events.NotifyQueued) ([]Notice, 
 	var notices []Notice
 	for _, m := range members {
 		if usr := m.Edges.User; usr != nil && usr.Email != "" {
-			notices = append(notices, Notice{To: usr.Email.String(), Subject: subjectText, Text: text, ContactID: e.ContactID})
+			notices = append(notices, Notice{To: usr.Email.String(), Subject: subjectText, Text: text, Delivery: DeliveryAboutContact, ContactID: e.ContactID})
 		}
 	}
 	return notices, nil

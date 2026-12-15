@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class NotifyAction(AdditionalDataHolder, BackedModel, Parsable):
     """
-    An Action that mails chosen Members of the Workspace a Notice about the Contact, from theSystem sender, in a fixed frame that names the Rule, the Contact and links to the Contact. Therecipients are Memberships, never addresses: a Member who left the Workspace stops getting it.
+    An Action that mails chosen Members of the Workspace a Notice about the Contact, from theSystem sender, in a fixed frame that names the Rule, the Contact and links to the Contact. Therecipients are Memberships, never addresses: a Member who left the Workspace stops getting it.Over the Workspace's hourly cap, with no Member left, with no System sender or with a text thatcannot be rendered with the Contact's data, the Action is skipped, with `notify_cap`,`no_members`, `no_system_sender` or `render_failed`.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

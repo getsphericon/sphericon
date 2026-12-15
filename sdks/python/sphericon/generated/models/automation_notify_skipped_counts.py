@@ -21,6 +21,8 @@ class AutomationNotifySkippedCounts(AdditionalDataHolder, BackedModel, Parsable)
     no_system_sender: Optional[int] = None
     # The Workspace's hourly cap of Notices was reached
     notify_cap: Optional[int] = None
+    # The text could not be rendered with the Contact's data
+    render_failed: Optional[int] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AutomationNotifySkippedCounts:
@@ -42,6 +44,7 @@ class AutomationNotifySkippedCounts(AdditionalDataHolder, BackedModel, Parsable)
             "noMembers": lambda n : setattr(self, 'no_members', n.get_int_value()),
             "noSystemSender": lambda n : setattr(self, 'no_system_sender', n.get_int_value()),
             "notifyCap": lambda n : setattr(self, 'notify_cap', n.get_int_value()),
+            "renderFailed": lambda n : setattr(self, 'render_failed', n.get_int_value()),
         }
         return fields
     
@@ -56,6 +59,7 @@ class AutomationNotifySkippedCounts(AdditionalDataHolder, BackedModel, Parsable)
         writer.write_int_value("noMembers", self.no_members)
         writer.write_int_value("noSystemSender", self.no_system_sender)
         writer.write_int_value("notifyCap", self.notify_cap)
+        writer.write_int_value("renderFailed", self.render_failed)
         writer.write_additional_data_value(self.additional_data)
     
 

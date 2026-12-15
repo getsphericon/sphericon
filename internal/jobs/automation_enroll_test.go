@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // The Enroll step (ADR 0125), through the jobs that run it: the EnrollStep Workspace's Sources each
@@ -106,7 +107,7 @@ func TestAnEnrollStepIntoATargetThatRefusesTheEntryIsSkippedWithTheReason(t *tes
 	record := enrollRecordOf(t, env, secondRun)
 	secondRow := env.Unscoped.AutomationRun.GetX(t.Context(), secondRun)
 	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
-	assert.Equal(t, automationsteprecord.EntrySkipReasonActiveEnrollment, lo.FromPtr(record.EntrySkipReason))
+	assert.Equal(t, automationstep.SkipActiveEnrollment, lo.FromPtr(record.SkipReason))
 	secondWaitID := env.StepIDAt(t, secondRun, 1)
 	assert.Equal(t, secondWaitID, lo.FromPtr(secondRow.CurrentStepID), "the Enrollment went on")
 	activeSkips := skipsOf(t, env, fixtures.EnrollStepID, target, fixtures.ContactEnrollStepUmaID)
@@ -117,7 +118,7 @@ func TestAnEnrollStepIntoATargetThatRefusesTheEntryIsSkippedWithTheReason(t *tes
 
 	thirdRun := enrollmentOf(t, env, fixtures.AutomationEnrollSourceThirdID, fixtures.ContactEnrollStepUmaID)
 	thirdRecord := enrollRecordOf(t, env, thirdRun)
-	assert.Equal(t, automationsteprecord.EntrySkipReasonOnce, lo.FromPtr(thirdRecord.EntrySkipReason))
+	assert.Equal(t, automationstep.SkipOnce, lo.FromPtr(thirdRecord.SkipReason))
 	onceSkips := skipsOf(t, env, fixtures.EnrollStepID, target, fixtures.ContactEnrollStepUmaID)
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonOnce, automationskippedentry.ReasonActiveEnrollment}, onceSkips)
 }
@@ -133,7 +134,7 @@ func TestAnEnrollStepIntoAnInactiveTargetRecordsNoSkippedEntry(t *testing.T) {
 	runID := enrollmentOf(t, env, fixtures.AutomationEnrollSourceInactiveID, fixtures.ContactEnrollStepUmaID)
 	record := enrollRecordOf(t, env, runID)
 	skips := skipsOf(t, env, fixtures.EnrollStepID, target, fixtures.ContactEnrollStepUmaID)
-	assert.Equal(t, automationsteprecord.EntrySkipReasonInactiveTarget, lo.FromPtr(record.EntrySkipReason))
+	assert.Equal(t, automationstep.SkipInactiveTarget, lo.FromPtr(record.SkipReason))
 	assert.Empty(t, skips)
 	targetRuns := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(target)).AllX(t.Context())
 	assert.Empty(t, targetRuns)
@@ -149,7 +150,7 @@ func TestAnEnrollStepBackIntoTheAutomationOfItsChainIsSkippedAsACycle(t *testing
 	secondRun := enrollmentOf(t, env, second, fixtures.ContactEnrollStepUmaID, "A enrolled the Contact in B")
 	record := enrollRecordOf(t, env, secondRun)
 	skips := skipsOf(t, env, fixtures.EnrollStepID, first, fixtures.ContactEnrollStepUmaID)
-	assert.Equal(t, automationsteprecord.EntrySkipReasonCycle, lo.FromPtr(record.EntrySkipReason))
+	assert.Equal(t, automationstep.SkipCycle, lo.FromPtr(record.SkipReason))
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, skips)
 }
 
@@ -184,7 +185,7 @@ func TestAnEnrollStepIntoATargetThatNowHasADateTriggerIsSkippedWithoutASkippedEn
 	record := enrollRecordOf(t, env, runID)
 	row := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
-	assert.Equal(t, automationsteprecord.EntrySkipReasonDateTrigger, lo.FromPtr(record.EntrySkipReason))
+	assert.Equal(t, automationstep.SkipDateTrigger, lo.FromPtr(record.SkipReason))
 	waitID := env.StepIDAt(t, runID, 1)
 	assert.Equal(t, waitID, lo.FromPtr(row.CurrentStepID), "the Enrollment went on")
 	skips := skipsOf(t, env, fixtures.EnrollStepID, target, fixtures.ContactEnrollStepUmaID)

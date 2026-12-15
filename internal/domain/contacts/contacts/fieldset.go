@@ -2,6 +2,8 @@ package contacts
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"maps"
 	"reflect"
 
@@ -10,7 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // The single-field writer (ADR 0125): what a Set field of a Rule or an Automation does. It gives
@@ -20,10 +25,85 @@ import (
 // ingest's, ADR 0006) and never writes a core attribute, since a key the catalogue has no field of
 // is refused, and a core attribute is no field of it.
 
+// ErrFieldWriteUnknown means a Set field of a Rule or an Automation names a key the Workspace's
+// catalogue has no Custom field of: it never creates one, and a core attribute is no field of it.
+var ErrFieldWriteUnknown = validation.RefuseField(fieldname.Field, "contacts: a field write names no custom field", i18n.ErrorsCustomFieldWriteUnknown)
+
+// CheckFieldWrite is the one check of a Set field against the Workspace's catalogue, at a save and
+// at Publish: field is the Custom field of the write's key, nil when the catalogue has none
+// (CustomFieldsByKey). It refuses a write of a key the catalogue lacks (ErrFieldWriteUnknown) and a
+// literal the field's type does not read (ErrCustomFieldType, TypeReads); a property is read when
+// the write runs.
+func CheckFieldWrite(field *ent.CustomField, w ruleaction.SetFieldMember) error {
+	if field == nil {
+		return ErrFieldWriteUnknown.Args(map[string]any{"Field": w.Field})
+	}
+	if w.Value.Kind == ruleaction.Literal && !TypeReads(field.Type, w.Value.Literal) {
+		return refuseType(w.Field, field.Type)
+	}
+	return nil
+}
+
 // FieldValue is a Custom field of the catalogue by its key, and the value a write gives it.
 type FieldValue struct {
 	Key   string
 	Value any
+}
+
+// ErrNoSuchProperty means a Set field copies a property its source lacks: no data arrived, so the
+// write is skipped, never failed.
+var ErrNoSuchProperty = errors.New("contacts: the source of a field write lacks the property")
+
+// FieldWrite is a Set field to do and the properties its property value copies from.
+type FieldWrite struct {
+	// Set is what to write.
+	Set ruleaction.SetFieldMember
+	// Source is the Event the Rule fired on, the Event the Enrollment began with, or an earlier
+	// step's kept copy; nil when the write copies nothing.
+	Source map[string]any
+}
+
+// WriteField does what the Set field says in a transaction of its own (WriteFieldIn).
+func (m *Module) WriteField(ctx context.Context, s *ent.Scoped, contactID int64, w FieldWrite) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		return m.WriteFieldIn(ctx, ts, contactID, w)
+	})
+}
+
+// WriteFieldIn does what the Set field w says inside the transaction s is bound to, as a Rule's
+// Action and an Automation's Step both do it: a literal is written as saved, a clear removes the
+// value, and a property is the value of w's key in source (the Event the Rule fired on, the Event
+// the Enrollment began with, an earlier step's kept copy). A source with no such key is
+// ErrNoSuchProperty, and the writes refuse as SetFieldIn does.
+func (m *Module) WriteFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, write FieldWrite) error {
+	w, source := write.Set, write.Source
+	switch w.Value.Kind {
+	case ruleaction.Clear:
+		return m.ClearFieldIn(ctx, s, contactID, w.Field)
+	case ruleaction.Literal:
+		return m.SetFieldIn(ctx, s, contactID, FieldValue{Key: w.Field, Value: w.Value.Literal})
+	case ruleaction.Property:
+		value, ok := source[w.Value.Key]
+		if !ok {
+			return ErrNoSuchProperty
+		}
+		return m.SetFieldIn(ctx, s, contactID, FieldValue{Key: w.Field, Value: value})
+	}
+	return fmt.Errorf("contacts: a field write of the unknown kind %q", w.Value.Kind)
+}
+
+// FieldWriteSkip is the reason a write that failed with err is skipped for, as a Step record and a
+// Firing's result keep it, and false for any other error, which is a failure.
+func FieldWriteSkip(err error) (automationstep.SkipReason, bool) {
+	switch {
+	case errors.Is(err, ErrNoSuchProperty):
+		return automationstep.SkipNoProperty, true
+	case errors.Is(err, ErrCustomFieldType):
+		return automationstep.SkipTypeMismatch, true
+	case errors.Is(err, ErrCustomFieldNotFound):
+		return automationstep.SkipNoField, true
+	}
+	return "", false
 }
 
 // SetField writes the Custom field on the Contact in a transaction of its own (SetFieldIn).
