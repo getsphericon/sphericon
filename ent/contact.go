@@ -25,8 +25,6 @@ type Contact struct {
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
-	// WrittenXid holds the value of the "written_xid" field.
-	WrittenXid uint64 `json:"written_xid,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// Revision holds the value of the "revision" field.
@@ -193,7 +191,7 @@ func (*Contact) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case contact.FieldCustomFields:
 			values[i] = new([]byte)
-		case contact.FieldID, contact.FieldWrittenXid, contact.FieldWorkspaceID, contact.FieldRevision, contact.FieldUserID:
+		case contact.FieldID, contact.FieldWorkspaceID, contact.FieldRevision, contact.FieldUserID:
 			values[i] = new(sql.NullInt64)
 		case contact.FieldSubjectID, contact.FieldEmail, contact.FieldPhone, contact.FieldFirstName, contact.FieldLastName, contact.FieldTimeZone, contact.FieldCountry, contact.FieldLocale, contact.FieldCity, contact.FieldAvatar, contact.FieldSource:
 			values[i] = new(sql.NullString)
@@ -231,12 +229,6 @@ func (_m *Contact) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
-			}
-		case contact.FieldWrittenXid:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field written_xid", values[i])
-			} else if value.Valid {
-				_m.WrittenXid = uint64(value.Int64)
 			}
 		case contact.FieldWorkspaceID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -439,9 +431,6 @@ func (_m *Contact) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("written_xid=")
-	builder.WriteString(fmt.Sprintf("%v", _m.WrittenXid))
 	builder.WriteString(", ")
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))

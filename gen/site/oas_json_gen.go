@@ -278,8 +278,6 @@ func (s *ApiTokenScope) Decode(d *jx.Decoder) error {
 		*s = ApiTokenScopeTokensWrite
 	case ApiTokenScopeAuditRead:
 		*s = ApiTokenScopeAuditRead
-	case ApiTokenScopeExportRead:
-		*s = ApiTokenScopeExportRead
 	default:
 		*s = ApiTokenScope(v)
 	}

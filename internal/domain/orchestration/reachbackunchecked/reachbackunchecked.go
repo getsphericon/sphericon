@@ -55,13 +55,10 @@ func New(messages *outboundmessages.Module, automationsModule *automations.Modul
 }
 
 // Progress is how far a reach-back got: the last message id a batch took (the cursor it was given
-// when it took none), whether messages may be left after it, and the ids of the Events the batch
-// deleted, which the refusal's use case announces as Removals (ADR 0246) and an Erasure, which the
-// Erasures stream announces, leaves.
+// when it took none) and whether messages may be left after it.
 type Progress struct {
-	Last    int64
-	More    bool
-	Deleted []int64
+	Last int64
+	More bool
 }
 
 // Withdraw takes the next batch of the messages of the Workspace of s that which matches, whose id
@@ -75,11 +72,10 @@ func (m *Module) Withdraw(ctx context.Context, s *ent.Scoped, which predicate.Ou
 	if err != nil || len(taken) == 0 {
 		return Progress{Last: after}, err
 	}
-	deleted, err := m.forget(ctx, s, taken)
-	if err != nil {
+	if err := m.forget(ctx, s, taken); err != nil {
 		return Progress{Last: after}, err
 	}
-	return Progress{Last: taken[len(taken)-1].ID, More: len(taken) == Batch, Deleted: deleted}, nil
+	return Progress{Last: taken[len(taken)-1].ID, More: len(taken) == Batch}, nil
 }
 
 // forget deletes what was recorded of the withdrawn messages: their stamps, their opens and clicks,
@@ -87,18 +83,18 @@ func (m *Module) Withdraw(ctx context.Context, s *ent.Scoped, which predicate.Ou
 // cleared by the ids of the Events deleted in the same transaction, so a run that resumes finds
 // neither the Events nor their copies left. A message of the Destination may have gone to another
 // Contact that held it before, whose Enrollment kept one of these Events as `awaited.<name>`: its
-// copy goes too. It returns the ids of the Events deleted.
-func (m *Module) forget(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) ([]int64, error) {
+// copy goes too.
+func (m *Module) forget(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) error {
 	ids := lo.Map(msgs, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
 	if err := m.messages.ForgetEngagement(ctx, s, ids); err != nil {
-		return nil, err
+		return err
 	}
 	deleted, err := m.events.DeleteEngagementOf(ctx, s, msgs)
 	if err != nil {
-		return nil, fmt.Errorf("delete the opens and clicks: %w", err)
+		return fmt.Errorf("delete the opens and clicks: %w", err)
 	}
 	if err := m.automations.ForgetKept(ctx, s, deleted); err != nil {
-		return nil, fmt.Errorf("clear the kept copies of the opens and clicks: %w", err)
+		return fmt.Errorf("clear the kept copies of the opens and clicks: %w", err)
 	}
-	return deleted, m.credits.ClearCredits(ctx, s, ids)
+	return m.credits.ClearCredits(ctx, s, ids)
 }

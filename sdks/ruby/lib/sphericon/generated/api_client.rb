@@ -19,7 +19,6 @@ require_relative "./destinations/destinations_request_builder"
 require_relative "./emails/emails_request_builder"
 require_relative "./engagement_tracking_consents/engagement_tracking_consents_request_builder"
 require_relative "./events/events_request_builder"
-require_relative "./export/export_request_builder"
 require_relative "./integrations/integrations_request_builder"
 require_relative "./messages/messages_request_builder"
 require_relative "./presets/presets_request_builder"
@@ -107,11 +106,6 @@ module Sphericon
       # The events property
       def events
         Sphericon::Generated::Events::EventsRequestBuilder.new(@path_parameters, @request_adapter)
-      end
-
-      # The export property
-      def export
-        Sphericon::Generated::Export::ExportRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The integrations property

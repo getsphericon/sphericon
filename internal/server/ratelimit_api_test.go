@@ -108,7 +108,6 @@ func TestEverySuccessShapeKeepsTheRateLimitHeadersOfTheMiddleware(t *testing.T) 
 		{"a list", http.MethodGet, "/api/contacts", "", apitokens.ScopeContactsRead, http.StatusOK},
 		{"a create with its ETag and Location", http.MethodPost, "/api/contacts", `{"email":"ratelimit-headers@example.test"}`, apitokens.ScopeContactsWrite, http.StatusCreated},
 		{"an empty answer", http.MethodDelete, "/api/captured-messages", "", apitokens.ScopeCapturedMessagesWrite, http.StatusNoContent},
-		{"a stream", http.MethodGet, "/api/export/events", "", apitokens.ScopeExportRead, http.StatusOK},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{APIBurst: 50, APIPerMinute: 600}))

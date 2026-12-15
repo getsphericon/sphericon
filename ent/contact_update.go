@@ -43,27 +43,6 @@ func (_u *ContactUpdate) SetUpdatedAt(v time.Time) *ContactUpdate {
 	return _u
 }
 
-// SetWrittenXid sets the "written_xid" field.
-func (_u *ContactUpdate) SetWrittenXid(v uint64) *ContactUpdate {
-	_u.mutation.ResetWrittenXid()
-	_u.mutation.SetWrittenXid(v)
-	return _u
-}
-
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableWrittenXid(v *uint64) *ContactUpdate {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
-// AddWrittenXid adds value to the "written_xid" field.
-func (_u *ContactUpdate) AddWrittenXid(v int64) *ContactUpdate {
-	_u.mutation.AddWrittenXid(v)
-	return _u
-}
-
 // SetRevision sets the "revision" field.
 func (_u *ContactUpdate) SetRevision(v int64) *ContactUpdate {
 	_u.mutation.ResetRevision()
@@ -644,12 +623,6 @@ func (_u *ContactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contact.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.WrittenXid(); ok {
-		_spec.SetField(contact.FieldWrittenXid, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.AddedWrittenXid(); ok {
-		_spec.AddField(contact.FieldWrittenXid, field.TypeUint64, value)
-	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(contact.FieldRevision, field.TypeInt64, value)
 	}
@@ -1068,27 +1041,6 @@ type ContactUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ContactUpdateOne) SetUpdatedAt(v time.Time) *ContactUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWrittenXid sets the "written_xid" field.
-func (_u *ContactUpdateOne) SetWrittenXid(v uint64) *ContactUpdateOne {
-	_u.mutation.ResetWrittenXid()
-	_u.mutation.SetWrittenXid(v)
-	return _u
-}
-
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableWrittenXid(v *uint64) *ContactUpdateOne {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
-// AddWrittenXid adds value to the "written_xid" field.
-func (_u *ContactUpdateOne) AddWrittenXid(v int64) *ContactUpdateOne {
-	_u.mutation.AddWrittenXid(v)
 	return _u
 }
 
@@ -1701,12 +1653,6 @@ func (_u *ContactUpdateOne) sqlSave(ctx context.Context) (_node *Contact, err er
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contact.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.WrittenXid(); ok {
-		_spec.SetField(contact.FieldWrittenXid, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.AddedWrittenXid(); ok {
-		_spec.AddField(contact.FieldWrittenXid, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(contact.FieldRevision, field.TypeInt64, value)

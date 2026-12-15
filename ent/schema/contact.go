@@ -25,7 +25,7 @@ func (Contact) Annotations() []schema.Annotation {
 }
 
 func (Contact) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "contacts"}, RevisionMixin{}}
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "contacts"}, RevisionMixin{}}
 }
 
 func (Contact) Fields() []ent.Field {
@@ -139,12 +139,6 @@ func (Contact) Indexes() []ent.Index {
 		// Contact are distinct. It leads with user_id, which serves the User's foreign key.
 		index.Fields("user_id", "workspace_id").Unique().
 			StorageKey("contacts_user_id_workspace_id"),
-		// The identified Contacts of a Workspace: the usage peak counts them on every
-		// mutation that can move the count, and this keeps that an index-only scan of the
-		// Workspace's own rows instead of a scan of the whole table.
-		// Backs the Contacts Export stream (ADR 0251): the keyset page over (written_xid, id)
-		// inside one Workspace.
-		index.Fields("workspace_id", "written_xid", "id"),
 		// Backs the external Contact list (ADR 0222): the keyset page newest first over
 		// (created_at, id) inside one Workspace, which costs the same on every page.
 		index.Fields("workspace_id", "created_at", "id"),

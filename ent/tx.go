@@ -86,8 +86,6 @@ type Tx struct {
 	EmailTemplateTransactionalUse *EmailTemplateTransactionalUseClient
 	// EngagementTrackingConsent is the client for interacting with the EngagementTrackingConsent builders.
 	EngagementTrackingConsent *EngagementTrackingConsentClient
-	// Erasure is the client for interacting with the Erasure builders.
-	Erasure *ErasureClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// EventJournalEntry is the client for interacting with the EventJournalEntry builders.
@@ -160,8 +158,6 @@ type Tx struct {
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
 	RecoveryCode *RecoveryCodeClient
-	// Removal is the client for interacting with the Removal builders.
-	Removal *RemovalClient
 	// Rule is the client for interacting with the Rule builders.
 	Rule *RuleClient
 	// RuleAuthor is the client for interacting with the RuleAuthor builders.
@@ -417,7 +413,6 @@ func (tx *Tx) init() {
 	tx.EmailTemplateAuthor = NewEmailTemplateAuthorClient(tx.config)
 	tx.EmailTemplateTransactionalUse = NewEmailTemplateTransactionalUseClient(tx.config)
 	tx.EngagementTrackingConsent = NewEngagementTrackingConsentClient(tx.config)
-	tx.Erasure = NewErasureClient(tx.config)
 	tx.Event = NewEventClient(tx.config)
 	tx.EventJournalEntry = NewEventJournalEntryClient(tx.config)
 	tx.EventReceipt = NewEventReceiptClient(tx.config)
@@ -454,7 +449,6 @@ func (tx *Tx) init() {
 	tx.ProviderLimiter = NewProviderLimiterClient(tx.config)
 	tx.RecipientDomain = NewRecipientDomainClient(tx.config)
 	tx.RecoveryCode = NewRecoveryCodeClient(tx.config)
-	tx.Removal = NewRemovalClient(tx.config)
 	tx.Rule = NewRuleClient(tx.config)
 	tx.RuleAuthor = NewRuleAuthorClient(tx.config)
 	tx.RuleFiring = NewRuleFiringClient(tx.config)

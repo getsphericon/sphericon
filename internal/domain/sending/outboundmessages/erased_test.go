@@ -47,11 +47,12 @@ func TestSendToAnErasedContactIdIsRefusedAtTheClaim(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	erased := env.Unscoped.Erasure.GetX(ctx, fixtures.AcmeOldErasureID)
+	// the id of a Contact of Acme an Erasure removed: the fixtures hold no row of it
+	const erasedContactID = 7001
 	before := env.CustomerMail.Messages()
 
 	req := transactional("tx:erased-id", "erased-7001@acme.test")
-	req.ContactID = *erased.ContactID
+	req.ContactID = erasedContactID
 	_, err := newModule(env).Send(ctx, s, req)
 
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace)

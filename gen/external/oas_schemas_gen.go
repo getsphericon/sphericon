@@ -195,7 +195,6 @@ const (
 	ApiTokenScopeTokensRead            ApiTokenScope = "tokens:read"
 	ApiTokenScopeTokensWrite           ApiTokenScope = "tokens:write"
 	ApiTokenScopeAuditRead             ApiTokenScope = "audit:read"
-	ApiTokenScopeExportRead            ApiTokenScope = "export:read"
 )
 
 // AllValues returns all ApiTokenScope values.
@@ -241,7 +240,6 @@ func (ApiTokenScope) AllValues() []ApiTokenScope {
 		ApiTokenScopeTokensRead,
 		ApiTokenScopeTokensWrite,
 		ApiTokenScopeAuditRead,
-		ApiTokenScopeExportRead,
 	}
 }
 
@@ -327,8 +325,6 @@ func (s ApiTokenScope) MarshalText() ([]byte, error) {
 	case ApiTokenScopeTokensWrite:
 		return []byte(s), nil
 	case ApiTokenScopeAuditRead:
-		return []byte(s), nil
-	case ApiTokenScopeExportRead:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -457,9 +453,6 @@ func (s *ApiTokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case ApiTokenScopeAuditRead:
 		*s = ApiTokenScopeAuditRead
-		return nil
-	case ApiTokenScopeExportRead:
-		*s = ApiTokenScopeExportRead
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -20883,246 +20876,6 @@ func (s *EventTriggerKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-type ExportAuditOK struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ExportAuditOK) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// ExportAuditOKHeaders wraps ExportAuditOK with response headers.
-type ExportAuditOKHeaders struct {
-	XNextCursor string
-	Response    ExportAuditOK
-}
-
-// GetXNextCursor returns the value of XNextCursor.
-func (s *ExportAuditOKHeaders) GetXNextCursor() string {
-	return s.XNextCursor
-}
-
-// GetResponse returns the value of Response.
-func (s *ExportAuditOKHeaders) GetResponse() ExportAuditOK {
-	return s.Response
-}
-
-// SetXNextCursor sets the value of XNextCursor.
-func (s *ExportAuditOKHeaders) SetXNextCursor(val string) {
-	s.XNextCursor = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ExportAuditOKHeaders) SetResponse(val ExportAuditOK) {
-	s.Response = val
-}
-
-type ExportContactsOK struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ExportContactsOK) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// ExportContactsOKHeaders wraps ExportContactsOK with response headers.
-type ExportContactsOKHeaders struct {
-	XNextCursor string
-	Response    ExportContactsOK
-}
-
-// GetXNextCursor returns the value of XNextCursor.
-func (s *ExportContactsOKHeaders) GetXNextCursor() string {
-	return s.XNextCursor
-}
-
-// GetResponse returns the value of Response.
-func (s *ExportContactsOKHeaders) GetResponse() ExportContactsOK {
-	return s.Response
-}
-
-// SetXNextCursor sets the value of XNextCursor.
-func (s *ExportContactsOKHeaders) SetXNextCursor(val string) {
-	s.XNextCursor = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ExportContactsOKHeaders) SetResponse(val ExportContactsOK) {
-	s.Response = val
-}
-
-type ExportErasuresOK struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ExportErasuresOK) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// ExportErasuresOKHeaders wraps ExportErasuresOK with response headers.
-type ExportErasuresOKHeaders struct {
-	XNextCursor string
-	Response    ExportErasuresOK
-}
-
-// GetXNextCursor returns the value of XNextCursor.
-func (s *ExportErasuresOKHeaders) GetXNextCursor() string {
-	return s.XNextCursor
-}
-
-// GetResponse returns the value of Response.
-func (s *ExportErasuresOKHeaders) GetResponse() ExportErasuresOK {
-	return s.Response
-}
-
-// SetXNextCursor sets the value of XNextCursor.
-func (s *ExportErasuresOKHeaders) SetXNextCursor(val string) {
-	s.XNextCursor = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ExportErasuresOKHeaders) SetResponse(val ExportErasuresOK) {
-	s.Response = val
-}
-
-type ExportEventsOK struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ExportEventsOK) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// ExportEventsOKHeaders wraps ExportEventsOK with response headers.
-type ExportEventsOKHeaders struct {
-	XNextCursor string
-	Response    ExportEventsOK
-}
-
-// GetXNextCursor returns the value of XNextCursor.
-func (s *ExportEventsOKHeaders) GetXNextCursor() string {
-	return s.XNextCursor
-}
-
-// GetResponse returns the value of Response.
-func (s *ExportEventsOKHeaders) GetResponse() ExportEventsOK {
-	return s.Response
-}
-
-// SetXNextCursor sets the value of XNextCursor.
-func (s *ExportEventsOKHeaders) SetXNextCursor(val string) {
-	s.XNextCursor = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ExportEventsOKHeaders) SetResponse(val ExportEventsOK) {
-	s.Response = val
-}
-
-type ExportMessagesOK struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ExportMessagesOK) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// ExportMessagesOKHeaders wraps ExportMessagesOK with response headers.
-type ExportMessagesOKHeaders struct {
-	XNextCursor string
-	Response    ExportMessagesOK
-}
-
-// GetXNextCursor returns the value of XNextCursor.
-func (s *ExportMessagesOKHeaders) GetXNextCursor() string {
-	return s.XNextCursor
-}
-
-// GetResponse returns the value of Response.
-func (s *ExportMessagesOKHeaders) GetResponse() ExportMessagesOK {
-	return s.Response
-}
-
-// SetXNextCursor sets the value of XNextCursor.
-func (s *ExportMessagesOKHeaders) SetXNextCursor(val string) {
-	s.XNextCursor = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ExportMessagesOKHeaders) SetResponse(val ExportMessagesOK) {
-	s.Response = val
-}
-
-type ExportRemovalsOK struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s ExportRemovalsOK) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
-}
-
-// ExportRemovalsOKHeaders wraps ExportRemovalsOK with response headers.
-type ExportRemovalsOKHeaders struct {
-	XNextCursor string
-	Response    ExportRemovalsOK
-}
-
-// GetXNextCursor returns the value of XNextCursor.
-func (s *ExportRemovalsOKHeaders) GetXNextCursor() string {
-	return s.XNextCursor
-}
-
-// GetResponse returns the value of Response.
-func (s *ExportRemovalsOKHeaders) GetResponse() ExportRemovalsOK {
-	return s.Response
-}
-
-// SetXNextCursor sets the value of XNextCursor.
-func (s *ExportRemovalsOKHeaders) SetXNextCursor(val string) {
-	s.XNextCursor = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ExportRemovalsOKHeaders) SetResponse(val ExportRemovalsOK) {
-	s.Response = val
 }
 
 // One field of the request a problem is about (ADR 0222).

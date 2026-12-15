@@ -14,33 +14,21 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ee/domain/insights/auditentries"
-	"github.com/getsphericon/sphericon/ee/domain/insights/erasures"
-	"github.com/getsphericon/sphericon/ee/domain/insights/removals"
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// EventConsumers are the Edition's consumers of the domain events (ADR 0101): the Audit log's and
-// the Erasures stream's, for the composition root to register on the bus beside core's. They want
-// what they want whatever the license: each job checks the license itself, so a key added later
+// EventConsumers are the Edition's consumers of the domain events (ADR 0101): the Audit log's, for the composition root to register on the bus beside core's.
+// They want what they want whatever the license: each job checks the license itself, so a key added later
 // needs no rewiring and an unlicensed instance stores nothing.
 func EventConsumers() []events.Consumer {
 	return []events.Consumer{
 		{
 			Wants: func(p events.Published) bool { return p.Envelope.Name == events.NameAuditEntry },
 			Job:   events.EnvelopeJob[EntryEventArgs],
-		},
-		{
-			Wants: func(p events.Published) bool { return p.Envelope.Name == systemevent.ContactErased },
-			Job:   events.EnvelopeJob[ErasureEventArgs],
-		},
-		{
-			Wants: func(p events.Published) bool { return p.Envelope.Name == events.NameEventsRemoved },
-			Job:   events.EnvelopeJob[RemovalEventArgs],
 		},
 	}
 }
@@ -66,53 +54,6 @@ func NewEntryEventWorker(log *auditentries.Log) *EntryEventWorker {
 
 func (w *EntryEventWorker) Work(ctx context.Context, job *river.Job[EntryEventArgs]) error {
 	return w.log.Record(ctx, job.Args.Envelope)
-}
-
-// ErasureEventArgs is the Erasures stream's job: one Erasure to add to the stream (ADR 0045).
-type ErasureEventArgs struct {
-	events.EventJob
-}
-
-func (ErasureEventArgs) Kind() string { return "event_export_erasure" }
-
-// ErasureEventWorker adds the Erasure of its event to the stream (erasures.Module.Record).
-type ErasureEventWorker struct {
-	river.WorkerDefaults[ErasureEventArgs]
-
-	erasures *erasures.Module
-}
-
-// NewErasureEventWorker builds the Erasures stream's consumer.
-func NewErasureEventWorker(stream *erasures.Module) *ErasureEventWorker {
-	return &ErasureEventWorker{erasures: stream}
-}
-
-func (w *ErasureEventWorker) Work(ctx context.Context, job *river.Job[ErasureEventArgs]) error {
-	return w.erasures.Record(ctx, job.Args.Envelope)
-}
-
-// RemovalEventArgs is the Removals stream's job: the Events a refusal of tracking deleted, to add
-// to the stream (ADR 0246).
-type RemovalEventArgs struct {
-	events.EventJob
-}
-
-func (RemovalEventArgs) Kind() string { return "event_export_removal" }
-
-// RemovalEventWorker adds the Removals of its event to the stream (removals.Module.Record).
-type RemovalEventWorker struct {
-	river.WorkerDefaults[RemovalEventArgs]
-
-	removals *removals.Module
-}
-
-// NewRemovalEventWorker builds the Removals stream's consumer.
-func NewRemovalEventWorker(stream *removals.Module) *RemovalEventWorker {
-	return &RemovalEventWorker{removals: stream}
-}
-
-func (w *RemovalEventWorker) Work(ctx context.Context, job *river.Job[RemovalEventArgs]) error {
-	return w.removals.Record(ctx, job.Args.Envelope)
 }
 
 // RetentionPruneArgs is the tick of the advanced-retention prune (ADR 0014) and of the clearing of
@@ -298,12 +239,6 @@ type Deps struct {
 	Detector *abusedetector.Detector
 	// Audit is the Audit log, whose consumer stores an entry (ADR 0022).
 	Audit *auditentries.Log
-	// Erasures is the Erasures stream, whose consumer adds an Erasure (ADR 0045). No Erasure is
-	// deleted by age (ADR 0215).
-	Erasures *erasures.Module
-	// Removals is the Removals stream, whose consumer adds a Removal (ADR 0246). No Removal is
-	// deleted by age (ADR 0215).
-	Removals *removals.Module
 	// Usage is the Usage the refresh materializes (ADR 0009).
 	Usage *usages.Module
 }
@@ -312,8 +247,7 @@ type Deps struct {
 // that fans out into one job per Workspace (ADR 0144): the advanced-retention prune (ADR 0014),
 // which removes nothing without the retention license, the usage job (ADR 0009) and the abuse
 // detector (ADR 0026), which do nothing without the staff license, and the workers of the
-// consumers (EventConsumers): the Audit log's, which stores nothing without the audit license,
-// and the Erasures stream's, which stores nothing without the export license.
+// consumer (EventConsumers): the Audit log's, which stores nothing without the audit license.
 func Extension(deps Deps) jobextension.Extension {
 	return jobextension.Extension{
 		Workers: func(w *river.Workers) {
@@ -324,8 +258,6 @@ func Extension(deps Deps) jobextension.Extension {
 			river.AddWorker(w, NewAbuseDetectionWorker(deps.Detector))
 			river.AddWorker(w, NewWorkspaceAbuseDetectionWorker(deps.Detector))
 			river.AddWorker(w, NewEntryEventWorker(deps.Audit))
-			river.AddWorker(w, NewErasureEventWorker(deps.Erasures))
-			river.AddWorker(w, NewRemovalEventWorker(deps.Removals))
 		},
 		Every: []jobextension.Every{
 			{Interval: auditlogretention.Interval, Args: RetentionPruneArgs{}},

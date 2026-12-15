@@ -167,8 +167,6 @@ forbid_symbol:
       - internal/infra/db/*.go
       - internal/infra/events/*.go
       - ee/domain/insights/auditentries/*.go
-      - ee/domain/insights/erasures/*.go
-      - ee/domain/insights/removals/*.go
       - ee/domain/insights/usages/*.go
       - ee/domain/insights/workspaceoversight/*.go
       - ee/usecase/auditlogretention/*.go
@@ -345,7 +343,7 @@ components:
     in: 'ee/domain/identity/**'
     allow_importers: ['ee-domain-*', ee-usecase, ee-api, ee-edition, cli, wiring]
     because: an Enterprise domain module is reached by the Enterprise use cases, surfaces and modules of its context and above, the Edition and the wiring, and the Service credentials by the command line, the only way one is issued, rotated or revoked (ADR 0026); no other core package imports the Enterprise Edition
-  # Insights: the Audit entries (auditentries), the Erasures of the Export streams (erasures) and
+  # Insights: the Audit entries (auditentries) and
   # the Usage figures (usages), which own their tables, the Abuse detector (abusedetector), its
   # limits, its reading of a Workspace's standing and its hourly pass over every Workspace
   # (ADR 0112), and the Workspace oversight (workspaceoversight), the Staff's and the services' look
@@ -551,9 +549,8 @@ components:
   domain-orchestration: { in: 'internal/domain/orchestration/**' }
 
   # Insights, above orchestration: the read packages that look across the contexts below without
-  # owning a table, the Setup checklist, the read side of the Audit log (auditlog) and of the Export
-  # streams (exportstream), the Abuse warning the Enterprise Abuse detector fills (abusewarning) and
-  # the Data export of one Contact (dataexport).
+  # owning a table, the Setup checklist, the read side of the Audit log (auditlog), the Abuse warning the
+  # Enterprise Abuse detector fills (abusewarning) and the Data export of one Contact (dataexport).
   domain-insights: { in: 'internal/domain/insights/**' }
 
   # Instance, the top context: what belongs to the Instance rather than to a Workspace, its state

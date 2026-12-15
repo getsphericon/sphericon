@@ -78,8 +78,7 @@ export const ApiTokenScope = {
   CAPTURED_MESSAGES_WRITE: 'captured_messages:write',
   TOKENS_READ: 'tokens:read',
   TOKENS_WRITE: 'tokens:write',
-  AUDIT_READ: 'audit:read',
-  EXPORT_READ: 'export:read'
+  AUDIT_READ: 'audit:read'
 } as const;
 
 /**
@@ -18318,8 +18317,7 @@ export const TokenOnlyScope = {
   CAPTURED_MESSAGES_WRITE: 'captured_messages:write',
   TOKENS_READ: 'tokens:read',
   TOKENS_WRITE: 'tokens:write',
-  AUDIT_READ: 'audit:read',
-  EXPORT_READ: 'export:read'
+  AUDIT_READ: 'audit:read'
 } as const;
 
 /**

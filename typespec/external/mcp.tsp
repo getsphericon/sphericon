@@ -27,14 +27,6 @@ namespace Sphericon;
 // The Audit log is never an agent capability (ADR 0016, ADR 0022).
 @@mcp(AuditEntries.list, #{ hidden: true });
 
-// An Export stream is a bulk feed, never an agent capability (ADR 0016, ADR 0045).
-@@mcp(Export.events, #{ hidden: true });
-@@mcp(Export.contacts, #{ hidden: true });
-@@mcp(Export.messages, #{ hidden: true });
-@@mcp(Export.audit, #{ hidden: true });
-@@mcp(Export.erasures, #{ hidden: true });
-@@mcp(Export.removals, #{ hidden: true });
-
 // Names in sphericon vocabulary where the default would read poorly.
 @@mcp(ConfirmationRequests.create, #{ name: "contacts_confirmation_request" });
 @@mcp(Auth.meGet, #{ name: "whoami" });

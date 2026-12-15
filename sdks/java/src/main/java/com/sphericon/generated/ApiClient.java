@@ -28,7 +28,6 @@ import com.sphericon.generated.destinations.DestinationsRequestBuilder;
 import com.sphericon.generated.emails.EmailsRequestBuilder;
 import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingConsentsRequestBuilder;
 import com.sphericon.generated.events.EventsRequestBuilder;
-import com.sphericon.generated.export.ExportRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
 import com.sphericon.generated.presets.PresetsRequestBuilder;
@@ -160,14 +159,6 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public EventsRequestBuilder events() {
         return new EventsRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The export property
-     * @return a {@link ExportRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public ExportRequestBuilder export() {
-        return new ExportRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The integrations property

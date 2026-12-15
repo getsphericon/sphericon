@@ -35,27 +35,6 @@ func (_u *AuditEntryUpdate) SetUpdatedAt(v time.Time) *AuditEntryUpdate {
 	return _u
 }
 
-// SetWrittenXid sets the "written_xid" field.
-func (_u *AuditEntryUpdate) SetWrittenXid(v uint64) *AuditEntryUpdate {
-	_u.mutation.ResetWrittenXid()
-	_u.mutation.SetWrittenXid(v)
-	return _u
-}
-
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *AuditEntryUpdate) SetNillableWrittenXid(v *uint64) *AuditEntryUpdate {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
-// AddWrittenXid adds value to the "written_xid" field.
-func (_u *AuditEntryUpdate) AddWrittenXid(v int64) *AuditEntryUpdate {
-	_u.mutation.AddWrittenXid(v)
-	return _u
-}
-
 // SetIP sets the "ip" field.
 func (_u *AuditEntryUpdate) SetIP(v string) *AuditEntryUpdate {
 	_u.mutation.SetIP(v)
@@ -166,12 +145,6 @@ func (_u *AuditEntryUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(auditentry.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.WrittenXid(); ok {
-		_spec.SetField(auditentry.FieldWrittenXid, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.AddedWrittenXid(); ok {
-		_spec.AddField(auditentry.FieldWrittenXid, field.TypeUint64, value)
-	}
 	if _u.mutation.ActorIDCleared() {
 		_spec.ClearField(auditentry.FieldActorID, field.TypeString)
 	}
@@ -242,27 +215,6 @@ type AuditEntryUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AuditEntryUpdateOne) SetUpdatedAt(v time.Time) *AuditEntryUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWrittenXid sets the "written_xid" field.
-func (_u *AuditEntryUpdateOne) SetWrittenXid(v uint64) *AuditEntryUpdateOne {
-	_u.mutation.ResetWrittenXid()
-	_u.mutation.SetWrittenXid(v)
-	return _u
-}
-
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *AuditEntryUpdateOne) SetNillableWrittenXid(v *uint64) *AuditEntryUpdateOne {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
-// AddWrittenXid adds value to the "written_xid" field.
-func (_u *AuditEntryUpdateOne) AddWrittenXid(v int64) *AuditEntryUpdateOne {
-	_u.mutation.AddWrittenXid(v)
 	return _u
 }
 
@@ -405,12 +357,6 @@ func (_u *AuditEntryUpdateOne) sqlSave(ctx context.Context) (_node *AuditEntry, 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(auditentry.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.WrittenXid(); ok {
-		_spec.SetField(auditentry.FieldWrittenXid, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.AddedWrittenXid(); ok {
-		_spec.AddField(auditentry.FieldWrittenXid, field.TypeUint64, value)
 	}
 	if _u.mutation.ActorIDCleared() {
 		_spec.ClearField(auditentry.FieldActorID, field.TypeString)

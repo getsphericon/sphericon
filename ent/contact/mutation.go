@@ -19,8 +19,6 @@ type Mutation struct {
 	typ                 string
 	created_at          *time.Time
 	updated_at          *time.Time
-	written_xid         *uint64
-	addwritten_xid      *int64
 	revision            *int64
 	addrevision         *int64
 	subject_id          *string
@@ -115,45 +113,6 @@ func (m *Mutation) UpdatedAt() (r time.Time, exists bool) {
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *Mutation) ResetUpdatedAt() {
 	m.updated_at = nil
-}
-
-// SetWrittenXid sets the "written_xid" field.
-func (m *Mutation) SetWrittenXid(u uint64) {
-	m.written_xid = &u
-	m.addwritten_xid = nil
-}
-
-// WrittenXid returns the value of the "written_xid" field in the mutation.
-func (m *Mutation) WrittenXid() (r uint64, exists bool) {
-	v := m.written_xid
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddWrittenXid adds u to the "written_xid" field.
-func (m *Mutation) AddWrittenXid(u int64) {
-	if m.addwritten_xid != nil {
-		*m.addwritten_xid += u
-	} else {
-		m.addwritten_xid = &u
-	}
-}
-
-// AddedWrittenXid returns the value that was added to the "written_xid" field in this mutation.
-func (m *Mutation) AddedWrittenXid() (r int64, exists bool) {
-	v := m.addwritten_xid
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetWrittenXid resets all changes to the "written_xid" field.
-func (m *Mutation) ResetWrittenXid() {
-	m.written_xid = nil
-	m.addwritten_xid = nil
 }
 
 // SetWorkspaceID sets the "workspace_id" field.
@@ -1115,15 +1074,12 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 18)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
 	if m.updated_at != nil {
 		fields = append(fields, FieldUpdatedAt)
-	}
-	if m.written_xid != nil {
-		fields = append(fields, FieldWrittenXid)
 	}
 	if m.workspace != nil {
 		fields = append(fields, FieldWorkspaceID)
@@ -1185,8 +1141,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.CreatedAt()
 	case FieldUpdatedAt:
 		return m.UpdatedAt()
-	case FieldWrittenXid:
-		return m.WrittenXid()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
 	case FieldRevision:
@@ -1248,13 +1202,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
-		return nil
-	case FieldWrittenXid:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetWrittenXid(v)
 		return nil
 	case FieldWorkspaceID:
 		v, ok := value.(int64)
@@ -1376,9 +1323,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
-	if m.addwritten_xid != nil {
-		fields = append(fields, FieldWrittenXid)
-	}
 	if m.addrevision != nil {
 		fields = append(fields, FieldRevision)
 	}
@@ -1390,8 +1334,6 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case FieldWrittenXid:
-		return m.AddedWrittenXid()
 	case FieldRevision:
 		return m.AddedRevision()
 	}
@@ -1403,13 +1345,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case FieldWrittenXid:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddWrittenXid(v)
-		return nil
 	case FieldRevision:
 		v, ok := value.(int64)
 		if !ok {
@@ -1530,9 +1465,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldUpdatedAt:
 		m.ResetUpdatedAt()
-		return nil
-	case FieldWrittenXid:
-		m.ResetWrittenXid()
 		return nil
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()

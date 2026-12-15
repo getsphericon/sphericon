@@ -41,5 +41,4 @@ class ApiTokenScope(str, Enum):
     TokensRead = "tokens:read",
     TokensWrite = "tokens:write",
     AuditRead = "audit:read",
-    ExportRead = "export:read",
 

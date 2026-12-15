@@ -136,8 +136,6 @@ func (s ApiTokenScope) Validate() error {
 		return nil
 	case "audit:read":
 		return nil
-	case "export:read":
-		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

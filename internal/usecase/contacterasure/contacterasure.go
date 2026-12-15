@@ -19,8 +19,7 @@
 // import (ADR 0110), and so is the one that spans several owners: a refusal's reach-back for the
 // subject's refused Destinations (reachbackunchecked), which the Erasure runs itself before it
 // blanks what the reach-back finds the messages by (ADR 0113), as the refusal's own use case
-// (internal/usecase/trackingwithdrawal) runs it. The record of an Erasure (the Erasures stream, ADR 0045)
-// is written from the contact.erased Event by its own consumer, not here.
+// (internal/usecase/trackingwithdrawal) runs it.
 package contacterasure
 
 import (

@@ -121,8 +121,8 @@ func (m *Module) untag(ctx context.Context, s *ent.Scoped, c *ent.Contact, t *en
 }
 
 // UntagEveryContactIn takes the Tag with the id off every Contact that has it, inside the
-// transaction s is bound to, and touches each of those Contacts, so the Contacts Export stream
-// re-delivers it with its new Tags (ADR 0246). It records no System event: it is the removal of the
+// transaction s is bound to, and touches each of those Contacts, so their updated_at moves with
+// their Tags. It records no System event: it is the removal of the
 // Tag itself (tagsunchecked.Module.ApplyDeletion), which no Contact's own change is.
 func (m *Module) UntagEveryContactIn(ctx context.Context, s *ent.Scoped, tagID int64) error {
 	links, err := s.ContactTag().Query().Where(contacttag.TagID(tagID)).All(ctx)
@@ -225,7 +225,7 @@ func hasTag(ctx context.Context, s *ent.Scoped, contactID, tagID int64) (bool, e
 }
 
 // touch moves the Contact's updated_at (TimeMixin's UpdateDefault) in the transaction of the
-// change of its join rows, so the Contacts Export stream re-delivers it.
+// change of its join rows.
 func touch(ctx context.Context, s *ent.Scoped, contactID int64) error {
 	return events.Unaudited(s).Contact().UpdateOneID(contactID).Exec(ctx)
 }

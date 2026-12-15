@@ -88,8 +88,6 @@ type Unscoped struct {
 	EmailTemplateTransactionalUse *EmailTemplateTransactionalUseClient
 	// EngagementTrackingConsent is the client for interacting with the EngagementTrackingConsent builders.
 	EngagementTrackingConsent *EngagementTrackingConsentClient
-	// Erasure is the client for interacting with the Erasure builders.
-	Erasure *ErasureClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// EventJournalEntry is the client for interacting with the EventJournalEntry builders.
@@ -162,8 +160,6 @@ type Unscoped struct {
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
 	RecoveryCode *RecoveryCodeClient
-	// Removal is the client for interacting with the Removal builders.
-	Removal *RemovalClient
 	// Rule is the client for interacting with the Rule builders.
 	Rule *RuleClient
 	// RuleAuthor is the client for interacting with the RuleAuthor builders.
@@ -283,7 +279,6 @@ func NewUnscoped(c *Client) *Unscoped {
 		EmailTemplateAuthor:           c.EmailTemplateAuthor,
 		EmailTemplateTransactionalUse: c.EmailTemplateTransactionalUse,
 		EngagementTrackingConsent:     c.EngagementTrackingConsent,
-		Erasure:                       c.Erasure,
 		Event:                         c.Event,
 		EventJournalEntry:             c.EventJournalEntry,
 		EventReceipt:                  c.EventReceipt,
@@ -320,7 +315,6 @@ func NewUnscoped(c *Client) *Unscoped {
 		ProviderLimiter:               c.ProviderLimiter,
 		RecipientDomain:               c.RecipientDomain,
 		RecoveryCode:                  c.RecoveryCode,
-		Removal:                       c.Removal,
 		Rule:                          c.Rule,
 		RuleAuthor:                    c.RuleAuthor,
 		RuleFiring:                    c.RuleFiring,

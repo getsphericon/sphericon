@@ -167,9 +167,5 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         AuditRead,
         #pragma warning restore CS1591
-        [EnumMember(Value = "export:read")]
-        #pragma warning disable CS1591
-        ExportRead,
-        #pragma warning restore CS1591
     }
 }

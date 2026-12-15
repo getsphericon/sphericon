@@ -172,7 +172,6 @@ const (
 	ApiTokenScopeTokensRead            ApiTokenScope = "tokens:read"
 	ApiTokenScopeTokensWrite           ApiTokenScope = "tokens:write"
 	ApiTokenScopeAuditRead             ApiTokenScope = "audit:read"
-	ApiTokenScopeExportRead            ApiTokenScope = "export:read"
 )
 
 // AllValues returns all ApiTokenScope values.
@@ -218,7 +217,6 @@ func (ApiTokenScope) AllValues() []ApiTokenScope {
 		ApiTokenScopeTokensRead,
 		ApiTokenScopeTokensWrite,
 		ApiTokenScopeAuditRead,
-		ApiTokenScopeExportRead,
 	}
 }
 
@@ -304,8 +302,6 @@ func (s ApiTokenScope) MarshalText() ([]byte, error) {
 	case ApiTokenScopeTokensWrite:
 		return []byte(s), nil
 	case ApiTokenScopeAuditRead:
-		return []byte(s), nil
-	case ApiTokenScopeExportRead:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -434,9 +430,6 @@ func (s *ApiTokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case ApiTokenScopeAuditRead:
 		*s = ApiTokenScopeAuditRead
-		return nil
-	case ApiTokenScopeExportRead:
-		*s = ApiTokenScopeExportRead
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"strconv"
 	"sync"
 
 	"entgo.io/ent/dialect"
@@ -27,62 +26,13 @@ func NewDriver(pool *sql.DB) *Driver {
 	return &Driver{Driver: entsql.OpenDB(dialect.Postgres, pool)}
 }
 
-// Tx begins the application's transaction: what ent's Client.Tx calls. A write that runs on a
-// transaction of WithTx joins it (BeginTx): ent's own savepoints are not needed, as it commits or
-// rolls back as a whole.
+// Tx begins the application's transaction: what ent's Client.Tx calls.
 func (d *Driver) Tx(ctx context.Context) (dialect.Tx, error) {
 	return d.BeginTx(ctx, nil)
 }
 
-// Exec runs a statement, on the transaction the context joins (WithTx) or on the pool.
-func (d *Driver) Exec(ctx context.Context, query string, args, v any) error {
-	if t, ok := joined(ctx); ok {
-		return t.Exec(ctx, query, args, v)
-	}
-	return d.Driver.Exec(ctx, query, args, v)
-}
-
-// Query runs a query, on the transaction the context joins (WithTx) or on the pool.
-func (d *Driver) Query(ctx context.Context, query string, args, v any) error {
-	if t, ok := joined(ctx); ok {
-		return t.Query(ctx, query, args, v)
-	}
-	return d.Driver.Query(ctx, query, args, v)
-}
-
-// joinedKey is the context key of the transaction a write runs in (WithTx).
-type joinedKey struct{}
-
-// WithTx is ctx with t as the transaction every statement of a mutation of a client outside any
-// transaction runs in: the WrittenXID hook opens one for a write that has none, so the row takes the
-// id of the transaction that wrote it (ADR 0251). The driver reads it and nothing else does.
-func WithTx(ctx context.Context, t *Tx) context.Context {
-	return context.WithValue(ctx, joinedKey{}, t)
-}
-
-// Joined is the transaction ctx joins (WithTx); ok is false when it joins none.
-func Joined(ctx context.Context) (*Tx, bool) {
-	return joined(ctx)
-}
-
-func joined(ctx context.Context) (*Tx, bool) {
-	t, ok := ctx.Value(joinedKey{}).(*Tx)
-	return t, ok
-}
-
-// nested is the transaction a write that joined one asks for: the joined transaction, which the
-// write neither commits nor rolls back.
-type nested struct{ *Tx }
-
-func (nested) Commit() error   { return nil }
-func (nested) Rollback() error { return nil }
-
-// BeginTx begins the application's transaction with opts: what ent's Client.BeginTx calls. Like Tx,
-// Exec and Query it joins the transaction ctx joins (WithTx), whose options stand.
+// BeginTx begins the application's transaction with opts: what ent's Client.BeginTx calls.
 func (d *Driver) BeginTx(ctx context.Context, opts *sql.TxOptions) (dialect.Tx, error) {
-	if t, ok := joined(ctx); ok {
-		return nested{t}, nil
-	}
 	tx, err := d.Driver.BeginTx(ctx, opts)
 	if err != nil {
 		return nil, err
@@ -121,9 +71,6 @@ type Tx struct {
 	work  []PreCommit
 	byKey map[any]PreCommit
 	bound map[any]any
-	// xid is the transaction's id (XID), read once.
-	xid    uint64
-	hasXID bool
 }
 
 // entTx is the ent.Tx m runs in; ok is false for a mutation outside a transaction.
@@ -136,20 +83,14 @@ func entTx(m ent.Mutation) (_ *ent.Tx, ok bool) {
 	return tx, err == nil
 }
 
-// Of is the application's transaction m runs in, also when its client joined one (WithTx); ok is
-// false for a mutation outside a transaction, or in one of a client over another driver.
+// Of is the application's transaction m runs in; ok is false for a mutation outside a transaction, or in one of a client over another driver.
 func Of(m ent.Mutation) (_ *Tx, ok bool) {
 	tx, ok := entTx(m)
 	if !ok {
 		return nil, false
 	}
-	switch u := tx.Underlying().(type) {
-	case *Tx:
-		return u, true
-	case nested:
-		return u.Tx, true
-	}
-	return nil, false
+	u, ok := tx.Underlying().(*Tx)
+	return u, ok
 }
 
 // RecordInTx is the hook of a change that moves a log in its own transaction (ADR 0241): changes
@@ -191,27 +132,6 @@ func (t *Tx) BeforeCommit(key any, mk func() PreCommit) PreCommit {
 	t.byKey[key] = w
 	t.work = append(t.work, w)
 	return w
-}
-
-// XID is the id of the transaction, `pg_current_xact_id()` (`xid8`, which never wraps), read once
-// when first asked and kept: a transaction that writes many rows asks the database once (ADR 0251).
-func (t *Tx) XID(ctx context.Context) (uint64, error) {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	if t.hasXID {
-		return t.xid, nil
-	}
-	var id string
-	// raw sql: pg_current_xact_id is a server function; ent has no entity or predicate for it.
-	if err := t.sql.QueryRowContext(ctx, "SELECT pg_current_xact_id()::text").Scan(&id); err != nil {
-		return 0, fmt.Errorf("reading the transaction's id: %w", err)
-	}
-	xid, err := strconv.ParseUint(id, 10, 64)
-	if err != nil {
-		return 0, fmt.Errorf("reading the transaction's id %q: %w", id, err)
-	}
-	t.xid, t.hasXID = xid, true
-	return xid, nil
 }
 
 // Bind binds v to the transaction under key.

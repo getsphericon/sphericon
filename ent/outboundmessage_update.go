@@ -48,27 +48,6 @@ func (_u *OutboundMessageUpdate) SetUpdatedAt(v time.Time) *OutboundMessageUpdat
 	return _u
 }
 
-// SetWrittenXid sets the "written_xid" field.
-func (_u *OutboundMessageUpdate) SetWrittenXid(v uint64) *OutboundMessageUpdate {
-	_u.mutation.ResetWrittenXid()
-	_u.mutation.SetWrittenXid(v)
-	return _u
-}
-
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *OutboundMessageUpdate) SetNillableWrittenXid(v *uint64) *OutboundMessageUpdate {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
-// AddWrittenXid adds value to the "written_xid" field.
-func (_u *OutboundMessageUpdate) AddWrittenXid(v int64) *OutboundMessageUpdate {
-	_u.mutation.AddWrittenXid(v)
-	return _u
-}
-
 // SetChannel sets the "channel" field.
 func (_u *OutboundMessageUpdate) SetChannel(v channels.Channel) *OutboundMessageUpdate {
 	_u.mutation.SetChannel(v)
@@ -950,12 +929,6 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(outboundmessage.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.WrittenXid(); ok {
-		_spec.SetField(outboundmessage.FieldWrittenXid, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.AddedWrittenXid(); ok {
-		_spec.AddField(outboundmessage.FieldWrittenXid, field.TypeUint64, value)
-	}
 	if value, ok := _u.mutation.Channel(); ok {
 		_spec.SetField(outboundmessage.FieldChannel, field.TypeEnum, value)
 	}
@@ -1386,27 +1359,6 @@ type OutboundMessageUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OutboundMessageUpdateOne) SetUpdatedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetWrittenXid sets the "written_xid" field.
-func (_u *OutboundMessageUpdateOne) SetWrittenXid(v uint64) *OutboundMessageUpdateOne {
-	_u.mutation.ResetWrittenXid()
-	_u.mutation.SetWrittenXid(v)
-	return _u
-}
-
-// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
-func (_u *OutboundMessageUpdateOne) SetNillableWrittenXid(v *uint64) *OutboundMessageUpdateOne {
-	if v != nil {
-		_u.SetWrittenXid(*v)
-	}
-	return _u
-}
-
-// AddWrittenXid adds value to the "written_xid" field.
-func (_u *OutboundMessageUpdateOne) AddWrittenXid(v int64) *OutboundMessageUpdateOne {
-	_u.mutation.AddWrittenXid(v)
 	return _u
 }
 
@@ -2320,12 +2272,6 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(outboundmessage.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.WrittenXid(); ok {
-		_spec.SetField(outboundmessage.FieldWrittenXid, field.TypeUint64, value)
-	}
-	if value, ok := _u.mutation.AddedWrittenXid(); ok {
-		_spec.AddField(outboundmessage.FieldWrittenXid, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.Channel(); ok {
 		_spec.SetField(outboundmessage.FieldChannel, field.TypeEnum, value)

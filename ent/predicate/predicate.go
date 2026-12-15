@@ -114,9 +114,6 @@ type EmailTemplateTransactionalUse func(*sql.Selector)
 // EngagementTrackingConsent is the predicate function for engagementtrackingconsent builders.
 type EngagementTrackingConsent func(*sql.Selector)
 
-// Erasure is the predicate function for erasure builders.
-type Erasure func(*sql.Selector)
-
 // Event is the predicate function for event builders.
 type Event func(*sql.Selector)
 
@@ -224,9 +221,6 @@ type RecipientDomain func(*sql.Selector)
 
 // RecoveryCode is the predicate function for recoverycode builders.
 type RecoveryCode func(*sql.Selector)
-
-// Removal is the predicate function for removal builders.
-type Removal func(*sql.Selector)
 
 // Rule is the predicate function for rule builders.
 type Rule func(*sql.Selector)

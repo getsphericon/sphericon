@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
-	"github.com/getsphericon/sphericon/internal/domain/insights/exportstream"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 )
 
@@ -54,8 +53,6 @@ type Deps struct {
 	// Destination, whether or not a Contact holds it.
 	Unsubscribes *unsubscribes.Module
 	Destinations *contactconsent.Module
-	// Export serves the Export streams behind their licenses (ADR 0045).
-	Export *exportstream.Streams
 	// Exports is the Data export of a Contact (ADR 0021), projected onto this surface's contract
 	// (resources.ExportMapper).
 	Exports *dataexport.Exporter

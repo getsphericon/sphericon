@@ -67,7 +67,7 @@ func TestABatchWithdrawsTheDestinationsMessagesAndDeletesTheirClicks(t *testing.
 	require.NoError(t, err)
 	msg, err := s.OutboundMessage().Get(t.Context(), fixtures.OutboundReachbackClickID)
 	require.NoError(t, err)
-	assert.Equal(t, reachbackunchecked.Progress{Last: fixtures.OutboundReachbackClickID, Deleted: []int64{fixtures.EventReachbackClickID}}, got, "one message, so no more, and the click it deleted")
+	assert.Equal(t, reachbackunchecked.Progress{Last: fixtures.OutboundReachbackClickID}, got, "one message, so no more")
 	assert.False(t, clicked, "the click of the message is deleted")
 	assert.Nil(t, msg.ClickedAt, "and so is its stamp")
 	assert.NotNil(t, msg.TrackingWithdrawnAt)

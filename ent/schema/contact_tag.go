@@ -50,7 +50,7 @@ func (ContactTag) Edges() []ent.Edge {
 			Unique().
 			StorageKey(edge.Symbol("contact_tags_tag_id")).
 			// RESTRICT (ADR 0246): a Tag's deletion removes its rows through ent first, so each Contact
-			// that carried it is written and the Contacts Export stream re-delivers it.
+			// that carried it is written.
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }

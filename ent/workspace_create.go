@@ -41,7 +41,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventsource"
@@ -65,7 +64,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
-	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -1665,36 +1663,6 @@ func (_c *WorkspaceCreate) AddAuditEntries(v ...*AuditEntry) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddAuditEntryIDs(ids...)
-}
-
-// AddErasureIDs adds the "erasures" edge to the Erasure entity by IDs.
-func (_c *WorkspaceCreate) AddErasureIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddErasureIDs(ids...)
-	return _c
-}
-
-// AddErasures adds the "erasures" edges to the Erasure entity.
-func (_c *WorkspaceCreate) AddErasures(v ...*Erasure) *WorkspaceCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddErasureIDs(ids...)
-}
-
-// AddRemovalIDs adds the "removals" edge to the Removal entity by IDs.
-func (_c *WorkspaceCreate) AddRemovalIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddRemovalIDs(ids...)
-	return _c
-}
-
-// AddRemovals adds the "removals" edges to the Removal entity.
-func (_c *WorkspaceCreate) AddRemovals(v ...*Removal) *WorkspaceCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddRemovalIDs(ids...)
 }
 
 // AddUsageIDs adds the "usages" edge to the Usage entity by IDs.
@@ -3340,38 +3308,6 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(auditentry.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.ErasuresIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.ErasuresTable,
-			Columns: []string{workspace.ErasuresColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(erasure.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.RemovalsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.RemovalsTable,
-			Columns: []string{workspace.RemovalsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(removal.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

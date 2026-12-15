@@ -29,5 +29,5 @@ func VerifyingKey(trustDev bool) ed25519.PublicKey {
 
 // IssueDev signs a key with every feature, for DevPrivateKey's pair, that never expires.
 func IssueDev() (string, error) {
-	return Issue(DevPrivateKey(), nil, FeatureAudit, FeatureRetention, FeatureStaff, FeatureExport)
+	return Issue(DevPrivateKey(), nil, FeatureAudit, FeatureRetention, FeatureStaff)
 }

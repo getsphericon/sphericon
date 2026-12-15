@@ -15,7 +15,7 @@
   name: Contract fuzzing token
   prefix: contractfz01
   secret_hash: '{{secretHash "contract-token-secret-000000000000000000"}}'
-  scopes: '["contacts:read","contacts:write","contacts:export","contacts:erase","suppressions:write","segments:read","segments:write","events:read","events:write","broadcasts:read","broadcasts:write","automations:read","automations:write","enrollments:read","messages:read","templates:read","templates:write","webhooks:read","webhooks:write","webhooks:regenerate","webhooks:test","custom_fields:read","sending_domains:read","sending_domains:write","integrations:read","integrations:write","emails:send","broadcasts:send","automations:publish","mcp:send","tokens:read","tokens:write","audit:read","captured_messages:read","captured_messages:write","export:read"]'
+  scopes: '["contacts:read","contacts:write","contacts:export","contacts:erase","suppressions:write","segments:read","segments:write","events:read","events:write","broadcasts:read","broadcasts:write","automations:read","automations:write","enrollments:read","messages:read","templates:read","templates:write","webhooks:read","webhooks:write","webhooks:regenerate","webhooks:test","custom_fields:read","sending_domains:read","sending_domains:write","integrations:read","integrations:write","emails:send","broadcasts:send","automations:publish","mcp:send","tokens:read","tokens:write","audit:read","captured_messages:read","captured_messages:write"]'
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -229,11 +229,11 @@
   api_version: "RAW='2026-12-10'"
 # Scoped tokens (ids from 905000, "scoped" in the name) that testhelper's ScopedBearerFor hands out,
 # one per Workspace and scope set.
-- id: 905000 # key: [1, "", 0, "", ["attention:read", "audit:read", "automations:publish", "automations:read", "automations:write", "broadcasts:read", "broadcasts:send", "broadcasts:write", "captured_messages:read", "captured_messages:write", "confirmations:send", "contacts:erase", "contacts:export", "contacts:read", "contacts:write", "custom_fields:read", "custom_fields:write", "emails:send", "enrollments:read", "events:read", "events:write", "export:read", "integrations:read", "integrations:write", "mcp:send", "messages:read", "segments:read", "segments:write", "sending_domains:read", "sending_domains:write", "suppressions:write", "templates:read", "templates:write", "tokens:read", "tokens:write", "tracking_domains:read", "tracking_domains:write", "webhooks:read", "webhooks:regenerate", "webhooks:test", "webhooks:write"]]
-  name: 'scoped attention:read,audit:read,automations:publish,automations:read,automations:write,broadcasts:read,broadcasts:send,broadcasts:write,captured_messages:read,captured_messages:write,confirmations:send,contacts:erase,contacts:export,contacts:read,contacts:write,custom_fields:read,custom_fields:write,emails:send,enrollments:read,events:read,events:write,export:read,integrations:read,integrations:write,mcp:send,messages:read,segments:read,segments:write,sending_domains:read,sending_domains:write,suppressions:write,templates:read,templates:write,tokens:read,tokens:write,tracking_domains:read,tracking_domains:write,webhooks:read,webhooks:regenerate,webhooks:test,webhooks:write'
+- id: 905000 # key: [1, "", 0, "", ["attention:read", "audit:read", "automations:publish", "automations:read", "automations:write", "broadcasts:read", "broadcasts:send", "broadcasts:write", "captured_messages:read", "captured_messages:write", "confirmations:send", "contacts:erase", "contacts:export", "contacts:read", "contacts:write", "custom_fields:read", "custom_fields:write", "emails:send", "enrollments:read", "events:read", "events:write", "integrations:read", "integrations:write", "mcp:send", "messages:read", "segments:read", "segments:write", "sending_domains:read", "sending_domains:write", "suppressions:write", "templates:read", "templates:write", "tokens:read", "tokens:write", "tracking_domains:read", "tracking_domains:write", "webhooks:read", "webhooks:regenerate", "webhooks:test", "webhooks:write"]]
+  name: 'scoped attention:read,audit:read,automations:publish,automations:read,automations:write,broadcasts:read,broadcasts:send,broadcasts:write,captured_messages:read,captured_messages:write,confirmations:send,contacts:erase,contacts:export,contacts:read,contacts:write,custom_fields:read,custom_fields:write,emails:send,enrollments:read,events:read,events:write,integrations:read,integrations:write,mcp:send,messages:read,segments:read,segments:write,sending_domains:read,sending_domains:write,suppressions:write,templates:read,templates:write,tokens:read,tokens:write,tracking_domains:read,tracking_domains:write,webhooks:read,webhooks:regenerate,webhooks:test,webhooks:write'
   prefix: sc0000905000
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905000"}}'
-  scopes: '["attention:read","audit:read","automations:publish","automations:read","automations:write","broadcasts:read","broadcasts:send","broadcasts:write","captured_messages:read","captured_messages:write","confirmations:send","contacts:erase","contacts:export","contacts:read","contacts:write","custom_fields:read","custom_fields:write","emails:send","enrollments:read","events:read","events:write","export:read","integrations:read","integrations:write","mcp:send","messages:read","segments:read","segments:write","sending_domains:read","sending_domains:write","suppressions:write","templates:read","templates:write","tokens:read","tokens:write","tracking_domains:read","tracking_domains:write","webhooks:read","webhooks:regenerate","webhooks:test","webhooks:write"]'
+  scopes: '["attention:read","audit:read","automations:publish","automations:read","automations:write","broadcasts:read","broadcasts:send","broadcasts:write","captured_messages:read","captured_messages:write","confirmations:send","contacts:erase","contacts:export","contacts:read","contacts:write","custom_fields:read","custom_fields:write","emails:send","enrollments:read","events:read","events:write","integrations:read","integrations:write","mcp:send","messages:read","segments:read","segments:write","sending_domains:read","sending_domains:write","suppressions:write","templates:read","templates:write","tokens:read","tokens:write","tracking_domains:read","tracking_domains:write","webhooks:read","webhooks:regenerate","webhooks:test","webhooks:write"]'
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -634,15 +634,6 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 905045 # key: [1, "", 0, "", ["contacts:read", "contacts:write", "export:read"]]
-  name: 'scoped contacts:read,contacts:write,export:read'
-  prefix: sc0000905045
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905045"}}'
-  scopes: '["contacts:read","contacts:write","export:read"]'
-  workspace_id: 1
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
 - id: 905046 # key: [1, "", 0, "", ["contacts:read", "contacts:write", "suppressions:write"]]
   name: 'scoped contacts:read,contacts:write,suppressions:write'
   prefix: sc0000905046
@@ -855,15 +846,6 @@
   prefix: sc0000905069
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905069"}}'
   scopes: '["events:write"]'
-  workspace_id: 1
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
-- id: 905070 # key: [1, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000905070
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905070"}}'
-  scopes: '["export:read"]'
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1460,15 +1442,6 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 905132 # key: [2, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000905132
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905132"}}'
-  scopes: '["export:read"]'
-  workspace_id: 2
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
 - id: 905133 # key: [2, "", 0, "", ["messages:read"]]
   name: 'scoped messages:read'
   prefix: sc0000905133
@@ -1559,15 +1532,6 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 905143 # key: [3, "", 0, "", ["contacts:read", "contacts:write", "export:read"]]
-  name: 'scoped contacts:read,contacts:write,export:read'
-  prefix: sc0000905143
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905143"}}'
-  scopes: '["contacts:read","contacts:write","export:read"]'
-  workspace_id: 3
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
 - id: 905144 # key: [3, "", 0, "", ["contacts:read", "contacts:write"]]
   name: 'scoped contacts:read,contacts:write'
   prefix: sc0000905144
@@ -1591,15 +1555,6 @@
   prefix: sc0000905146
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905146"}}'
   scopes: '["contacts:write"]'
-  workspace_id: 3
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
-- id: 905147 # key: [3, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000905147
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905147"}}'
-  scopes: '["export:read"]'
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1636,15 +1591,6 @@
   prefix: sc0000905151
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905151"}}'
   scopes: '["broadcasts:read"]'
-  workspace_id: 4
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
-- id: 905152 # key: [4, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000905152
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905152"}}'
-  scopes: '["export:read"]'
   workspace_id: 4
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1784,15 +1730,6 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 905168 # key: [87, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000905168
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905168"}}'
-  scopes: '["export:read"]'
-  workspace_id: 87
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
 - id: 905169 # key: [900100, "", 0, "", ["attention:read"]]
   name: 'scoped attention:read'
   prefix: sc0000905169
@@ -1924,15 +1861,6 @@
   prefix: sc0000905183
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905183"}}'
   scopes: '["events:write"]'
-  workspace_id: 96
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
-- id: 905184 # key: [96, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000905184
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905184"}}'
-  scopes: '["export:read"]'
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2103,30 +2031,12 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 905313 # key: [902000, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000905313
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905313"}}'
-  scopes: '["export:read"]'
-  workspace_id: 902000
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
 - id: 905314 # key: [902100, "", 0, "", ["contacts:read"]]
   name: 'scoped contacts:read'
   prefix: sc0000905314
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905314"}}'
   scopes: '["contacts:read"]'
   workspace_id: 902100
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
-- id: 905315 # key: [902600, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000905315
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000905315"}}'
-  scopes: '["export:read"]'
-  workspace_id: 902600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
@@ -2623,15 +2533,6 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 908941 # key: [993000, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000908941
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000908941"}}'
-  scopes: '["export:read"]'
-  workspace_id: 993000
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
 # Globex: the token (integrations:write) that creates a second Test inbox, refused beside IntegrationGlobexInbox (internal/server refusal_surfaces_test.go).
 - id: 908960 # key: [2, "", 0, "", ["integrations:write"]]
   name: 'scoped integrations:write'
@@ -2792,17 +2693,6 @@
   prefix: sc0000909102
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000909102"}}'
   scopes: '["contacts:write"]'
-  workspace_id: 1000400
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  api_version: "RAW='2026-12-10'"
-
-# ReaderMail's Removals: the tokens that read the stream after the reader's refusal (internal/api/external/export_removals_test.go).
-- id: 909104 # key: [1000400, "", 0, "", ["export:read"]]
-  name: 'scoped export:read'
-  prefix: sc0000909104
-  secret_hash: '{{secretHash "scoped-token-secret-00000000000000909104"}}'
-  scopes: '["export:read"]'
   workspace_id: 1000400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

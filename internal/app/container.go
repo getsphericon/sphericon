@@ -92,7 +92,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
-	"github.com/getsphericon/sphericon/internal/domain/insights/exportstream"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
@@ -545,8 +544,6 @@ var infraPackage = do.Package(
 			Retention: do.MustInvoke[*auditlogretention.UseCase](i),
 			Detector:  do.MustInvoke[*abusedetector.Detector](i),
 			Audit:     edition.Audit,
-			Erasures:  edition.Erasures,
-			Removals:  edition.Removals,
 			Usage:     edition.Usage,
 		}))
 		if err != nil {
@@ -581,7 +578,7 @@ var infraPackage = do.Package(
 	// `sphericon encryption-key reencrypt`: the cipher sweeps each owner's columns of stored secrets
 	// on the raw client, in this order, under its primary key.
 	do.Lazy(func(i do.Injector) (SecretReencryption, error) {
-		sweeps := slices.Concat(SecretSweeps(do.MustInvoke[*ent.Client](i), do.MustInvoke[*ent.Unscoped](i)), do.MustInvoke[*ee.Edition](i).SecretSweeps())
+		sweeps := SecretSweeps(do.MustInvoke[*ent.Client](i), do.MustInvoke[*ent.Unscoped](i))
 		cipher := do.MustInvoke[*secrets.Cipher](i)
 		return func(ctx context.Context) ([]secrets.Count, error) { return cipher.Reencrypt(ctx, sweeps...) }, nil
 	}),
@@ -619,7 +616,6 @@ var editionPackage = do.Package(
 			Suspender:      do.MustInvoke[*suspension.Suspender](i),
 			Workspaces:     do.MustInvoke[*workspaces.Module](i),
 			Reputation:     do.MustInvoke[*reputation.Module](i),
-			Cipher:         do.MustInvoke[*secrets.Cipher](i),
 			Memberships:    do.MustInvoke[*memberships.Module](i),
 			ConsentRecords: do.MustInvoke[*consentrecords.Module](i),
 			ProviderLimits: do.MustInvoke[*providerlimit.Module](i),
@@ -1521,7 +1517,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 
 // externalDeps is what the /api handlers are built from.
 func externalDeps(i do.Injector) (apiexternal.Deps, error) {
-	edition := do.MustInvoke[*ee.Edition](i)
 	return apiexternal.Deps{
 		Shared:         do.MustInvoke[apisurface.Shared](i),
 		EventRecording: do.MustInvoke[*eventrecording.Module](i),
@@ -1530,7 +1525,6 @@ func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 		Tokens:         do.MustInvoke[*apitokens.Module](i),
 		Unsubscribes:   do.MustInvoke[*unsubscribes.Module](i),
 		Destinations:   do.MustInvoke[*contactconsent.Module](i),
-		Export:         exportstream.New(edition.Export, edition.Audit, edition.Erasures, edition.Removals),
 		Exports:        dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
 	}, nil
 }

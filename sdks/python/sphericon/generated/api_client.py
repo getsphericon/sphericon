@@ -30,7 +30,6 @@ if TYPE_CHECKING:
     from .emails.emails_request_builder import EmailsRequestBuilder
     from .engagement_tracking_consents.engagement_tracking_consents_request_builder import EngagementTrackingConsentsRequestBuilder
     from .events.events_request_builder import EventsRequestBuilder
-    from .export.export_request_builder import ExportRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
     from .presets.presets_request_builder import PresetsRequestBuilder
@@ -196,15 +195,6 @@ class ApiClient(BaseRequestBuilder):
         from .events.events_request_builder import EventsRequestBuilder
 
         return EventsRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def export(self) -> ExportRequestBuilder:
-        """
-        The export property
-        """
-        from .export.export_request_builder import ExportRequestBuilder
-
-        return ExportRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def integrations(self) -> IntegrationsRequestBuilder:

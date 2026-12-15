@@ -51,7 +51,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
@@ -88,7 +87,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
-	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -208,8 +206,6 @@ type Client struct {
 	EmailTemplateTransactionalUse *EmailTemplateTransactionalUseClient
 	// EngagementTrackingConsent is the client for interacting with the EngagementTrackingConsent builders.
 	EngagementTrackingConsent *EngagementTrackingConsentClient
-	// Erasure is the client for interacting with the Erasure builders.
-	Erasure *ErasureClient
 	// Event is the client for interacting with the Event builders.
 	Event *EventClient
 	// EventJournalEntry is the client for interacting with the EventJournalEntry builders.
@@ -282,8 +278,6 @@ type Client struct {
 	RecipientDomain *RecipientDomainClient
 	// RecoveryCode is the client for interacting with the RecoveryCode builders.
 	RecoveryCode *RecoveryCodeClient
-	// Removal is the client for interacting with the Removal builders.
-	Removal *RemovalClient
 	// Rule is the client for interacting with the Rule builders.
 	Rule *RuleClient
 	// RuleAuthor is the client for interacting with the RuleAuthor builders.
@@ -407,7 +401,6 @@ func (c *Client) init() {
 	c.EmailTemplateAuthor = NewEmailTemplateAuthorClient(c.config)
 	c.EmailTemplateTransactionalUse = NewEmailTemplateTransactionalUseClient(c.config)
 	c.EngagementTrackingConsent = NewEngagementTrackingConsentClient(c.config)
-	c.Erasure = NewErasureClient(c.config)
 	c.Event = NewEventClient(c.config)
 	c.EventJournalEntry = NewEventJournalEntryClient(c.config)
 	c.EventReceipt = NewEventReceiptClient(c.config)
@@ -444,7 +437,6 @@ func (c *Client) init() {
 	c.ProviderLimiter = NewProviderLimiterClient(c.config)
 	c.RecipientDomain = NewRecipientDomainClient(c.config)
 	c.RecoveryCode = NewRecoveryCodeClient(c.config)
-	c.Removal = NewRemovalClient(c.config)
 	c.Rule = NewRuleClient(c.config)
 	c.RuleAuthor = NewRuleAuthorClient(c.config)
 	c.RuleFiring = NewRuleFiringClient(c.config)
@@ -611,7 +603,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		EmailTemplateAuthor:           NewEmailTemplateAuthorClient(cfg),
 		EmailTemplateTransactionalUse: NewEmailTemplateTransactionalUseClient(cfg),
 		EngagementTrackingConsent:     NewEngagementTrackingConsentClient(cfg),
-		Erasure:                       NewErasureClient(cfg),
 		Event:                         NewEventClient(cfg),
 		EventJournalEntry:             NewEventJournalEntryClient(cfg),
 		EventReceipt:                  NewEventReceiptClient(cfg),
@@ -648,7 +639,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ProviderLimiter:               NewProviderLimiterClient(cfg),
 		RecipientDomain:               NewRecipientDomainClient(cfg),
 		RecoveryCode:                  NewRecoveryCodeClient(cfg),
-		Removal:                       NewRemovalClient(cfg),
 		Rule:                          NewRuleClient(cfg),
 		RuleAuthor:                    NewRuleAuthorClient(cfg),
 		RuleFiring:                    NewRuleFiringClient(cfg),
@@ -742,7 +732,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		EmailTemplateAuthor:           NewEmailTemplateAuthorClient(cfg),
 		EmailTemplateTransactionalUse: NewEmailTemplateTransactionalUseClient(cfg),
 		EngagementTrackingConsent:     NewEngagementTrackingConsentClient(cfg),
-		Erasure:                       NewErasureClient(cfg),
 		Event:                         NewEventClient(cfg),
 		EventJournalEntry:             NewEventJournalEntryClient(cfg),
 		EventReceipt:                  NewEventReceiptClient(cfg),
@@ -779,7 +768,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ProviderLimiter:               NewProviderLimiterClient(cfg),
 		RecipientDomain:               NewRecipientDomainClient(cfg),
 		RecoveryCode:                  NewRecoveryCodeClient(cfg),
-		Removal:                       NewRemovalClient(cfg),
 		Rule:                          NewRuleClient(cfg),
 		RuleAuthor:                    NewRuleAuthorClient(cfg),
 		RuleFiring:                    NewRuleFiringClient(cfg),
@@ -856,8 +844,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
-		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
-		c.Event, c.EventJournalEntry, c.EventReceipt, c.EventSource, c.FrequencyCap,
+		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
+		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.FrequencyCap,
 		c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret,
 		c.Image, c.InstanceAuditEntry, c.InstanceState, c.Integration,
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
@@ -865,7 +853,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact, c.OrderFactIdentity,
 		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
 		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
-		c.RecoveryCode, c.Removal, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
 		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
 		c.SendingWindow, c.ServiceCredential, c.SignUpSetting, c.SignupItem,
@@ -892,8 +880,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
-		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Erasure,
-		c.Event, c.EventJournalEntry, c.EventReceipt, c.EventSource, c.FrequencyCap,
+		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
+		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.FrequencyCap,
 		c.FrequencyCount, c.HeldOrderEvent, c.Hold, c.IdempotencyKey, c.IdentitySecret,
 		c.Image, c.InstanceAuditEntry, c.InstanceState, c.Integration,
 		c.IntegrationProviderState, c.Invitation, c.JoinDomain, c.KnownHost,
@@ -901,7 +889,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.OAuthCode, c.OAuthRefreshToken, c.Order, c.OrderFact, c.OrderFactIdentity,
 		c.OrderMovement, c.OutboundMessage, c.Passkey, c.PasskeyChallenge,
 		c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter, c.RecipientDomain,
-		c.RecoveryCode, c.Removal, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
+		c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring, c.RuleVersion,
 		c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
 		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
 		c.SendingWindow, c.ServiceCredential, c.SignUpSetting, c.SignupItem,
@@ -990,8 +978,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.EmailTemplateTransactionalUse.mutate(ctx, m)
 	case *EngagementTrackingConsentMutation:
 		return c.EngagementTrackingConsent.mutate(ctx, m)
-	case *ErasureMutation:
-		return c.Erasure.mutate(ctx, m)
 	case *EventMutation:
 		return c.Event.mutate(ctx, m)
 	case *EventJournalEntryMutation:
@@ -1064,8 +1050,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.RecipientDomain.mutate(ctx, m)
 	case *RecoveryCodeMutation:
 		return c.RecoveryCode.mutate(ctx, m)
-	case *RemovalMutation:
-		return c.Removal.mutate(ctx, m)
 	case *RuleMutation:
 		return c.Rule.mutate(ctx, m)
 	case *RuleAuthorMutation:
@@ -7397,155 +7381,6 @@ func (c *EngagementTrackingConsentClient) mutate(ctx context.Context, m *Engagem
 	}
 }
 
-// ErasureClient is a client for the Erasure schema.
-type ErasureClient struct {
-	config
-}
-
-// NewErasureClient returns a client for the Erasure from the given config.
-func NewErasureClient(c config) *ErasureClient {
-	return &ErasureClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `erasure.Hooks(f(g(h())))`.
-func (c *ErasureClient) Use(hooks ...Hook) {
-	c.hooks.Erasure = append(c.hooks.Erasure, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `erasure.Intercept(f(g(h())))`.
-func (c *ErasureClient) Intercept(interceptors ...Interceptor) {
-	c.inters.Erasure = append(c.inters.Erasure, interceptors...)
-}
-
-// Create returns a builder for creating a Erasure entity.
-func (c *ErasureClient) Create() *ErasureCreate {
-	mutation := newErasureMutation(c.config, OpCreate)
-	return &ErasureCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of Erasure entities.
-func (c *ErasureClient) CreateBulk(builders ...*ErasureCreate) *ErasureCreateBulk {
-	return &ErasureCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *ErasureClient) MapCreateBulk(slice any, setFunc func(*ErasureCreate, int)) *ErasureCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &ErasureCreateBulk{err: fmt.Errorf("calling to ErasureClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*ErasureCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &ErasureCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for Erasure.
-func (c *ErasureClient) Update() *ErasureUpdate {
-	mutation := newErasureMutation(c.config, OpUpdate)
-	return &ErasureUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *ErasureClient) UpdateOne(_m *Erasure) *ErasureUpdateOne {
-	mutation := newErasureMutation(c.config, OpUpdateOne, withErasure(_m))
-	return &ErasureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *ErasureClient) UpdateOneID(id int64) *ErasureUpdateOne {
-	mutation := newErasureMutation(c.config, OpUpdateOne, withErasureID(id))
-	return &ErasureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for Erasure.
-func (c *ErasureClient) Delete() *ErasureDelete {
-	mutation := newErasureMutation(c.config, OpDelete)
-	return &ErasureDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *ErasureClient) DeleteOne(_m *Erasure) *ErasureDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *ErasureClient) DeleteOneID(id int64) *ErasureDeleteOne {
-	builder := c.Delete().Where(erasure.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.SetOp(OpDeleteOne)
-	return &ErasureDeleteOne{builder}
-}
-
-// Query returns a query builder for Erasure.
-func (c *ErasureClient) Query() *ErasureQuery {
-	return &ErasureQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeErasure},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a Erasure entity by its id.
-func (c *ErasureClient) Get(ctx context.Context, id int64) (*Erasure, error) {
-	return c.Query().Where(erasure.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *ErasureClient) GetX(ctx context.Context, id int64) *Erasure {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a Erasure.
-func (c *ErasureClient) QueryWorkspace(_m *Erasure) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(erasure.Table, erasure.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, erasure.WorkspaceTable, erasure.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *ErasureClient) Hooks() []Hook {
-	return c.hooks.Erasure
-}
-
-// Interceptors returns the client interceptors.
-func (c *ErasureClient) Interceptors() []Interceptor {
-	return c.inters.Erasure
-}
-
-func (c *ErasureClient) mutate(ctx context.Context, m *ErasureMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&ErasureCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&ErasureUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&ErasureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&ErasureDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown Erasure mutation op: %q", m.Op())
-	}
-}
-
 // EventClient is a client for the Event schema.
 type EventClient struct {
 	config
@@ -13627,155 +13462,6 @@ func (c *RecoveryCodeClient) mutate(ctx context.Context, m *RecoveryCodeMutation
 		return (&RecoveryCodeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown RecoveryCode mutation op: %q", m.Op())
-	}
-}
-
-// RemovalClient is a client for the Removal schema.
-type RemovalClient struct {
-	config
-}
-
-// NewRemovalClient returns a client for the Removal from the given config.
-func NewRemovalClient(c config) *RemovalClient {
-	return &RemovalClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `removal.Hooks(f(g(h())))`.
-func (c *RemovalClient) Use(hooks ...Hook) {
-	c.hooks.Removal = append(c.hooks.Removal, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `removal.Intercept(f(g(h())))`.
-func (c *RemovalClient) Intercept(interceptors ...Interceptor) {
-	c.inters.Removal = append(c.inters.Removal, interceptors...)
-}
-
-// Create returns a builder for creating a Removal entity.
-func (c *RemovalClient) Create() *RemovalCreate {
-	mutation := newRemovalMutation(c.config, OpCreate)
-	return &RemovalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of Removal entities.
-func (c *RemovalClient) CreateBulk(builders ...*RemovalCreate) *RemovalCreateBulk {
-	return &RemovalCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *RemovalClient) MapCreateBulk(slice any, setFunc func(*RemovalCreate, int)) *RemovalCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &RemovalCreateBulk{err: fmt.Errorf("calling to RemovalClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*RemovalCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &RemovalCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for Removal.
-func (c *RemovalClient) Update() *RemovalUpdate {
-	mutation := newRemovalMutation(c.config, OpUpdate)
-	return &RemovalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *RemovalClient) UpdateOne(_m *Removal) *RemovalUpdateOne {
-	mutation := newRemovalMutation(c.config, OpUpdateOne, withRemoval(_m))
-	return &RemovalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *RemovalClient) UpdateOneID(id int64) *RemovalUpdateOne {
-	mutation := newRemovalMutation(c.config, OpUpdateOne, withRemovalID(id))
-	return &RemovalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for Removal.
-func (c *RemovalClient) Delete() *RemovalDelete {
-	mutation := newRemovalMutation(c.config, OpDelete)
-	return &RemovalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *RemovalClient) DeleteOne(_m *Removal) *RemovalDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *RemovalClient) DeleteOneID(id int64) *RemovalDeleteOne {
-	builder := c.Delete().Where(removal.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.SetOp(OpDeleteOne)
-	return &RemovalDeleteOne{builder}
-}
-
-// Query returns a query builder for Removal.
-func (c *RemovalClient) Query() *RemovalQuery {
-	return &RemovalQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeRemoval},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a Removal entity by its id.
-func (c *RemovalClient) Get(ctx context.Context, id int64) (*Removal, error) {
-	return c.Query().Where(removal.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *RemovalClient) GetX(ctx context.Context, id int64) *Removal {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a Removal.
-func (c *RemovalClient) QueryWorkspace(_m *Removal) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(removal.Table, removal.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, removal.WorkspaceTable, removal.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *RemovalClient) Hooks() []Hook {
-	return c.hooks.Removal
-}
-
-// Interceptors returns the client interceptors.
-func (c *RemovalClient) Interceptors() []Interceptor {
-	return c.inters.Removal
-}
-
-func (c *RemovalClient) mutate(ctx context.Context, m *RemovalMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&RemovalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&RemovalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&RemovalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&RemovalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown Removal mutation op: %q", m.Op())
 	}
 }
 
@@ -21107,38 +20793,6 @@ func (c *WorkspaceClient) QueryAuditEntries(_m *Workspace) *AuditEntryQuery {
 	return query
 }
 
-// QueryErasures queries the erasures edge of a Workspace.
-func (c *WorkspaceClient) QueryErasures(_m *Workspace) *ErasureQuery {
-	query := (&ErasureClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(erasure.Table, erasure.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ErasuresTable, workspace.ErasuresColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryRemovals queries the removals edge of a Workspace.
-func (c *WorkspaceClient) QueryRemovals(_m *Workspace) *RemovalQuery {
-	query := (&RemovalClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(removal.Table, removal.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.RemovalsTable, workspace.RemovalsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryUsages queries the usages edge of a Workspace.
 func (c *WorkspaceClient) QueryUsages(_m *Workspace) *UsageQuery {
 	query := (&UsageClient{config: c.config}).Query()
@@ -21420,21 +21074,21 @@ type (
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
 		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
-		Erasure, Event, EventJournalEntry, EventReceipt, EventSource, FrequencyCap,
+		Event, EventJournalEntry, EventReceipt, EventSource, FrequencyCap,
 		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
 		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
 		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
 		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderFact,
 		OrderFactIdentity, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
 		PendingSignup, PrivateRelayRange, ProviderLimiter, RecipientDomain,
-		RecoveryCode, Removal, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
-		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
+		StartToken, Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -21445,22 +21099,21 @@ type (
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
 		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
-		Erasure, Event, EventJournalEntry, EventReceipt, EventSource, FrequencyCap,
+		Event, EventJournalEntry, EventReceipt, EventSource, FrequencyCap,
 		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
 		InstanceAuditEntry, InstanceState, Integration, IntegrationProviderState,
 		Invitation, JoinDomain, KnownHost, LegalDocumentDraft, LegalDocumentVersion,
 		Membership, OAuthClient, OAuthCode, OAuthRefreshToken, Order, OrderFact,
 		OrderFactIdentity, OrderMovement, OutboundMessage, Passkey, PasskeyChallenge,
 		PendingSignup, PrivateRelayRange, ProviderLimiter, RecipientDomain,
-		RecoveryCode, Removal, Rule, RuleAuthor, RuleFiring, RuleVersion,
-		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
-		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion, RuleVersionTrigger,
+		SchemaState, SecondFactor, Segment, SegmentAuthor, SendCapLimiter,
+		SendingDomain, SendingDomainEnvelope, SendingWindow, ServiceCredential,
+		SignUpSetting, SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember,
+		StartToken, Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

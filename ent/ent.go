@@ -48,7 +48,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/ent/erasure"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
@@ -85,7 +84,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
-	"github.com/getsphericon/sphericon/ent/removal"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
@@ -220,7 +218,6 @@ func checkColumn(t, c string) error {
 			emailtemplateauthor.Table:           emailtemplateauthor.ValidColumn,
 			emailtemplatetransactionaluse.Table: emailtemplatetransactionaluse.ValidColumn,
 			engagementtrackingconsent.Table:     engagementtrackingconsent.ValidColumn,
-			erasure.Table:                       erasure.ValidColumn,
 			event.Table:                         event.ValidColumn,
 			eventjournalentry.Table:             eventjournalentry.ValidColumn,
 			eventreceipt.Table:                  eventreceipt.ValidColumn,
@@ -257,7 +254,6 @@ func checkColumn(t, c string) error {
 			providerlimiter.Table:               providerlimiter.ValidColumn,
 			recipientdomain.Table:               recipientdomain.ValidColumn,
 			recoverycode.Table:                  recoverycode.ValidColumn,
-			removal.Table:                       removal.ValidColumn,
 			rule.Table:                          rule.ValidColumn,
 			ruleauthor.Table:                    ruleauthor.ValidColumn,
 			rulefiring.Table:                    rulefiring.ValidColumn,
