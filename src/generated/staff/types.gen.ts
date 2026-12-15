@@ -476,6 +476,24 @@ export type StaffInstanceAuditEntryResource = {
 };
 
 /**
+ * The email messages of the last 30 days, counted exactly, whatever their Workspace: the window
+ * of the Telemetry report's `emails_sent_30d`, which carries no Unconfirmed count (ADR 0032). Both
+ * counts leave out Captured messages and those of another Channel, and select by the time the
+ * message ended.
+ */
+export type StaffInstanceEmailFigures = {
+  /**
+   * Email messages a provider accepted (ADR 0248)
+   */
+  accepted: number;
+  /**
+   * Email messages that ended Unconfirmed (ADR 0245): handed to the provider with no answer
+   * whether it took them. Never counted as accepted.
+   */
+  unconfirmed: number;
+};
+
+/**
  * The Instance's sign-up switch (ADR 0237): open by default in the saas Mode and closed by
  * default in the selfhosted Mode, until a Staff member sets it either way.
  */
@@ -1535,6 +1553,36 @@ export type StaffInstanceSetDefaultSendCapResponses = {
 };
 
 export type StaffInstanceSetDefaultSendCapResponse = StaffInstanceSetDefaultSendCapResponses[keyof StaffInstanceSetDefaultSendCapResponses];
+
+export type StaffInstanceGetEmailFiguresData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/instance/email-figures';
+};
+
+export type StaffInstanceGetEmailFiguresErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type StaffInstanceGetEmailFiguresError = StaffInstanceGetEmailFiguresErrors[keyof StaffInstanceGetEmailFiguresErrors];
+
+export type StaffInstanceGetEmailFiguresResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: StaffInstanceEmailFigures;
+};
+
+export type StaffInstanceGetEmailFiguresResponse = StaffInstanceGetEmailFiguresResponses[keyof StaffInstanceGetEmailFiguresResponses];
 
 export type StaffInstanceGetLicenseData = {
   body?: never;

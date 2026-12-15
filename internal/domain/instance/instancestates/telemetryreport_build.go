@@ -36,7 +36,7 @@ type TelemetryHost struct {
 // names a Workspace or a person.
 func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.TelemetryReport, error) {
 	host := m.host
-	f, err := m.readFigures(ctx, now.Add(-reportWindow))
+	f, err := m.readFigures(ctx, now)
 	if err != nil {
 		return telemetryapi.TelemetryReport{}, err
 	}

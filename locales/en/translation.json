@@ -1422,6 +1422,13 @@
         "unchanged": "Nothing changed: the default Send cap was already that",
         "value": "{{perDay, number}} messages per 24 hours"
       },
+      "emailFigures": {
+        "accepted": "Accepted",
+        "loadError": "Could not load the email figures",
+        "note": "Unconfirmed is not counted as accepted: the provider gave no answer whether it took the message. Both counts leave out Captured messages and other channels.",
+        "title": "Email in the last 30 days",
+        "unconfirmed": "Unconfirmed"
+      },
       "licenseExpired": {
         "description": "The Enterprise license key of this instance expired on {{date}}, so it runs the open-source core. Nothing was deleted: set a valid `SPHERICON_LICENSE_KEY` and restart to restore the Enterprise features with their data.",
         "title": "The license key has expired"

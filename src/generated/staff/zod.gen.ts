@@ -299,6 +299,17 @@ export const zStaffAuthenticatorReplacement = z.object({
 });
 
 /**
+ * The email messages of the last 30 days, counted exactly, whatever their Workspace: the window
+ * of the Telemetry report's `emails_sent_30d`, which carries no Unconfirmed count (ADR 0032). Both
+ * counts leave out Captured messages and those of another Channel, and select by the time the
+ * message ended.
+ */
+export const zStaffInstanceEmailFigures = z.object({
+  accepted: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unconfirmed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * The Instance's sign-up switch (ADR 0237): open by default in the saas Mode and closed by
  * default in the selfhosted Mode, until a Staff member sets it either way.
  */
@@ -826,6 +837,11 @@ export const zStaffInstanceSetDefaultSendCapBody = zStaffDefaultSendCapInput;
  * The request has succeeded.
  */
 export const zStaffInstanceSetDefaultSendCapResponse = zStaffDefaultSendCapChange;
+
+/**
+ * The request has succeeded.
+ */
+export const zStaffInstanceGetEmailFiguresResponse = zStaffInstanceEmailFigures;
 
 /**
  * The request has succeeded.

@@ -38,6 +38,7 @@ func TestStaffCanWriteInstanceSettingsWithoutTheReadGrant(t *testing.T) {
 
 	requireProblem(t, testhelper.ErrOf(writer.StaffInstanceGetState(t.Context())), http.StatusForbidden)
 	requireProblem(t, testhelper.ErrOf(writer.StaffInstancePreviewTelemetryReport(t.Context())), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(writer.StaffInstanceGetEmailFigures(t.Context())), http.StatusForbidden)
 	policy := get(t, h.env.Server, "/staff/instance/write-options", session)
 	require.Equal(t, http.StatusOK, policy.Code, policy.Body.String())
 	require.JSONEq(t, `{"telemetryEditable":true,"noticeAvailable":true,"defaultSendCapAvailable":false}`, policy.Body.String())
