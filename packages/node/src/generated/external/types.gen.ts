@@ -11480,7 +11480,12 @@ export type SplitStep = {
   id: StepId;
   type: 'split';
   /**
-   * The paths, in order
+   * How long after an Enrollment passes the Split its goal still counts for the Split's path, in
+   * days (ADR 0192)
+   */
+  conversionWindowDays: number;
+  /**
+   * The paths, in order. The first is the control every other path is compared with.
    */
   paths: Array<SplitPath>;
 };
@@ -11495,7 +11500,12 @@ export type SplitStepInput = {
   id?: StepId;
   type: 'split';
   /**
-   * The paths, in order: two to ten
+   * How long after an Enrollment passes the Split its goal still counts for the Split's path, in
+   * days, 1 to 30 (ADR 0192). 7 when omitted.
+   */
+  conversionWindowDays?: number;
+  /**
+   * The paths, in order: two to ten. The first is the control every other path is compared with.
    */
   paths: Array<SplitPathInput>;
 };

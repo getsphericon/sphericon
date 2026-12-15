@@ -7751,6 +7751,12 @@ func (s AutomationStepInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
+				if s.ConversionWindowDays.Set {
+					e.FieldStart("conversionWindowDays")
+					s.ConversionWindowDays.Encode(e)
+				}
+			}
+			{
 				e.FieldStart("paths")
 				e.ArrStart()
 				for _, elem := range s.Paths {
@@ -8191,6 +8197,10 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("id")
 				s.ID.Encode(e)
+			}
+			{
+				e.FieldStart("conversionWindowDays")
+				e.Int32(s.ConversionWindowDays)
 			}
 			{
 				e.FieldStart("paths")
@@ -54782,6 +54792,12 @@ func (s PathStepInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
+				if s.ConversionWindowDays.Set {
+					e.FieldStart("conversionWindowDays")
+					s.ConversionWindowDays.Encode(e)
+				}
+			}
+			{
 				e.FieldStart("paths")
 				e.ArrStart()
 				for _, elem := range s.Paths {
@@ -55222,6 +55238,10 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("id")
 				s.ID.Encode(e)
+			}
+			{
+				e.FieldStart("conversionWindowDays")
+				e.Int32(s.ConversionWindowDays)
 			}
 			{
 				e.FieldStart("paths")
@@ -70805,6 +70825,12 @@ func (s SplitPathStepInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
+				if s.ConversionWindowDays.Set {
+					e.FieldStart("conversionWindowDays")
+					s.ConversionWindowDays.Encode(e)
+				}
+			}
+			{
 				e.FieldStart("paths")
 				e.ArrStart()
 				for _, elem := range s.Paths {
@@ -71247,6 +71273,10 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				s.ID.Encode(e)
 			}
 			{
+				e.FieldStart("conversionWindowDays")
+				e.Int32(s.ConversionWindowDays)
+			}
+			{
 				e.FieldStart("paths")
 				e.ArrStart()
 				for _, elem := range s.Paths {
@@ -71452,6 +71482,10 @@ func (s *SplitStep) encodeFields(e *jx.Encoder) {
 		s.Type.Encode(e)
 	}
 	{
+		e.FieldStart("conversionWindowDays")
+		e.Int32(s.ConversionWindowDays)
+	}
+	{
 		e.FieldStart("paths")
 		e.ArrStart()
 		for _, elem := range s.Paths {
@@ -71461,10 +71495,11 @@ func (s *SplitStep) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSplitStep = [3]string{
+var jsonFieldsNameOfSplitStep = [4]string{
 	0: "id",
 	1: "type",
-	2: "paths",
+	2: "conversionWindowDays",
+	3: "paths",
 }
 
 // Decode decodes SplitStep from json.
@@ -71496,8 +71531,20 @@ func (s *SplitStep) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
-		case "paths":
+		case "conversionWindowDays":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.ConversionWindowDays = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"conversionWindowDays\"")
+			}
+		case "paths":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				s.Paths = make([]SplitPath, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -71524,7 +71571,7 @@ func (s *SplitStep) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -71590,6 +71637,12 @@ func (s *SplitStepInput) encodeFields(e *jx.Encoder) {
 		s.Type.Encode(e)
 	}
 	{
+		if s.ConversionWindowDays.Set {
+			e.FieldStart("conversionWindowDays")
+			s.ConversionWindowDays.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("paths")
 		e.ArrStart()
 		for _, elem := range s.Paths {
@@ -71599,10 +71652,11 @@ func (s *SplitStepInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSplitStepInput = [3]string{
+var jsonFieldsNameOfSplitStepInput = [4]string{
 	0: "id",
 	1: "type",
-	2: "paths",
+	2: "conversionWindowDays",
+	3: "paths",
 }
 
 // Decode decodes SplitStepInput from json.
@@ -71611,6 +71665,7 @@ func (s *SplitStepInput) Decode(d *jx.Decoder) error {
 		return errors.New("invalid: unable to decode SplitStepInput to nil")
 	}
 	var requiredBitSet [1]uint8
+	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -71634,8 +71689,18 @@ func (s *SplitStepInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"type\"")
 			}
+		case "conversionWindowDays":
+			if err := func() error {
+				s.ConversionWindowDays.Reset()
+				if err := s.ConversionWindowDays.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"conversionWindowDays\"")
+			}
 		case "paths":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				s.Paths = make([]SplitPathInput, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -71662,7 +71727,7 @@ func (s *SplitStepInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000110,
+		0b00001010,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

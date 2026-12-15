@@ -505,6 +505,14 @@ const (
 	SplitWeightMin = 1
 )
 
+// SplitConversionWindow is how long after an Enrollment passes a Split its goal still counts for the Split's path, in days (ADR 0192).
+// From site SplitStepInput.conversionWindowDays.
+const (
+	SplitConversionWindowMin     = 1
+	SplitConversionWindowMax     = 30
+	SplitConversionWindowDefault = 7
+)
+
 // StepName is the name of a Wait for event or an HTTP step, which later Steps read what it kept by (ADR 0136, ADR 0161).
 // From site StepName.
 const (
@@ -742,6 +750,9 @@ var Owners = map[string][]string{
 	"SplitPathsMinItems":                    {"AutomationVersion"},
 	"SplitPathsMaxItems":                    {"AutomationVersion"},
 	"SplitWeightMin":                        {"AutomationVersion"},
+	"SplitConversionWindowMin":              {"AutomationVersion"},
+	"SplitConversionWindowMax":              {"AutomationVersion"},
+	"SplitConversionWindowDefault":          {"AutomationVersion"},
 	"StepNameMaxLength":                     {"AutomationVersion"},
 	"StepNamePattern":                       {"AutomationVersion"},
 	"WaitForEventTimeoutMin":                {"AutomationVersion"},

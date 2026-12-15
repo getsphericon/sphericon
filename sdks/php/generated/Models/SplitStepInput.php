@@ -25,6 +25,7 @@ class SplitStepInput implements BackedModel, Parsable
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setConversionWindowDays(7);
     }
 
     /**
@@ -45,12 +46,25 @@ class SplitStepInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the conversionWindowDays property value. How long after an Enrollment passes the Split its goal still counts for the Split's path, indays, 1 to 30 (ADR 0192). 7 when omitted.
+     * @return int|null
+    */
+    public function getConversionWindowDays(): ?int {
+        $val = $this->getBackingStore()->get('conversionWindowDays');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'conversionWindowDays'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'conversionWindowDays' => fn(ParseNode $n) => $o->setConversionWindowDays($n->getIntegerValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'paths' => fn(ParseNode $n) => $o->setPaths($n->getCollectionOfObjectValues([SplitPathInput::class, 'createFromDiscriminatorValue'])),
             'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(SplitStepInput_type::class)),
@@ -70,7 +84,7 @@ class SplitStepInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the paths property value. The paths, in order: two to ten
+     * Gets the paths property value. The paths, in order: two to ten. The first is the control every other path is compared with.
      * @return array<SplitPathInput>|null
     */
     public function getPaths(): ?array {
@@ -100,6 +114,7 @@ class SplitStepInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeIntegerValue('conversionWindowDays', $this->getConversionWindowDays());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeCollectionOfObjectValues('paths', $this->getPaths());
         $writer->writeEnumValue('type', $this->getType());
@@ -114,6 +129,14 @@ class SplitStepInput implements BackedModel, Parsable
     }
 
     /**
+     * Sets the conversionWindowDays property value. How long after an Enrollment passes the Split its goal still counts for the Split's path, indays, 1 to 30 (ADR 0192). 7 when omitted.
+     * @param int|null $value Value to set for the conversionWindowDays property.
+    */
+    public function setConversionWindowDays(?int $value): void {
+        $this->getBackingStore()->set('conversionWindowDays', $value);
+    }
+
+    /**
      * Sets the id property value. The Step's id; omitted, the Step is given one
      * @param string|null $value Value to set for the id property.
     */
@@ -122,7 +145,7 @@ class SplitStepInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the paths property value. The paths, in order: two to ten
+     * Sets the paths property value. The paths, in order: two to ten. The first is the control every other path is compared with.
      * @param array<SplitPathInput>|null $value Value to set for the paths property.
     */
     public function setPaths(?array $value): void {

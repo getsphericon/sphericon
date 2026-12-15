@@ -48182,7 +48182,10 @@ type SplitStep struct {
 	// The Step's id.
 	ID   StepId        `json:"id"`
 	Type SplitStepType `json:"type"`
-	// The paths, in order.
+	// How long after an Enrollment passes the Split its goal still counts for the Split's path, in days
+	// (ADR 0192).
+	ConversionWindowDays int32 `json:"conversionWindowDays"`
+	// The paths, in order. The first is the control every other path is compared with.
 	Paths []SplitPath `json:"paths"`
 }
 
@@ -48194,6 +48197,11 @@ func (s *SplitStep) GetID() StepId {
 // GetType returns the value of Type.
 func (s *SplitStep) GetType() SplitStepType {
 	return s.Type
+}
+
+// GetConversionWindowDays returns the value of ConversionWindowDays.
+func (s *SplitStep) GetConversionWindowDays() int32 {
+	return s.ConversionWindowDays
 }
 
 // GetPaths returns the value of Paths.
@@ -48211,6 +48219,11 @@ func (s *SplitStep) SetType(val SplitStepType) {
 	s.Type = val
 }
 
+// SetConversionWindowDays sets the value of ConversionWindowDays.
+func (s *SplitStep) SetConversionWindowDays(val int32) {
+	s.ConversionWindowDays = val
+}
+
 // SetPaths sets the value of Paths.
 func (s *SplitStep) SetPaths(val []SplitPath) {
 	s.Paths = val
@@ -48222,7 +48235,10 @@ type SplitStepInput struct {
 	// The Step's id; omitted, the Step is given one.
 	ID   OptStepId          `json:"id"`
 	Type SplitStepInputType `json:"type"`
-	// The paths, in order: two to ten.
+	// How long after an Enrollment passes the Split its goal still counts for the Split's path, in days, 1
+	// to 30 (ADR 0192). 7 when omitted.
+	ConversionWindowDays OptInt32 `json:"conversionWindowDays"`
+	// The paths, in order: two to ten. The first is the control every other path is compared with.
 	Paths []SplitPathInput `json:"paths"`
 }
 
@@ -48234,6 +48250,11 @@ func (s *SplitStepInput) GetID() OptStepId {
 // GetType returns the value of Type.
 func (s *SplitStepInput) GetType() SplitStepInputType {
 	return s.Type
+}
+
+// GetConversionWindowDays returns the value of ConversionWindowDays.
+func (s *SplitStepInput) GetConversionWindowDays() OptInt32 {
+	return s.ConversionWindowDays
 }
 
 // GetPaths returns the value of Paths.
@@ -48249,6 +48270,11 @@ func (s *SplitStepInput) SetID(val OptStepId) {
 // SetType sets the value of Type.
 func (s *SplitStepInput) SetType(val SplitStepInputType) {
 	s.Type = val
+}
+
+// SetConversionWindowDays sets the value of ConversionWindowDays.
+func (s *SplitStepInput) SetConversionWindowDays(val OptInt32) {
+	s.ConversionWindowDays = val
 }
 
 // SetPaths sets the value of Paths.

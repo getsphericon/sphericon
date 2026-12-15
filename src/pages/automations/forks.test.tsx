@@ -190,6 +190,7 @@ test('a Split whose weights do not sum to 100 shows the sum, on its node too, an
   const split: AutomationStep = {
     id: stepId(20),
     type: 'split',
+    conversionWindowDays: 7,
     paths: [
       { id: stepId(21), weight: 50, steps: [WAIT] },
       { id: stepId(22), weight: 50, steps: [] },
@@ -226,12 +227,58 @@ test('a Split whose weights do not sum to 100 shows the sum, on its node too, an
   ])
 })
 
+test("a Split's panel shows its Conversion window and the control, and saves the window as edited", async () => {
+  const split: AutomationStep = {
+    id: stepId(20),
+    type: 'split',
+    conversionWindowDays: 7,
+    paths: [
+      { id: stepId(21), weight: 50, steps: [] },
+      { id: stepId(22), weight: 50, steps: [WAIT] },
+    ],
+  }
+  const { screen, saved } = await editing([split])
+
+  await nodeButton(screen, 'Split').click()
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Conversion window' }))
+    .toHaveValue('7 days')
+  await expect.element(screen.getByText(/The first path is the control/)).toBeVisible()
+  await screen.getByRole('textbox', { name: 'Conversion window' }).fill('14')
+  await save(screen)
+
+  await expect.poll(saved).toEqual([[{ ...split, conversionWindowDays: 14 }]])
+})
+
+test('a Split with a Conversion window outside 1 to 30 days is not saved', async () => {
+  const split: AutomationStep = {
+    id: stepId(20),
+    type: 'split',
+    conversionWindowDays: 7,
+    paths: [
+      { id: stepId(21), weight: 50, steps: [] },
+      { id: stepId(22), weight: 50, steps: [WAIT] },
+    ],
+  }
+  const { screen, saved } = await editing([split])
+
+  await nodeButton(screen, 'Split').click()
+  await screen.getByRole('textbox', { name: 'Conversion window' }).fill('31')
+  await save(screen)
+
+  await expect
+    .element(nodeButton(screen, 'Split').getByText('The conversion window is 1 to 30 days'))
+    .toBeVisible()
+  expect(saved()).toEqual([])
+})
+
 // A node shows its error once its panel's form changed, as a field does (ADR 0205): no blur, no
 // Save.
 test('a Split edited to weights that do not sum to 100 shows it on its node as it is edited', async () => {
   const split: AutomationStep = {
     id: stepId(20),
     type: 'split',
+    conversionWindowDays: 7,
     paths: [
       { id: stepId(21), weight: 50, steps: [] },
       { id: stepId(22), weight: 50, steps: [] },
@@ -518,6 +565,7 @@ test('each path of a fork shows the Enrollments that took it and those that reac
   const split: AutomationStep = {
     id: stepId(30),
     type: 'split',
+    conversionWindowDays: 7,
     paths: [
       { id: stepId(31), weight: 50, steps: [] },
       { id: stepId(32), weight: 50, steps: [] },

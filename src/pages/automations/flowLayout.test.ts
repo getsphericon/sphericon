@@ -103,6 +103,7 @@ const FORKED: AutomationStep[] = [
           {
             id: stepId(30),
             type: 'split',
+            conversionWindowDays: 7,
             paths: [
               { id: stepId(31), weight: 40, steps: [] },
               { id: stepId(32), weight: 30, steps: [] },

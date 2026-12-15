@@ -35,7 +35,7 @@ var (
 // fiftyFifty is a Split of the pinned id whose first path, of weight 50, sends an email and whose
 // second, of weight 50, is an empty holdout.
 func fiftyFifty() automationstep.Step {
-	return automationstep.Step{ID: pinnedSplitID, Payload: automationstep.Split{Paths: []automationstep.SplitPath{
+	return automationstep.Step{ID: pinnedSplitID, Payload: automationstep.Split{ConversionWindowDays: 7, Paths: []automationstep.SplitPath{
 		{ID: variantPathID, Weight: 50, Steps: []automationstep.Step{
 			automationstep.New(automationstep.Email{Subject: "Try this", Doc: paragraphDoc("A variant.")}),
 		}},

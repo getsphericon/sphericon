@@ -73,6 +73,7 @@ const (
 	Contacts                           = "contacts"
 	Content                            = "content"
 	Context                            = "context"
+	ConversionWindowDays               = "conversionWindowDays"
 	CooldownHours                      = "cooldownHours"
 	Country                            = "country"
 	CreatedAt                          = "createdAt"

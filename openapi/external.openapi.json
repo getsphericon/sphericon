@@ -33365,7 +33365,7 @@
       },
       "SplitStep": {
         "type": "object",
-        "required": ["id", "type", "paths"],
+        "required": ["id", "type", "conversionWindowDays", "paths"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/StepId",
@@ -33375,12 +33375,17 @@
             "type": "string",
             "enum": ["split"]
           },
+          "conversionWindowDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long after an Enrollment passes the Split its goal still counts for the Split's path, in\ndays (ADR 0192)"
+          },
           "paths": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SplitPath"
             },
-            "description": "The paths, in order"
+            "description": "The paths, in order. The first is the control every other path is compared with."
           }
         },
         "description": "A Step that sends each Enrollment down one of its paths by weight (ADR 0124): a hash of the\nContact, the Split and the Enrollment's ordinal chooses the path, so the same Enrollment always\ntakes the same path and a new Enrollment of the Contact draws again. In an Automation with a\nyearly date Trigger the anniversary year takes the ordinal's place, so the Contact draws again\neach year (ADR 0126). An empty path is a holdout. The paths rejoin at the Step after the Split."
@@ -33397,6 +33402,14 @@
             "type": "string",
             "enum": ["split"]
           },
+          "conversionWindowDays": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "How long after an Enrollment passes the Split its goal still counts for the Split's path, in\ndays, 1 to 30 (ADR 0192). 7 when omitted.",
+            "default": 7
+          },
           "paths": {
             "type": "array",
             "items": {
@@ -33404,7 +33417,7 @@
             },
             "minItems": 2,
             "maxItems": 10,
-            "description": "The paths, in order: two to ten"
+            "description": "The paths, in order: two to ten. The first is the control every other path is compared with."
           }
         },
         "description": "A Split, as a request writes it. Its paths' weights sum to 100.",

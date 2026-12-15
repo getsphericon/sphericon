@@ -646,10 +646,14 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 }
 
 // validateSplit checks the shape of a Split (ADR 0124): the contract's count of paths
-// (bounds.SplitPaths) and least weight (bounds.SplitWeight), and the weights summing to 100.
+// (bounds.SplitPaths), its Conversion window (bounds.SplitConversionWindow, ADR 0192) and least
+// weight (bounds.SplitWeight), and the weights summing to 100.
 func validateSplit(st *automationstep.Step, sp automationstep.Split) error {
 	if n := len(sp.Paths); n < bounds.SplitPathsMinItems || n > bounds.SplitPathsMaxItems {
 		return refuse(st, fmt.Sprintf("a split has %d to %d paths, this one has %d", bounds.SplitPathsMinItems, bounds.SplitPathsMaxItems, n))
+	}
+	if d := sp.ConversionWindowDays; d < bounds.SplitConversionWindowMin || d > bounds.SplitConversionWindowMax {
+		return refuse(st, fmt.Sprintf("the conversion window is %d days, and a split's is %d to %d", d, bounds.SplitConversionWindowMin, bounds.SplitConversionWindowMax))
 	}
 	sum := 0
 	for i, p := range sp.Paths {

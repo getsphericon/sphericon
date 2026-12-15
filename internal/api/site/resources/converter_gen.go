@@ -5262,6 +5262,7 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (site.
 	var siteapiSplitStep site.SplitStep
 	siteapiSplitStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
 	siteapiSplitStep.Type = splitStepType(source.Type)
+	siteapiSplitStep.ConversionWindowDays = count(source.ConversionWindowDays)
 	if source.Paths != nil {
 		siteapiSplitStep.Paths = make([]site.SplitPath, len(source.Paths))
 		for i := 0; i < len(source.Paths); i++ {

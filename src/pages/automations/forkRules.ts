@@ -2,7 +2,7 @@ import { sumBy } from 'es-toolkit'
 import * as z from 'zod'
 
 import { zBranchStepInput, zSplitPathInput, zSplitStepInput } from '../../generated/site/zod.gen.ts'
-import { maxItemsOf, minItemsOf } from '../../utils/bounds.ts'
+import { boundsOf, maxItemsOf, minItemsOf } from '../../utils/bounds.ts'
 import { branchConditionOf } from './definition.ts'
 import type { BranchConditionDraft, ListedFork, SplitPathDraft } from './definition.ts'
 
@@ -11,6 +11,10 @@ import type { BranchConditionDraft, ListedFork, SplitPathDraft } from './definit
 // on each Branch path, and a Split's weights summing to 100, which is the server's rule alone.
 
 const SPLIT_WHOLE = 100
+
+// The range of a Split's Conversion window in days, as the contract bounds it (ADR 0192).
+const windowSchema = zSplitStepInput.shape.conversionWindowDays.unwrap().unwrap()
+export const CONVERSION_WINDOW = boundsOf(windowSchema)
 
 // How many paths a fork lists, as the contract bounds them: a Branch's `otherwise` and unknown path
 // aside.
@@ -42,6 +46,7 @@ export const forkSchemas = {
     ),
   }),
   split: z.object({
+    conversionWindowDays: z.union([z.null(), z.number()]).pipe(windowSchema),
     paths: z.array(
       z.object({
         id: z.string(),
@@ -58,10 +63,11 @@ export function weightSum(paths: SplitPathDraft[]): number {
 
 // What is wrong with a fork, the first thing found: a path forkSchemas refuses (a Branch path
 // without a complete Condition, a Split path without a whole weight of at least 1), by its place, 0
-// first, or weights that do not sum to 100.
+// first, a Split's Conversion window outside the contract's range, or weights that do not sum to 100.
 export type ForkError =
   | { kind: 'condition'; index: number }
   | { kind: 'weight'; index: number }
+  | { kind: 'window' }
   | { kind: 'sum'; sum: number }
 
 export function forkError(step: ListedFork): ForkError | null {
@@ -69,7 +75,10 @@ export function forkError(step: ListedFork): ForkError | null {
     step.kind === 'branch' ? forkSchemas.branch.safeParse(step) : forkSchemas.split.safeParse(step)
   const [issue] = parsed.error?.issues ?? []
   if (issue !== undefined) {
-    // Every rule of forkSchemas is on a path: the issue's path is `paths.<index>.<field>`.
+    if (issue.path[0] === 'conversionWindowDays') {
+      return { kind: 'window' }
+    }
+    // Every other rule of forkSchemas is on a path: the issue's path is `paths.<index>.<field>`.
     const index = Number(issue.path[1])
     return step.kind === 'branch' ? { kind: 'condition', index } : { kind: 'weight', index }
   }

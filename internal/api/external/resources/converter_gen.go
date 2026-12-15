@@ -3338,6 +3338,7 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (exter
 	var externalapiSplitStep external.SplitStep
 	externalapiSplitStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
 	externalapiSplitStep.Type = splitStepType(source.Type)
+	externalapiSplitStep.ConversionWindowDays = count(source.ConversionWindowDays)
 	if source.Paths != nil {
 		externalapiSplitStep.Paths = make([]external.SplitPath, len(source.Paths))
 		for i := 0; i < len(source.Paths); i++ {

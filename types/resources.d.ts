@@ -486,6 +486,9 @@ export default interface Resources {
       "clicks": "Clicks",
       "closePanel": "Close panel",
       "complained": "Complained",
+      "conversionWindowHint": "How long after a Contact passes the Split a goal still counts for its path",
+      "conversionWindowLabel": "Conversion window",
+      "conversionWindowSuffix": " days",
       "cooldownHint": "The least time from the beginning of a contact's previous enrollment to the next",
       "cooldownLabel": "Cooldown, hours",
       "copyStep": "Duplicate step",
@@ -559,6 +562,7 @@ export default interface Resources {
       "fieldRequired": "{{field}} is required",
       "forkConditionError": "Path {{number}} needs a condition",
       "forkWeightError": "Path {{number}} needs a weight of at least 1%",
+      "forkWindowError": "The conversion window is {{min}} to {{max}} days",
       "goalEventAdd": "Add goal event",
       "goalEventHint": "This event ends a contact's enrollment as having reached the goal, even if it also matches an exit event",
       "goalEventLabel": "Goal event",
@@ -710,6 +714,7 @@ export default interface Resources {
         "send_locked": "The date was set by an agent that may not send"
       },
       "smsNodeDescription": "Send a text message to the contact's phone",
+      "splitControlHint": "The first path is the control: every other path is compared with it. Put a holdout first to measure what the flow earns.",
       "splitNodeDescription": "Send each contact down a path drawn by weight, as an A/B test does",
       "state": {
         "active": "Active",

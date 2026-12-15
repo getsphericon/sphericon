@@ -9835,6 +9835,7 @@ export const zSplitPathStepInput = z.union([
 export const zSplitStep = z.object({
   id: zStepId,
   type: z.enum(['split']),
+  conversionWindowDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   paths: z.array(zSplitPath)
 });
 
@@ -9844,6 +9845,7 @@ export const zSplitStep = z.object({
 export const zSplitStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['split']),
+  conversionWindowDays: z.int().gte(1).lte(30).optional().default(7),
   paths: z.array(zSplitPathInput).min(2).max(10)
 });
 

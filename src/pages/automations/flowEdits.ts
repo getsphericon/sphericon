@@ -34,6 +34,8 @@ import type {
 const NEW_WAIT_SECONDS = 3600
 // A new Split shares its Contacts evenly between its two paths.
 const NEW_SPLIT_WEIGHT = 50
+// The Conversion window a new Split starts with, as the contract defaults it (ADR 0192).
+const NEW_SPLIT_WINDOW = 7
 // A new Wait for event waits a day.
 const NEW_TIMEOUT_SECONDS = 86_400
 
@@ -126,7 +128,7 @@ export function newStep(
   }
   if (kind === 'split') {
     const paths = [newPath(), newPath()].map((path) => ({ ...path, weight: NEW_SPLIT_WEIGHT }))
-    return { id: newId(), kind, paths }
+    return { id: newId(), kind, conversionWindowDays: NEW_SPLIT_WINDOW, paths }
   }
   if (kind === 'wait_for_event') {
     const draft = newWaitForEventDraft()
@@ -300,6 +302,13 @@ export function updateFork(flow: Flow, id: string, patches: PathPatch[]): Flow {
     step.kind === 'branch'
       ? { ...step, paths: step.paths.map((path) => patched(path)) }
       : { ...step, paths: step.paths.map((path) => patched(path)) },
+  )
+}
+
+// setConversionWindow sets the Conversion window of the Split of the id, in days as typed.
+export function setConversionWindow(flow: Flow, id: string, days: number | null): Flow {
+  return mapStep(flow, id, (step) =>
+    step.kind === 'split' ? { ...step, conversionWindowDays: days } : step,
   )
 }
 

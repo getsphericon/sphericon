@@ -887,7 +887,10 @@ func branchStepIn(c Inputs, in *siteapi.BranchStepInput) (automationstep.Step, e
 
 // splitStepIn maps a Split: each path with its weight and its Steps. The save checks the weights.
 func splitStepIn(c Inputs, in *siteapi.SplitStepInput) (automationstep.Step, error) {
-	sp := automationstep.Split{Paths: make([]automationstep.SplitPath, len(in.Paths))}
+	sp := automationstep.Split{
+		ConversionWindowDays: int(in.ConversionWindowDays.Or(automationstep.DefaultConversionWindowDays)),
+		Paths:                make([]automationstep.SplitPath, len(in.Paths)),
+	}
 	for i := range in.Paths {
 		p := &in.Paths[i]
 		steps, err := splitPathStepsIn(c, p.Steps)
