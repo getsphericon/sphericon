@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
+import { refusalsUnder } from '../../forms/refusals.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
+import { useRefusals } from '../../forms/useRefusals.ts'
 import { zMessageEngagement, zWaitForEventStepInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
@@ -192,10 +194,12 @@ export function WaitForEventForm({
   )
 }
 
-// The Events awaited, the matcher list bound to the form's field through useBoundField.
+// The Events awaited, the matcher list bound to the form's field through useBoundField: its own error
+// shows under the list, and one of a filter's leaf in that filter's builder.
 function MatchersField() {
   const { t } = useTranslation()
   const { field, error } = useBoundField<EndingDraft[]>()
+  const refusals = useRefusals()
   return (
     <MatcherListControl
       onBlur={field.handleBlur}
@@ -204,6 +208,7 @@ function MatchersField() {
       description={t(($) => $.automations.waitForEvent.matchersHint)}
       addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
       error={error}
+      filterErrorsOf={(_, at) => refusalsUnder(refusals, `[${at}].filter`)}
       value={field.state.value}
       onChange={field.handleChange}
     />

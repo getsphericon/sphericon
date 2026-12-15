@@ -9,19 +9,27 @@ import { IconAlertTriangle, IconPlus, IconX } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { isEqual } from 'es-toolkit'
 import type { TFunction } from 'i18next'
-import type { FocusEventHandler } from 'react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { QueryBuilder, RuleComponents, useRule, useStopEventPropagation } from 'react-querybuilder'
+import {
+  isRuleGroupType,
+  QueryBuilder,
+  RuleComponents,
+  useRule,
+  useStopEventPropagation,
+} from 'react-querybuilder'
 import type {
   Field,
   Operator,
   OptionGroup,
+  QueryValidator,
   RuleGroupType,
   RuleProps,
   Translations,
 } from 'react-querybuilder'
 
+import { NO_REFUSALS } from '../../forms/refusals.ts'
+import type { Refusal } from '../../forms/refusals.ts'
 import {
   siteAutomationsListOptions,
   siteBroadcastsListOptions,
@@ -55,6 +63,7 @@ import {
   eventPresets,
   isFilterPlace,
   orderFields,
+  ruleAt,
   ruleTestsOpen,
   sentByFieldId,
   sentByOperator,
@@ -67,6 +76,7 @@ import {
 } from './condition.ts'
 import type { AnyCondition, ConditionDraft, ConditionPlace } from './condition.ts'
 import { ConditionValueEditor } from './ConditionValueEditor.tsx'
+import { ErrorLine } from './ErrorLine.tsx'
 import {
   attributeOperators,
   birthdayOperators,
@@ -80,6 +90,7 @@ import {
   tagOperators,
   trackingOperators,
 } from './fieldOperators.ts'
+import { ruleErrors } from './ruleErrors.ts'
 import type {
   EventFilterEditorProps,
   LineFilterEditorProps,
@@ -222,7 +233,6 @@ function testsContact(place: ConditionPlace): boolean {
 }
 
 interface ConditionBuilderProps {
-  onBlur?: FocusEventHandler
   workspaceId: string
   // The builder's name to assistive technology, the label its form shows above it: a panel can
   // hold several builders (a Wait for event's awaited Events' filters and its Condition).
@@ -250,6 +260,10 @@ interface ConditionBuilderProps {
   // an Event filter's what sent a message's System event, a Branch path's what the Enrollment met
   // before the Branch (branchFields.ts). No other place adds any.
   extraFields?: readonly Field[]
+  // The form's errors of the Condition, each at its path below it as the contract names it
+  // (`entries[1].test.value`): one shows at the editor of the rule it names, or else under the
+  // builder.
+  errors?: readonly Refusal[]
 }
 
 // Module-level, so the builder's memoized rules see the same props on every render.
@@ -306,6 +320,27 @@ function FieldSelector(props: MantineValueSelectorProps) {
   return <MantineValueSelector {...props} searchable />
 }
 
+// validatorOf is the query builder's validator that hands each rule the form's errors of its leaf: the
+// ids are read from the tree the builder shows. `true` is the library's word for a query with nothing
+// to say of any rule, which keeps its own map of them, so an edit renders only the rule it changes.
+function validatorOf(errors: readonly Refusal[]): QueryValidator {
+  return (tree) => {
+    if (errors.length === 0 || !isRuleGroupType(tree)) {
+      return true
+    }
+    const reasons = new Map<string, Refusal[]>()
+    for (const { path, message } of errors) {
+      const rule = ruleAt(tree, path)
+      if (rule !== undefined) {
+        reasons.set(rule.id, [...(reasons.get(rule.id) ?? []), { path: rule.path, message }])
+      }
+    }
+    return Object.fromEntries(
+      [...reasons].map(([id, list]) => [id, { valid: false, reasons: list }]),
+    )
+  }
+}
+
 // The library's documented switch for the branch lines that tie a group's rules together: a class
 // of its own stylesheet on the builder, not a style of ours.
 const withBranches = { queryBuilder: 'queryBuilder-branches' }
@@ -334,6 +369,8 @@ function NamedRule(props: RuleProps) {
       data-path={JSON.stringify(r.path)}
     >
       <RuleComponents {...r} removeRule={removeRule} />
+      {/* A test that takes no value has no editor to show its error. */}
+      {r.hideValueControls ? <ErrorLine message={ruleErrors(r.validationResult).rest} /> : null}
     </Fieldset>
   )
 }
@@ -368,7 +405,7 @@ export function ConditionBuilder({
   propertyKeys,
   onlyPropertyKeys,
   extraFields,
-  onBlur,
+  errors: given = NO_REFUSALS,
 }: ConditionBuilderProps) {
   const { t } = useTranslation()
   const eventGroups = useEventActionGroups()
@@ -385,6 +422,14 @@ export function ConditionBuilder({
     edited !== undefined &&
     (isEqual(edited.draft, value) || (testsNothing(edited.draft) && testsNothing(value)))
   const query = echoed ? edited.query : loaded
+  // The errors are held until they change by value: a filter's are cut from its test's on each
+  // render, and a validator made anew renders every rule again.
+  const [errors, setErrors] = useState(given)
+  if (!isEqual(errors, given)) {
+    setErrors(given)
+  }
+  const validator = useMemo(() => validatorOf(errors), [errors])
+  const unplaced = errors.find(({ path }) => ruleAt(query, path) === undefined)
 
   // The workspace's distinct event actions become behavioral fields ("event:<action>"), each an
   // event leaf: a count of the action in the events log.
@@ -457,7 +502,7 @@ export function ConditionBuilder({
   const operators = useMemo(() => attributeOperators(t), [t])
 
   return (
-    <Fieldset variant="unstyled" m={0} aria-label={label} onBlur={onBlur}>
+    <Fieldset variant="unstyled" m={0} aria-label={label}>
       <Stack gap="xs">
         <QueryBuilderMantine>
           <QueryBuilder
@@ -471,6 +516,7 @@ export function ConditionBuilder({
             controlElements={controlElements}
             translations={translations}
             context={context}
+            validator={validator}
             onQueryChange={(next) => {
               const read = toDraft(next)
               const draft = isFilterPlace(place) ? subjectless(read) : read
@@ -479,6 +525,7 @@ export function ConditionBuilder({
             }}
           />
         </QueryBuilderMantine>
+        <ErrorLine message={unplaced?.message} />
       </Stack>
     </Fieldset>
   )
@@ -545,6 +592,7 @@ export function EventFilterBuilder({
   action,
   value,
   onChange,
+  errors = NO_REFUSALS,
 }: EventFilterEditorProps) {
   const { t } = useTranslation()
   // Whether archived senders are offered is the editor's own choice, not the filter's: it starts on
@@ -634,6 +682,7 @@ export function EventFilterBuilder({
         propertyKeys={keys.data?.keys ?? NO_KEYS}
         extraFields={senderFields}
         onChange={onChange}
+        errors={errors}
       />
     </Stack>
   )
@@ -645,7 +694,13 @@ const LINE_KEYS: readonly string[] = Object.values(LineKey)
 
 // LineFilterBuilder is the builder of the filter of the lines of an order test's Orders (ADR 0162):
 // property tests of the keys of one line, under groups, as an Event filter's are of an Event's.
-function LineFilterBuilder({ workspaceId, label, value, onChange }: LineFilterEditorProps) {
+function LineFilterBuilder({
+  workspaceId,
+  label,
+  value,
+  onChange,
+  errors = NO_REFUSALS,
+}: LineFilterEditorProps) {
   return (
     <ConditionBuilder
       workspaceId={workspaceId}
@@ -655,6 +710,7 @@ function LineFilterBuilder({ workspaceId, label, value, onChange }: LineFilterEd
       propertyKeys={LINE_KEYS}
       onlyPropertyKeys
       onChange={onChange}
+      errors={errors}
     />
   )
 }

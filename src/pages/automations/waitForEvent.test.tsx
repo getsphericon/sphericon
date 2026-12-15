@@ -100,6 +100,22 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
   ])
 })
 
+test('a blank key of the filter of an awaited Event is required at its input once a Save was tried', async () => {
+  const { screen, saved } = await editing([TAG])
+  await screen.getByRole('button', { name: 'Add a step before Apply tag' }).click()
+  await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
+  const awaited = panelOf(screen, 'Wait for event').getByRole('group', { name: 'Event 1' })
+  await awaited.getByRole('combobox', { name: 'Event', exact: true }).fill('order.created')
+  await awaited.getByRole('button', { name: 'Add rule' }).click()
+  const key = awaited.getByLabelText('Event property name')
+  await expect.element(key).not.toHaveAccessibleDescription('This field is required')
+
+  await save(screen)
+
+  await expect.element(key).toHaveAccessibleDescription('This field is required')
+  expect(saved()).toEqual([])
+})
+
 test('the name is locked once the Wait for event is first saved, with the reason', async () => {
   const { screen, saved } = await editing([])
 

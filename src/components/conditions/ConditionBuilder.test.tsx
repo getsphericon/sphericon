@@ -242,7 +242,7 @@ test('an event rule edits its count and its window', async () => {
 })
 
 // The operator the user picked stays picked while the count is typed: "at least 1" on the way to
-// 15 is not turned into the "performed" preset, and an emptied count stays empty and required.
+// 15 is not turned into the "performed" preset, and an emptied count stays empty.
 test('a count is typed digit by digit and can be emptied', async () => {
   const { screen, onChange } = await renderBuilder(counted)
   const times = screen.getByLabelText('Times')
@@ -258,7 +258,6 @@ test('a count is typed digit by digit and can be emptied', async () => {
   await userEvent.clear(times)
 
   await expect.element(times).toHaveValue('')
-  await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
   await expect
     .element(screen.getByRole('combobox', { name: 'Operator' }))
     .toHaveValue('at least (times)')
@@ -499,12 +498,11 @@ test('an order test at most zero takes no window to mean no Order ever', async (
     .toEqual([{ kind: 'order', test: { measure: 'count', operator: 'atMost', times: 0 } }])
 })
 
-test('an order bound that is emptied stays empty and required', async () => {
+test('an order bound that is emptied stays empty', async () => {
   const { screen, onChange } = await renderBuilder(ordered)
 
   await userEvent.clear(screen.getByLabelText('Orders', { exact: true }))
 
-  await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
   await expect
     .poll(() => onChange.mock.lastCall?.[0].entries)
     .toEqual([{ kind: 'order', test: { measure: 'count', operator: 'atLeast', withinDays: 90 } }])
@@ -611,11 +609,10 @@ test('the currency picker offers the reporting currency first and takes it for a
     ])
 })
 
-test('with no reporting currency a revenue test requires a currency to be chosen', async () => {
+test('with no reporting currency a revenue test starts with none, and takes the one chosen', async () => {
   serveReportingCurrency(null)
   const { screen, onChange } = await renderBuilder(earned({ amount: 100 }))
 
-  await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
   await expect.element(screen.getByRole('combobox', { name: 'Currency' })).toHaveValue('')
   await screen.getByRole('combobox', { name: 'Currency' }).click()
   await screen.getByRole('option', { name: 'USD' }).click()

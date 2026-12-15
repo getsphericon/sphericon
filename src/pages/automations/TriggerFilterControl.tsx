@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { EventFilterDraft } from './definition.ts'
 import { EventFilterField } from './EventFilterField.tsx'
+import { useFilterErrors } from './useFilterErrors.ts'
 
 // The Trigger's filter on the Event's own properties (ADR 0133), edited with the Event filter field.
 // The flow holds it as the builder leaves it: a filter still being typed shows as it was left when
@@ -17,6 +18,7 @@ export function TriggerFilterControl({
   onChange: (filter: EventFilterDraft) => void
 }) {
   const { t } = useTranslation()
+  const errorsOf = useFilterErrors()
 
   return (
     <Input.Wrapper
@@ -29,6 +31,7 @@ export function TriggerFilterControl({
         action={action}
         value={value}
         onChange={onChange}
+        errors={errorsOf({ action, filter: value })}
       />
     </Input.Wrapper>
   )

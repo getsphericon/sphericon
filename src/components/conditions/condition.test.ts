@@ -16,6 +16,7 @@ import {
   eventCount,
   eventPresets,
   subjectless,
+  ruleAt,
   ruleTestsOpen,
   testsOpen,
   toCondition,
@@ -655,4 +656,49 @@ test('an order count with no bound typed keeps the draft from being a Condition,
   ])
   expect(toCondition(unbound, 'segment')).toBeUndefined()
   expect(textOnLast.entries).toEqual([])
+})
+
+// The builder's tree as edits leave it: ids of the rules' own, not of their places, and a sent-by test
+// whose sender is not picked yet, which a draft does not hold.
+const tag = (id: string) => ({ id, field: 'tag', operator: 'has', value: id })
+const unpicked = { id: 'unpicked', field: 'sentBy:broadcast', operator: 'is', value: '' }
+const tree: RuleGroupType = {
+  id: 'top',
+  combinator: 'and',
+  rules: [
+    unpicked,
+    tag('first'),
+    { id: 'nested', combinator: 'or', rules: [tag('inner'), unpicked, tag('deep')] },
+    tag('last'),
+  ],
+}
+
+test.each([
+  { name: 'a top-level rule', path: 'entries[0].name', named: { id: 'first', path: 'name' } },
+  { name: 'a rule after a group', path: 'entries[2]', named: { id: 'last', path: '' } },
+  {
+    name: 'a rule in a nested group',
+    path: 'entries[1].entries[1].test.value',
+    named: { id: 'deep', path: 'test.value' },
+  },
+  {
+    name: "a filter's leaf, at the rule that holds the filter",
+    path: 'entries[0].filter.entries[3].key',
+    named: { id: 'first', path: 'filter.entries[3].key' },
+  },
+  { name: 'the Condition itself', path: '', named: undefined },
+  { name: "a group's own part", path: 'entries[1].combinator', named: undefined },
+  { name: 'a place past the last rule', path: 'entries[3].name', named: undefined },
+])('a draft path names the rule that edits it: $name', ({ path, named }) => {
+  const found = ruleAt(tree, path)
+
+  expect(found).toEqual(named)
+})
+
+test('a path follows its rule when the rules change their order', () => {
+  const reordered: RuleGroupType = { ...tree, rules: tree.rules.toReversed() }
+
+  const found = ruleAt(reordered, 'entries[0].name')
+
+  expect(found).toEqual({ id: 'last', path: 'name' })
 })

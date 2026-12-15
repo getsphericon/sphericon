@@ -347,6 +347,21 @@ test('a Save stopped on a fork whose panel is closed opens it, showing the error
   expect(saved()).toEqual([])
 })
 
+test("a blank key of a Branch path's Condition is required at its input once a Save was tried", async () => {
+  const { screen, saved } = await editing([TAG])
+  await screen.getByRole('button', { name: 'Add a step before Apply tag' }).click()
+  await screen.getByRole('menuitem', { name: 'Branch' }).click()
+  await setPlan(screen, 'Path 1', 'pro')
+  const key = screen.getByLabelText('Event property name')
+  await key.fill('')
+  await expect.element(key).not.toHaveAccessibleDescription('This field is required')
+
+  await save(screen)
+
+  await expect.element(key).toHaveAccessibleDescription('This field is required')
+  expect(saved()).toEqual([])
+})
+
 test('an open test added to a Condition adds the unknown path', async () => {
   const branch: AutomationStep = {
     id: stepId(20),

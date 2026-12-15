@@ -1,6 +1,7 @@
 import { sumBy } from 'es-toolkit'
 import * as z from 'zod'
 
+import { draftIssues } from '../../components/conditions/condition.ts'
 import { zBranchStepInput, zSplitPathInput, zSplitStepInput } from '../../generated/site/zod.gen.ts'
 import { boundsOf, maxItemsOf, minItemsOf } from '../../utils/bounds.ts'
 import { branchConditionOf } from './definition.ts'
@@ -37,8 +38,13 @@ export const forkSchemas = {
       z.object({
         id: z.string(),
         condition: z.custom<BranchConditionDraft>().superRefine((draft, context) => {
-          if (branchConditionOf(draft) === undefined) {
-            // A Condition still being typed is as missing as none: the error map words it.
+          // What a Condition still being typed lacks is refused at its leaf. One that tests nothing
+          // is missing: the error map words it.
+          const issues = draftIssues(draft, 'branch')
+          for (const { path, message } of issues) {
+            context.addIssue({ code: 'custom', path, message })
+          }
+          if (issues.length === 0 && branchConditionOf(draft) === undefined) {
             context.addIssue({ code: 'custom', input: '' })
           }
         }),

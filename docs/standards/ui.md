@@ -268,7 +268,10 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
 - **Every field the form renders shows its error**, or a refusal of it is lost: no toast, no
   message. A Mantine input takes it as `error`; a field no input draws (a list's rows, an editor
   that writes two fields) renders `<field.ErrorText />` under what edits it, and a control of a
-  page's own is bound as `ConditionField` and `ScopePickerField` are (`useBoundField`).
+  page's own is bound as `ConditionField` and `ScopePickerField` are (`useBoundField`). A field whose
+  one editor draws the parts of its value itself (the Condition builder) reads the errors of every
+  part, the schema's and a refusal's alike, as `{ path, message }` with `useRefusals`, and shows each
+  at the part it names.
 
 ## Disabled actions
 
