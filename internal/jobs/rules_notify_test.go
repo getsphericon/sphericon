@@ -59,7 +59,7 @@ func notifyContact(t *testing.T, env *testhelper.TestEnv, email, name string) in
 	t.Helper()
 	// test writes: the Contact a Rule's Notice is about
 	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceAPI,
-		contacts.CreateInput{Attributes: contacts.Attributes{Email: &email, FirstName: &name}})
+		contacts.CreateInput{Email: &email, FirstName: &name})
 	require.NoError(t, err)
 	return c.ID
 }
@@ -76,6 +76,7 @@ func fireNotify(t *testing.T, env *testhelper.TestEnv, contactID int64, sourceID
 	if len(fired) == 0 {
 		return env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyX(ctx)
 	}
+	// test writes: running the Firing's Actions, as the Actions job does, is the step under test
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fired[0]))
 	return env.Unscoped.RuleFiring.GetX(ctx, fired[0])
 }
@@ -123,7 +124,7 @@ func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
 	ruleID := notifyRule(t, env, notifyMembers[:1], "hello")
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 
-	var results []ruleaction.Result
+	results := make([]ruleaction.Result, 0, 3)
 	for _, source := range []string{"a", "b", "c"} {
 		results = append(results, fireNotify(t, env, contactID, source, nil).Results...)
 	}
@@ -174,6 +175,7 @@ func TestARunAgainOfTheSameFiringNotifiesOnce(t *testing.T) {
 	fired, err := m.Evaluate(ctx, env.DB.Scoped(fixtures.AcmeID), rules.Event{ContactID: contactID, Action: "notify_demo", SourceID: "evt-1", RecordedAt: time.Now().Add(time.Minute)})
 	require.NoError(t, err)
 	assert.Empty(t, fired)
+	// test writes: running the finished Firing again is the operation under test
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), f.ID))
 
 	assert.Equal(t, []string{ownerAddress}, recipients(env))
@@ -227,6 +229,7 @@ func TestPublishingANotifyWithNoSystemSenderIsRefused(t *testing.T) {
 		Actions: []ruleaction.Action{{Type: ruleaction.Notify, MembershipIDs: notifyMembers[:1], Text: "hi"}}})
 	require.NoError(t, err)
 
+	// test writes: the Publish under test of a Rule with a Notify and no System sender
 	_, err = m.Publish(ctx, s, r.ID, env.RuleRevision(ctx, t, r.ID))
 
 	require.ErrorIs(t, err, rules.ErrInvalid)
@@ -247,11 +250,11 @@ func TestANotifyIsRefusedAtSaveForItsMembersAndText(t *testing.T) {
 	eleven := lo.Times(11, func(i int) int64 { return int64(i + 1) })
 
 	require.NoError(t, save(notifyOf(notifyMembers, "ok")))
-	assert.ErrorIs(t, save(notifyOf(nil, "ok")), rules.ErrInvalid, "no Member")
-	assert.ErrorIs(t, save(notifyOf(eleven, "ok")), rules.ErrInvalid, "eleven Members")
-	assert.ErrorIs(t, save(notifyOf([]int64{fixtures.GlobexOwnerMembershipID}, "ok")), rules.ErrInvalid, "a Membership of another Workspace")
-	assert.ErrorIs(t, save(notifyOf(notifyMembers, "{% if %}")), rules.ErrInvalid, "a text that does not parse")
-	assert.ErrorIs(t, save(notifyOf(notifyMembers, strings.Repeat("x", 1001))), rules.ErrInvalid, "a text over 1,000 characters")
+	require.ErrorIs(t, save(notifyOf(nil, "ok")), rules.ErrInvalid, "no Member")
+	require.ErrorIs(t, save(notifyOf(eleven, "ok")), rules.ErrInvalid, "eleven Members")
+	require.ErrorIs(t, save(notifyOf([]int64{fixtures.GlobexOwnerMembershipID}, "ok")), rules.ErrInvalid, "a Membership of another Workspace")
+	require.ErrorIs(t, save(notifyOf(notifyMembers, "{% if %}")), rules.ErrInvalid, "a text that does not parse")
+	require.ErrorIs(t, save(notifyOf(notifyMembers, strings.Repeat("x", 1001))), rules.ErrInvalid, "a text over 1,000 characters")
 }
 
 // mailedTo are the addresses the System sender mailed, in the order it sent.

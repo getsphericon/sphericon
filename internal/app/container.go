@@ -1144,7 +1144,7 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*rules.Module, error) {
 		return rules.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
 			do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i),
-			rules.WithNotify(do.MustInvoke[*notifies.Module](i))), nil
+			do.MustInvoke[*notifies.Module](i)), nil
 	}),
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the Unscoped.

@@ -42,7 +42,7 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 	tag2 := applyTagOf(t, draft.Actions[0])
 	assert.Equal(t, "hijacked", tag2)
 
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	// test writes: Evaluate runs the live rule version against the Event, which the test asserts
 	bob, err := m.Evaluate(ctx, s, rules.Event{ContactID: fixtures.ContactBobID, Action: "rule_vip", SourceID: "evt-748-bob", RecordedAt: time.Now()})

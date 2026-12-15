@@ -28,7 +28,7 @@ func TestAFiringRunsTheLiveVersionNotTheDraft(t *testing.T) {
 func TestAfterPublishTheNextFiringRunsTheNewVersion(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: publishing the Rule's new version is the operation under test: the next Firing must run it
-	_, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now).Publish(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.RuleTagClickedID, env.RuleRevision(t.Context(), t, fixtures.RuleTagClickedID))
+	_, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil).Publish(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.RuleTagClickedID, env.RuleRevision(t.Context(), t, fixtures.RuleTagClickedID))
 	require.NoError(t, err)
 
 	f := fireAndRun(t, env, fixtures.ContactBobID, "rule_click", "evt-published")
@@ -44,7 +44,7 @@ func TestAFiringInProgressKeepsTheVersionItBeganWith(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil)
 	// test writes: publishing the draft while a Firing is pending is the operation under test: the Firing must keep the version it began with
 	_, err := m.Publish(ctx, s, fixtures.RuleTagClickedID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.RuleTagClickedID))
 	require.NoError(t, err)

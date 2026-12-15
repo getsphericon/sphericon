@@ -1,6 +1,6 @@
 package events
 
-// NameNotifyQueued: a Notify queued a Notice about a Contact to chosen Members (ADR 0125).
+// NameNotifyQueued names the event of a Notify that queued a Notice about a Contact to chosen Members (ADR 0125).
 const NameNotifyQueued = "notify.queued"
 
 // NotifyQueued is a Notify that mails the Memberships MembershipIDs of the Workspace a Notice about

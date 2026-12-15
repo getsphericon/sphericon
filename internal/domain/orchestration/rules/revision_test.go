@@ -18,7 +18,7 @@ import (
 // draft's Condition is the first's (ADR 0119).
 func TestASaveOfARuleOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil)
 	ctx := t.Context()
 	read := env.RuleRevision(ctx, t, fixtures.RuleVipOnlyID)
 	first, second := conditionOf(2), conditionOf(3)

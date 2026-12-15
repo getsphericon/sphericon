@@ -69,10 +69,9 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		if n.ContactID != 0 {
 			// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
 			// Contact, so an Erasure finds it.
-			return SendNotifyNoticeArgs{
-				Workspace: jobkind.Workspace{WorkspaceID: env.WorkspaceID}, ContactID: n.ContactID,
-				EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text,
-			}
+			args := SendNotifyNoticeArgs{ContactID: n.ContactID, EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text}
+			args.WorkspaceID = env.WorkspaceID
+			return args
 		}
 		return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
 	})

@@ -211,7 +211,10 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, pub events.Publishe
 	if err != nil {
 		return Outcome{}, err
 	}
-	bindings := inertBindings(outboundmessages.Bindings(contact, outboundmessages.EventVariables(in.EventAction, in.EventProperties))).(map[string]any)
+	bindings, ok := inertBindings(outboundmessages.Bindings(contact, outboundmessages.EventVariables(in.EventAction, in.EventProperties))).(map[string]any)
+	if !ok {
+		return Outcome{}, fmt.Errorf("%w: the bindings are no map", ErrRender)
+	}
 	text, err := liquid.Render(in.Text, bindings)
 	if err != nil {
 		return Outcome{}, fmt.Errorf("%w: %w", ErrRender, err)

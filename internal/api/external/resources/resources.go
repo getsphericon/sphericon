@@ -1876,6 +1876,8 @@ func optNonEmpty(s string) externalapi.OptString {
 func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAction {
 	return lo.Map(actions, func(a ruleaction.Action, _ int) externalapi.RuleAction {
 		switch a.Type {
+		case ruleaction.HTTP:
+			// Masked below.
 		case ruleaction.ApplyTag:
 			return externalapi.RuleAction{OneOf: externalapi.NewApplyTagActionRuleActionSum(externalapi.ApplyTagAction{Type: externalapi.ApplyTagActionTypeApplyTag, Tag: a.Tag})}
 		case ruleaction.RemoveTag:

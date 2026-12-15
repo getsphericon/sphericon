@@ -2914,11 +2914,6 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{NotifiesColumns[8], NotifiesColumns[6]},
 			},
-			{
-				Name:    "notify_workspace_id_firing_id",
-				Unique:  false,
-				Columns: []*schema.Column{NotifiesColumns[8], NotifiesColumns[7]},
-			},
 		},
 	}
 	// OauthClientsColumns holds the columns for the "oauth_clients" table.

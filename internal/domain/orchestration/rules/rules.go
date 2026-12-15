@@ -137,13 +137,11 @@ type Module struct {
 // (internal/domain/orchestration/versioneddefinition); tags is the Contacts module a tag Action changes a
 // Contact's Tags through; hosts is the Known hosts a Publish confirms and a review reads (ADR
 // 0132); client is the protected HTTP client an http Action calls through (ADR 0039). now is the
-// Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *knownhosts.Module, client webhook.Doer, now func() time.Time, opts ...Option) *Module {
+// Instance clock; notify is the Notify module a notify Action is checked and run by (nil in a test
+// that saves and runs none).
+func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *knownhosts.Module, client webhook.Doer, now func() time.Time, notify *notifies.Module) *Module {
 	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
-		hosts: hosts}
-	for _, o := range opts {
-		o(m)
-	}
+		hosts: hosts, notify: notify}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		NothingToPublish: ErrNothingToPublish,
@@ -152,12 +150,6 @@ func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *
 	}, now)
 	return m
 }
-
-// Option is a seam of the module the container fills and a test may leave out.
-type Option func(*Module)
-
-// WithNotify gives the module the Notify its notify Actions are checked and run by.
-func WithNotify(n *notifies.Module) Option { return func(m *Module) { m.notify = n } }
 
 // CreateInput is a new Rule, always inactive: its definition is the draft, version 1.
 type CreateInput struct {
@@ -386,14 +378,14 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 
 // Publishable refuses a version that cannot run: one with no Actions, or with an enroll Action
 // whose Automation is gone.
-func (vs versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent.RuleVersion) error {
-	if len(v.Actions) == 0 {
+func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, ver *ent.RuleVersion) error {
+	if len(ver.Actions) == 0 {
 		return ErrInvalid.On("actions").With("a Rule needs at least one Action to be published")
 	}
-	if err := requireAutomations(ctx, l, v.Actions); err != nil {
+	if err := requireAutomations(ctx, l, ver.Actions); err != nil {
 		return err
 	}
-	return vs.m.checkNotifies(ctx, l.Scope(), v.Actions, true)
+	return v.m.checkNotifies(ctx, l.Scope(), ver.Actions, true)
 }
 
 // Revert drops the Rule's draft: its live version is again the latest (ADR 0065). It is

@@ -77,7 +77,5 @@ func (Notify) Indexes() []ent.Index {
 		index.Fields("workspace_id", "outcome", "created_at"),
 		// The contact foreign key's index: deleting a Contact finds its rows by it.
 		index.Fields("workspace_id", "contact_id"),
-		// The firing foreign key's index.
-		index.Fields("workspace_id", "firing_id"),
 	}
 }
