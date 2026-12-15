@@ -2912,3 +2912,12 @@
   workspace_id: 1777000
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# Definitions: an Automation whose only version is a draft with a Set field step that clears a Custom field
+# (removalcheck's Set field step test).
+- id: 930121 # fixture: AutomationDefinitionsSetsField
+  revision: 1
+  name: Sets the field
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

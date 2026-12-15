@@ -424,3 +424,11 @@
   workspace_id: 1130000
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+- id: 930100 # fixture: RuleDefinitionsSetsFieldVersion
+  rule_id: 930100
+  version: 1
+  publication_state: draft
+  actions: '[{"type":"set_field","field":"set_by_definitions","value":{"kind":"clear"}}]'
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

@@ -242,7 +242,10 @@ func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, in StepNotify) (Ou
 	})
 }
 
-// run finds the row of the request's source or decides it.
+// run finds the row of the request's source or decides it. The read before the insert is for the
+// common retry: it returns the earlier outcome, whatever the hour's cap or the Members are now,
+// where the insert's ON CONFLICT DO NOTHING alone would only keep the row and decide again. Two runs
+// that both miss the read meet at the insert, and the one that loses returns the winner's row.
 func (m *Module) run(ctx context.Context, ts *ent.Scoped, in request) (Outcome, error) {
 	existing, err := ts.Notify().Query().Where(in.source.find...).Only(ctx)
 	if err == nil {
