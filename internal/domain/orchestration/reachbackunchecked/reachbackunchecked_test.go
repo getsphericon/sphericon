@@ -30,7 +30,7 @@ import (
 func withdraw(t *testing.T, env *testhelper.TestEnv, workspaceID int64, which predicate.OutboundMessage, after int64) reachbackunchecked.Progress {
 	t.Helper()
 	ctx := t.Context()
-	m := reachbackunchecked.New(testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*orders.Module](env))
+	m := reachbackunchecked.New(env.Bus.Registry(), testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*orders.Module](env))
 	var got reachbackunchecked.Progress
 	err := env.Bus.WithinScopedTx(ctx, env.DB.Scoped(workspaceID), func(ts *ent.Scoped, _ events.Publisher) error {
 		var err error

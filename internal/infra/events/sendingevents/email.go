@@ -186,8 +186,6 @@ func (e *EmailEngagement) WebhookSample(s events.Sample) events.DomainEvent {
 	return e
 }
 
-func (*EmailEngagement) KeptOnErasure() {}
-
 type emailDeliveryData struct {
 	ObservedAt        *time.Time          `json:"observedAt"`
 	ContactID         *string             `json:"contactId"`
@@ -227,5 +225,3 @@ func (e *EmailDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 	}
 	return e
 }
-
-func (*EmailDelivery) KeptOnErasure() {}

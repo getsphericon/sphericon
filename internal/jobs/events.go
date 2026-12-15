@@ -62,16 +62,17 @@ type WebhookEventWorker struct {
 
 	ent        *ent.Client
 	dispatcher events.WebhookDispatcher
+	registry   *events.Registry
 }
 
 // NewWebhookEventWorker is the webhooks consumer's worker over the raw client and dispatcher.
-func NewWebhookEventWorker(client *ent.Client, dispatcher events.WebhookDispatcher) *WebhookEventWorker {
-	return &WebhookEventWorker{ent: client, dispatcher: dispatcher}
+func NewWebhookEventWorker(client *ent.Client, dispatcher events.WebhookDispatcher, registry *events.Registry) *WebhookEventWorker {
+	return &WebhookEventWorker{ent: client, dispatcher: dispatcher, registry: registry}
 }
 
 func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEventArgs]) error {
 	env := job.Args.Envelope
-	d, err := events.WebhookDeliveryOf(env)
+	d, err := w.registry.WebhookDeliveryOf(env)
 	if err != nil {
 		return err
 	}

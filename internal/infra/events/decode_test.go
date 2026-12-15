@@ -56,7 +56,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		orchestrationevents.NameWebhookEndpointDisabled,
 		orchestrationevents.NameNotifyQueued,
 	} {
-		ev, err := events.Decode(events.Envelope{Name: name, Data: []byte(`{"action":"` + name + `"}`)})
+		ev, err := registry.Decode(events.Envelope{Name: name, Data: []byte(`{"action":"` + name + `"}`)})
 		require.NoError(t, err, name)
 		assert.Equal(t, name, ev.EventName(), "an event reports the name it is registered under")
 	}
@@ -86,7 +86,7 @@ func TestAVersion1DisabledEndpointDecodesWithoutARunOfFailures(t *testing.T) {
 		"gone":               orchestrationevents.WebhookDisabledGone,
 		"persistent_failure": orchestrationevents.WebhookDisabledPersistentFailure,
 	} {
-		ev, err := events.Decode(events.Envelope{Name: orchestrationevents.NameWebhookEndpointDisabled, Version: 1,
+		ev, err := registry.Decode(events.Envelope{Name: orchestrationevents.NameWebhookEndpointDisabled, Version: 1,
 			Data: []byte(`{"workspaceId":7,"endpointId":3,"origin":"https://hooks.example.com","reason":"` + stored + `"}`)})
 		require.NoError(t, err, stored)
 		e, ok := ev.(*orchestrationevents.WebhookEndpointDisabled)

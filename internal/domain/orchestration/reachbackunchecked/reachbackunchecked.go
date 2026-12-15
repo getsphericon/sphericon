@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 )
 
@@ -50,8 +51,8 @@ type Module struct {
 }
 
 // New builds the reach-back over the modules whose rows it deletes.
-func New(messages *outboundmessages.Module, automationsModule *automations.Module, credits *orders.Module) *Module {
-	return &Module{messages: messages, events: eventsunchecked.New(), automations: automationsModule, credits: credits}
+func New(registry *events.Registry, messages *outboundmessages.Module, automationsModule *automations.Module, credits *orders.Module) *Module {
+	return &Module{messages: messages, events: eventsunchecked.New(registry), automations: automationsModule, credits: credits}
 }
 
 // Progress is how far a reach-back got: the last message id a batch took (the cursor it was given

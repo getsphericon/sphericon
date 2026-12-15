@@ -43,8 +43,8 @@ func TestAuditEntryIsNotProjectedToAnEvent(t *testing.T) {
 	after, err := env.Unscoped.Event.Query().IDs(ctx)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, before, after)
-	assert.True(t, events.IsUnprojected(events.NameAuditEntry))
-	assert.False(t, events.IsUnprojected(systemevent.ContactCreated))
+	assert.True(t, registry.IsUnprojected(events.NameAuditEntry))
+	assert.False(t, registry.IsUnprojected(systemevent.ContactCreated))
 }
 
 // The seam records only human, token, staff member and system actors: ingest (and no

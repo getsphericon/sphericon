@@ -254,11 +254,11 @@ func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module,
 		optOuts:       unsubscribesunchecked.New(),
 		suppressions:  suppressionsunchecked.New(),
 		confirmations: confirmationsunchecked.New(),
-		events:        eventsunchecked.New(),
+		events:        eventsunchecked.New(bus.Registry()),
 		chats:         chats,
 		tracking:      tracking,
 		trackingSteps: engagementtrackingunchecked.New(),
-		reachBack:     reachbackunchecked.New(messages, automationsModule, credits),
+		reachBack:     reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits),
 	}
 }
 

@@ -190,7 +190,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.Rules, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, stepper, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
-	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender))
+	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender, deps.Bus.Registry()))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
 	river.AddWorker(workers, NewSendNotifyNoticeWorker(systemSender))
 	river.AddWorker(workers, NewDeliverStaffInvitationWorker(deps.Staff))
@@ -213,7 +213,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Bus, deps.Orders))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
-	dispatcher := NewWebhookDispatcher()
+	dispatcher := NewWebhookDispatcher(deps.Bus.Registry())
 	if deps.Webhooks != nil {
 		dispatcher = deps.Webhooks(dispatcher)
 	}
@@ -232,7 +232,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 			periodicJobs = append(periodicJobs, every(p.Interval)(p.Args))
 		}
 	}
-	river.AddWorker(workers, NewWebhookEventWorker(entClient, dispatcher))
+	river.AddWorker(workers, NewWebhookEventWorker(entClient, dispatcher, deps.Bus.Registry()))
 
 	logger := slog.Default()
 	cfg := newRiverConfig(deps.Workspaces, NewOrderReactions(entClient, deps.Bus), workers, logger, periodicJobs)

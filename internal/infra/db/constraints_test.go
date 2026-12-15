@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/tag"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -29,7 +30,7 @@ var errTagTaken = errors.New("tag taken")
 var tags = db.Declare(db.Refusal(tagName, errTagTaken))
 
 func newBus(sqlDB *sql.DB) *events.Bus {
-	return events.New(ent.NewClient(ent.Driver(db.NewDriver(sqlDB))), time.Now)
+	return events.New(ent.NewClient(ent.Driver(db.NewDriver(sqlDB))), time.Now, app.EventRegistry())
 }
 
 func poolClient(sqlDB *sql.DB) *ent.Client {

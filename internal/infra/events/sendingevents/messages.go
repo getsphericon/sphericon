@@ -136,7 +136,6 @@ func (e *TelegramSent) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = TelegramSent(sampleSent(s.WorkspaceID, "123456789"))
 	return e
 }
-func (*TelegramSent) KeptOnErasure() {}
 
 // SmsSent is an Outbound send the SMS provider accepted (sms.sent). Destination is the number in
 // E.164.
@@ -152,7 +151,6 @@ func (e *SmsSent) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = SmsSent(sampleSent(s.WorkspaceID, events.SamplePhone))
 	return e
 }
-func (*SmsSent) KeptOnErasure() {}
 
 // SmsDelivery is the SMS provider's final report of a text it accepted (sms.delivered,
 // sms.undelivered, ADR 0079), recorded in the transaction of the Ingest request that stamped the
@@ -218,8 +216,6 @@ func (e *SmsDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 	}
 	return e
 }
-
-func (*SmsDelivery) KeptOnErasure() {}
 
 // LinkClick is a click on a short tracked link of a message that is not an email (ADR 0083): the
 // URL it led to and the Broadcast or Automation and Outbound message it came from, with an
@@ -310,7 +306,6 @@ func (e *SmsClicked) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = SmsClicked(sampleClick(s, events.SamplePhone))
 	return e
 }
-func (*SmsClicked) KeptOnErasure() {}
 
 // TelegramClicked is a click on a short tracked link of a Telegram message (telegram.clicked);
 // Telegram's link-preview fetcher is among the machine hits.
@@ -328,4 +323,3 @@ func (e *TelegramClicked) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = TelegramClicked(sampleClick(s, "123456789"))
 	return e
 }
-func (*TelegramClicked) KeptOnErasure() {}

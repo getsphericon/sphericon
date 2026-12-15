@@ -34,7 +34,7 @@ func TestAListeningClientWorksAJobInsertedElsewhereAtOnce(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(listener.Close)
 	entClient := entclient.Core.New(pool)
-	bus := events.New(entclient.Core.New(pool), time.Now)
+	bus := events.New(entclient.Core.New(pool), time.Now, registry)
 	mail := &testhelper.CapturingSender{}
 	client, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool, listener), jobs.Deps{
 		Ent: entClient, Outbound: outboundmessages.New(bus, nil, nil, messagetoken.New("test-secret", "http://local", time.Now), outboundmessages.Modules{}, outboundmessages.Deps{}, outboundmessages.Config{}, time.Now),
