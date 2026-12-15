@@ -205,8 +205,8 @@ test('a filter left half-typed shows as it was left when the Trigger opens again
 })
 
 // The Save opens the Trigger when its filter lacks a part while another node's panel is open, and
-// the control of the test says what it lacks, with no toast.
-test('a Save opens the Trigger whose filter is half-typed and marks the test, with no toast', async () => {
+// the control of the test says what it lacks.
+test('a Save opens the Trigger whose filter is half-typed and marks the test', async () => {
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: 'Add rule' }).click()
@@ -218,7 +218,6 @@ test('a Save opens the Trigger whose filter is half-typed and marks the test, wi
   await expect
     .element(screen.getByLabelText('Event property name'))
     .toHaveAccessibleDescription('This field is required')
-  await expect.element(screen.getByText('Filter incomplete')).not.toBeInTheDocument()
   expect(bodies).toEqual([])
 })
 

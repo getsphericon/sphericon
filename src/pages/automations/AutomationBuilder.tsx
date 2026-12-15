@@ -54,17 +54,17 @@ import {
   updateTrigger,
   updateWaitForEvent,
 } from './flowEdits.ts'
-import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { useNodeErrors } from './nodeErrors.ts'
 import { refusalFields, refusalMessage, refusedNodes } from './refusedNodes.ts'
-import type { NodeRefusal } from './refusedNodes.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
 import type { ForkControls } from './StepPanel.tsx'
 import { PanelNode } from './stepValidator.ts'
+import type { PanelNodeValue } from './stepValidator.ts'
 import { automationSubmission, editedFlow, flowSnapshot, isUnsaved } from './submission.ts'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
+import { useRefusedNodes } from './useRefusedNodes.ts'
 import { useUnknownPaths } from './useUnknownPaths.ts'
 
 // The bar's name, checked as the Save's body checks it; a blank one is refused by the server, under
@@ -126,21 +126,9 @@ export function AutomationBuilder({
   const report = reportQuery.data
   const figures = useMemo(() => (report === undefined ? null : canvasFigures(report)), [report])
 
-  // The body the last Save sent, and the nodes a refusal of it is about, each with the server's
-  // message: shown on the node and in its panel until the node is edited or Save is run again.
+  // The body the last Save sent, and the nodes a refusal of it is about.
   const sent = useRef<unknown>(null)
-  const [refused, setRefused] = useState<ReadonlyMap<string, NodeRefusal>>(new Map())
-  // How many Saves were refused, so that the open panel opens anew to show its refusal.
-  const [refusals, setRefusals] = useState(0)
-  const unrefuse = (id: string) =>
-    setRefused((current) => {
-      if (!current.has(id)) {
-        return current
-      }
-      const next = new Map(current)
-      next.delete(id)
-      return next
-    })
+  const { refused, refuse, unrefuse, demote } = useRefusedNodes()
 
   // The bar's name is a form of its own, whose submit is the canvas's Save.
   const form = useAppForm({
@@ -171,8 +159,7 @@ export function AutomationBuilder({
       if (nodes === null) {
         return false
       }
-      setRefused(nodes)
-      setRefusals((count) => count + 1)
+      refuse(nodes)
       setSelected(nodes.keys().next().value ?? null)
       return true
     },
@@ -214,16 +201,16 @@ export function AutomationBuilder({
   // The Save, once the name passed its form: the flow as it stands, unless a part of it is still
   // being typed.
   async function send(name: string) {
-    const submission = automationSubmission(name, flow)
-    if (submission === null) {
+    const body = automationSubmission(name, flow)
+    if (body === null) {
       return
     }
-    sent.current = submission.body
-    await update.mutateAsync({ path, body: submission.body })
+    sent.current = body
+    await update.mutateAsync({ path, body })
   }
 
   const onSave = () => {
-    setRefused(new Map())
+    refuse(new Map())
     if (checkBeforeSending()) {
       void submitForm(form)
     }
@@ -299,6 +286,16 @@ export function AutomationBuilder({
       },
       onConfirm,
     )
+  // The open node as its panel's form sees it (stepValidator.ts).
+  const panelNode = (id: string): PanelNodeValue => ({
+    shown: shown(id),
+    refusals: refusalFields(refused.get(id)),
+    refusedBy: refused.get(id)?.error,
+    touch: () => touch(id),
+    edited: (field) => unrefuse(id, field),
+    unplaced: (messages) => demote(id, messages),
+    validatorRef,
+  })
   const errors = nodeErrors(flow)
   const errorOf = (id: string): string | null =>
     (shown(id) ? errors.find((node) => node.id === id)?.message : undefined) ??
@@ -306,14 +303,11 @@ export function AutomationBuilder({
     null
   const forks: ForkControls = {
     storedName: (id) => names.get(id),
-    onWaitForEvent: (id, draft) => {
-      unrefuse(id)
-      edit((current) => updateWaitForEvent(current, id, draft))
-    },
+    onWaitForEvent: (id, draft) => edit((current) => updateWaitForEvent(current, id, draft)),
     // The Event form is never unknown: switching to it removes the unknown path, asking first when
     // the path holds Steps, naming how many go with it.
     onAwaitedForm: (id, awaited) => {
-      unrefuse(id)
+      unrefuse(id, null)
       const step = allSteps(flow.path).find((s) => s.id === id)
       const unknown = step?.kind === 'wait_for_event' ? step.unknown : null
       const count = awaited === 'event' && unknown !== null ? allSteps(unknown).length : 0
@@ -328,17 +322,28 @@ export function AutomationBuilder({
     },
     onPaths: (id, patches) => edit((current) => updateFork(current, id, patches)),
     onConversionWindow: (id, days) => edit((current) => setConversionWindow(current, id, days)),
-    onAddPath: (id) => edit((current) => addPath(current, id).flow),
+    // A path added, removed or moved changes which path each message is about, so the fork's
+    // refusal goes; an edit of a path's own field goes through its form (usePanelForm).
+    onAddPath: (id) => {
+      unrefuse(id, null)
+      edit((current) => addPath(current, id).flow)
+    },
     onRemovePath: (id, pathId) => {
       const fork = allSteps(flow.path).find((step) => step.id === id)
       const removed = fork === undefined ? undefined : forkPaths(fork).find((p) => p.id === pathId)
       removeWithSteps(
         removed === undefined ? 0 : allSteps(removed).length,
         t(($) => $.automations.pathLabel),
-        () => edit((current) => removePath(current, id, pathId)),
+        () => {
+          unrefuse(id, null)
+          edit((current) => removePath(current, id, pathId))
+        },
       )
     },
-    onMovePath: (id, move) => edit((current) => movePath(current, id, move)),
+    onMovePath: (id, move) => {
+      unrefuse(id, null)
+      edit((current) => movePath(current, id, move))
+    },
   }
 
   // The editor is a full-screen layer over the app rather than a block inside a page: the canvas
@@ -444,33 +449,21 @@ export function AutomationBuilder({
           </Paper>
           {selected !== null && (
             // The open node as its panel's form sees it (stepValidator.ts).
-            <PanelNode
-              value={{
-                shown: shown(selected),
-                refusals: refusalFields(refused.get(selected)),
-                touch: () => touch(selected),
-                validatorRef,
-              }}
-            >
+            <PanelNode value={panelNode(selected)}>
               <StepPanel
                 // The panel's form opens anew on another node, whose form is seeded from that node
                 // alone (two Steps of a kind never share its values), and after a Save or a Revert,
-                // which put the Automation they answered on the canvas, and after a refused Save, which puts its
-                // messages under the fields.
-                key={`${selected}:${update.data?.revision}:${revert.data?.revision}:${refusals}`}
+                // which put the Automation they answered on the canvas.
+                key={`${selected}:${update.data?.revision}:${revert.data?.revision}`}
                 flow={flow}
                 selected={selected}
                 editable={editable}
                 refusal={refused.get(selected) ?? null}
                 lint={lint.find((entry) => entry.stepId === selected)?.warnings}
-                onTrigger={(patch) => {
-                  unrefuse(TRIGGER_NODE_ID)
+                onTrigger={(patch) =>
                   edit((current) => updateTrigger(current, { ...current.trigger, ...patch }))
-                }}
-                onStep={(step) => {
-                  unrefuse(step.id)
-                  edit((current) => updateStep(current, step))
-                }}
+                }
+                onStep={(step) => edit((current) => updateStep(current, step))}
                 forks={forks}
                 onCopy={(id) => {
                   const copied = copyStep(flow, id)

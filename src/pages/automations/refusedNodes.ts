@@ -2,79 +2,59 @@ import { isPlainObject } from 'es-toolkit'
 import { toPath } from 'es-toolkit/compat'
 
 import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
+import { draftNameOf, isStepType } from './definition.ts'
+import type { NodeKind } from './definition.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 
-// A refused Save places each error the server lists by field (the problem's `errors`) on the node it
-// is about, by the field's location in the body the Save sent: `trigger…` is the Trigger's, and a
-// location in `steps` the deepest Step on its way (`steps.steps[1]`,
-// `steps.steps[0].paths[1].steps[2]`, `steps.steps[1].until.localTime`), found by the id the Step
-// was sent with. What lies below the node's own location is the field of the node's panel form the
-// message is about (`until.localTime` is the form's `localTime`), which shows it under its input; a
-// message about the node as a whole, or about a part of it no form holds, is the node's alert.
+// A refused Save places each error the server lists by field (the problem's `errors`) on the node
+// it is about, by the field's location in the body the Save sent: `trigger…`, `exitEvents…` and
+// `goalEvent…` are the Trigger's, and a location in `steps` the deepest Step on its way
+// (`steps.steps[1]`, `steps.steps[0].paths[1].steps[2]`, `steps.steps[1].until.localTime`), found
+// by the id the Step was sent with. What lies below the node's own location is the field of the
+// node's panel the message is about (`until.localTime` is the form's `localTime`), which shows it
+// at its input; a message about the node as a whole, or about a part of it no panel holds, is the
+// node's alert.
 
 interface Place {
   node: string
-  // The type of the Step, or the kind of the Trigger.
-  kind: string
+  kind: NodeKind
   // The location below the node's own, as the body names it.
   within: string[]
 }
 
-// Where a location in the sent body lies: its node, with the part below it.
+// Where a location in the sent body lies: its node, with the part below it. A node of the flow is
+// a Step of a `steps` list, found by its type: an object of the document an email holds has an id
+// and a type of its own and is no node.
 function placeOf(sent: unknown, location: string): Place | null {
   const keys = toPath(location)
-  if (keys[0] === 'trigger') {
+  const [first] = keys
+  if (first === 'trigger' || first === 'exitEvents' || first === 'goalEvent') {
     const kind = isPlainObject(sent) && isPlainObject(sent.trigger) ? sent.trigger.kind : undefined
-    return { node: TRIGGER_NODE_ID, kind: String(kind), within: keys.slice(1) }
+    return {
+      node: TRIGGER_NODE_ID,
+      kind: kind === 'date' ? 'date' : 'event',
+      within: first === 'trigger' ? keys.slice(1) : keys,
+    }
   }
   let node: unknown = sent
   let found: Place | null = null
   for (const [i, key] of keys.entries()) {
     node = isPlainObject(node) || Array.isArray(node) ? Reflect.get(node, key) : undefined
-    if (isPlainObject(node) && typeof node.id === 'string' && 'type' in node) {
-      found = { node: node.id, kind: String(node.type), within: keys.slice(i + 1) }
+    if (
+      keys[i - 1] === 'steps' &&
+      isPlainObject(node) &&
+      typeof node.id === 'string' &&
+      isStepType(node.type)
+    ) {
+      found = { node: node.id, kind: node.type, within: keys.slice(i + 1) }
     }
   }
   return found
 }
 
-// What a node's body holds under a name of its own that its panel form's draft holds as the part
-// below it (definition.ts): a Wait until's moment under `until`, a Set field's write under `value`
-// and what a Wait for event awaits under `awaits`.
-const HELD_UNDER: Partial<Record<string, string>> = {
-  wait_until: 'until',
-  set_field: 'value',
-  wait_for_event: 'awaits',
-}
-
-// The parts of a draft the body names otherwise: a moment's offset is the form's days and its
-// sign, a Set field's write is its kind, and a Wait for event's message is its Step.
-const DRAFT_NAMES: Partial<Record<string, Record<string, string>>> = {
-  date: { offsetDays: 'days' },
-  wait_until: { offsetDays: 'days' },
-  set_field: { kind: 'write', value: 'literal', subject: 'source' },
-  wait_for_event: { step: 'messageStep' },
-}
-
-// formNameOf is the name of the field of the node's panel form that a place below the node is about,
-// or '' when no form holds it: nothing below the node, or an Event Trigger, whose controls are no
-// form's.
-function formNameOf({ kind, within }: Place): string {
-  const held = HELD_UNDER[kind]
-  const [head, ...rest] = held !== undefined && within[0] === held ? within.slice(1) : within
-  if (head === undefined || kind === 'event') {
-    return ''
-  }
-  let name = DRAFT_NAMES[kind]?.[head] ?? head
-  for (const part of rest) {
-    name += /^\d+$/.test(part) ? `[${part}]` : `.${part}`
-  }
-  return name
-}
-
 // A refused Save as one node shows it: the refusal, the server's first message about the node as a
-// whole (null when it has none), and the messages about the fields of its panel's form by the form's
-// field names.
+// whole (null when it has none), and the messages about the fields of its panel's form by the
+// form's field names.
 export interface NodeRefusal {
   error: unknown
   message: string | null
@@ -93,7 +73,7 @@ export function refusedNodes(error: unknown, sent: unknown): Map<string, NodeRef
       return null
     }
     const refusal = placed.get(place.node) ?? { error, message: null, fields: {} }
-    const name = formNameOf(place)
+    const name = draftNameOf(place.kind, place.within)
     if (name === '') {
       refusal.message ??= messages[0] ?? null
     } else {
@@ -113,4 +93,48 @@ export function refusalMessage(refusal: NodeRefusal | undefined): string | null 
 // The messages of a node's refusal about the fields of its panel's form.
 export function refusalFields(refusal: NodeRefusal | undefined): Record<string, string[]> {
   return refusal?.fields ?? {}
+}
+
+// What an edit leaves of a node's refusal: the messages about other fields. The messages the edit
+// makes stale go, the changed field's, those about the parts it holds or the part of a field it is
+// of, and the one about the node as a whole. An edit of the node as a whole (`null`: its paths
+// changed, what it is switched to) leaves none; null is no refusal.
+export function withoutRefusedField(
+  refusal: NodeRefusal,
+  field: string | null,
+): NodeRefusal | null {
+  if (field === null) {
+    return null
+  }
+  const fields = Object.fromEntries(
+    Object.entries(refusal.fields).filter(([name]) => !overlap(name, field)),
+  )
+  return Object.keys(fields).length === 0 ? null : { ...refusal, message: null, fields }
+}
+
+// The refusal of a node whose fields the panel could not show at an input (no field of that name is
+// on screen, or none while a dialog is closed) with them as the node's own message: the first of
+// them, unless the node has one.
+export function withUnplaced(
+  refusal: NodeRefusal,
+  unplaced: Record<string, string[]>,
+): NodeRefusal {
+  const [first] = Object.values(unplaced).flat()
+  return {
+    ...refusal,
+    message: refusal.message ?? first ?? null,
+    fields: Object.fromEntries(
+      Object.entries(refusal.fields).filter(([name]) => !Object.hasOwn(unplaced, name)),
+    ),
+  }
+}
+
+// Whether two names of a form's fields are one field or one holds the other (`headers` and
+// `headers[0].value`).
+function overlap(a: string, b: string): boolean {
+  return holds(a, b) || holds(b, a)
+}
+
+function holds(name: string, part: string): boolean {
+  return name === part || name.startsWith(`${part}.`) || name.startsWith(`${part}[`)
 }

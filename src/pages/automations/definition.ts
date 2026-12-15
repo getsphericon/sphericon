@@ -41,6 +41,7 @@ import {
   zWaitForEventConditionInput,
   zWaitUntilTimeOfDayInput,
 } from '../../generated/site/zod.gen.ts'
+import { fieldNameOfPath } from '../../utils/apiErrors.ts'
 
 // The editor's model is the version's Step tree (ADR 0122): the Trigger with its exit and goal
 // events, and the root path of Steps, each Step with the id it keeps across versions. The canvas
@@ -910,4 +911,67 @@ export function definitionOf(flow: Flow): FlowDefinition {
 // event not one to save (waitForEventInput), which the Save stops on first.
 export function pathInputOf(flow: Flow): AutomationPathInput | null {
   return pathInput(flow.path)
+}
+
+// What names a node of the flow in a body the Save sent: a Step's `type`, or the Trigger's `kind`.
+export type NodeKind = AutomationStepInput['type'] | AutomationTriggerInput['kind']
+
+// How a node's panel form names the parts of the body: `heldUnder` is the name the body holds the
+// node's part under that the form's draft holds as the part below it, and `names` the parts of the
+// draft that the body names otherwise. It lists every kind the contract has, so a new one fails to
+// compile until it says how its form is named.
+interface DraftNames {
+  heldUnder?: string
+  names?: Record<string, string>
+}
+
+const DRAFT_NAMES: Record<NodeKind, DraftNames> = {
+  email: {},
+  telegram: {},
+  sms: {},
+  http: {},
+  wait: {},
+  // A Wait until's moment is under `until`, and its offset is the form's days and its sign.
+  wait_until: { heldUnder: 'until', names: { offsetDays: 'days' } },
+  apply_tag: {},
+  remove_tag: {},
+  end: {},
+  branch: {},
+  split: {},
+  // What a Wait for event awaits is under `awaits`, and its message is its Step.
+  wait_for_event: { heldUnder: 'awaits', names: { step: 'messageStep' } },
+  enroll: {},
+  // A Set field's write is under `value`, which is its kind, its literal and its source.
+  set_field: { heldUnder: 'value', names: { kind: 'write', value: 'literal', subject: 'source' } },
+  notify: {},
+  // An Event Trigger's controls are the draft's own parts, named as the body names them.
+  event: {},
+  date: { names: { offsetDays: 'days' } },
+}
+
+// Whether a type a body names a node by is a Step's.
+export function isStepType(type: unknown): type is AutomationStepInput['type'] {
+  return (
+    typeof type === 'string' &&
+    type !== 'event' &&
+    type !== 'date' &&
+    Object.hasOwn(DRAFT_NAMES, type)
+  )
+}
+
+// draftNameOf is the name of the field of a node's panel form that a place below the node in the
+// body is about (`until.offsetDays` of a Wait until is the form's `days`), or '' when nothing is
+// below the node. The exit and goal events the body holds beside the Trigger are the Trigger
+// panel's controls, whatever its kind: they keep the body's names (`exitEvents[1].action`).
+export function draftNameOf(kind: NodeKind, within: readonly string[]): string {
+  const [first] = within
+  if (first === 'exitEvents' || first === 'goalEvent') {
+    return fieldNameOfPath(within)
+  }
+  const { heldUnder, names = {} } = DRAFT_NAMES[kind]
+  const [head, ...rest] = heldUnder !== undefined && first === heldUnder ? within.slice(1) : within
+  if (head === undefined) {
+    return ''
+  }
+  return fieldNameOfPath([Object.hasOwn(names, head) ? (names[head] ?? head) : head, ...rest])
 }

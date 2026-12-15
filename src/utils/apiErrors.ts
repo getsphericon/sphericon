@@ -148,15 +148,25 @@ export function getProblemFieldErrors(error: unknown) {
 }
 
 // The form's name of the field a JSON Pointer (RFC 6901) points at: `/entries/1/name` is
-// `entries[1].name`. An all-digit segment is an array index; the body itself ('') has no field.
+// `entries[1].name`. The body itself ('') has no field.
 function fieldNameOf(pointer: string) {
+  return fieldNameOfPath(
+    pointer
+      .split('/')
+      .slice(1)
+      .map((raw) => raw.replaceAll('~1', '/').replaceAll('~0', '~')),
+  )
+}
+
+// The form's name of the field at a path of keys: `['entries', '1', 'name']` is `entries[1].name`.
+// An all-digit key is an array index.
+export function fieldNameOfPath(keys: readonly string[]) {
   let name = ''
-  for (const raw of pointer.split('/').slice(1)) {
-    const segment = raw.replaceAll('~1', '/').replaceAll('~0', '~')
-    if (/^\d+$/.test(segment)) {
-      name += `[${segment}]`
+  for (const key of keys) {
+    if (/^\d+$/.test(key)) {
+      name += `[${key}]`
     } else {
-      name += name === '' ? segment : `.${segment}`
+      name += name === '' ? key : `.${key}`
     }
   }
   return name

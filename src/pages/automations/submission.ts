@@ -27,22 +27,21 @@ export function isUnsaved(
   return !sameName(now.name, stored.name) || now.snapshot !== stored.snapshot
 }
 
-interface Submission {
-  body: SiteAutomationsUpdateData['body'] & { name: string }
-}
-
 // What a Save sends: the name as typed (the server trims it, ADR 0206) and the flow's definition.
 // A flow holding a Step the editor does not edit (a Step of a kind newer than the editor) is never
 // saved: nothing may drop it. Nor is a flow with a part not set yet (a date, a Wait until's moment,
 // a Branch path's Condition, a filter of the Trigger), which the editor's check stops on first.
-export function automationSubmission(name: string, flow: Flow): Submission | null {
+export function automationSubmission(
+  name: string,
+  flow: Flow,
+): (SiteAutomationsUpdateData['body'] & { name: string }) | null {
   const steps = pathInputOf(flow)
   const trigger = triggerInputOf(flow)
   const { filterIncomplete, exitEvents, goalEvent } = definitionOf(flow)
   if (steps === null || trigger === null || filterIncomplete || holdsKept(flow)) {
     return null
   }
-  return { body: { name, trigger, exitEvents, goalEvent, steps } }
+  return { name, trigger, exitEvents, goalEvent, steps }
 }
 
 // The flow of the version the editor edits: the draft, else the live one (ADR 0065). A new

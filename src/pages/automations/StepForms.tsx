@@ -10,7 +10,7 @@ import {
   Text,
 } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
-import { useRef } from 'react'
+import { useContext, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PreviewTextField } from '../../components/EmailContentFields.tsx'
@@ -33,7 +33,7 @@ import { IntegrationControl } from './IntegrationControl.tsx'
 import { MessageControl } from './MessageControl.tsx'
 import { DateOccurrenceForm, TimeOfDayForm } from './MomentForms.tsx'
 import { stepSchemas } from './stepSchemas.ts'
-import { usePanelForm, useSendStepForm } from './stepValidator.ts'
+import { PanelNode, usePanelForm } from './stepValidator.ts'
 
 type StepOf<K extends EditedKind> = Extract<EditedStep, { kind: K }>
 
@@ -53,7 +53,7 @@ function draftEdit<S extends { draft: object }>(step: S, onEdit: (step: S) => vo
 // An email step's panel holds its message, written in Email blocks (ADR 0218).
 function EmailForm({ step, onEdit, bound }: StepFormProps<'email'>) {
   const { t } = useTranslation()
-  const form = useSendStepForm(step.draft, (draft) => onEdit({ ...step, draft }))
+  const form = usePanelForm({ draft: step.draft, onEdit: (draft) => onEdit({ ...step, draft }) })
 
   return (
     <Stack>
@@ -70,7 +70,7 @@ function EmailForm({ step, onEdit, bound }: StepFormProps<'email'>) {
 }
 
 function TelegramForm({ step, onEdit, bound }: StepFormProps<'telegram'>) {
-  const form = useSendStepForm(step.draft, (draft) => onEdit({ ...step, draft }))
+  const form = usePanelForm({ draft: step.draft, onEdit: (draft) => onEdit({ ...step, draft }) })
 
   return (
     <Stack>
@@ -94,7 +94,7 @@ function TelegramForm({ step, onEdit, bound }: StepFormProps<'telegram'>) {
 }
 
 function SmsForm({ step, onEdit, bound }: StepFormProps<'sms'>) {
-  const form = useSendStepForm(step.draft, (draft) => onEdit({ ...step, draft }))
+  const form = usePanelForm({ draft: step.draft, onEdit: (draft) => onEdit({ ...step, draft }) })
 
   return (
     <Stack>
@@ -318,6 +318,7 @@ const WAIT_UNTIL_FORMS = zWaitUntilMomentInput.options.map((option) => option.sh
 function WaitUntilForm({ step, onEdit }: StepFormProps<'wait_until'>) {
   const { t } = useTranslation()
   const { draft } = step
+  const { edited } = useContext(PanelNode)
   const edit = draftEdit(step, onEdit)
   const forms: Record<WaitUntilMomentInput['form'], string> = {
     time_of_day: t(($) => $.automations.waitUntilForm.time_of_day),
@@ -334,6 +335,8 @@ function WaitUntilForm({ step, onEdit }: StepFormProps<'wait_until'>) {
           onChange={(picked) => {
             const form = WAIT_UNTIL_FORMS.find((candidate) => candidate === picked)
             if (form !== undefined) {
+              // The other form shows other fields: what was refused of this one is no more.
+              edited(null)
               edit({ form })
             }
           }}

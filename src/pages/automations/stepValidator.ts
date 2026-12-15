@@ -1,13 +1,11 @@
 import type { AnyFormApi, StandardSchemaV1 } from '@tanstack/react-form'
-import { createContext, createRef, useContext, useEffect } from 'react'
+import { createContext, createRef, useContext, useEffect, useEffectEvent } from 'react'
 import type { RefObject } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import { placeFieldErrors } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
 
 // The node whose panel is open, as its form sees it (AutomationBuilder.tsx provides it): whether
 // the node shows its error, what marks the node touched, and the slot of the panel form's submit. A
@@ -15,87 +13,104 @@ import { useNotify } from '../../hooks/useNotify.ts'
 // touches it: switching what the node is (a Trigger's kind, a Wait until's form) is no change of a
 // field. The editor's Save submits the open form through `validatorRef`, as TanStack Form submits
 // (every field touched and checked, ADR 0205): the form lives in the panel and the Save button in
-// the editor's bar. `refusals` are the messages the last refused Save gave about the fields of the
-// node's form, by the form's field names, which the form takes as the errors of its submit. The Save itself decides on every node's draft (nodeErrors.ts), the open one's
+// the editor's bar. The Save itself decides on every node's draft (nodeErrors.ts), the open one's
 // among them.
-export const PanelNode = createContext<{
+//
+// `refusals` are the messages the last refused Save gave about the fields of the node, by the
+// panel's field names, and `refusedBy` is that Save's refusal: the form takes the messages as the
+// errors of its submit, and runs one again for a Save refused while it is open. A message no field
+// of the form shows goes back through `unplaced`, to be the node's own. An edit of a field says so
+// through `edited` (null for the node as a whole), so that the node keeps the refusals the edit
+// does not make stale.
+export interface PanelNodeValue {
   shown: boolean
   refusals: Record<string, string[]>
+  refusedBy: unknown
   touch: () => void
+  edited: (field: string | null) => void
+  unplaced: (messages: Record<string, string[]>) => void
   validatorRef: RefObject<(() => void) | null>
-}>({
+}
+
+export const PanelNode = createContext<PanelNodeValue>({
   shown: false,
   refusals: {},
+  refusedBy: undefined,
   touch: () => undefined,
+  edited: () => undefined,
+  unplaced: () => undefined,
   validatorRef: createRef(),
 })
 
-// useRefusedFields is the submit validator of a node's form: it answers the node's refusal as the
-// form's errors, each under the field it names or the nearest one above it, and says what no field
-// holds in a toast, as any refused write does (placeRefusals). The library holds them until the
-// field changes or the form is submitted again, and nothing is refused then (the node's refusal is
-// dropped once the node is edited, AutomationBuilder.tsx). It also says whether a node's form is
-// opened as submitted: the node shows its error, or holds a refusal.
-function useRefusedFields() {
-  const { t } = useTranslation()
-  const notify = useNotify()
-  const { shown, refusals } = useContext(PanelNode)
-  const refused = Object.keys(refusals).length > 0
-  return {
-    submitted: shown || refused,
-    onSubmitAsync: async ({ formApi }: { formApi: AnyFormApi }): Promise<Refused> => {
-      if (!refused) {
-        return undefined
-      }
-      const { fields, unplaced } = placeFieldErrors(formApi, refusals)
-      const left: Record<string, string[]> = unplaced ?? {}
-      for (const [message] of Object.values(left)) {
-        notify({
-          outcome: 'error',
-          title: t(($) => $.alerts.automationSaveErrorTitle),
-          message: message ?? '',
-        })
-      }
-      return await Promise.resolve({ form: 'refused', fields })
-    },
-  }
-}
-
 // usePanelForm is the form of a node's panel (ADR 0205), with the console's one validation timing
-// (useAppForm): its schema runs on submit and then on each change. Each change
-// (TanStack Form's own listener) touches the node and goes back to the flow as the form's values,
-// the draft the canvas draws and a Save sends. The editor's Save submits it through PanelNode's
-// `validatorRef` while it is open.
+// (useAppForm): its schema, when it has one, runs on submit and then on each change. Each change
+// (TanStack Form's own listener) touches the node, says which field changed, and goes back to the
+// flow as the form's values, the draft the canvas draws and a Save sends. The editor's Save submits
+// it through PanelNode's `validatorRef` while it is open.
 //
 // A node that already shows its error, or holds a refusal, opens its panel as a submitted form, so
-// each field says what the node does. This is ours, because the form unmounts with its panel and the library keeps no
-// state of a closed one.
+// each field says what the node does; this is ours, because the form unmounts with its panel and
+// the library keeps no state of a closed one. A Save refused while the panel is open submits it
+// again, to show what it says. The submit answers the node's refusal as the form's errors, each
+// under the field it names or the nearest one above it; the library holds them until the field
+// changes or the form is submitted again, and nothing is refused then (the node's refusal is
+// dropped once the node is edited, AutomationBuilder.tsx). What no field of the form shows is the
+// node's own message, as the canvas shows it, never a toast: the panel is reopened with it.
 export function usePanelForm<TDraft>({
   draft,
   schema,
   onEdit,
 }: {
   draft: TDraft
-  schema: StandardSchemaV1<TDraft, unknown>
+  schema?: StandardSchemaV1<TDraft, unknown>
   onEdit: (draft: TDraft) => void
 }) {
-  const { touch, validatorRef } = useContext(PanelNode)
-  const { submitted, onSubmitAsync } = useRefusedFields()
+  const { shown, refusals, refusedBy, touch, edited, unplaced, validatorRef } =
+    useContext(PanelNode)
+  const refused = Object.keys(refusals).length > 0
   const form = useAppForm({
     defaultValues: draft,
-    validators: { onDynamic: schema, onSubmitAsync },
-    listeners: {
-      onMount: ({ formApi }) => {
-        if (submitted) {
-          void submitForm(formApi)
+    validators: {
+      ...(schema && { onDynamic: schema }),
+      onSubmitAsync: async ({ formApi }: { formApi: AnyFormApi }): Promise<Refused> => {
+        if (!refused) {
+          return undefined
         }
+        const placed = placeFieldErrors(formApi, refusals)
+        if (placed.unplaced !== undefined) {
+          unplaced(placed.unplaced)
+        }
+        return await Promise.resolve({ form: 'refused', fields: placed.fields })
       },
-      onChange: ({ formApi }) => {
+    },
+    listeners: {
+      onChange: ({ formApi, fieldApi }) => {
         touch()
+        edited(fieldApi.name)
         onEdit(formApi.state.values)
       },
     },
   })
+  const submitOpened = useEffectEvent(() => {
+    if (shown) {
+      void submitForm(form)
+    }
+  })
+  const submitRefused = useEffectEvent(() => {
+    if (refused) {
+      void submitForm(form)
+    }
+  })
+  // As the panel opens a form of a node that shows its error is submitted, and one with a refusal
+  // is, as is each Save refused while it is open: not for the edits that drop a refusal or touch
+  // the node.
+  useEffect(() => {
+    if (refusedBy === undefined) {
+      submitOpened()
+    } else {
+      submitRefused()
+    }
+  }, [refusedBy])
   useEffect(() => {
     validatorRef.current = () => {
       void submitForm(form)
@@ -105,25 +120,4 @@ export function usePanelForm<TDraft>({
     }
   }, [form, validatorRef])
   return form
-}
-
-// useSendStepForm is the form of a send Step's panel (email, Telegram, SMS): its message is the
-// content fields a Broadcast's form shows too, and its Integration the picker's. It has no rule of
-// its own to check, since the server checks the message, so it validates nothing itself; a refusal
-// of its fields shows at their inputs (ADR 0203). Each change goes back to the flow as the step's
-// draft (TanStack Form's own listener), the draft the canvas draws and a Save sends.
-export function useSendStepForm<TDraft>(draft: TDraft, onEdit: (draft: TDraft) => void) {
-  const { submitted, onSubmitAsync } = useRefusedFields()
-  return useAppForm({
-    defaultValues: draft,
-    validators: { onSubmitAsync },
-    listeners: {
-      onMount: ({ formApi }) => {
-        if (submitted) {
-          void submitForm(formApi)
-        }
-      },
-      onChange: ({ formApi }) => onEdit(formApi.state.values),
-    },
-  })
 }
