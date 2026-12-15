@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2823]
 ---
 
 # Mail to a public SMTP host is always encrypted

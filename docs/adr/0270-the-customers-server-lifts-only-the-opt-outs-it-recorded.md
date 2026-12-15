@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2822]
 ---
 
 # The customer's server lifts only the opt-outs it recorded

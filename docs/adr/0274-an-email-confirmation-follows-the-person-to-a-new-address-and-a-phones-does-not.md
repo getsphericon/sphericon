@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2822]
 ---
 
 # An email Confirmation follows the person to a new address, and a phone's does not

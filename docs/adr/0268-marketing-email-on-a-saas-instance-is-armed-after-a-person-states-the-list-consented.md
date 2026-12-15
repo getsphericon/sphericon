@@ -1,7 +1,6 @@
 ---
 status: accepted
-build: none
-terms: [Consent statement]
+build: [2822]
 ---
 
 # Marketing email on a `saas` Instance is armed after a person states the list consented
