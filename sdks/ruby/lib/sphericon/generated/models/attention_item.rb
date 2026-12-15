@@ -23,6 +23,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+        def count
+          @backing_store.get("count")
+        end
+
+        def count=(value)
+          @backing_store.set("count", value)
+        end
+
         # What a Needs attention item is about
         def kind
           @backing_store.get("kind")
@@ -30,6 +39,15 @@ module Sphericon
 
         def kind=(value)
           @backing_store.set("kind", value)
+        end
+
+        # The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only.
+        def mailbox_provider
+          @backing_store.get("mailboxProvider")
+        end
+
+        def mailbox_provider=(value)
+          @backing_store.set("mailboxProvider", value)
         end
 
         # The affected object, null when the console's item has no individual object.
@@ -59,6 +77,15 @@ module Sphericon
           @backing_store.set("since", value)
         end
 
+        # The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address.
+        def status_code
+          @backing_store.get("statusCode")
+        end
+
+        def status_code=(value)
+          @backing_store.set("statusCode", value)
+        end
+
         # Instantiates a new AttentionItem and sets the default values.
         # @return a void
         def initialize
@@ -79,10 +106,13 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "count" => ->(n) { @backing_store.set("count", n.get_number_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::AttentionKind)) },
+            "mailboxProvider" => ->(n) { @backing_store.set("mailboxProvider", n.get_enum_value(Sphericon::Generated::Models::MailboxProvider)) },
             "object" => ->(n) { @backing_store.set("object", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionObject.create_from_discriminator_value(pn) })) },
             "severity" => ->(n) { @backing_store.set("severity", n.get_enum_value(Sphericon::Generated::Models::AttentionSeverity)) },
-            "since" => ->(n) { @backing_store.set("since", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) }
+            "since" => ->(n) { @backing_store.set("since", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "statusCode" => ->(n) { @backing_store.set("statusCode", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionItemStatusCode.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -92,10 +122,13 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_number_value("count", @backing_store.get("count"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
+          writer.write_enum_value("mailboxProvider", @backing_store.get("mailboxProvider"))
           writer.write_object_value("object", @backing_store.get("object"))
           writer.write_enum_value("severity", @backing_store.get("severity"))
           writer.write_object_value("since", @backing_store.get("since"))
+          writer.write_object_value("statusCode", @backing_store.get("statusCode"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

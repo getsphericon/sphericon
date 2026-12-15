@@ -612,6 +612,24 @@ func (s *AttentionItem) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.MailboxProvider.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "mailboxProvider",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -657,6 +675,8 @@ func (s AttentionKind) Validate() error {
 	case "postalAddressMissing":
 		return nil
 	case "notifyCapReached":
+		return nil
+	case "mailboxProviderRejectsSendingDomain":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -21627,6 +21647,17 @@ func (s *SendingDomainRatesResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "bounceRate",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SenderRejectionRate.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "senderRejectionRate",
 			Error: err,
 		})
 	}

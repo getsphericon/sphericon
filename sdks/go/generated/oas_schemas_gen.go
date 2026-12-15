@@ -1180,6 +1180,17 @@ type AttentionItem struct {
 	Object NilAttentionObject `json:"object"`
 	// When the problem began, when known.
 	Since NilTimestamp `json:"since"`
+	// How many the item stands for: failed runs of an Automation, the estimated audience of a
+	// `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a
+	// `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+	Count int32 `json:"count"`
+	// The Mailbox provider that rejects the Sending domain's mail, set on a
+	// `mailboxProviderRejectsSendingDomain` item only.
+	MailboxProvider NilMailboxProvider `json:"mailboxProvider"`
+	// The most frequent enhanced status code of the rejections, set on a
+	// `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the
+	// recipient's address.
+	StatusCode NilString `json:"statusCode"`
 }
 
 // GetKind returns the value of Kind.
@@ -1202,6 +1213,21 @@ func (s *AttentionItem) GetSince() NilTimestamp {
 	return s.Since
 }
 
+// GetCount returns the value of Count.
+func (s *AttentionItem) GetCount() int32 {
+	return s.Count
+}
+
+// GetMailboxProvider returns the value of MailboxProvider.
+func (s *AttentionItem) GetMailboxProvider() NilMailboxProvider {
+	return s.MailboxProvider
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *AttentionItem) GetStatusCode() NilString {
+	return s.StatusCode
+}
+
 // SetKind sets the value of Kind.
 func (s *AttentionItem) SetKind(val AttentionKind) {
 	s.Kind = val
@@ -1222,30 +1248,46 @@ func (s *AttentionItem) SetSince(val NilTimestamp) {
 	s.Since = val
 }
 
+// SetCount sets the value of Count.
+func (s *AttentionItem) SetCount(val int32) {
+	s.Count = val
+}
+
+// SetMailboxProvider sets the value of MailboxProvider.
+func (s *AttentionItem) SetMailboxProvider(val NilMailboxProvider) {
+	s.MailboxProvider = val
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *AttentionItem) SetStatusCode(val NilString) {
+	s.StatusCode = val
+}
+
 // What a Needs attention item is about.
 // Ref: #/components/schemas/AttentionKind
 type AttentionKind string
 
 const (
-	AttentionKindSendingDomainVerificationLost AttentionKind = "sendingDomainVerificationLost"
-	AttentionKindSendingDomainEnvelopeBroken   AttentionKind = "sendingDomainEnvelopeBroken"
-	AttentionKindIntegrationProviderStopped    AttentionKind = "integrationProviderStopped"
-	AttentionKindIntegrationProviderRefused    AttentionKind = "integrationProviderRefused"
-	AttentionKindBroadcastHeld                 AttentionKind = "broadcastHeld"
-	AttentionKindAutomationCannotSend          AttentionKind = "automationCannotSend"
-	AttentionKindDeliverabilityWarning         AttentionKind = "deliverabilityWarning"
-	AttentionKindSendCapSpent                  AttentionKind = "sendCapSpent"
-	AttentionKindProviderLimitSpent            AttentionKind = "providerLimitSpent"
-	AttentionKindScheduledBroadcastOverSendCap AttentionKind = "scheduledBroadcastOverSendCap"
-	AttentionKindIntegrationProviderProbation  AttentionKind = "integrationProviderProbation"
-	AttentionKindIntegrationProviderSandbox    AttentionKind = "integrationProviderSandbox"
-	AttentionKindEnrollmentsFailed             AttentionKind = "enrollmentsFailed"
-	AttentionKindBroadcastFailed               AttentionKind = "broadcastFailed"
-	AttentionKindWebhookDisabled               AttentionKind = "webhookDisabled"
-	AttentionKindSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
-	AttentionKindIntegrationNoInboundAdapter   AttentionKind = "integrationNoInboundAdapter"
-	AttentionKindPostalAddressMissing          AttentionKind = "postalAddressMissing"
-	AttentionKindNotifyCapReached              AttentionKind = "notifyCapReached"
+	AttentionKindSendingDomainVerificationLost       AttentionKind = "sendingDomainVerificationLost"
+	AttentionKindSendingDomainEnvelopeBroken         AttentionKind = "sendingDomainEnvelopeBroken"
+	AttentionKindIntegrationProviderStopped          AttentionKind = "integrationProviderStopped"
+	AttentionKindIntegrationProviderRefused          AttentionKind = "integrationProviderRefused"
+	AttentionKindBroadcastHeld                       AttentionKind = "broadcastHeld"
+	AttentionKindAutomationCannotSend                AttentionKind = "automationCannotSend"
+	AttentionKindDeliverabilityWarning               AttentionKind = "deliverabilityWarning"
+	AttentionKindSendCapSpent                        AttentionKind = "sendCapSpent"
+	AttentionKindProviderLimitSpent                  AttentionKind = "providerLimitSpent"
+	AttentionKindScheduledBroadcastOverSendCap       AttentionKind = "scheduledBroadcastOverSendCap"
+	AttentionKindIntegrationProviderProbation        AttentionKind = "integrationProviderProbation"
+	AttentionKindIntegrationProviderSandbox          AttentionKind = "integrationProviderSandbox"
+	AttentionKindEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
+	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
+	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
+	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
+	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
+	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
+	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
+	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 )
 
 // AllValues returns all AttentionKind values.
@@ -1270,6 +1312,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindPostalAddressMissing,
 		AttentionKindNotifyCapReached,
+		AttentionKindMailboxProviderRejectsSendingDomain,
 	}
 }
 
@@ -1313,6 +1356,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
 	case AttentionKindNotifyCapReached:
+		return []byte(s), nil
+	case AttentionKindMailboxProviderRejectsSendingDomain:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1378,6 +1423,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
+		return nil
+	case AttentionKindMailboxProviderRejectsSendingDomain:
+		*s = AttentionKindMailboxProviderRejectsSendingDomain
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -30286,7 +30334,7 @@ type MailboxProviderFigures struct {
 	Provider NilMailboxProvider `json:"provider"`
 	// Messages the provider reported delivered over the messages sent.
 	Delivered RateTriple `json:"delivered"`
-	// Messages the provider reported bounced, soft or hard, over the messages sent.
+	// Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent.
 	Bounced RateTriple `json:"bounced"`
 	// Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate
 	// counts them.
@@ -49715,7 +49763,7 @@ func (s *SendingDomainRatesListHeaders) SetResponse(val SendingDomainRatesList) 
 // Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011). Complaint rate
 // is complaints / deliveries, both to the mailbox providers that report complaints (Outlook.com and
 // the Yahoo family, ADR 0185), undefined while those deliveries are under the volume floor; bounce
-// rate is hard bounces / sent.
+// rate is hard bounces / sent; sender rejection rate is sender rejections / sent.
 // Ref: #/components/schemas/SendingDomainRatesResource
 type SendingDomainRatesResource struct {
 	// Sending domain id.
@@ -49732,6 +49780,10 @@ type SendingDomainRatesResource struct {
 	ComplaintCoverage RateTriple `json:"complaintCoverage"`
 	// Hard bounces over sent.
 	BounceRate RateTriple `json:"bounceRate"`
+	// Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving side
+	// refused because of the sender or the message, not the address. They are in no bounce rate. The rate
+	// is null only when nothing was sent.
+	SenderRejectionRate RateTriple `json:"senderRejectionRate"`
 }
 
 // GetSendingDomainId returns the value of SendingDomainId.
@@ -49764,6 +49816,11 @@ func (s *SendingDomainRatesResource) GetBounceRate() RateTriple {
 	return s.BounceRate
 }
 
+// GetSenderRejectionRate returns the value of SenderRejectionRate.
+func (s *SendingDomainRatesResource) GetSenderRejectionRate() RateTriple {
+	return s.SenderRejectionRate
+}
+
 // SetSendingDomainId sets the value of SendingDomainId.
 func (s *SendingDomainRatesResource) SetSendingDomainId(val EntityId) {
 	s.SendingDomainId = val
@@ -49792,6 +49849,11 @@ func (s *SendingDomainRatesResource) SetComplaintCoverage(val RateTriple) {
 // SetBounceRate sets the value of BounceRate.
 func (s *SendingDomainRatesResource) SetBounceRate(val RateTriple) {
 	s.BounceRate = val
+}
+
+// SetSenderRejectionRate sets the value of SenderRejectionRate.
+func (s *SendingDomainRatesResource) SetSenderRejectionRate(val RateTriple) {
+	s.SenderRejectionRate = val
 }
 
 // Sending domain (ADR 0010). sphericon generates the DKIM keypair; the caller publishes the DKIM TXT

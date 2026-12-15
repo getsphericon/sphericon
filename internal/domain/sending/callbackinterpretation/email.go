@@ -64,10 +64,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 	}
 	if n.Kind == inbound.Bounce {
 		ev.StatusCode = n.BounceStatusCode()
-		ev.BounceKind = systemevent.BounceKindSoft
-		if n.Hard {
-			ev.BounceKind = systemevent.BounceKindHard
-		}
+		ev.BounceKind = bounceKind(n.Hard, ev.StatusCode)
 	}
 	if n.TestSend {
 		ev.Surface = string(messaging.SurfaceTest)
@@ -109,7 +106,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 	// A delivery wins a timestamp tie with a bounce. A notice without a linked sent
 	// timestamp is ordered by the hook's clock.
 	if runEligible && (n.Kind == inbound.Delivery ||
-		(n.Kind == inbound.Bounce && !n.Hard && tx.reporting.Deliveries && recipientStatus(ev.StatusCode))) {
+		(n.Kind == inbound.Bounce && ev.BounceKind == systemevent.BounceKindSoft && tx.reporting.Deliveries && recipientStatus(ev.StatusCode))) {
 		ev.EmailRunAt = tx.Now
 		if msg != nil && msg.SentAt != nil {
 			ev.EmailRunAt = *msg.SentAt
@@ -118,10 +115,50 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNoti
 	return tx.Pub.Publish(ctx, ev)
 }
 
+// bounceKind is the kind of a bounce, decided once for every Inbound adapter (ADR 0267): a code
+// that says the receiving side refused the sender or the message, not the address, makes it a
+// Sender rejection whatever its class digit and whatever the adapter's verdict; any other code, and
+// no code, keeps the adapter's hard or soft.
+func bounceKind(hard bool, code string) string {
+	if senderStatus(code) {
+		return systemevent.BounceKindSender
+	}
+	if hard {
+		return systemevent.BounceKindHard
+	}
+	return systemevent.BounceKindSoft
+}
+
+// statusParts splits an RFC 3463 code, class.subject.detail, into its subject and detail; ok is
+// false for a text that is no code of three parts.
+func statusParts(code string) (subject, detail string, ok bool) {
+	_, rest, _ := strings.Cut(code, ".")
+	return strings.Cut(rest, ".")
+}
+
+// senderStatus recognizes the codes of a Sender rejection: subject 7 (security and policy), subject 6
+// (content), and x.3.4 and x.2.3 (the message is too large), x.1.7 and x.1.8 (the sender's address is bad).
+func senderStatus(code string) bool {
+	subject, detail, ok := statusParts(code)
+	if !ok {
+		return false
+	}
+	switch subject {
+	case "6", "7":
+		return true
+	case "3":
+		return detail == "4"
+	case "2":
+		return detail == "3"
+	case "1":
+		return detail == "7" || detail == "8"
+	}
+	return false
+}
+
 // recipientStatus recognizes the address and mailbox subjects of an RFC 3463 code.
 func recipientStatus(code string) bool {
-	_, rest, _ := strings.Cut(code, ".")
-	subject, _, ok := strings.Cut(rest, ".")
+	subject, _, ok := statusParts(code)
 	return ok && (subject == "1" || subject == "2")
 }
 

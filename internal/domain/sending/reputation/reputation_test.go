@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
 )
 
 const day = 24 * time.Hour
@@ -211,4 +212,57 @@ func TestTrailingRatesAreRatesOverTheClocksWindow(t *testing.T) {
 
 	want, got := byDomain(t, window)["mail.acme.com"], byDomain(t, trailing)["mail.acme.com"]
 	assert.Equal(t, want.Bounce, got.Bounce)
+}
+
+// rejectionDay is the window around the Sender rejections of Vandelay's fixtures (events.yml, day 51).
+func rejectionDay() reputation.Window {
+	return reputation.Window{Since: time.Now().Add(-1230 * time.Hour), Until: time.Now().Add(-1220 * time.Hour)}
+}
+
+func acceptsAll(int, int) bool { return true }
+
+// Fixtures: on day 51 Vandelay sent 30 to Gmail and 10 to Yahoo. Gmail rejected 24 (22 with 5.7.26,
+// 2 with 5.7.1, the latest with its own answer) and Yahoo 2 (5.7.1, and one with no code); a Test
+// send's rejection at Gmail is counted nowhere.
+func TestRejectedByReadsTheCountTheSendsTheCodeAndTheLatestAnswerOfEachProvider(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	got, err := ratesOf(1).RejectedBy(t.Context(), env.DB.Scoped(fixtures.VandelayID), rejectionDay(), acceptsAll)
+
+	require.NoError(t, err)
+	type row struct {
+		domain, code, answer string
+		provider             mailboxprovider.Provider
+		count, sent          int
+	}
+	rows := lo.Map(got, func(r reputation.Rejections, _ int) row {
+		return row{r.Domain.Domain, r.Code, r.Answer, r.Provider, r.Count, r.Sent}
+	})
+	assert.Equal(t, []row{
+		{fixtures.SendingDomainVandelayDomain, "5.7.26", "550 5.7.1 policy 44063", mailboxprovider.Gmail, 24, 30},
+		{fixtures.SendingDomainVandelayDomain, "5.7.1", "554 refused, no code", mailboxprovider.Yahoo, 2, 10},
+	}, rows)
+}
+
+// A provider the acceptance refuses is left out, and the acceptance is asked with the rejections
+// and the sends of that provider alone.
+func TestRejectedByLeavesOutTheProvidersTheAcceptanceRefuses(t *testing.T) {
+	env := testhelper.Setup(t)
+	atYahoo := func(rejected, sent int) bool { return rejected == 2 && sent == 10 }
+
+	got, err := ratesOf(1).RejectedBy(t.Context(), env.DB.Scoped(fixtures.VandelayID), rejectionDay(), atYahoo)
+
+	require.NoError(t, err)
+	providers := lo.Map(got, func(r reputation.Rejections, _ int) mailboxprovider.Provider { return r.Provider })
+	assert.Equal(t, []mailboxprovider.Provider{mailboxprovider.Yahoo}, providers)
+}
+
+// A Workspace reads only the rejections of its own Sending domains.
+func TestRejectedByIsWorkspaceScoped(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	got, err := ratesOf(1).RejectedBy(t.Context(), env.DB.Scoped(fixtures.AcmeID), rejectionDay(), acceptsAll)
+
+	require.NoError(t, err)
+	assert.Empty(t, got)
 }

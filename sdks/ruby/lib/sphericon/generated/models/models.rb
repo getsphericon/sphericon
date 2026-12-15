@@ -296,6 +296,8 @@ module Sphericon
       autoload :ApplyTagStep, ::File.expand_path("apply_tag_step", __dir__)
       autoload :ApplyTagStepInput, ::File.expand_path("apply_tag_step_input", __dir__)
       autoload :AttentionItem, ::File.expand_path("attention_item", __dir__)
+      autoload :AttentionItemStatusCode, ::File.expand_path("attention_item_status_code", __dir__)
+      autoload :AttentionItemStatusCodeMember1, ::File.expand_path("attention_item_status_code_member1", __dir__)
       autoload :AttentionList, ::File.expand_path("attention_list", __dir__)
       autoload :AttentionObject, ::File.expand_path("attention_object", __dir__)
       autoload :AttributeLeaf, ::File.expand_path("attribute_leaf", __dir__)

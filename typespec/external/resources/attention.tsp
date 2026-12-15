@@ -60,6 +60,15 @@ model AttentionItem {
 
   /** When the problem began, when known. */
   since: Timestamp | null;
+
+  /** How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind. */
+  count: int32;
+
+  /** The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only. */
+  mailboxProvider: MailboxProvider | null;
+
+  /** The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address. */
+  statusCode: string | null;
 }
 
 @example(#{
@@ -69,6 +78,9 @@ model AttentionItem {
       severity: AttentionSeverity.blocked,
       object: #{ type: AttentionObjectType.sendingDomain, id: "6001" },
       since: "2026-03-13T18:00:00Z",
+      count: 1,
+      mailboxProvider: null,
+      statusCode: null,
     }
   ],
 })

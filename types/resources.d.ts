@@ -128,7 +128,9 @@ export default interface Resources {
         "empty": "No Sending domain sent or delivered mail in this window",
         "hardBounces": "Hard bounces",
         "loadError": "Failed to load deliverability",
-        "note": "Complaint rate is complaints over deliveries, both counted only at the mailbox providers that report complaints (Outlook.com and the Yahoo family), and is shown once enough such deliveries were made; Covered is the share of delivered mail it counts. Bounce rate is hard bounces over sent mail, shown however few messages it is over.",
+        "note": "Complaint rate is complaints over deliveries, both counted only at the mailbox providers that report complaints (Outlook.com and the Yahoo family), and is shown once enough such deliveries were made; Covered is the share of delivered mail it counts. Bounce rate is hard bounces over sent mail, shown however few messages it is over. Sender rejections are mail the receiving side refused because of the sender or the message, not the address, temporary and permanent alike; they suppress no one and are not in the Bounce rate. Their rate is over sent mail too.",
+        "senderRejectionRate": "Sender rejection rate",
+        "senderRejections": "Sender rejections",
         "sent": "Sent",
         "tooFew": "Too little data"
       },
@@ -297,6 +299,11 @@ export default interface Resources {
           "detail": "Nothing sends through it until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.",
           "title": "Your provider has stopped the account behind {{name}}" | "Your providers have stopped the accounts behind {{count, number}} integrations"
         },
+        "mailboxProviderRejectsSendingDomain": {
+          "detail": "The addresses are not suppressed. {{rejections, number}} messages were rejected; the most frequent code is {{code}} and the latest answer is: {{answer}}. Check the DNS records of the domain.",
+          "title": "Mail from {{name}} is rejected by {{provider}}",
+          "titleOther": "Mail from {{name}} is rejected by other providers"
+        },
         "notifyCapReached": {
           "detail": "A rule's notify action skipped some Notices in the last hour. The cap is an Instance setting.",
           "title": "This workspace has reached its hourly limit of notices to members"
@@ -340,6 +347,7 @@ export default interface Resources {
         "bounce": "bounce",
         "complaint": "complaint"
       },
+      "notGiven": "not given",
       "title": "Needs attention"
     },
     "auditActions": {
@@ -2278,6 +2286,7 @@ export default interface Resources {
       "asSpam": "as spam",
       "bounced": "Bounced:",
       "bouncedHard": "Bounced (hard):",
+      "bouncedSender": "Sender or message rejected:",
       "bouncedSoft": "Bounced (soft):",
       "by": "by",
       "clicked": "Clicked",
@@ -2465,7 +2474,7 @@ export default interface Resources {
         "yahoo": "Yahoo and AOL"
       },
       "title": "By mailbox provider",
-      "windowNote": "The rows count the messages sent in the window and what became of them since, so they can differ from the domains' rates above, which count each event when it happened. Bounced counts every bounce, soft or hard; Bounce rate counts hard bounces only."
+      "windowNote": "The rows count the messages sent in the window and what became of them since, so they can differ from the domains' rates above, which count each event when it happened. Bounced counts every bounce, hard, soft or a Sender rejection; Bounce rate counts hard bounces only."
     },
     "mergeTagMenu": {
       "insert": "Insert a merge tag"

@@ -685,6 +685,7 @@ const ATTENTION_SUBJECT_TYPE = {
   webhookDisabled: 'webhookEndpoint',
   sendingDomainNotBulkReady: 'sendingDomain',
   postalAddressMissing: null,
+  mailboxProviderRejectsSendingDomain: 'sendingDomain',
 } as const satisfies Record<SiteAttentionItem['kind'], AttentionSubjectType | null>
 
 // An item of the Needs attention read with no figures, about the object given (a Broadcast and an
@@ -709,6 +710,9 @@ export function attentionItem(
     holdReason: null,
     abuse: null,
     estimatedCompletionAt: null,
+    mailboxProvider: null,
+    statusCode: null,
+    providerAnswer: null,
     subject,
     count: 1,
   }

@@ -79,7 +79,7 @@ func (e *EmailEngagement) Project() events.Projection {
 
 // EmailDelivery is emitted when a provider reports what became of one of our sends: a
 // Delivery notice (ADR 0053) ingested from a provider callback, e.g. SES via SNS. Action is
-// the specific name. BounceKind distinguishes a hard bounce from a soft one and is empty for
+// the specific name. BounceKind distinguishes a hard bounce from a soft one and from a Sender rejection and is empty for
 // the other kinds. EmailRunAt orders the evidence of a Soft bounce run (ADR 0186). ContactID is 0 when
 // the address has no contact in the workspace; OutboundMessageID is 0 when the notice named no
 // message or none matched, and the Event then stays at the level of the address.
@@ -95,7 +95,7 @@ type EmailDelivery struct {
 	ContactID       int64     `json:"contactId,omitempty"`
 	Email           string    `json:"email"`
 	StatusCode      string    `json:"statusCode,omitempty"` // RFC 3463 (bounces only)
-	BounceKind      string    `json:"bounceKind,omitempty"` // hard|soft (bounces only)
+	BounceKind      string    `json:"bounceKind,omitempty"` // hard|soft|sender (bounces only)
 	Provider        string    `json:"provider,omitempty"`   // ses, ...
 	// SendingDomain is the domain the failed message was sent from (ADR 0011), so the
 	// complaint/bounce rate can be grained per Sending domain.
@@ -129,9 +129,9 @@ func (e *EmailDelivery) Project() events.Projection {
 	events.SetNonZero(props, systemevent.StatusCodeProperty, e.StatusCode)
 	events.SetNonZero(props, systemevent.ProviderProperty, e.Provider)
 	events.SetNonZero(props, "sendingDomain", e.SendingDomain)
-	events.SetNonZero(props, "reason", e.Reason)
+	events.SetNonZero(props, systemevent.ReasonProperty, e.Reason)
 	events.SetNonZero(props, "providerMessageId", e.ProviderMessageID)
-	events.SetNonZero(props, "surface", e.Surface)
+	events.SetNonZero(props, systemevent.SurfaceProperty, e.Surface)
 	events.SetNonZero(props, events.SendingSourceProperty, e.SendingSource)
 	events.SetNonZero(props, events.OutboundMessageIDProperty, e.OutboundMessageID)
 	events.SetNonZero(props, "broadcastId", e.BroadcastID)

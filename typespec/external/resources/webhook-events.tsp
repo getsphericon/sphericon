@@ -133,7 +133,7 @@ model EmailDeliveryWebhookData {
   /** The RFC 3463 status code of a bounce */
   statusCode: string | null;
 
-  /** `hard` or `soft`, on a bounce */
+  /** `hard`, `soft` or `sender`, on a bounce. `sender` is a Sender rejection: the receiving side refused the sender or the message, not the address, as its status code says (subject 7 or 6, `x.3.4`, `x.2.3`, `x.1.7`, `x.1.8`); it suppresses no one and counts in no Bounce rate. The address is fine: do not delete it */
   bounceKind: string | null;
 
   /** The provider that reported it, such as `ses` */

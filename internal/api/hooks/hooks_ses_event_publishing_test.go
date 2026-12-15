@@ -235,9 +235,9 @@ func TestSESEventPublishingHookReadsATransientBouncesSubTypeAsItsStatusCode(t *t
 	require.Equal(t, []int{200, 200, 200, 200}, statuses)
 	recorded := noticesOf(t, env)
 	codes := lo.Map(recorded, func(n notice, _ int) string { return n.StatusCode })
-	kinds := lo.Uniq(lo.Map(recorded, func(n notice, _ int) string { return n.BounceKind }))
+	kinds := lo.Map(recorded, func(n notice, _ int) string { return n.BounceKind })
 	assert.Equal(t, []string{"4.2.2", "4.3.4", "4.6.0", ""}, codes)
-	assert.Equal(t, []string{systemevent.BounceKindSoft}, kinds)
+	assert.Equal(t, []string{systemevent.BounceKindSoft, systemevent.BounceKindSender, systemevent.BounceKindSender, systemevent.BounceKindSoft}, kinds)
 	addressSuppressed := suppressed(t, env, "full@example.com")
 	assert.False(t, addressSuppressed, "a transient bounce never suppresses")
 }
@@ -305,4 +305,21 @@ func TestSESEventPublishingHookAcceptsOnlyTheNewPasswordOnceTheOldOneIsRetired(t
 
 	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, before)
 	assert.Equal(t, []int{http.StatusOK, http.StatusForbidden}, after)
+}
+
+func TestSESEventPublishingHookStillSuppressesOtherPermanentBounces(t *testing.T) {
+	for _, subType := range []string{"General", "NoEmail"} {
+		t.Run(subType, func(t *testing.T) {
+			env := setupHooks(t)
+			extra := `,"bounce":{"bounceType":"Permanent","bounceSubType":"` + subType + `","bouncedRecipients":[{"emailAddress":"alice@example.com","status":"5.1.1"}]}`
+
+			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", sesEvent("Bounce", "e1", extra))
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+
+			got := failuresFor(t, env, "alice@example.com")
+			require.Equal(t, []string{systemevent.EmailBounced}, deliveryActions(got))
+			aliceSuppressed := suppressed(t, env, "alice@example.com")
+			assert.True(t, aliceSuppressed)
+		})
+	}
 }

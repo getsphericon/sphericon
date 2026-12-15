@@ -179,6 +179,9 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	externalapiAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
 	externalapiAttentionItem.Object = nilAttentionObject(c, source.Subject)
 	externalapiAttentionItem.Since = nilTimestamp(source.Since)
+	externalapiAttentionItem.Count = count(source.Count)
+	externalapiAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
+	externalapiAttentionItem.StatusCode = external.NewNilStringFromPtr(source.StatusCode)
 	return externalapiAttentionItem
 }
 func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.Item) []external.AttentionItem {
@@ -212,6 +215,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderSandbox
 	case needsattentionreport.KindIntegrationProviderStopped:
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderStopped
+	case needsattentionreport.KindMailboxProviderRejectsSendingDomain:
+		externalapiAttentionKind = external.AttentionKindMailboxProviderRejectsSendingDomain
 	case needsattentionreport.KindNotifyCapReached:
 		externalapiAttentionKind = external.AttentionKindNotifyCapReached
 	case needsattentionreport.KindPostalAddressMissing:
@@ -3111,6 +3116,7 @@ func (c *ConverterImpl) SendingDomainRatesToResource(source reputation.DomainRat
 	externalapiSendingDomainRatesResource.ComplaintRate = c.RateToTriple(source.Complaint)
 	externalapiSendingDomainRatesResource.ComplaintCoverage = c.RateToTriple(source.ComplaintCoverage)
 	externalapiSendingDomainRatesResource.BounceRate = c.RateToTriple(source.Bounce)
+	externalapiSendingDomainRatesResource.SenderRejectionRate = c.RateToTriple(source.SenderRejection)
 	return externalapiSendingDomainRatesResource
 }
 func (c *ConverterImpl) SendingDomainToResource(source sendingdomains.View) external.SendingDomainResource {

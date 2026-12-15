@@ -5,7 +5,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 )
@@ -13,7 +12,7 @@ import (
 // The reads by Mailbox provider (ADR 0185) join an Event or an Outbound message to the record of its
 // recipient domain when they are made, never through a provider stamped on the row, so a domain the
 // job looks up later is counted from then on. Each is a predicate a reader adds to its own Event
-// query, or the split of the messages (Split), scoped to its Workspace as every read of Events and
+// query, or the split of the messages (Split) and the grouping of Events (JoinProvider), scoped to its Workspace as every read of Events and
 // messages is; the records it joins belong to no Workspace.
 
 // Reporting selects the Events whose recipient domain is recorded at a provider that reports
@@ -65,18 +64,6 @@ func recordExists(s *sql.Selector, where func(t *sql.SelectTable) *sql.Predicate
 	return sql.Exists(sub)
 }
 
-// joinProvider joins the Outbound messages sel selects to the record of their recipient domain,
-// keeping a message whose domain has none, and returns the column of the record's provider: NULL
-// for a domain not yet looked up, and for a message without an address (an Erasure cleared it).
-// The reads that group messages by provider (Split) group by that column.
-func joinProvider(sel *sql.Selector) string {
-	t := sql.Dialect(sel.Dialect()).Table(recipientdomain.Table).As("recipient_domain")
-	domain := t.C(recipientdomain.FieldDomain)
-	destination := sel.C(outboundmessage.FieldDestination)
-	sel.LeftJoin(t).OnP(isDomainOf(domain, destination))
-	return t.C(recipientdomain.FieldProvider)
-}
-
 // isDomainOf is the predicate that the record's domain column is the domain part of the address
 // in address (recipientDomain): how every read joins a record to an Event or a message.
 func isDomainOf(domain, address string) *sql.Predicate {
@@ -91,4 +78,14 @@ func isDomainOf(domain, address string) *sql.Predicate {
 func recipientDomain(column string) string {
 	// raw sql: split_part has no ent builder.
 	return "split_part(" + column + ", '@', 2)"
+}
+
+// JoinProvider joins the rows sel selects to the record of their recipient domain, the domain of
+// the address in the column address, keeping a row whose domain has none, and returns the column of
+// the record's provider: NULL for a domain not yet looked up, and for a row without an address (an
+// Erasure cleared it). A read that groups Events or messages by provider groups by that column.
+func JoinProvider(sel *sql.Selector, address string) string {
+	t := sql.Dialect(sel.Dialect()).Table(recipientdomain.Table).As("recipient_domain")
+	sel.LeftJoin(t).OnP(isDomainOf(t.C(recipientdomain.FieldDomain), address))
+	return t.C(recipientdomain.FieldProvider)
 }

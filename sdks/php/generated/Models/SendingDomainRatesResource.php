@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent.
+ * Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent; sender rejection rate is sender rejections / sent.
 */
 class SendingDomainRatesResource implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -117,9 +117,22 @@ class SendingDomainRatesResource implements AdditionalDataHolder, BackedModel, P
             'complaintCoverage' => fn(ParseNode $n) => $o->setComplaintCoverage($n->getObjectValue([RateTriple::class, 'createFromDiscriminatorValue'])),
             'complaintRate' => fn(ParseNode $n) => $o->setComplaintRate($n->getObjectValue([RateTriple::class, 'createFromDiscriminatorValue'])),
             'domain' => fn(ParseNode $n) => $o->setDomain($n->getStringValue()),
+            'senderRejectionRate' => fn(ParseNode $n) => $o->setSenderRejectionRate($n->getObjectValue([RateTriple::class, 'createFromDiscriminatorValue'])),
             'sendingDomainId' => fn(ParseNode $n) => $o->setSendingDomainId($n->getStringValue()),
             'windowDays' => fn(ParseNode $n) => $o->setWindowDays($n->getIntegerValue()),
         ];
+    }
+
+    /**
+     * Gets the senderRejectionRate property value. Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving siderefused because of the sender or the message, not the address. They are in no bounce rate. Therate is null only when nothing was sent.
+     * @return RateTriple|null
+    */
+    public function getSenderRejectionRate(): ?RateTriple {
+        $val = $this->getBackingStore()->get('senderRejectionRate');
+        if (is_null($val) || $val instanceof RateTriple) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'senderRejectionRate'");
     }
 
     /**
@@ -155,6 +168,7 @@ class SendingDomainRatesResource implements AdditionalDataHolder, BackedModel, P
         $writer->writeObjectValue('complaintCoverage', $this->getComplaintCoverage());
         $writer->writeObjectValue('complaintRate', $this->getComplaintRate());
         $writer->writeStringValue('domain', $this->getDomain());
+        $writer->writeObjectValue('senderRejectionRate', $this->getSenderRejectionRate());
         $writer->writeStringValue('sendingDomainId', $this->getSendingDomainId());
         $writer->writeIntegerValue('windowDays', $this->getWindowDays());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -206,6 +220,14 @@ class SendingDomainRatesResource implements AdditionalDataHolder, BackedModel, P
     */
     public function setDomain(?string $value): void {
         $this->getBackingStore()->set('domain', $value);
+    }
+
+    /**
+     * Sets the senderRejectionRate property value. Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving siderefused because of the sender or the message, not the address. They are in no bounce rate. Therate is null only when nothing was sent.
+     * @param RateTriple|null $value Value to set for the senderRejectionRate property.
+    */
+    public function setSenderRejectionRate(?RateTriple $value): void {
+        $this->getBackingStore()->set('senderRejectionRate', $value);
     }
 
     /**

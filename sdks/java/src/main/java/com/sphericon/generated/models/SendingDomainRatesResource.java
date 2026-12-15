@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent.
+ * Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent; sender rejection rate is sender rejections / sent.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SendingDomainRatesResource implements AdditionalDataHolder, BackedModel, Parsable {
@@ -96,14 +96,23 @@ public class SendingDomainRatesResource implements AdditionalDataHolder, BackedM
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("bounceRate", (n) -> { this.setBounceRate(n.getObjectValue(RateTriple::createFromDiscriminatorValue)); });
         deserializerMap.put("complaintCoverage", (n) -> { this.setComplaintCoverage(n.getObjectValue(RateTriple::createFromDiscriminatorValue)); });
         deserializerMap.put("complaintRate", (n) -> { this.setComplaintRate(n.getObjectValue(RateTriple::createFromDiscriminatorValue)); });
         deserializerMap.put("domain", (n) -> { this.setDomain(n.getStringValue()); });
+        deserializerMap.put("senderRejectionRate", (n) -> { this.setSenderRejectionRate(n.getObjectValue(RateTriple::createFromDiscriminatorValue)); });
         deserializerMap.put("sendingDomainId", (n) -> { this.setSendingDomainId(n.getStringValue()); });
         deserializerMap.put("windowDays", (n) -> { this.setWindowDays(n.getIntegerValue()); });
         return deserializerMap;
+    }
+    /**
+     * Gets the senderRejectionRate property value. Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving siderefused because of the sender or the message, not the address. They are in no bounce rate. Therate is null only when nothing was sent.
+     * @return a {@link RateTriple}
+     */
+    @jakarta.annotation.Nullable
+    public RateTriple getSenderRejectionRate() {
+        return this.backingStore.get("senderRejectionRate");
     }
     /**
      * Gets the sendingDomainId property value. Sending domain id
@@ -131,6 +140,7 @@ public class SendingDomainRatesResource implements AdditionalDataHolder, BackedM
         writer.writeObjectValue("complaintCoverage", this.getComplaintCoverage());
         writer.writeObjectValue("complaintRate", this.getComplaintRate());
         writer.writeStringValue("domain", this.getDomain());
+        writer.writeObjectValue("senderRejectionRate", this.getSenderRejectionRate());
         writer.writeStringValue("sendingDomainId", this.getSendingDomainId());
         writer.writeIntegerValue("windowDays", this.getWindowDays());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -177,6 +187,13 @@ public class SendingDomainRatesResource implements AdditionalDataHolder, BackedM
      */
     public void setDomain(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("domain", value);
+    }
+    /**
+     * Sets the senderRejectionRate property value. Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving siderefused because of the sender or the message, not the address. They are in no bounce rate. Therate is null only when nothing was sent.
+     * @param value Value to set for the senderRejectionRate property.
+     */
+    public void setSenderRejectionRate(@jakarta.annotation.Nullable final RateTriple value) {
+        this.backingStore.set("senderRejectionRate", value);
     }
     /**
      * Sets the sendingDomainId property value. Sending domain id

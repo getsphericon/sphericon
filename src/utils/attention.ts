@@ -223,6 +223,29 @@ export const KINDS = {
     action: 'domains',
     say: byObjects('sendingDomainNotBulkReady'),
   },
+  // One row per Mailbox provider and Sending domain. `other` is worded as "other providers".
+  mailboxProviderRejectsSendingDomain: {
+    grouped: false,
+    action: 'domains',
+    say: (t, [item]) => {
+      const provider = item.mailboxProvider ?? 'other'
+      const options = {
+        name: nameOf(item),
+        provider: t(($) => $.mailboxProviders.provider[provider]),
+      }
+      return {
+        title:
+          provider === 'other'
+            ? t(($) => $.attention.kinds.mailboxProviderRejectsSendingDomain.titleOther, options)
+            : t(($) => $.attention.kinds.mailboxProviderRejectsSendingDomain.title, options),
+        detail: t(($) => $.attention.kinds.mailboxProviderRejectsSendingDomain.detail, {
+          rejections: item.count,
+          code: item.statusCode ?? t(($) => $.attention.notGiven),
+          answer: item.providerAnswer ?? t(($) => $.attention.notGiven),
+        }),
+      }
+    },
+  },
   postalAddressMissing: {
     grouped: false,
     action: 'postalAddress',
@@ -253,7 +276,7 @@ export function attentionRows(items: SiteAttentionItem[]): AttentionRow[] {
     if (item.abuse) {
       return `${item.kind}:${item.abuse.domain}:${item.abuse.metric}`
     }
-    return `${item.kind}:${item.subject?.id ?? ''}`
+    return `${item.kind}:${item.subject?.id ?? ''}:${item.mailboxProvider ?? ''}`
   })
   return [...groups].flatMap(([key, [first, ...rest]]) =>
     first === undefined ? [] : [{ key, items: [first, ...rest] }],

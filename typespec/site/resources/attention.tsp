@@ -65,7 +65,8 @@ model SiteAttentionItem {
   subject: SiteAttentionSubject | null;
 
   /** How many the item stands for: failed runs of an Automation, the estimated audience of a
-   * `scheduledBroadcastOverSendCap` Broadcast, 1 for every other kind */
+   * `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a
+   * `mailboxProviderRejectsSendingDomain` item, 1 for every other kind */
   count: int32;
 
   /** When the problem began, when that is known */
@@ -78,6 +79,18 @@ model SiteAttentionItem {
 
   /** The rate behind a deliverability warning */
   abuse: AbuseWarning | null;
+
+  /** The Mailbox provider that rejects the Sending domain's mail, set on a
+   * `mailboxProviderRejectsSendingDomain` item only */
+  mailboxProvider: MailboxProvider | null;
+
+  /** The most frequent enhanced status code of the rejections, set on a
+   * `mailboxProviderRejectsSendingDomain` item only */
+  statusCode: string | null;
+
+  /** The provider's latest answer, set on a `mailboxProviderRejectsSendingDomain` item only. It
+   * can quote the recipient's address, so `/api` and MCP do not carry it */
+  providerAnswer: string | null;
 
   /** When the Send cap is expected to have let the Broadcast out, set on a
    * `scheduledBroadcastOverSendCap` item only: the same estimate as the Broadcast's progress once

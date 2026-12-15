@@ -6,9 +6,11 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .attention_item_status_code import AttentionItem_statusCode
     from .attention_kind import AttentionKind
     from .attention_object import AttentionObject
     from .attention_severity import AttentionSeverity
+    from .mailbox_provider import MailboxProvider
     from .timestamp import Timestamp
 
 @dataclass
@@ -21,14 +23,20 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+    count: Optional[int] = None
     # What a Needs attention item is about
     kind: Optional[AttentionKind] = None
+    # The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only.
+    mailbox_provider: Optional[MailboxProvider] = None
     # The affected object, null when the console's item has no individual object.
     object: Optional[AttentionObject] = None
     # What happens to sending now; the list orders items by it, most urgent first. A closed set:`blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or atrisk) and `notice` (sending is not hurt now: something failed or switched itself off).
     severity: Optional[AttentionSeverity] = None
     # When the problem began, when known.
     since: Optional[Timestamp] = None
+    # The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address.
+    status_code: Optional[AttentionItem_statusCode] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AttentionItem:
@@ -46,21 +54,28 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .attention_item_status_code import AttentionItem_statusCode
         from .attention_kind import AttentionKind
         from .attention_object import AttentionObject
         from .attention_severity import AttentionSeverity
+        from .mailbox_provider import MailboxProvider
         from .timestamp import Timestamp
 
+        from .attention_item_status_code import AttentionItem_statusCode
         from .attention_kind import AttentionKind
         from .attention_object import AttentionObject
         from .attention_severity import AttentionSeverity
+        from .mailbox_provider import MailboxProvider
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
+            "count": lambda n : setattr(self, 'count', n.get_int_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(AttentionKind)),
+            "mailboxProvider": lambda n : setattr(self, 'mailbox_provider', n.get_enum_value(MailboxProvider)),
             "object": lambda n : setattr(self, 'object', n.get_object_value(AttentionObject)),
             "severity": lambda n : setattr(self, 'severity', n.get_enum_value(AttentionSeverity)),
             "since": lambda n : setattr(self, 'since', n.get_object_value(Timestamp)),
+            "statusCode": lambda n : setattr(self, 'status_code', n.get_object_value(AttentionItem_statusCode)),
         }
         return fields
     
@@ -72,10 +87,13 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_int_value("count", self.count)
         writer.write_enum_value("kind", self.kind)
+        writer.write_enum_value("mailboxProvider", self.mailbox_provider)
         writer.write_object_value("object", self.object)
         writer.write_enum_value("severity", self.severity)
         writer.write_object_value("since", self.since)
+        writer.write_object_value("statusCode", self.status_code)
         writer.write_additional_data_value(self.additional_data)
     
 

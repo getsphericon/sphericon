@@ -13,11 +13,13 @@ import (
 // DomainRates are the Complaint and Bounce rates of one Sending domain, as the (numerator,
 // denominator, rate) triples of ADR 0011: Complaint is complaints over deliveries, both to the
 // Mailbox providers that report complaints (ADR 0185), with ComplaintCoverage the share of the
-// deliveries it counts; Bounce is hard bounces over sent.
+// deliveries it counts; Bounce is hard bounces over sent and SenderRejection Sender rejections over
+// sent (ADR 0267).
 type DomainRates struct {
 	SendingDomainID   int64
 	Domain            string
 	Complaint, Bounce reputation.Rate
+	SenderRejection   reputation.Rate
 	ComplaintCoverage reputation.Rate
 }
 
@@ -69,7 +71,7 @@ func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, w reputatio
 		// A domain with no traffic in the window is left out. A counted complaint or a bounce of
 		// mail sent before the window is traffic too: it is listed, with its rate undefined. A
 		// complaint the Complaint rate does not count is not.
-		if r.Bounce.Numerator+r.Bounce.Denominator+r.Complaint.Numerator+r.ComplaintCoverage.Denominator == 0 {
+		if r.Bounce.Numerator+r.SenderRejection.Numerator+r.Bounce.Denominator+r.Complaint.Numerator+r.ComplaintCoverage.Denominator == 0 {
 			continue
 		}
 		out.Domains = append(out.Domains, DomainRates{
@@ -78,6 +80,7 @@ func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, w reputatio
 			Complaint:         r.Complaint,
 			ComplaintCoverage: r.ComplaintCoverage,
 			Bounce:            r.Bounce,
+			SenderRejection:   r.SenderRejection,
 		})
 	}
 	return out, nil

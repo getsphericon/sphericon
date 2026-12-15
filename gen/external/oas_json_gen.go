@@ -1870,13 +1870,28 @@ func (s *AttentionItem) encodeFields(e *jx.Encoder) {
 		e.FieldStart("since")
 		s.Since.Encode(e)
 	}
+	{
+		e.FieldStart("count")
+		e.Int32(s.Count)
+	}
+	{
+		e.FieldStart("mailboxProvider")
+		s.MailboxProvider.Encode(e)
+	}
+	{
+		e.FieldStart("statusCode")
+		s.StatusCode.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfAttentionItem = [4]string{
+var jsonFieldsNameOfAttentionItem = [7]string{
 	0: "kind",
 	1: "severity",
 	2: "object",
 	3: "since",
+	4: "count",
+	5: "mailboxProvider",
+	6: "statusCode",
 }
 
 // Decode decodes AttentionItem from json.
@@ -1928,6 +1943,38 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"since\"")
 			}
+		case "count":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.Count = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"count\"")
+			}
+		case "mailboxProvider":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.MailboxProvider.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"mailboxProvider\"")
+			}
+		case "statusCode":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.StatusCode.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"statusCode\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -1938,7 +1985,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2038,6 +2085,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindPostalAddressMissing
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
+	case AttentionKindMailboxProviderRejectsSendingDomain:
+		*s = AttentionKindMailboxProviderRejectsSendingDomain
 	default:
 		*s = AttentionKind(v)
 	}
@@ -74150,15 +74199,20 @@ func (s *SendingDomainRatesResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("bounceRate")
 		s.BounceRate.Encode(e)
 	}
+	{
+		e.FieldStart("senderRejectionRate")
+		s.SenderRejectionRate.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSendingDomainRatesResource = [6]string{
+var jsonFieldsNameOfSendingDomainRatesResource = [7]string{
 	0: "sendingDomainId",
 	1: "domain",
 	2: "windowDays",
 	3: "complaintRate",
 	4: "complaintCoverage",
 	5: "bounceRate",
+	6: "senderRejectionRate",
 }
 
 // Decode decodes SendingDomainRatesResource from json.
@@ -74234,6 +74288,16 @@ func (s *SendingDomainRatesResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"bounceRate\"")
 			}
+		case "senderRejectionRate":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.SenderRejectionRate.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"senderRejectionRate\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -74244,7 +74308,7 @@ func (s *SendingDomainRatesResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

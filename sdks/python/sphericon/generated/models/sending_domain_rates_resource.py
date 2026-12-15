@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class SendingDomainRatesResource(AdditionalDataHolder, BackedModel, Parsable):
     """
-    Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent.
+    Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent; sender rejection rate is sender rejections / sent.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -26,6 +26,8 @@ class SendingDomainRatesResource(AdditionalDataHolder, BackedModel, Parsable):
     complaint_rate: Optional[RateTriple] = None
     # The domain the rates are for
     domain: Optional[str] = None
+    # Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving siderefused because of the sender or the message, not the address. They are in no bounce rate. Therate is null only when nothing was sent.
+    sender_rejection_rate: Optional[RateTriple] = None
     # Sending domain id
     sending_domain_id: Optional[str] = None
     # Trailing window the rates cover, in days
@@ -56,6 +58,7 @@ class SendingDomainRatesResource(AdditionalDataHolder, BackedModel, Parsable):
             "complaintCoverage": lambda n : setattr(self, 'complaint_coverage', n.get_object_value(RateTriple)),
             "complaintRate": lambda n : setattr(self, 'complaint_rate', n.get_object_value(RateTriple)),
             "domain": lambda n : setattr(self, 'domain', n.get_str_value()),
+            "senderRejectionRate": lambda n : setattr(self, 'sender_rejection_rate', n.get_object_value(RateTriple)),
             "sendingDomainId": lambda n : setattr(self, 'sending_domain_id', n.get_str_value()),
             "windowDays": lambda n : setattr(self, 'window_days', n.get_int_value()),
         }
@@ -73,6 +76,7 @@ class SendingDomainRatesResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("complaintCoverage", self.complaint_coverage)
         writer.write_object_value("complaintRate", self.complaint_rate)
         writer.write_str_value("domain", self.domain)
+        writer.write_object_value("senderRejectionRate", self.sender_rejection_rate)
         writer.write_str_value("sendingDomainId", self.sending_domain_id)
         writer.write_int_value("windowDays", self.window_days)
         writer.write_additional_data_value(self.additional_data)

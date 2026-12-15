@@ -141,7 +141,7 @@ func deref(s *string) string {
 func (e *event) collect(base inbound.DeliveryNotice, add func(inbound.Kind, string, string) error, b *inbound.Builder) error {
 	switch e.kind() {
 	case "Bounce":
-		return e.collectBounce(base, b)
+		return e.collectBounce(base, add, b)
 	case "Complaint":
 		for _, r := range e.Complaint.ComplainedRecipients {
 			if err := add(inbound.Complaint, r.EmailAddress, ""); err != nil {
@@ -180,9 +180,22 @@ func (e *event) collect(base inbound.DeliveryNotice, add func(inbound.Kind, stri
 	return nil
 }
 
-// collectBounce adds a bounce notice per recipient: permanent is hard, and a transient bounce's
-// status falls back to the one its subtype implies.
-func (e *event) collectBounce(base inbound.DeliveryNotice, b *inbound.Builder) error {
+// suppressionListSubtypes are the sub-types of a Permanent bounce that SES reports when it refused
+// a send to an address on its own suppression list without attempting it (ADR 0267).
+var suppressionListSubtypes = []string{"OnAccountSuppressionList", "OnTenantSuppressionList", "Suppressed"}
+
+// collectBounce adds a notice per recipient: a Permanent bounce from SES's own suppression list is a
+// drop, any other permanent bounce is hard, and a transient bounce's status falls back to the one
+// its subtype implies.
+func (e *event) collectBounce(base inbound.DeliveryNotice, add func(inbound.Kind, string, string) error, b *inbound.Builder) error {
+	if e.Bounce.BounceType == "Permanent" && slices.Contains(suppressionListSubtypes, e.Bounce.BounceSubType) {
+		for _, r := range e.Bounce.BouncedRecipients {
+			if err := add(inbound.Drop, r.EmailAddress, deref(r.DiagnosticCode)); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	hard := e.Bounce.BounceType == "Permanent"
 	fallback := ""
 	if e.Bounce.BounceType == "Transient" {

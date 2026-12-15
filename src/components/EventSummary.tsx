@@ -305,12 +305,14 @@ function ClickedLink({ workspaceId, event }: Row) {
   )
 }
 
-// BouncedEmail is the row of a bounce: whether it was hard or soft, when the provider said so.
+// BouncedEmail is the row of a bounce: whether it was hard or soft, or a rejection of the sender or the
+// message rather than of the address, when the provider said so.
 function BouncedEmail(row: Row) {
   const { t } = useTranslation()
   const byKind: Record<string, string> = {
     hard: t(($) => $.eventRows.bouncedHard),
     soft: t(($) => $.eventRows.bouncedSoft),
+    sender: t(($) => $.eventRows.bouncedSender),
   }
   const kind = text(row.event.properties, 'bounceKind') ?? ''
   return <EmailEvent {...row} prefix={byKind[kind] ?? t(($) => $.eventRows.bounced)} />

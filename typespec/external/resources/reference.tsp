@@ -62,7 +62,7 @@ model CustomFieldResource {
  * Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).
  * Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints
  * (Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under the
- * volume floor; bounce rate is hard bounces / sent.
+ * volume floor; bounce rate is hard bounces / sent; sender rejection rate is sender rejections / sent.
  */
 model SendingDomainRatesResource {
   /** Sending domain id */
@@ -84,6 +84,11 @@ model SendingDomainRatesResource {
 
   /** Hard bounces over sent */
   bounceRate: RateTriple;
+
+  /** Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving side
+   * refused because of the sender or the message, not the address. They are in no bounce rate. The
+   * rate is null only when nothing was sent. */
+  senderRejectionRate: RateTriple;
 }
 
 /** A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
@@ -100,6 +105,7 @@ model CustomFieldList is CursorPage<CustomFieldResource>;
       complaintRate: #{ numerator: 1, denominator: 2000, rate: 0.0005 },
       complaintCoverage: #{ numerator: 2000, denominator: 5000, rate: 0.4 },
       bounceRate: #{ numerator: 10, denominator: 5000, rate: 0.002 },
+      senderRejectionRate: #{ numerator: 5, denominator: 5000, rate: 0.001 },
     }
   ],
 })

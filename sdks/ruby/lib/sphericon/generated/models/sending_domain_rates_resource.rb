@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent.
+      # Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).Complaint rate is complaints / deliveries, both to the mailbox providers that report complaints(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under thevolume floor; bounce rate is hard bounces / sent; sender rejection rate is sender rejections / sent.
       class SendingDomainRatesResource
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -59,6 +59,15 @@ module Sphericon
           @backing_store.set("domain", value)
         end
 
+        # Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving siderefused because of the sender or the message, not the address. They are in no bounce rate. Therate is null only when nothing was sent.
+        def sender_rejection_rate
+          @backing_store.get("senderRejectionRate")
+        end
+
+        def sender_rejection_rate=(value)
+          @backing_store.set("senderRejectionRate", value)
+        end
+
         # Sending domain id
         def sending_domain_id
           @backing_store.get("sendingDomainId")
@@ -101,6 +110,7 @@ module Sphericon
             "complaintCoverage" => ->(n) { @backing_store.set("complaintCoverage", n.get_object_value(->(pn) { Sphericon::Generated::Models::RateTriple.create_from_discriminator_value(pn) })) },
             "complaintRate" => ->(n) { @backing_store.set("complaintRate", n.get_object_value(->(pn) { Sphericon::Generated::Models::RateTriple.create_from_discriminator_value(pn) })) },
             "domain" => ->(n) { @backing_store.set("domain", n.get_string_value) },
+            "senderRejectionRate" => ->(n) { @backing_store.set("senderRejectionRate", n.get_object_value(->(pn) { Sphericon::Generated::Models::RateTriple.create_from_discriminator_value(pn) })) },
             "sendingDomainId" => ->(n) { @backing_store.set("sendingDomainId", n.get_string_value) },
             "windowDays" => ->(n) { @backing_store.set("windowDays", n.get_number_value) }
           }
@@ -116,6 +126,7 @@ module Sphericon
           writer.write_object_value("complaintCoverage", @backing_store.get("complaintCoverage"))
           writer.write_object_value("complaintRate", @backing_store.get("complaintRate"))
           writer.write_string_value("domain", @backing_store.get("domain"))
+          writer.write_object_value("senderRejectionRate", @backing_store.get("senderRejectionRate"))
           writer.write_string_value("sendingDomainId", @backing_store.get("sendingDomainId"))
           writer.write_number_value("windowDays", @backing_store.get("windowDays"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

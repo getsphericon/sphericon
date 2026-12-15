@@ -59,7 +59,7 @@ public class MailboxProviderFigures implements AdditionalDataHolder, BackedModel
         return this.backingStore;
     }
     /**
-     * Gets the bounced property value. Messages the provider reported bounced, soft or hard, over the messages sent
+     * Gets the bounced property value. Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent
      * @return a {@link RateTriple}
      */
     @jakarta.annotation.Nullable
@@ -161,7 +161,7 @@ public class MailboxProviderFigures implements AdditionalDataHolder, BackedModel
         this.backingStore = value;
     }
     /**
-     * Sets the bounced property value. Messages the provider reported bounced, soft or hard, over the messages sent
+     * Sets the bounced property value. Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent
      * @param value Value to set for the bounced property.
      */
     public void setBounced(@jakarta.annotation.Nullable final RateTriple value) {

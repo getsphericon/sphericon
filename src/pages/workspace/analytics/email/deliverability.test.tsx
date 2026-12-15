@@ -25,6 +25,7 @@ test('lists each domain with its counts, its rates and the share the Complaint r
             complaintRate: { numerator: 3, denominator: 1000, rate: 0.003 },
             complaintCoverage: { numerator: 1000, denominator: 1400, rate: 1000 / 1400 },
             bounceRate: { numerator: 20, denominator: 1500, rate: 20 / 1500 },
+            senderRejectionRate: { numerator: 45, denominator: 1500, rate: 0.03 },
           },
           {
             sendingDomainId: testId(2),
@@ -32,6 +33,7 @@ test('lists each domain with its counts, its rates and the share the Complaint r
             complaintRate: { numerator: 0, denominator: 0, rate: null },
             complaintCoverage: { numerator: 0, denominator: 0, rate: null },
             bounceRate: { numerator: 1, denominator: 1, rate: 1 },
+            senderRejectionRate: { numerator: 0, denominator: 1, rate: 0 },
           },
         ],
         mailboxProviders: [],
@@ -42,11 +44,12 @@ test('lists each domain with its counts, its rates and the share the Complaint r
   const { screen } = await renderWithRouter(<DeliverabilityPage />, mount)
 
   const mail = screen.getByRole('row', { name: /mail\.acme\.com/ })
-  // domain, sent, delivered, hard bounces, complaints, Complaint rate, covered, Bounce rate
-  await expect.element(mail).toHaveTextContent('mail.acme.com150014002030.3%71.43%1.33%')
+  // domain, sent, delivered, hard bounces, sender rejections, complaints, Complaint rate, covered,
+  // Bounce rate, sender rejection rate
+  await expect.element(mail).toHaveTextContent('mail.acme.com15001400204530.3%71.43%1.33%3%')
   await expectAccessible()
   const news = screen.getByRole('row', { name: /news\.acme\.com/ })
-  await expect.element(news).toHaveTextContent('news.acme.com1010––100%')
+  await expect.element(news).toHaveTextContent('news.acme.com10100––100%0%')
 })
 
 test('a Complaint rate under its floor says there is too little data, its share still shown', async () => {
@@ -61,6 +64,7 @@ test('a Complaint rate under its floor says there is too little data, its share 
             complaintRate: { numerator: 1, denominator: 40, rate: null },
             complaintCoverage: { numerator: 40, denominator: 400, rate: 0.1 },
             bounceRate: { numerator: 2, denominator: 410, rate: 2 / 410 },
+            senderRejectionRate: { numerator: 0, denominator: 0, rate: null },
           },
           {
             sendingDomainId: testId(4),
@@ -68,6 +72,7 @@ test('a Complaint rate under its floor says there is too little data, its share 
             complaintRate: { numerator: 0, denominator: 0, rate: null },
             complaintCoverage: { numerator: 0, denominator: 300, rate: 0 },
             bounceRate: { numerator: 0, denominator: 300, rate: 0 },
+            senderRejectionRate: { numerator: 0, denominator: 300, rate: 0 },
           },
         ],
         mailboxProviders: [],
@@ -78,12 +83,12 @@ test('a Complaint rate under its floor says there is too little data, its share 
   const { screen } = await renderWithRouter(<DeliverabilityPage />, mount)
 
   const promo = screen.getByRole('row', { name: /promo\.acme\.com/ })
-  await expect.element(promo).toHaveTextContent('promo.acme.com41040021Too little data10%0.49%')
+  await expect.element(promo).toHaveTextContent('promo.acme.com410400201Too little data10%0.49%–')
   // None of its deliveries counted: still too little data, not a dash.
   const gmailOnly = screen.getByRole('row', { name: /gmail-only\.acme\.com/ })
   await expect
     .element(gmailOnly)
-    .toHaveTextContent('gmail-only.acme.com30030000Too little data0%0%')
+    .toHaveTextContent('gmail-only.acme.com300300000Too little data0%0%0%')
 })
 
 test('says so when no domain had traffic in the window', async () => {

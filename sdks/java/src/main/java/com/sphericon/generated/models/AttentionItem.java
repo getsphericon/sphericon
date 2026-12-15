@@ -1,8 +1,10 @@
 package com.sphericon.generated.models;
 
 import com.microsoft.kiota.serialization.AdditionalDataHolder;
+import com.microsoft.kiota.serialization.ComposedTypeWrapper;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParseNode;
+import com.microsoft.kiota.serialization.ParseNodeHelper;
 import com.microsoft.kiota.serialization.SerializationWriter;
 import com.microsoft.kiota.store.BackedModel;
 import com.microsoft.kiota.store.BackingStore;
@@ -59,16 +61,27 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         return this.backingStore;
     }
     /**
+     * Gets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getCount() {
+        return this.backingStore.get("count");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        deserializerMap.put("count", (n) -> { this.setCount(n.getIntegerValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(AttentionKind::forValue)); });
+        deserializerMap.put("mailboxProvider", (n) -> { this.setMailboxProvider(n.getEnumValue(MailboxProvider::forValue)); });
         deserializerMap.put("object", (n) -> { this.setObject(n.getObjectValue(AttentionObject::createFromDiscriminatorValue)); });
         deserializerMap.put("severity", (n) -> { this.setSeverity(n.getEnumValue(AttentionSeverity::forValue)); });
         deserializerMap.put("since", (n) -> { this.setSince(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("statusCode", (n) -> { this.setStatusCode(n.getObjectValue(AttentionItemStatusCode::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -78,6 +91,14 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
     @jakarta.annotation.Nullable
     public AttentionKind getKind() {
         return this.backingStore.get("kind");
+    }
+    /**
+     * Gets the mailboxProvider property value. The Mailbox provider that rejects the Sending domain&apos;s mail, set on a `mailboxProviderRejectsSendingDomain` item only.
+     * @return a {@link MailboxProvider}
+     */
+    @jakarta.annotation.Nullable
+    public MailboxProvider getMailboxProvider() {
+        return this.backingStore.get("mailboxProvider");
     }
     /**
      * Gets the object property value. The affected object, null when the console&apos;s item has no individual object.
@@ -104,15 +125,26 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         return this.backingStore.get("since");
     }
     /**
+     * Gets the statusCode property value. The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider&apos;s answer is left out: it can quote the recipient&apos;s address.
+     * @return a {@link AttentionItemStatusCode}
+     */
+    @jakarta.annotation.Nullable
+    public AttentionItemStatusCode getStatusCode() {
+        return this.backingStore.get("statusCode");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeIntegerValue("count", this.getCount());
         writer.writeEnumValue("kind", this.getKind());
+        writer.writeEnumValue("mailboxProvider", this.getMailboxProvider());
         writer.writeObjectValue("object", this.getObject());
         writer.writeEnumValue("severity", this.getSeverity());
         writer.writeObjectValue("since", this.getSince());
+        writer.writeObjectValue("statusCode", this.getStatusCode());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -131,11 +163,25 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         this.backingStore = value;
     }
     /**
+     * Sets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+     * @param value Value to set for the count property.
+     */
+    public void setCount(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("count", value);
+    }
+    /**
      * Sets the kind property value. What a Needs attention item is about
      * @param value Value to set for the kind property.
      */
     public void setKind(@jakarta.annotation.Nullable final AttentionKind value) {
         this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the mailboxProvider property value. The Mailbox provider that rejects the Sending domain&apos;s mail, set on a `mailboxProviderRejectsSendingDomain` item only.
+     * @param value Value to set for the mailboxProvider property.
+     */
+    public void setMailboxProvider(@jakarta.annotation.Nullable final MailboxProvider value) {
+        this.backingStore.set("mailboxProvider", value);
     }
     /**
      * Sets the object property value. The affected object, null when the console&apos;s item has no individual object.
@@ -157,5 +203,114 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      */
     public void setSince(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("since", value);
+    }
+    /**
+     * Sets the statusCode property value. The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider&apos;s answer is left out: it can quote the recipient&apos;s address.
+     * @param value Value to set for the statusCode property.
+     */
+    public void setStatusCode(@jakarta.annotation.Nullable final AttentionItemStatusCode value) {
+        this.backingStore.set("statusCode", value);
+    }
+    /**
+     * Composed type wrapper for classes {@link AttentionItemStatusCodeMember1}, {@link String}
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public static class AttentionItemStatusCode implements BackedModel, ComposedTypeWrapper, Parsable {
+        /**
+         * Stores model information.
+         */
+        @jakarta.annotation.Nonnull
+        protected BackingStore backingStore;
+        /**
+         * Instantiates a new {@link AttentionItemStatusCode} and sets the default values.
+         */
+        public AttentionItemStatusCode() {
+            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
+        }
+        /**
+         * Creates a new instance of the appropriate class based on discriminator value
+         * @param parseNode The parse node to use to read the discriminator value and create the object
+         * @return a {@link AttentionItemStatusCode}
+         */
+        @jakarta.annotation.Nonnull
+        public static AttentionItemStatusCode createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+            Objects.requireNonNull(parseNode);
+            final AttentionItemStatusCode result = new AttentionItemStatusCode();
+            if (parseNode.getStringValue() != null) {
+                result.setString(parseNode.getStringValue());
+            } else {
+                result.setAttentionItemStatusCodeMember1(new AttentionItemStatusCodeMember1());
+            }
+            return result;
+        }
+        /**
+         * Gets the AttentionItem_statusCodeMember1 property value. Composed type representation for type {@link AttentionItemStatusCodeMember1}
+         * @return a {@link AttentionItemStatusCodeMember1}
+         */
+        @jakarta.annotation.Nullable
+        public AttentionItemStatusCodeMember1 getAttentionItemStatusCodeMember1() {
+            return this.backingStore.get("attentionItemStatusCodeMember1");
+        }
+        /**
+         * Gets the backingStore property value. Stores model information.
+         * @return a {@link BackingStore}
+         */
+        @jakarta.annotation.Nonnull
+        public BackingStore getBackingStore() {
+            return this.backingStore;
+        }
+        /**
+         * The deserialization information for the current model
+         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
+            if (this.getAttentionItemStatusCodeMember1() != null) {
+                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getAttentionItemStatusCodeMember1());
+            }
+            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
+        }
+        /**
+         * Gets the string property value. Composed type representation for type {@link String}
+         * @return a {@link String}
+         */
+        @jakarta.annotation.Nullable
+        public String getString() {
+            return this.backingStore.get("string");
+        }
+        /**
+         * Serializes information the current object
+         * @param writer Serialization writer to use to serialize this model
+         */
+        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
+            Objects.requireNonNull(writer);
+            if (this.getString() != null) {
+                writer.writeStringValue(null, this.getString());
+            } else {
+                writer.writeObjectValue(null, this.getAttentionItemStatusCodeMember1());
+            }
+        }
+        /**
+         * Sets the AttentionItem_statusCodeMember1 property value. Composed type representation for type {@link AttentionItemStatusCodeMember1}
+         * @param value Value to set for the AttentionItem_statusCodeMember1 property.
+         */
+        public void setAttentionItemStatusCodeMember1(@jakarta.annotation.Nullable final AttentionItemStatusCodeMember1 value) {
+            this.backingStore.set("attentionItemStatusCodeMember1", value);
+        }
+        /**
+         * Sets the backingStore property value. Stores model information.
+         * @param value Value to set for the backingStore property.
+         */
+        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
+            Objects.requireNonNull(value);
+            this.backingStore = value;
+        }
+        /**
+         * Sets the string property value. Composed type representation for type {@link String}
+         * @param value Value to set for the string property.
+         */
+        public void setString(@jakarta.annotation.Nullable final String value) {
+            this.backingStore.set("string", value);
+        }
     }
 }

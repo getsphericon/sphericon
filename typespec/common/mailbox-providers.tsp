@@ -41,7 +41,7 @@ model MailboxProviderFigures {
   /** Messages the provider reported delivered over the messages sent */
   delivered: RateTriple;
 
-  /** Messages the provider reported bounced, soft or hard, over the messages sent */
+  /** Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent */
   bounced: RateTriple;
 
   /** Tracked messages a person clicked, over the tracked messages sent (ADR 0120), as the click rate counts them */

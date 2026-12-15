@@ -14999,7 +14999,15 @@
       },
       "AttentionItem": {
         "type": "object",
-        "required": ["kind", "severity", "object", "since"],
+        "required": [
+          "kind",
+          "severity",
+          "object",
+          "since",
+          "count",
+          "mailboxProvider",
+          "statusCode"
+        ],
         "properties": {
           "kind": {
             "$ref": "#/components/schemas/AttentionKind"
@@ -15028,6 +15036,33 @@
               }
             ],
             "description": "When the problem began, when known."
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind."
+          },
+          "mailboxProvider": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MailboxProvider"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only."
+          },
+          "statusCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address."
           }
         },
         "description": "One current item in the Workspace's Needs attention report."
@@ -15053,7 +15088,8 @@
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "postalAddressMissing",
-          "notifyCapReached"
+          "notifyCapReached",
+          "mailboxProviderRejectsSendingDomain"
         ],
         "description": "What a Needs attention item is about"
       },
@@ -15078,7 +15114,10 @@
                   "type": "sendingDomain",
                   "id": "6001"
                 },
-                "since": "2026-03-13T18:00:00Z"
+                "since": "2026-03-13T18:00:00Z",
+                "count": 1,
+                "mailboxProvider": null,
+                "statusCode": null
               }
             ]
           }
@@ -15338,6 +15377,7 @@
           "integrationNoInboundAdapter",
           "postalAddressMissing",
           "notifyCapReached",
+          "mailboxProviderRejectsSendingDomain",
           "workspaceSuspended",
           "staffHold"
         ],
@@ -25416,7 +25456,7 @@
                 "type": "null"
               }
             ],
-            "description": "`hard` or `soft`, on a bounce"
+            "description": "`hard`, `soft` or `sender`, on a bounce. `sender` is a Sender rejection: the receiving side refused the sender or the message, not the address, as its status code says (subject 7 or 6, `x.3.4`, `x.2.3`, `x.1.7`, `x.1.8`); it suppresses no one and counts in no Bounce rate. The address is fine: do not delete it"
           },
           "provider": {
             "anyOf": [
@@ -28957,7 +28997,7 @@
           },
           "bounced": {
             "$ref": "#/components/schemas/RateTriple",
-            "description": "Messages the provider reported bounced, soft or hard, over the messages sent"
+            "description": "Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent"
           },
           "clicked": {
             "$ref": "#/components/schemas/RateTriple",
@@ -32648,6 +32688,11 @@
                   "numerator": 10,
                   "denominator": 5000,
                   "rate": 0.002
+                },
+                "senderRejectionRate": {
+                  "numerator": 5,
+                  "denominator": 5000,
+                  "rate": 0.001
                 }
               }
             ]
@@ -32662,7 +32707,8 @@
           "windowDays",
           "complaintRate",
           "complaintCoverage",
-          "bounceRate"
+          "bounceRate",
+          "senderRejectionRate"
         ],
         "properties": {
           "sendingDomainId": {
@@ -32689,9 +32735,13 @@
           "bounceRate": {
             "$ref": "#/components/schemas/RateTriple",
             "description": "Hard bounces over sent"
+          },
+          "senderRejectionRate": {
+            "$ref": "#/components/schemas/RateTriple",
+            "description": "Sender rejections over sent, temporary and permanent alike (ADR 0267): mail the receiving side\nrefused because of the sender or the message, not the address. They are in no bounce rate. The\nrate is null only when nothing was sent."
           }
         },
-        "description": "Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).\nComplaint rate is complaints / deliveries, both to the mailbox providers that report complaints\n(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under the\nvolume floor; bounce rate is hard bounces / sent."
+        "description": "Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011).\nComplaint rate is complaints / deliveries, both to the mailbox providers that report complaints\n(Outlook.com and the Yahoo family, ADR 0185), undefined while those deliveries are under the\nvolume floor; bounce rate is hard bounces / sent; sender rejection rate is sender rejections / sent."
       },
       "SendingDomainResource": {
         "type": "object",

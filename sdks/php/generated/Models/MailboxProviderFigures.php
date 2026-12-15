@@ -59,7 +59,7 @@ class MailboxProviderFigures implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the bounced property value. Messages the provider reported bounced, soft or hard, over the messages sent
+     * Gets the bounced property value. Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent
      * @return RateTriple|null
     */
     public function getBounced(): ?RateTriple {
@@ -191,7 +191,7 @@ class MailboxProviderFigures implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the bounced property value. Messages the provider reported bounced, soft or hard, over the messages sent
+     * Sets the bounced property value. Messages the provider reported bounced, hard, soft or a Sender rejection, over the messages sent
      * @param RateTriple|null $value Value to set for the bounced property.
     */
     public function setBounced(?RateTriple $value): void {

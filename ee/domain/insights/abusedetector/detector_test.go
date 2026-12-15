@@ -116,6 +116,7 @@ const (
 	gmailWarnDay           = 42 // Vandelay: 1 complaint on 500 reporting deliveries (0.2%) and 1,000 at Gmail
 	gmailFreezeDay         = 45 // Vandelay: 1 complaint on 200 reporting deliveries (0.5%) and 1,000 at Gmail
 	underComplaintFloorDay = 48 // Vandelay: 2 of 40 bounced hard; 10 complaints on 19 reporting deliveries
+	senderRejectionDay     = 51 // Vandelay: 40 sent, 26 Sender rejections (65%)
 )
 
 var defaultThresholds = abusedetector.Limits{VolumeFloor: 20, WarnComplaintBP: 10, WarnBounceBP: 500, FreezeComplaintBP: 30, FreezeBounceBP: 1000}
@@ -178,6 +179,19 @@ func TestBelowTheVolumeFloorNothingHappensEvenAtAHundredPercent(t *testing.T) {
 	isSuspended := suspended(t, env, fixtures.VandelayID)
 	assert.False(t, isSuspended)
 	assert.Empty(t, env.SystemMail.Messages())
+}
+
+// A Sender rejection is no hard bounce (ADR 0267): over the volume floor, 65% of them is neither
+// warned nor frozen, though 65% hard bounces would pass the freeze limit.
+func TestSenderRejectionsNeitherWarnNorFreeze(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	summary, err := detector(t, env).Run(t.Context(), at(senderRejectionDay))
+
+	require.NoError(t, err)
+	isSuspended := suspended(t, env, fixtures.VandelayID)
+	assert.Equal(t, outcomes{}, summary)
+	assert.False(t, isSuspended)
 }
 
 // Each limit at and just under its boundary, with the floor's worth of sends: a rate

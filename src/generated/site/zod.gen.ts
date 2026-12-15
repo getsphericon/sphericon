@@ -108,7 +108,8 @@ export const zAttentionKind = z.enum([
   'sendingDomainNotBulkReady',
   'integrationNoInboundAdapter',
   'postalAddressMissing',
-  'notifyCapReached'
+  'notifyCapReached',
+  'mailboxProviderRejectsSendingDomain'
 ]);
 
 /**
@@ -4819,14 +4820,15 @@ export const zSiteSecondFactorStatus = z.object({
 });
 
 /**
- * The Complaint and Bounce rates of one Sending domain over a window
+ * The Complaint, Bounce and sender rejection rates of one Sending domain over a window
  */
 export const zSiteSendingDomainRates = z.object({
   sendingDomainId: zEntityId,
   domain: z.string(),
   complaintRate: zRateTriple,
   complaintCoverage: zRateTriple,
-  bounceRate: zRateTriple
+  bounceRate: zRateTriple,
+  senderRejectionRate: zRateTriple
 });
 
 /**
@@ -7800,6 +7802,9 @@ export const zSiteAttentionItem = z.object({
   since: zTimestamp.nullable(),
   holdReason: zHoldReason.nullable(),
   abuse: zAbuseWarning.nullable(),
+  mailboxProvider: zMailboxProvider.nullable(),
+  statusCode: z.string().nullable(),
+  providerAnswer: z.string().nullable(),
   estimatedCompletionAt: zTimestamp.nullable()
 });
 

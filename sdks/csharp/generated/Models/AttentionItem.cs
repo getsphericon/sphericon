@@ -22,11 +22,23 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.</summary>
+        public int? Count
+        {
+            get { return BackingStore?.Get<int?>("count"); }
+            set { BackingStore?.Set("count", value); }
+        }
         /// <summary>What a Needs attention item is about</summary>
         public global::Sphericon.Generated.Models.AttentionKind? Kind
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionKind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
+        }
+        /// <summary>The Mailbox provider that rejects the Sending domain&apos;s mail, set on a `mailboxProviderRejectsSendingDomain` item only.</summary>
+        public global::Sphericon.Generated.Models.MailboxProvider? MailboxProvider
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MailboxProvider?>("mailboxProvider"); }
+            set { BackingStore?.Set("mailboxProvider", value); }
         }
         /// <summary>The affected object, null when the console&apos;s item has no individual object.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -66,6 +78,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("since", value); }
         }
 #endif
+        /// <summary>The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider&apos;s answer is left out: it can quote the recipient&apos;s address.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode? StatusCode
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode?>("statusCode"); }
+            set { BackingStore?.Set("statusCode", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode StatusCode
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode>("statusCode"); }
+            set { BackingStore?.Set("statusCode", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AttentionItem"/> and sets the default values.
         /// </summary>
@@ -92,10 +120,13 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "count", n => { Count = n.GetIntValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionKind>(); } },
+                { "mailboxProvider", n => { MailboxProvider = n.GetEnumValue<global::Sphericon.Generated.Models.MailboxProvider>(); } },
                 { "object", n => { Object = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionObject>(global::Sphericon.Generated.Models.AttentionObject.CreateFromDiscriminatorValue); } },
                 { "severity", n => { Severity = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionSeverity>(); } },
                 { "since", n => { Since = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "statusCode", n => { StatusCode = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode>(global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -105,11 +136,107 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteIntValue("count", Count);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionKind>("kind", Kind);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.MailboxProvider>("mailboxProvider", MailboxProvider);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionObject>("object", Object);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionSeverity>("severity", Severity);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("since", Since);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode>("statusCode", StatusCode);
             writer.WriteAdditionalData(AdditionalData);
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.AttentionItem_statusCodeMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class AttentionItem_statusCode : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.AttentionItem_statusCodeMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.AttentionItem_statusCodeMember1? AttentionItemStatusCodeMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionItem_statusCodeMember1?>("AttentionItem_statusCodeMember1"); }
+                set { BackingStore?.Set("AttentionItem_statusCodeMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.AttentionItem_statusCodeMember1 AttentionItemStatusCodeMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionItem_statusCodeMember1>("AttentionItem_statusCodeMember1"); }
+                set { BackingStore?.Set("AttentionItem_statusCodeMember1", value); }
+            }
+#endif
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode"/> and sets the default values.
+            /// </summary>
+            public AttentionItem_statusCode()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.AttentionItemStatusCodeMember1 = new global::Sphericon.Generated.Models.AttentionItem_statusCodeMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(AttentionItemStatusCodeMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(AttentionItemStatusCodeMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionItem_statusCodeMember1>(null, AttentionItemStatusCodeMember1);
+                }
+            }
         }
     }
 }

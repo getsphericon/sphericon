@@ -83,5 +83,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         NotifyCapReached,
         #pragma warning restore CS1591
+        [EnumMember(Value = "mailboxProviderRejectsSendingDomain")]
+        #pragma warning disable CS1591
+        MailboxProviderRejectsSendingDomain,
+        #pragma warning restore CS1591
     }
 }

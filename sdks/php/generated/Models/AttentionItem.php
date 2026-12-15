@@ -59,6 +59,18 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+     * @return int|null
+    */
+    public function getCount(): ?int {
+        $val = $this->getBackingStore()->get('count');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'count'");
+    }
+
+    /**
      * Gets the object property value. The affected object, null when the console's item has no individual object.
      * @return AttentionObject|null
     */
@@ -77,10 +89,13 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'count' => fn(ParseNode $n) => $o->setCount($n->getIntegerValue()),
             'object' => fn(ParseNode $n) => $o->setEscapedObject($n->getObjectValue([AttentionObject::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AttentionKind::class)),
+            'mailboxProvider' => fn(ParseNode $n) => $o->setMailboxProvider($n->getEnumValue(MailboxProvider::class)),
             'severity' => fn(ParseNode $n) => $o->setSeverity($n->getEnumValue(AttentionSeverity::class)),
             'since' => fn(ParseNode $n) => $o->setSince($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'statusCode' => fn(ParseNode $n) => $o->setStatusCode($n->getObjectValue([AttentionItem_statusCode::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -94,6 +109,18 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'kind'");
+    }
+
+    /**
+     * Gets the mailboxProvider property value. The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only.
+     * @return MailboxProvider|null
+    */
+    public function getMailboxProvider(): ?MailboxProvider {
+        $val = $this->getBackingStore()->get('mailboxProvider');
+        if (is_null($val) || $val instanceof MailboxProvider) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'mailboxProvider'");
     }
 
     /**
@@ -121,14 +148,29 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the statusCode property value. The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address.
+     * @return AttentionItem_statusCode|null
+    */
+    public function getStatusCode(): ?AttentionItem_statusCode {
+        $val = $this->getBackingStore()->get('statusCode');
+        if (is_null($val) || $val instanceof AttentionItem_statusCode) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'statusCode'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeIntegerValue('count', $this->getCount());
         $writer->writeObjectValue('object', $this->getEscapedObject());
         $writer->writeEnumValue('kind', $this->getKind());
+        $writer->writeEnumValue('mailboxProvider', $this->getMailboxProvider());
         $writer->writeEnumValue('severity', $this->getSeverity());
         $writer->writeObjectValue('since', $this->getSince());
+        $writer->writeObjectValue('statusCode', $this->getStatusCode());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -149,6 +191,14 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
+     * @param int|null $value Value to set for the count property.
+    */
+    public function setCount(?int $value): void {
+        $this->getBackingStore()->set('count', $value);
+    }
+
+    /**
      * Sets the object property value. The affected object, null when the console's item has no individual object.
      * @param AttentionObject|null $value Value to set for the object property.
     */
@@ -165,6 +215,14 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the mailboxProvider property value. The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only.
+     * @param MailboxProvider|null $value Value to set for the mailboxProvider property.
+    */
+    public function setMailboxProvider(?MailboxProvider $value): void {
+        $this->getBackingStore()->set('mailboxProvider', $value);
+    }
+
+    /**
      * Sets the severity property value. What happens to sending now; the list orders items by it, most urgent first. A closed set:`blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or atrisk) and `notice` (sending is not hurt now: something failed or switched itself off).
      * @param AttentionSeverity|null $value Value to set for the severity property.
     */
@@ -178,6 +236,14 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSince(?Timestamp $value): void {
         $this->getBackingStore()->set('since', $value);
+    }
+
+    /**
+     * Sets the statusCode property value. The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address.
+     * @param AttentionItem_statusCode|null $value Value to set for the statusCode property.
+    */
+    public function setStatusCode(?AttentionItem_statusCode $value): void {
+        $this->getBackingStore()->set('statusCode', $value);
     }
 
 }

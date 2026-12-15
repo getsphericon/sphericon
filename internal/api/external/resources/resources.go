@@ -1250,6 +1250,7 @@ type Converter interface {
 	// goverter:map Domain.Domain Domain
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate
+	// goverter:map SenderRejection SenderRejectionRate
 	// goverter:map WindowDays | windowDaysOf
 	SendingDomainRatesToResource(source reputation.DomainRates, windowDays int32) externalapi.SendingDomainRatesResource
 	RateToTriple(source reputation.Rate) externalapi.RateTriple

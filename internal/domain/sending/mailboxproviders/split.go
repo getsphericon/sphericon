@@ -71,7 +71,7 @@ func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.Outbound
 	}
 	err := s.OutboundMessage().Query().Where(outboundmessage.And(messages, handedOverEmail())).
 		Modify(func(sel *sql.Selector) {
-			provider := joinProvider(sel)
+			provider := JoinProvider(sel, sel.C(outboundmessage.FieldDestination))
 			sel.Select(
 				sql.As(provider, "provider"),
 				sql.As(sql.Count(sel.C(outboundmessage.FieldDeliveredAt)), "delivered"),
@@ -93,7 +93,7 @@ func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.Outbound
 	}
 	err = s.OutboundMessage().Query().Where(sent, outboundmessages.TrackedMessages()).
 		Modify(func(sel *sql.Selector) {
-			provider := joinProvider(sel)
+			provider := JoinProvider(sel, sel.C(outboundmessage.FieldDestination))
 			sel.Select(
 				sql.As(provider, "provider"),
 				sql.As(sql.Count("*"), "tracked"),

@@ -16,17 +16,27 @@ import (
 const InstanceActivityPrefix = "instance_activity."
 
 // BounceKindProperty is the property of an email.bounced Event that says which kind of bounce it
-// was, one of the two below. The Suppressions module interprets hard bounces and runs of recipient-side soft bounces.
+// was, one of the three below. The Suppressions module interprets hard bounces and runs of recipient-side soft bounces.
+// A Sender rejection (ADR 0267) is a bounce in which the receiving side refused the sender or the
+// message, not the address; the core decides it from the status code, and it suppresses no one.
 const (
 	StatusCodeProperty = "statusCode" // RFC 3463 enhanced status code of a bounce.
 	BounceKindProperty = "bounceKind"
 	BounceKindHard     = "hard"
 	BounceKindSoft     = "soft"
+	BounceKindSender   = "sender"
 )
 
 // ProviderProperty is the property of an email delivery Event that names the Inbound adapter its Delivery
 // notice came through. An Event that came through no adapter carries none.
 const ProviderProperty = "provider"
+
+// ReasonProperty is the property of an email delivery Event that holds the provider's answer, and
+// SurfaceProperty the one that says what sent the mail: a Test send's is "test" (ADR 0267).
+const (
+	ReasonProperty  = "reason"
+	SurfaceProperty = "surface"
+)
 
 // The properties a message's System event carries for what sent the message (MessageActions): the
 // Broadcast, or the Automation, by its key. A message sent by neither carries none. An open and a
