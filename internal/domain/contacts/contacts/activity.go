@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 )
 
 var _ = db.Declare(
@@ -42,6 +43,7 @@ func (*InternalContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID in
 	if err != nil {
 		return 0, err
 	}
+	intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, intakemetrics.OriginInstance)
 	return c.ID, nil
 }
 

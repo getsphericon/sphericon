@@ -348,6 +348,7 @@ func (c *InputsImpl) ContactUpdate(source *external.UpdateContactInput, context 
 			return contactsUpdateInput, err
 		}
 		contactsUpdateInput.Revision = pInt64
+		// contactsUpdateInput.Origin: ignore
 		contactsUpdateInput.SubjectID = nilStringPatch((*source).SubjectId)
 		contactsUpdateInput.Email = nilEmailPatch((*source).Email)
 		contactsUpdateInput.Phone = nilStringPatch((*source).Phone)

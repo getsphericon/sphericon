@@ -66,7 +66,8 @@ OpenTelemetry (`telemetry`, served by `sidelistener`) and the process's configur
 which stays at the root). Every component may import it, and easement fails its import of
 anything of ours but the kernel and the generated ent client: the bus knows no consumer (the
 wiring registers them; `suppressions` handles delivery notices on the publishing transaction, and the send-outcome
-counter of a bounce or a complaint is `jobs.RecordSendOutcome`, registered with `Bus.OnStored`), and
+counter of a bounce or a complaint is `jobs.RecordSendOutcome`, registered with `Bus.OnStored`; the intake counters
+of `intakemetrics` count a write through `db.AfterCommit`, once its transaction committed), and
 the database package installs no ent hook (`internal/app/entclient` builds every client). No core
 tier (kernel, infrastructure, domain) imports an API surface's generated package (component
 `gen-surfaces`): what the core shares with a contract is generated into the kernel, as the scope

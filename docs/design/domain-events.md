@@ -174,9 +174,9 @@ failed work through River UI.
 
 - River's default attempts and backoff apply to event jobs; a discarded one is kept 30 days and
   retried from River UI.
-- `river.queue.oldest_available_age` (seconds) and `river.queue.depth`, per queue, are the lag an
-  operator alerts on (`SphericonJobQueueBacklog`); River's own metrics, the fetch timings included,
-  come from the otelriver plugin.
+- `river.queue.oldest_available_age` and `river.queue.depth`, per queue, are the lag an operator
+  alerts on (`SphericonJobQueueBacklog`); they are listed with the Instance's other metrics in
+  [metrics](../metrics.md).
 - **Erasure** (ADR 0021) deletes, in its own transaction, the event jobs that name the Contact by id,
   address or phone (`QueuePurger.PurgeEventJobs`), in any state but running, and the queued webhook
   deliveries that name it. Only the jobs of an event that names a Contact go: a Projected event, or

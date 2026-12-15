@@ -50,6 +50,7 @@ func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateCo
 	if err != nil {
 		return nil, err
 	}
+	in.Origin = contact.SourceAPI
 	c, err := h.Contacts.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -143,6 +144,16 @@ var _ = db.Declare(
 // delivery, consent and Contact lifecycle facts are the system's alone. Every Visitor of the batch
 // is marked seen at the one time the batch arrived.
 func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
+	// The tracker's entry (ADR 0260): each Event is counted as it is read, stored or refused; an
+	// Event after the one that failed is not stored either, so it counts as refused too.
+	return events.Intake(ctx, intakemetrics.TrackerEntry, len(evts), func(ctx context.Context) error {
+		return m.collect(ctx, s, evts)
+	})
+}
+
+// collect is Collect without the counting. An error after some Events were taken in is a
+// events.PartialError.
+func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
 	now := m.now()
 	for _, evt := range evts {
 		if err := checkEvent(evt); err != nil {
@@ -190,7 +201,7 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 				return nil
 			})
 		}); err != nil {
-			return err
+			return &events.PartialError{Done: i, Err: err}
 		}
 		trackingintake.Committed(itemCtx)
 	}

@@ -87,7 +87,7 @@ func (c *dateCase) write(ctx context.Context, contactID int64, core contacts.Cor
 	c.t.Helper()
 	held, err := c.env.Unscoped.Contact.Get(ctx, contactID)
 	require.NoError(c.t, err)
-	in := contacts.UpdateInput{Core: core, Revision: new(held.Revision)}
+	in := contacts.UpdateInput{Origin: contact.SourceManual, Core: core, Revision: new(held.Revision)}
 	if fields != nil {
 		in.CustomFields = patch.Set(fields)
 	}

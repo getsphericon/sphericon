@@ -46,7 +46,9 @@ func (h *Handlers) SiteContactsUpdate(ctx context.Context, req *siteapi.SiteUpda
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	c, err := h.Contacts.Update(ctx, scoped, id, inputs.ContactUpdate(req))
+	in := inputs.ContactUpdate(req)
+	in.Origin = contact.SourceManual
+	c, err := h.Contacts.Update(ctx, scoped, id, in)
 	if err != nil {
 		return nil, err
 	}

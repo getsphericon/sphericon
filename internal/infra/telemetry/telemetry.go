@@ -39,6 +39,7 @@ import (
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
@@ -117,6 +118,9 @@ func Setup(ctx context.Context, cfg *config.Config, env string, build BuildInfo)
 	}
 	buildGauge.Record(ctx, 1, otelmetric.WithAttributes(
 		attribute.String("version", build.Version), attribute.String("commit", build.Commit)))
+
+	// The intake counters start at 0 for every label combination (ADR 0260).
+	intakemetrics.Register(ctx)
 
 	metricsHandler = promhttp.HandlerFor(reg, promhttp.HandlerOpts{})
 
