@@ -548,7 +548,7 @@ func TestAnErasureRemovesTheContactsSkippedEntries(t *testing.T) {
 // A message found only by the subject's address (a transactional send that never had a Contact)
 // that names an Enrollment of the subject loses the Enrollment with the Contact, as a message found
 // by the Contact does: the Enrollment is deleted, and a key that refused that would leave the
-// Erasure failing, or the Export stream a link to a deleted run.
+// Erasure failing.
 func TestAnErasureClearsTheEnrollmentOfAMessageFoundByItsAddressOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

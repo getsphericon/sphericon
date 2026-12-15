@@ -160,7 +160,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	require.Equal(t, []int64{fixtures.ContactJcSmsTessID}, erasedContacts)
 	hash := erased[0].PhoneHash
 	sum := sha256.Sum256([]byte(number))
-	assert.Equal(t, hex.EncodeToString(sum[:]), hash, "the Erasure record holds the phone's hash, its lowercase hex SHA-256 (ADR 0045)")
+	assert.Equal(t, hex.EncodeToString(sum[:]), hash, "the contact.erased event carries the phone's hash, its lowercase hex SHA-256 (ADR 0260)")
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.SMS), unsubscribe.Destination(hash)).OnlyX(ctx)
 	assert.Nil(t, optOut.ContactID, "the opt-out stays, by the hash, detached")
 	suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.ChannelEQ(channels.SMS), entsuppression.Destination(hash)).OnlyX(ctx)

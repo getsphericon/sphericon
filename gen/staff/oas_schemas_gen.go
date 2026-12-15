@@ -3282,7 +3282,6 @@ const (
 	StaffLicenseFeatureAudit     StaffLicenseFeature = "audit"
 	StaffLicenseFeatureRetention StaffLicenseFeature = "retention"
 	StaffLicenseFeatureStaff     StaffLicenseFeature = "staff"
-	StaffLicenseFeatureExport    StaffLicenseFeature = "export"
 )
 
 // AllValues returns all StaffLicenseFeature values.
@@ -3291,7 +3290,6 @@ func (StaffLicenseFeature) AllValues() []StaffLicenseFeature {
 		StaffLicenseFeatureAudit,
 		StaffLicenseFeatureRetention,
 		StaffLicenseFeatureStaff,
-		StaffLicenseFeatureExport,
 	}
 }
 
@@ -3303,8 +3301,6 @@ func (s StaffLicenseFeature) MarshalText() ([]byte, error) {
 	case StaffLicenseFeatureRetention:
 		return []byte(s), nil
 	case StaffLicenseFeatureStaff:
-		return []byte(s), nil
-	case StaffLicenseFeatureExport:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -3322,9 +3318,6 @@ func (s *StaffLicenseFeature) UnmarshalText(data []byte) error {
 		return nil
 	case StaffLicenseFeatureStaff:
 		*s = StaffLicenseFeatureStaff
-		return nil
-	case StaffLicenseFeatureExport:
-		*s = StaffLicenseFeatureExport
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

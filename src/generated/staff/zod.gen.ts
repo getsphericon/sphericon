@@ -415,8 +415,7 @@ export const zStaffLegalDocumentPublishInput = z.strictObject({
 export const zStaffLicenseFeature = z.enum([
   'audit',
   'retention',
-  'staff',
-  'export'
+  'staff'
 ]);
 
 /**

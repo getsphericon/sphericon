@@ -3,6 +3,9 @@
 DROP TABLE "erasures";
 -- drop "removals" table: the tombstones of the Export streams (ADR 0246), removed with them
 DROP TABLE "removals";
+-- the export:read scope is gone: no stored API token or OAuth code keeps it
+UPDATE "api_tokens" SET "scopes" = "scopes" - 'export:read' WHERE "scopes" ? 'export:read';
+UPDATE "oauth_codes" SET "scopes" = "scopes" - 'export:read' WHERE "scopes" ? 'export:read';
 -- modify "audit_entries" table
 ALTER TABLE "audit_entries" DROP COLUMN "written_xid";
 -- modify "contacts" table

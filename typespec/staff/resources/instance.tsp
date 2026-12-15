@@ -23,9 +23,6 @@ enum StaffLicenseFeature {
 
   /** The Enterprise sections of the Staff console (ADR 0063) */
   staff: "staff",
-
-  /** The Export streams (ADR 0045) */
-  export: "export",
 }
 
 /** The Instance's License as the console needs it: which Enterprise features are on. Every signed-in

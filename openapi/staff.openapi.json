@@ -4146,7 +4146,7 @@
       },
       "StaffLicenseFeature": {
         "type": "string",
-        "enum": ["audit", "retention", "staff", "export"],
+        "enum": ["audit", "retention", "staff"],
         "description": "An Enterprise feature a License key switches on, each on its own (ADR 0035)"
       },
       "StaffLoginInput": {

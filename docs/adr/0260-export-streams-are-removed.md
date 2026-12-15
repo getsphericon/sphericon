@@ -32,10 +32,13 @@ The Export streams are removed, with everything that existed only for them:
 What is kept:
 
 - the Erasure of a Contact (ADR 0021) is unchanged: it deletes the person's data and publishes
-  the PII-free `contact.erased` event, which is still a Webhook event;
+  the PII-free `contact.erased` event, which is still a Webhook event: the keys it carries (the
+  Contact id, the Subject id, the visitors and the hashes of the address and the phone) stay, for a
+  webhook receiver to delete its own copy;
 - the Audit log and its CSV export stay in the Enterprise Edition (ADR 0022);
 - a Workspace's data stays reachable through the CSV export of Contacts (ADR 0138), the Data export
   of one Contact (ADR 0021) and the API's reads.
 
-A migration drops the columns and the two tables and keeps nothing (ADR 0200). A continuous feed,
+A migration drops the columns and the two tables, strips `export:read` from the stored token
+scopes and keeps nothing (ADR 0200). A continuous feed,
 if a scenario ever needs one, is designed again from that scenario, not from these streams.
