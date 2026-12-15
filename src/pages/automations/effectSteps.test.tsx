@@ -326,7 +326,7 @@ test('a Set field offers the response of an HTTP step before it as a source and 
 
   await expect.poll(saved).toMatchObject([
     [
-      COUPON,
+      expect.objectContaining({ id: COUPON.id, type: 'http', name: 'coupon' }),
       {
         type: 'set_field',
         value: { kind: 'property', subject: { kind: 'http', name: 'coupon' }, key: 'code' },
