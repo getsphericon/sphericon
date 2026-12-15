@@ -105,12 +105,36 @@ func TestSitePublicUnsubscribesPerform(t *testing.T) {
 	}
 	require.False(t, optedOut())
 
-	err = anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
+	res, err := anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
 	require.NoError(t, err)
+	assert.False(t, res.Test, "a live link is no test")
 	assert.True(t, optedOut())
 
-	err = anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: "garbage"})
+	_, err = anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: "garbage"})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+// The unsubscribe link of a Test send is inert (ADR 0256): the page's call answers that it was a
+// test and records no unsubscribe, no Suppression and no change to any Contact.
+func TestSitePublicUnsubscribesPerformOfAnInertLinkRecordsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	url, err := env.Tracker.InertUnsubscribeURL(fixtures.AcmeID)
+	require.NoError(t, err)
+	unsubscribed := env.Unscoped.Unsubscribe.Query().IDsX(ctx)
+	suppressions := env.Unscoped.Suppression.Query().IDsX(ctx)
+	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+
+	res, err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, url, "/e/u/")})
+	require.NoError(t, err)
+	assert.True(t, res.Test)
+
+	unsubscribedAfter := env.Unscoped.Unsubscribe.Query().IDsX(ctx)
+	suppressionsAfter := env.Unscoped.Suppression.Query().IDsX(ctx)
+	aliceAfter := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	assert.Equal(t, unsubscribed, unsubscribedAfter)
+	assert.Equal(t, suppressions, suppressionsAfter)
+	assert.Equal(t, alice.UpdatedAt, aliceAfter.UpdatedAt)
 }
 
 // An opt-out made on the unsubscribe page a message's link leads to is `link`, in the consent read
@@ -125,7 +149,7 @@ func TestAnOptOutOnTheUnsubscribePageIsRecordedAsLink(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, url, "/e/u/")})
+	_, err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, url, "/e/u/")})
 	require.NoError(t, err)
 
 	read := siteChannelOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), siteapi.SiteContactConsentsGetParams{
@@ -179,7 +203,7 @@ func TestSitePublicConsentWriteFailureIsAnError(t *testing.T) {
 		Source:  sendingsource.Broadcasts(), Destination: poisoned, WorkspaceID: fixtures.AcmeID,
 	})
 	require.NoError(t, err)
-	err = anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
+	_, err = anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
 	require.Error(t, err, "a failed opt-out write must not answer 204")
 
 	confirmURL, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: poisoned, WorkspaceID: fixtures.AcmeID})
@@ -199,7 +223,7 @@ func TestSitePublicConsentOfAnErasedWorkspaceRecordsNothing(t *testing.T) {
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: address, WorkspaceID: fixtures.InErasedID,
 	})
 	require.NoError(t, err)
-	unsubErr := anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
+	_, unsubErr := anon.SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
 	confirmURL, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.InErasedID})
 	require.NoError(t, err)
 	confirmErr := anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, confirmURL, "/e/confirm/")})

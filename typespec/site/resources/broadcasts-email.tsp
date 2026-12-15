@@ -116,8 +116,10 @@ interface SiteEmailBroadcasts {
 
   /**
    * Send a one-off rendered preview of an email broadcast to the address given, through the
-   * broadcast's Integration, with sample merge data. It skips Send-eligibility and leaves no message
-   * and no figure. While the Workspace has no verified Sending domain the preview goes from the
+   * broadcast's Integration, with sample merge data. It is the mail a send of the broadcast makes:
+   * the unsubscribe footer, the one-click header, the wrapped links and the open pixel, every token
+   * inert (ADR 0256). It skips Send-eligibility and leaves no message and no figure, and the answer
+   * names the `sender` that made it. While the Workspace has no verified Sending domain the preview goes from the
    * System sender and only to the asking User's own address (ADR 0041): another address is refused
    * with 400, the System sender's caps answer 429.
    */

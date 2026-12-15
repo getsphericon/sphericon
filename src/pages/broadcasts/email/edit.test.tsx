@@ -642,7 +642,7 @@ test('a test send goes to the signed-in User unless another address is typed', a
   serveDraft()
   worker.use(
     handleSiteEmailBroadcastsTestSend(
-      recording(bodies, { from: 'noreply@sphericon.test', captured: false }),
+      recording(bodies, { from: 'noreply@sphericon.test', captured: false, sender: 'system' }),
     ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -671,7 +671,7 @@ test('a test send posts the typed address and confirms without navigating', asyn
   serveDraft()
   worker.use(
     handleSiteEmailBroadcastsTestSend(
-      recording(bodies, { from: 'noreply@sphericon.test', captured: false }),
+      recording(bodies, { from: 'noreply@sphericon.test', captured: false, sender: 'system' }),
     ),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -691,7 +691,7 @@ test('a test send captured by a Test inbox says it was not sent to the address n
   serveDraft()
   worker.use(
     handleSiteEmailBroadcastsTestSend(() =>
-      HttpResponse.json({ from: 'hello@acme.test', captured: true }),
+      HttpResponse.json({ from: 'hello@acme.test', captured: true, sender: 'integration' }),
     ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -704,6 +704,41 @@ test('a test send captured by a Test inbox says it was not sent to the address n
     .element(screen.getByText('Captured in your Test inbox, not sent to the address you named'))
     .toBeInTheDocument()
   await expect.element(screen.getByText(/Sent from/)).not.toBeInTheDocument()
+})
+
+test("a test send the System sender made explains that its From is not the contacts'", async () => {
+  serveDraft()
+  worker.use(
+    handleSiteEmailBroadcastsTestSend(() =>
+      HttpResponse.json({ from: 'noreply@sphericon.test', captured: false, sender: 'system' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await openTestSend(screen)
+  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
+
+  await expect
+    .element(
+      screen.getByText(/Until a sending domain is verified this is the platform's own address/),
+    )
+    .toBeInTheDocument()
+})
+
+test('a test send through the Workspace Integration shows its From without the System sender hint', async () => {
+  serveDraft()
+  worker.use(
+    handleSiteEmailBroadcastsTestSend(() =>
+      HttpResponse.json({ from: 'hello@acme.test', captured: false, sender: 'integration' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await openTestSend(screen)
+  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
+
+  await expect.element(screen.getByText('Sent from hello@acme.test')).toBeInTheDocument()
+  await expect.element(screen.getByText(/platform's own address/)).not.toBeInTheDocument()
 })
 
 test('a rejected test send shows the error toast', async () => {

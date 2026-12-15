@@ -1642,6 +1642,7 @@ func (c *ConverterImpl) EmailTemplatesToResources(source []*ent.EmailTemplate) [
 func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Result) external.TestSendEmailBroadcastResult {
 	var externalapiTestSendEmailBroadcastResult external.TestSendEmailBroadcastResult
 	externalapiTestSendEmailBroadcastResult.From = external.EmailAddress(source.From)
+	externalapiTestSendEmailBroadcastResult.Sender = c.TestSenderToResource(source.Sender)
 	externalapiTestSendEmailBroadcastResult.Captured = source.Captured
 	return externalapiTestSendEmailBroadcastResult
 }
@@ -3567,6 +3568,18 @@ func (c *ConverterImpl) TemplatePurposeToResource(source templatepurpose.Purpose
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiTemplatePurpose
+}
+func (c *ConverterImpl) TestSenderToResource(source outboundmessages.TestSender) external.TestSendSender {
+	var externalapiTestSendSender external.TestSendSender
+	switch source {
+	case outboundmessages.SenderIntegration:
+		externalapiTestSendSender = external.TestSendSenderIntegration
+	case outboundmessages.SenderSystem:
+		externalapiTestSendSender = external.TestSendSenderSystem
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiTestSendSender
 }
 func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator) external.TextOperator {
 	var externalapiTextOperator external.TextOperator

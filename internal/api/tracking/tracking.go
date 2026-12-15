@@ -3,7 +3,8 @@
 //
 //	GET  /e/o/{token}       — open pixel:       record open, return a 1x1 gif
 //	GET  /e/c/{token}       — click:            record click, 302 to the URL the token signs
-//	GET  /e/u/{token}       — unsubscribe confirm: render the SPA page, record nothing
+//	GET  /e/u/{token}       — unsubscribe confirm: render the SPA page, record nothing (an inert
+//	                          token, a Test send's, redirects to the page marked `test`, ADR 0256)
 //	POST /e/u/{token}       — unsubscribe perform: opt the destination out of the scope
 //	GET  /e/confirm/{token} — double opt-in confirm: render the SPA page, record nothing
 //	GET  /c/{token}         — short tracked link of a Telegram message or an SMS (ADR 0083): record
@@ -118,15 +119,21 @@ func New(d Deps) http.Handler {
 
 	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
 		tokenStr := r.PathValue("token")
-		target, err := d.Tracker.DecodeUnsub(tokenStr)
+		link, err := d.Tracker.ReadUnsub(tokenStr)
 		if err != nil {
 			http.Error(w, "invalid token", http.StatusBadRequest)
 			return
 		}
-		if !onHost(r, target.WorkspaceID) {
+		if !onHost(r, link.WorkspaceID) {
 			http.NotFound(w, r)
 			return
 		}
+		if link.Inert {
+			// A Test send's or a Preview's link (ADR 0256): the page says it was a test.
+			http.Redirect(w, r, pagelinks.Unsubscribe().With(url.Values{"token": {tokenStr}, "test": {"true"}}).On(d.AppURL), http.StatusSeeOther)
+			return
+		}
+		target := link.Target
 		// Safe method: record nothing, render the SPA confirmation page. The page's
 		// button performs the opt-out through the site API (`link`). For a per-source
 		// opt-out we pass the deliberate "unsubscribe from everything" escalation link
@@ -135,20 +142,21 @@ func New(d Deps) http.Handler {
 	})
 
 	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
-		target, err := d.Tracker.DecodeUnsub(r.PathValue("token"))
+		link, err := d.Tracker.ReadUnsub(r.PathValue("token"))
 		if err != nil {
 			http.Error(w, "invalid token", http.StatusBadRequest)
 			return
 		}
-		if !onHost(r, target.WorkspaceID) {
+		if !onHost(r, link.WorkspaceID) {
 			http.NotFound(w, r)
 			return
 		}
 		// Performs the opt-out — the target of the mailbox provider's one-click POST
-		// (List-Unsubscribe=One-Click body), recorded `one_click`. The confirm page's button
+		// (List-Unsubscribe=One-Click body), recorded `one_click`; a test link, a Test send's or a
+		// Preview's (ADR 0256), is answered as a live one and records nothing. The confirm page's button
 		// performs it through the site API instead, recorded `link`. No page is returned.
-		if err := d.Unsubscribe.RecordOneClick(r.Context(), d.Workspaces.LinkScope(target.WorkspaceID), target); err != nil {
-			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "workspace_id", target.WorkspaceID, "contact_id", target.ContactID, "source", target.Source.String(), "err", err)
+		if err := d.Unsubscribe.RecordUnsubOneClick(r.Context(), d.Workspaces.LinkScope(link.WorkspaceID), link); err != nil {
+			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "workspace_id", link.WorkspaceID, "contact_id", link.Target.ContactID, "source", link.Target.Source.String(), "err", err)
 			// Not a 204: a mailbox provider must see the failure and retry, and a
 			// person must not be told they are unsubscribed when nothing was recorded.
 			http.Error(w, "unsubscribe failed", http.StatusInternalServerError)

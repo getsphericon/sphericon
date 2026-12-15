@@ -13103,11 +13103,11 @@ export type SitePreviewEmailInput = {
 };
 
 /**
- * A message's content on email rendered as a save would store it
+ * A message's content on email rendered as a send shows it
  */
 export type SitePreviewEmailResult = {
   /**
-   * HTML body with Liquid merge tags: the body a save of the same content would store
+   * HTML of the mail a marketing send of the content makes, with the sample merge data of a Test send, its footer, wrapped links and pixel inert (ADR 0256)
    */
   body: string;
 };
@@ -15833,6 +15833,16 @@ export type SiteUndoEmailChangeInput = {
 };
 
 /**
+ * What performing an unsubscribe came to
+ */
+export type SiteUnsubscribeResult = {
+  /**
+   * The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one was unsubscribed
+   */
+  test: boolean;
+};
+
+/**
  * Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export type SiteUpdateAutomationInput = {
@@ -18211,15 +18221,30 @@ export type TemplatePurpose = typeof TemplatePurpose[keyof typeof TemplatePurpos
 export type TestSendEmailBroadcastResult = {
   /**
    * The From address of the preview: the Workspace's own on a verified Sending domain, or else the
-   * System sender, which is not the address Contacts will see (ADR 0041).
+   * System sender, which is not the address Contacts will see (ADR 0041). It is the System
+   * sender's address exactly when `sender` is `system`.
    */
   from: EmailAddress;
+  /**
+   * The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256)
+   */
+  sender: TestSendSender;
   /**
    * true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):
    * the preview was captured there, not sent to the address named.
    */
   captured: boolean;
 };
+
+/**
+ * The sender that made a Test send (ADR 0256, ADR 0041)
+ */
+export const TestSendSender = { SYSTEM: 'system', INTEGRATION: 'integration' } as const;
+
+/**
+ * The sender that made a Test send (ADR 0256, ADR 0041)
+ */
+export type TestSendSender = typeof TestSendSender[keyof typeof TestSendSender];
 
 /**
  * Request body for sending a sample event to a webhook endpoint
@@ -21596,9 +21621,9 @@ export type SitePublicUnsubscribesPerformError = SitePublicUnsubscribesPerformEr
 
 export type SitePublicUnsubscribesPerformResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * The request has succeeded.
    */
-  204: void;
+  200: SiteUnsubscribeResult;
 };
 
 export type SitePublicUnsubscribesPerformResponse = SitePublicUnsubscribesPerformResponses[keyof SitePublicUnsubscribesPerformResponses];

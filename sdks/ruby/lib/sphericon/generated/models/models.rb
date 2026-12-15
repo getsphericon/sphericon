@@ -201,6 +201,7 @@ module Sphericon
       autoload :TelegramStepType, ::File.expand_path("telegram_step_type", __dir__)
       autoload :TemplatePurpose, ::File.expand_path("template_purpose", __dir__)
       autoload :TestSendEmailBroadcastInputChannel, ::File.expand_path("test_send_email_broadcast_input_channel", __dir__)
+      autoload :TestSendSender, ::File.expand_path("test_send_sender", __dir__)
       autoload :TestSendSmsBroadcastInputChannel, ::File.expand_path("test_send_sms_broadcast_input_channel", __dir__)
       autoload :TextOperator, ::File.expand_path("text_operator", __dir__)
       autoload :TextTestInputKind, ::File.expand_path("text_test_input_kind", __dir__)

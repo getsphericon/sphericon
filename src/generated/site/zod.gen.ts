@@ -3989,7 +3989,7 @@ export const zSitePreviewEmailInput = z.strictObject({
 });
 
 /**
- * A message's content on email rendered as a save would store it
+ * A message's content on email rendered as a send shows it
  */
 export const zSitePreviewEmailResult = z.object({
   body: z.string()
@@ -4927,6 +4927,13 @@ export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
  */
 export const zSiteUndoEmailChangeInput = z.strictObject({
   token: z.string()
+});
+
+/**
+ * What performing an unsubscribe came to
+ */
+export const zSiteUnsubscribeResult = z.object({
+  test: z.boolean()
 });
 
 /**
@@ -6011,10 +6018,16 @@ export const zSiteCreateTemplateInput = z.strictObject({
 });
 
 /**
+ * The sender that made a Test send (ADR 0256, ADR 0041)
+ */
+export const zTestSendSender = z.enum(['system', 'integration']);
+
+/**
  * What the Test send of an email broadcast did
  */
 export const zTestSendEmailBroadcastResult = z.object({
   from: zEmailAddress,
+  sender: zTestSendSender,
   captured: z.boolean()
 });
 
@@ -10840,9 +10853,9 @@ export const zSitePublicUnsubscribesPerformPath = z.object({
 });
 
 /**
- * There is no content to send for this request, but the headers may be useful.
+ * The request has succeeded.
  */
-export const zSitePublicUnsubscribesPerformResponse = z.void();
+export const zSitePublicUnsubscribesPerformResponse = zSiteUnsubscribeResult;
 
 /**
  * The request has succeeded.

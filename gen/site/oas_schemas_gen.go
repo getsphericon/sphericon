@@ -53384,10 +53384,11 @@ func (s *SitePreviewEmailInput) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 
-// A message's content on email rendered as a save would store it.
+// A message's content on email rendered as a send shows it.
 // Ref: #/components/schemas/SitePreviewEmailResult
 type SitePreviewEmailResult struct {
-	// HTML body with Liquid merge tags: the body a save of the same content would store.
+	// HTML of the mail a marketing send of the content makes, with the sample merge data of a Test send,
+	// its footer, wrapped links and pixel inert (ADR 0256).
 	Body string `json:"body"`
 }
 
@@ -53678,9 +53679,6 @@ type SitePublicConfirmationsPerformNoContent struct{}
 
 // SitePublicInvitationsAcceptOK is response for SitePublicInvitationsAccept operation.
 type SitePublicInvitationsAcceptOK struct{}
-
-// SitePublicUnsubscribesPerformNoContent is response for SitePublicUnsubscribesPerform operation.
-type SitePublicUnsubscribesPerformNoContent struct{}
 
 // Ref: #/components/schemas/SiteRecentActivity
 type SiteRecentActivity struct {
@@ -61863,6 +61861,24 @@ func (s *SiteUndoEmailChangeInput) SetToken(val string) {
 	s.Token = val
 }
 
+// What performing an unsubscribe came to.
+// Ref: #/components/schemas/SiteUnsubscribeResult
+type SiteUnsubscribeResult struct {
+	// The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one
+	// was unsubscribed.
+	Test bool `json:"test"`
+}
+
+// GetTest returns the value of Test.
+func (s *SiteUnsubscribeResult) GetTest() bool {
+	return s.Test
+}
+
+// SetTest sets the value of Test.
+func (s *SiteUnsubscribeResult) SetTest(val bool) {
+	s.Test = val
+}
+
 // Request body for updating a automation from the console: the /api body without its `revision`, which
 // a console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateAutomationInput
@@ -68982,8 +68998,12 @@ func (s *TemplatePurpose) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/TestSendEmailBroadcastResult
 type TestSendEmailBroadcastResult struct {
 	// The From address of the preview: the Workspace's own on a verified Sending domain, or else the
-	// System sender, which is not the address Contacts will see (ADR 0041).
+	// System sender, which is not the address Contacts will see (ADR 0041). It is the System sender's
+	// address exactly when `sender` is `system`.
 	From EmailAddress `json:"from"`
+	// The sender that made the Test send: the System sender, or the Integration the broadcast sends
+	// through (ADR 0256).
+	Sender TestSendSender `json:"sender"`
 	// True when the Integration the broadcast sends through keeps what it is sent (a Test inbox): the
 	// preview was captured there, not sent to the address named.
 	Captured bool `json:"captured"`
@@ -68992,6 +69012,11 @@ type TestSendEmailBroadcastResult struct {
 // GetFrom returns the value of From.
 func (s *TestSendEmailBroadcastResult) GetFrom() EmailAddress {
 	return s.From
+}
+
+// GetSender returns the value of Sender.
+func (s *TestSendEmailBroadcastResult) GetSender() TestSendSender {
+	return s.Sender
 }
 
 // GetCaptured returns the value of Captured.
@@ -69004,9 +69029,57 @@ func (s *TestSendEmailBroadcastResult) SetFrom(val EmailAddress) {
 	s.From = val
 }
 
+// SetSender sets the value of Sender.
+func (s *TestSendEmailBroadcastResult) SetSender(val TestSendSender) {
+	s.Sender = val
+}
+
 // SetCaptured sets the value of Captured.
 func (s *TestSendEmailBroadcastResult) SetCaptured(val bool) {
 	s.Captured = val
+}
+
+// The sender that made a Test send (ADR 0256, ADR 0041).
+// Ref: #/components/schemas/TestSendSender
+type TestSendSender string
+
+const (
+	TestSendSenderSystem      TestSendSender = "system"
+	TestSendSenderIntegration TestSendSender = "integration"
+)
+
+// AllValues returns all TestSendSender values.
+func (TestSendSender) AllValues() []TestSendSender {
+	return []TestSendSender{
+		TestSendSenderSystem,
+		TestSendSenderIntegration,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TestSendSender) MarshalText() ([]byte, error) {
+	switch s {
+	case TestSendSenderSystem:
+		return []byte(s), nil
+	case TestSendSenderIntegration:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TestSendSender) UnmarshalText(data []byte) error {
+	switch TestSendSender(data) {
+	case TestSendSenderSystem:
+		*s = TestSendSenderSystem
+		return nil
+	case TestSendSenderIntegration:
+		*s = TestSendSenderIntegration
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request body for sending a sample event to a webhook endpoint.

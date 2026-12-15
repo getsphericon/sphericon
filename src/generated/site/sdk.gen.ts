@@ -1214,7 +1214,8 @@ export const siteLegalDocumentsSignupItems = <ThrowOnError extends boolean = fal
 /**
  * Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the
  * mailbox provider one-click POST keeps using POST /e/u/{token}. Repeating it
- * is a no-op.
+ * is a no-op. The link of a Test send or a Preview is a test link: it records nothing and the
+ * result says `test`.
  */
 export const sitePublicUnsubscribesPerform = <ThrowOnError extends boolean = false>(options: Options<SitePublicUnsubscribesPerformData, ThrowOnError>): RequestResult<SitePublicUnsubscribesPerformResponses, SitePublicUnsubscribesPerformErrors, ThrowOnError> => (options.client ?? client).post<SitePublicUnsubscribesPerformResponses, SitePublicUnsubscribesPerformErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -2209,8 +2210,10 @@ export const siteEmailBroadcastsUpdate = <ThrowOnError extends boolean = false>(
 
 /**
  * Send a one-off rendered preview of an email broadcast to the address given, through the
- * broadcast's Integration, with sample merge data. It skips Send-eligibility and leaves no message
- * and no figure. While the Workspace has no verified Sending domain the preview goes from the
+ * broadcast's Integration, with sample merge data. It is the mail a send of the broadcast makes:
+ * the unsubscribe footer, the one-click header, the wrapped links and the open pixel, every token
+ * inert (ADR 0256). It skips Send-eligibility and leaves no message and no figure, and the answer
+ * names the `sender` that made it. While the Workspace has no verified Sending domain the preview goes from the
  * System sender and only to the asking User's own address (ADR 0041): another address is refused
  * with 400, the System sender's caps answer 429.
  */
@@ -3520,8 +3523,8 @@ export const siteDomainJoinSet = <ThrowOnError extends boolean = false>(options:
 
 /**
  * Render a message's content on email that is not saved, for its editor's Preview: the body a
- * save of the same document, style and preview text would store, from the same render. It writes
- * nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
+ * save of the same document, style and preview text would store, shown as a marketing send
+ * renders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
  * Every Member who may edit a message may preview it.
  */
 export const siteEmailPreviewRender = <ThrowOnError extends boolean = false>(options: Options<SiteEmailPreviewRenderData, ThrowOnError>): RequestResult<SiteEmailPreviewRenderResponses, SiteEmailPreviewRenderErrors, ThrowOnError> => (options.client ?? client).post<SiteEmailPreviewRenderResponses, SiteEmailPreviewRenderErrors, ThrowOnError>({

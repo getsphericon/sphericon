@@ -2,6 +2,7 @@ package outboundmessages_test
 
 import (
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -108,7 +109,13 @@ func TestAPreviewRendersAPlaceholderAndIssuesNothing(t *testing.T) {
 
 	msgs := env.CustomerMail.Messages()
 	require.Equal(t, []string{"me@example.com"}, testhelper.MailRecipients(msgs))
-	assert.Contains(t, msgs[0].HTML, outboundmessages.PreviewStartLink)
+	// The link is wrapped as in a send, by an inert token that redirects to the placeholder.
+	_, rest, ok := strings.Cut(msgs[0].HTML, "/e/c/")
+	require.True(t, ok)
+	click, err := env.Tracker.ReadClick(rest[:strings.IndexByte(rest, '"')])
+	require.NoError(t, err)
+	assert.True(t, click.Inert)
+	assert.Equal(t, outboundmessages.PreviewStartLink, click.Destination)
 	issued := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
 	assert.Empty(t, issued)
 }

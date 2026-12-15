@@ -219,14 +219,31 @@ model BroadcastFigures {
   failureRate: float32;
 }
 
+/** The sender that made a Test send (ADR 0256, ADR 0041) */
+enum TestSendSender {
+  /** The System sender stood in: the Workspace has no verified Sending domain and its Integration delivers outside */
+  system,
+
+  /** The Workspace's own Integration made it, whether it delivered outside or a Test inbox captured it */
+  integration,
+}
+
 /** What the Test send of an email broadcast did */
-@example(#{ from: "hello@example.com", captured: false })
+@example(#{
+  from: "hello@example.com",
+  captured: false,
+  sender: TestSendSender.integration,
+})
 model TestSendEmailBroadcastResult {
   /**
    * The From address of the preview: the Workspace's own on a verified Sending domain, or else the
-   * System sender, which is not the address Contacts will see (ADR 0041).
+   * System sender, which is not the address Contacts will see (ADR 0041). It is the System
+   * sender's address exactly when `sender` is `system`.
    */
   from: EmailAddress;
+
+  /** The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256) */
+  sender: TestSendSender;
 
   /**
    * true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):

@@ -784,10 +784,12 @@ type Invoker interface {
 	// SiteEmailBroadcastsTestSend invokes SiteEmailBroadcasts_testSend operation.
 	//
 	// Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
-	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
-	// While the Workspace has no verified Sending domain the preview goes from the System sender and only
-	// to the asking User's own address (ADR 0041): another address is refused with 400, the System
-	// sender's caps answer 429.
+	// Integration, with sample merge data. It is the mail a send of the broadcast makes: the unsubscribe
+	// footer, the one-click header, the wrapped links and the open pixel, every token inert (ADR 0256). It
+	// skips Send-eligibility and leaves no message and no figure, and the answer names the `sender` that
+	// made it. While the Workspace has no verified Sending domain the preview goes from the System sender
+	// and only to the asking User's own address (ADR 0041): another address is refused with 400, the
+	// System sender's caps answer 429.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
 	SiteEmailBroadcastsTestSend(ctx context.Context, request *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
@@ -801,9 +803,9 @@ type Invoker interface {
 	// SiteEmailPreviewRender invokes SiteEmailPreview_render operation.
 	//
 	// Render a message's content on email that is not saved, for its editor's Preview: the body a save of
-	// the same document, style and preview text would store, from the same render. It writes nothing. An
-	// invalid document or style is a 400 with every reason under its path, as a save's. Every Member who
-	// may edit a message may preview it.
+	// the same document, style and preview text would store, shown as a marketing send renders it (ADR
+	// 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400
+	// with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 	//
 	// POST /workspaces/{workspaceId}/email-preview
 	SiteEmailPreviewRender(ctx context.Context, request *SitePreviewEmailInput, params SiteEmailPreviewRenderParams) (*SitePreviewEmailResult, error)
@@ -1295,10 +1297,11 @@ type Invoker interface {
 	// SitePublicUnsubscribesPerform invokes SitePublicUnsubscribes_perform operation.
 	//
 	// Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-	// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op.
+	// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
+	// Preview is a test link: it records nothing and the result says `test`.
 	//
 	// POST /unsubscribes/{token}
-	SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) error
+	SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (*SiteUnsubscribeResult, error)
 	// SiteRuleFiringsList invokes SiteRuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first.
@@ -16904,10 +16907,12 @@ func (c *Client) sendSiteEmailBroadcastsGet(ctx context.Context, params SiteEmai
 // SiteEmailBroadcastsTestSend invokes SiteEmailBroadcasts_testSend operation.
 //
 // Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
-// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
-// While the Workspace has no verified Sending domain the preview goes from the System sender and only
-// to the asking User's own address (ADR 0041): another address is refused with 400, the System
-// sender's caps answer 429.
+// Integration, with sample merge data. It is the mail a send of the broadcast makes: the unsubscribe
+// footer, the one-click header, the wrapped links and the open pixel, every token inert (ADR 0256). It
+// skips Send-eligibility and leaves no message and no figure, and the answer names the `sender` that
+// made it. While the Workspace has no verified Sending domain the preview goes from the System sender
+// and only to the asking User's own address (ADR 0041): another address is refused with 400, the
+// System sender's caps answer 429.
 //
 // POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
 func (c *Client) SiteEmailBroadcastsTestSend(ctx context.Context, request *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error) {
@@ -17228,9 +17233,9 @@ func (c *Client) sendSiteEmailBroadcastsUpdate(ctx context.Context, request *Sit
 // SiteEmailPreviewRender invokes SiteEmailPreview_render operation.
 //
 // Render a message's content on email that is not saved, for its editor's Preview: the body a save of
-// the same document, style and preview text would store, from the same render. It writes nothing. An
-// invalid document or style is a 400 with every reason under its path, as a save's. Every Member who
-// may edit a message may preview it.
+// the same document, style and preview text would store, shown as a marketing send renders it (ADR
+// 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400
+// with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 //
 // POST /workspaces/{workspaceId}/email-preview
 func (c *Client) SiteEmailPreviewRender(ctx context.Context, request *SitePreviewEmailInput, params SiteEmailPreviewRenderParams) (*SitePreviewEmailResult, error) {
@@ -26617,15 +26622,16 @@ func (c *Client) sendSitePublicInvitationsLookup(ctx context.Context, params Sit
 // SitePublicUnsubscribesPerform invokes SitePublicUnsubscribes_perform operation.
 //
 // Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op.
+// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
+// Preview is a test link: it records nothing and the result says `test`.
 //
 // POST /unsubscribes/{token}
-func (c *Client) SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) error {
-	_, err := c.sendSitePublicUnsubscribesPerform(ctx, params)
-	return err
+func (c *Client) SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (*SiteUnsubscribeResult, error) {
+	res, err := c.sendSitePublicUnsubscribesPerform(ctx, params)
+	return res, err
 }
 
-func (c *Client) sendSitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (res *SitePublicUnsubscribesPerformNoContent, err error) {
+func (c *Client) sendSitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (res *SiteUnsubscribeResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePublicUnsubscribes_perform"),
 		semconv.HTTPRequestMethodKey.String("POST"),

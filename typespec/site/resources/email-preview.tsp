@@ -14,9 +14,9 @@ model SitePreviewEmailInput {
   doc: EmailBlock[];
 }
 
-/** A message's content on email rendered as a save would store it */
+/** A message's content on email rendered as a send shows it */
 model SitePreviewEmailResult {
-  /** HTML body with Liquid merge tags: the body a save of the same content would store */
+  /** HTML of the mail a marketing send of the content makes, with the sample merge data of a Test send, its footer, wrapped links and pixel inert (ADR 0256) */
   @untrusted
   body: string;
 }
@@ -26,8 +26,8 @@ model SitePreviewEmailResult {
 namespace SiteEmailPreview {
   /**
    * Render a message's content on email that is not saved, for its editor's Preview: the body a
-   * save of the same document, style and preview text would store, from the same render. It writes
-   * nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
+   * save of the same document, style and preview text would store, shown as a marketing send
+   * renders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
    * Every Member who may edit a message may preview it.
    */
   @post

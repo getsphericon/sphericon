@@ -13,8 +13,7 @@ const DOCTYPE = /^\s*<!doctype[^>]*>/i
 // render in quirks mode; the parser puts a meta that opens the document into the head.
 function frameDocument(html: string, shown: boolean): string {
   const doctype = DOCTYPE.exec(html)?.[0] ?? ''
-  const sizing = '<meta name="responsive-embedded-sizing" content="allow-origins=*">'
-  return doctype + (shown ? '' : POLICY) + sizing + html.slice(doctype.length)
+  return doctype + (shown ? '' : POLICY) + html.slice(doctype.length)
 }
 
 const loadsFromServer = (value: string | null) =>
@@ -64,8 +63,7 @@ export function MessageFrame({ html, title }: { html: string; title: string }) {
         srcDoc={frameDocument(html, shown)}
         sandbox=""
         w="100%"
-        mah={600}
-        styles={{ root: { frameSizing: 'content-height' } }}
+        h={600}
         bg="white"
         withBorder
         radius={0}

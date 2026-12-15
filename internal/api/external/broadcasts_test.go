@@ -145,6 +145,7 @@ func TestExternalBroadcastTestSendGoesToOneAddressOnly(t *testing.T) {
 
 	assert.Equal(t, externalapi.EmailAddress("hello@codebasics.dev"), res.From, "the answer names the From it went out from")
 	assert.False(t, res.Captured, "the Workspace's Integration delivers it")
+	assert.Equal(t, externalapi.TestSendSenderIntegration, res.Sender, "the Integration made it")
 	msgs := env.CustomerMail.Messages()
 	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 	assert.Equal(t, []string{"qa@test.dev"}, recipients)
@@ -165,6 +166,7 @@ func TestExternalBroadcastTestSendThroughATestInboxIsCaptured(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.True(t, res.Captured, "the Broadcast's Test inbox keeps it")
+	assert.Equal(t, externalapi.TestSendSenderIntegration, res.Sender, "the Test inbox's Integration took it")
 	assert.NotEmpty(t, res.From, "a captured preview still names the From it went out from")
 	assert.Empty(t, env.CustomerMail.Messages(), "nothing is delivered")
 }

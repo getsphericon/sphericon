@@ -19890,10 +19890,12 @@ func (s *Server) handleSiteEmailBroadcastsGetRequest(args [2]string, argsEscaped
 // handleSiteEmailBroadcastsTestSendRequest handles SiteEmailBroadcasts_testSend operation.
 //
 // Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
-// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
-// While the Workspace has no verified Sending domain the preview goes from the System sender and only
-// to the asking User's own address (ADR 0041): another address is refused with 400, the System
-// sender's caps answer 429.
+// Integration, with sample merge data. It is the mail a send of the broadcast makes: the unsubscribe
+// footer, the one-click header, the wrapped links and the open pixel, every token inert (ADR 0256). It
+// skips Send-eligibility and leaves no message and no figure, and the answer names the `sender` that
+// made it. While the Workspace has no verified Sending domain the preview goes from the System sender
+// and only to the asking User's own address (ADR 0041): another address is refused with 400, the
+// System sender's caps answer 429.
 //
 // POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
 func (s *Server) handleSiteEmailBroadcastsTestSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -20345,9 +20347,9 @@ func (s *Server) handleSiteEmailBroadcastsUpdateRequest(args [2]string, argsEsca
 // handleSiteEmailPreviewRenderRequest handles SiteEmailPreview_render operation.
 //
 // Render a message's content on email that is not saved, for its editor's Preview: the body a save of
-// the same document, style and preview text would store, from the same render. It writes nothing. An
-// invalid document or style is a 400 with every reason under its path, as a save's. Every Member who
-// may edit a message may preview it.
+// the same document, style and preview text would store, shown as a marketing send renders it (ADR
+// 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400
+// with every reason under its path, as a save's. Every Member who may edit a message may preview it.
 //
 // POST /workspaces/{workspaceId}/email-preview
 func (s *Server) handleSiteEmailPreviewRenderRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -33910,7 +33912,8 @@ func (s *Server) handleSitePublicInvitationsLookupRequest(args [1]string, argsEs
 // handleSitePublicUnsubscribesPerformRequest handles SitePublicUnsubscribes_perform operation.
 //
 // Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op.
+// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
+// Preview is a test link: it records nothing and the result says `test`.
 //
 // POST /unsubscribes/{token}
 func (s *Server) handleSitePublicUnsubscribesPerformRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -34001,7 +34004,7 @@ func (s *Server) handleSitePublicUnsubscribesPerformRequest(args [1]string, args
 
 	var rawBody []byte
 
-	var response *SitePublicUnsubscribesPerformNoContent
+	var response *SiteUnsubscribeResult
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -34023,7 +34026,7 @@ func (s *Server) handleSitePublicUnsubscribesPerformRequest(args [1]string, args
 		type (
 			Request  = struct{}
 			Params   = SitePublicUnsubscribesPerformParams
-			Response = *SitePublicUnsubscribesPerformNoContent
+			Response = *SiteUnsubscribeResult
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -34034,12 +34037,12 @@ func (s *Server) handleSitePublicUnsubscribesPerformRequest(args [1]string, args
 			mreq,
 			unpackSitePublicUnsubscribesPerformParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SitePublicUnsubscribesPerform(ctx, params)
+				response, err = s.h.SitePublicUnsubscribesPerform(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SitePublicUnsubscribesPerform(ctx, params)
+		response, err = s.h.SitePublicUnsubscribesPerform(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {

@@ -3935,7 +3935,7 @@
     "/unsubscribes/{token}": {
       "post": {
         "operationId": "SitePublicUnsubscribes_perform",
-        "description": "Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the\nmailbox provider one-click POST keeps using POST /e/u/{token}. Repeating it\nis a no-op.",
+        "description": "Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the\nmailbox provider one-click POST keeps using POST /e/u/{token}. Repeating it\nis a no-op. The link of a Test send or a Preview is a test link: it records nothing and the\nresult says `test`.",
         "parameters": [
           {
             "name": "token",
@@ -3947,8 +3947,15 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful."
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteUnsubscribeResult"
+                }
+              }
+            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -7718,7 +7725,7 @@
     "/workspaces/{workspaceId}/broadcasts/email/{id}/test-send": {
       "post": {
         "operationId": "SiteEmailBroadcasts_testSend",
-        "description": "Send a one-off rendered preview of an email broadcast to the address given, through the\nbroadcast's Integration, with sample merge data. It skips Send-eligibility and leaves no message\nand no figure. While the Workspace has no verified Sending domain the preview goes from the\nSystem sender and only to the asking User's own address (ADR 0041): another address is refused\nwith 400, the System sender's caps answer 429.",
+        "description": "Send a one-off rendered preview of an email broadcast to the address given, through the\nbroadcast's Integration, with sample merge data. It is the mail a send of the broadcast makes:\nthe unsubscribe footer, the one-click header, the wrapped links and the open pixel, every token\ninert (ADR 0256). It skips Send-eligibility and leaves no message and no figure, and the answer\nnames the `sender` that made it. While the Workspace has no verified Sending domain the preview goes from the\nSystem sender and only to the asking User's own address (ADR 0041): another address is refused\nwith 400, the System sender's caps answer 429.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -12283,7 +12290,7 @@
     "/workspaces/{workspaceId}/email-preview": {
       "post": {
         "operationId": "SiteEmailPreview_render",
-        "description": "Render a message's content on email that is not saved, for its editor's Preview: the body a\nsave of the same document, style and preview text would store, from the same render. It writes\nnothing. An invalid document or style is a 400 with every reason under its path, as a save's.\nEvery Member who may edit a message may preview it.",
+        "description": "Render a message's content on email that is not saved, for its editor's Preview: the body a\nsave of the same document, style and preview text would store, shown as a marketing send\nrenders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.\nEvery Member who may edit a message may preview it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -38551,11 +38558,11 @@
         "properties": {
           "body": {
             "type": "string",
-            "description": "HTML body with Liquid merge tags: the body a save of the same content would store",
+            "description": "HTML of the mail a marketing send of the content makes, with the sample merge data of a Test send, its footer, wrapped links and pixel inert (ADR 0256)",
             "x-untrusted": true
           }
         },
-        "description": "A message's content on email rendered as a save would store it"
+        "description": "A message's content on email rendered as a send shows it"
       },
       "SitePreviewSegmentInput": {
         "type": "object",
@@ -41939,6 +41946,17 @@
         "description": "Restore the login address using the recovery link mailed to the former address.",
         "additionalProperties": false
       },
+      "SiteUnsubscribeResult": {
+        "type": "object",
+        "required": ["test"],
+        "properties": {
+          "test": {
+            "type": "boolean",
+            "description": "The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one was unsubscribed"
+          }
+        },
+        "description": "What performing an unsubscribe came to"
+      },
       "SiteUpdateAutomationInput": {
         "type": "object",
         "properties": {
@@ -44669,11 +44687,15 @@
       },
       "TestSendEmailBroadcastResult": {
         "type": "object",
-        "required": ["from", "captured"],
+        "required": ["from", "sender", "captured"],
         "properties": {
           "from": {
             "$ref": "#/components/schemas/EmailAddress",
-            "description": "The From address of the preview: the Workspace's own on a verified Sending domain, or else the\nSystem sender, which is not the address Contacts will see (ADR 0041)."
+            "description": "The From address of the preview: the Workspace's own on a verified Sending domain, or else the\nSystem sender, which is not the address Contacts will see (ADR 0041). It is the System\nsender's address exactly when `sender` is `system`."
+          },
+          "sender": {
+            "$ref": "#/components/schemas/TestSendSender",
+            "description": "The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256)"
           },
           "captured": {
             "type": "boolean",
@@ -44684,9 +44706,15 @@
         "examples": [
           {
             "from": "hello@example.com",
-            "captured": false
+            "captured": false,
+            "sender": "integration"
           }
         ]
+      },
+      "TestSendSender": {
+        "type": "string",
+        "enum": ["system", "integration"],
+        "description": "The sender that made a Test send (ADR 0256, ADR 0041)"
       },
       "TestWebhookInput": {
         "type": "object",

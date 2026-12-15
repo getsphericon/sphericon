@@ -23,7 +23,7 @@ test('pressing Unsubscribe performs the opt-out through the contract and offers 
   worker.use(
     handleSitePublicUnsubscribesPerform(({ params }) => {
       calls.push(`performed ${params.token}`)
-      return new HttpResponse(null, { status: 204 })
+      return HttpResponse.json({ test: false })
     }),
   )
   const { screen, router } = await renderWithRouter(
@@ -54,7 +54,7 @@ test('shows the error state when the token is rejected', async () => {
 })
 
 test("a text's link speaks of text messages, a Telegram message's of Telegram messages", async () => {
-  worker.use(handleSitePublicUnsubscribesPerform(() => new HttpResponse(null, { status: 204 })))
+  worker.use(handleSitePublicUnsubscribesPerform(() => HttpResponse.json({ test: false })))
   const { screen } = await renderWithRouter(<Unsubscribe token="tok-1" channel="sms" />, mount)
 
   await expect
@@ -67,7 +67,7 @@ test("a text's link speaks of text messages, a Telegram message's of Telegram me
 })
 
 test("a Telegram message's link offers to leave all Telegram messages", async () => {
-  worker.use(handleSitePublicUnsubscribesPerform(() => new HttpResponse(null, { status: 204 })))
+  worker.use(handleSitePublicUnsubscribesPerform(() => HttpResponse.json({ test: false })))
   const { screen } = await renderWithRouter(
     <Unsubscribe token="tok-1" all="https://app.example/e/u/everything" channel="telegram" />,
     mount,
@@ -81,4 +81,16 @@ test("a Telegram message's link offers to leave all Telegram messages", async ()
   await expect
     .element(screen.getByRole('link', { name: 'Unsubscribe from all Telegram messages' }))
     .toHaveAttribute('href', 'https://app.example/e/u/everything')
+})
+
+test('the page of a test link says nothing was changed and offers no confirm button', async () => {
+  const { screen } = await renderWithRouter(<Unsubscribe token="tok-1" test />, mount)
+
+  await expect
+    .element(
+      screen.getByText('This was a test link. Nothing was changed and no one was unsubscribed.'),
+    )
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Unsubscribe' })).not.toBeInTheDocument()
+  await expectAccessible()
 })

@@ -43,10 +43,11 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 			c := env.ExternalWithToken(t, tc.bearer(env))
 
 			// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
-			_, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
+			res, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
 				externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
 
 			require.NoError(t, err)
+			assert.Equal(t, externalapi.TestSendSenderIntegration, res.Sender)
 			messages := env.CustomerMail.Messages()
 			recipients := lo.Map(messages, func(m messaging.EmailMessage, _ int) string { return m.To })
 			assert.Equal(t, []string{strings.ToLower(tc.to)}, recipients)

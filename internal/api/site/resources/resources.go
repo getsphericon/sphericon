@@ -520,6 +520,8 @@ type Converter interface {
 	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
 	// inbox captured it.
 	EmailTestSendResultToResource(source outboundmessages.Result) siteapi.TestSendEmailBroadcastResult
+	// goverter:enum:transform value
+	TestSenderToResource(source outboundmessages.TestSender) siteapi.TestSendSender
 
 	// An SMS Broadcast as SMS's own endpoints answer it (ADR 0210): the row by name, and beside it
 	// the View's figures and its progress while it is sending (ADR 0023).

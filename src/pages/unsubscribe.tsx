@@ -17,18 +17,21 @@ import { Route as doneRoute } from '../routes/unsubscribed.tsx'
 // keeps GET safe so email link scanners can't unsubscribe anyone. The mailbox
 // provider's one-click POST keeps using POST /e/u/{token}.
 export function UnsubscribePage() {
-  const { token, all, channel } = unsubscribeRoute.useSearch()
-  return <Unsubscribe token={token} all={all} channel={channel} />
+  const { token, all, channel, test } = unsubscribeRoute.useSearch()
+  return <Unsubscribe token={token} all={all} channel={channel} test={test} />
 }
 
 export function Unsubscribe({
   token,
   all,
   channel,
+  test,
 }: {
   token: string
   all?: string | undefined
   channel?: IntegrationChannel | undefined
+  // The link is a Test send's or a Preview's (ADR 0256): nothing is changed, so there is nothing to confirm.
+  test?: boolean | undefined
 }) {
   const { t } = useTranslation()
   const copy = useUnsubscribeCopy(channel)
@@ -46,16 +49,18 @@ export function Unsubscribe({
         <Stack align="center" gap="md">
           <PageHeader title={t(($) => $.unsubscribe.title)} />
           <Text c="dimmed" ta="center">
-            {copy.ask}
+            {test ? t(($) => $.unsubscribe.testLink) : copy.ask}
           </Text>
           {mutation.isError ? (
             <Alert color="red" title={t(($) => $.unsubscribe.errorTitle)} w="100%">
               {t(($) => $.unsubscribe.errorBody)}
             </Alert>
           ) : null}
-          <Button onClick={confirm} loading={mutation.isPending}>
-            {t(($) => $.unsubscribe.confirm)}
-          </Button>
+          {test ? null : (
+            <Button onClick={confirm} loading={mutation.isPending}>
+              {t(($) => $.unsubscribe.confirm)}
+            </Button>
+          )}
         </Stack>
       </Card>
     </CenteredLayout>

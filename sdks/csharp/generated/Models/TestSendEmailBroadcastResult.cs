@@ -28,7 +28,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("captured"); }
             set { BackingStore?.Set("captured", value); }
         }
-        /// <summary>The From address of the preview: the Workspace&apos;s own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041).</summary>
+        /// <summary>The From address of the preview: the Workspace&apos;s own on a verified Sending domain, or else theSystem sender, which is not the address Contacts will see (ADR 0041). It is the Systemsender&apos;s address exactly when `sender` is `system`.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? From
@@ -44,6 +44,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("from", value); }
         }
 #endif
+        /// <summary>The sender that made the Test send: the System sender, or the Integration the broadcast sends through (ADR 0256)</summary>
+        public global::Sphericon.Generated.Models.TestSendSender? Sender
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.TestSendSender?>("sender"); }
+            set { BackingStore?.Set("sender", value); }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.TestSendEmailBroadcastResult"/> and sets the default values.
         /// </summary>
@@ -72,6 +78,7 @@ namespace Sphericon.Generated.Models
             {
                 { "captured", n => { Captured = n.GetBoolValue(); } },
                 { "from", n => { From = n.GetStringValue(); } },
+                { "sender", n => { Sender = n.GetEnumValue<global::Sphericon.Generated.Models.TestSendSender>(); } },
             };
         }
         /// <summary>
@@ -83,6 +90,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("captured", Captured);
             writer.WriteStringValue("from", From);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.TestSendSender>("sender", Sender);
             writer.WriteAdditionalData(AdditionalData);
         }
     }
