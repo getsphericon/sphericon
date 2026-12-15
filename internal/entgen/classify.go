@@ -449,7 +449,7 @@ func (c *checker) resolveOwnerKeys(n *gen.Type) {
 			continue
 		}
 		c.s.owners = append(c.s.owners, schema.OwnerKeyColumns{
-			Table: n.Table(), Field: fk.StorageKey(), Owner: owner.Field().StorageKey(), Child: edge.Type.Table(), ChildOwner: childOwners[0].StorageKey(),
+			Table: n.Table(), Field: fk.StorageKey(), Owner: owner.Field().StorageKey(), Child: edge.Type.Table(), ChildOwner: childOwners[0].StorageKey(), OnUpdateCascade: key.OnUpdateCascade,
 		})
 	}
 }

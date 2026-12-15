@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/apitoken"
-	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
@@ -25,7 +24,6 @@ type OAuthRefreshTokenQuery struct {
 	order        []oauthrefreshtoken.OrderOption
 	inters       []Interceptor
 	predicates   []predicate.OAuthRefreshToken
-	withClient   *OAuthClientQuery
 	withAPIToken *ApiTokenQuery
 	modifiers    []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -62,28 +60,6 @@ func (_q *OAuthRefreshTokenQuery) Unique(unique bool) *OAuthRefreshTokenQuery {
 func (_q *OAuthRefreshTokenQuery) Order(o ...oauthrefreshtoken.OrderOption) *OAuthRefreshTokenQuery {
 	_q.order = append(_q.order, o...)
 	return _q
-}
-
-// QueryClient chains the current query on the "client" edge.
-func (_q *OAuthRefreshTokenQuery) QueryClient() *OAuthClientQuery {
-	query := (&OAuthClientClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(oauthrefreshtoken.Table, oauthrefreshtoken.FieldID, selector),
-			sqlgraph.To(oauthclient.Table, oauthclient.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, oauthrefreshtoken.ClientTable, oauthrefreshtoken.ClientColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
 }
 
 // QueryAPIToken chains the current query on the "api_token" edge.
@@ -300,24 +276,12 @@ func (_q *OAuthRefreshTokenQuery) Clone() *OAuthRefreshTokenQuery {
 		order:        append([]oauthrefreshtoken.OrderOption{}, _q.order...),
 		inters:       append([]Interceptor{}, _q.inters...),
 		predicates:   append([]predicate.OAuthRefreshToken{}, _q.predicates...),
-		withClient:   _q.withClient.Clone(),
 		withAPIToken: _q.withAPIToken.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
 		modifiers: append([]func(*sql.Selector){}, _q.modifiers...),
 	}
-}
-
-// WithClient tells the query-builder to eager-load the nodes that are connected to
-// the "client" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OAuthRefreshTokenQuery) WithClient(opts ...func(*OAuthClientQuery)) *OAuthRefreshTokenQuery {
-	query := (&OAuthClientClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withClient = query
-	return _q
 }
 
 // WithAPIToken tells the query-builder to eager-load the nodes that are connected to
@@ -409,8 +373,7 @@ func (_q *OAuthRefreshTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook
 	var (
 		nodes       = []*OAuthRefreshToken{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
-			_q.withClient != nil,
+		loadedTypes = [1]bool{
 			_q.withAPIToken != nil,
 		}
 	)
@@ -435,12 +398,6 @@ func (_q *OAuthRefreshTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withClient; query != nil {
-		if err := _q.loadClient(ctx, query, nodes, nil,
-			func(n *OAuthRefreshToken, e *OAuthClient) { n.Edges.Client = e }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withAPIToken; query != nil {
 		if err := _q.loadAPIToken(ctx, query, nodes, nil,
 			func(n *OAuthRefreshToken, e *ApiToken) { n.Edges.APIToken = e }); err != nil {
@@ -450,35 +407,6 @@ func (_q *OAuthRefreshTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook
 	return nodes, nil
 }
 
-func (_q *OAuthRefreshTokenQuery) loadClient(ctx context.Context, query *OAuthClientQuery, nodes []*OAuthRefreshToken, init func(*OAuthRefreshToken), assign func(*OAuthRefreshToken, *OAuthClient)) error {
-	ids := make([]int64, 0, len(nodes))
-	nodeids := make(map[int64][]*OAuthRefreshToken)
-	for i := range nodes {
-		fk := nodes[i].ClientID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(oauthclient.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "client_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
 func (_q *OAuthRefreshTokenQuery) loadAPIToken(ctx context.Context, query *ApiTokenQuery, nodes []*OAuthRefreshToken, init func(*OAuthRefreshToken), assign func(*OAuthRefreshToken, *ApiToken)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*OAuthRefreshToken)
@@ -536,9 +464,6 @@ func (_q *OAuthRefreshTokenQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != oauthrefreshtoken.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
-		}
-		if _q.withClient != nil {
-			_spec.Node.AddColumnOnce(oauthrefreshtoken.FieldClientID)
 		}
 		if _q.withAPIToken != nil {
 			_spec.Node.AddColumnOnce(oauthrefreshtoken.FieldAPITokenID)

@@ -79,10 +79,14 @@
   `mise run db:generate` turns an edge's `x_id` key into `(workspace_id, x_id)` → parent
   `(workspace_id, id)` and gives the parent that unique key (`internal/infra/devdb/tenantkeys.go`),
   with nothing to declare in the schema. The SQL it writes still needs the hand edit every migration
-  of a live table gets (the Squawk rules above): under `-- +goose NO TRANSACTION`, the parents'
-  unique keys built first and `CONCURRENTLY` (Atlas may write a key before the parent's unique key
-  it references), each foreign key added `NOT VALID` then `VALIDATE`d, and a dropped index last. The index that serves such an edge leads with `workspace_id`:
-  `index.Fields("workspace_id", "x_id")`, and a unique key over the edge column starts with
+  of a live table gets (the Squawk rules above, ADR 0033), in up to three files: the indexes built
+  first and `CONCURRENTLY` under `-- +goose NO TRANSACTION` (Atlas may write a key before the parent's
+  unique key it references), then each foreign key added `NOT VALID` in a migration that runs in a
+  transaction (`check:upgrade` refuses `ADD CONSTRAINT` under `NO TRANSACTION`: the runner bounds the
+  lock wait only inside a transaction), then a `NO TRANSACTION` migration that `VALIDATE`s it and
+  drops the indexes it makes redundant last (`firing_owner_key*.sql`; the two-file `message_owner_keys`
+  precedent is not an example: `check:upgrade` lints only the migrations a PR adds, so it never read that one).
+  The index that serves such an edge leads with `workspace_id`: `index.Fields("workspace_id", "x_id")`, and a unique key over the edge column starts with
   `workspace_id` too; `check:schema` names an edge without one (`fk-without-index`).
   An edge to a child of another entity of the same row carries `schema.OwnerKey{Field: "owner_id"}`
   (ADR 0250, `kinds.go`): the generator adds `(workspace_id, owner_id, x_id)` → the child's
@@ -104,7 +108,7 @@
   saying the same thing, so a mismatch does not compile (`outboundmessages.Ref`,
   `providers.Provider.Channel`). A schema declares no `entsql.Check` or `Checks`, and a migration
   adds no CHECK; river's tables keep their own.
-- **Copy an id whose relation cannot change by its meaning** (a version's owner, a token's client)
+- **Copy an id whose relation cannot change by its meaning** (a version's owner, an Enrollment's Automation)
   onto the rows that query by it: nothing ever has to be kept in sync, and the query needs no join.
   The copy is `Immutable()` and its field comment names what it copies. A relation that moves (which
   version is live) is a state on the row it describes, never a pointer to keep in sync.

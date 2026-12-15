@@ -232,8 +232,20 @@ func judgeEntry(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 }
 
 // recordSkip records the Contact's entry into the Automation of the origin o as skipped for the
-// reason, once per Automation and Event (or Firing): an entry handled again records nothing new.
+// reason, once per Automation and Event (or Firing): an entry handled again records nothing new. A
+// Firing the cause names belongs to the Contact (ADR 0250: the skipped entry's Contact and Firing are
+// two references no key compares, so this write does), and an entry on another Contact's Firing is
+// refused with errFiringOfAnotherContact. An Event or an occurrence names no Firing.
 func recordSkip(ctx context.Context, s *ent.Scoped, automationID, contactID int64, o origin, reason automationskippedentry.Reason) error {
+	if f, ok := o.Cause.(byFiring); ok {
+		firing, err := s.RuleFiring().Get(ctx, f.firingID)
+		if err != nil {
+			return err
+		}
+		if firing.ContactID != contactID {
+			return errFiringOfAnotherContact
+		}
+	}
 	create := s.AutomationSkippedEntry().Create().
 		SetAutomationID(automationID).
 		SetContactID(contactID).

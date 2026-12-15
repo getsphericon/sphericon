@@ -211,6 +211,7 @@ func TestRefreshRefusals(t *testing.T) {
 			f.Set("client_id", "someone-else")
 			return f
 		}(), "invalid_grant"},
+		"a grant with no client": {refreshForm(fixtures.NoClientRefreshToken), "invalid_grant"},
 		"wider scope": {func() url.Values {
 			f := refreshForm(fixtures.VehementOwnerRefreshToken)
 			f.Set("scope", "contacts:read contacts:write")
@@ -243,4 +244,23 @@ func TestAnExpiredRefreshTokenIsRefused(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 	refusal := decodeToken(t, rec)
 	assert.Equal(t, "invalid_grant", refusal.Error)
+}
+
+// Deleting an OAuth client removes its refresh tokens: its Agent connections go with it, and a
+// refresh token goes with its grant.
+func TestDeletingAnOAuthClientRemovesItsRefreshTokens(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	before, err := env.Unscoped.OAuthRefreshToken.Query().Where(oauthrefreshtoken.APITokenID(fixtures.VehementOwnerAgentConnectionID)).Exist(ctx)
+	require.NoError(t, err)
+	require.True(t, before)
+
+	// test writes: the delete of the client is the operation under test.
+	require.NoError(t, env.Unscoped.OAuthClient.DeleteOneID(fixtures.FixtureConnectorID).Exec(ctx))
+
+	after, err := env.Unscoped.OAuthRefreshToken.Query().Where(oauthrefreshtoken.APITokenID(fixtures.VehementOwnerAgentConnectionID)).Exist(ctx)
+	require.NoError(t, err)
+	assert.False(t, after)
+	rec := exchange(t, env, refreshForm(fixtures.VehementOwnerRefreshToken))
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
 }

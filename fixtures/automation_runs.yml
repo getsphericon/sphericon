@@ -4418,3 +4418,17 @@
   began_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{now}}'
+# Acme: the Enrollment of Alice in the course-completion Automation that her Rule Firing RuleFiringDone made (the Firing is
+# Alice's own, which the owner key on contact_id holds).
+- {
+    id: 55640, # fixture: AutomationRunCourseCompletionFromFiring
+    automation_id: 101,
+    version_id: 101,
+    contact_id: 1,
+    firing_id: 100,
+    ordinal: 1,
+    workspace_id: 1,
+    progress_state: completed,
+    created_at: '{{daysAgo 2}}',
+    updated_at: '{{daysAgo 1}}',
+  }

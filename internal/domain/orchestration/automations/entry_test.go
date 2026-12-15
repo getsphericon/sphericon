@@ -151,12 +151,12 @@ func enrollOnFiring(t *testing.T, env *testhelper.TestEnv, automationID, contact
 // checks records one skipped entry however often it runs.
 func TestTheSameFiringRunTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := contactIn(t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactDanielSqlID)
+	c := contactIn(t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)
 
 	enrolled := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringDoneID)
 	again := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringDoneID)
-	refused := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringPendingID)
-	refusedAgain := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringPendingID)
+	refused := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringOldID)
+	refusedAgain := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringOldID)
 
 	assert.True(t, enrolled)
 	assert.False(t, again)
@@ -167,7 +167,23 @@ func TestTheSameFiringRunTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *test
 	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringDoneID))}, firings)
 	skipped := skippedOf(t, env, fixtures.AutomationPaymentRecoveryID, c.ID)
 	skippedOn := skippedFirings(skipped)
-	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringPendingID))}, skippedOn)
+	require.Equal(t, []*int64{new(int64(fixtures.RuleFiringOldID))}, skippedOn)
 	assert.Nil(t, skipped[0].SourceID)
 	assert.Equal(t, automationskippedentry.ReasonActiveEnrollment, skipped[0].Reason)
+}
+
+// A skipped entry names the Firing that caused it, and the Firing belongs to the entry's Contact
+// (ADR 0250): the write that records a skip refuses a Firing of another Contact and records nothing,
+// where the one of the Contact's own is recorded (the test above). Alice is enrolled in the course-completion
+// Automation by her own Firing (a fixture), so a second entry is judged and skipped.
+func TestASkippedEntryOfAFiringOfAnotherContactIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	// test writes: EnrollOnRule is the operation under test; the Firing is another Contact's
+	_, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+		automations.EnrollOnRuleInput{AutomationID: fixtures.AutomationCourseCompletionID, ContactID: fixtures.ContactAliceID, FiringID: fixtures.RuleFiringPendingID, SourceID: "evt-not-stored"})
+
+	require.ErrorContains(t, err, "belongs to another Contact")
+	skipped := skippedOf(t, env, fixtures.AutomationCourseCompletionID, fixtures.ContactAliceID)
+	assert.Empty(t, skipped)
 }
