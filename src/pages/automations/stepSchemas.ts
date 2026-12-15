@@ -1,5 +1,6 @@
 import * as z from 'zod'
 
+import { SetFieldValueKind } from '../../generated/site/types.gen.ts'
 import {
   zApplyTagStepInput,
   zAutomationHttpHeader,
@@ -57,7 +58,7 @@ export const stepSchemas = {
   set_field: z
     .object({
       field: z.string(),
-      write: z.enum(['literal', 'clear', 'property']),
+      write: z.enum(SetFieldValueKind),
       literal: z.unknown(),
       source: z.object({ kind: z.literal('trigger') }),
       key: z.string(),
