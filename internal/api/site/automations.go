@@ -7,7 +7,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -126,11 +125,10 @@ func (h *Handlers) SiteAutomationsDeactivate(ctx context.Context, params siteapi
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(off.Automation)
+	res, err := mapper.AutomationDeactivatedToResource(off)
 	if err != nil {
 		return nil, err
 	}
-	res.Ended = siteapi.NewOptInt32(narrow.Int32(off.Ended))
 	return &res, nil
 }
 

@@ -822,9 +822,19 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map LiveVersion Live | automationVersionOrNull
 	// goverter:map DraftVersion Draft | automationVersionOrNull
-	// Only Deactivate answers the Enrollments it ended: its handler sets them.
-	// goverter:ignore Ended
+	// Only a Deactivate answers the Enrollments it ended (AutomationDeactivatedToResource).
+	// goverter:map Ended | noEnded
 	AutomationToResource(source *ent.Automation) (externalapi.AutomationResource, error)
+	// An Automation Deactivate answers, with how many Enrollments it ended (ADR 0212).
+	// goverter:autoMap Automation
+	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
+	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
+	// goverter:map Ended | endedCount
+	AutomationDeactivatedToResource(source automations.Deactivated) (externalapi.AutomationResource, error)
+	// An Automation a Deactivate answers: its Revision is the ETag (ADR 0222).
+	// goverter:map . ETag | deactivatedETag
+	// goverter:map . Response | automationDeactivatedResource
+	AutomationDeactivated(source automations.Deactivated) (externalapi.AutomationsGetOKHeaders, error)
 	// goverter:useEmptyOnNil:slice
 	AutomationsToResources(source []*ent.Automation) ([]externalapi.AutomationResource, error)
 	// The stored definition string (the executor's JSON format) is decoded into the typed steps
@@ -1474,9 +1484,24 @@ func telegramResourceChannel(channels.Channel) externalapi.TelegramBroadcastReso
 	return externalapi.TelegramBroadcastResourceChannelTelegram
 }
 
+// noEnded is the Enrollments ended of an Automation that is not the answer of a Deactivate: unset.
+func noEnded() externalapi.OptInt32 { return externalapi.OptInt32{} }
+
+// endedCount is the Enrollments a Deactivate ended, as the resource answers them.
+func endedCount(n int) externalapi.OptInt32 { return externalapi.NewOptInt32(narrow.Int32(n)) }
+
 // automationResource is an Automation as its resource, which the wrappers of an answer carry.
 func automationResource(c Converter, a *ent.Automation) (externalapi.AutomationResource, error) {
 	return c.AutomationToResource(a)
+}
+
+// deactivatedETag is the ETag of the Automation a Deactivate answers: its Revision (ADR 0222).
+func deactivatedETag(d automations.Deactivated) string { return etag.Of(d.Automation.Revision) }
+
+// automationDeactivatedResource is what a Deactivate answered as its resource, which the wrapper of
+// the answer carries.
+func automationDeactivatedResource(c Converter, d automations.Deactivated) (externalapi.AutomationResource, error) {
+	return c.AutomationDeactivatedToResource(d)
 }
 
 // ruleResource is a Rule as its resource, which the wrappers of an answer carry.

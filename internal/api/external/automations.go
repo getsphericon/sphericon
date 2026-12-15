@@ -8,7 +8,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -105,12 +104,7 @@ func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationETagged(off.Automation)
-	if err != nil {
-		return nil, err
-	}
-	res.Response.Ended = externalapi.NewOptInt32(narrow.Int32(off.Ended))
-	return &res, nil
+	return answered(mapper.AutomationDeactivated(off))
 }
 
 // AutomationsReport reads the engagement of the Automation's emails and its results over the
