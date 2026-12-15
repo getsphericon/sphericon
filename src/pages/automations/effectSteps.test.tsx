@@ -295,3 +295,65 @@ test("a refused save shows the server's error on the node and in its panel", asy
   await expect.element(nodeButton(screen, 'Set a field', refusal)).toBeVisible()
   await expect.element(panel.getByText(refusal)).toBeVisible()
 })
+
+// The HTTP steps that can come before a node are sources of its Set field and merge tags of its
+// Notify (ADR 0161); one after it is not.
+const COUPON: AutomationStep = {
+  id: stepId(40),
+  type: 'http',
+  name: 'coupon',
+  url: '',
+  headers: [],
+  body: '{}',
+  secret: '',
+  hasSecret: false,
+}
+
+test('a Set field offers the response of an HTTP step before it as a source and saves it', async () => {
+  const { screen, saved } = await editing([COUPON])
+
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: 'Set a field' }).click()
+  const panel = panelOf(screen, 'Set a field')
+  await panel.getByRole('combobox', { name: 'Custom field' }).click()
+  await screen.getByRole('option', { name: 'Plan' }).click()
+  await panel.getByRole('combobox', { name: 'Write' }).click()
+  await screen.getByRole('option', { name: 'A property of the event' }).click()
+  await panel.getByRole('combobox', { name: 'Source' }).click()
+  await screen.getByRole('option', { name: 'The response of the HTTP step coupon' }).click()
+  await panel.getByRole('textbox', { name: 'Event property' }).fill('code')
+  await save(screen)
+
+  await expect.poll(saved).toMatchObject([
+    [
+      COUPON,
+      {
+        type: 'set_field',
+        value: { kind: 'property', subject: { kind: 'http', name: 'coupon' }, key: 'code' },
+      },
+    ],
+  ])
+})
+
+test('a Notify offers the status of an HTTP step before it, and none of one after it', async () => {
+  const { screen } = await editing([COUPON])
+
+  await screen.getByRole('button', { name: 'Add a step before Call a URL' }).click()
+  await screen.getByRole('menuitem', { name: 'Notify the team' }).click()
+  await panelOf(screen, 'Notify the team')
+    .getByRole('button', { name: 'Insert a merge tag' })
+    .click()
+  await expect.element(screen.getByRole('menuitem', { name: 'first_name' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'http.coupon.status' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('menuitem', { name: 'first_name' }).click()
+
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: 'Notify the team' }).click()
+  await screen
+    .getByRole('region', { name: 'Notify the team' })
+    .getByRole('button', { name: 'Insert a merge tag' })
+    .click()
+  await expect.element(screen.getByRole('menuitem', { name: 'http.coupon.status' })).toBeVisible()
+})

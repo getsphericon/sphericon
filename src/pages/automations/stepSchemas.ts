@@ -7,6 +7,7 @@ import {
   zNotifyStepInput,
   zRemoveTagStepInput,
   zSigningSecret,
+  zStepPropertySourceInput,
   zStepName,
   zWaitStepInput,
 } from '../../generated/site/zod.gen.ts'
@@ -60,7 +61,7 @@ export const stepSchemas = {
       field: z.string(),
       write: z.enum(SetFieldValueKind),
       literal: z.unknown(),
-      source: z.object({ kind: z.literal('trigger') }),
+      source: zStepPropertySourceInput,
       key: z.string(),
     })
     .superRefine((draft, context) => {

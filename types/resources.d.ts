@@ -713,6 +713,7 @@ export default interface Resources {
         "propertyKeyHint": "The key of one property of the source event. A property the event lacks skips the step.",
         "propertyKeyLabel": "Event property",
         "sourceEvent": "The event that started the automation",
+        "sourceHttp": "The response of the HTTP step {{name}}",
         "sourceLabel": "Source"
       },
       "setFieldNodeDescription": "Give a custom field of the contact a value, or clear it",

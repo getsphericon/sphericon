@@ -14,7 +14,7 @@ import { zNotifyStepInput, zSiteAutomationsListQuery } from '../../generated/sit
 import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { maxItemsOf, maxPageSize } from '../../utils/bounds.ts'
-import { CONTACT_TAGS, EVENT, insertTag } from '../../utils/mergeTags.ts'
+import { CONTACT_TAGS, EVENT, httpResponse, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { EditedStep } from './definition.ts'
 import { stepSchemas } from './stepSchemas.ts'
@@ -67,8 +67,28 @@ export function EnrollForm({ step, onEdit }: EffectFormProps<'enroll'>) {
   )
 }
 
+type Source = StepOf<'set_field'>['draft']['source']
+
+const HTTP_PREFIX = httpResponse('')
+
+// The picker's value of a source as the draft holds it, and back: the Event is `event`, an HTTP
+// step's response `http.<name>`, as a message reads them (mergeTags.ts). A new source kind adds its
+// pair here.
+function sourceValue(source: Source): string {
+  return source.kind === 'trigger' ? EVENT : httpResponse(source.name)
+}
+
+function sourceOf(value: string): Source | null {
+  if (value === EVENT) {
+    return { kind: 'trigger' }
+  }
+  return value.startsWith(HTTP_PREFIX)
+    ? { kind: 'http', name: value.slice(HTTP_PREFIX.length) }
+    : null
+}
+
 // A Set field's panel: a Custom field of the catalogue, a literal fit for its type, a clear, or a
-// property of a source Event (`bound.sources`, effectSources.ts). A write reads the draft of its own
+// property of a source (`bound.sources`, effectSources.ts). A write reads the draft of its own
 // kind and ignores the others.
 export function SetFieldForm({
   step,
@@ -86,7 +106,10 @@ export function SetFieldForm({
   const fields = catalogue.data?.items ?? []
   const sources = bound.sources.map((source) => ({
     value: source,
-    label: source === EVENT ? t(($) => $.automations.setField.sourceEvent) : source,
+    label:
+      source === EVENT
+        ? t(($) => $.automations.setField.sourceEvent)
+        : t(($) => $.automations.setField.sourceHttp, { name: source.slice(HTTP_PREFIX.length) }),
   }))
 
   return (
@@ -146,11 +169,11 @@ export function SetFieldForm({
                       label={t(($) => $.automations.setField.sourceLabel)}
                       allowDeselect={false}
                       data={sources}
-                      // The one source kind the contract admits is the Event (`trigger`); a new kind adds its own value here.
-                      value={EVENT}
+                      value={sourceValue(source.state.value)}
                       onChange={(picked) => {
-                        if (picked === EVENT) {
-                          source.handleChange({ kind: 'trigger' })
+                        const chosen = picked === null ? null : sourceOf(picked)
+                        if (chosen !== null) {
+                          source.handleChange(chosen)
                         }
                       }}
                     />

@@ -21,9 +21,9 @@ import type {
   EventMatcherInput,
   MessageEngagement,
   MessageStyle,
-  SetFieldPropertyInput,
-  SetFieldValue,
-  SetFieldValueInput,
+  SetFieldStepPropertyInput,
+  SetFieldStepValue,
+  SetFieldStepValueInput,
   TelegramButton,
   WaitForEventAwaitsInput,
   WaitForEventConditionInput,
@@ -119,9 +119,9 @@ export interface StepDrafts {
   // the Enrollment began with) and its key as typed.
   set_field: {
     field: string
-    write: SetFieldValueInput['kind']
+    write: SetFieldStepValueInput['kind']
     literal: unknown
-    source: SetFieldPropertyInput['subject']
+    source: SetFieldStepPropertyInput['subject']
     key: string
   }
   // The Memberships to mail (none while blank; one who left stays listed until the Step is saved
@@ -366,7 +366,7 @@ function flowStepOf(step: AutomationStep): FlowStep {
 }
 
 // The draft of a Set field's stored write: its own kind's, and the other kinds' new.
-function setFieldDraftOf(field: string, value: SetFieldValue): StepDrafts['set_field'] {
+function setFieldDraftOf(field: string, value: SetFieldStepValue): StepDrafts['set_field'] {
   const blank = { ...newSetFieldDraft(), field, write: value.kind }
   switch (value.kind) {
     case 'literal':
@@ -705,7 +705,7 @@ function stepInputOf(step: EditedStep): AutomationStepInput | null {
 }
 
 // What a Set field's draft writes, by its kind of write: the other kinds' drafts are not sent.
-function setFieldValueOf(draft: StepDrafts['set_field']): SetFieldValueInput {
+function setFieldValueOf(draft: StepDrafts['set_field']): SetFieldStepValueInput {
   switch (draft.write) {
     case 'literal':
       return { kind: 'literal', value: draft.literal }
