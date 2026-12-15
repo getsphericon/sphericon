@@ -90,7 +90,7 @@ func TestReviewDraftTakesTheADRsOfItsTitleAndOfItsParentSpecAsItsOwn(t *testing.
 
 func TestReviewDraftHoldsAHandOffToASlicedSpec(t *testing.T) {
 	const spec = "## User Stories\n\n## Implementation Decisions"
-	tickets := tracked{bodies: map[int]string{10: spec}, slices: map[int][]int{10: {11}}}
+	tickets := tracked{open: []int{10, 11}, bodies: map[int]string{10: spec}, slices: map[int][]int{10: {11}}}
 	report := ticketcheck.ReviewDraft(ticketcheck.Issue{Body: "Whichever lands second: this ticket or #10.\n"}, nil, tickets)
 	require.Equal(t, []string{"the hand-off names sliced spec #10: name the sub-issue that builds the part"}, report.Lines())
 }

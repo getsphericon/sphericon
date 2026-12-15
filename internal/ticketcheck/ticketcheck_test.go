@@ -339,7 +339,13 @@ func TestCommentNamesEveryFindingAndTheWayOut(t *testing.T) {
 
 func TestReviewHandOffNamesTheTicketThatBuildsThePart(t *testing.T) {
 	const spec = "## User Stories\n\n## Implementation Decisions"
-	tickets := tracked{bodies: map[int]string{10: spec, 20: spec}, slices: map[int][]int{10: {11}, 30: {31}}}
+	// #40 is a sliced spec that is closed: the part it names is on main, so the hand-off keeps no one
+	// from the ticket.
+	tickets := tracked{
+		open:   []int{10, 11, 20, 30, 31},
+		bodies: map[int]string{10: spec, 20: spec, 40: spec},
+		slices: map[int][]int{10: {11}, 30: {31}, 40: {41}},
+	}
 	for _, tc := range []struct {
 		body  string
 		fails bool
@@ -350,6 +356,7 @@ func TestReviewHandOffNamesTheTicketThatBuildsThePart(t *testing.T) {
 		{"Whichever lands second: this ticket or #20.", false},
 		{"Whichever lands second: this ticket or #30.", false},
 		{"Whichever lands second: this ticket or #30.\nSee also #10.", false},
+		{"Whichever lands second: this ticket or #40.", false},
 	} {
 		t.Run(tc.body, func(t *testing.T) {
 			report := ticketcheck.Review(ticketcheck.Issue{Body: tc.body}, nil, tickets)

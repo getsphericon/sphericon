@@ -54,7 +54,7 @@ func newRoot() *cli.Command {
 			},
 			{
 				Name:      "issues",
-				Usage:     "the named issues, or every open ready-for-agent issue, build on built ADRs, carry a native edge for each `Blocked by` issue, are sliced when a spec, and name the implementing sub-issue in hand-offs to sliced specs",
+				Usage:     "the named issues, or every open ready-for-agent issue, build on built ADRs, carry a native edge for each `Blocked by` issue, are sliced when a spec, and name the implementing sub-issue in hand-offs to open sliced specs",
 				ArgsUsage: "[<number>...]",
 				Flags: []cli.Flag{&cli.BoolFlag{
 					Name:  flagApply,

@@ -439,7 +439,9 @@ func handOffSpecs(body string, tickets Tickets) []int {
 	for _, n := range handOffTargets(body) {
 		children := tickets.SubIssues(n)
 		body := tickets.Body(n)
-		slicedSpec := len(children) > 0 && isSpec(body)
+		// A closed spec's parts are on main: the hand-off has landed on its other side, and the ticket
+		// does its own part with nothing left to name.
+		slicedSpec := len(children) > 0 && isSpec(body) && tickets.State(n) == Open
 		if slicedSpec && !slices.Contains(specs, n) {
 			specs = append(specs, n)
 		}
