@@ -1,10 +1,12 @@
 ---
-status: accepted
+status: superseded in part by ADR 0260 (the Export streams, their Removals and the exported-row rules are removed)
 build: [2607, 2619, 2620, 2621, 2622, 2623]
-terms: [Removal]
 ---
 
 # An exported row changes only by a write of its own
+
+> **Superseded in part by [[0260-export-streams-are-removed]]:** the Export streams, and with them the
+> Removals and Erasures tombstones, are removed; what this ADR decides for the exported rows no longer applies.
 
 > Amends [[0045-export-streams-are-a-pull-api-with-a-time-cursor]]: what moves a row's cursor, which
 > Outbound messages the stream carries, and how a removed Event is announced.

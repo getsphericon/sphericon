@@ -1,8 +1,11 @@
 ---
-status: accepted
+status: superseded by ADR 0260 (Export streams are removed)
 ---
 
 # Export streams: a pull API with a time cursor, in Enterprise
+
+> **Superseded by [[0260-export-streams-are-removed]]:** the Export streams, and with them the Erasures and Removals
+> tombstones and the `written_xid` column, are removed.
 
 > Amended by [[0251-an-export-stream-reads-up-to-the-oldest-running-transaction]]: the cursor is the
 > writing transaction's id read up to the oldest running transaction, and pages do not overlap.

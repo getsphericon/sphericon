@@ -26,8 +26,7 @@ through `Bus.RecordAuditIn`; `events.ExplicitAuditActions` lists its actions. Ma
 have no scope to take the actor from (a User's action goes to each of their Workspaces, a
 suspension names its Staff actor), so the scoped client has no recorder of its own. `ee.New`
 takes the bus for the export: the bus is built first, with the Edition's hooks from `ee.Hooks`.
-The Enterprise consumers of the domain events (`ee/jobs.EventConsumers`: the Audit log's and the
-Erasures stream's) are registered on the bus beside core's; their workers come with the
+The Enterprise consumers of the domain events (`ee/jobs.EventConsumers`: the Audit log's) are registered on the bus beside core's; their workers come with the
 Enterprise job runner's `Extension`. In tests no River runtime works the queue, so call
 `env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)` to work the jobs a publish inserted.
 **Audit capture in the scoped client (ADR 0022):** an `*ent.Scoped` carries its actor
@@ -53,8 +52,7 @@ The same rule places a package: one that owns a table is a domain module in the 
 it targets, an operation belongs to the module that owns its subject and is a use case only by
 the test of ADR 0112, and a package that is both is split.
 Identity: `servicecredentials` (the Service credentials, with their scope vocabulary generated
-from the service contract). Insights: `auditentries` (the Audit entries), `erasures` (the Erasures
-rows), `removals` (the Removals rows), `usages` (the Usage rows) and `abusedetector` (the Abuse detector: its limits, its reading
+from the service contract). Insights: `auditentries` (the Audit entries), `usages` (the Usage rows) and `abusedetector` (the Abuse detector: its limits, its reading
 of a Workspace's standing and its hourly pass, which warns and freezes through `workspaces`,
 `memberships` and `suspension` across every Workspace, ADR 0112), which hold the raw client, and
 the Workspace oversight (`workspaceoversight`, which holds it too: the Staff console's Enterprise
@@ -62,7 +60,7 @@ sections and the service endpoints over suspension, holds, the Audit log, Usage,
 detector and the service feeds; a module of the top of insights, since each of its operations
 calls one module and what it owns is the rules of looking across Workspaces). The use case (an
 isolated instance of `ee-usecase`, holding the raw client):
-`auditlogretention` (the advanced-retention prune over `workspaces` and the Audit log). The `export` license gate is the Edition's own (`ee.ExportStreams`).
+`auditlogretention` (the advanced-retention prune over `workspaces` and the Audit log).
 An Enterprise domain module imports the core's modules of its context and the contexts below
 and the Enterprise modules of those contexts, never a module above nor a use case; an Enterprise
 use case imports domain modules only, never an unchecked operation of the core (`domain-<context>-unchecked`
