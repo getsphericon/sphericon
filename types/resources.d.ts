@@ -2502,6 +2502,7 @@ export default interface Resources {
           "7d": "Under each figure: the previous 7 days and the change since",
           "90d": "Under each figure: the previous 90 days and the change since"
         },
+        "revenue": "Revenue",
         "title": "Channels",
         "total": "Total"
       },
@@ -2521,8 +2522,6 @@ export default interface Resources {
       "revenue": {
         "changeCurrency": "Change the reporting currency",
         "credited": "Credited to messages",
-        "creditedOrders": "{{count, number}} order" | "{{count, number}} orders",
-        "creditedThrough": "Credited through {{channel}}",
         "loadError": "Failed to load revenue",
         "note": "This is the revenue of the orders sent to Sphericon, not of your shop",
         "orders": "Orders",

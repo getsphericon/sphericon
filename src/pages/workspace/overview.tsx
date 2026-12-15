@@ -1,6 +1,7 @@
 import { Box, Group, SegmentedControl, Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -37,6 +38,12 @@ export function OverviewPage() {
   const { workspaceId } = overviewRoute.useParams()
   const range = overviewRoute.useSearch({ select: (search) => search.range })
   const navigate = useNavigate({ from: overviewRoute.fullPath })
+  // The blocks read the period a render behind the control: the router's search is an external
+  // store, so a new period renders at once and not in a transition, and the blocks' boundaries
+  // would fall back to their skeletons, shrinking the page and losing the scroll. The deferred
+  // period keeps the figures of the old one on screen until the new one's are in (React's
+  // useDeferredValue, "Showing stale content while fresh content is loading").
+  const blocksRange = useDeferredValue(range)
 
   return (
     // The page's header keeps its own margin: the sections' gap is between the sections.
@@ -52,11 +59,11 @@ export function OverviewPage() {
           <UnfinishedChecklist workspaceId={workspaceId} />
         </QueryBoundary>
 
-        <SendsBlock workspaceId={workspaceId} range={range} />
+        <SendsBlock workspaceId={workspaceId} range={blocksRange} />
 
         <FiguresBlock
           workspaceId={workspaceId}
-          range={range}
+          range={blocksRange}
           periodControl={
             <Group>
               <SegmentedControl<SiteAnalyticsRange>
@@ -71,7 +78,7 @@ export function OverviewPage() {
           }
         />
 
-        <RevenueBlock workspaceId={workspaceId} range={range} />
+        <RevenueBlock workspaceId={workspaceId} range={blocksRange} />
       </Stack>
     </Box>
   )

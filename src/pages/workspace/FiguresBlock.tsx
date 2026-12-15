@@ -59,13 +59,14 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
   )
 }
 
-// FiguresBlock is the overview's Channels and audience for the page's period; a new period starts
-// over, so a failed one does not stay on screen.
+// FiguresBlock is the overview's Channels and audience for the page's period. A new period keeps
+// the figures shown until its own are in (the page defers it), and clears a failed one, so its
+// alert does not stay on screen.
 export function FiguresBlock({ workspaceId, range, periodControl }: FiguresProps) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
-      key={range}
+      resetKeys={[range]}
       fallback={<BlockSkeleton />}
       errorTitle={t(($) => $.overview.figuresLoadError)}
     >
