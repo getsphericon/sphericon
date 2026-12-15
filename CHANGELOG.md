@@ -1,5 +1,57 @@
 # Changelog
 
+## [0.15.0](https://github.com/getsphericon/sphericon/compare/v0.14.0...v0.15.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sending:** the delivery webhook's `bounceKind` may be `sender`, a `generic` source's `hard: true` with a sender's code no longer suppresses, and a send SES refused from its own suppression list is `email.dropped`. Upgrade: handle `bounceKind: sender` in a webhook consumer as a fine address, and expect `email.dropped` for a send SES refused from its own suppression list. Past Events and Suppressions stay: to find addresses suppressed by a sender's code, list the `email.bounced` Events whose `statusCode` starts with `5.7.` and lift the Suppressions you choose by hand.
+* **broadcasts:** Schedule of a Broadcast takes `schedule`, a union discriminated by `kind`, in place of `scheduledAt`, and a Broadcast answers `schedule` in place of `scheduledAt` on /api and MCP. Upgrade: run sphericon migrate; send `{"schedule": {"kind": "moment", "at": "<timestamp>"}}` to Schedule instead of `{"scheduledAt": "<timestamp>"}`, and read a Broadcast's `schedule` (an object with `kind`, or null) instead of `scheduledAt`.
+* **schema:** oauth_refresh_tokens.client_id is dropped. It held no fact the grant's API token does not, so no data is lost. Upgrade: run sphericon migrate; the migration drops oauth_refresh_tokens.client_id, which held only a copy of the grant's client.
+* **automations:** a Rule's `enroll_automation` Action is renamed `enroll` on /api, /site and MCP, and a Rule's Actions are a union discriminated by `type`. Upgrade: run sphericon migrate, which migrates the stored Rules; send `enroll` instead of `enroll_automation` in a Rule's Actions.
+* **sending:** Presets are removed. SPHERICON_PRESETS_DIR, the sphericon preset commands, the Presets list endpoints and the presets_list MCP tool no longer exist; an Integration's preset and params are replaced by inbound. Upgrade: remove SPHERICON_PRESETS_DIR from the environment, and set each Integration's inbound adapter and its settings in the console or through inbound in the API.
+* **export:** the Export streams, the `export:read` token scope and the `export` license feature are removed. Upgrade: stop reading /api/export/* and drop `export:read` from any API token; the migration drops the erasures and removals tables.
+
+### Features
+
+* **automations:** add the set field, enroll and notify steps and rule actions (ADR 0125) ([a2a564a](https://github.com/getsphericon/sphericon/commit/a2a564a368d0fb9a1038ab05bd8f9cc20482f1e8))
+* **broadcasts:** schedule a Broadcast for a local time in each Recipient's zone (ADR 0157) ([057f5d9](https://github.com/getsphericon/sphericon/commit/057f5d96f4d57b60321e9bc925f00d754446ba54))
+* compare a Split's paths with the first by an always-valid test (ADR 0192) ([#2752](https://github.com/getsphericon/sphericon/issues/2752)) ([b9128d8](https://github.com/getsphericon/sphericon/commit/b9128d852faf1324a330aca55eec7185ef97ab81))
+* **console:** group the pickers of Event actions by channel, the custom events last ([#2747](https://github.com/getsphericon/sphericon/issues/2747)) ([1a0e3a0](https://github.com/getsphericon/sphericon/commit/1a0e3a0f51e52ae9d8cd42374eb6819a307f01df))
+* **console:** show an Event source's connection status beside its platform ([411b956](https://github.com/getsphericon/sphericon/commit/411b9562ab70452580cab431bb5ab1a8ca15146c))
+* **contacts:** the customer's server changes a Contact's email and phone, and its opt-outs follow (ADR 0265) ([#2799](https://github.com/getsphericon/sphericon/issues/2799)) ([844e6ab](https://github.com/getsphericon/sphericon/commit/844e6ab7cd66f9e18807e232c7ab9edd27e10761))
+* **email:** a Test send and the Preview show the real mail (ADR 0256) ([#2728](https://github.com/getsphericon/sphericon/issues/2728)) ([bdeeeea](https://github.com/getsphericon/sphericon/commit/bdeeeea19bcd161ded4088b2deaf7fef1127a945))
+* **export:** remove the Export streams and the exported-row rules ([#2741](https://github.com/getsphericon/sphericon/issues/2741)) ([e7ea9db](https://github.com/getsphericon/sphericon/commit/e7ea9db134e82c54f384fa48127bfd65448411b8))
+* **instance:** count accepted non-Captured email in emails_sent_30d and show Unconfirmed in the Staff console ([#2782](https://github.com/getsphericon/sphericon/issues/2782)) ([cb2d44a](https://github.com/getsphericon/sphericon/commit/cb2d44af7fcf14c8331c3b1f8e0d01dd07079ce3)), closes [#2664](https://github.com/getsphericon/sphericon/issues/2664)
+* **overview:** lead the Channels with revenue and each Channel's revenue per recipient (ADR 0262) ([#2753](https://github.com/getsphericon/sphericon/issues/2753)) ([a0e1f5b](https://github.com/getsphericon/sphericon/commit/a0e1f5bed76a2dfe521273ae647f951bca62bd2b))
+* **overview:** show revenue per Channel in the Channels table, keep the scroll on a new period ([#2745](https://github.com/getsphericon/sphericon/issues/2745)) ([11993b3](https://github.com/getsphericon/sphericon/commit/11993b326dedddf728cc9d221879f8ed96518d21))
+* **schema:** key the Enrollment's Firing, check the skipped entry's, drop the refresh token's client ([#2798](https://github.com/getsphericon/sphericon/issues/2798)) ([52706ec](https://github.com/getsphericon/sphericon/commit/52706ec0badbadbe5383a2e2bcdc9ca9a20188a1))
+* **sending:** a Sender rejection is its own bounce and suppresses no one (ADR 0267) ([#2816](https://github.com/getsphericon/sphericon/issues/2816)) ([fbc8b0c](https://github.com/getsphericon/sphericon/commit/fbc8b0cd49e9a4280be9d6a2a042bc8af7d97b22))
+* **sending:** read provider callbacks through Go Inbound adapters (ADR 0254) ([#2731](https://github.com/getsphericon/sphericon/issues/2731)) ([0959d1e](https://github.com/getsphericon/sphericon/commit/0959d1e0b08d0743ae115a6e1abdc8318eb8e28d))
+* **telemetry:** count intake where it is written (ADR 0260) ([#2771](https://github.com/getsphericon/sphericon/issues/2771)) ([eaa42ca](https://github.com/getsphericon/sphericon/commit/eaa42ca9e5c5877e500ba80ea894b641cfe495bc))
+* **ui:** put the status line on every page of a resource with a state ([#2750](https://github.com/getsphericon/sphericon/issues/2750)) ([6fc5bc7](https://github.com/getsphericon/sphericon/commit/6fc5bc73a4e4a2c037541d53b131e12fccc5d82f))
+* **ui:** remove the header's Workspace search ([ed86758](https://github.com/getsphericon/sphericon/commit/ed8675860df095f362865d589ac9f150249cc6fe))
+* **ui:** say what a resource does now on its status line, so its status never stands alone ([#2748](https://github.com/getsphericon/sphericon/issues/2748)) ([8ee58d6](https://github.com/getsphericon/sphericon/commit/8ee58d6ce1a80f064d0b3880f8a1760613910835))
+
+
+### Bug Fixes
+
+* **api:** word a refusal under its field by its reason alone ([#2770](https://github.com/getsphericon/sphericon/issues/2770)) ([3fde5d4](https://github.com/getsphericon/sphericon/commit/3fde5d4c624de105262cf3184df0a21ea6b2fcf5))
+* **automations:** count an Automation's unsubscribes as attribution that survives an Erasure ([#2784](https://github.com/getsphericon/sphericon/issues/2784)) ([65c7635](https://github.com/getsphericon/sphericon/commit/65c7635d84c11e9d793503848ac2fc12f6c113e5)), closes [#2261](https://github.com/getsphericon/sphericon/issues/2261)
+* **ci:** pr:wait ignores the jobs of a run that a newer run replaced ([#2817](https://github.com/getsphericon/sphericon/issues/2817)) ([ff4ac14](https://github.com/getsphericon/sphericon/commit/ff4ac14a71ddec5b3ef14befc330731e4d84df32))
+* **console:** keep form rows aligned when a field shows an error ([#2755](https://github.com/getsphericon/sphericon/issues/2755)) ([80be22d](https://github.com/getsphericon/sphericon/commit/80be22d7c6f68e5e97ede7ff520456ceffad170f))
+* **console:** keep the trigger events list private to its module ([3584694](https://github.com/getsphericon/sphericon/commit/358469444db9d3b70789e997fe738cf69617388e))
+* **contacts:** a long attribute label or value wraps inside its cell ([5102fac](https://github.com/getsphericon/sphericon/commit/5102fac3459c8a52b112af73a8e19409ac7cd3e6))
+* **overview:** index the rows the totals sum, which no longer copy per iteration ([54c88c9](https://github.com/getsphericon/sphericon/commit/54c88c9d1270be0d4a7bccc5d88887a800d3ab13))
+* **overview:** show no count for a sending Broadcast without recipients yet ([d5d5b7a](https://github.com/getsphericon/sphericon/commit/d5d5b7a960a306f233938241b27bc17ffe6a3aaf))
+* **overview:** show the Sends table's empty state when nothing was sent ([c593c22](https://github.com/getsphericon/sphericon/commit/c593c22f829630fac2a317b73234e3db351ac816))
+* **release:** point the image's latest tag at the newest release after every build ([#2743](https://github.com/getsphericon/sphericon/issues/2743)) ([28e7e00](https://github.com/getsphericon/sphericon/commit/28e7e00c4589d3b89bf2288d92b164da011febaf))
+* **test:** the export test of a deleted unused Tag commits its writes ([#2736](https://github.com/getsphericon/sphericon/issues/2736)) ([cc37ea1](https://github.com/getsphericon/sphericon/commit/cc37ea10bd230cb8c09c70169b237c999fa54229))
+* **ticketcheck:** a hand-off to a closed spec keeps no ticket from an agent ([#2742](https://github.com/getsphericon/sphericon/issues/2742)) ([a25a22a](https://github.com/getsphericon/sphericon/commit/a25a22a77d8cd12741249966e9bf6a37acaa584d))
+* **ui:** show the pointer over a clickable row and its name as plain text ([#2744](https://github.com/getsphericon/sphericon/issues/2744)) ([f71e271](https://github.com/getsphericon/sphericon/commit/f71e27185e8d30240333850f0d8e86e6abf89f0b))
+* **ui:** space a wrapped control from its hint with Mantine's withBlockChildren ([#2751](https://github.com/getsphericon/sphericon/issues/2751)) ([fa7eaf9](https://github.com/getsphericon/sphericon/commit/fa7eaf985aa7391e572887ab4628166ca1ba5657))
+* **ui:** the overview's Contacts card shows its figures in one row, without a chart ([#2746](https://github.com/getsphericon/sphericon/issues/2746)) ([4f41a4c](https://github.com/getsphericon/sphericon/commit/4f41a4c52daf880281394a4241ead7775fa01ae4))
+
 ## [0.14.0](https://github.com/getsphericon/sphericon/compare/v0.13.0...v0.14.0) (2026-12-14)
 
 
