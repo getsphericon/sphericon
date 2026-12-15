@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagStep"/>, <see cref="global::Sphericon.Generated.Models.BranchStep"/>, <see cref="global::Sphericon.Generated.Models.EmailStep"/>, <see cref="global::Sphericon.Generated.Models.EndStep"/>, <see cref="global::Sphericon.Generated.Models.EnrollStep"/>, <see cref="global::Sphericon.Generated.Models.HttpStep"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagStep"/>, <see cref="global::Sphericon.Generated.Models.SmsStep"/>, <see cref="global::Sphericon.Generated.Models.SplitStep"/>, <see cref="global::Sphericon.Generated.Models.TelegramStep"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventStep"/>, <see cref="global::Sphericon.Generated.Models.WaitStep"/>, <see cref="global::Sphericon.Generated.Models.WaitUntilStep"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagStep"/>, <see cref="global::Sphericon.Generated.Models.BranchStep"/>, <see cref="global::Sphericon.Generated.Models.EmailStep"/>, <see cref="global::Sphericon.Generated.Models.EndStep"/>, <see cref="global::Sphericon.Generated.Models.EnrollStep"/>, <see cref="global::Sphericon.Generated.Models.HttpStep"/>, <see cref="global::Sphericon.Generated.Models.NotifyStep"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagStep"/>, <see cref="global::Sphericon.Generated.Models.SetFieldStep"/>, <see cref="global::Sphericon.Generated.Models.SmsStep"/>, <see cref="global::Sphericon.Generated.Models.SplitStep"/>, <see cref="global::Sphericon.Generated.Models.TelegramStep"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventStep"/>, <see cref="global::Sphericon.Generated.Models.WaitStep"/>, <see cref="global::Sphericon.Generated.Models.WaitUntilStep"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class AutomationStep : IBackedModel, IComposedTypeWrapper, IParsable
@@ -112,6 +112,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("HttpStep", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.NotifyStep"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.NotifyStep? NotifyStep
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.NotifyStep?>("NotifyStep"); }
+            set { BackingStore?.Set("NotifyStep", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.NotifyStep NotifyStep
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.NotifyStep>("NotifyStep"); }
+            set { BackingStore?.Set("NotifyStep", value); }
+        }
+#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RemoveTagStep"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -126,6 +142,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.RemoveTagStep>("RemoveTagStep"); }
             set { BackingStore?.Set("RemoveTagStep", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SetFieldStep"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SetFieldStep? SetFieldStep
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStep?>("SetFieldStep"); }
+            set { BackingStore?.Set("SetFieldStep", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SetFieldStep SetFieldStep
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStep>("SetFieldStep"); }
+            set { BackingStore?.Set("SetFieldStep", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmsStep"/></summary>
@@ -265,9 +297,17 @@ namespace Sphericon.Generated.Models
             {
                 result.HttpStep = new global::Sphericon.Generated.Models.HttpStep();
             }
+            else if("notify".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.NotifyStep = new global::Sphericon.Generated.Models.NotifyStep();
+            }
             else if("remove_tag".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.RemoveTagStep = new global::Sphericon.Generated.Models.RemoveTagStep();
+            }
+            else if("set_field".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.SetFieldStep = new global::Sphericon.Generated.Models.SetFieldStep();
             }
             else if("sms".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -325,9 +365,17 @@ namespace Sphericon.Generated.Models
             {
                 return HttpStep.GetFieldDeserializers();
             }
+            else if(NotifyStep != null)
+            {
+                return NotifyStep.GetFieldDeserializers();
+            }
             else if(RemoveTagStep != null)
             {
                 return RemoveTagStep.GetFieldDeserializers();
+            }
+            else if(SetFieldStep != null)
+            {
+                return SetFieldStep.GetFieldDeserializers();
             }
             else if(SmsStep != null)
             {
@@ -386,9 +434,17 @@ namespace Sphericon.Generated.Models
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.HttpStep>(null, HttpStep);
             }
+            else if(NotifyStep != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.NotifyStep>(null, NotifyStep);
+            }
             else if(RemoveTagStep != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.RemoveTagStep>(null, RemoveTagStep);
+            }
+            else if(SetFieldStep != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldStep>(null, SetFieldStep);
             }
             else if(SmsStep != null)
             {

@@ -27,6 +27,10 @@ const (
 	FieldFiringID = "firing_id"
 	// FieldActionIndex holds the string denoting the action_index field in the database.
 	FieldActionIndex = "action_index"
+	// FieldRunID holds the string denoting the run_id field in the database.
+	FieldRunID = "run_id"
+	// FieldStepID holds the string denoting the step_id field in the database.
+	FieldStepID = "step_id"
 	// FieldOutcome holds the string denoting the outcome field in the database.
 	FieldOutcome = "outcome"
 	// FieldSkipReason holds the string denoting the skip_reason field in the database.
@@ -71,6 +75,8 @@ var Columns = []string{
 	FieldContactID,
 	FieldFiringID,
 	FieldActionIndex,
+	FieldRunID,
+	FieldStepID,
 	FieldOutcome,
 	FieldSkipReason,
 }
@@ -177,6 +183,16 @@ func ByFiringID(opts ...sql.OrderTermOption) OrderOption {
 // ByActionIndex orders the results by the action_index field.
 func ByActionIndex(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldActionIndex, opts...).ToFunc()
+}
+
+// ByRunID orders the results by the run_id field.
+func ByRunID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRunID, opts...).ToFunc()
+}
+
+// ByStepID orders the results by the step_id field.
+func ByStepID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStepID, opts...).ToFunc()
 }
 
 // ByOutcome orders the results by the outcome field.

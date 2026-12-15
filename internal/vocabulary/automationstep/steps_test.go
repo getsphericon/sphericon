@@ -126,6 +126,28 @@ func TestAStoredEnrollHoldsTheTargetAutomationAndNothingElse(t *testing.T) {
 	assert.Error(t, refused)
 }
 
+// A Set field and a Notify are stored beside their Step's id and kind (ADR 0125), with the members the
+// Rule Actions of the same type take, and read back; a field beside them is refused.
+func TestAStoredSetFieldAndNotifyRoundTripAndRefuseAnotherKindsField(t *testing.T) {
+	setField := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a06","type":"set_field","field":"plan","value":{"kind":"property","source":"trigger","key":"plan"}}`
+	notify := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07","type":"notify","membershipIds":[3,4],"text":"A lead"}`
+	var set, note, extra automationstep.Step
+	require.NoError(t, json.Unmarshal([]byte(setField), &set))
+	require.NoError(t, json.Unmarshal([]byte(notify), &note))
+	setWritten, err := json.Marshal(set)
+	require.NoError(t, err)
+	noteWritten, err := json.Marshal(note)
+	require.NoError(t, err)
+	refused := json.Unmarshal([]byte(`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07","type":"notify","membershipIds":[3],"text":"x","tag":"vip"}`), &extra)
+
+	assert.Equal(t, automationstep.KindSetField, set.Kind())
+	assert.Equal(t, automationstep.KindNotify, note.Kind())
+	assert.Equal(t, automationstep.Notify{MembershipIDs: []int64{3, 4}, Text: "A lead"}, note.Payload)
+	assert.JSONEq(t, setField, string(setWritten))
+	assert.JSONEq(t, notify, string(noteWritten))
+	assert.Error(t, refused)
+}
+
 // A Wait until is stored with its moment as a union by form (ADR 0126): the time-of-day form keeps
 // its local time and weekdays, and reads back as it was.
 func TestAStoredWaitUntilRoundTripsWithItsForm(t *testing.T) {

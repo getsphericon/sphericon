@@ -770,7 +770,9 @@
       "waiting": "Waiting now"
     },
     "stepHttp": "Call a URL",
+    "stepNotify": "Notify the team",
     "stepRemoveTag": "Remove tag",
+    "stepSetField": "Set a field",
     "stepsLabel": "Steps",
     "stepSms": "Send SMS",
     "stepSplit": "Split",

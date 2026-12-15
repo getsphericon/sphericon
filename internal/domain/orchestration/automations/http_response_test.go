@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -61,7 +62,7 @@ func respondOn(t *testing.T, runID int64) respondedFlow {
 func (f respondedFlow) answer(t *testing.T, runID int64, status int, body string) {
 	t.Helper()
 	// test writes: the hook's answer is the operation under test of every caller: the step keeps or drops it, and the caller asserts what keeping it (or the body it could not keep) does
-	stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status, body: body}, f.clock.Now)
+	stepper := automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), testhelper.Module[*notifies.Module](f.env), noFence, f.env.Cipher, httpResponse{status: status, body: body}, f.clock.Now)
 	// test writes: ExecuteHTTP is the operation under test: every caller asserts what the step keeps of the hook's answer
 	_, err := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
@@ -73,7 +74,7 @@ func (f respondedFlow) answer(t *testing.T, runID int64, status int, body string
 // connection holds the test's transaction. A wait still ahead holds the Enrollment on it.
 func (f respondedFlow) run(t *testing.T) {
 	t.Helper()
-	f.env.RunQueuedSteps(t, automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), noFence, f.env.Cipher, nil, f.clock.Now))
+	f.env.RunQueuedSteps(t, automations.NewStepExecution(f.env.Bus, testhelper.Module[*outboundmessages.Module](f.env), testhelper.Module[*contacts.Module](f.env), testhelper.Module[*notifies.Module](f.env), noFence, f.env.Cipher, nil, f.clock.Now))
 }
 
 // record is the Enrollment's record of the Step step.

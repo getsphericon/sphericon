@@ -935,6 +935,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.EntrySkipReason != nil {
 					b.SetEntrySkipReason(*src.EntrySkipReason)
 				}
+				if src.EffectSkipReason != nil {
+					b.SetEffectSkipReason(*src.EffectSkipReason)
+				}
 				if src.PathID != nil {
 					b.SetPathID(*src.PathID)
 				}
@@ -3811,6 +3814,12 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.ActionIndex != nil {
 					b.SetActionIndex(*src.ActionIndex)
+				}
+				if src.RunID != nil {
+					b.SetRunID(*src.RunID)
+				}
+				if src.StepID != nil {
+					b.SetStepID(*src.StepID)
 				}
 				b.SetOutcome(src.Outcome)
 				if src.SkipReason != nil {

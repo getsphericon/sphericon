@@ -25,17 +25,20 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/notify"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/liquid"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // The unique constraint of the Notify rows (ADR 0106).
 var _ = db.Declare(
 	db.Fault("notifies_workspace_firing_action", "a Notify row is written with ON CONFLICT DO NOTHING: an Action of a Firing notifies once"),
+	db.Fault("notifies_workspace_run_step", "a Notify row is written with ON CONFLICT DO NOTHING: a Notify step of an Enrollment notifies once"),
 )
 
 // InvalidError is a Notify that cannot be saved: the request field and what is wrong with it. The
@@ -127,6 +130,21 @@ type RuleNotify struct {
 	Text            string
 }
 
+// StepNotify is an Automation's Notify step as an Enrollment runs it: the Enrollment and the Step,
+// which are the row's source, the Automation's name for the Notice and what the Event the
+// Enrollment began with carried.
+type StepNotify struct {
+	RunID          int64
+	StepID         automationstep.ID
+	ContactID      int64
+	AutomationName string
+	// EventAction and EventProperties are the Enrollment's copy of its Event, bound as `event`.
+	EventAction     string
+	EventProperties map[string]any
+	MembershipIDs   []int64
+	Text            string
+}
+
 // Outcome is how a Notify ended: Skipped is "" when its Notice was queued.
 type Outcome struct {
 	Skipped SkipReason
@@ -134,6 +152,28 @@ type Outcome struct {
 
 // Queued reports whether the Notify queued its Notice.
 func (o Outcome) Queued() bool { return o.Skipped == "" }
+
+// request is a Notify as the module decides it, whatever ran it: where its row is unique, and what
+// the Notice is about.
+type request struct {
+	// source is the row's source, a kind of its own for a Rule and for a Step.
+	source    source
+	contactID int64
+	// kind and name say what ran, for the Notice's frame.
+	kind, name      string
+	eventAction     string
+	eventProperties map[string]any
+	membershipIDs   []int64
+	text            string
+}
+
+// source is what a Notify row is unique on: its columns, the columns the conflict is on, and the
+// predicate that finds the row of the same source.
+type source struct {
+	set      func(*ent.NotifyScopedCreate) *ent.NotifyScopedCreate
+	conflict []string
+	find     []predicate.Notify
+}
 
 // ForRule runs a Rule's Notify Action in one transaction: it finds the row of this Firing and
 // Action, which a second run leaves as it is, or decides (no Member left, no System sender, the
@@ -143,19 +183,52 @@ func (o Outcome) Queued() bool { return o.Skipped == "" }
 // and writes nothing.
 func (m *Module) ForRule(ctx context.Context, s *ent.Scoped, in RuleNotify) (Outcome, error) {
 	var out Outcome
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		existing, err := ts.Notify().Query().Where(notify.FiringID(in.FiringID), notify.ActionIndex(in.ActionIndex)).Only(ctx)
-		if err == nil {
-			out = outcomeOf(existing)
-			return nil
-		}
-		if !ent.IsNotFound(err) {
-			return err
-		}
-		out, err = m.decide(ctx, ts, pub, in)
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		var err error
+		out, err = m.run(ctx, ts, request{
+			source: source{
+				set: func(c *ent.NotifyScopedCreate) *ent.NotifyScopedCreate {
+					return c.SetFiringID(in.FiringID).SetActionIndex(in.ActionIndex)
+				},
+				conflict: []string{notify.FieldWorkspaceID, notify.FieldFiringID, notify.FieldActionIndex},
+				find:     []predicate.Notify{notify.FiringID(in.FiringID), notify.ActionIndex(in.ActionIndex)},
+			},
+			contactID: in.ContactID, kind: events.NotifySourceRule, name: in.RuleName,
+			eventAction: in.EventAction, eventProperties: in.EventProperties, membershipIDs: in.MembershipIDs, text: in.Text,
+		})
 		return err
 	})
 	return out, err
+}
+
+// ForStep runs an Automation's Notify step inside the transaction ts is bound to, which the caller
+// opened : the one that moves the Enrollment on, so the row and the Notice's
+// event commit with the move and a Step that lost a race notifies nobody. It finds the row of this
+// Enrollment and Step, which a second run leaves as it is, or decides as ForRule does.
+func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, in StepNotify) (Outcome, error) {
+	return m.run(ctx, ts, request{
+		source: source{
+			set: func(c *ent.NotifyScopedCreate) *ent.NotifyScopedCreate {
+				return c.SetRunID(in.RunID).SetStepID(in.StepID)
+			},
+			conflict: []string{notify.FieldWorkspaceID, notify.FieldRunID, notify.FieldStepID},
+			find:     []predicate.Notify{notify.RunID(in.RunID), notify.StepID(in.StepID)},
+		},
+		contactID: in.ContactID, kind: events.NotifySourceAutomation, name: in.AutomationName,
+		eventAction: in.EventAction, eventProperties: in.EventProperties, membershipIDs: in.MembershipIDs, text: in.Text,
+	})
+}
+
+// run finds the row of the request's source or decides it.
+func (m *Module) run(ctx context.Context, ts *ent.Scoped, in request) (Outcome, error) {
+	existing, err := ts.Notify().Query().Where(in.source.find...).Only(ctx)
+	if err == nil {
+		return outcomeOf(existing), nil
+	}
+	if !ent.IsNotFound(err) {
+		return Outcome{}, err
+	}
+	return m.decide(ctx, ts, in)
 }
 
 func outcomeOf(n *ent.Notify) Outcome {
@@ -165,21 +238,21 @@ func outcomeOf(n *ent.Notify) Outcome {
 	return Outcome{Skipped: *n.SkipReason}
 }
 
-func (m *Module) decide(ctx context.Context, ts *ent.Scoped, pub events.Publisher, in RuleNotify) (Outcome, error) {
+func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcome, error) {
 	// record writes the row; raced is the row another transaction wrote first, which the run leaves
 	// as it is.
 	record := func(reason *SkipReason) (raced *ent.Notify, err error) {
-		create := ts.Notify().Create().SetContactID(in.ContactID).SetFiringID(in.FiringID).SetActionIndex(in.ActionIndex).SetCreatedAt(m.now())
+		create := in.source.set(ts.Notify().Create().SetContactID(in.contactID).SetCreatedAt(m.now()))
 		if reason == nil {
 			create.SetOutcome(notify.OutcomeQueued)
 		} else {
 			create.SetOutcome(notify.OutcomeSkipped).SetSkipReason(*reason)
 		}
-		inserted, err := db.Inserted(create.OnConflictColumns(notify.FieldWorkspaceID, notify.FieldFiringID, notify.FieldActionIndex).DoNothing().Exec(ctx))
+		inserted, err := db.Inserted(create.OnConflictColumns(in.source.conflict...).DoNothing().Exec(ctx))
 		if err != nil || inserted {
 			return nil, err
 		}
-		return ts.Notify().Query().Where(notify.FiringID(in.FiringID), notify.ActionIndex(in.ActionIndex)).Only(ctx)
+		return ts.Notify().Query().Where(in.source.find...).Only(ctx)
 	}
 	skip := func(reason SkipReason) (Outcome, error) {
 		raced, err := record(&reason)
@@ -189,7 +262,7 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, pub events.Publishe
 		return Outcome{Skipped: reason}, err
 	}
 
-	members, err := ts.Membership().Query().Where(membership.IDIn(in.MembershipIDs...)).IDs(ctx)
+	members, err := ts.Membership().Query().Where(membership.IDIn(in.membershipIDs...)).IDs(ctx)
 	if err != nil {
 		return Outcome{}, err
 	}
@@ -207,15 +280,15 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, pub events.Publishe
 	if recent >= m.capPerHour {
 		return skip(NotifyCap)
 	}
-	contact, err := ts.Contact().Get(ctx, in.ContactID)
+	contact, err := ts.Contact().Get(ctx, in.contactID)
 	if err != nil {
 		return Outcome{}, err
 	}
-	bindings, ok := inertBindings(outboundmessages.Bindings(contact, outboundmessages.EventVariables(in.EventAction, in.EventProperties))).(map[string]any)
+	bindings, ok := inertBindings(outboundmessages.Bindings(contact, outboundmessages.EventVariables(in.eventAction, in.eventProperties))).(map[string]any)
 	if !ok {
 		return Outcome{}, fmt.Errorf("%w: the bindings are no map", ErrRender)
 	}
-	text, err := liquid.Render(in.Text, bindings)
+	text, err := liquid.Render(in.text, bindings)
 	if err != nil {
 		return Outcome{}, fmt.Errorf("%w: %w", ErrRender, err)
 	}
@@ -226,8 +299,8 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, pub events.Publishe
 	if raced != nil {
 		return outcomeOf(raced), nil
 	}
-	err = pub.Publish(ctx, &events.NotifyQueued{
-		WorkspaceID: ts.WorkspaceID(), ContactID: contact.ID, Source: events.NotifySourceRule, SourceName: in.RuleName,
+	err = m.bus.PublishIn(ctx, ts, &events.NotifyQueued{
+		WorkspaceID: ts.WorkspaceID(), ContactID: contact.ID, Source: in.kind, SourceName: in.name,
 		ContactLabel: contactLabel(contact), MembershipIDs: members, Text: strings.TrimSpace(text),
 	})
 	return Outcome{}, err

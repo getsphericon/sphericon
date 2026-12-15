@@ -179,7 +179,9 @@ export function automationReportExample() {
     versionSteps: [],
     paths: [],
     waitUntilSteps: [],
-    enrollSteps: []
+    enrollSteps: [],
+    setFieldSteps: [],
+    notifySteps: []
   };
 }
 

@@ -3955,6 +3955,23 @@ func (m *AutomationStepRecordMutation) OldEntrySkipReason(ctx context.Context) (
 	return oldValue.EntrySkipReason, nil
 }
 
+// OldEffectSkipReason returns the old "effect_skip_reason" field's value of the AutomationStepRecord entity.
+// If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationStepRecordMutation) OldEffectSkipReason(ctx context.Context) (v *automationsteprecord.EffectSkipReason, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEffectSkipReason is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEffectSkipReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEffectSkipReason: %w", err)
+	}
+	return oldValue.EffectSkipReason, nil
+}
+
 // OldPathID returns the old "path_id" field's value of the AutomationStepRecord entity.
 // If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -4184,6 +4201,8 @@ func (m *AutomationStepRecordMutation) OldField(ctx context.Context, name string
 		return m.OldSkipReason(ctx)
 	case automationsteprecord.FieldEntrySkipReason:
 		return m.OldEntrySkipReason(ctx)
+	case automationsteprecord.FieldEffectSkipReason:
+		return m.OldEffectSkipReason(ctx)
 	case automationsteprecord.FieldPathID:
 		return m.OldPathID(ctx)
 	case automationsteprecord.FieldPathOutcomes:
@@ -18521,6 +18540,40 @@ func (m *NotifyMutation) OldActionIndex(ctx context.Context) (v *int, err error)
 	return oldValue.ActionIndex, nil
 }
 
+// OldRunID returns the old "run_id" field's value of the Notify entity.
+// If the Notify object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotifyMutation) OldRunID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRunID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRunID: %w", err)
+	}
+	return oldValue.RunID, nil
+}
+
+// OldStepID returns the old "step_id" field's value of the Notify entity.
+// If the Notify object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NotifyMutation) OldStepID(ctx context.Context) (v *automationstep.ID, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldStepID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldStepID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStepID: %w", err)
+	}
+	return oldValue.StepID, nil
+}
+
 // OldOutcome returns the old "outcome" field's value of the Notify entity.
 // If the Notify object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -18572,6 +18625,10 @@ func (m *NotifyMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldFiringID(ctx)
 	case notify.FieldActionIndex:
 		return m.OldActionIndex(ctx)
+	case notify.FieldRunID:
+		return m.OldRunID(ctx)
+	case notify.FieldStepID:
+		return m.OldStepID(ctx)
 	case notify.FieldOutcome:
 		return m.OldOutcome(ctx)
 	case notify.FieldSkipReason:

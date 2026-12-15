@@ -475,6 +475,8 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   paths: [],
   waitUntilSteps: [],
   enrollSteps: [],
+  setFieldSteps: [],
+  notifySteps: [],
   results: NO_AUTOMATION_RESULTS,
 }
 

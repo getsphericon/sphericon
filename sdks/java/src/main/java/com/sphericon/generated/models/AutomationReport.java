@@ -112,7 +112,7 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(17);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(19);
         deserializerMap.put("bounced", (n) -> { this.setBounced(n.getIntegerValue()); });
         deserializerMap.put("captured", (n) -> { this.setCaptured(n.getIntegerValue()); });
         deserializerMap.put("clicks", (n) -> { this.setClicks(n.getIntegerValue()); });
@@ -121,11 +121,13 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("enrollSteps", (n) -> { this.setEnrollSteps(n.getCollectionOfObjectValues(AutomationEnrollFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("links", (n) -> { this.setLinks(n.getCollectionOfObjectValues(LinkClicks::createFromDiscriminatorValue)); });
         deserializerMap.put("machineOpens", (n) -> { this.setMachineOpens(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
+        deserializerMap.put("notifySteps", (n) -> { this.setNotifySteps(n.getCollectionOfObjectValues(AutomationNotifyFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("opens", (n) -> { this.setOpens(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
         deserializerMap.put("paths", (n) -> { this.setPaths(n.getCollectionOfObjectValues(AutomationPathFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("results", (n) -> { this.setResults(n.getObjectValue(AutomationResults::createFromDiscriminatorValue)); });
         deserializerMap.put("revenue", (n) -> { this.setRevenue(n.getObjectValue(MessageRevenue::createFromDiscriminatorValue)); });
         deserializerMap.put("revenuePerRecipient", (n) -> { this.setRevenuePerRecipient(n.getObjectValue(RevenuePerRecipient::createFromDiscriminatorValue)); });
+        deserializerMap.put("setFieldSteps", (n) -> { this.setSetFieldSteps(n.getCollectionOfObjectValues(AutomationSetFieldFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getCollectionOfObjectValues(AutomationStepFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("unsubscribed", (n) -> { this.setUnsubscribed(n.getObjectValue(AutomationUnsubscribed::createFromDiscriminatorValue)); });
         deserializerMap.put("versionSteps", (n) -> { this.setVersionSteps(n.getCollectionOfObjectValues(AutomationVersionStepFigures::createFromDiscriminatorValue)); });
@@ -147,6 +149,14 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
     @jakarta.annotation.Nullable
     public OpenCount getMachineOpens() {
         return this.backingStore.get("machineOpens");
+    }
+    /**
+     * Gets the notifySteps property value. Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.
+     * @return a {@link java.util.List<AutomationNotifyFigures>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<AutomationNotifyFigures> getNotifySteps() {
+        return this.backingStore.get("notifySteps");
     }
     /**
      * Gets the opens property value. Human opens recorded on the automation&apos;s emails, every open counted
@@ -187,6 +197,14 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
     @jakarta.annotation.Nullable
     public RevenuePerRecipient getRevenuePerRecipient() {
         return this.backingStore.get("revenuePerRecipient");
+    }
+    /**
+     * Gets the setFieldSteps property value. Each Set field step by its Step id, summed over every version that had it: the Enrollments itwrote for and those it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Set field step anyEnrollment left in the period.
+     * @return a {@link java.util.List<AutomationSetFieldFigures>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<AutomationSetFieldFigures> getSetFieldSteps() {
+        return this.backingStore.get("setFieldSteps");
     }
     /**
      * Gets the steps property value. The send Steps&apos; messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation&apos;s messages was sent from or an active enrollment&apos;s send waits at now
@@ -234,11 +252,13 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         writer.writeCollectionOfObjectValues("enrollSteps", this.getEnrollSteps());
         writer.writeCollectionOfObjectValues("links", this.getLinks());
         writer.writeObjectValue("machineOpens", this.getMachineOpens());
+        writer.writeCollectionOfObjectValues("notifySteps", this.getNotifySteps());
         writer.writeObjectValue("opens", this.getOpens());
         writer.writeCollectionOfObjectValues("paths", this.getPaths());
         writer.writeObjectValue("results", this.getResults());
         writer.writeObjectValue("revenue", this.getRevenue());
         writer.writeObjectValue("revenuePerRecipient", this.getRevenuePerRecipient());
+        writer.writeCollectionOfObjectValues("setFieldSteps", this.getSetFieldSteps());
         writer.writeCollectionOfObjectValues("steps", this.getSteps());
         writer.writeObjectValue("unsubscribed", this.getUnsubscribed());
         writer.writeCollectionOfObjectValues("versionSteps", this.getVersionSteps());
@@ -317,6 +337,13 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore.set("machineOpens", value);
     }
     /**
+     * Sets the notifySteps property value. Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.
+     * @param value Value to set for the notifySteps property.
+     */
+    public void setNotifySteps(@jakarta.annotation.Nullable final java.util.List<AutomationNotifyFigures> value) {
+        this.backingStore.set("notifySteps", value);
+    }
+    /**
      * Sets the opens property value. Human opens recorded on the automation&apos;s emails, every open counted
      * @param value Value to set for the opens property.
      */
@@ -350,6 +377,13 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     public void setRevenuePerRecipient(@jakarta.annotation.Nullable final RevenuePerRecipient value) {
         this.backingStore.set("revenuePerRecipient", value);
+    }
+    /**
+     * Sets the setFieldSteps property value. Each Set field step by its Step id, summed over every version that had it: the Enrollments itwrote for and those it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Set field step anyEnrollment left in the period.
+     * @param value Value to set for the setFieldSteps property.
+     */
+    public void setSetFieldSteps(@jakarta.annotation.Nullable final java.util.List<AutomationSetFieldFigures> value) {
+        this.backingStore.set("setFieldSteps", value);
     }
     /**
      * Sets the steps property value. The send Steps&apos; messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation&apos;s messages was sent from or an active enrollment&apos;s send waits at now

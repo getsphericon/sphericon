@@ -1,0 +1,51 @@
+package site_test
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// A Set field step and a Notify step (ADR 0125) are kept through a save and a read, and a Set field
+// on a field the Workspace's catalogue has none of refuses the save, naming the Step.
+func TestSiteAutomationKeepsASetFieldAndANotifyStepAndRefusesAFieldOfNoCatalogue(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	setField := func(key string) siteapi.SetFieldStepInput {
+		return siteapi.SetFieldStepInput{
+			Type: siteapi.SetFieldStepInputTypeSetField, Field: key,
+			Value: siteapi.SetFieldValueInput{OneOf: siteapi.NewSetFieldClearInputSetFieldValueInputSum(siteapi.SetFieldClearInput{Kind: siteapi.SetFieldClearInputKindClear})},
+		}
+	}
+	notify := siteapi.NotifyStepInput{
+		Type:          siteapi.NotifyStepInputTypeNotify,
+		MembershipIds: []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.AcmeOwnerMembershipID)},
+		Text:          "A lead asked for a demo",
+	}
+
+	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
+		Name: "Writes and tells", Trigger: testhelper.SiteTrigger("demo.requested"),
+		Steps: testhelper.SitePathEdit(setField(fixtures.CustomFieldAcmePlanKey), notify),
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: created.ID})
+	require.NoError(t, err)
+	_, refused := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
+		Name: "Writes nothing", Trigger: testhelper.SiteTrigger("demo.requested"),
+		Steps: testhelper.SitePathEdit(setField("no_such_field")),
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+
+	steps := got.Draft.Value.Steps.Steps
+	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.SetFieldStepAutomationStepSum, siteapi.NotifyStepAutomationStepSum}, stepTypes(steps))
+	assert.Equal(t, fixtures.CustomFieldAcmePlanKey, steps[0].OneOf.SetFieldStep.Field)
+	assert.Equal(t, "A lead asked for a demo", steps[1].OneOf.NotifyStep.Text)
+	testhelper.SiteRefusal(t, refused, http.StatusBadRequest)
+}

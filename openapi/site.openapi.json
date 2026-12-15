@@ -21179,6 +21179,53 @@
         "description": "One request header of an HTTP step, as a request writes it",
         "additionalProperties": false
       },
+      "AutomationNotifyFigures": {
+        "type": "object",
+        "required": ["stepId", "done", "skippedTotal", "skipped"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Notify step's id, the same in every version"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments whose Notice the Step queued"
+          },
+          "skippedTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step skipped, the sum of `skipped`"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/AutomationNotifySkippedCounts",
+            "description": "The skips by reason"
+          }
+        },
+        "description": "What one Notify step did in the current period, over every version that had it"
+      },
+      "AutomationNotifySkippedCounts": {
+        "type": "object",
+        "required": ["noMembers", "notifyCap", "noSystemSender"],
+        "properties": {
+          "noMembers": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Every Member the Step names had left the Workspace"
+          },
+          "notifyCap": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Workspace's hourly cap of Notices was reached"
+          },
+          "noSystemSender": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Instance has no outbound mail, so no System sender"
+          }
+        },
+        "description": "How many times a Notify step was skipped, by reason"
+      },
       "AutomationPath": {
         "type": "object",
         "required": ["id", "steps"],
@@ -21342,7 +21389,9 @@
           "versionSteps",
           "paths",
           "waitUntilSteps",
-          "enrollSteps"
+          "enrollSteps",
+          "setFieldSteps",
+          "notifySteps"
         ],
         "properties": {
           "opens": {
@@ -21435,6 +21484,20 @@
               "$ref": "#/components/schemas/AutomationEnrollFigures"
             },
             "description": "Each Enroll step by its Step id, summed over every version that had it: the Enrollments it\nmade and the entries it skipped, by reason, counted in the current period on the moment the\nEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step any\nEnrollment left in the period."
+          },
+          "setFieldSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationSetFieldFigures"
+            },
+            "description": "Each Set field step by its Step id, summed over every version that had it: the Enrollments it\nwrote for and those it skipped, by reason, counted in the current period on the moment the\nEnrollment left the Step (ADR 0125). In Step id order: one entry per Set field step any\nEnrollment left in the period."
+          },
+          "notifySteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationNotifyFigures"
+            },
+            "description": "Each Notify step by its Step id, summed over every version that had it: the Enrollments whose\nNotice it queued and those it skipped, by reason, counted in the current period on the moment\nthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any\nEnrollment left in the period."
           }
         },
         "description": "An automation's engagement figures over its whole history and its results over a period",
@@ -21550,7 +21613,9 @@
             "versionSteps": [],
             "paths": [],
             "waitUntilSteps": [],
-            "enrollSteps": []
+            "enrollSteps": [],
+            "setFieldSteps": [],
+            "notifySteps": []
           }
         ]
       },
@@ -21653,6 +21718,53 @@
         },
         "description": "One Report day of an automation's results"
       },
+      "AutomationSetFieldFigures": {
+        "type": "object",
+        "required": ["stepId", "done", "skippedTotal", "skipped"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Set field step's id, the same in every version"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step wrote the field for, or cleared it"
+          },
+          "skippedTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step skipped, the sum of `skipped`"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/AutomationSetFieldSkippedCounts",
+            "description": "The skips by reason"
+          }
+        },
+        "description": "What one Set field step did in the current period, over every version that had it"
+      },
+      "AutomationSetFieldSkippedCounts": {
+        "type": "object",
+        "required": ["noProperty", "typeMismatch", "noField"],
+        "properties": {
+          "noProperty": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The `event` the Enrollment began with lacked the property"
+          },
+          "typeMismatch": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The field's type does not read the value copied"
+          },
+          "noField": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The field is gone from the catalogue, or its type changed since the version was published"
+          }
+        },
+        "description": "How many times a Set field step was skipped, by reason"
+      },
       "AutomationSkippedCounts": {
         "type": "object",
         "required": [
@@ -21750,6 +21862,12 @@
           },
           {
             "$ref": "#/components/schemas/EnrollStep"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStep"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStep"
           }
         ],
         "discriminator": {
@@ -21767,7 +21885,9 @@
             "branch": "#/components/schemas/BranchStep",
             "split": "#/components/schemas/SplitStep",
             "wait_for_event": "#/components/schemas/WaitForEventStep",
-            "enroll": "#/components/schemas/EnrollStep"
+            "enroll": "#/components/schemas/EnrollStep",
+            "set_field": "#/components/schemas/SetFieldStep",
+            "notify": "#/components/schemas/NotifyStep"
           }
         },
         "description": "One Step of an automation, by `type`"
@@ -21871,6 +21991,12 @@
           },
           {
             "$ref": "#/components/schemas/EnrollStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStepInput"
           }
         ],
         "discriminator": {
@@ -21888,7 +22014,9 @@
             "branch": "#/components/schemas/BranchStepInput",
             "split": "#/components/schemas/SplitStepInput",
             "wait_for_event": "#/components/schemas/WaitForEventStepInput",
-            "enroll": "#/components/schemas/EnrollStepInput"
+            "enroll": "#/components/schemas/EnrollStepInput",
+            "set_field": "#/components/schemas/SetFieldStepInput",
+            "notify": "#/components/schemas/NotifyStepInput"
           }
         },
         "description": "One Step of an automation, by `type`, as a request writes it. A field of another kind is refused."
@@ -29636,6 +29764,63 @@
         },
         "description": "An Action that notifies Members, as a request writes it"
       },
+      "NotifyStep": {
+        "type": "object",
+        "required": ["id", "type", "membershipIds", "text"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["notify"]
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The Memberships to mail, one to ten, as saved: one of a Member who left is still listed"
+          },
+          "text": {
+            "type": "string",
+            "description": "The author's text, Liquid in plain text that names the Contact's fields and `event`",
+            "x-untrusted": true
+          }
+        },
+        "description": "A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`."
+      },
+      "NotifyStepInput": {
+        "type": "object",
+        "required": ["type", "membershipIds", "text"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["notify"]
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A Membership that is not the Workspace's is refused, so a draft naming a Member who left must drop them before it is saved again."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never a link."
+          }
+        },
+        "description": "A Step that notifies Members, as a request writes it",
+        "additionalProperties": false
+      },
       "NumberOperator": {
         "type": "string",
         "enum": ["gt", "gte", "lt", "lte"],
@@ -30093,6 +30278,12 @@
           },
           {
             "$ref": "#/components/schemas/EnrollStep"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStep"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStep"
           }
         ],
         "discriminator": {
@@ -30110,6 +30301,8 @@
             "split": "#/components/schemas/SplitStep",
             "wait_for_event": "#/components/schemas/WaitForEventStep",
             "enroll": "#/components/schemas/EnrollStep",
+            "set_field": "#/components/schemas/SetFieldStep",
+            "notify": "#/components/schemas/NotifyStep",
             "branch": "#/components/schemas/BranchStep"
           }
         },
@@ -30156,6 +30349,12 @@
           },
           {
             "$ref": "#/components/schemas/EnrollStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStepInput"
           }
         ],
         "discriminator": {
@@ -30173,6 +30372,8 @@
             "split": "#/components/schemas/SplitStepInput",
             "wait_for_event": "#/components/schemas/WaitForEventStepInput",
             "enroll": "#/components/schemas/EnrollStepInput",
+            "set_field": "#/components/schemas/SetFieldStepInput",
+            "notify": "#/components/schemas/NotifyStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }
         },
@@ -32819,7 +33020,8 @@
             "enum": ["clear"]
           }
         },
-        "description": "A Set field that removes the value, as a request writes it"
+        "description": "A Set field that removes the value, as a request writes it",
+        "additionalProperties": false
       },
       "SetFieldLiteral": {
         "type": "object",
@@ -32848,7 +33050,8 @@
             "description": "The value to write: a JSON value the Custom field's type reads, with no coercion (`\"42\"` is\nno number)"
           }
         },
-        "description": "A Set field's literal, as a request writes it"
+        "description": "A Set field's literal, as a request writes it",
+        "additionalProperties": false
       },
       "SetFieldProperty": {
         "type": "object",
@@ -32886,7 +33089,55 @@
             "description": "The property's key"
           }
         },
-        "description": "A Set field that copies one property of an Event, as a request writes it"
+        "description": "A Set field that copies one property of an Event, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldStep": {
+        "type": "object",
+        "required": ["id", "type", "field", "value"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["set_field"]
+          },
+          "field": {
+            "type": "string",
+            "description": "The Custom field's key, one of the Workspace's catalogue"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SetFieldValue",
+            "description": "What it writes"
+          }
+        },
+        "description": "A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case."
+      },
+      "SetFieldStepInput": {
+        "type": "object",
+        "required": ["type", "field", "value"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["set_field"]
+          },
+          "field": {
+            "type": "string",
+            "description": "The Custom field's key, one of the Workspace's catalogue"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SetFieldValueInput",
+            "description": "What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with"
+          }
+        },
+        "description": "A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused.",
+        "additionalProperties": false
       },
       "SetFieldValue": {
         "type": "object",
@@ -45793,6 +46044,12 @@
           },
           {
             "$ref": "#/components/schemas/EnrollStep"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStep"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStep"
           }
         ],
         "discriminator": {
@@ -45809,6 +46066,8 @@
             "end": "#/components/schemas/EndStep",
             "wait_for_event": "#/components/schemas/WaitForEventStep",
             "enroll": "#/components/schemas/EnrollStep",
+            "set_field": "#/components/schemas/SetFieldStep",
+            "notify": "#/components/schemas/NotifyStep",
             "split": "#/components/schemas/SplitStep",
             "branch": "#/components/schemas/BranchStep"
           }
@@ -45856,6 +46115,12 @@
           },
           {
             "$ref": "#/components/schemas/EnrollStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStepInput"
           }
         ],
         "discriminator": {
@@ -45872,6 +46137,8 @@
             "end": "#/components/schemas/EndStepInput",
             "wait_for_event": "#/components/schemas/WaitForEventStepInput",
             "enroll": "#/components/schemas/EnrollStepInput",
+            "set_field": "#/components/schemas/SetFieldStepInput",
+            "notify": "#/components/schemas/NotifyStepInput",
             "split": "#/components/schemas/SplitStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }

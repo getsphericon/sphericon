@@ -2258,6 +2258,28 @@ func (s *AutomationReport) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if s.SetFieldSteps == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "setFieldSteps",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.NotifySteps == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "notifySteps",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -2690,6 +2712,16 @@ func (s AutomationStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case SetFieldStepInputAutomationStepInputSum:
+		if err := s.SetFieldStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case NotifyStepInputAutomationStepInputSum:
+		if err := s.NotifyStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -2759,6 +2791,16 @@ func (s AutomationStepSum) Validate() error {
 		return nil
 	case EnrollStepAutomationStepSum:
 		if err := s.EnrollStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SetFieldStepAutomationStepSum:
+		if err := s.SetFieldStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case NotifyStepAutomationStepSum:
+		if err := s.NotifyStep.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -18062,6 +18104,157 @@ func (s NotifyActionType) Validate() error {
 	}
 }
 
+func (s *NotifyStep) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.MembershipIds == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.MembershipIds {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "membershipIds",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *NotifyStepInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.MembershipIds == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    1,
+			MinLengthSet: true,
+			MaxLength:    10,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.MembershipIds)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.MembershipIds {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "membershipIds",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := (validate.String{
+			MinLength:     0,
+			MinLengthSet:  false,
+			MaxLength:     1000,
+			MaxLengthSet:  true,
+			Email:         false,
+			Hostname:      false,
+			Regex:         nil,
+			MinNumeric:    0,
+			MinNumericSet: false,
+			MaxNumeric:    0,
+			MaxNumericSet: false,
+		}).Validate(string(s.Text)); err != nil {
+			return errors.Wrap(err, "string")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "text",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s NotifyStepInputType) Validate() error {
+	switch s {
+	case "notify":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s NotifyStepType) Validate() error {
+	switch s {
+	case "notify":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s NumberOperator) Validate() error {
 	switch s {
 	case "gt":
@@ -19298,6 +19491,16 @@ func (s PathStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case SetFieldStepInputPathStepInputSum:
+		if err := s.SetFieldStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case NotifyStepInputPathStepInputSum:
+		if err := s.NotifyStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -19367,6 +19570,16 @@ func (s PathStepSum) Validate() error {
 		return nil
 	case EnrollStepPathStepSum:
 		if err := s.EnrollStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SetFieldStepPathStepSum:
+		if err := s.SetFieldStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case NotifyStepPathStepSum:
+		if err := s.NotifyStep.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -24726,6 +24939,92 @@ func (s SetFieldPropertyKind) Validate() error {
 	}
 }
 
+func (s *SetFieldStep) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Value.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "value",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SetFieldStepInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Value.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "value",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SetFieldStepInputType) Validate() error {
+	switch s {
+	case "set_field":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SetFieldStepType) Validate() error {
+	switch s {
+	case "set_field":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SetFieldValue) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -25734,6 +26033,16 @@ func (s SplitPathStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case SetFieldStepInputSplitPathStepInputSum:
+		if err := s.SetFieldStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case NotifyStepInputSplitPathStepInputSum:
+		if err := s.NotifyStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -25803,6 +26112,16 @@ func (s SplitPathStepSum) Validate() error {
 		return nil
 	case EnrollStepSplitPathStepSum:
 		if err := s.EnrollStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SetFieldStepSplitPathStepSum:
+		if err := s.SetFieldStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case NotifyStepSplitPathStepSum:
+		if err := s.NotifyStep.Validate(); err != nil {
 			return err
 		}
 		return nil

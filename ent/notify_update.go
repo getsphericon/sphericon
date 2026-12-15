@@ -111,6 +111,12 @@ func (_u *NotifyUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.ActionIndexCleared() {
 		_spec.ClearField(notify.FieldActionIndex, field.TypeInt)
 	}
+	if _u.mutation.RunIDCleared() {
+		_spec.ClearField(notify.FieldRunID, field.TypeInt64)
+	}
+	if _u.mutation.StepIDCleared() {
+		_spec.ClearField(notify.FieldStepID, field.TypeUUID)
+	}
 	if _u.mutation.SkipReasonCleared() {
 		_spec.ClearField(notify.FieldSkipReason, field.TypeEnum)
 	}
@@ -247,6 +253,12 @@ func (_u *NotifyUpdateOne) sqlSave(ctx context.Context) (_node *Notify, err erro
 	}
 	if _u.mutation.ActionIndexCleared() {
 		_spec.ClearField(notify.FieldActionIndex, field.TypeInt)
+	}
+	if _u.mutation.RunIDCleared() {
+		_spec.ClearField(notify.FieldRunID, field.TypeInt64)
+	}
+	if _u.mutation.StepIDCleared() {
+		_spec.ClearField(notify.FieldStepID, field.TypeUUID)
 	}
 	if _u.mutation.SkipReasonCleared() {
 		_spec.ClearField(notify.FieldSkipReason, field.TypeEnum)

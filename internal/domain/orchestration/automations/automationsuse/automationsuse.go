@@ -57,12 +57,23 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // for event's matcher filter names it (ADR 0133), a contact.field_changed matcher that tests its
 // `key`, which any retype breaks; or a Branch's or Wait for event's Condition tests it with a leaf
 // a field of type t does not take (ADR 0124) or names it in an event test's filter (ADR 0153), the
-// check a Rule's Condition holds a field by (condition.HoldsCustomField).
+// check a Rule's Condition holds a field by (condition.HoldsCustomField); or a Set field step writes
+// it (ADR 0125), which any retype breaks, as the Set field of a Rule does.
 func (m *Module) UsingCustomField(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfield.Type) ([]*ent.Automation, error) {
 	return using(ctx, l, func(v *ent.AutomationVersion) bool {
-		return datesField(v, key) || slices.Contains(matcherNames(v).CustomFields, key) ||
+		return datesField(v, key) || setsField(v, key) || slices.Contains(matcherNames(v).CustomFields, key) ||
 			slices.ContainsFunc(stepConditions(v), func(g conditiontree.Group) bool { return condition.HoldsCustomField(g, key, t) })
 	})
+}
+
+// setsField reports whether a step of the version is a Set field that names the Custom field.
+func setsField(v *ent.AutomationVersion, key string) bool {
+	for _, st := range automationstep.All(v.Steps) {
+		if p, ok := st.Payload.(automationstep.SetField); ok && p.Field == key {
+			return true
+		}
+	}
+	return false
 }
 
 // datesField reports whether the version waits on the date the Custom field key holds: its date

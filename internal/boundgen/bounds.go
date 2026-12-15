@@ -114,6 +114,8 @@ var Bounds = []Bound{
 		Name: "NotifyText", Doc: "is the author's text of a Notify, Liquid in plain text.",
 		Spec: external, Schema: "NotifyActionInput", Property: "text", Owners: []string{notifyOwner},
 	},
+	{Name: "NotifyMembers", Spec: external, Schema: "NotifyStepInput", Property: "membershipIds"},
+	{Name: "NotifyText", Spec: external, Schema: "NotifyStepInput", Property: "text"},
 	{Name: "NotifyText", Spec: site, Schema: "SiteRuleActionInput", Property: "text"},
 	{Name: "NotifyText", Spec: site, Schema: "SiteRuleActionEdit", Property: "text"},
 	{

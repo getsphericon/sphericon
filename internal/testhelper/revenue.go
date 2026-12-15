@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -90,7 +91,7 @@ func (env *TestEnv) unfencedSteps() *automations.StepExecution {
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	return automations.NewStepExecution(env.Bus, Module[*outboundmessages.Module](env), Module[*contacts.Module](env),
+	return automations.NewStepExecution(env.Bus, Module[*outboundmessages.Module](env), Module[*contacts.Module](env), Module[*notifies.Module](env),
 		unfenced, env.Cipher, nil, Module[app.Clock](env))
 }
 

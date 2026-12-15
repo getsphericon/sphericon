@@ -1202,6 +1202,46 @@ export type AutomationList = {
 };
 
 /**
+ * What one Notify step did in the current period, over every version that had it
+ */
+export type AutomationNotifyFigures = {
+  /**
+   * The Notify step's id, the same in every version
+   */
+  stepId: StepId;
+  /**
+   * Enrollments whose Notice the Step queued
+   */
+  done: number;
+  /**
+   * Enrollments the Step skipped, the sum of `skipped`
+   */
+  skippedTotal: number;
+  /**
+   * The skips by reason
+   */
+  skipped: AutomationNotifySkippedCounts;
+};
+
+/**
+ * How many times a Notify step was skipped, by reason
+ */
+export type AutomationNotifySkippedCounts = {
+  /**
+   * Every Member the Step names had left the Workspace
+   */
+  noMembers: number;
+  /**
+   * The Workspace's hourly cap of Notices was reached
+   */
+  notifyCap: number;
+  /**
+   * The Instance has no outbound mail, so no System sender
+   */
+  noSystemSender: number;
+};
+
+/**
  * A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
  */
 export type AutomationPath = {
@@ -1402,6 +1442,20 @@ export type AutomationReport = {
    * Enrollment left in the period.
    */
   enrollSteps: Array<AutomationEnrollFigures>;
+  /**
+   * Each Set field step by its Step id, summed over every version that had it: the Enrollments it
+   * wrote for and those it skipped, by reason, counted in the current period on the moment the
+   * Enrollment left the Step (ADR 0125). In Step id order: one entry per Set field step any
+   * Enrollment left in the period.
+   */
+  setFieldSteps: Array<AutomationSetFieldFigures>;
+  /**
+   * Each Notify step by its Step id, summed over every version that had it: the Enrollments whose
+   * Notice it queued and those it skipped, by reason, counted in the current period on the moment
+   * the Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any
+   * Enrollment left in the period.
+   */
+  notifySteps: Array<AutomationNotifyFigures>;
 };
 
 /**
@@ -1545,6 +1599,46 @@ export type AutomationResultsPoint = {
 };
 
 /**
+ * What one Set field step did in the current period, over every version that had it
+ */
+export type AutomationSetFieldFigures = {
+  /**
+   * The Set field step's id, the same in every version
+   */
+  stepId: StepId;
+  /**
+   * Enrollments the Step wrote the field for, or cleared it
+   */
+  done: number;
+  /**
+   * Enrollments the Step skipped, the sum of `skipped`
+   */
+  skippedTotal: number;
+  /**
+   * The skips by reason
+   */
+  skipped: AutomationSetFieldSkippedCounts;
+};
+
+/**
+ * How many times a Set field step was skipped, by reason
+ */
+export type AutomationSetFieldSkippedCounts = {
+  /**
+   * The `event` the Enrollment began with lacked the property
+   */
+  noProperty: number;
+  /**
+   * The field's type does not read the value copied
+   */
+  typeMismatch: number;
+  /**
+   * The field is gone from the catalogue, or its type changed since the version was published
+   */
+  noField: number;
+};
+
+/**
  * How many entries into an automation were skipped, by reason
  */
 export type AutomationSkippedCounts = {
@@ -1616,7 +1710,11 @@ export type AutomationStep = ({
   type: 'wait_for_event';
 } & WaitForEventStep) | ({
   type: 'enroll';
-} & EnrollStep);
+} & EnrollStep) | ({
+  type: 'set_field';
+} & SetFieldStep) | ({
+  type: 'notify';
+} & NotifyStep);
 
 /**
  * The messages of one send Step, over every version that had it
@@ -1692,7 +1790,11 @@ export type AutomationStepInput = ({
   type: 'wait_for_event';
 } & WaitForEventStepInput) | ({
   type: 'enroll';
-} & EnrollStepInput);
+} & EnrollStepInput) | ({
+  type: 'set_field';
+} & SetFieldStepInput) | ({
+  type: 'notify';
+} & NotifyStepInput);
 
 /**
  * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
@@ -8915,6 +9017,44 @@ export type NotifyActionInput = {
 };
 
 /**
+ * A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`.
+ */
+export type NotifyStep = {
+  /**
+   * The Step's id
+   */
+  id: StepId;
+  type: 'notify';
+  /**
+   * The Memberships to mail, one to ten, as saved: one of a Member who left is still listed
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text, Liquid in plain text that names the Contact's fields and `event`
+   */
+  text: string;
+};
+
+/**
+ * A Step that notifies Members, as a request writes it
+ */
+export type NotifyStepInput = {
+  /**
+   * The Step's id; omitted, the Step is given one
+   */
+  id?: StepId;
+  type: 'notify';
+  /**
+   * The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A Membership that is not the Workspace's is refused, so a draft naming a Member who left must drop them before it is saved again.
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never a link.
+   */
+  text: string;
+};
+
+/**
  * How a number test compares the value with its own: greater than, greater than or equal, less
  * than, or less than or equal
  */
@@ -9267,7 +9407,11 @@ export type PathStep = ({
   type: 'wait_for_event';
 } & WaitForEventStep) | ({
   type: 'enroll';
-} & EnrollStep);
+} & EnrollStep) | ({
+  type: 'set_field';
+} & SetFieldStep) | ({
+  type: 'notify';
+} & NotifyStep);
 
 /**
  * One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -9298,7 +9442,11 @@ export type PathStepInput = ({
   type: 'wait_for_event';
 } & WaitForEventStepInput) | ({
   type: 'enroll';
-} & EnrollStepInput);
+} & EnrollStepInput) | ({
+  type: 'set_field';
+} & SetFieldStepInput) | ({
+  type: 'notify';
+} & NotifyStepInput);
 
 /**
  * A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),
@@ -11277,6 +11425,44 @@ export type SetFieldPropertyInput = {
 };
 
 /**
+ * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+ */
+export type SetFieldStep = {
+  /**
+   * The Step's id
+   */
+  id: StepId;
+  type: 'set_field';
+  /**
+   * The Custom field's key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What it writes
+   */
+  value: SetFieldValue;
+};
+
+/**
+ * A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused.
+ */
+export type SetFieldStepInput = {
+  /**
+   * The Step's id; omitted, the Step is given one
+   */
+  id?: StepId;
+  type: 'set_field';
+  /**
+   * The Custom field's key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with
+   */
+  value: SetFieldValueInput;
+};
+
+/**
  * What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
  */
 export type SetFieldValue = ({
@@ -12132,7 +12318,11 @@ export type SplitPathStep = ({
   type: 'wait_for_event';
 } & WaitForEventStep) | ({
   type: 'enroll';
-} & EnrollStep);
+} & EnrollStep) | ({
+  type: 'set_field';
+} & SetFieldStep) | ({
+  type: 'notify';
+} & NotifyStep);
 
 /**
  * One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -12163,7 +12353,11 @@ export type SplitPathStepInput = ({
   type: 'wait_for_event';
 } & WaitForEventStepInput) | ({
   type: 'enroll';
-} & EnrollStepInput);
+} & EnrollStepInput) | ({
+  type: 'set_field';
+} & SetFieldStepInput) | ({
+  type: 'notify';
+} & NotifyStepInput);
 
 /**
  * A Step that sends each Enrollment down one of its paths by weight (ADR 0124): a hash of the

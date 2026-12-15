@@ -43,6 +43,8 @@ type AutomationStepRecord struct {
 	SkipReason *skipreason.Reason `json:"skip_reason,omitempty"`
 	// EntrySkipReason holds the value of the "entry_skip_reason" field.
 	EntrySkipReason *automationsteprecord.EntrySkipReason `json:"entry_skip_reason,omitempty"`
+	// EffectSkipReason holds the value of the "effect_skip_reason" field.
+	EffectSkipReason *automationsteprecord.EffectSkipReason `json:"effect_skip_reason,omitempty"`
 	// PathID holds the value of the "path_id" field.
 	PathID *automationstep.ID `json:"path_id,omitempty"`
 	// PathOutcomes holds the value of the "path_outcomes" field.
@@ -119,7 +121,7 @@ func (*AutomationStepRecord) scanValues(columns []string) ([]any, error) {
 			values[i] = new(automationstep.ID)
 		case automationsteprecord.FieldID, automationsteprecord.FieldWorkspaceID, automationsteprecord.FieldRunID, automationsteprecord.FieldAwaitedEventID, automationsteprecord.FieldHTTPStatus:
 			values[i] = new(sql.NullInt64)
-		case automationsteprecord.FieldOutcome, automationsteprecord.FieldSkipReason, automationsteprecord.FieldEntrySkipReason, automationsteprecord.FieldWentOn, automationsteprecord.FieldAwaitedAction, automationsteprecord.FieldHTTPDropped:
+		case automationsteprecord.FieldOutcome, automationsteprecord.FieldSkipReason, automationsteprecord.FieldEntrySkipReason, automationsteprecord.FieldEffectSkipReason, automationsteprecord.FieldWentOn, automationsteprecord.FieldAwaitedAction, automationsteprecord.FieldHTTPDropped:
 			values[i] = new(sql.NullString)
 		case automationsteprecord.FieldCreatedAt, automationsteprecord.FieldUpdatedAt, automationsteprecord.FieldReachedAt, automationsteprecord.FieldLeftAt, automationsteprecord.FieldDueAt:
 			values[i] = new(sql.NullTime)
@@ -207,6 +209,13 @@ func (_m *AutomationStepRecord) assignValues(columns []string, values []any) err
 			} else if value.Valid {
 				_m.EntrySkipReason = new(automationsteprecord.EntrySkipReason)
 				*_m.EntrySkipReason = automationsteprecord.EntrySkipReason(value.String)
+			}
+		case automationsteprecord.FieldEffectSkipReason:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field effect_skip_reason", values[i])
+			} else if value.Valid {
+				_m.EffectSkipReason = new(automationsteprecord.EffectSkipReason)
+				*_m.EffectSkipReason = automationsteprecord.EffectSkipReason(value.String)
 			}
 		case automationsteprecord.FieldPathID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
@@ -377,6 +386,11 @@ func (_m *AutomationStepRecord) String() string {
 	builder.WriteString(", ")
 	if v := _m.EntrySkipReason; v != nil {
 		builder.WriteString("entry_skip_reason=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.EffectSkipReason; v != nil {
+		builder.WriteString("effect_skip_reason=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

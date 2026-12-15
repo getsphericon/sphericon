@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -295,6 +296,12 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 		if s.AutomationID < 1 {
 			return refuse(st, "an enroll step names the automation to enroll in")
 		}
+	case automationstep.SetField:
+		if err := validateSetField(st, s); err != nil {
+			return err
+		}
+	case automationstep.Notify:
+		// Its Members and text are checked against the Workspace (checkEffects).
 	case automationstep.End:
 	case automationstep.Branch:
 		if err := validateBranch(st, s); err != nil {
@@ -544,6 +551,8 @@ type Module struct {
 	// tags and people read the Tag and Custom field catalogues an Event filter names (checkNamed).
 	tags   *tags.Module
 	people *contacts.Module
+	// notify checks a Notify step's Members and text and whether the Instance can mail it (checkEffects).
+	notify *notifies.Module
 	// conditions checks a Branch path's Condition (checkBranches).
 	conditions *condition.Module
 	// senders answers for the Broadcasts and Automations an Event filter or a Branch path's event
@@ -563,11 +572,12 @@ type Module struct {
 // and records an Enrollment's exit in the transaction Exit is given; out is Outbound send, whose Send route Publish asks whether the
 // Automation's email steps can send; clicks counts the Link clicks of its report; enrollers reads
 // the Rules that enroll Contacts in an Automation, which hold it against its Archive; people is the
-// contacts module, whose Custom field catalogue an Event filter names; hosts is the Known hosts a
+// contacts module, whose Custom field catalogue an Event filter or a Set field names; notify is the
+// Notify a Notify step is checked by; hosts is the Known hosts a
 // Publish confirms and a review reads (ADR 0132); revenues reads what its Automations earned; now
 // is the Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, hosts *knownhosts.Module, revenues *orders.Revenues, now func() time.Time) *Module {
-	m := &Module{cipher: cipher, bus: bus, kits: brandkits.New(), out: out, clicks: clicks, rules: enrollers, people: people, now: now,
+func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, hosts *knownhosts.Module, revenues *orders.Revenues, now func() time.Time) *Module {
+	m := &Module{cipher: cipher, bus: bus, kits: brandkits.New(), out: out, clicks: clicks, rules: enrollers, people: people, notify: notify, now: now,
 		revenues: revenues, tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: hosts}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
@@ -1365,6 +1375,9 @@ func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored
 	if err := v.m.checkDateFields(ctx, ts, steps); err != nil {
 		return automationstep.Path{}, err
 	}
+	if err := v.m.checkEffects(ctx, ts, steps, false); err != nil {
+		return automationstep.Path{}, err
+	}
 	// Each Integration the steps name is checked once, however many steps send through it.
 	var named []int64
 	for _, st := range automationstep.All(steps) {
@@ -1529,6 +1542,9 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, vers
 		return err
 	}
 	if err := v.checkEnrollTargetsKept(ctx, ts, version.Steps); err != nil {
+		return err
+	}
+	if err := v.m.checkEffects(ctx, ts, version.Steps, true); err != nil {
 		return err
 	}
 	sends := sendSteps(version)

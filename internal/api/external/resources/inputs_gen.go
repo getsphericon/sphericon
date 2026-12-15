@@ -766,6 +766,8 @@ func (c *InputsImpl) PathStepInputSum(source external.PathStepInputSum) external
 	externalapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	externalapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
 	externalapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
+	externalapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
+	externalapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
 	return externalapiAutomationStepInputSum
 }
 func (c *InputsImpl) PathStepInputType(source external.PathStepInputSumType) external.AutomationStepInputSumType {
@@ -783,8 +785,12 @@ func (c *InputsImpl) PathStepInputType(source external.PathStepInputSumType) ext
 		externalapiAutomationStepInputSumType = external.EnrollStepInputAutomationStepInputSum
 	case external.HttpStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.HttpStepInputAutomationStepInputSum
+	case external.NotifyStepInputPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.NotifyStepInputAutomationStepInputSum
 	case external.RemoveTagStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.RemoveTagStepInputAutomationStepInputSum
+	case external.SetFieldStepInputPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.SetFieldStepInputAutomationStepInputSum
 	case external.SmsStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.SmsStepInputAutomationStepInputSum
 	case external.SplitStepInputPathStepInputSum:
@@ -1027,6 +1033,8 @@ func (c *InputsImpl) SplitPathStepInputSum(source external.SplitPathStepInputSum
 	externalapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	externalapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
 	externalapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
+	externalapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
+	externalapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
 	return externalapiAutomationStepInputSum
 }
 func (c *InputsImpl) SplitPathStepInputType(source external.SplitPathStepInputSumType) external.AutomationStepInputSumType {
@@ -1044,8 +1052,12 @@ func (c *InputsImpl) SplitPathStepInputType(source external.SplitPathStepInputSu
 		externalapiAutomationStepInputSumType = external.EnrollStepInputAutomationStepInputSum
 	case external.HttpStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.HttpStepInputAutomationStepInputSum
+	case external.NotifyStepInputSplitPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.NotifyStepInputAutomationStepInputSum
 	case external.RemoveTagStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.RemoveTagStepInputAutomationStepInputSum
+	case external.SetFieldStepInputSplitPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.SetFieldStepInputAutomationStepInputSum
 	case external.SmsStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.SmsStepInputAutomationStepInputSum
 	case external.SplitStepInputSplitPathStepInputSum:

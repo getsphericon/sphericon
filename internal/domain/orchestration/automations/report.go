@@ -66,6 +66,38 @@ type Report struct {
 	// EnrollSteps is what each Enroll step did in the current period, by its Step id (ADR 0125), in
 	// Step id order.
 	EnrollSteps []EnrollFigures
+	// SetFieldSteps and NotifySteps are what each Set field and each Notify step did in the current
+	// period, by its Step id (ADR 0125), in Step id order.
+	SetFieldSteps []SetFieldFigures
+	NotifySteps   []NotifyFigures
+}
+
+// SetFieldFigures is what one Set field step did, over every version that had it: the Enrollments
+// it wrote for (Done), and those it skipped (SkippedTotal), by reason.
+type SetFieldFigures struct {
+	StepID       automationstep.ID
+	Done         int
+	SkippedTotal int
+	Skipped      SetFieldSkipped
+}
+
+// SetFieldSkipped counts a Set field step's skips by reason.
+type SetFieldSkipped struct {
+	NoProperty, TypeMismatch, NoField int
+}
+
+// NotifyFigures is what one Notify step did, over every version that had it: the Enrollments whose
+// Notice it queued (Done), and those it skipped (SkippedTotal), by reason.
+type NotifyFigures struct {
+	StepID       automationstep.ID
+	Done         int
+	SkippedTotal int
+	Skipped      NotifySkipped
+}
+
+// NotifySkipped counts a Notify step's skips by reason.
+type NotifySkipped struct {
+	NoMembers, NotifyCap, NoSystemSender int
 }
 
 // EnrollFigures is what one Enroll step did, over every version that had it: the Enrollments it
@@ -256,6 +288,9 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if report.EnrollSteps, err = enrolledByStep(ctx, s, id, period); err != nil {
 		return Report{}, err
 	}
+	if report.SetFieldSteps, report.NotifySteps, err = effectsByStep(ctx, s, id, period); err != nil {
+		return Report{}, err
+	}
 	return report, nil
 }
 
@@ -339,6 +374,107 @@ func enrolledByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wi
 	}
 	slices.SortFunc(figures, func(a, b EnrollFigures) int { return a.StepID.Compare(b.StepID) })
 	return figures, nil
+}
+
+// effectsByStep counts what the Automation's Set field and Notify steps did (ADR 0125), by Step id
+// and, for a skip, its reason, as their Step records say: each counted on the moment the Enrollment
+// left the Step, within the window w. The Steps are those any version of the Automation holds.
+func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]SetFieldFigures, []NotifyFigures, error) {
+	versions, err := s.AutomationVersion().Query().
+		Where(automationversion.AutomationID(id)).
+		Select(automationversion.FieldSteps).
+		All(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	kindOf := map[automationstep.ID]automationstep.Kind{}
+	for _, v := range versions {
+		for _, st := range automationstep.All(v.Steps) {
+			if k := st.Kind(); k == automationstep.KindSetField || k == automationstep.KindNotify {
+				kindOf[st.ID] = k
+			}
+		}
+	}
+	setFields, notifies := []SetFieldFigures{}, []NotifyFigures{}
+	if len(kindOf) == 0 {
+		return setFields, notifies, nil
+	}
+	var rows []struct {
+		StepID automationstep.ID `sql:"step_id"`
+		Reason *string           `sql:"effect_skip_reason"`
+		N      int               `sql:"n"`
+	}
+	err = s.AutomationStepRecord().Query().
+		Where(
+			automationsteprecord.StepIDIn(lo.Keys(kindOf)...),
+			automationsteprecord.OutcomeIn(automationsteprecord.OutcomeDone, automationsteprecord.OutcomeSkipped),
+			automationsteprecord.LeftAtGTE(w.Since), automationsteprecord.LeftAtLT(w.Until),
+		).
+		Modify(func(sel *sql.Selector) {
+			joinRunsOf(sel, id)
+			sel.Select(
+				sql.As(sel.C(automationsteprecord.FieldStepID), "step_id"),
+				sql.As(sel.C(automationsteprecord.FieldEffectSkipReason), "effect_skip_reason"),
+				sql.As(sql.Count("*"), "n"),
+			).GroupBy(sel.C(automationsteprecord.FieldStepID), sel.C(automationsteprecord.FieldEffectSkipReason))
+		}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, nil, err
+	}
+	setAt, notifyAt := map[automationstep.ID]int{}, map[automationstep.ID]int{}
+	for _, r := range rows {
+		reason := automationsteprecord.EffectSkipReason(lo.FromPtr(r.Reason))
+		if kindOf[r.StepID] == automationstep.KindNotify {
+			i, ok := notifyAt[r.StepID]
+			if !ok {
+				i = len(notifies)
+				notifyAt[r.StepID] = i
+				notifies = append(notifies, NotifyFigures{StepID: r.StepID})
+			}
+			f := &notifies[i]
+			switch reason {
+			case "":
+				f.Done += r.N
+			case automationsteprecord.EffectSkipReasonNoMembers:
+				f.Skipped.NoMembers += r.N
+			case automationsteprecord.EffectSkipReasonNotifyCap:
+				f.Skipped.NotifyCap += r.N
+			case automationsteprecord.EffectSkipReasonNoSystemSender:
+				f.Skipped.NoSystemSender += r.N
+			case automationsteprecord.EffectSkipReasonNoProperty, automationsteprecord.EffectSkipReasonTypeMismatch, automationsteprecord.EffectSkipReasonNoField:
+				// a Set field's reason, which no Notify step records
+			}
+			if reason != "" {
+				f.SkippedTotal += r.N
+			}
+			continue
+		}
+		i, ok := setAt[r.StepID]
+		if !ok {
+			i = len(setFields)
+			setAt[r.StepID] = i
+			setFields = append(setFields, SetFieldFigures{StepID: r.StepID})
+		}
+		f := &setFields[i]
+		switch reason {
+		case "":
+			f.Done += r.N
+		case automationsteprecord.EffectSkipReasonNoProperty:
+			f.Skipped.NoProperty += r.N
+		case automationsteprecord.EffectSkipReasonTypeMismatch:
+			f.Skipped.TypeMismatch += r.N
+		case automationsteprecord.EffectSkipReasonNoField:
+			f.Skipped.NoField += r.N
+		case automationsteprecord.EffectSkipReasonNoMembers, automationsteprecord.EffectSkipReasonNotifyCap, automationsteprecord.EffectSkipReasonNoSystemSender:
+			// a Notify's reason, which no Set field step records
+		}
+		if reason != "" {
+			f.SkippedTotal += r.N
+		}
+	}
+	slices.SortFunc(setFields, func(a, b SetFieldFigures) int { return a.StepID.Compare(b.StepID) })
+	slices.SortFunc(notifies, func(a, b NotifyFigures) int { return a.StepID.Compare(b.StepID) })
+	return setFields, notifies, nil
 }
 
 // wentOnByStep counts the Automation's Enrollments that went on at once from a Wait until (ADR

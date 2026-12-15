@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // Mutation represents an operation that mutates the Notify nodes in the graph.
@@ -20,6 +21,9 @@ type Mutation struct {
 	updated_at       *time.Time
 	action_index     *int
 	addaction_index  *int
+	run_id           *int64
+	addrun_id        *int64
+	step_id          *automationstep.ID
 	outcome          *Outcome
 	skip_reason      *SkipReason
 	clearedFields    map[string]struct{}
@@ -207,6 +211,91 @@ func (m *Mutation) ResetActionIndex() {
 	delete(m.clearedFields, FieldActionIndex)
 }
 
+// SetRunID sets the "run_id" field.
+func (m *Mutation) SetRunID(i int64) {
+	m.run_id = &i
+	m.addrun_id = nil
+}
+
+// RunID returns the value of the "run_id" field in the mutation.
+func (m *Mutation) RunID() (r int64, exists bool) {
+	v := m.run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddRunID adds i to the "run_id" field.
+func (m *Mutation) AddRunID(i int64) {
+	if m.addrun_id != nil {
+		*m.addrun_id += i
+	} else {
+		m.addrun_id = &i
+	}
+}
+
+// AddedRunID returns the value that was added to the "run_id" field in this mutation.
+func (m *Mutation) AddedRunID() (r int64, exists bool) {
+	v := m.addrun_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRunID clears the value of the "run_id" field.
+func (m *Mutation) ClearRunID() {
+	m.run_id = nil
+	m.addrun_id = nil
+	m.clearedFields[FieldRunID] = struct{}{}
+}
+
+// RunIDCleared returns if the "run_id" field was cleared in this mutation.
+func (m *Mutation) RunIDCleared() bool {
+	_, ok := m.clearedFields[FieldRunID]
+	return ok
+}
+
+// ResetRunID resets all changes to the "run_id" field.
+func (m *Mutation) ResetRunID() {
+	m.run_id = nil
+	m.addrun_id = nil
+	delete(m.clearedFields, FieldRunID)
+}
+
+// SetStepID sets the "step_id" field.
+func (m *Mutation) SetStepID(a automationstep.ID) {
+	m.step_id = &a
+}
+
+// StepID returns the value of the "step_id" field in the mutation.
+func (m *Mutation) StepID() (r automationstep.ID, exists bool) {
+	v := m.step_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearStepID clears the value of the "step_id" field.
+func (m *Mutation) ClearStepID() {
+	m.step_id = nil
+	m.clearedFields[FieldStepID] = struct{}{}
+}
+
+// StepIDCleared returns if the "step_id" field was cleared in this mutation.
+func (m *Mutation) StepIDCleared() bool {
+	_, ok := m.clearedFields[FieldStepID]
+	return ok
+}
+
+// ResetStepID resets all changes to the "step_id" field.
+func (m *Mutation) ResetStepID() {
+	m.step_id = nil
+	delete(m.clearedFields, FieldStepID)
+}
+
 // SetOutcome sets the "outcome" field.
 func (m *Mutation) SetOutcome(n Outcome) {
 	m.outcome = &n
@@ -373,7 +462,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -391,6 +480,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.action_index != nil {
 		fields = append(fields, FieldActionIndex)
+	}
+	if m.run_id != nil {
+		fields = append(fields, FieldRunID)
+	}
+	if m.step_id != nil {
+		fields = append(fields, FieldStepID)
 	}
 	if m.outcome != nil {
 		fields = append(fields, FieldOutcome)
@@ -418,6 +513,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.FiringID()
 	case FieldActionIndex:
 		return m.ActionIndex()
+	case FieldRunID:
+		return m.RunID()
+	case FieldStepID:
+		return m.StepID()
 	case FieldOutcome:
 		return m.Outcome()
 	case FieldSkipReason:
@@ -480,6 +579,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetActionIndex(v)
 		return nil
+	case FieldRunID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRunID(v)
+		return nil
+	case FieldStepID:
+		v, ok := value.(automationstep.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStepID(v)
+		return nil
 	case FieldOutcome:
 		v, ok := value.(Outcome)
 		if !ok {
@@ -505,6 +618,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addaction_index != nil {
 		fields = append(fields, FieldActionIndex)
 	}
+	if m.addrun_id != nil {
+		fields = append(fields, FieldRunID)
+	}
 	return fields
 }
 
@@ -515,6 +631,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldActionIndex:
 		return m.AddedActionIndex()
+	case FieldRunID:
+		return m.AddedRunID()
 	}
 	return nil, false
 }
@@ -531,6 +649,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddActionIndex(v)
 		return nil
+	case FieldRunID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRunID(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Notify numeric field %s", name)
 }
@@ -544,6 +669,12 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldActionIndex) {
 		fields = append(fields, FieldActionIndex)
+	}
+	if m.FieldCleared(FieldRunID) {
+		fields = append(fields, FieldRunID)
+	}
+	if m.FieldCleared(FieldStepID) {
+		fields = append(fields, FieldStepID)
 	}
 	if m.FieldCleared(FieldSkipReason) {
 		fields = append(fields, FieldSkipReason)
@@ -567,6 +698,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldActionIndex:
 		m.ClearActionIndex()
+		return nil
+	case FieldRunID:
+		m.ClearRunID()
+		return nil
+	case FieldStepID:
+		m.ClearStepID()
 		return nil
 	case FieldSkipReason:
 		m.ClearSkipReason()
@@ -596,6 +733,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldActionIndex:
 		m.ResetActionIndex()
+		return nil
+	case FieldRunID:
+		m.ResetRunID()
+		return nil
+	case FieldStepID:
+		m.ResetStepID()
 		return nil
 	case FieldOutcome:
 		m.ResetOutcome()

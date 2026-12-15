@@ -77,6 +77,16 @@ func (AutomationStepRecord) Fields() []ent.Field {
 			Values("no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger").
 			Optional().
 			Nillable(),
+		// Why a Set field or a Notify step (ADR 0125) was skipped: `no_property` (the `event` copy lacks
+		// the property), `type_mismatch` (the field's type does not read the value) or `no_field` (the
+		// field is gone from the catalogue, or its type changed since the version was published) for a
+		// Set field; `no_members`, `notify_cap` or `no_system_sender` for a Notify. Set with the outcome
+		// `skipped`, which these Steps' skip shares with a send's (skip_reason is a send's and stays
+		// null here). Null for any other Step.
+		field.Enum("effect_skip_reason").
+			Values("no_property", "type_mismatch", "no_field", "no_members", "notify_cap", "no_system_sender").
+			Optional().
+			Nillable(),
 		// The path of its fork the Enrollment was sent down, by the path's id (ADR 0124): decided
 		// once, and written in the latch of left_at with the outcome `path`, never after it. Null
 		// for a Step that is no fork.

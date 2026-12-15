@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // Notify is the Notify row (ADR 0125, ADR 0168): one run of a Notify, the Action of a Rule or a
@@ -43,6 +45,17 @@ func (Notify) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
+		// The Enrollment and the Step of it whose Notify ran: the row's source, unique together.
+		// Null for a Rule's Notify.
+		field.Int64("run_id").
+			Optional().
+			Nillable().
+			Immutable().
+			Annotations(NoKey{Reason: "a snapshot of the Enrollment whose Notify step ran, in the same Workspace and of the same Contact: the row goes with the Contact on Erasure (contact_id), as the Enrollment does"}),
+		field.UUID("step_id", automationstep.ID{}).
+			Optional().
+			Nillable().
+			Immutable(),
 		// How the Notify ended: `queued` (a Notice's event was published), or `skipped` with its reason.
 		field.Enum("outcome").
 			Values("queued", "skipped").
@@ -73,6 +86,10 @@ func (Notify) Indexes() []ent.Index {
 		index.Fields("workspace_id", "firing_id", "action_index").
 			Unique().
 			StorageKey("notifies_workspace_firing_action"),
+		// One row per Enrollment and Step: a second run of the Step finds it.
+		index.Fields("workspace_id", "run_id", "step_id").
+			Unique().
+			StorageKey("notifies_workspace_run_step"),
 		// The hourly cap and Needs attention read the Workspace's rows of an outcome in the last hour.
 		index.Fields("workspace_id", "outcome", "created_at"),
 		// The contact foreign key's index: deleting a Contact finds its rows by it.

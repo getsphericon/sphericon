@@ -100,6 +100,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("machineOpens", value); }
         }
 #endif
+        /// <summary>Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.AutomationNotifyFigures>? NotifySteps
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationNotifyFigures>?>("notifySteps"); }
+            set { BackingStore?.Set("notifySteps", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.AutomationNotifyFigures> NotifySteps
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationNotifyFigures>>("notifySteps"); }
+            set { BackingStore?.Set("notifySteps", value); }
+        }
+#endif
         /// <summary>Human opens recorded on the automation&apos;s emails, every open counted</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -178,6 +194,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.RevenuePerRecipient>("revenuePerRecipient"); }
             set { BackingStore?.Set("revenuePerRecipient", value); }
+        }
+#endif
+        /// <summary>Each Set field step by its Step id, summed over every version that had it: the Enrollments itwrote for and those it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Set field step anyEnrollment left in the period.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.AutomationSetFieldFigures>? SetFieldSteps
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationSetFieldFigures>?>("setFieldSteps"); }
+            set { BackingStore?.Set("setFieldSteps", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.AutomationSetFieldFigures> SetFieldSteps
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationSetFieldFigures>>("setFieldSteps"); }
+            set { BackingStore?.Set("setFieldSteps", value); }
         }
 #endif
         /// <summary>The send Steps&apos; messages by Step id, each summed over every version that had the Step andsorted by the newest of those versions, then by its place there: one entry per Step any of theautomation&apos;s messages was sent from or an active enrollment&apos;s send waits at now</summary>
@@ -278,11 +310,13 @@ namespace Sphericon.Generated.Models
                 { "enrollSteps", n => { EnrollSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationEnrollFigures>(global::Sphericon.Generated.Models.AutomationEnrollFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "links", n => { Links = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.LinkClicks>(global::Sphericon.Generated.Models.LinkClicks.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "machineOpens", n => { MachineOpens = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
+                { "notifySteps", n => { NotifySteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationNotifyFigures>(global::Sphericon.Generated.Models.AutomationNotifyFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "opens", n => { Opens = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
                 { "paths", n => { Paths = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationPathFigures>(global::Sphericon.Generated.Models.AutomationPathFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "results", n => { Results = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationResults>(global::Sphericon.Generated.Models.AutomationResults.CreateFromDiscriminatorValue); } },
                 { "revenue", n => { Revenue = n.GetObjectValue<global::Sphericon.Generated.Models.MessageRevenue>(global::Sphericon.Generated.Models.MessageRevenue.CreateFromDiscriminatorValue); } },
                 { "revenuePerRecipient", n => { RevenuePerRecipient = n.GetObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>(global::Sphericon.Generated.Models.RevenuePerRecipient.CreateFromDiscriminatorValue); } },
+                { "setFieldSteps", n => { SetFieldSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSetFieldFigures>(global::Sphericon.Generated.Models.AutomationSetFieldFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "steps", n => { Steps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStepFigures>(global::Sphericon.Generated.Models.AutomationStepFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "unsubscribed", n => { Unsubscribed = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationUnsubscribed>(global::Sphericon.Generated.Models.AutomationUnsubscribed.CreateFromDiscriminatorValue); } },
                 { "versionSteps", n => { VersionSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationVersionStepFigures>(global::Sphericon.Generated.Models.AutomationVersionStepFigures.CreateFromDiscriminatorValue)?.AsList(); } },
@@ -304,11 +338,13 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationEnrollFigures>("enrollSteps", EnrollSteps);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.LinkClicks>("links", Links);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("machineOpens", MachineOpens);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationNotifyFigures>("notifySteps", NotifySteps);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("opens", Opens);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationPathFigures>("paths", Paths);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationResults>("results", Results);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageRevenue>("revenue", Revenue);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>("revenuePerRecipient", RevenuePerRecipient);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSetFieldFigures>("setFieldSteps", SetFieldSteps);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStepFigures>("steps", Steps);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationUnsubscribed>("unsubscribed", Unsubscribed);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationVersionStepFigures>("versionSteps", VersionSteps);

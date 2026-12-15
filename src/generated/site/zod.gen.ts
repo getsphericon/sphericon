@@ -339,6 +339,15 @@ export const zAutomationHttpHeaderInput = z.strictObject({
 });
 
 /**
+ * How many times a Notify step was skipped, by reason
+ */
+export const zAutomationNotifySkippedCounts = z.object({
+  noMembers: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  notifyCap: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  noSystemSender: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * The length of the period an automation's results are read over, in Report days (ADR 0057), today included
  */
 export const zAutomationReportPeriod = z.enum([
@@ -369,6 +378,15 @@ export const zAutomationResultsPoint = z.object({
   exited: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   failed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   date: z.string()
+});
+
+/**
+ * How many times a Set field step was skipped, by reason
+ */
+export const zAutomationSetFieldSkippedCounts = z.object({
+  noProperty: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  typeMismatch: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  noField: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -2976,7 +2994,7 @@ export const zSetFieldClear = z.object({
 /**
  * A Set field that removes the value, as a request writes it
  */
-export const zSetFieldClearInput = z.object({
+export const zSetFieldClearInput = z.strictObject({
   kind: z.enum(['clear'])
 });
 
@@ -2993,7 +3011,7 @@ export const zSetFieldLiteral = z.object({
 /**
  * A Set field's literal, as a request writes it
  */
-export const zSetFieldLiteralInput = z.object({
+export const zSetFieldLiteralInput = z.strictObject({
   kind: z.enum(['literal']),
   value: z.unknown()
 });
@@ -6058,6 +6076,16 @@ export const zAutomationEnrollFigures = z.object({
 });
 
 /**
+ * What one Notify step did in the current period, over every version that had it
+ */
+export const zAutomationNotifyFigures = z.object({
+  stepId: zStepId,
+  done: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skippedTotal: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skipped: zAutomationNotifySkippedCounts
+});
+
+/**
  * The enrollments that took one path of a fork, over every version that had it
  */
 export const zAutomationPathFigures = z.object({
@@ -6065,6 +6093,16 @@ export const zAutomationPathFigures = z.object({
   pathId: zStepId,
   enrollments: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   goalReached: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * What one Set field step did in the current period, over every version that had it
+ */
+export const zAutomationSetFieldFigures = z.object({
+  stepId: zStepId,
+  done: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skippedTotal: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skipped: zAutomationSetFieldSkippedCounts
 });
 
 /**
@@ -6179,6 +6217,26 @@ export const zEnrollStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['enroll']),
   automationId: zEntityId
+});
+
+/**
+ * A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`.
+ */
+export const zNotifyStep = z.object({
+  id: zStepId,
+  type: z.enum(['notify']),
+  membershipIds: z.array(zEntityId),
+  text: z.string()
+});
+
+/**
+ * A Step that notifies Members, as a request writes it
+ */
+export const zNotifyStepInput = z.strictObject({
+  id: zStepId.exactOptional(),
+  type: z.enum(['notify']),
+  membershipIds: z.array(zEntityId).min(1).max(10),
+  text: z.string().max(1000)
 });
 
 /**
@@ -7365,7 +7423,9 @@ export const zAutomationReport = z.object({
   versionSteps: z.array(zAutomationVersionStepFigures),
   paths: z.array(zAutomationPathFigures),
   waitUntilSteps: z.array(zAutomationWaitUntilFigures),
-  enrollSteps: z.array(zAutomationEnrollFigures)
+  enrollSteps: z.array(zAutomationEnrollFigures),
+  setFieldSteps: z.array(zAutomationSetFieldFigures),
+  notifySteps: z.array(zAutomationNotifyFigures)
 });
 
 /**
@@ -8683,6 +8743,16 @@ export const zRuleAction = z.discriminatedUnion('type', [
 ]);
 
 /**
+ * A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+ */
+export const zSetFieldStep = z.object({
+  id: zStepId,
+  type: z.enum(['set_field']),
+  field: z.string(),
+  value: zSetFieldValue
+});
+
+/**
  * The Event that fired a Rule, whose properties a property test reads
  */
 export const zTriggerSourceInput = z.strictObject({
@@ -8730,7 +8800,7 @@ export const zRulePropertyLeafInput = z.strictObject({
 /**
  * A Set field that copies one property of an Event, as a request writes it
  */
-export const zSetFieldPropertyInput = z.object({
+export const zSetFieldPropertyInput = z.strictObject({
   kind: z.enum(['property']),
   subject: zRulePropertySourceInput,
   key: z.string()
@@ -8766,6 +8836,16 @@ export const zRuleActionInput = z.discriminatedUnion('type', [
   zNotifyActionInput.extend({ type: z.literal('notify') }),
   zSetFieldActionInput.extend({ type: z.literal('set_field') })
 ]);
+
+/**
+ * A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused.
+ */
+export const zSetFieldStepInput = z.strictObject({
+  id: zStepId.exactOptional(),
+  type: z.enum(['set_field']),
+  field: z.string(),
+  value: zSetFieldValueInput
+});
 
 /**
  * A Twilio account that sends with an API key, without its secret
@@ -9611,7 +9691,13 @@ export const zAutomationStep = z.union([
   }).and(z.lazy((): any => zWaitForEventStep)),
   z.object({
     type: z.literal('enroll')
-  }).and(zEnrollStep)
+  }).and(zEnrollStep),
+  z.object({
+    type: z.literal('set_field')
+  }).and(zSetFieldStep),
+  z.object({
+    type: z.literal('notify')
+  }).and(zNotifyStep)
 ]);
 
 /**
@@ -9656,7 +9742,13 @@ export const zAutomationStepInput = z.union([
   }).and(z.lazy((): any => zWaitForEventStepInput)),
   z.object({
     type: z.literal('enroll')
-  }).and(zEnrollStepInput)
+  }).and(zEnrollStepInput),
+  z.object({
+    type: z.literal('set_field')
+  }).and(zSetFieldStepInput),
+  z.object({
+    type: z.literal('notify')
+  }).and(zNotifyStepInput)
 ]);
 
 /**
@@ -10220,7 +10312,13 @@ export const zPathStep = z.union([
   }).and(z.lazy((): any => zWaitForEventStep)),
   z.object({
     type: z.literal('enroll')
-  }).and(zEnrollStep)
+  }).and(zEnrollStep),
+  z.object({
+    type: z.literal('set_field')
+  }).and(zSetFieldStep),
+  z.object({
+    type: z.literal('notify')
+  }).and(zNotifyStep)
 ]);
 
 /**
@@ -10265,7 +10363,13 @@ export const zPathStepInput = z.union([
   }).and(z.lazy((): any => zWaitForEventStepInput)),
   z.object({
     type: z.literal('enroll')
-  }).and(zEnrollStepInput)
+  }).and(zEnrollStepInput),
+  z.object({
+    type: z.literal('set_field')
+  }).and(zSetFieldStepInput),
+  z.object({
+    type: z.literal('notify')
+  }).and(zNotifyStepInput)
 ]);
 
 /**
@@ -10606,7 +10710,13 @@ export const zSplitPathStep = z.union([
   }).and(z.lazy((): any => zWaitForEventStep)),
   z.object({
     type: z.literal('enroll')
-  }).and(zEnrollStep)
+  }).and(zEnrollStep),
+  z.object({
+    type: z.literal('set_field')
+  }).and(zSetFieldStep),
+  z.object({
+    type: z.literal('notify')
+  }).and(zNotifyStep)
 ]);
 
 /**
@@ -10651,7 +10761,13 @@ export const zSplitPathStepInput = z.union([
   }).and(z.lazy((): any => zWaitForEventStepInput)),
   z.object({
     type: z.literal('enroll')
-  }).and(zEnrollStepInput)
+  }).and(zEnrollStepInput),
+  z.object({
+    type: z.literal('set_field')
+  }).and(zSetFieldStepInput),
+  z.object({
+    type: z.literal('notify')
+  }).and(zNotifyStepInput)
 ]);
 
 /**
