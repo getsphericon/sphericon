@@ -1,0 +1,10 @@
+- id: 1
+  revision: 1
+  name: Postmark
+  channel: email
+  provider: postmark
+  config_encrypted: stored-config
+  ingest_key: inbound-columns-1
+  enabled: true
+  is_default: true
+  workspace_id: 1
