@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -33,7 +34,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	proven := in.ServerOnly
 	email, phone := traitText(m.Traits, "email"), traitText(m.Traits, "phone")
 	if m.UserID == "" && email == nil && phone == nil {
-		return Result{}, events.Reject("an identify needs a userId, an email or a phone")
+		return Result{}, eventintake.Reject("an identify needs a userId, an email or a phone")
 	}
 	asserted, err := u.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
 		SubjectID:  lo.EmptyableToPtr(m.UserID),

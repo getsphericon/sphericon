@@ -45,6 +45,7 @@ import (
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	eventlogpage "github.com/getsphericon/sphericon/internal/infra/eventlogpage"
 	events "github.com/getsphericon/sphericon/internal/infra/events"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
@@ -901,15 +902,15 @@ func (c *InputsImpl) EntryPolicy(source site.EntryPolicy) automationversion.Entr
 	}
 	return automationversionEntryPolicy
 }
-func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) events.LogFilter {
-	var eventsLogFilter events.LogFilter
-	eventsLogFilter.Action = stringIn(source.Action)
-	eventsLogFilter.ContactID = entityIDPtrIn(source.ContactId)
-	eventsLogFilter.Email = stringIn(source.Email)
-	eventsLogFilter.BroadcastID = entityIDPtrIn(source.BroadcastId)
-	eventsLogFilter.AutomationID = entityIDPtrIn(source.AutomationId)
-	eventsLogFilter.IncludeMachine = boolIn(source.IncludeMachine)
-	return eventsLogFilter
+func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) eventlogpage.LogFilter {
+	var eventlogpageLogFilter eventlogpage.LogFilter
+	eventlogpageLogFilter.Action = stringIn(source.Action)
+	eventlogpageLogFilter.ContactID = entityIDPtrIn(source.ContactId)
+	eventlogpageLogFilter.Email = stringIn(source.Email)
+	eventlogpageLogFilter.BroadcastID = entityIDPtrIn(source.BroadcastId)
+	eventlogpageLogFilter.AutomationID = entityIDPtrIn(source.AutomationId)
+	eventlogpageLogFilter.IncludeMachine = boolIn(source.IncludeMachine)
+	return eventlogpageLogFilter
 }
 func (c *InputsImpl) FiringsFilter(source site.SiteRuleFiringsListParams) rules.FiringsFilter {
 	var rulesFiringsFilter rules.FiringsFilter
@@ -1066,14 +1067,14 @@ func (c *InputsImpl) LinkIdentitySet(source *site.SiteSetLinkIdentityInput) work
 	}
 	return workspaceviewSetLinkIdentityInput
 }
-func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) events.AttemptFilter {
-	var eventsAttemptFilter events.AttemptFilter
-	eventsAttemptFilter.Source = trackingSourceIn(source.Source)
-	eventsAttemptFilter.Outcome = trackingOutcomeIn(source.Outcome)
-	eventsAttemptFilter.Action = stringIn(source.Action)
-	eventsAttemptFilter.Identifier = stringIn(source.Identifier)
-	eventsAttemptFilter.Call = trackingCallIn(source.Call)
-	return eventsAttemptFilter
+func (c *InputsImpl) LiveEventsFilter(source site.SiteLiveEventsListParams) eventlogpage.AttemptFilter {
+	var eventlogpageAttemptFilter eventlogpage.AttemptFilter
+	eventlogpageAttemptFilter.Source = trackingSourceIn(source.Source)
+	eventlogpageAttemptFilter.Outcome = trackingOutcomeIn(source.Outcome)
+	eventlogpageAttemptFilter.Action = stringIn(source.Action)
+	eventlogpageAttemptFilter.Identifier = stringIn(source.Identifier)
+	eventlogpageAttemptFilter.Call = trackingCallIn(source.Call)
+	return eventlogpageAttemptFilter
 }
 func (c *InputsImpl) MembershipRole(source site.SiteMembershipRole) membership.Role {
 	var membershipRole membership.Role

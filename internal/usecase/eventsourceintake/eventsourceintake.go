@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/segmentspec"
@@ -84,7 +85,7 @@ func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Mod
 // the platform of the Event source; an ignored one is received and neither.
 func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	var res Result
-	err := events.Intake(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(in.Platform)), 1, func(ctx context.Context) error {
+	err := eventintake.Intake(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(in.Platform)), 1, func(ctx context.Context) error {
 		handle, ok := u.calls[in.Message.Type]
 		if !ok {
 			res = Result{Outcome: Ignored, Reason: "the call type " + in.Message.Type + " is not recorded"}
@@ -100,7 +101,7 @@ func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result,
 // CountUnreadable counts a request of an Event source whose body could not be read as a message:
 // received, and refused as invalid. The request has no message to Receive.
 func (*UseCase) CountUnreadable(ctx context.Context, platform eventsources.Platform) {
-	events.Unread(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(platform)), 1)
+	eventintake.Unread(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(platform)), 1)
 }
 
 // track records the Event on the Contact the userId names, which a userId the Workspace does not
@@ -109,9 +110,9 @@ func (*UseCase) CountUnreadable(ctx context.Context, platform eventsources.Platf
 func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
 	if m.Event == "" {
-		return Result{}, events.Reject("a track needs the name of its event")
+		return Result{}, eventintake.Reject("a track needs the name of its event")
 	}
-	if err := events.CheckAction(m.Event); err != nil {
+	if err := eventintake.CheckAction(m.Event); err != nil {
 		return Result{}, err
 	}
 	return u.record(ctx, s, in, m.Event, m.Properties)

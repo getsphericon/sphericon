@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsource"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
@@ -72,7 +72,7 @@ func eventsOfRequest(ctx context.Context, fallback int) int {
 // as refused as invalid. A body that is no batch holds one.
 func countRefusedRequest(ctx context.Context, r *http.Request, raw []byte) {
 	if entry, ok := entryOfRequest(r); ok {
-		events.Unread(ctx, entry, eventsIn(raw))
+		eventintake.Unread(ctx, entry, eventsIn(raw))
 	}
 }
 

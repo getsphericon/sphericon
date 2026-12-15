@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -350,11 +351,11 @@ type Inputs interface {
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
 	AuditExportFilter(source siteapi.SiteAuditExportParams) events.AuditFilter
-	EventsLogFilter(source siteapi.SiteEventsListParams) events.LogFilter
+	EventsLogFilter(source siteapi.SiteEventsListParams) eventlogpage.LogFilter
 	// goverter:map Source | trackingSourceIn
 	// goverter:map Call | trackingCallIn
 	// goverter:map Outcome | trackingOutcomeIn
-	LiveEventsFilter(source siteapi.SiteLiveEventsListParams) events.AttemptFilter
+	LiveEventsFilter(source siteapi.SiteLiveEventsListParams) eventlogpage.AttemptFilter
 	// Schedule's time is a local date and time, which the module reads on the Workspace's clock
 	// (ADR 0206). The Workspace time zone is the caller's Workspace's, which the handler assigns.
 	// goverter:ignore WorkspaceZone

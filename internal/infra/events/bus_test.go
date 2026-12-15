@@ -206,3 +206,7 @@ func TestAnEventOfTheInstanceNamesNoWorkspaceAndHasNoEventRow(t *testing.T) {
 	notices := env.EventJobs(t, jobs.NoticeEventArgs{}.Kind())
 	assert.Equal(t, published, notices)
 }
+
+func logIDs(rows []*ent.Event) []int64 {
+	return lo.Map(rows, func(row *ent.Event, _ int) int64 { return row.ID })
+}

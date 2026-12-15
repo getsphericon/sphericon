@@ -1,0 +1,55 @@
+package eventintake
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+)
+
+// ErrRejected is the refusal of a customer's Event the platform refuses, worded for the caller. It
+// is the bus's plain events.ErrRejected given its code and message (ADR 0263).
+var errRejected = validation.Refuse("events: event rejected", i18n.ErrorsEventRejected)
+
+// rejection is a refusal that also is the bus's error: errors.Is matches both, and errors.As finds
+// the refusal.
+type rejection struct {
+	refusal error
+	cause   error
+}
+
+func (r *rejection) Error() string { return r.refusal.Error() }
+
+func (r *rejection) Unwrap() []error { return []error{r.refusal, r.cause} }
+
+// Reject is the refusal of a customer's Event for reason; errors.Is matches events.ErrRejected.
+func Reject(reason string) error {
+	return &rejection{refusal: errRejected.With(reason), cause: events.ErrRejected}
+}
+
+// CheckAction refuses an action that is empty or reserved for the system.
+func CheckAction(action string) error {
+	switch {
+	case strings.TrimSpace(action) == "":
+		return Reject("subject id and action are required")
+	case events.ReservedAction(action):
+		return &rejection{
+			refusal: errRejected.Args(nil).With(fmt.Sprintf("action %q is reserved for the system", action)),
+			cause:   events.ErrReservedAction,
+		}
+	}
+	return nil
+}
+
+// Refusal is err as the refusal a person is shown when it is the bus's own Rejection, and err as it is
+// otherwise: the bus names no catalogue, so the code that publishes an Event a customer sent puts the
+// words on its refusal.
+func Refusal(err error) error {
+	if r, ok := errors.AsType[*events.Rejection](err); ok {
+		return Reject(r.Reason)
+	}
+	return err
+}

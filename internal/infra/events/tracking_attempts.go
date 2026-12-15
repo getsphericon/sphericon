@@ -8,36 +8,14 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 )
 
-const attemptRetention = 24 * time.Hour
-
-type AttemptFilter struct{ Source, Outcome, Action, Identifier, Call string }
-
-func ListAttempts(ctx context.Context, s *ent.Scoped, now time.Time, f AttemptFilter, p pagination.Params) (pagination.Page[*ent.TrackingAttempt], error) {
-	q := s.TrackingAttempt().Query().Where(trackingattempt.CreatedAtGTE(now.Add(-attemptRetention))).Order(ent.Desc(trackingattempt.FieldCreatedAt, trackingattempt.FieldID))
-	if f.Source != "" {
-		q.Where(trackingattempt.Source(f.Source))
-	}
-	if f.Call != "" {
-		q.Where(trackingattempt.CallEQ(trackingattempt.Call(f.Call)))
-	}
-	if f.Action != "" {
-		q.Where(trackingattempt.Action(f.Action))
-	}
-	if f.Outcome != "" {
-		q.Where(trackingattempt.Outcome(f.Outcome))
-	}
-	if f.Identifier != "" {
-		q.Where(trackingattempt.Or(trackingattempt.VisitorID(f.Identifier), trackingattempt.SubjectID(f.Identifier), trackingattempt.ClientEventID(f.Identifier)))
-	}
-	return pagination.List(ctx, p, q)
-}
+// AttemptRetention is how long a tracking attempt is kept and listed.
+const AttemptRetention = 24 * time.Hour
 
 func PruneAttempts(ctx context.Context, unscoped *ent.Unscoped, now time.Time, batchSize int) error {
-	batch := db.BatchBy(batchSize, trackingattempt.FieldCreatedAt, trackingattempt.CreatedAtLT(now.Add(-attemptRetention)))
+	batch := db.BatchBy(batchSize, trackingattempt.FieldCreatedAt, trackingattempt.CreatedAtLT(now.Add(-AttemptRetention)))
 	_, err := pruneBatches(ctx, "tracking attempts", batchSize, func(ctx context.Context) (int, error) {
 		return unscoped.TrackingAttempt.Delete().Where(batch).Exec(ctx)
 	})

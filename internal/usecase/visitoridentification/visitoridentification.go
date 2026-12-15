@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
@@ -102,7 +103,7 @@ var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity t
 // A token that does not verify refuses the call. A newly created Contact emits contact.created.
 func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) error {
 	// The tracker's entry (ADR 0260): the call is counted as read, then stored or refused.
-	return events.Intake(ctx, intakemetrics.TrackerEntry, 1, func(ctx context.Context) error {
+	return eventintake.Intake(ctx, intakemetrics.TrackerEntry, 1, func(ctx context.Context) error {
 		return u.identify(ctx, s, input)
 	})
 }

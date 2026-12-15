@@ -7,7 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/schema"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -88,7 +87,7 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 	case systemevent.EmailResubscribed:
 		// The return's way is a vocabulary of its own (ResubscribedViaConfirmation), not an opt-out's.
 		f.Channel, f.Kind, f.Via = channels.Email, ConsentReturned, ""
-		src, err := validation.SendingSourceOf(sendingsource.Kind(text("source")), e.AutomationID)
+		src, err := sendingsource.Of(sendingsource.Kind(text("source")), e.AutomationID)
 		if err != nil {
 			// email.resubscribed carries the kind alone and names no Automation (a return to
 			// everything is the one recorded, ADR 0013): a source it does not say in full is none,

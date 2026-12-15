@@ -1,21 +1,25 @@
-package events
+// Package eventintake counts the Events and Identify calls an intake takes in or refuses (ADR 0260)
+// and makes the refusals of a customer's Event. It sits beside the bus, which names no catalogue
+// (ADR 0263).
+package eventintake
 
 import (
 	"context"
 	"errors"
 
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // IntakeReason is the reason an intake counts a refusal of err under (ADR 0260): the system's
-// reserved actions, the platform's own refusals of an Event (ErrRejected), any other refusal of
+// reserved actions, the platform's own refusals of an Event (events.ErrRejected), any other refusal of
 // the call or its fields, and, for an error that is no refusal, the Instance's own failure.
 func IntakeReason(err error) intakemetrics.Reason {
 	switch {
-	case errors.Is(err, ErrReservedAction):
+	case errors.Is(err, events.ErrReservedAction):
 		return intakemetrics.ReasonReservedAction
-	case errors.Is(err, ErrRejected):
+	case errors.Is(err, events.ErrRejected):
 		return intakemetrics.ReasonRejected
 	case validation.IsRefusal(err):
 		return intakemetrics.ReasonInvalid

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 )
@@ -49,7 +50,7 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 	var input financialInput
 	p, err := Parse(ev.Action, ev.Properties, nil)
 	if err != nil {
-		return input, events.Reject(err.Error())
+		return input, eventintake.Reject(err.Error())
 	}
 	ws := s.WorkspaceID()
 	orderKey := financialKey(ws, "order", p.OrderID)
@@ -78,14 +79,14 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 		}
 	}
 	if len(known) == 0 && fallback != "" && p.Currency != "" && p.Currency != fallback {
-		return input, events.Reject(refuse("%s: currency %s differs from the Order's currency %s", ev.Action, p.Currency, fallback).Error())
+		return input, eventintake.Reject(refuse("%s: currency %s differs from the Order's currency %s", ev.Action, p.Currency, fallback).Error())
 	}
 	input.currency = cmp.Or(p.Currency, fallback)
 	// A new adjustment must fit the accepted currency. An early adjustment retains its
 	// fingerprint even if its precision later proves unusable.
 	if len(known) == 0 && p.Deferred && fallback != "" && p.Decimal != "" {
 		if _, err := money.Minor(ev.Properties[propTotal], fallback); err != nil {
-			return input, events.Reject(refuse("%s: total %s", ev.Action, err).Error())
+			return input, eventintake.Reject(refuse("%s: total %s", ev.Action, err).Error())
 		}
 	}
 	input.fingerprint = financialKey(ws, "input", fmt.Sprintf("%q:%q:%q:%q", ev.Action, orderKey, p.Decimal, refundKey))

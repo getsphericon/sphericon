@@ -1,4 +1,4 @@
-package events_test
+package eventintake_test
 
 import (
 	"context"
@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -29,7 +30,7 @@ func trackerRefusals(reason string) map[string]string {
 func TestAnIntakeThatFailsWithNoRefusalIsCountedFailed(t *testing.T) {
 	metricstest.StartMetrics(t)
 
-	err := events.Intake(t.Context(), intakemetrics.TrackerEntry, 3, func(context.Context) error { return errors.New("database down") })
+	err := eventintake.Intake(t.Context(), intakemetrics.TrackerEntry, 3, func(context.Context) error { return errors.New("database down") })
 
 	require.Error(t, err)
 	value := metricstest.ScrapeMetrics(t).Reader(t)
@@ -42,8 +43,8 @@ func TestAnIntakeThatFailsWithNoRefusalIsCountedFailed(t *testing.T) {
 func TestAnIntakeThatIsRefusedIsCountedUnderTheReasonOfTheRefusal(t *testing.T) {
 	metricstest.StartMetrics(t)
 
-	for _, err := range []error{events.Reject("no"), events.CheckAction("email.sent"), validation.Items(fieldname.Events, 0, 1, 10)} {
-		require.Error(t, events.Intake(t.Context(), intakemetrics.TrackerEntry, 1, func(context.Context) error { return err }))
+	for _, err := range []error{eventintake.Reject("no"), eventintake.CheckAction("email.sent"), validation.Items(fieldname.Events, 0, 1, 10)} {
+		require.Error(t, eventintake.Intake(t.Context(), intakemetrics.TrackerEntry, 1, func(context.Context) error { return err }))
 	}
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
@@ -58,10 +59,10 @@ func TestAnIntakeThatFailedPartwayRefusesOnlyTheRest(t *testing.T) {
 	metricstest.StartMetrics(t)
 	boom := errors.New("database down")
 
-	err := events.Intake(t.Context(), intakemetrics.TrackerEntry, 5, func(context.Context) error { return &events.PartialError{Done: 2, Err: boom} })
+	err := eventintake.Intake(t.Context(), intakemetrics.TrackerEntry, 5, func(context.Context) error { return &eventintake.PartialError{Done: 2, Err: boom} })
 
 	require.ErrorIs(t, err, boom)
-	require.NotErrorAs(t, err, new(*events.PartialError))
+	require.NotErrorAs(t, err, new(*eventintake.PartialError))
 	value := metricstest.ScrapeMetrics(t).Reader(t)
 	assert.InDelta(t, 3, value("ingest_refusals_total", trackerRefusals("failed")), 0)
 }
