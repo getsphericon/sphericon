@@ -38,4 +38,4 @@ const (
 func (*NotifyQueued) EventName() string  { return NameNotifyQueued }
 func (*NotifyQueued) EventVersion() int  { return 1 }
 func (e *NotifyQueued) Workspace() int64 { return e.WorkspaceID }
-func (*NotifyQueued) namesContact()      {}
+func (*NotifyQueued) NamesContact()      {}
