@@ -176,6 +176,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
         versionSteps: [],
         paths: [],
         waitUntilSteps: [],
+        enrollSteps: [],
         results: NO_AUTOMATION_RESULTS,
       },
     }),

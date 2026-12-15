@@ -99,17 +99,26 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore.get("delivered");
     }
     /**
+     * Gets the enrollSteps property value. Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
+     * @return a {@link java.util.List<AutomationEnrollFigures>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<AutomationEnrollFigures> getEnrollSteps() {
+        return this.backingStore.get("enrollSteps");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(16);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(17);
         deserializerMap.put("bounced", (n) -> { this.setBounced(n.getIntegerValue()); });
         deserializerMap.put("captured", (n) -> { this.setCaptured(n.getIntegerValue()); });
         deserializerMap.put("clicks", (n) -> { this.setClicks(n.getIntegerValue()); });
         deserializerMap.put("complained", (n) -> { this.setComplained(n.getIntegerValue()); });
         deserializerMap.put("delivered", (n) -> { this.setDelivered(n.getIntegerValue()); });
+        deserializerMap.put("enrollSteps", (n) -> { this.setEnrollSteps(n.getCollectionOfObjectValues(AutomationEnrollFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("links", (n) -> { this.setLinks(n.getCollectionOfObjectValues(LinkClicks::createFromDiscriminatorValue)); });
         deserializerMap.put("machineOpens", (n) -> { this.setMachineOpens(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
         deserializerMap.put("opens", (n) -> { this.setOpens(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
@@ -222,6 +231,7 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         writer.writeIntegerValue("clicks", this.getClicks());
         writer.writeIntegerValue("complained", this.getComplained());
         writer.writeIntegerValue("delivered", this.getDelivered());
+        writer.writeCollectionOfObjectValues("enrollSteps", this.getEnrollSteps());
         writer.writeCollectionOfObjectValues("links", this.getLinks());
         writer.writeObjectValue("machineOpens", this.getMachineOpens());
         writer.writeObjectValue("opens", this.getOpens());
@@ -284,6 +294,13 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     public void setDelivered(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("delivered", value);
+    }
+    /**
+     * Sets the enrollSteps property value. Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
+     * @param value Value to set for the enrollSteps property.
+     */
+    public void setEnrollSteps(@jakarta.annotation.Nullable final java.util.List<AutomationEnrollFigures> value) {
+        this.backingStore.set("enrollSteps", value);
     }
     /**
      * Sets the links property value. One entry per clicked link, most clicked first

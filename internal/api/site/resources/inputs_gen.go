@@ -873,6 +873,11 @@ func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState
 	}
 	return engagementtrackingconsentState
 }
+func (c *InputsImpl) EnrollStepIn(source site.EnrollStepInput) automationstep.Enroll {
+	var automationstepEnroll automationstep.Enroll
+	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
+	return automationstepEnroll
+}
 func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	automationsEnrollmentsFilter.WithFailure = boolIn(source.WithFailure)
@@ -1133,6 +1138,7 @@ func (c *InputsImpl) PathStepInputSum(source site.PathStepInputSum) site.Automat
 	siteapiAutomationStepInputSum.BranchStepInput = source.BranchStepInput
 	siteapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	siteapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
+	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.AutomationStepInputSumType {
@@ -1146,6 +1152,8 @@ func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.Au
 		siteapiAutomationStepInputSumType = site.EmailStepInputAutomationStepInputSum
 	case site.EndStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.EndStepInputAutomationStepInputSum
+	case site.EnrollStepInputPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.EnrollStepInputAutomationStepInputSum
 	case site.HttpStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputPathStepInputSum:
@@ -1746,6 +1754,7 @@ func (c *InputsImpl) SplitPathStepInputSum(source site.SplitPathStepInputSum) si
 	siteapiAutomationStepInputSum.BranchStepInput = source.BranchStepInput
 	siteapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	siteapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
+	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumType) site.AutomationStepInputSumType {
@@ -1759,6 +1768,8 @@ func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumTyp
 		siteapiAutomationStepInputSumType = site.EmailStepInputAutomationStepInputSum
 	case site.EndStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.EndStepInputAutomationStepInputSum
+	case site.EnrollStepInputSplitPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.EnrollStepInputAutomationStepInputSum
 	case site.HttpStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputSplitPathStepInputSum:

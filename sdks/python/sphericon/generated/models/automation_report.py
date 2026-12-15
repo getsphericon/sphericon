@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .automation_enroll_figures import AutomationEnrollFigures
     from .automation_path_figures import AutomationPathFigures
     from .automation_results import AutomationResults
     from .automation_step_figures import AutomationStepFigures
@@ -37,6 +38,8 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
     complained: Optional[int] = None
     # Messages the provider reported delivered, read from the delivery result stamped on each message
     delivered: Optional[int] = None
+    # Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
+    enroll_steps: Optional[list[AutomationEnrollFigures]] = None
     # One entry per clicked link, most clicked first
     links: Optional[list[LinkClicks]] = None
     # Machine opens recorded on the automation's emails, every open counted
@@ -76,6 +79,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .automation_enroll_figures import AutomationEnrollFigures
         from .automation_path_figures import AutomationPathFigures
         from .automation_results import AutomationResults
         from .automation_step_figures import AutomationStepFigures
@@ -87,6 +91,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         from .open_count import OpenCount
         from .revenue_per_recipient import RevenuePerRecipient
 
+        from .automation_enroll_figures import AutomationEnrollFigures
         from .automation_path_figures import AutomationPathFigures
         from .automation_results import AutomationResults
         from .automation_step_figures import AutomationStepFigures
@@ -104,6 +109,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
             "clicks": lambda n : setattr(self, 'clicks', n.get_int_value()),
             "complained": lambda n : setattr(self, 'complained', n.get_int_value()),
             "delivered": lambda n : setattr(self, 'delivered', n.get_int_value()),
+            "enrollSteps": lambda n : setattr(self, 'enroll_steps', n.get_collection_of_object_values(AutomationEnrollFigures)),
             "links": lambda n : setattr(self, 'links', n.get_collection_of_object_values(LinkClicks)),
             "machineOpens": lambda n : setattr(self, 'machine_opens', n.get_object_value(OpenCount)),
             "opens": lambda n : setattr(self, 'opens', n.get_object_value(OpenCount)),
@@ -131,6 +137,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("clicks", self.clicks)
         writer.write_int_value("complained", self.complained)
         writer.write_int_value("delivered", self.delivered)
+        writer.write_collection_of_object_values("enrollSteps", self.enroll_steps)
         writer.write_collection_of_object_values("links", self.links)
         writer.write_object_value("machineOpens", self.machine_opens)
         writer.write_object_value("opens", self.opens)

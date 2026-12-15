@@ -68,6 +68,15 @@ module Sphericon
           @backing_store.set("delivered", value)
         end
 
+        # Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
+        def enroll_steps
+          @backing_store.get("enrollSteps")
+        end
+
+        def enroll_steps=(value)
+          @backing_store.set("enrollSteps", value)
+        end
+
         # One entry per clicked link, most clicked first
         def links
           @backing_store.get("links")
@@ -192,6 +201,7 @@ module Sphericon
             "clicks" => ->(n) { @backing_store.set("clicks", n.get_number_value) },
             "complained" => ->(n) { @backing_store.set("complained", n.get_number_value) },
             "delivered" => ->(n) { @backing_store.set("delivered", n.get_number_value) },
+            "enrollSteps" => ->(n) { @backing_store.set("enrollSteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationEnrollFigures.create_from_discriminator_value(pn) })) },
             "links" => ->(n) { @backing_store.set("links", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::LinkClicks.create_from_discriminator_value(pn) })) },
             "machineOpens" => ->(n) { @backing_store.set("machineOpens", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
             "opens" => ->(n) { @backing_store.set("opens", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
@@ -217,6 +227,7 @@ module Sphericon
           writer.write_number_value("clicks", @backing_store.get("clicks"))
           writer.write_number_value("complained", @backing_store.get("complained"))
           writer.write_number_value("delivered", @backing_store.get("delivered"))
+          writer.write_collection_of_object_values("enrollSteps", @backing_store.get("enrollSteps"))
           writer.write_collection_of_object_values("links", @backing_store.get("links"))
           writer.write_object_value("machineOpens", @backing_store.get("machineOpens"))
           writer.write_object_value("opens", @backing_store.get("opens"))

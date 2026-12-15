@@ -740,6 +740,12 @@ func ScopedEntities() []*ScopedEntity {
 				if src.Occurrence != nil {
 					b.SetOccurrence(*src.Occurrence)
 				}
+				if src.EnrollingRunID != nil {
+					b.SetEnrollingRunID(*src.EnrollingRunID)
+				}
+				if src.EnrollingStepID != nil {
+					b.SetEnrollingStepID(*src.EnrollingStepID)
+				}
 				b.SetChain(src.Chain)
 				b.SetOrdinal(src.Ordinal)
 				if src.KeyValue != nil {
@@ -849,6 +855,12 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetFiringID(to)
 					}
 				}
+				if src.EnrollingRunID != nil {
+					b.SetEnrollingRunID(*src.EnrollingRunID)
+				}
+				if src.EnrollingStepID != nil {
+					b.SetEnrollingStepID(*src.EnrollingStepID)
+				}
 				if src.Occurrence != nil {
 					b.SetOccurrence(*src.Occurrence)
 				}
@@ -918,6 +930,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.SkipReason != nil {
 					b.SetSkipReason(*src.SkipReason)
+				}
+				if src.EntrySkipReason != nil {
+					b.SetEntrySkipReason(*src.EntrySkipReason)
 				}
 				if src.PathID != nil {
 					b.SetPathID(*src.PathID)

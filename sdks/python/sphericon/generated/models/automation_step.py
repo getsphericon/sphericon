@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .branch_step import BranchStep
     from .email_step import EmailStep
     from .end_step import EndStep
+    from .enroll_step import EnrollStep
     from .http_step import HttpStep
     from .remove_tag_step import RemoveTagStep
     from .sms_step import SmsStep
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
 @dataclass
 class AutomationStep(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, HttpStep, RemoveTagStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
+    Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, RemoveTagStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -35,6 +36,8 @@ class AutomationStep(BackedModel, ComposedTypeWrapper, Parsable):
     email_step: Optional[EmailStep] = None
     # Composed type representation for type EndStep
     end_step: Optional[EndStep] = None
+    # Composed type representation for type EnrollStep
+    enroll_step: Optional[EnrollStep] = None
     # Composed type representation for type HttpStep
     http_step: Optional[HttpStep] = None
     # Composed type representation for type RemoveTagStep
@@ -83,6 +86,10 @@ class AutomationStep(BackedModel, ComposedTypeWrapper, Parsable):
             from .end_step import EndStep
 
             result.end_step = EndStep()
+        elif mapping_value and mapping_value.casefold() == "enroll".casefold():
+            from .enroll_step import EnrollStep
+
+            result.enroll_step = EnrollStep()
         elif mapping_value and mapping_value.casefold() == "http".casefold():
             from .http_step import HttpStep
 
@@ -126,6 +133,7 @@ class AutomationStep(BackedModel, ComposedTypeWrapper, Parsable):
         from .branch_step import BranchStep
         from .email_step import EmailStep
         from .end_step import EndStep
+        from .enroll_step import EnrollStep
         from .http_step import HttpStep
         from .remove_tag_step import RemoveTagStep
         from .sms_step import SmsStep
@@ -143,6 +151,8 @@ class AutomationStep(BackedModel, ComposedTypeWrapper, Parsable):
             return self.email_step.get_field_deserializers()
         if self.end_step:
             return self.end_step.get_field_deserializers()
+        if self.enroll_step:
+            return self.enroll_step.get_field_deserializers()
         if self.http_step:
             return self.http_step.get_field_deserializers()
         if self.remove_tag_step:
@@ -177,6 +187,8 @@ class AutomationStep(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.email_step)
         elif self.end_step is not None:
             writer.write_object_value(None, self.end_step)
+        elif self.enroll_step is not None:
+            writer.write_object_value(None, self.enroll_step)
         elif self.http_step is not None:
             writer.write_object_value(None, self.http_step)
         elif self.remove_tag_step is not None:

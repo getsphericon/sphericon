@@ -405,6 +405,20 @@ test('a version holding a step of a kind the editor does not know opens read-onl
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })
 
+// An Enroll step (ADR 0125) is not edited here yet: the version holding one opens as it is, read-only,
+// with nothing to save that could drop it.
+test('a version holding an Enroll step opens read-only and keeps it', async () => {
+  const enroll: AutomationStep = { id: stepId(12), type: 'enroll', automationId: testId(7) }
+  const { screen } = await renderEditor(
+    stored([{ id: stepId(11), type: 'wait', seconds: 60 }, enroll]),
+  )
+
+  await expect.element(nodeButton(screen, 'enroll')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: 'Remove step' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+})
+
 test('shows no failed enrollments when none has a recorded reason', async () => {
   const { screen } = await renderEditor(
     STORED,

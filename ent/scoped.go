@@ -8050,6 +8050,42 @@ func (x *AutomationRunScopedCreate) SetNillableOccurrence(v *datetrigger.StoredO
 
 const RoleOf_AutomationRunScopedCreate_SetNillableOccurrence = RoleStep
 
+// SetEnrollingRunID sets the "enrolling_run_id" field.
+func (x *AutomationRunScopedCreate) SetEnrollingRunID(v int64) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetEnrollingRunID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetEnrollingRunID = RoleStep
+
+// SetNillableEnrollingRunID sets the "enrolling_run_id" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableEnrollingRunID(v *int64) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetEnrollingRunID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableEnrollingRunID = RoleStep
+
+// SetEnrollingStepID sets the "enrolling_step_id" field.
+func (x *AutomationRunScopedCreate) SetEnrollingStepID(v automationstep.ID) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetEnrollingStepID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetEnrollingStepID = RoleStep
+
+// SetNillableEnrollingStepID sets the "enrolling_step_id" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableEnrollingStepID(v *automationstep.ID) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetEnrollingStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableEnrollingStepID = RoleStep
+
 // SetChain sets the "chain" field.
 func (x *AutomationRunScopedCreate) SetChain(v []int64) *AutomationRunScopedCreate {
 	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetChain(v) })
@@ -9816,6 +9852,42 @@ func (x *AutomationSkippedEntryScopedCreate) SetNillableFiringID(v *int64) *Auto
 
 const RoleOf_AutomationSkippedEntryScopedCreate_SetNillableFiringID = RoleStep
 
+// SetEnrollingRunID sets the "enrolling_run_id" field.
+func (x *AutomationSkippedEntryScopedCreate) SetEnrollingRunID(v int64) *AutomationSkippedEntryScopedCreate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryCreate) { b.SetEnrollingRunID(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedCreate_SetEnrollingRunID = RoleStep
+
+// SetNillableEnrollingRunID sets the "enrolling_run_id" field if the given value is not nil.
+func (x *AutomationSkippedEntryScopedCreate) SetNillableEnrollingRunID(v *int64) *AutomationSkippedEntryScopedCreate {
+	if v != nil {
+		x.SetEnrollingRunID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedCreate_SetNillableEnrollingRunID = RoleStep
+
+// SetEnrollingStepID sets the "enrolling_step_id" field.
+func (x *AutomationSkippedEntryScopedCreate) SetEnrollingStepID(v automationstep.ID) *AutomationSkippedEntryScopedCreate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryCreate) { b.SetEnrollingStepID(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedCreate_SetEnrollingStepID = RoleStep
+
+// SetNillableEnrollingStepID sets the "enrolling_step_id" field if the given value is not nil.
+func (x *AutomationSkippedEntryScopedCreate) SetNillableEnrollingStepID(v *automationstep.ID) *AutomationSkippedEntryScopedCreate {
+	if v != nil {
+		x.SetEnrollingStepID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedCreate_SetNillableEnrollingStepID = RoleStep
+
 // SetOccurrence sets the "occurrence" field.
 func (x *AutomationSkippedEntryScopedCreate) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryScopedCreate {
 	x.set = append(x.set, func(b *AutomationSkippedEntryCreate) { b.SetOccurrence(v) })
@@ -10588,6 +10660,24 @@ func (x *AutomationStepRecordScopedCreate) SetNillableSkipReason(v *skipreason.R
 
 const RoleOf_AutomationStepRecordScopedCreate_SetNillableSkipReason = RoleStep
 
+// SetEntrySkipReason sets the "entry_skip_reason" field.
+func (x *AutomationStepRecordScopedCreate) SetEntrySkipReason(v automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedCreate {
+	x.set = append(x.set, func(b *AutomationStepRecordCreate) { b.SetEntrySkipReason(v) })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedCreate_SetEntrySkipReason = RoleStep
+
+// SetNillableEntrySkipReason sets the "entry_skip_reason" field if the given value is not nil.
+func (x *AutomationStepRecordScopedCreate) SetNillableEntrySkipReason(v *automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedCreate {
+	if v != nil {
+		x.SetEntrySkipReason(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedCreate_SetNillableEntrySkipReason = RoleStep
+
 // SetPathID sets the "path_id" field.
 func (x *AutomationStepRecordScopedCreate) SetPathID(v automationstep.ID) *AutomationStepRecordScopedCreate {
 	x.set = append(x.set, func(b *AutomationStepRecordCreate) { b.SetPathID(v) })
@@ -10983,6 +11073,32 @@ func (x *AutomationStepRecordScopedUpdateOne) ClearSkipReason() *AutomationStepR
 }
 
 const RoleOf_AutomationStepRecordScopedUpdateOne_ClearSkipReason = RoleStep
+
+// SetEntrySkipReason sets the "entry_skip_reason" field.
+func (x *AutomationStepRecordScopedUpdateOne) SetEntrySkipReason(v automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.SetEntrySkipReason(v) })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdateOne_SetEntrySkipReason = RoleStep
+
+// SetNillableEntrySkipReason sets the "entry_skip_reason" field if the given value is not nil.
+func (x *AutomationStepRecordScopedUpdateOne) SetNillableEntrySkipReason(v *automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedUpdateOne {
+	if v != nil {
+		x.SetEntrySkipReason(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdateOne_SetNillableEntrySkipReason = RoleStep
+
+// ClearEntrySkipReason clears the value of the "entry_skip_reason" field.
+func (x *AutomationStepRecordScopedUpdateOne) ClearEntrySkipReason() *AutomationStepRecordScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.ClearEntrySkipReason() })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdateOne_ClearEntrySkipReason = RoleStep
 
 // SetPathID sets the "path_id" field.
 func (x *AutomationStepRecordScopedUpdateOne) SetPathID(v automationstep.ID) *AutomationStepRecordScopedUpdateOne {
@@ -11381,6 +11497,32 @@ func (x *AutomationStepRecordScopedUpdate) ClearSkipReason() *AutomationStepReco
 }
 
 const RoleOf_AutomationStepRecordScopedUpdate_ClearSkipReason = RoleStep
+
+// SetEntrySkipReason sets the "entry_skip_reason" field.
+func (x *AutomationStepRecordScopedUpdate) SetEntrySkipReason(v automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedUpdate {
+	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.SetEntrySkipReason(v) })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdate_SetEntrySkipReason = RoleStep
+
+// SetNillableEntrySkipReason sets the "entry_skip_reason" field if the given value is not nil.
+func (x *AutomationStepRecordScopedUpdate) SetNillableEntrySkipReason(v *automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedUpdate {
+	if v != nil {
+		x.SetEntrySkipReason(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdate_SetNillableEntrySkipReason = RoleStep
+
+// ClearEntrySkipReason clears the value of the "entry_skip_reason" field.
+func (x *AutomationStepRecordScopedUpdate) ClearEntrySkipReason() *AutomationStepRecordScopedUpdate {
+	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.ClearEntrySkipReason() })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdate_ClearEntrySkipReason = RoleStep
 
 // SetPathID sets the "path_id" field.
 func (x *AutomationStepRecordScopedUpdate) SetPathID(v automationstep.ID) *AutomationStepRecordScopedUpdate {

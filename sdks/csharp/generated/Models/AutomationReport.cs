@@ -52,6 +52,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("delivered"); }
             set { BackingStore?.Set("delivered", value); }
         }
+        /// <summary>Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.AutomationEnrollFigures>? EnrollSteps
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationEnrollFigures>?>("enrollSteps"); }
+            set { BackingStore?.Set("enrollSteps", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.AutomationEnrollFigures> EnrollSteps
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationEnrollFigures>>("enrollSteps"); }
+            set { BackingStore?.Set("enrollSteps", value); }
+        }
+#endif
         /// <summary>One entry per clicked link, most clicked first</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -259,6 +275,7 @@ namespace Sphericon.Generated.Models
                 { "clicks", n => { Clicks = n.GetIntValue(); } },
                 { "complained", n => { Complained = n.GetIntValue(); } },
                 { "delivered", n => { Delivered = n.GetIntValue(); } },
+                { "enrollSteps", n => { EnrollSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationEnrollFigures>(global::Sphericon.Generated.Models.AutomationEnrollFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "links", n => { Links = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.LinkClicks>(global::Sphericon.Generated.Models.LinkClicks.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "machineOpens", n => { MachineOpens = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
                 { "opens", n => { Opens = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
@@ -284,6 +301,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("clicks", Clicks);
             writer.WriteIntValue("complained", Complained);
             writer.WriteIntValue("delivered", Delivered);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationEnrollFigures>("enrollSteps", EnrollSteps);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.LinkClicks>("links", Links);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("machineOpens", MachineOpens);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("opens", Opens);

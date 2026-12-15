@@ -606,6 +606,62 @@ export type AutomationDraftReview = {
 };
 
 /**
+ * What one Enroll step did in the current period, over every version that had it
+ */
+export type AutomationEnrollFigures = {
+  /**
+   * The Enroll step's id, the same in every version
+   */
+  stepId: StepId;
+  /**
+   * Enrollments the Step made in the target
+   */
+  done: number;
+  /**
+   * Entries the Step skipped, the sum of `skipped`
+   */
+  skippedTotal: number;
+  /**
+   * The skipped entries by reason
+   */
+  skipped: AutomationEnrollSkippedCounts;
+};
+
+/**
+ * How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target.
+ */
+export type AutomationEnrollSkippedCounts = {
+  /**
+   * The entry was refused as no key: the Event copied lacks the property the target's Enrollment key names
+   */
+  noEnrollmentKey: number;
+  /**
+   * The enrolling Enrollment's chain already passed through the target
+   */
+  cycle: number;
+  /**
+   * The Contact had an active Enrollment in the target
+   */
+  activeEnrollment: number;
+  /**
+   * The Contact had been enrolled in the target before, under its `once` Entry policy
+   */
+  once: number;
+  /**
+   * The Contact's previous Enrollment in the target began sooner than its cooldown
+   */
+  cooldown: number;
+  /**
+   * The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day
+   */
+  enrollmentCeiling: number;
+  /**
+   * The target was inactive or archived, so no entry check was made
+   */
+  inactiveTarget: number;
+};
+
+/**
  * Closed error kind of an HTTP step's body
  */
 export const AutomationHttpErrorKind = { INVALID_BODY: 'invalid_body' } as const;
@@ -838,6 +894,13 @@ export type AutomationReport = {
    * every enrollment waited on has none
    */
   waitUntilSteps: Array<AutomationWaitUntilFigures>;
+  /**
+   * Each Enroll step by its Step id, summed over every version that had it: the Enrollments it
+   * made and the entries it skipped, by reason, counted in the current period on the moment the
+   * Enrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step any
+   * Enrollment left in the period.
+   */
+  enrollSteps: Array<AutomationEnrollFigures>;
 };
 
 /**
@@ -1006,7 +1069,9 @@ export type AutomationStep = ({
   type: 'split';
 } & SplitStep) | ({
   type: 'wait_for_event';
-} & WaitForEventStep);
+} & WaitForEventStep) | ({
+  type: 'enroll';
+} & EnrollStep);
 
 /**
  * The messages of one send Step, over every version that had it
@@ -1080,7 +1145,9 @@ export type AutomationStepInput = ({
   type: 'split';
 } & SplitStepInput) | ({
   type: 'wait_for_event';
-} & WaitForEventStepInput);
+} & WaitForEventStepInput) | ({
+  type: 'enroll';
+} & EnrollStepInput);
 
 /**
  * The lint warnings of one email step of an automation (ADR 0040)
@@ -4808,6 +4875,36 @@ export type EngagementTrackingTestInput = ({
 } & PresenceTestInput);
 
 /**
+ * A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and meets the target's own entry checks: a refused entry skips the Step with its reason and the Enrollment goes on.
+ */
+export type EnrollStep = {
+  /**
+   * The Step's id
+   */
+  id: StepId;
+  type: 'enroll';
+  /**
+   * The Automation to enroll the Contact in
+   */
+  automationId: EntityId;
+};
+
+/**
+ * A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the Automation itself and one the Workspace does not have, and Publish one that is archived.
+ */
+export type EnrollStepInput = {
+  /**
+   * The Step's id; omitted, the Step is given one
+   */
+  id?: StepId;
+  type: 'enroll';
+  /**
+   * The Automation to enroll the Contact in
+   */
+  automationId: EntityId;
+};
+
+/**
  * What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
  */
 export type EnrollmentFailure = {
@@ -6648,7 +6745,9 @@ export type PathStep = ({
   type: 'split';
 } & SplitStep) | ({
   type: 'wait_for_event';
-} & WaitForEventStep);
+} & WaitForEventStep) | ({
+  type: 'enroll';
+} & EnrollStep);
 
 /**
  * One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -6677,7 +6776,9 @@ export type PathStepInput = ({
   type: 'split';
 } & SplitStepInput) | ({
   type: 'wait_for_event';
-} & WaitForEventStepInput);
+} & WaitForEventStepInput) | ({
+  type: 'enroll';
+} & EnrollStepInput);
 
 /**
  * A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),
@@ -17728,7 +17829,9 @@ export type SplitPathStep = ({
   type: 'split';
 } & SplitStep) | ({
   type: 'wait_for_event';
-} & WaitForEventStep);
+} & WaitForEventStep) | ({
+  type: 'enroll';
+} & EnrollStep);
 
 /**
  * One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -17757,7 +17860,9 @@ export type SplitPathStepInput = ({
   type: 'split';
 } & SplitStepInput) | ({
   type: 'wait_for_event';
-} & WaitForEventStepInput);
+} & WaitForEventStepInput) | ({
+  type: 'enroll';
+} & EnrollStepInput);
 
 /**
  * A Step that sends each Enrollment down one of its paths by weight (ADR 0124): a hash of the

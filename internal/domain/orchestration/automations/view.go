@@ -20,7 +20,7 @@ type PathView struct {
 
 // StepView is a stored Step as the API shows it, one type per kind (EmailView, TelegramView,
 // SMSView, WaitView, WaitUntilView, TagView, HTTPView, EndView, BranchView, SplitView,
-// WaitForEventView): each holds
+// WaitForEventView, EnrollView): each holds
 // its kind's fields only, the defaults it was stored without filled in. An HTTP step is masked: its
 // URL, header values and signing secret never leave the server, only the header names and whether
 // a secret is set.
@@ -97,6 +97,13 @@ type EndView struct {
 	Type automationstep.Kind
 }
 
+// EnrollView is an Enroll step: the Automation it enrolls the Contact in (ADR 0125).
+type EnrollView struct {
+	ID           automationstep.ID
+	Type         automationstep.Kind
+	AutomationID int64
+}
+
 // BranchView is a Branch: its listed paths, each with its Condition, its otherwise and its unknown
 // path, nil for none; each path's Steps are views too.
 type BranchView struct {
@@ -152,6 +159,7 @@ func (WaitUntilView) stepView()    {}
 func (TagView) stepView()          {}
 func (HTTPView) stepView()         {}
 func (EndView) stepView()          {}
+func (EnrollView) stepView()       {}
 
 // HeaderName is a header of an HTTP step without its value.
 type HeaderName struct {
@@ -259,6 +267,8 @@ func leafView(st *automationstep.Step) StepView {
 		return WaitUntilView{ID: st.ID, Type: st.Kind(), Until: s.Until}
 	case automationstep.End:
 		return EndView{ID: st.ID, Type: st.Kind()}
+	case automationstep.Enroll:
+		return EnrollView{ID: st.ID, Type: st.Kind(), AutomationID: s.AutomationID}
 	case automationstep.Tagging:
 		return TagView{ID: st.ID, Type: st.Kind(), Tag: s.TagName()}
 	case automationstep.HTTP:

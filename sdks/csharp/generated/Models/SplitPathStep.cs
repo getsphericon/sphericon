@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagStep"/>, <see cref="global::Sphericon.Generated.Models.BranchStep"/>, <see cref="global::Sphericon.Generated.Models.EmailStep"/>, <see cref="global::Sphericon.Generated.Models.EndStep"/>, <see cref="global::Sphericon.Generated.Models.HttpStep"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagStep"/>, <see cref="global::Sphericon.Generated.Models.SmsStep"/>, <see cref="global::Sphericon.Generated.Models.SplitStep"/>, <see cref="global::Sphericon.Generated.Models.TelegramStep"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventStep"/>, <see cref="global::Sphericon.Generated.Models.WaitStep"/>, <see cref="global::Sphericon.Generated.Models.WaitUntilStep"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagStep"/>, <see cref="global::Sphericon.Generated.Models.BranchStep"/>, <see cref="global::Sphericon.Generated.Models.EmailStep"/>, <see cref="global::Sphericon.Generated.Models.EndStep"/>, <see cref="global::Sphericon.Generated.Models.EnrollStep"/>, <see cref="global::Sphericon.Generated.Models.HttpStep"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagStep"/>, <see cref="global::Sphericon.Generated.Models.SmsStep"/>, <see cref="global::Sphericon.Generated.Models.SplitStep"/>, <see cref="global::Sphericon.Generated.Models.TelegramStep"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventStep"/>, <see cref="global::Sphericon.Generated.Models.WaitStep"/>, <see cref="global::Sphericon.Generated.Models.WaitUntilStep"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SplitPathStep : IBackedModel, IComposedTypeWrapper, IParsable
@@ -78,6 +78,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.EndStep>("EndStep"); }
             set { BackingStore?.Set("EndStep", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.EnrollStep"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EnrollStep? EnrollStep
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollStep?>("EnrollStep"); }
+            set { BackingStore?.Set("EnrollStep", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EnrollStep EnrollStep
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollStep>("EnrollStep"); }
+            set { BackingStore?.Set("EnrollStep", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.HttpStep"/></summary>
@@ -241,6 +257,10 @@ namespace Sphericon.Generated.Models
             {
                 result.EndStep = new global::Sphericon.Generated.Models.EndStep();
             }
+            else if("enroll".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.EnrollStep = new global::Sphericon.Generated.Models.EnrollStep();
+            }
             else if("http".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.HttpStep = new global::Sphericon.Generated.Models.HttpStep();
@@ -296,6 +316,10 @@ namespace Sphericon.Generated.Models
             else if(EndStep != null)
             {
                 return EndStep.GetFieldDeserializers();
+            }
+            else if(EnrollStep != null)
+            {
+                return EnrollStep.GetFieldDeserializers();
             }
             else if(HttpStep != null)
             {
@@ -353,6 +377,10 @@ namespace Sphericon.Generated.Models
             else if(EndStep != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.EndStep>(null, EndStep);
+            }
+            else if(EnrollStep != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.EnrollStep>(null, EnrollStep);
             }
             else if(HttpStep != null)
             {

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ApplyTagStepInput}, {@link BranchStepInput}, {@link EmailStepInput}, {@link EndStepInput}, {@link HttpStepInput}, {@link RemoveTagStepInput}, {@link SmsStepInput}, {@link SplitStepInput}, {@link TelegramStepInput}, {@link WaitForEventStepInput}, {@link WaitStepInput}, {@link WaitUntilStepInput}
+ * Composed type wrapper for classes {@link ApplyTagStepInput}, {@link BranchStepInput}, {@link EmailStepInput}, {@link EndStepInput}, {@link EnrollStepInput}, {@link HttpStepInput}, {@link RemoveTagStepInput}, {@link SmsStepInput}, {@link SplitStepInput}, {@link TelegramStepInput}, {@link WaitForEventStepInput}, {@link WaitStepInput}, {@link WaitUntilStepInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -46,6 +46,8 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
                 result.setEmailStepInput(new EmailStepInput());
             } else if ("end".equalsIgnoreCase(mappingValue)) {
                 result.setEndStepInput(new EndStepInput());
+            } else if ("enroll".equalsIgnoreCase(mappingValue)) {
+                result.setEnrollStepInput(new EnrollStepInput());
             } else if ("http".equalsIgnoreCase(mappingValue)) {
                 result.setHttpStepInput(new HttpStepInput());
             } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
@@ -107,6 +109,14 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
         return this.backingStore.get("endStepInput");
     }
     /**
+     * Gets the EnrollStepInput property value. Composed type representation for type {@link EnrollStepInput}
+     * @return a {@link EnrollStepInput}
+     */
+    @jakarta.annotation.Nullable
+    public EnrollStepInput getEnrollStepInput() {
+        return this.backingStore.get("enrollStepInput");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
@@ -120,6 +130,8 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             return this.getEmailStepInput().getFieldDeserializers();
         } else if (this.getEndStepInput() != null) {
             return this.getEndStepInput().getFieldDeserializers();
+        } else if (this.getEnrollStepInput() != null) {
+            return this.getEnrollStepInput().getFieldDeserializers();
         } else if (this.getHttpStepInput() != null) {
             return this.getHttpStepInput().getFieldDeserializers();
         } else if (this.getRemoveTagStepInput() != null) {
@@ -217,6 +229,8 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             writer.writeObjectValue(null, this.getEmailStepInput());
         } else if (this.getEndStepInput() != null) {
             writer.writeObjectValue(null, this.getEndStepInput());
+        } else if (this.getEnrollStepInput() != null) {
+            writer.writeObjectValue(null, this.getEnrollStepInput());
         } else if (this.getHttpStepInput() != null) {
             writer.writeObjectValue(null, this.getHttpStepInput());
         } else if (this.getRemoveTagStepInput() != null) {
@@ -270,6 +284,13 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
      */
     public void setEndStepInput(@jakarta.annotation.Nullable final EndStepInput value) {
         this.backingStore.set("endStepInput", value);
+    }
+    /**
+     * Sets the EnrollStepInput property value. Composed type representation for type {@link EnrollStepInput}
+     * @param value Value to set for the EnrollStepInput property.
+     */
+    public void setEnrollStepInput(@jakarta.annotation.Nullable final EnrollStepInput value) {
+        this.backingStore.set("enrollStepInput", value);
     }
     /**
      * Sets the HttpStepInput property value. Composed type representation for type {@link HttpStepInput}

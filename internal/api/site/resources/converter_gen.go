@@ -788,6 +788,12 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 			siteapiAutomationReport.WaitUntilSteps[l] = c.automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source.WaitUntilSteps[l])
 		}
 	}
+	if source.EnrollSteps != nil {
+		siteapiAutomationReport.EnrollSteps = make([]site.AutomationEnrollFigures, len(source.EnrollSteps))
+		for m := 0; m < len(source.EnrollSteps); m++ {
+			siteapiAutomationReport.EnrollSteps[m] = c.automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source.EnrollSteps[m])
+		}
+	}
 	return siteapiAutomationReport
 }
 func (c *ConverterImpl) AutomationResultsPointToResource(source automations.ResultsPoint) site.AutomationResultsPoint {
@@ -2632,6 +2638,13 @@ func (c *ConverterImpl) EngagementTrackingRecordedToResource(source engagementtr
 	siteapiEngagementTrackingObservationResult.Consent = c.EngagementTrackingConsentToResource(source.Consent)
 	return siteapiEngagementTrackingObservationResult
 }
+func (c *ConverterImpl) EnrollStepToResource(source automations.EnrollView) site.EnrollStep {
+	var siteapiEnrollStep site.EnrollStep
+	siteapiEnrollStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
+	siteapiEnrollStep.Type = enrollStepType(source.Type)
+	siteapiEnrollStep.AutomationId = EntityID(source.AutomationID)
+	return siteapiEnrollStep
+}
 func (c *ConverterImpl) EnrollmentFailureKindToResource(source automationrun.FailureKind) site.EnrollmentFailureKind {
 	var siteapiEnrollmentFailureKind site.EnrollmentFailureKind
 	switch source {
@@ -3831,6 +3844,7 @@ func (c *ConverterImpl) PathStepSum(source site.AutomationStepSum) site.PathStep
 	siteapiPathStepSum.BranchStep = source.BranchStep
 	siteapiPathStepSum.SplitStep = source.SplitStep
 	siteapiPathStepSum.WaitForEventStep = source.WaitForEventStep
+	siteapiPathStepSum.EnrollStep = source.EnrollStep
 	return siteapiPathStepSum
 }
 func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.PathStepSumType {
@@ -3844,6 +3858,8 @@ func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.Pat
 		siteapiPathStepSumType = site.EmailStepPathStepSum
 	case site.EndStepAutomationStepSum:
 		siteapiPathStepSumType = site.EndStepPathStepSum
+	case site.EnrollStepAutomationStepSum:
+		siteapiPathStepSumType = site.EnrollStepPathStepSum
 	case site.HttpStepAutomationStepSum:
 		siteapiPathStepSumType = site.HttpStepPathStepSum
 	case site.RemoveTagStepAutomationStepSum:
@@ -5213,6 +5229,7 @@ func (c *ConverterImpl) SplitPathStepSum(source site.AutomationStepSum) site.Spl
 	siteapiSplitPathStepSum.BranchStep = source.BranchStep
 	siteapiSplitPathStepSum.SplitStep = source.SplitStep
 	siteapiSplitPathStepSum.WaitForEventStep = source.WaitForEventStep
+	siteapiSplitPathStepSum.EnrollStep = source.EnrollStep
 	return siteapiSplitPathStepSum
 }
 func (c *ConverterImpl) SplitPathStepType(source site.AutomationStepSumType) site.SplitPathStepSumType {
@@ -5226,6 +5243,8 @@ func (c *ConverterImpl) SplitPathStepType(source site.AutomationStepSumType) sit
 		siteapiSplitPathStepSumType = site.EmailStepSplitPathStepSum
 	case site.EndStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.EndStepSplitPathStepSum
+	case site.EnrollStepAutomationStepSum:
+		siteapiSplitPathStepSumType = site.EnrollStepSplitPathStepSum
 	case site.HttpStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.HttpStepSplitPathStepSum
 	case site.RemoveTagStepAutomationStepSum:
@@ -6392,6 +6411,25 @@ func (c *ConverterImpl) analyticsreportUndeliveredCodeToSiteapiSiteAnalyticsUnde
 	siteapiSiteAnalyticsUndeliveredCode.Code = site.NewNilStringFromPtr(source.Code)
 	siteapiSiteAnalyticsUndeliveredCode.Messages = count(source.Messages)
 	return siteapiSiteAnalyticsUndeliveredCode
+}
+func (c *ConverterImpl) automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source automations.EnrollFigures) site.AutomationEnrollFigures {
+	var siteapiAutomationEnrollFigures site.AutomationEnrollFigures
+	siteapiAutomationEnrollFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
+	siteapiAutomationEnrollFigures.Done = count(source.Done)
+	siteapiAutomationEnrollFigures.SkippedTotal = count(source.SkippedTotal)
+	siteapiAutomationEnrollFigures.Skipped = c.automationsEnrollSkippedToSiteapiAutomationEnrollSkippedCounts(source.Skipped)
+	return siteapiAutomationEnrollFigures
+}
+func (c *ConverterImpl) automationsEnrollSkippedToSiteapiAutomationEnrollSkippedCounts(source automations.EnrollSkipped) site.AutomationEnrollSkippedCounts {
+	var siteapiAutomationEnrollSkippedCounts site.AutomationEnrollSkippedCounts
+	siteapiAutomationEnrollSkippedCounts.NoEnrollmentKey = count(source.NoEnrollmentKey)
+	siteapiAutomationEnrollSkippedCounts.Cycle = count(source.Cycle)
+	siteapiAutomationEnrollSkippedCounts.ActiveEnrollment = count(source.ActiveEnrollment)
+	siteapiAutomationEnrollSkippedCounts.Once = count(source.Once)
+	siteapiAutomationEnrollSkippedCounts.Cooldown = count(source.Cooldown)
+	siteapiAutomationEnrollSkippedCounts.EnrollmentCeiling = count(source.EnrollmentCeiling)
+	siteapiAutomationEnrollSkippedCounts.InactiveTarget = count(source.InactiveTarget)
+	return siteapiAutomationEnrollSkippedCounts
 }
 func (c *ConverterImpl) automationsPathFiguresToSiteapiAutomationPathFigures(source automations.PathFigures) site.AutomationPathFigures {
 	var siteapiAutomationPathFigures site.AutomationPathFigures

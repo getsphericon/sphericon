@@ -60,6 +60,18 @@ func eventTrigger(action string) externalapi.AutomationTriggerInput {
 	)}
 }
 
+// PublishEnrollingAutomation creates an Automation on the Event whose one Step enrolls the Contact
+// in the Automation target (an Enroll step, ADR 0125), and publishes it. It returns its id.
+func (w *Workspace) PublishEnrollingAutomation(triggerEvent string, target externalapi.EntityId) externalapi.EntityId {
+	w.t.Helper()
+	return w.publishAutomation("enroll", externalapi.CreateAutomationInput{
+		Trigger: eventTrigger(triggerEvent),
+		Steps: rootPath(externalapi.AutomationStepInput{OneOf: externalapi.NewEnrollStepInputAutomationStepInputSum(
+			externalapi.EnrollStepInput{Type: externalapi.EnrollStepInputTypeEnroll, AutomationId: target},
+		)}),
+	})
+}
+
 // HTTPAutomation is what a scenario chooses about an Automation that calls a Hook and then
 // sends one email.
 type HTTPAutomation struct {
