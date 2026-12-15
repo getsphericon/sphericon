@@ -4,6 +4,9 @@ status: accepted
 
 # The overview leads with what needs attention
 
+> **Amended by [[0269-a-broadcast-that-bounces-too-much-is-held-until-a-person-continues-it]]:**
+> a Broadcast held for its bounces is an item, which a person continues or cancels.
+
 > **Amended by [[0267-a-rejection-of-the-sender-is-its-own-bounce-and-suppresses-no-one]]:**
 > a Mailbox provider that rejects a Sending domain's mail is a degraded item.
 

@@ -5,6 +5,10 @@ build: [1500, 1604]
 
 # Double opt-in: confirmation as a positive event, not a subscription status
 
+> **Amended by [[0268-marketing-email-on-a-saas-instance-is-armed-after-a-person-states-the-list-consented]]:**
+> with the policy off, a Workspace of a `saas` Instance states once that its Contacts consented before
+> marketing email is armed.
+
 > **Amended by [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]]:** the batch upsert takes
 > `emailConsent`, so an imported email Confirmation is recorded as this ADR says; its time is the
 > one the evidence states, else now.

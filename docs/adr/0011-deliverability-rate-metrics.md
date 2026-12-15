@@ -4,6 +4,9 @@ status: superseded in part by ADR 0053 (a delivered denominator replaces the pro
 
 # Deliverability rate metrics: complaint & bounce rate in core, thresholds in EE
 
+> **Amended by [[0269-a-broadcast-that-bounces-too-much-is-held-until-a-person-continues-it]]:**
+> the core holds a Broadcast for its own hard bounces; the thresholds over a Sending domain stay EE.
+
 > **Amended by [[0211-workspace-analytics-are-per-channel]]:** the overview no longer shows
 > the Sending domains' rates; they are on the email report's Deliverability page.
 

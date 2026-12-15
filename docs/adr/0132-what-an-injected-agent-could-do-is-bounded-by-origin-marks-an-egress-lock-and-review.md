@@ -5,6 +5,9 @@ build: [1548, 1617, 1645, 1646, 1647, 1648, 1649, 1650, 1651, 1652, 1653, 1654, 
 
 # What an injected agent could do is bounded by origin marks, an egress lock and review
 
+> **Amended by [[0272-a-broadcasts-review-answers-all-that-schedule-would-say]]:**
+> a Broadcast's review also carries the count, the warnings and every refusal Schedule would give.
+
 > **Amended by [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]] (amendment):** the import's
 > history mark and the origin mark are stamped on the one envelope every Event carries, and a
 > Confirmation recorded through a Connection without `mcp:send` is marked as its Contact is.

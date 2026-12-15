@@ -6,6 +6,10 @@ terms: [Preference page, Public name]
 
 # A Preference page per Destination, and only the person lifts a refusal
 
+> **Amended by [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]]:**
+> one exception: an API token lifts an email opt-out that an API token recorded, never one the person,
+> a Member or an import made.
+
 > **Amended by [[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]]:** the
 > footer is the author's: ordinary paragraphs carrying `{{ unsubscribe_url }}` (the link to the page)
 > and `{{ postal_address }}`, with a system line added only when the tag is missing. A Transactional

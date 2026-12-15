@@ -547,7 +547,8 @@ case: the opt-out is the minimum data retained to honor the refusal; on SMS it k
 hash instead of the number once its Contact is erased). Only the person lifts it: from the
 **Preference page** on email and for a Telegram source (and on email an _everything_ opt-out by the
 confirmation email's Confirm too), by START or `/start` in the Channel, or a web push
-subscribe from the site's own button, for a Channel stop. A member, the API and an agent only ever add one.
+subscribe from the site's own button, for a Channel stop. A member and an agent only ever add one; an
+API token adds one and may lift only an email opt-out that an API token recorded.
 When a Contact's email or phone changes, the old destination's Unsubscribes are recorded for the
 new one too: an opt-out is the person's, unlike a Confirmation or a Suppression.
 Absence means subscribed — there is no positive subscription row and no "subscribed" flag on
@@ -593,7 +594,7 @@ reaches the `everything` scope. The endpoint is **method-split for safety**: `GE
 **Preference page** and changes nothing, `POST` performs the opt-out — so link scanners and security
 proxies that GET every email link cannot silently unsubscribe a live subscriber. An email
 Unsubscribe keeps how the person stopped as well (`via`: `link` from the page the footer link leads
-to, `one_click` from the header's request, `manual`, `imported`), which `email.unsubscribed` carries;
+to, `one_click` from the header's request, `api` from the customer's server, `manual`, `imported`), which `email.unsubscribed` carries;
 it is not personal data and outlives an Erasure with the row (ADR 0213).
 _Avoid_: Opt-out flag, status
 
@@ -658,6 +659,13 @@ is method-split (`GET` = page, `POST` = confirm) — a scanner GET must never fa
 after a full opt-out requires re-confirmation. Unlike an Unsubscribe it is **not** compliance-
 required to survive erasure — losing it merely forces re-confirmation, which fails safe.
 _Avoid_: Subscribed flag, subscription status, opt-in flag, double opt-in status
+
+**Consent statement**:
+An Owner's or Admin's one-time statement, made in the console, that the people the Workspace mails agreed
+to receive its marketing. A `saas` Instance asks for it before marketing email is armed, unless confirmed
+opt-in is required. It is about the Workspace's list as a whole: it records no **Confirmation**, and only
+a person makes it.
+_Avoid_: Consent confirmation, list verification, attestation
 
 **Confirmation request**:
 An ask for one confirmation email to a Contact's email address, whose link records a Confirmation
@@ -930,10 +938,12 @@ The reversible, per-source Outcome that stops sending without consuming recipien
 pauses with its remaining recipients pending, Automation Enrollments wait, a Transactional request
 is refused. Distinct from _Skipped_, which is final for one destination. The reasons are
 `workspace_suspended`, `workspace_pending_deletion`, `staff_hold`, `no_integration`,
-`unverified_domain`, `provider_stopped` and `provider_refused`. `unverified_domain` holds a send that
+`unverified_domain`, `provider_stopped`, `provider_refused` and `high_bounces`. `high_bounces` holds one
+email Broadcast whose hard bounces passed the core's limit, and alone among them is lifted by a person:
+a Member continues or cancels the Broadcast in the console. `unverified_domain` holds a send that
 had started from a verified Sending domain and no longer sends from one, since a send does not
 start without one.
-The last is found at send time: the
+`provider_refused` is found at send time: the
 provider refused the Integration's credentials or account (Telegram's 401, a revoked bot token, a
 suspended Twilio account or a sender it cannot use), the Integration
 keeps that standing until it is saved again with credentials the provider accepts, and only the work

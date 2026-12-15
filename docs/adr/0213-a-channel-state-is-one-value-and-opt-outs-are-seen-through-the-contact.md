@@ -5,6 +5,9 @@ build: [2232, 2233, 2234, 2235, 2236, 2238, 2239, 2240, 2242]
 
 # A Channel state is one value, and opt-outs are seen through the Contact
 
+> **Amended by [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]]:**
+> an opt-out recorded by an API token has the `via` `api`, which a later opt-out by another route takes over.
+
 > Builds the email part of [[0141-a-destinations-consent-history-is-read-from-its-evidentiary-events]]
 > first, and amends it: one consent read replaces the SMS consent read. Amends
 > [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]] (the export's
