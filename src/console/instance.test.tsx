@@ -6,6 +6,7 @@ import {
   handleStaffInstanceAcknowledgeNotice,
   handleStaffInstanceClearActivityDestination,
   handleStaffInstanceClearDefaultSendCap,
+  handleStaffInstanceGetEmailFigures,
   handleStaffInstanceGetActivityDestination,
   handleStaffInstanceGetLicense,
   handleStaffInstanceGetState,
@@ -63,6 +64,7 @@ beforeEach(() => {
     handleStaffInstanceListAuditEntries({ body: { nextCursor: null, items: [] } }),
     handleStaffInstanceGetActivityDestination({ body: {} }),
     handleStaffInstanceGetLicense({ body: staffLicense() }),
+    handleStaffInstanceGetEmailFigures({ body: { accepted: 0, unconfirmed: 0 } }),
   )
 })
 
@@ -112,6 +114,23 @@ test('the activity destination suggests workspaces for the typed search', async 
 
   await expect.element(screen.getByText('Recording in Globex (102)')).toBeVisible()
   expect(searches).toEqual(['Glob', '00102'])
+})
+
+test('the email card shows the exact accepted and Unconfirmed counts and says Unconfirmed is not accepted', async () => {
+  worker.use(
+    handleStaffInstanceGetState({ body: state() }),
+    handleStaffInstanceGetEmailFigures({ body: { accepted: 12345, unconfirmed: 7 } }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
+
+  const section = screen.getByRole('region', { name: 'Email in the last 30 days' })
+  await expect
+    .element(section.getByRole('article', { name: 'Accepted' }).getByText('12,345'))
+    .toBeVisible()
+  await expect
+    .element(section.getByRole('article', { name: 'Unconfirmed' }).getByText('7'))
+    .toBeVisible()
+  await expect.element(section.getByText(/Unconfirmed is not counted as accepted/)).toBeVisible()
 })
 
 test('a Staff member switches the report off', async () => {

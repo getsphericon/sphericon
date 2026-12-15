@@ -4906,6 +4906,72 @@
   workspace_id: 5800
   created_at: '{{monthAgo 21 5 10 0}}'
   updated_at: '{{monthAgo 21 5 10 0}}'
+# Meter's email figures of the Instance (instancestates): a 30-day window that ends in month 21, on
+# the day of its accepted, Unconfirmed, captured and SMS messages above, holds only those. Two
+# messages from month 22, more than thirty days earlier, fall outside it, and a window that ends in
+# month 23 holds the messages that are not accepted email alone: a captured one, an SMS and an
+# Unconfirmed one.
+- id: 5827
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'meter:month22-accepted'
+  channel: email
+  destination: meter-month22-accepted@example.com
+  delivery_state: sent
+  sent_at: '{{monthAgo 22 2 10 0}}'
+  claimed_at: '{{monthAgo 22 2 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 22 2 10 0}}'
+  updated_at: '{{monthAgo 22 2 10 0}}'
+- id: 5828
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'meter:month22-unconfirmed'
+  channel: email
+  destination: meter-month22-unconfirmed@example.com
+  delivery_state: unconfirmed
+  sent_at: '{{monthAgo 22 2 10 0}}'
+  claimed_at: '{{monthAgo 22 2 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 22 2 10 0}}'
+  updated_at: '{{monthAgo 22 2 10 0}}'
+- id: 5829
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'meter:month23-captured'
+  channel: email
+  destination: meter-month23-captured@example.com
+  delivery_state: sent
+  sent_at: '{{monthAgo 23 20 10 0}}'
+  captured: true
+  claimed_at: '{{monthAgo 23 20 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 23 20 10 0}}'
+  updated_at: '{{monthAgo 23 20 10 0}}'
+- id: 5830
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'meter:month23-sms'
+  channel: sms
+  destination: meter-month23-sms@example.com
+  delivery_state: sent
+  sent_at: '{{monthAgo 23 20 10 0}}'
+  claimed_at: '{{monthAgo 23 20 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 23 20 10 0}}'
+  updated_at: '{{monthAgo 23 20 10 0}}'
+- id: 5831
+  kind: broadcast
+  sending_source: broadcasts
+  idempotency_key: 'meter:month23-unconfirmed'
+  channel: email
+  destination: meter-month23-unconfirmed@example.com
+  delivery_state: unconfirmed
+  sent_at: '{{monthAgo 23 20 10 0}}'
+  claimed_at: '{{monthAgo 23 20 10 0}}'
+  workspace_id: 5800
+  created_at: '{{monthAgo 23 20 10 0}}'
+  updated_at: '{{monthAgo 23 20 10 0}}'
 # Alice's message of the tracking-sample Broadcast (5700): the tracking token names this row. Sent
 # outside the analytics windows, so the dashboard figures stay those of the other fixtures.
 - id: 5700 # fixture: OutboundMessageTrackingSample

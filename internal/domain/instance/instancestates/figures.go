@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -29,8 +30,12 @@ type figures struct {
 	Workspaces int
 	// Contacts is the number of Contacts with an email address in live Workspaces.
 	Contacts int
-	// EmailsSent is the number of messages sent since the start of the window.
+	// EmailsSent is the number of email messages a provider accepted since the start of the window,
+	// Captured ones excluded (ADR 0248).
 	EmailsSent int
+	// EmailsUnconfirmed is the number of email messages that ended Unconfirmed since the start of the
+	// window, Captured ones excluded (ADR 0245). The Telemetry report does not carry it (ADR 0032).
+	EmailsUnconfirmed int
 	// UsedBroadcasts is whether a Broadcast was sent since the start of the window.
 	UsedBroadcasts bool
 	// AutomationsActive is whether an Automation is active.
@@ -47,9 +52,11 @@ type figures struct {
 	PostgresMajor int
 }
 
-// readFigures reads the figures of the whole Instance, with since the start of the window of every
-// "recent" figure. It creates the Instance state row on the first start, like Ensure.
-func (m *Module) readFigures(ctx context.Context, since time.Time) (figures, error) {
+// readFigures reads the figures of the whole Instance as of now: "recent" figures start at the
+// start of the window, now less reportWindow. It creates the Instance state row on the first
+// start, like Ensure. The Telemetry report and the Staff console's email figures both read it.
+func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error) {
+	since := now.Add(-reportWindow)
 	client := m.ent
 	row, err := m.Ensure(ctx)
 	if err != nil {
@@ -62,8 +69,8 @@ func (m *Module) readFigures(ctx context.Context, since time.Time) (figures, err
 	// Contact is already gone, and those of a Workspace in its deletion window are left out; anonymous tracker Contacts have no email and are left out.
 	f.Contacts = q.count(client.Contact.Query().
 		Where(contact.EmailNotNil(), contact.EmailNEQ(""), contact.HasWorkspaceWith(workspaces.Live())).Count(ctx))
-	f.EmailsSent = q.count(client.OutboundMessage.Query().
-		Where(outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent), outboundmessage.SentAtGTE(since)).Count(ctx))
+	f.EmailsSent = q.count(m.countEmail(ctx, outboundmessage.DeliveryStateSent, since, now))
+	f.EmailsUnconfirmed = q.count(m.countEmail(ctx, outboundmessage.DeliveryStateUnconfirmed, since, now))
 	f.UsedBroadcasts = q.exists(client.Broadcast.Query().
 		Where(broadcast.SendStateEQ(broadcast.SendStateSent), broadcast.SentAtGTE(since)).Exist(ctx))
 	f.AutomationsActive = q.exists(client.Automation.Query().Where(automation.ActivityStateEQ(automation.ActivityStateActive)).Exist(ctx))
@@ -86,6 +93,34 @@ func (m *Module) readFigures(ctx context.Context, since time.Time) (figures, err
 		f.Providers = append(f.Providers, providers.Provider(p))
 	}
 	return f, nil
+}
+
+// countEmail counts the email messages in state, not Captured, whose sent_at is in the window
+// from since to until. sent_at is stamped when a message ends, Unconfirmed included, so one window
+// column serves both counts (the rule of the Usage's emails_sent, ADR 0248).
+func (m *Module) countEmail(ctx context.Context, state outboundmessage.DeliveryState, since, until time.Time) (int, error) {
+	return m.ent.OutboundMessage.Query().Where(
+		outboundmessage.ChannelEQ(channels.Email), outboundmessage.Captured(false),
+		outboundmessage.DeliveryStateEQ(state), outboundmessage.SentAtGTE(since), outboundmessage.SentAtLTE(until),
+	).Count(ctx)
+}
+
+// EmailFigures are the exact counts of email messages of the last 30 days that the Staff console
+// shows beside each other: those a provider accepted, and those that ended Unconfirmed, which
+// are never counted as accepted (GLOSSARY: Unconfirmed).
+type EmailFigures struct {
+	Accepted    int
+	Unconfirmed int
+}
+
+// EmailFigures reads the exact email counts of the Telemetry report's window, ending now: the
+// figures the report is built from, so the console and the report never disagree.
+func (m *Module) EmailFigures(ctx context.Context) (EmailFigures, error) {
+	f, err := m.readFigures(ctx, m.now())
+	if err != nil {
+		return EmailFigures{}, err
+	}
+	return EmailFigures{Accepted: f.EmailsSent, Unconfirmed: f.EmailsUnconfirmed}, nil
 }
 
 // figureQueries keeps the first error of a run of reads, so readFigures reads top to bottom.

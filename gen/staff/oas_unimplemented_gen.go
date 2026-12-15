@@ -121,6 +121,16 @@ func (UnimplementedHandler) StaffInstanceGetActivityDestination(ctx context.Cont
 	return r, ht.ErrNotImplemented
 }
 
+// StaffInstanceGetEmailFigures implements StaffInstance_getEmailFigures operation.
+//
+// How many email messages of the last 30 days a provider accepted and how many ended Unconfirmed:
+// exact counts for the Instance, read-only.
+//
+// GET /instance/email-figures
+func (UnimplementedHandler) StaffInstanceGetEmailFigures(ctx context.Context) (r *StaffInstanceEmailFigures, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffInstanceGetLicense implements StaffInstance_getLicense operation.
 //
 // The Instance's License: the features in effect and when the key lapsed. Open to every signed-in

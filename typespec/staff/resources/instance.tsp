@@ -90,6 +90,19 @@ model StaffInstanceSignUp {
   set: boolean;
 }
 
+/** The email messages of the last 30 days, counted exactly, whatever their Workspace: the window
+ * of the Telemetry report's `emails_sent_30d`, which carries no Unconfirmed count (ADR 0032). Both
+ * counts leave out Captured messages and those of another Channel, and select by the time the
+ * message ended. */
+model StaffInstanceEmailFigures {
+  /** Email messages a provider accepted (ADR 0248) */
+  accepted: int32;
+
+  /** Email messages that ended Unconfirmed (ADR 0245): handed to the provider with no answer
+   * whether it took them. Never counted as accepted. */
+  unconfirmed: int32;
+}
+
 /** The sign-up switch a Staff member sets */
 model StaffInstanceSignUpInput {
   /** Whether sign-up is open */
@@ -255,6 +268,13 @@ namespace StaffInstance {
   @route("/telemetry/preview")
   @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
   op previewTelemetryReport(): JsonObject | Problem;
+
+  /** How many email messages of the last 30 days a provider accepted and how many ended
+   * Unconfirmed: exact counts for the Instance, read-only. */
+  @get
+  @route("/email-figures")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
+  op getEmailFigures(): StaffInstanceEmailFigures | Problem;
 
   /** Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member.
    * Recorded in the Instance audit log. Idempotent: setting the value it already has records

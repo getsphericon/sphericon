@@ -3,7 +3,7 @@
 
 import { http, type HttpHandler, HttpResponse, type HttpResponseResolver, type RequestHandlerOptions as RequestHandlerOptions2 } from 'msw';
 
-import type { ClientOptions, StaffActivationConfirmData, StaffActivationConfirmResponses, StaffActivationInspectData, StaffActivationInspectResponses, StaffActivationStartData, StaffActivationStartResponses, StaffAuthLoginData, StaffAuthLoginResponses, StaffAuthLogoutResponses, StaffAuthReconfirmTotpData, StaffAuthReconfirmTotpResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetActivityDestinationResponses, StaffInstanceGetLicenseResponses, StaffInstanceGetStateResponses, StaffInstanceGetWriteOptionsResponses, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetSignUpData, StaffInstanceSetSignUpResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffInvitationsCancelResponses, StaffInvitationsCreateData, StaffInvitationsCreateResponses, StaffInvitationsListResponses, StaffInvitationsReissueResponses, StaffJobsCancelResponses, StaffJobsDeleteResponses, StaffJobsGetResponses, StaffJobsListQueuesResponses, StaffJobsListResponses, StaffJobsPauseQueueResponses, StaffJobsResumeQueueResponses, StaffJobsRetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordResponses, StaffMeGetResponses, StaffMembersDisableResponses, StaffMembersGrantResponses, StaffMembersListResponses, StaffMembersRevokeResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
+import type { ClientOptions, StaffActivationConfirmData, StaffActivationConfirmResponses, StaffActivationInspectData, StaffActivationInspectResponses, StaffActivationStartData, StaffActivationStartResponses, StaffAuthLoginData, StaffAuthLoginResponses, StaffAuthLogoutResponses, StaffAuthReconfirmTotpData, StaffAuthReconfirmTotpResponses, StaffAuthSecondFactorData, StaffAuthSecondFactorResponses, StaffInstanceAcknowledgeNoticeResponses, StaffInstanceClearActivityDestinationResponses, StaffInstanceClearDefaultSendCapResponses, StaffInstanceGetActivityDestinationResponses, StaffInstanceGetEmailFiguresResponses, StaffInstanceGetLicenseResponses, StaffInstanceGetStateResponses, StaffInstanceGetWriteOptionsResponses, StaffInstanceListActivityWorkspacesResponses, StaffInstanceListAuditEntriesResponses, StaffInstancePreviewTelemetryReportResponses, StaffInstanceSetActivityDestinationData, StaffInstanceSetActivityDestinationResponses, StaffInstanceSetDefaultSendCapData, StaffInstanceSetDefaultSendCapResponses, StaffInstanceSetSignUpData, StaffInstanceSetSignUpResponses, StaffInstanceSetTelemetryData, StaffInstanceSetTelemetryResponses, StaffInvitationsCancelResponses, StaffInvitationsCreateData, StaffInvitationsCreateResponses, StaffInvitationsListResponses, StaffInvitationsReissueResponses, StaffJobsCancelResponses, StaffJobsDeleteResponses, StaffJobsGetResponses, StaffJobsListQueuesResponses, StaffJobsListResponses, StaffJobsPauseQueueResponses, StaffJobsResumeQueueResponses, StaffJobsRetryResponses, StaffMeChangePasswordData, StaffMeChangePasswordResponses, StaffMeGetResponses, StaffMembersDisableResponses, StaffMembersGrantResponses, StaffMembersListResponses, StaffMembersRevokeResponses, StaffMeReplaceAuthenticatorData, StaffMeReplaceAuthenticatorResponses, StaffMeStartAuthenticatorReplacementResponses, StaffSignupItemsCreateData, StaffSignupItemsCreateResponses, StaffSignupItemsDeleteResponses, StaffSignupItemsGetResponses, StaffSignupItemsListResponses, StaffSignupItemsListVersionsResponses, StaffSignupItemsPublishData, StaffSignupItemsPublishResponses, StaffSignupItemsReorderData, StaffSignupItemsReorderResponses, StaffSignupItemsSaveDraftData, StaffSignupItemsSaveDraftResponses, StaffSignupItemsUpdateData, StaffSignupItemsUpdateResponses } from './types.gen.ts';
 
 export type RequestHandlerOptions = RequestHandlerOptions2 & {
   baseUrl?: ClientOptions['baseUrl'];
@@ -398,6 +398,33 @@ export type HandleStaffInstanceSetDefaultSendCapResponse = {
  */
 export function handleStaffInstanceSetDefaultSendCap(response?: HandleStaffInstanceSetDefaultSendCapResponse | HttpResponseResolver<never, StaffInstanceSetDefaultSendCapData['body']>, options?: RequestHandlerOptions): HttpHandler {
   return http.put<never, StaffInstanceSetDefaultSendCapData['body']>(`${options?.baseUrl ?? '*'}/instance/default-send-cap`, info => {
+    if (typeof response === 'function') {
+      return response(info);
+    }
+    const body = response?.body;
+    if (body !== undefined) {
+      return HttpResponse.json(body, { status: response?.status ?? 200 });
+    }
+    if (options?.responseFallback === 'passthrough') {
+      return;
+    }
+    return new Response('Not Implemented', {
+      status: 501,
+      statusText: 'Not Implemented'
+    });
+  }, options);
+}
+
+export type HandleStaffInstanceGetEmailFiguresResponse = {
+  body: StaffInstanceGetEmailFiguresResponses[200];
+  status?: 200;
+};
+
+/**
+ * Handler for the `GET /instance/email-figures` operation.
+ */
+export function handleStaffInstanceGetEmailFigures(response?: HandleStaffInstanceGetEmailFiguresResponse | HttpResponseResolver<never, never>, options?: RequestHandlerOptions): HttpHandler {
+  return http.get<never, never>(`${options?.baseUrl ?? '*'}/instance/email-figures`, info => {
     if (typeof response === 'function') {
       return response(info);
     }
@@ -1494,6 +1521,10 @@ export type MswHandlerFactories = {
    */
   staffInstanceSetDefaultSendCap: typeof handleStaffInstanceSetDefaultSendCap;
   /**
+   * Handler for the `GET /instance/email-figures` operation.
+   */
+  staffInstanceGetEmailFigures: typeof handleStaffInstanceGetEmailFigures;
+  /**
    * Handler for the `GET /instance/license` operation.
    */
   staffInstanceGetLicense: typeof handleStaffInstanceGetLicense;
@@ -1665,6 +1696,7 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
     staffInstanceListAuditEntries: wrap(handleStaffInstanceListAuditEntries),
     staffInstanceClearDefaultSendCap: wrap(handleStaffInstanceClearDefaultSendCap),
     staffInstanceSetDefaultSendCap: wrap(handleStaffInstanceSetDefaultSendCap),
+    staffInstanceGetEmailFigures: wrap(handleStaffInstanceGetEmailFigures),
     staffInstanceGetLicense: wrap(handleStaffInstanceGetLicense),
     staffInstanceAcknowledgeNotice: wrap(handleStaffInstanceAcknowledgeNotice),
     staffInstanceSetSignUp: wrap(handleStaffInstanceSetSignUp),
@@ -1741,6 +1773,7 @@ export function createMswHandlers(config: RequestHandlerOptions = {}): CreateMsw
       invoke(pick.staffInstanceListAuditEntries, overrides.staffInstanceListAuditEntries),
       invoke(pick.staffInstanceClearDefaultSendCap, overrides.staffInstanceClearDefaultSendCap),
       invoke(pick.staffInstanceSetDefaultSendCap, overrides.staffInstanceSetDefaultSendCap),
+      invoke(pick.staffInstanceGetEmailFigures, overrides.staffInstanceGetEmailFigures),
       invoke(pick.staffInstanceGetLicense, overrides.staffInstanceGetLicense),
       invoke(pick.staffInstanceSetSignUp, overrides.staffInstanceSetSignUp),
       invoke(pick.staffInstanceSetTelemetry, overrides.staffInstanceSetTelemetry),

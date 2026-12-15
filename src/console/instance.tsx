@@ -18,6 +18,7 @@ import type { StaffInstanceState } from '../generated/staff/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { ActivityDestinationCard } from './ActivityDestinationCard.tsx'
 import { DefaultSendCapCard, NoDefaultSendCapAlert } from './DefaultSendCapCard.tsx'
+import { EmailFiguresCard } from './EmailFiguresCard.tsx'
 import { formatLongDate } from './format.ts'
 import { InstanceAuditLogCard } from './InstanceAuditLogCard.tsx'
 import { SignUpCard } from './SignUpCard.tsx'
@@ -183,6 +184,14 @@ export function ConsoleInstancePage() {
           ) : (
             <InstanceWriteControls />
           )}
+        </QueryBoundary>
+      )}
+      {can(StaffPermission.INSTANCE_SETTINGS_READ) && (
+        <QueryBoundary
+          fallback={<BlockSkeleton />}
+          errorTitle={t(($) => $.console.instance.emailFigures.loadError)}
+        >
+          <EmailFiguresCard />
         </QueryBoundary>
       )}
       {can(StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE) && (

@@ -121,3 +121,35 @@ func TestReportProvidersComeFromKeptIntegrationsOnly(t *testing.T) {
 
 	assert.Equal(t, []telemetryapi.TelemetryIntegrationKind{telemetryapi.TelemetryIntegrationKindSMTP}, report.IntegrationKinds)
 }
+
+// Meter's Outbound messages in fixtures/outbound_messages.yml give the email figures an exact count:
+// the 30 days before month 21's fifth day hold two emails a provider accepted and one that ended
+// Unconfirmed, beside a captured one and an SMS; two more from month 22 fall outside the window.
+func meterMonth(env *testhelper.TestEnv, months, day int) time.Time {
+	fixturesNow := env.FixturesNow()
+	return time.Date(fixturesNow.Year(), fixturesNow.Month()-time.Month(months), day, 11, 0, 0, 0, time.UTC)
+}
+
+func TestEmailFiguresCountAcceptedAndUnconfirmedEmailInTheWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	mod := instancestates.New(env.Unscoped, instancestates.Environment{}, func() time.Time { return meterMonth(env, 21, 5) }, nil, nil, nil, nil, testHost, nil, slog.Default())
+
+	got, err := mod.EmailFigures(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, instancestates.EmailFigures{Accepted: 2, Unconfirmed: 1}, got)
+}
+
+// The report's emails_sent_30d counts accepted email only (ADR 0248): a window that holds a captured
+// email, an SMS and an Unconfirmed email raises nothing. The report carries no Unconfirmed count
+// (ADR 0032): the published schema is closed, so a report with one more field would not validate.
+func TestReportEmailsSentLeavesOutCapturedOtherChannelAndUnconfirmedMessages(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	report := buildReport(t, env, meterMonth(env, 23, 20))
+
+	assert.Equal(t, telemetryapi.OrderOfMagnitude0, report.EmailsSent30d)
+	body, err := json.Marshal(report)
+	require.NoError(t, err)
+	require.NoError(t, telemetryschema.Validate(body))
+}

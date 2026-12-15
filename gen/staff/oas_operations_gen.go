@@ -17,6 +17,7 @@ const (
 	StaffInstanceClearActivityDestinationOperation OperationName = "StaffInstanceClearActivityDestination"
 	StaffInstanceClearDefaultSendCapOperation      OperationName = "StaffInstanceClearDefaultSendCap"
 	StaffInstanceGetActivityDestinationOperation   OperationName = "StaffInstanceGetActivityDestination"
+	StaffInstanceGetEmailFiguresOperation          OperationName = "StaffInstanceGetEmailFigures"
 	StaffInstanceGetLicenseOperation               OperationName = "StaffInstanceGetLicense"
 	StaffInstanceGetStateOperation                 OperationName = "StaffInstanceGetState"
 	StaffInstanceGetWriteOptionsOperation          OperationName = "StaffInstanceGetWriteOptions"
