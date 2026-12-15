@@ -355,7 +355,8 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# An existing HTTP Enrollment can finish after its Automation is deactivated.
+# Inactive, with an HTTP Enrollment still active, which the Step-execution tests start from: a
+# state Deactivate no longer leaves, as it ends the Enrollments (ADR 0212).
 - id: 5580 # fixture: AutomationHTTPExecution
   revision: 1
   name: HTTP execution

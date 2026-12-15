@@ -650,6 +650,7 @@ test('the automation actions menu deactivates after a confirmation and archives 
   await expect
     .element(screen.getByRole('dialog').getByText(/3 active enrollments end now/))
     .toBeInTheDocument()
+  await expectAccessible()
   expect(deactivated).toEqual([])
   await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
   await expect.poll(() => deactivated).toEqual([testId(1)])

@@ -26,7 +26,7 @@ export function AutomationActionsMenu({
 }) {
   const { t } = useTranslation()
   const path = { workspaceId, id: automation.id }
-  const deactivate = useDeactivateAutomation(workspaceId)
+  const deactivation = useDeactivateAutomation(workspaceId)
   const archive = useResourceMutation({
     mutation: siteAutomationsArchiveMutation(),
     successMessage: t(($) => $.notifications.automationArchived),
@@ -57,8 +57,8 @@ export function AutomationActionsMenu({
       {automation.activityState === 'active' ? (
         <Menu.Item
           leftSection={<IconPlayerPause size={16} />}
-          disabled={deactivate.isPending}
-          onClick={() => deactivate.deactivate(automation.id)}
+          disabled={deactivation.isPending}
+          onClick={() => deactivation.deactivate(automation.id)}
         >
           {t(($) => $.automations.deactivate)}
         </Menu.Item>

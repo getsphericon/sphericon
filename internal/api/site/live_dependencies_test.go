@@ -212,8 +212,10 @@ func TestSiteSendingDomainIsUsedThroughTheFromOfTheIntegrationASendGoesThrough(t
 	assert.NotContains(t, users[siteapi.UsedByKindAutomation], fixtures.AutomationMeridianViaRelayName)
 }
 
-// An Automation deactivated while Enrollments still stand on a version keeps sending through that
-// version's Integrations, so it uses them until the Enrollments finish (ADR 0099).
+// An Enrollment that stands unfinished on a version keeps the Integrations of that version in use,
+// whether or not the Automation is active, until it finishes (ADR 0099). The fixture isolates it
+// with an inactive Automation: a state Deactivate no longer leaves, since it ends the Enrollments
+// (ADR 0212).
 func TestSiteIntegrationIsUsedByTheVersionAnUnfinishedEnrollmentStandsOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)

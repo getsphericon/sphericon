@@ -350,6 +350,7 @@ test('deactivating an active automation asks first with the active enrollments i
   await expect
     .element(screen.getByRole('dialog').getByText(/7 active enrollments end now/))
     .toBeInTheDocument()
+  await expectAccessible()
   expect(counted).toEqual([`${testId(1)} active`])
   expect(deactivated).toEqual([])
   await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()

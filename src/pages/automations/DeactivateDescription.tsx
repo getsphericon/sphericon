@@ -6,12 +6,13 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { activeEnrollmentsCountQuery } from '../../utils/listQueries.ts'
 
 // What Deactivate does, with the Enrollments it ends now. A count that fails to load leaves the
-// same sentence without it, since the person can still decide.
+// same sentence without it, since the person can still decide. It stands in a paragraph of the
+// confirmation, so its skeleton is a span.
 export function DeactivateDescription(props: { workspaceId: string; automationId: string }) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
-      fallback={<Skeleton height="3em" />}
+      fallback={<Skeleton component="span" display="block" height="3em" />}
       errorTitle={t(($) => $.automations.activeEnrollmentsLoadError)}
       renderError={() => <>{t(($) => $.automations.deactivateDescriptionWithoutCount)}</>}
     >
