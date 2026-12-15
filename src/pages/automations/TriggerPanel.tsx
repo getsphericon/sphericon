@@ -1,4 +1,5 @@
 import { Input, SegmentedControl, Stack } from '@mantine/core'
+import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { AutomationTriggerInput } from '../../generated/site/types.gen.ts'
@@ -7,8 +8,10 @@ import type { TriggerDraft } from './definition.ts'
 import { ExitEventsControl, GoalEventControl } from './EndEventControls.tsx'
 import { CooldownControl, EnrollmentKeyControl, EntryPolicyControl } from './EntryControls.tsx'
 import { DateOccurrenceForm } from './MomentForms.tsx'
+import { PanelNode } from './stepValidator.ts'
 import { TriggerControl } from './TriggerControl.tsx'
 import { TriggerFilterControl } from './TriggerFilterControl.tsx'
+import { useControlError } from './useFilterErrors.ts'
 
 // The kinds of Trigger, in the contract's order.
 const TRIGGER_KINDS = [
@@ -20,7 +23,10 @@ const TRIGGER_KINDS = [
 // event and its filter (ADR 0133), the Entry policy and its cooldown (ADR 0127) and the Enrollment
 // key (ADR 0165); a date Trigger (ADR 0126) has the date form, the Wait until's, and none of those.
 // Either has the exit and goal events (#751). Each control writes its part of the Trigger into the
-// flow as it changes.
+// flow as it changes, and says so (PanelNode's `edited`) so that the part's refusal goes; each
+// takes the refusal of its own part by the name the body holds it under (useControlError). The date
+// form is a form, and takes the refusals of its own fields: not the exit and goal events', which
+// are the controls'.
 export function TriggerPanel({
   trigger,
   onEdit,
@@ -29,6 +35,16 @@ export function TriggerPanel({
   onEdit: (patch: Partial<TriggerDraft>) => void
 }) {
   const { t } = useTranslation()
+  const panel = useContext(PanelNode)
+  const errorOf = useControlError()
+  // A control's edit: the part of the body it is about, and what it writes.
+  const change = (part: string | null, patch: Partial<TriggerDraft>) => {
+    panel.edited(part)
+    onEdit(patch)
+  }
+  const dateRefusals = Object.fromEntries(
+    Object.entries(panel.refusals).filter(([name]) => !/^(exitEvents|goalEvent)\b/.test(name)),
+  )
   const kinds: Record<AutomationTriggerInput['kind'], string> = {
     event: t(($) => $.automations.triggerKind.event),
     date: t(($) => $.automations.triggerKind.date),
@@ -44,41 +60,53 @@ export function TriggerPanel({
           onChange={(picked) => {
             const kind = TRIGGER_KINDS.find((candidate) => candidate === picked)
             if (kind !== undefined) {
-              onEdit({ kind })
+              change(null, { kind })
             }
           }}
         />
       </Input.Wrapper>
       {trigger.kind === 'date' ? (
-        <DateOccurrenceForm value={trigger.date} onChange={(date) => onEdit({ date })} />
+        <PanelNode value={{ ...panel, refusals: dateRefusals }}>
+          <DateOccurrenceForm value={trigger.date} onChange={(date) => onEdit({ date })} />
+        </PanelNode>
       ) : (
         <>
-          <TriggerControl value={trigger.action} onChange={(action) => onEdit({ action })} />
+          <TriggerControl
+            value={trigger.action}
+            error={errorOf('action')}
+            onChange={(action) => change('action', { action })}
+          />
           <TriggerFilterControl
             action={trigger.action}
             value={trigger.filter}
-            onChange={(filter) => onEdit({ filter })}
+            onChange={(filter) => change('filter', { filter })}
           />
           <EntryPolicyControl
             value={trigger.entryPolicy}
-            onChange={(entryPolicy) => onEdit({ entryPolicy })}
+            error={errorOf('entryPolicy')}
+            onChange={(entryPolicy) => change('entryPolicy', { entryPolicy })}
           />
           {/* The cooldown applies under `again` alone (ADR 0127). */}
           {trigger.entryPolicy === 'again' && (
             <CooldownControl
               value={trigger.cooldownHours}
-              onChange={(cooldownHours) => onEdit({ cooldownHours })}
+              error={errorOf('cooldownHours')}
+              onChange={(cooldownHours) => change('cooldownHours', { cooldownHours })}
             />
           )}
           <EnrollmentKeyControl
             action={trigger.action}
             value={trigger.enrollmentKey}
-            onChange={(enrollmentKey) => onEdit({ enrollmentKey })}
+            error={errorOf('enrollmentKey')}
+            onChange={(enrollmentKey) => change('enrollmentKey', { enrollmentKey })}
           />
         </>
       )}
-      <ExitEventsControl value={trigger.exits} onChange={(exits) => onEdit({ exits })} />
-      <GoalEventControl value={trigger.goal} onChange={(goal) => onEdit({ goal })} />
+      <ExitEventsControl
+        value={trigger.exits}
+        onChange={(exits) => change('exitEvents', { exits })}
+      />
+      <GoalEventControl value={trigger.goal} onChange={(goal) => change('goalEvent', { goal })} />
     </Stack>
   )
 }

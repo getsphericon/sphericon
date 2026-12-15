@@ -100,6 +100,7 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 	detail := refused.Detail.Or("")
 	assert.Contains(t, detail, waitUntilStepID)
 	assert.Contains(t, detail, "renews_on")
-	// Placed at the Step, where the console shows it: beside the Step, it says why alone.
-	assert.Equal(t, map[string][]string{"/steps/steps/0": {`the Workspace has no Custom field "renews_on"`}}, testhelper.FieldDetails(refused.Errors))
+	// Placed at the field of the Step it is about, where the console shows it under the input, it says
+	// why alone.
+	assert.Equal(t, map[string][]string{"/steps/steps/0/until/field": {`the Workspace has no Custom field "renews_on"`}}, testhelper.FieldDetails(refused.Errors))
 }

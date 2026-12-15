@@ -31,7 +31,7 @@ export function TriggerFilterControl({
         action={action}
         value={value}
         onChange={onChange}
-        errors={errorsOf({ action, filter: value })}
+        errors={errorsOf({ action, filter: value }, 'filter')}
       />
     </Input.Wrapper>
   )

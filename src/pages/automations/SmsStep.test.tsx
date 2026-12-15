@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteAutomationsUpdate,
   handleSiteIntegrationsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
@@ -19,6 +20,8 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
+import { worker } from '../../test/worker.ts'
 
 const STEP: AutomationStep = {
   id: stepId(11),
@@ -95,4 +98,29 @@ test('an SMS step round-trips: its Integration and text load, an edit saves them
         ],
       },
     ])
+})
+
+// A message the server refuses at one of the step's fields shows under that field of its panel.
+test("a refusal of an SMS step's text shows under its field", async () => {
+  const refusal = 'the text takes more segments than the provider sends'
+  const { screen } = await renderEditor(
+    draftAutomation([STEP], { trigger: eventTrigger('cart_abandoned'), name: 'Cart reminder' }),
+    handleSiteIntegrationsList({ body: INTEGRATIONS }),
+    handleSiteWorkspacesList({ body: [WORKSPACE] }),
+  )
+  worker.use(
+    handleSiteAutomationsUpdate(() =>
+      problem(400, {
+        detail: 'The request is not valid.',
+        errors: { 'steps.steps[0].text': [refusal] },
+      }),
+    ),
+  )
+
+  await nodeButton(screen, 'Send SMS').click()
+  await save(screen)
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Message' }))
+    .toHaveAccessibleDescription(refusal)
 })

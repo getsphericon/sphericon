@@ -44,20 +44,21 @@ func TestExternalDateTriggerRoundTrips(t *testing.T) {
 // birthday, which is always past, a Custom field of another type than datetime, and one the
 // Workspace does not have.
 func TestExternalDateTriggerRefusesAFieldWithNoOccurrence(t *testing.T) {
-	for name, trigger := range map[string]string{
-		"once on the birthday":    `{"kind":"date","field":{"kind":"birthday"},"recurrence":"once","offsetDays":0,"localTime":"10:00"}`,
-		"a string Custom field":   `{"kind":"date","field":{"kind":"customField","key":"plan"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`,
-		"an unknown Custom field": `{"kind":"date","field":{"kind":"customField","key":"renewal_at"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`,
+	for name, tc := range map[string]struct{ trigger, field string }{
+		"once on the birthday":    {`{"kind":"date","field":{"kind":"birthday"},"recurrence":"once","offsetDays":0,"localTime":"10:00"}`, "/trigger"},
+		"a string Custom field":   {`{"kind":"date","field":{"kind":"customField","key":"plan"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`, "/trigger/field"},
+		"an unknown Custom field": {`{"kind":"date","field":{"kind":"customField","key":"renewal_at"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`, "/trigger/field"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
 
 			_, err := c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "Dated",
-				Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, trigger)}, externalapi.AutomationsCreateParams{})
+				Trigger: testhelper.ConditionInput[externalapi.AutomationTriggerInput](t, tc.trigger)}, externalapi.AutomationsCreateParams{})
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{"/trigger"}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
+			fields := slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors)))
+			assert.Equal(t, []string{tc.field}, fields)
 		})
 	}
 }

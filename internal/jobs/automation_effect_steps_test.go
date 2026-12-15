@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
@@ -328,7 +329,7 @@ func TestASetFieldStepIsRefusedAtSaveForItsFieldAndLiteral(t *testing.T) {
 	require.ErrorIs(t, save(setFieldStep("courses_completed", literal("42"))), automations.ErrInvalidStep, "a literal the type does not read")
 	require.ErrorIs(t, save(setFieldStep(fixtures.CustomFieldAcmePlanKey,
 		ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Key: "x"})), automations.ErrInvalidStep, "a Wait for event no Step before it holds")
-	require.ErrorIs(t, save(notifyStep(nil, "x")), automations.ErrInvalidStep, "no Member")
+	require.ErrorIs(t, save(notifyStep(nil, "x")), validation.ErrTooFew, "no Member")
 }
 
 // A Set field step whose contact.field_changed matches its own Automation's Trigger records a

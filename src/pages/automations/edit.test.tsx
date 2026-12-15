@@ -178,6 +178,10 @@ test("saving sends the Trigger's filter edited on the canvas with the Event's pr
     ])
 })
 
+// What the Trigger's node says while a filter of its own, an exit or the goal lacks a part.
+const FILTER_INCOMPLETE =
+  'Finish every test of the filters of the trigger, the exit events and the goal event: each needs a property key and a value'
+
 // A filter the panel holds as the builder leaves it: half-typed, it shows as it was left when the
 // Trigger opens again, and the Save stops on it, sending nothing, until it is complete.
 test('a filter left half-typed shows as it was left when the Trigger opens again, and the Save stops on it', async () => {
@@ -195,8 +199,25 @@ test('a filter left half-typed shows as it was left when the Trigger opens again
   await expect.element(key).not.toHaveAccessibleDescription('This field is required')
   await save(screen)
 
-  await expect.element(screen.getByText('Filter incomplete')).toBeInTheDocument()
+  await expect.element(nodeButton(screen, 'Trigger', FILTER_INCOMPLETE)).toBeVisible()
   await expect.element(key).toHaveAccessibleDescription('This field is required')
+  expect(bodies).toEqual([])
+})
+
+// The Save opens the Trigger when its filter lacks a part while another node's panel is open, and
+// the control of the test says what it lacks.
+test('a Save opens the Trigger whose filter is half-typed and marks the test', async () => {
+  const { screen, bodies } = await renderEditor(STORED)
+  await nodeButton(screen, 'Trigger').click()
+  await screen.getByRole('button', { name: 'Add rule' }).click()
+  await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
+  await nodeButton(screen, 'Wait').click()
+  await save(screen)
+
+  await expect.element(screen.getByRole('region', { name: 'Trigger' })).toBeVisible()
+  await expect
+    .element(screen.getByLabelText('Event property name'))
+    .toHaveAccessibleDescription('This field is required')
   expect(bodies).toEqual([])
 })
 

@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
 import { EmailContentFields } from '../../components/EmailContentFields.tsx'
+import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
@@ -23,6 +24,7 @@ const noValues: StepDrafts['email'] = {
 // body from them. The message may start from a Template, whose content is copied into the step.
 export const MessageControl = withForm({
   defaultValues: noValues,
+  validators: { onSubmitAsync: submitRefusals },
   props: { bound: NOTHING_BOUND },
   render: function Render({ form, bound }) {
     const { t } = useTranslation()

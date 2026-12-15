@@ -82,7 +82,7 @@ func (m *Module) sealSteps(steps, stored automationstep.Path) (automationstep.Pa
 		var err error
 		h.Call, err = httpcall.Seal(m.cipher, h.Call, prev[st.ID].Call, "http step")
 		if bad, ok := errors.AsType[httpcall.InvalidError](err); ok {
-			return automationstep.Step{}, refuse(st, bad.Error())
+			return automationstep.Step{}, refuseAt(st, bad.Field, bad.Error())
 		}
 		return automationstep.Step{ID: st.ID, Payload: h}, err
 	})

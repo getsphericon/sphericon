@@ -10,9 +10,12 @@ import { useTriggerEventGroups } from './triggerEvents.ts'
 export function TriggerControl({
   value,
   onChange,
+  error,
 }: {
   value: string
   onChange: (action: string) => void
+  // What the server refused of the event.
+  error?: string | undefined
 }) {
   const { t } = useTranslation()
   const actionFilter = useEventActionFilter()
@@ -26,6 +29,7 @@ export function TriggerControl({
       renderOption={({ option }) => <EventActionOption action={option.value} />}
       filter={actionFilter}
       value={value}
+      error={error}
       onChange={(action) => onChange(action.trim())}
     />
   )

@@ -21,7 +21,7 @@ import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
 import type { EndingDraft } from './definition.ts'
 import { EventFilterField } from './EventFilterField.tsx'
 import { useTriggerEventGroups } from './triggerEvents.ts'
-import { useFilterErrors } from './useFilterErrors.ts'
+import { useControlError, useFilterErrors } from './useFilterErrors.ts'
 
 const NO_ENDING: EndingDraft = { action: '', filter: emptyGroup }
 
@@ -32,6 +32,7 @@ function EndingEditor({
   draft,
   onChange,
   onRemove,
+  actionError,
   filterErrors,
 }: {
   // The event's name to assistive technology ("Exit event 2"): a list holds several alike.
@@ -39,6 +40,8 @@ function EndingEditor({
   draft: EndingDraft
   onChange: (draft: EndingDraft) => void
   onRemove: () => void
+  // What the server refused of its action.
+  actionError?: string | undefined
   // What is wrong with its filter, each at its path below the filter.
   filterErrors: readonly Refusal[]
 }) {
@@ -56,6 +59,7 @@ function EndingEditor({
             renderOption={({ option }) => <EventActionOption action={option.value} />}
             filter={actionFilter}
             value={draft.action}
+            error={actionError}
             onChange={(action) => onChange({ ...draft, action: action.trim() })}
             inputContainer={(input) => (
               <Group gap="xs" wrap="nowrap">
@@ -95,6 +99,7 @@ export function MatcherListControl({
   description,
   addLabel,
   error,
+  actionErrorOf,
   filterErrorsOf,
   value: drafts,
   onChange: write,
@@ -105,6 +110,8 @@ export function MatcherListControl({
   description: string
   addLabel: string
   error?: ReactNode
+  // What the server refused of the action of the event at the place given, counted from 0.
+  actionErrorOf?: (at: number) => string | undefined
   // What is wrong with the filter of the event at the place given, counted from 0.
   filterErrorsOf: (draft: EndingDraft, at: number) => readonly Refusal[]
   value: EndingDraft[]
@@ -122,6 +129,7 @@ export function MatcherListControl({
             key={keys[i] ?? i}
             label={itemLabel(i + 1)}
             draft={draft}
+            actionError={actionErrorOf?.(i)}
             filterErrors={filterErrorsOf(draft, i)}
             onChange={(next) => write(drafts.map((d, j) => (j === i ? next : d)))}
             onRemove={() => {
@@ -155,13 +163,15 @@ export function ExitEventsControl({
 }) {
   const { t } = useTranslation()
   const filterErrorsOf = useFilterErrors()
+  const errorOf = useControlError()
   return (
     <MatcherListControl
       label={t(($) => $.automations.exitEventsLabel)}
       itemLabel={(number) => t(($) => $.automations.exitEventNumbered, { number })}
       description={t(($) => $.automations.exitEventsHint)}
       addLabel={t(($) => $.automations.exitEventAdd)}
-      filterErrorsOf={filterErrorsOf}
+      actionErrorOf={(at) => errorOf(`exitEvents[${at}].action`)}
+      filterErrorsOf={(draft, at) => filterErrorsOf(draft, `exitEvents[${at}].filter`)}
       value={value}
       onChange={onChange}
     />
@@ -179,6 +189,7 @@ export function GoalEventControl({
 }) {
   const { t } = useTranslation()
   const filterErrorsOf = useFilterErrors()
+  const errorOf = useControlError()
 
   return (
     <Input.Wrapper
@@ -199,7 +210,8 @@ export function GoalEventControl({
           <EndingEditor
             label={t(($) => $.automations.goalEventLabel)}
             draft={draft}
-            filterErrors={filterErrorsOf(draft)}
+            actionError={errorOf('goalEvent.action')}
+            filterErrors={filterErrorsOf(draft, 'goalEvent.filter')}
             onChange={write}
             onRemove={() => write(null)}
           />

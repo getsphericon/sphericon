@@ -10,14 +10,13 @@ import {
   Text,
 } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
-import { useRef } from 'react'
+import { useContext, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PreviewTextField } from '../../components/EmailContentFields.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import { useAppForm } from '../../forms/useAppForm.ts'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import {
   zHttpStepInput,
@@ -34,7 +33,7 @@ import { IntegrationControl } from './IntegrationControl.tsx'
 import { MessageControl } from './MessageControl.tsx'
 import { DateOccurrenceForm, TimeOfDayForm } from './MomentForms.tsx'
 import { stepSchemas } from './stepSchemas.ts'
-import { usePanelForm } from './stepValidator.ts'
+import { PanelNode, usePanelForm } from './stepValidator.ts'
 
 type StepOf<K extends EditedKind> = Extract<EditedStep, { kind: K }>
 
@@ -51,22 +50,10 @@ function draftEdit<S extends { draft: object }>(step: S, onEdit: (step: S) => vo
   return (patch: Partial<S['draft']>) => onEdit({ ...step, draft: { ...step.draft, ...patch } })
 }
 
-// useSendStepForm is the form of a send Step's panel (email, Telegram, SMS): its message is the
-// content fields a Broadcast's form shows too, and its Integration the picker's. It has no rule of
-// its own to check, since the server checks the message, so it validates nothing itself; a refusal
-// set on its fields shows at their inputs (ADR 0203). Each change goes back to the flow as the step's
-// draft (TanStack Form's own listener), the draft the canvas draws and a Save sends.
-function useSendStepForm<TDraft>(draft: TDraft, onEdit: (draft: TDraft) => void) {
-  return useAppForm({
-    defaultValues: draft,
-    listeners: { onChange: ({ formApi }) => onEdit(formApi.state.values) },
-  })
-}
-
 // An email step's panel holds its message, written in Email blocks (ADR 0218).
 function EmailForm({ step, onEdit, bound }: StepFormProps<'email'>) {
   const { t } = useTranslation()
-  const form = useSendStepForm(step.draft, (draft) => onEdit({ ...step, draft }))
+  const form = usePanelForm({ draft: step.draft, onEdit: (draft) => onEdit({ ...step, draft }) })
 
   return (
     <Stack>
@@ -83,7 +70,7 @@ function EmailForm({ step, onEdit, bound }: StepFormProps<'email'>) {
 }
 
 function TelegramForm({ step, onEdit, bound }: StepFormProps<'telegram'>) {
-  const form = useSendStepForm(step.draft, (draft) => onEdit({ ...step, draft }))
+  const form = usePanelForm({ draft: step.draft, onEdit: (draft) => onEdit({ ...step, draft }) })
 
   return (
     <Stack>
@@ -107,7 +94,7 @@ function TelegramForm({ step, onEdit, bound }: StepFormProps<'telegram'>) {
 }
 
 function SmsForm({ step, onEdit, bound }: StepFormProps<'sms'>) {
-  const form = useSendStepForm(step.draft, (draft) => onEdit({ ...step, draft }))
+  const form = usePanelForm({ draft: step.draft, onEdit: (draft) => onEdit({ ...step, draft }) })
 
   return (
     <Stack>
@@ -331,6 +318,7 @@ const WAIT_UNTIL_FORMS = zWaitUntilMomentInput.options.map((option) => option.sh
 function WaitUntilForm({ step, onEdit }: StepFormProps<'wait_until'>) {
   const { t } = useTranslation()
   const { draft } = step
+  const { edited } = useContext(PanelNode)
   const edit = draftEdit(step, onEdit)
   const forms: Record<WaitUntilMomentInput['form'], string> = {
     time_of_day: t(($) => $.automations.waitUntilForm.time_of_day),
@@ -347,6 +335,8 @@ function WaitUntilForm({ step, onEdit }: StepFormProps<'wait_until'>) {
           onChange={(picked) => {
             const form = WAIT_UNTIL_FORMS.find((candidate) => candidate === picked)
             if (form !== undefined) {
+              // The other form shows other fields: what was refused of this one is no more.
+              edited(null)
               edit({ form })
             }
           }}

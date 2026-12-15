@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { allSteps } from './definition.ts'
+import { allSteps, definitionOf } from './definition.ts'
 import type {
   DateDraft,
   Flow,
@@ -21,12 +21,14 @@ import { stepSchemas } from './stepSchemas.ts'
 import type { CheckedKind } from './stepSchemas.ts'
 import { useWaitForEventSchema } from './waitForEventRules.ts'
 
-// What is wrong with a node of the canvas: the Trigger's date, a fork's paths, a Wait until's
-// moment, a Wait's delay, a Tag Step's tag, an HTTP step's name or URL, or what a Wait for event
-// awaits, a send Step it names among them, which must come before it. These are the rules of the
-// panels' forms, so a Save checks every node, its panel open or not, and sends nothing while one is
-// wrong; the node shows its error once its panel's form changed or a Save was tried
-// (AutomationBuilder.tsx), and its panel shows each under its field.
+// What is wrong with a node of the canvas by the rules of its panel's form, which a Save checks
+// before it sends anything: the Trigger's date or filters, a fork's paths, a Wait until's moment, a
+// Wait's delay, a Tag Step's tag, an HTTP step's name or URL, or what a Wait for event awaits, a
+// send Step it names among them, which must come before it. These are the rules of the panels'
+// forms, so a Save checks every node, its panel open or not; the node shows its error once its
+// panel's form changed or a Save was tried (AutomationBuilder.tsx), and its panel shows each under
+// its field. What the server refuses of a node, which these rules cannot know, is the node's
+// refusal (refusedNodes.ts) and shows beside it.
 export interface NodeError {
   id: string
   message: string
@@ -170,8 +172,13 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
   }
 
   return (current) => {
+    // A filter of the Trigger, an exit or the goal still being typed is the Trigger node's: its
+    // controls say which test lacks what (useFilterErrors).
     const triggerError =
-      current.trigger.kind === 'date' ? momentError(dateSchema, current.trigger.date) : null
+      (current.trigger.kind === 'date' ? momentError(dateSchema, current.trigger.date) : null) ??
+      (definitionOf(current).filterIncomplete
+        ? t(($) => $.automations.triggerFilterIncomplete)
+        : null)
     return [
       ...(triggerError === null ? [] : [{ id: TRIGGER_NODE_ID, message: triggerError }]),
       ...allSteps(current.path).flatMap((step) => {

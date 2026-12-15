@@ -188,7 +188,7 @@ export function StepPanel({
             <CloseButton aria-label={t(($) => $.automations.closePanel)} onClick={onClose} />
           </Group>
         </Group>
-        {refusal !== null && (
+        {refusal !== null && refusal.message !== null && (
           <Box mb="md">
             <ApiErrorAlert
               error={refusal.error}

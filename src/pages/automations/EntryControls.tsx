@@ -18,9 +18,12 @@ const HOURS = boundsOf(zEntryCooldownHours)
 export function EntryPolicyControl({
   value,
   onChange,
+  error,
 }: {
   value: EntryPolicy
   onChange: (policy: EntryPolicy) => void
+  // What the server refused of the policy.
+  error?: string | undefined
 }) {
   const { t } = useTranslation()
   const labels: Record<EntryPolicy, string> = {
@@ -33,6 +36,7 @@ export function EntryPolicyControl({
       label={t(($) => $.automations.entryPolicyLabel)}
       description={t(($) => $.automations.entryPolicyHint)}
       allowDeselect={false}
+      error={error}
       data={zEntryPolicy.options.map((policy) => ({ value: policy, label: labels[policy] }))}
       value={value}
       onChange={(policy) => onChange(entryPolicyOf(policy))}
@@ -45,9 +49,12 @@ export function EntryPolicyControl({
 export function CooldownControl({
   value,
   onChange,
+  error,
 }: {
   value: number | null
   onChange: (hours: number | null) => void
+  // What the server refused of the cooldown.
+  error?: string | undefined
 }) {
   const { t } = useTranslation()
 
@@ -55,6 +62,7 @@ export function CooldownControl({
     <NumberInput
       label={t(($) => $.automations.cooldownLabel)}
       description={t(($) => $.automations.cooldownHint)}
+      error={error}
       min={HOURS.min}
       max={HOURS.max}
       allowDecimal={false}
@@ -73,10 +81,13 @@ export function EnrollmentKeyControl({
   action,
   value,
   onChange,
+  error,
 }: {
   action: string
   value: string
   onChange: (key: string) => void
+  // What the server refused of the key.
+  error?: string | undefined
 }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -91,6 +102,7 @@ export function EnrollmentKeyControl({
       label={t(($) => $.automations.enrollmentKeyLabel)}
       description={t(($) => $.automations.enrollmentKeyHint)}
       data={keys.data?.keys ?? []}
+      error={error}
       value={value}
       onChange={onChange}
     />

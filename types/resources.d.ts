@@ -837,7 +837,6 @@ export default interface Resources {
       "triggerColumn": "Trigger",
       "triggerFilterHint": "Enroll only on an event whose properties pass these tests. Empty enrolls on every event of the trigger.",
       "triggerFilterIncomplete": "Finish every test of the filters of the trigger, the exit events and the goal event: each needs a property key and a value",
-      "triggerFilterIncompleteTitle": "Filter incomplete",
       "triggerFilterLabel": "Filter",
       "triggerFiltered": "where the event passes its filter",
       "triggerHint": "The event that enrolls a contact into this automation",

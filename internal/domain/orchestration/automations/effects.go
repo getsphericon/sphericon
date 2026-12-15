@@ -2,12 +2,14 @@ package automations
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -24,7 +26,7 @@ import (
 // checks that one comes before).
 func validateSetField(st *automationstep.Step, s automationstep.SetField) error {
 	if s.Field == "" {
-		return refuse(st, "a set field step names the custom field it sets")
+		return refuseAt(st, fieldname.Field, "a set field step names the custom field it sets")
 	}
 	switch s.Value.Kind {
 	case ruleaction.Literal, ruleaction.Clear:
@@ -33,16 +35,16 @@ func validateSetField(st *automationstep.Step, s automationstep.SetField) error 
 		case conditiontree.SourceTrigger:
 		case conditiontree.SourceAwaited, conditiontree.SourceHttp:
 			if s.Value.Name == "" {
-				return refuse(st, "a set field step copying from a wait for event or an http step names it")
+				return refuseAt(st, validation.Nested(validation.Nested(fieldname.Value, fieldname.Subject), fieldname.Name), "a set field step copying from a wait for event or an http step names it")
 			}
 		default:
-			return refuse(st, "a set field step copies a property of the event the enrollment began with an awaited event or an http step's response")
+			return refuseAt(st, validation.Nested(fieldname.Value, fieldname.Subject), "a set field step copies a property of the event the enrollment began with an awaited event or an http step's response")
 		}
 		if s.Value.Key == "" {
-			return refuse(st, "a set field step needs the property's key")
+			return refuseAt(st, validation.Nested(fieldname.Value, fieldname.Key), "a set field step needs the property's key")
 		}
 	default:
-		return refuse(st, fmt.Sprintf("unknown set field value %q", s.Value.Kind))
+		return refuseAt(st, validation.Nested(fieldname.Value, fieldname.Kind), fmt.Sprintf("unknown set field value %q", s.Value.Kind))
 	}
 	return nil
 }
@@ -65,7 +67,12 @@ func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automati
 		switch p := st.Payload.(type) {
 		case automationstep.SetField:
 			if err := contacts.CheckFieldWrite(fields[p.Field], ruleaction.SetFieldMember(p)); err != nil {
-				return refuse(st, validation.Message(err))
+				// A literal the field's type does not read is about the value, any other refusal the field.
+				at := fieldname.Field
+				if errors.Is(err, contacts.ErrCustomFieldType) {
+					at = validation.Nested(fieldname.Value, fieldname.Value)
+				}
+				return refuseAt(st, at, validation.Message(err))
 			}
 		case automationstep.Notify:
 			err := m.notify.Check(ctx, s, p.MembershipIDs, p.Text)
@@ -73,7 +80,7 @@ func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automati
 				err = m.notify.CheckSender()
 			}
 			if validation.IsRefusal(err) {
-				return refuse(st, validation.Message(err))
+				return refusePart(st, "", err)
 			}
 			if err != nil {
 				return err

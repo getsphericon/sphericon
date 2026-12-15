@@ -41,7 +41,7 @@ import (
 // checkStepMessages', and its unknown path is Publish's (checkUnknownPaths).
 func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent) error {
 	if w.TimeoutSeconds < automationversionbounds.WaitForEventTimeoutMin {
-		return refuse(st, fmt.Sprintf("the timeout is %d seconds, and a wait for event waits at least %d", w.TimeoutSeconds, automationversionbounds.WaitForEventTimeoutMin))
+		return refuseAt(st, fieldname.TimeoutSeconds, fmt.Sprintf("the timeout is %d seconds, and a wait for event waits at least %d", w.TimeoutSeconds, automationversionbounds.WaitForEventTimeoutMin))
 	}
 	if err := validateStepName(st, w.Name); err != nil {
 		return err
@@ -53,11 +53,11 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		}
 		err := validation.MinItems(fieldname.Matchers, len(a.Matchers), automationversionbounds.AwaitedMatchersMinItems)
 		if bound, ok := boundRefusal(err); ok {
-			return &stepRefusalError{step: st.ID, bound: bound, boundAt: fieldname.Awaits + "." + bound.Field()}
+			return &stepRefusalError{step: st.ID, bound: bound, boundAt: validation.Nested(fieldname.Awaits, bound.Field())}
 		}
 		var seen []eventmatcher.Matcher
 		for _, matcher := range a.Matchers {
-			if problem := matcherProblem(matcher); problem != "" {
+			if _, problem := matcherProblem(matcher); problem != "" {
 				return refuse(st, "an awaited event: "+problem)
 			}
 			matcher = normalizeMatcher(matcher)
@@ -92,7 +92,8 @@ func (m *Module) checkWaits(ctx context.Context, s *ent.Scoped, steps automation
 			continue
 		}
 		check := func() error { return m.conditions.CheckWaitForEvent(ctx, s, *cond) }
-		if err := m.checkCondition(ctx, s, st, cond.Group, check, "", "the condition: "); err != nil {
+		refusal := func(why string) error { return refuse(st, why) }
+		if err := m.checkCondition(ctx, s, st, cond.Group, check, refusal, "", "the condition: "); err != nil {
 			return err
 		}
 	}
@@ -120,7 +121,7 @@ func checkStepNames(steps automationstep.Path) error {
 	for st, n := range automationstep.NamedSteps(steps) {
 		name := n.StepName()
 		if held, ok := named[name]; ok {
-			return refuse(st, fmt.Sprintf("the name %q is step %s's", name, held))
+			return refuseAt(st, fieldname.Name, fmt.Sprintf("the name %q is step %s's", name, held))
 		}
 		named[name] = st.ID
 	}
@@ -151,10 +152,10 @@ func checkStepNamesHeld(ctx context.Context, s *ent.Scoped, automationID int64, 
 	for st, n := range automationstep.NamedSteps(steps) {
 		name := n.StepName()
 		if was, ok := nameOf[st.ID]; ok && was != name {
-			return refuse(st, fmt.Sprintf("its name is %q, fixed when it was created", was))
+			return refuseAt(st, fieldname.Name, fmt.Sprintf("its name is %q, fixed when it was created", was))
 		}
 		if holder, ok := holderOf[name]; ok && holder != st.ID {
-			return refuse(st, fmt.Sprintf("the name %q is step %s's, in a version of the automation", name, holder))
+			return refuseAt(st, fieldname.Name, fmt.Sprintf("the name %q is step %s's, in a version of the automation", name, holder))
 		}
 	}
 	return nil
