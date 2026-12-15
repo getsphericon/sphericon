@@ -1,0 +1,31 @@
+# Notifies of Rule Actions: the Notice a Firing's Notify action queued, or why it queued none.
+# Unique (workspace_id, firing_id, action_index). Two days old, outside the hourly cap's window.
+- id: 100 # fixture: NotifyQueued
+  contact_id: 1
+  firing_id: 100
+  action_index: 0
+  outcome: queued
+  workspace_id: 1
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+
+# Globex (workspace 2) foreign row.
+- id: 900 # fixture: NotifyGlobex
+  contact_id: 900
+  firing_id: 900
+  action_index: 0
+  outcome: skipped
+  skip_reason: no_members
+  workspace_id: 2
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+
+# InRazedAll: its notifies rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  contact_id: 985002
+  firing_id: 985000
+  action_index: 0
+  outcome: queued
+  workspace_id: 985000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

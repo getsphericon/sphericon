@@ -177,7 +177,7 @@ func TestARunAgainOfTheSameFiringNotifiesOnce(t *testing.T) {
 	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), f.ID))
 
 	assert.Equal(t, []string{ownerAddress}, recipients(env))
-	outcomes := notifyOutcomes(t, env)
+	outcomes := notifyOutcomes(t, env, contactID)
 	assert.Equal(t, []string{"queued"}, outcomes)
 }
 
@@ -204,13 +204,13 @@ func TestAnErasureLeavesNoNotifyNoticeToSend(t *testing.T) {
 			notifyRule(t, env, notifyMembers[:1], "hello")
 			contactID := notifyContact(t, env, "lead@example.org", "Lena")
 			fireNotify(t, env, contactID, "evt-1", nil)
-			queued := notifyOutcomes(t, env)
+			queued := notifyOutcomes(t, env, contactID)
 			require.Equal(t, []string{"queued"}, queued)
 			handleTheEvent(t, env, handled)
 
 			erase(env, contactID)
 
-			left := notifyOutcomes(t, env)
+			left := notifyOutcomes(t, env, contactID)
 			assert.Empty(t, left, "the rows go with the Contact")
 			assert.Empty(t, env.SystemMail.Messages(), "no Notice is left to send")
 		})
@@ -259,10 +259,10 @@ func mailedTo(env *testhelper.TestEnv) []string {
 	return lo.Map(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.To })
 }
 
-// notifyOutcomes are the outcomes of the Notify rows, one each.
-func notifyOutcomes(t *testing.T, env *testhelper.TestEnv) []string {
+// notifyOutcomes are the outcomes of the Contact's Notify rows, one each.
+func notifyOutcomes(t *testing.T, env *testhelper.TestEnv, contactID int64) []string {
 	t.Helper()
-	outcomes, err := env.Unscoped.Notify.Query().Select(notify.FieldOutcome).Strings(t.Context())
+	outcomes, err := env.Unscoped.Notify.Query().Where(notify.ContactID(contactID)).Select(notify.FieldOutcome).Strings(t.Context())
 	require.NoError(t, err)
 	return outcomes
 }

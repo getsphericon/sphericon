@@ -12343,6 +12343,10 @@ const (
 	NoticingID = 980060
 	// NoticingName is from fixtures/workspaces.
 	NoticingName = "Noticing"
+	// NotifyGlobexID is from fixtures/notifies.
+	NotifyGlobexID = 900
+	// NotifyQueuedID is from fixtures/notifies.
+	NotifyQueuedID = 100
 	// OAuthCodeAcmeCode is from fixtures/oauth_codes.
 	OAuthCodeAcmeCode = "acme-oauth-code"
 	// OAuthCodeAcmeID is from fixtures/oauth_codes.
