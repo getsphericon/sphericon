@@ -3,7 +3,7 @@ import { camelCase } from 'es-toolkit'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { SystemEventAction } from '../generated/site/types.gen.ts'
+import { ChannelStateChannel, SystemEventAction } from '../generated/site/types.gen.ts'
 import { actionFilter } from '../utils/actionFilter.ts'
 import type { CodeKey } from '../utils/codeKey.ts'
 import { AUDIT_ENTRY_EVENT, PAGE_VIEW_ACTION } from '../utils/systemEvents.ts'
@@ -47,12 +47,11 @@ export function useEventActionFilter(): OptionsFilter {
 type ActionChannel<A extends string> = A extends `${infer Channel}.${string}` ? Channel : never
 
 // The groups a picker of Event actions shows, in this order: the System events by what they happen
-// on, then the customer's own actions.
+// on (the Contact, each Channel, an Automation, the website, the Workspace), then the customer's
+// own actions.
 const EVENT_ACTION_GROUPS = [
   'contact',
-  'email',
-  'sms',
-  'telegram',
+  ...Object.values(ChannelStateChannel),
   'automation',
   'website',
   'workspace',
@@ -64,9 +63,9 @@ type EventActionGroupKey = (typeof EVENT_ACTION_GROUPS)[number]
 const channelGroups: Record<ActionChannel<WordedAction>, EventActionGroupKey> = {
   contact: 'contact',
   marketing: 'contact',
-  email: 'email',
-  sms: 'sms',
-  telegram: 'telegram',
+  email: ChannelStateChannel.EMAIL,
+  sms: ChannelStateChannel.SMS,
+  telegram: ChannelStateChannel.TELEGRAM,
   automation: 'automation',
   page: 'website',
   audit: 'workspace',
