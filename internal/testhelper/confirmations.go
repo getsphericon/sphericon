@@ -5,7 +5,7 @@ import (
 	"sync"
 )
 
-// Confirmations stands in for the network behind a Preset's confirm action (an SNS
+// Confirmations stands in for the network behind an adapter's confirm action (an SNS
 // SubscribeURL), so no test fetches a URL. It records what the hook asked to confirm.
 type Confirmations struct {
 	mu   sync.Mutex

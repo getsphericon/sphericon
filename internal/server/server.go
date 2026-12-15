@@ -163,8 +163,8 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	mux.Handle(paths.Links, surfaces.Links)
 	mux.Handle(paths.ShortLink, surfaces.Links)
 
-	// Inbound provider callbacks (ADR 0037): POST /hooks/{key}, the key of one
-	// Integration, read with that Integration's Preset.
+	// Inbound provider callbacks (ADR 0254): POST /hooks/{key}, the key of one
+	// Integration, read with that Integration's Inbound adapter.
 	mux.Handle(paths.Hooks, surfaces.Hooks)
 
 	// The Event sources' intake (ADR 0236): POST /sources/{platform}, the Key of one Event source as

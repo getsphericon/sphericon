@@ -4,11 +4,9 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
-	"os"
 	"slices"
 	"sync"
 	"time"
@@ -105,6 +103,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
+	inboundbuiltin "github.com/getsphericon/sphericon/internal/domain/sending/inbound/builtin"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -112,7 +112,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -179,7 +178,7 @@ import (
 // already built): Clock, Version, Database, SystemSender, SigninEndpoints, TurnstileVerifyURL,
 // OAuthFetcher, *JobsUI, and the plain types *licensekey.License,
 // *credentials.Hasher, *messaging.Catalog, outboundmessages.Senders, domainname.TXTLookup, privaterelayranges.Source,
-// *preset.Registry, preset.Certificates, integrations.Confirmer, *db.SchemaWatch and
+// inbound.Certificates, integrations.Confirmer, *db.SchemaWatch and
 // apisite.Migrations. Every other
 // difference from production is configuration.
 //
@@ -206,7 +205,7 @@ func Container(cfg *config.Config) *do.RootScope {
 	do.ProvideValue(injector, Version(buildinfo.Current().Version))
 	do.ProvideValue(injector, SigninEndpoints{})
 	do.ProvideValue(injector, TurnstileVerifyURL(botcheck.TurnstileVerifyURL))
-	do.ProvideValue[preset.Certificates](injector, preset.NewSNSCertificates())
+	do.ProvideValue[inbound.Certificates](injector, inbound.NewSNSCertificates())
 	do.ProvideValue[integrations.Confirmer](injector, integrations.NewWebConfirmer())
 	return injector
 }
@@ -934,21 +933,10 @@ var contentPackage = do.Package(
 // sendingPackage provides the sending context: Integrations, Outbound send, the domains it
 // sends and tracks on, and its limits.
 var sendingPackage = do.Package(
-	// The Presets of the Instance: the built-in ones and the Self-hoster's directory.
-	do.Lazy(func(i do.Injector) (*preset.Registry, error) {
-		cfg := do.MustInvoke[*config.Config](i)
-		if cfg.PresetsDir == "" {
-			return preset.Load(nil)
-		}
-		if _, err := os.Stat(cfg.PresetsDir); err != nil {
-			return nil, fmt.Errorf("SPHERICON_PRESETS_DIR: %w", err)
-		}
-		return preset.Load(os.DirFS(cfg.PresetsDir))
-	}),
-	// The engine a request to an Integration's hook runs through its Preset with, over the
-	// certificates an `sns` signature is checked against.
-	do.Lazy(func(i do.Injector) (*preset.Engine, error) {
-		return preset.New(do.MustInvoke[preset.Certificates](i), do.MustInvoke[Clock](i)), nil
+	// The Inbound adapters built into the binary, over the certificates an SNS signature is checked
+	// against (ADR 0254).
+	do.Lazy(func(i do.Injector) (*inbound.Registry, error) {
+		return inboundbuiltin.Registry(do.MustInvoke[inbound.Certificates](i)), nil
 	}),
 	// The Test inbox keeps its messages here; the resolver binds it to a Workspace and an
 	// Integration, and the site API reads it.
@@ -1073,7 +1061,7 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
-			do.MustInvoke[*preset.Registry](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*inbound.Registry](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The record of a provider's refusal of an Integration's credentials, which Outbound send
 	// writes.
@@ -1088,8 +1076,7 @@ var sendingPackage = do.Package(
 	// client.
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Module, error) {
 		return callbackinterpretation.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
-			do.MustInvoke[*integrations.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*preset.Engine](i),
-			do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*integrations.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The opens and clicks of the Outbound messages (ADR 0053): a token names a message before any
 	// scope exists, so it holds the Unscoped.

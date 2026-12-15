@@ -6987,6 +6987,24 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# A copy of OutboundMessageSesAlice sent through IntegrationAcmeSesEventPublishing, for the hook test that posts its event-publishing events to that key and sees them link to the message.
+- id: 947611 # fixture: OutboundMessageSesAliceEventPublishing
+  kind: transactional
+  idempotency_key: 'transactional:ses-alice-event-publishing-947611'
+  channel: email
+  contact_id: 1
+  template_id: 1
+  delivery_state: sent
+  tracked: true
+  sending_domain: codebasics.dev
+  integration_id: 946610
+  destination: alice@example.com
+  provider_message_id: 'ses-msg-alice-1'
+  sent_at: '{{daysAgo 1}}'
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 # DomTelegram: the Broadcast message to Tia's first chat that took its place under the cap of one a day (FrequencyCountDomTelegramTiaChat); frequencycap_test.go.
 - id: 955000 # fixture: OutboundMessageDomTelegramTiaChat
   kind: broadcast

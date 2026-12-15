@@ -32,7 +32,6 @@ if TYPE_CHECKING:
     from .events.events_request_builder import EventsRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
-    from .presets.presets_request_builder import PresetsRequestBuilder
     from .rules.rules_request_builder import RulesRequestBuilder
     from .segments.segments_request_builder import SegmentsRequestBuilder
     from .sending_domains.sending_domains_request_builder import SendingDomainsRequestBuilder
@@ -213,15 +212,6 @@ class ApiClient(BaseRequestBuilder):
         from .messages.messages_request_builder import MessagesRequestBuilder
 
         return MessagesRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def presets(self) -> PresetsRequestBuilder:
-        """
-        The presets property
-        """
-        from .presets.presets_request_builder import PresetsRequestBuilder
-
-        return PresetsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def rules(self) -> RulesRequestBuilder:

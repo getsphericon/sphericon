@@ -72,7 +72,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("enabled"); }
             set { BackingStore?.Set("enabled", value); }
         }
-        /// <summary>Where the provider posts this Integration&apos;s callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset&apos;s signature or secret is)</summary>
+        /// <summary>Where the provider posts this Integration&apos;s callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter&apos;s signature or secret is)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? HookUrl
@@ -102,6 +102,38 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<string>("id"); }
             set { BackingStore?.Set("id", value); }
+        }
+#endif
+        /// <summary>The Inbound adapter this Integration&apos;s provider callbacks are read with, with its settings (secrets are never returned); null when it names none</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.InboundResource? Inbound
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundResource?>("inbound"); }
+            set { BackingStore?.Set("inbound", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.InboundResource Inbound
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.InboundResource>("inbound"); }
+            set { BackingStore?.Set("inbound", value); }
+        }
+#endif
+        /// <summary>The Inbound adapters this Integration&apos;s provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot&apos;s, a Twilio account&apos;s) or it takes none (the Test inbox)</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.InboundAdapterName?>? InboundAdapters
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.InboundAdapterName?>?>("inboundAdapters"); }
+            set { BackingStore?.Set("inboundAdapters", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.InboundAdapterName?> InboundAdapters
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.InboundAdapterName?>>("inboundAdapters"); }
+            set { BackingStore?.Set("inboundAdapters", value); }
         }
 #endif
         /// <summary>Whether this is the default provider for its channel</summary>
@@ -158,38 +190,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
-        /// <summary>The Preset&apos;s params as saved. A secret param (`writeOnly` in the Preset&apos;s schema) is shown as `********`, never its value</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.JsonObject? Params
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.JsonObject?>("params"); }
-            set { BackingStore?.Set("params", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.JsonObject Params
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.JsonObject>("params"); }
-            set { BackingStore?.Set("params", value); }
-        }
-#endif
-        /// <summary>The Preset this Integration&apos;s provider callbacks are read with; null when it receives none</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset? Preset
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset?>("preset"); }
-            set { BackingStore?.Set("preset", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset Preset
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset>("preset"); }
-            set { BackingStore?.Set("preset", value); }
-        }
-#endif
         /// <summary>Concrete provider</summary>
         public global::Sphericon.Generated.Models.IntegrationProvider? Provider
         {
@@ -218,22 +218,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("revision"); }
             set { BackingStore?.Set("revision", value); }
         }
-        /// <summary>Names of the secret params that are rotating: a retiring value is still accepted beside the current one</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public List<string>? SecretsRetiring
-        {
-            get { return BackingStore?.Get<List<string>?>("secretsRetiring"); }
-            set { BackingStore?.Set("secretsRetiring", value); }
-        }
-#nullable restore
-#else
-        public List<string> SecretsRetiring
-        {
-            get { return BackingStore?.Get<List<string>>("secretsRetiring"); }
-            set { BackingStore?.Set("secretsRetiring", value); }
-        }
-#endif
         /// <summary>Last update timestamp</summary>
         public DateTimeOffset? UpdatedAt
         {
@@ -273,16 +257,15 @@ namespace Sphericon.Generated.Models
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "hookUrl", n => { HookUrl = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
+                { "inbound", n => { Inbound = n.GetObjectValue<global::Sphericon.Generated.Models.InboundResource>(global::Sphericon.Generated.Models.InboundResource.CreateFromDiscriminatorValue); } },
+                { "inboundAdapters", n => { InboundAdapters = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.InboundAdapterName>()?.AsList(); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay>(global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay.CreateFromDiscriminatorValue); } },
                 { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond>(global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
-                { "params", n => { Params = n.GetObjectValue<global::Sphericon.Generated.Models.JsonObject>(global::Sphericon.Generated.Models.JsonObject.CreateFromDiscriminatorValue); } },
-                { "preset", n => { Preset = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset>(global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset.CreateFromDiscriminatorValue); } },
                 { "provider", n => { Provider = n.GetEnumValue<global::Sphericon.Generated.Models.IntegrationProvider>(); } },
                 { "providerLimit", n => { ProviderLimit = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>(global::Sphericon.Generated.Models.ProviderLimitStatus.CreateFromDiscriminatorValue); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
-                { "secretsRetiring", n => { SecretsRetiring = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -300,16 +283,15 @@ namespace Sphericon.Generated.Models
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteStringValue("hookUrl", HookUrl);
             writer.WriteStringValue("id", Id);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.InboundResource>("inbound", Inbound);
+            writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.InboundAdapterName>("inboundAdapters", InboundAdapters);
             writer.WriteBoolValue("isDefault", IsDefault);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerDay>("maxPerDay", MaxPerDay);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_maxPerSecond>("maxPerSecond", MaxPerSecond);
             writer.WriteStringValue("name", Name);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.JsonObject>("params", Params);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset>("preset", Preset);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.IntegrationProvider>("provider", Provider);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>("providerLimit", ProviderLimit);
             writer.WriteIntValue("revision", Revision);
-            writer.WriteCollectionOfPrimitiveValues<string>("secretsRetiring", SecretsRetiring);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }
@@ -476,99 +458,6 @@ namespace Sphericon.Generated.Models
                 }
                 else {
                     writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource_maxPerSecondMember1>(null, IntegrationResourceMaxPerSecondMember1);
-                }
-            }
-        }
-        /// <summary>
-        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.IntegrationResource_presetMember1"/>, <see cref="string"/>
-        /// </summary>
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class IntegrationResource_preset : IBackedModel, IComposedTypeWrapper, IParsable
-        {
-            /// <summary>Stores model information.</summary>
-            public IBackingStore BackingStore { get; private set; }
-            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.IntegrationResource_presetMember1"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public global::Sphericon.Generated.Models.IntegrationResource_presetMember1? IntegrationResourcePresetMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource_presetMember1?>("IntegrationResource_presetMember1"); }
-                set { BackingStore?.Set("IntegrationResource_presetMember1", value); }
-            }
-#nullable restore
-#else
-            public global::Sphericon.Generated.Models.IntegrationResource_presetMember1 IntegrationResourcePresetMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.IntegrationResource_presetMember1>("IntegrationResource_presetMember1"); }
-                set { BackingStore?.Set("IntegrationResource_presetMember1", value); }
-            }
-#endif
-            /// <summary>Composed type representation for type <see cref="string"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public string? String
-            {
-                get { return BackingStore?.Get<string?>("string"); }
-                set { BackingStore?.Set("string", value); }
-            }
-#nullable restore
-#else
-            public string String
-            {
-                get { return BackingStore?.Get<string>("string"); }
-                set { BackingStore?.Set("string", value); }
-            }
-#endif
-            /// <summary>
-            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset"/> and sets the default values.
-            /// </summary>
-            public IntegrationResource_preset()
-            {
-                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
-            }
-            /// <summary>
-            /// Creates a new instance of the appropriate class based on discriminator value
-            /// </summary>
-            /// <returns>A <see cref="global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset"/></returns>
-            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-            public static global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset CreateFromDiscriminatorValue(IParseNode parseNode)
-            {
-                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-                var result = new global::Sphericon.Generated.Models.IntegrationResource.IntegrationResource_preset();
-                if(parseNode.GetStringValue() is string stringValue)
-                {
-                    result.String = stringValue;
-                }
-                else {
-                    result.IntegrationResourcePresetMember1 = new global::Sphericon.Generated.Models.IntegrationResource_presetMember1();
-                }
-                return result;
-            }
-            /// <summary>
-            /// The deserialization information for the current model
-            /// </summary>
-            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
-            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
-            {
-                if(IntegrationResourcePresetMember1 != null)
-                {
-                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(IntegrationResourcePresetMember1);
-                }
-                return new Dictionary<string, Action<IParseNode>>();
-            }
-            /// <summary>
-            /// Serializes information the current object
-            /// </summary>
-            /// <param name="writer">Serialization writer to use to serialize this model</param>
-            public virtual void Serialize(ISerializationWriter writer)
-            {
-                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-                if(String != null)
-                {
-                    writer.WriteStringValue(null, String);
-                }
-                else {
-                    writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource_presetMember1>(null, IntegrationResourcePresetMember1);
                 }
             }
         }

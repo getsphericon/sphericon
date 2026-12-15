@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/go-faster/jx"
@@ -76,12 +77,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -329,6 +330,15 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) siteapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) siteapi.ControlGroupComparison
+	// The Inbound adapters a provider lets a caller choose among, as the contract names them.
+	// goverter:enum:transform value
+	// goverter:useEmptyOnNil:slice
+	InboundAdapterNameToResource(source inboundadapter.Adapter) siteapi.InboundAdapterName
+	// A kind of notice a generic sender declares, as the contract words it.
+	// goverter:enum:transform value
+	GenericReportToResource(source inbound.Report) siteapi.GenericReport
+	// goverter:useEmptyOnNil:slice
+	GenericReportsToResource(source []inbound.Report) []siteapi.GenericReport
 	// The Workspace's sending rules (ADR 0134, ADR 0137) with the revision they were read at.
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source workspaces.SendingRules) siteapi.SiteSendingRulesResource
@@ -701,10 +711,11 @@ type Converter interface {
 	TelegramButtonToResource(source telegram.Button) siteapi.TelegramButton
 
 	// The Integration's View: the row by name, and beside it what the integrations module built
-	// (the params, the hook URL, the retiring secrets and the Provider limit). The config is a oneOf,
+	// (the Inbound adapter, the hook URL and the Provider limit). The config is a oneOf,
 	// which integrationConfig wraps.
 	// goverter:autoMap Row
 	// goverter:map Config | integrationConfig
+	// goverter:map Inbound | inboundResource
 	IntegrationToResource(source integrations.View) (siteapi.SiteIntegrationResource, error)
 	IntegrationsToResources(source []integrations.View) ([]siteapi.SiteIntegrationResource, error)
 	// The redacted provider configs: the handler only wraps the one that is set in the
@@ -1422,12 +1433,6 @@ type Converter interface {
 	// An OAuth authorization request as the consent screen reads it.
 	// goverter:map ClientHost | optNonEmpty
 	OAuthRequestToResource(source *oauthclients.Request) siteapi.SiteOAuthAuthorizationRequest
-	// A Preset with its params schema (a method of the Preset each: its name, its description and its
-	// schema).
-	// goverter:map ParamsSchema | presetParamsSchema
-	PresetToResource(source *preset.Preset) siteapi.PresetResource
-	// goverter:useEmptyOnNil:slice
-	PresetsToResources(source []*preset.Preset) []siteapi.PresetResource
 }
 
 // ExportMapper adapts the Converter to dataexport.Mapper.
@@ -2237,11 +2242,6 @@ func optWebhookErrorKindOf(c Converter, kind webhookerror.Kind) siteapi.OptWebho
 		return siteapi.OptWebhookErrorKind{}
 	}
 	return siteapi.NewOptWebhookErrorKind(c.WebhookErrorKindToResource(kind))
-}
-
-// presetParamsSchema is a Preset's params schema as the opaque object of a response.
-func presetParamsSchema(schema map[string]any) siteapi.JsonObject {
-	return siteapi.JsonObject(integrations.RawOf(schema))
 }
 
 func optWebhookErrorKind(c Converter, v *webhookerror.Kind) siteapi.OptWebhookErrorKind {

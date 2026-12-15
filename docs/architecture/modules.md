@@ -145,10 +145,11 @@ so the Brand kit's save, whose first save writes the starter Templates, is the u
 chooses, since the Workspace's own picture hosts belong to sending, above content. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `mailboxproviders` (the
-Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with two packages
-placed by the same rule: `preset`, the engine that reads an Integration's callbacks
-(`integrations` uses it), and `callbackinterpretation` (the Callback interpretation, which has no
-table: what the facts a Preset parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending
+Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with three packages
+placed by the same rule: `inbound`, the seam of the Inbound adapters that read an Integration's callbacks
+(the facts, the `Adapter` interface and the shared verification helpers, with one subpackage per
+adapter and `inbound/builtin`, their registry; ADR 0254), and `callbackinterpretation` (the Callback
+interpretation, which has no table: what the facts an adapter parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending
 domain are `sendingdomains`' own. Its raw-client holders are `callbackinterpretation`, `capturedmessages`, `frequencycap`,
 `integrations`, `privaterelayranges`, `sendingdomains`, `trackingdomains` and `trackinghostchanges`,
 and the context is `domain-sending`. A content module imports no Integration,

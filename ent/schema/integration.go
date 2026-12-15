@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -40,7 +41,7 @@ func (Integration) Fields() []ent.Field {
 		// The provider's Channel (providers.Provider.Channel), stored for the per-Channel indexes
 		// and written from the provider; no default, so a writer cannot pair a provider with a
 		// Channel it does not send on by leaving it out. Both are set once, when the Integration is
-		// created: what the app keeps for it (an envelope, a quota, a Preset) depends on its provider.
+		// created: what the app keeps for it (an envelope, a quota, an Inbound adapter) depends on its provider.
 		field.Enum("channel").
 			GoType(channels.Channel("")).
 			Immutable(),
@@ -51,22 +52,28 @@ func (Integration) Fields() []ent.Field {
 		field.String("config_encrypted").
 			Sensitive().
 			Annotations(Sensitive{}),
-		// The Preset this Integration's provider callbacks are read with (ADR 0037); nil
-		// when the Integration names none. An SES Integration with no Preset is read with the
-		// `ses` Preset: the hook implies it, and creating one stores it.
-		field.String("preset").
+		// The Inbound adapter this Integration's provider callbacks are read with (ADR 0254); nil
+		// when it names none. The Integration's provider decides which adapters it takes.
+		field.Enum("inbound_adapter").
+			GoType(inboundadapter.Adapter("")).
 			Optional().
-			Nillable().
-			NotEmpty(),
-		// Encrypted JSON of the Preset's params (secrets included; a secret that is
-		// rotating holds the current and the retiring value). Never returned by a read.
-		field.String("params_encrypted").
+			Nillable(),
+		// The Form of the adapter's callbacks, set with the SES adapter alone (the only one that
+		// reads more than one); nil with every other.
+		field.Enum("inbound_form").
+			GoType(inboundadapter.Form("")).
+			Optional().
+			Nillable(),
+		// Encrypted JSON of the adapter's settings, the typed settings of its adapter (inbound.Settings:
+		// secrets included; a secret that is rotating holds the current and the retiring value),
+		// decoded strictly on every read. Never returned by a read.
+		field.String("inbound_settings_encrypted").
 			Optional().
 			Sensitive().
 			Annotations(Sensitive{}),
 		// The secret key of this Integration's hook, POST /hooks/{ingest_key}: it names the
 		// Integration and so its Workspace. It is an address, not the authentication (the
-		// Preset's signature or secret is) and regenerating it revokes the old URL.
+		// adapter's signature or secret is) and regenerating it revokes the old URL.
 		field.String("ingest_key").
 			NotEmpty().
 			Unique().

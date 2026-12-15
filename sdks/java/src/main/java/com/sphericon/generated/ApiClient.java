@@ -30,7 +30,6 @@ import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingCons
 import com.sphericon.generated.events.EventsRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
-import com.sphericon.generated.presets.PresetsRequestBuilder;
 import com.sphericon.generated.rules.RulesRequestBuilder;
 import com.sphericon.generated.segments.SegmentsRequestBuilder;
 import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
@@ -175,14 +174,6 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public MessagesRequestBuilder messages() {
         return new MessagesRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The presets property
-     * @return a {@link PresetsRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public PresetsRequestBuilder presets() {
-        return new PresetsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The rules property

@@ -76,13 +76,24 @@ class CreateIntegrationInput implements BackedModel, Parsable
         return  [
             'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([CreateIntegrationConfigInput::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
+            'inbound' => fn(ParseNode $n) => $o->setInbound($n->getObjectValue([CreateInboundInput::class, 'createFromDiscriminatorValue'])),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
             'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([MaxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'params' => fn(ParseNode $n) => $o->setParams($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
-            'preset' => fn(ParseNode $n) => $o->setPreset($n->getObjectValue([CreateIntegrationInput_preset::class, 'createFromDiscriminatorValue'])),
         ];
+    }
+
+    /**
+     * Gets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
+     * @return CreateInboundInput|null
+    */
+    public function getInbound(): ?CreateInboundInput {
+        $val = $this->getBackingStore()->get('inbound');
+        if (is_null($val) || $val instanceof CreateInboundInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'inbound'");
     }
 
     /**
@@ -134,42 +145,17 @@ class CreateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the params property value. The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required beside an API key; one that sends with its Auth Token has its callbacks signed with that token when it is left out
-     * @return JsonObject|null
-    */
-    public function getParams(): ?JsonObject {
-        $val = $this->getBackingStore()->get('params');
-        if (is_null($val) || $val instanceof JsonObject) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'params'");
-    }
-
-    /**
-     * Gets the preset property value. Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
-     * @return CreateIntegrationInput_preset|null
-    */
-    public function getPreset(): ?CreateIntegrationInput_preset {
-        $val = $this->getBackingStore()->get('preset');
-        if (is_null($val) || $val instanceof CreateIntegrationInput_preset) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'preset'");
-    }
-
-    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('config', $this->getConfig());
         $writer->writeBooleanValue('enabled', $this->getEnabled());
+        $writer->writeObjectValue('inbound', $this->getInbound());
         $writer->writeBooleanValue('isDefault', $this->getIsDefault());
         $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
         $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeObjectValue('params', $this->getParams());
-        $writer->writeObjectValue('preset', $this->getPreset());
     }
 
     /**
@@ -194,6 +180,14 @@ class CreateIntegrationInput implements BackedModel, Parsable
     */
     public function setEnabled(?bool $value): void {
         $this->getBackingStore()->set('enabled', $value);
+    }
+
+    /**
+     * Sets the inbound property value. The Inbound adapter to read provider callbacks with, and its settings.
+     * @param CreateInboundInput|null $value Value to set for the inbound property.
+    */
+    public function setInbound(?CreateInboundInput $value): void {
+        $this->getBackingStore()->set('inbound', $value);
     }
 
     /**
@@ -226,22 +220,6 @@ class CreateIntegrationInput implements BackedModel, Parsable
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
-    }
-
-    /**
-     * Sets the params property value. The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required beside an API key; one that sends with its Auth Token has its callbacks signed with that token when it is left out
-     * @param JsonObject|null $value Value to set for the params property.
-    */
-    public function setParams(?JsonObject $value): void {
-        $this->getBackingStore()->set('params', $value);
-    }
-
-    /**
-     * Sets the preset property value. Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
-     * @param CreateIntegrationInput_preset|null $value Value to set for the preset property.
-    */
-    public function setPreset(?CreateIntegrationInput_preset $value): void {
-        $this->getBackingStore()->set('preset', $value);
     }
 
 }

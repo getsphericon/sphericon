@@ -32,18 +32,3 @@ func TestExternalTelegramConnectsABot(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, created.Response.HookUrl, hook.String("url"))
 }
-
-func TestExternalPresetsLeaveOutTheFixedTelegramPreset(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	res, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead).PresetsList(t.Context())
-	require.NoError(t, err)
-
-	page := res
-	names := make([]string, 0, len(page.Items))
-	for _, p := range page.Items {
-		names = append(names, p.Name)
-	}
-	assert.NotContains(t, names, "telegram")
-	assert.Contains(t, names, "ses")
-}

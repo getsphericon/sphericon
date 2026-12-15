@@ -5,22 +5,20 @@ import (
 	"encoding/json"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/optional"
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// providerKind is what the life of an Integration does differently per provider: the Preset it
-// reads its callbacks with, the provider's own send rate, how an edited config keeps its secret and
+// providerKind is what the life of an Integration does differently per provider: the Inbound
+// adapters it reads its callbacks with, the provider's own send rate, how an edited config keeps its secret and
 // how a stored one is shown, what an SES config is checked for, and how a provider that posts to
 // the Integration's hook is pointed at it and let go of. Create, Update, RegenerateKey, the
 // deletion and the reads take it from kindOf, never from a branch of their own on the provider.
 type providerKind struct {
-	preset presetRule
+	// adapters are the Inbound adapters an Integration of the provider takes (ADR 0254).
+	adapters adapterRule
 	// perSecond is the provider's own send rate, stored as its side of the Provider limit (ADR
 	// 0023) when the Integration is created and whenever its hook connects it again; nil: the
 	// provider reports none this way.
@@ -42,19 +40,6 @@ type providerKind struct {
 	// held lets go of what an Integration holds of its provider when it is deleted; nil: it holds
 	// nothing a deletion releases.
 	held *heldHook
-}
-
-// presetRule is how an Integration of the provider picks the Preset its callbacks are read with.
-type presetRule struct {
-	// fixed is the one Preset every Integration of the provider reads with, which no Integration
-	// of another provider takes; "": the caller chooses. fixedRefusal refuses another Preset on such
-	// an Integration, otherRefusal the fixed one on an Integration of another provider.
-	fixed                      string
-	fixedRefusal, otherRefusal i18n.ID
-	// params generates the fixed Preset's params; nil: the caller gives them. A Preset whose params
-	// the app generates is the app's alone: a write names no Preset (an edit may send back the one
-	// it read), gives no params, and the Preset is not offered (Choosable).
-	params func() map[string]any
 }
 
 // hookLink points the provider at the hook of an Integration, before the save that needs it
@@ -79,11 +64,12 @@ type heldHook struct {
 }
 
 // connection is what a new Integration's provider is connected with: the config encode made, the
-// hook's key, the Preset's params and whether it is created enabled.
+// hook's key, the settings the app generated for the Integration's adapter and whether it is
+// created enabled.
 type connection struct {
 	plaintext []byte
 	key       string
-	params    map[string]any
+	settings  inbound.Settings
 	enabled   bool
 }
 
@@ -100,22 +86,29 @@ type configEdit struct {
 func kindOf(p providers.Provider) (providerKind, error) {
 	switch p {
 	case providers.SMTP:
-		return providerKind{merge: mergeSMTP, redact: redactSMTP}, nil
+		return providerKind{
+			// An SMTP relay may be any of the providers that echo a Test send's origin back, or the one
+			// extension point.
+			adapters: adapterRule{takes: []inboundadapter.Adapter{
+				inboundadapter.SES, inboundadapter.Postmark, inboundadapter.Mailgun, inboundadapter.Generic,
+			}},
+			merge: mergeSMTP, redact: redactSMTP,
+		}, nil
 	case providers.SES:
 		return providerKind{
-			// An SES Integration takes no Preset until the member chooses one (ADR 0232).
-			merge: mergeSES, redact: redactSES,
+			// An SES Integration reads no callbacks until the member chooses an adapter (ADR 0232).
+			adapters: adapterRule{takes: []inboundadapter.Adapter{inboundadapter.SES}},
+			merge:    mergeSES, redact: redactSES,
 			limitRequired: sesLimitRequired, checkConfig: (*Module).checkConfigurationSet,
 		}, nil
 	case providers.Inbox:
 		return providerKind{redact: redactInbox}, nil
 	case providers.Telegram:
 		return providerKind{
-			// A Telegram Integration always reads its bot's updates with the `telegram` Preset, its
-			// webhook secret generated here.
-			preset: presetRule{
-				fixed: preset.BuiltinTelegram, params: telegramParams,
-				fixedRefusal: i18n.ErrorsIntegrationTelegramPresetFixed, otherRefusal: i18n.ErrorsIntegrationPresetTelegramOnly,
+			// A Telegram Integration always reads its bot's updates with the `telegram` adapter, its
+			// webhook secret generated here (ADR 0254). No other Integration takes the `telegram` one.
+			adapters: adapterRule{
+				takes: []inboundadapter.Adapter{inboundadapter.Telegram}, fixed: inboundadapter.Telegram, generate: telegramSettings,
 			},
 			perSecond: new(telegramPerSecond),
 			redact:    redactTelegram,
@@ -126,13 +119,11 @@ func kindOf(p providers.Provider) (providerKind, error) {
 		}, nil
 	case providers.Twilio:
 		return providerKind{
-			// A Twilio Integration always reads its callbacks with the `twilio` Preset, its Auth Token
-			// the caller's param.
-			preset: presetRule{
-				fixed:        preset.BuiltinTwilio,
-				fixedRefusal: i18n.ErrorsIntegrationTwilioPresetFixed, otherRefusal: i18n.ErrorsIntegrationPresetTwilioOnly,
-			},
-			redact: redactTwilio,
+			// A Twilio Integration always reads its callbacks with the `twilio` adapter, its Auth Token
+			// the caller's setting (an account that sends with it signs with it too). No other
+			// Integration takes the `twilio` one.
+			adapters: adapterRule{takes: []inboundadapter.Adapter{inboundadapter.Twilio}, fixed: inboundadapter.Twilio},
+			redact:   redactTwilio,
 			hook: &hookLink{
 				connect: (*Module).connectNewTwilio, edit: (*Module).editTwilio, repoint: (*Module).repointTwilio,
 			},
@@ -149,56 +140,6 @@ func heldOf(p providers.Provider) *heldHook {
 		return nil
 	}
 	return kind.held
-}
-
-// fits refuses a Preset or params a write names that do not fit the provider: name is the write's
-// Preset laid over stored (nil for a new Integration), params the params it gives.
-func (r presetRule) fits(name patch.Field[string], stored *string, params map[string]any) error {
-	if r.fixed == "" {
-		if other, ok := fixedTo(name.Ptr()); ok {
-			return refuse(fieldname.Preset, other.otherRefusal, nil)
-		}
-		return nil
-	}
-	want := &r.fixed
-	if r.params != nil {
-		// The app's own Preset: a write leaves the Preset the Integration has, and gives no params.
-		want = stored
-		if len(params) > 0 {
-			return refuse(fieldname.Preset, r.fixedRefusal, nil)
-		}
-	}
-	if name.Changes() && !optional.Equal(name.Over(stored), want) {
-		return refuse(fieldname.Preset, r.fixedRefusal, nil)
-	}
-	return nil
-}
-
-// of is the Preset and params a new Integration reads its callbacks with, from what the caller
-// named (fits has passed them).
-func (r presetRule) of(named *string, given map[string]any) (name *string, params map[string]any) {
-	name, params = named, given
-	if r.fixed != "" {
-		name = new(r.fixed)
-	}
-	if r.params != nil {
-		params = r.params()
-	}
-	return name, params
-}
-
-// fixedTo is the rule of the provider the Preset name is fixed to, if any.
-func fixedTo(name *string) (presetRule, bool) {
-	if name == nil {
-		return presetRule{}, false
-	}
-	for _, v := range providers.Provider("").Values() {
-		kind, err := kindOf(providers.Provider(v))
-		if err == nil && kind.preset.fixed != "" && kind.preset.fixed == *name {
-			return kind.preset, true
-		}
-	}
-	return presetRule{}, false
 }
 
 // requireLimit refuses a config that leaves its Provider limit to the caller when the write leaves

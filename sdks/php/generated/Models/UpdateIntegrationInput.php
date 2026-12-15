@@ -76,14 +76,25 @@ class UpdateIntegrationInput implements BackedModel, Parsable
         return  [
             'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([IntegrationConfigInput::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
+            'inbound' => fn(ParseNode $n) => $o->setInbound($n->getObjectValue([InboundInput::class, 'createFromDiscriminatorValue'])),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
             'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([MaxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
-            'params' => fn(ParseNode $n) => $o->setParams($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
-            'preset' => fn(ParseNode $n) => $o->setPreset($n->getObjectValue([UpdateIntegrationInput_preset::class, 'createFromDiscriminatorValue'])),
             'retireSecrets' => fn(ParseNode $n) => $o->setRetireSecrets($n->getBooleanValue()),
         ];
+    }
+
+    /**
+     * Gets the inbound property value. The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
+     * @return InboundInput|null
+    */
+    public function getInbound(): ?InboundInput {
+        $val = $this->getBackingStore()->get('inbound');
+        if (is_null($val) || $val instanceof InboundInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'inbound'");
     }
 
     /**
@@ -135,30 +146,6 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the params property value. The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none
-     * @return JsonObject|null
-    */
-    public function getParams(): ?JsonObject {
-        $val = $this->getBackingStore()->get('params');
-        if (is_null($val) || $val instanceof JsonObject) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'params'");
-    }
-
-    /**
-     * Gets the preset property value. Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
-     * @return UpdateIntegrationInput_preset|null
-    */
-    public function getPreset(): ?UpdateIntegrationInput_preset {
-        $val = $this->getBackingStore()->get('preset');
-        if (is_null($val) || $val instanceof UpdateIntegrationInput_preset) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'preset'");
-    }
-
-    /**
      * Gets the retireSecrets property value. Stop accepting the retiring value of every rotating secret
      * @return bool|null
     */
@@ -177,12 +164,11 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('config', $this->getConfig());
         $writer->writeBooleanValue('enabled', $this->getEnabled());
+        $writer->writeObjectValue('inbound', $this->getInbound());
         $writer->writeBooleanValue('isDefault', $this->getIsDefault());
         $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
         $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
-        $writer->writeObjectValue('params', $this->getParams());
-        $writer->writeObjectValue('preset', $this->getPreset());
         $writer->writeBooleanValue('retireSecrets', $this->getRetireSecrets());
     }
 
@@ -208,6 +194,14 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     */
     public function setEnabled(?bool $value): void {
         $this->getBackingStore()->set('enabled', $value);
+    }
+
+    /**
+     * Sets the inbound property value. The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
+     * @param InboundInput|null $value Value to set for the inbound property.
+    */
+    public function setInbound(?InboundInput $value): void {
+        $this->getBackingStore()->set('inbound', $value);
     }
 
     /**
@@ -240,22 +234,6 @@ class UpdateIntegrationInput implements BackedModel, Parsable
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
-    }
-
-    /**
-     * Sets the params property value. The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none
-     * @param JsonObject|null $value Value to set for the params property.
-    */
-    public function setParams(?JsonObject $value): void {
-        $this->getBackingStore()->set('params', $value);
-    }
-
-    /**
-     * Sets the preset property value. Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
-     * @param UpdateIntegrationInput_preset|null $value Value to set for the preset property.
-    */
-    public function setPreset(?UpdateIntegrationInput_preset $value): void {
-        $this->getBackingStore()->set('preset', $value);
     }
 
     /**

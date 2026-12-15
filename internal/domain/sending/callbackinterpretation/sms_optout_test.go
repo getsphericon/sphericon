@@ -40,7 +40,7 @@ func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 	post := func(id, text string) {
 		t.Helper()
 		response := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-			inbound(sms, id, knownNumber, text))
+			twilioInbound(sms, id, knownNumber, text))
 		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
 	post("SM-consent-stop", "STOP")
@@ -104,7 +104,7 @@ func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 	require.True(t, before.Eligible)
 
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0101", krustyNumber, " Stop\n"))
+		twilioInbound(sms, "SM0101", krustyNumber, " Stop\n"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	dec := textable(t, env, fixtures.KrustyID, krustyNumber)
@@ -134,7 +134,7 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
 
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0102", "+14155550199", "стоп"))
+		twilioInbound(sms, "SM0102", "+14155550199", "стоп"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	stop := optOutOf(t, env, "+14155550199")
@@ -153,7 +153,7 @@ func TestAStopInsideASentenceIsAReplyNotAnOptOut(t *testing.T) {
 	sms := env.KrustyTwilio(t)
 
 	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0103", krustyNumber, "please don't stop"))
+		twilioInbound(sms, "SM0103", krustyNumber, "please don't stop"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	stop := optOutOf(t, env, krustyNumber)
@@ -169,7 +169,7 @@ func TestARedeliveredSTOPRecordsOneOptOut(t *testing.T) {
 
 	for range 2 {
 		posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-			inbound(sms, "SM0104", knownNumber, "STOP"))
+			twilioInbound(sms, "SM0104", knownNumber, "STOP"))
 		require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	}
 
@@ -181,13 +181,13 @@ func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesO
 	env := testhelper.Setup(t)
 	sms := env.KrustyTwilio(t)
 	stopped := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0105", krustyNumber, "STOP"))
+		twilioInbound(sms, "SM0105", krustyNumber, "STOP"))
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 	whileStopped := textable(t, env, fixtures.KrustyID, krustyNumber)
 	require.False(t, whileStopped.Eligible)
 
 	started := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0106", krustyNumber, "unstop"))
+		twilioInbound(sms, "SM0106", krustyNumber, "unstop"))
 
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
 	stop := optOutOf(t, env, krustyNumber)
@@ -220,9 +220,9 @@ func TestNeitherSTOPNorSTARTIsAnswered(t *testing.T) {
 	sms := env.AcmeTwilio(t)
 
 	stopped := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0107", knownNumber, "STOP"))
+		twilioInbound(sms, "SM0107", knownNumber, "STOP"))
 	started := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0108", knownNumber, "START"))
+		twilioInbound(sms, "SM0108", knownNumber, "START"))
 
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
@@ -239,11 +239,11 @@ func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	sms := env.AcmeTwilio(t)
 	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
 	stopped := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0109", "+14155550199", "STOP"))
+		twilioInbound(sms, "SM0109", "+14155550199", "STOP"))
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 
 	started := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
-		inbound(sms, "SM0110", "+14155550199", "START"))
+		twilioInbound(sms, "SM0110", "+14155550199", "START"))
 
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
 	stop := optOutOf(t, env, "+14155550199")

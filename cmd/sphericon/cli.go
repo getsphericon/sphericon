@@ -1,5 +1,5 @@
 // Command sphericon is the one binary: the server, and the commands an operator runs against an
-// Instance (migrate, doctor, upgrade, user, workspace, staff, preset and the others). The commands
+// Instance (migrate, doctor, upgrade, user, workspace, staff and the others). The commands
 // are a driver (ADR 0111): each reads its arguments, calls one operation of a domain module or a
 // use case and prints the result. The program they call is built by the wiring (internal/app).
 package main
@@ -67,7 +67,6 @@ func newRoot(env string) *cli.Command {
 			userCommand(env),
 			staffCommand(env),
 			serviceCredentialCommand(env),
-			presetCommand(),
 			eventsCommand(env),
 			healthcheckCommand(),
 		},

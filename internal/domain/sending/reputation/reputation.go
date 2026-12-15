@@ -169,7 +169,7 @@ type domainCount struct {
 // counted selects the mail the Complaint rate counts (ADR 0185): to a recipient domain recorded
 // at a Mailbox provider that reports complaints, through a source that reported both
 // complaints and deliveries when the notice arrived. Mail through a source that did not, or
-// through no Preset, could never bring a complaint back.
+// through no Inbound adapter, could never bring a complaint back.
 func (m *Module) counted() []predicate.Event {
 	return []predicate.Event{mailboxproviders.Reporting(), event.EmailInComplaintRate(true)}
 }

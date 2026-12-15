@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // render serializes a built message to its raw MIME wire form for assertion.
@@ -109,4 +110,33 @@ func TestBuildMIMEReplyTo(t *testing.T) {
 	msg.ReplyTo = "not an address"
 	_, err := messaging.BuildMIME(msg)
 	require.ErrorContains(t, err, "reply-to")
+}
+
+// A Test send carries the origin in the form the provider behind the relay echoes back in its
+// notification: Postmark's metadata header, Mailgun's variables and SES's message tag.
+func TestBuildMIMETestSendOriginByCallbackSource(t *testing.T) {
+	for source, want := range map[inboundadapter.Adapter]string{
+		inboundadapter.Postmark: "X-PM-Metadata-Sphericon-Origin: test",
+		inboundadapter.Mailgun:  `X-Mailgun-Variables: {"sphericon-origin":"test"}`,
+		inboundadapter.SES:      "X-SES-MESSAGE-TAGS: sphericon-origin=test",
+	} {
+		t.Run(string(source), func(t *testing.T) {
+			raw := render(t, messaging.EmailMessage{
+				From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
+				Origin: &messaging.Origin{Surface: messaging.SurfaceTest}, TestSendAdapter: source,
+			})
+			require.Contains(t, raw, "X-Sphericon-Origin: test")
+			require.Contains(t, raw, want)
+		})
+	}
+	t.Run("none", func(t *testing.T) {
+		raw := render(t, messaging.EmailMessage{
+			From: "sender@example.com", To: "rcpt@example.com", Subject: "s", Text: "hi",
+			Origin: &messaging.Origin{Surface: messaging.SurfaceTest},
+		})
+		require.Contains(t, raw, "X-Sphericon-Origin: test")
+		require.NotContains(t, raw, "Metadata")
+		require.NotContains(t, raw, "Mailgun")
+		require.NotContains(t, raw, "Message-Tags")
+	})
 }

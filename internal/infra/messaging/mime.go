@@ -7,6 +7,8 @@ import (
 
 	"github.com/emersion/go-msgauth/dkim"
 	"github.com/wneessen/go-mail"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // BuildMIME turns an EmailMessage into an unsigned go-mail *mail.Msg. It is the single
@@ -48,13 +50,15 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 	}
 	if msg.Origin != nil && msg.Origin.Surface == SurfaceTest {
 		m.SetGenHeader("X-Sphericon-Origin", string(SurfaceTest))
-		switch msg.TestSendPreset {
-		case "postmark":
+		switch msg.TestSendAdapter {
+		case inboundadapter.Postmark:
 			m.SetGenHeader("X-PM-Metadata-Sphericon-Origin", string(SurfaceTest))
-		case "mailgun":
+		case inboundadapter.Mailgun:
 			m.SetGenHeader("X-Mailgun-Variables", `{"sphericon-origin":"test"}`)
-		case "ses":
+		case inboundadapter.SES:
 			m.SetGenHeader("X-SES-MESSAGE-TAGS", "sphericon-origin=test")
+		case inboundadapter.Telegram, inboundadapter.Twilio, inboundadapter.Generic, "":
+			// Their callbacks echo no origin of the message (the generic sender's own, if it echoes one, is its own).
 		}
 	}
 

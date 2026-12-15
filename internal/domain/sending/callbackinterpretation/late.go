@@ -8,8 +8,9 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 )
 
 // A Delivery notice can reach the hook before the message it is about is committed: Twilio posts a
@@ -27,9 +28,9 @@ var LateNoticeDelays = []time.Duration{5 * time.Second, 30 * time.Second, 2 * ti
 type LateNoticeArgs struct {
 	jobkind.Workspace
 
-	IntegrationID int64                 `json:"integrationId"`
-	Preset        string                `json:"preset"`
-	Notice        preset.DeliveryNotice `json:"notice"`
+	IntegrationID int64                  `json:"integrationId"`
+	Adapter       inboundadapter.Adapter `json:"adapter"`
+	Notice        inbound.DeliveryNotice `json:"notice"`
 	// Attempt is how many times the notice has been read: 1 after the hook's reading.
 	Attempt int `json:"attempt"`
 }
@@ -44,7 +45,7 @@ func (LateNoticeArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{Ma
 // deferNotice queues n to be read again after the wait of the next attempt, in the request's
 // transaction, so a rolled-back request queues nothing. Once the attempts are spent it is dropped
 // and logged.
-func (tx Tx) deferNotice(ctx context.Context, n preset.DeliveryNotice) error {
+func (tx Tx) deferNotice(ctx context.Context, n inbound.DeliveryNotice) error {
 	if n.MessageID == "" {
 		return nil // nothing would ever find its message
 	}
@@ -56,7 +57,7 @@ func (tx Tx) deferNotice(ctx context.Context, n preset.DeliveryNotice) error {
 	n.Destination, n.Reason = "", ""
 	return tx.queue.Enqueue(ctx, LateNoticeArgs{
 		WorkspaceID:   tx.Integration.WorkspaceID,
-		IntegrationID: tx.Integration.ID, Preset: tx.Preset, Notice: n, Attempt: tx.attempt + 1,
+		IntegrationID: tx.Integration.ID, Adapter: tx.Adapter, Notice: n, Attempt: tx.attempt + 1,
 	}, &river.InsertOpts{ScheduledAt: tx.Now.Add(LateNoticeDelays[tx.attempt])})
 }
 
@@ -64,5 +65,5 @@ func (tx Tx) deferNotice(ctx context.Context, n preset.DeliveryNotice) error {
 // Workspace of row, its Integration. One that still matches no message is deferred again, until the
 // attempts are spent.
 func (m *Module) InterpretLate(ctx context.Context, s *ent.Scoped, row *ent.Integration, args LateNoticeArgs) error {
-	return m.interpret(ctx, s, row, args.Preset, preset.Result{Notices: []preset.DeliveryNotice{args.Notice}}, m.now(), args.Attempt)
+	return m.interpret(ctx, s, row, args.Adapter, inbound.Result{Notices: []inbound.DeliveryNotice{args.Notice}}, m.now(), args.Attempt)
 }

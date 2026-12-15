@@ -170,7 +170,7 @@
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
 # --- Deliverability rates (ADR 0011): stamped with the Sending domain, no contact link. The
-# deliveries and complaints came through the ses Preset, which reports complaints, to
+# deliveries and complaints came through the ses adapter, which reports complaints, to
 # yahoo-hosted.test, recorded at the Yahoo family (recipient_domains.yml), so the Complaint rate
 # counts them (ADR 0185); one delivery (220) is at example.com, which has no record, and is not.
 # mail.acme.com, trailing 7 days: 8 sent, 1 hard bounce, 1 soft bounce, 1 complaint and
@@ -691,7 +691,7 @@
 
 # --- Soylent (workspace 6), Staff console rates (ADR 0026): on mail.soylent.test in the last
 # 24 hours 8 sent, 6 delivered, 1 hard bounce, 1 soft bounce and 1 complaint, so complaint rate 1/6
-# (the deliveries and the complaint are at yahoo-hosted.test through the ses Preset, all counted,
+# (the deliveries and the complaint are at yahoo-hosted.test through the ses adapter, all counted,
 # ADR 0185) and bounce rate 1/8; one older send (48 hours ago) falls outside the window.
 - id: 400
   email: soylent400@example.com
@@ -5003,7 +5003,7 @@
 # Abuse detector traffic (ADR 0026, ee/domain/insights/abusedetector tests): one scenario per day offset, so a test runs the
 # detector at `now - days` and sees only its own scenario in the trailing 24 hours. Rows are one
 # hour before the scenario's day. Volumes are small: the tests judge with floors of 20 sent (the
-# Bounce rate) and 20 counted deliveries (the Complaint rate). The deliveries and complaints are at yahoo-hosted.test through the ses Preset, which the
+# Bounce rate) and 20 counted deliveries (the Complaint rate). The deliveries and complaints are at yahoo-hosted.test through the ses adapter, which the
 # Complaint rate counts (ADR 0185). Ids 30000 and up (day 2: 7100 and up). ee/domain/insights/abusedetector/detector_test.go names the day of each
 # scenario.
 
@@ -5441,7 +5441,7 @@
   created_at: '{{hoursAgo 817}}'
 # {{end}}
 
-# day 39, no delivery notices (a Preset that reports none): Vandelay sent 40 and has 10 complaints
+# day 39, no delivery notices (an adapter that reports none): Vandelay sent 40 and has 10 complaints
 # (25%), but with nothing delivered the Complaint rate is undefined and is not judged
 # {{range $i := seq 30800 30839}}
 - id: '{{$i}}'
@@ -6385,9 +6385,9 @@
 
 # Sending-domain rates of the last 24 hours (Site API overview and Deliverability report), on the
 # Acme domains that have no other traffic. Ids 60000 and up. Rows are two hours old unless said.
-# The deliveries and complaints are at yahoo-hosted.test through the ses Preset (ADR 0185).
+# The deliveries and complaints are at yahoo-hosted.test through the ses adapter (ADR 0185).
 # launch.acme.com: 7 sent, 2 hard bounces, 6 delivered, 1 complaint: Bounce rate 2/7, Complaint rate
-# 1/5 covering 5/6 of the deliveries: one delivery came through the generic Preset, which declares
+# 1/5 covering 5/6 of the deliveries: one delivery came through the generic adapter, which declares
 # no complaint, and is not counted.
 # {{range $i := seq 60000 60006}}
 - id: '{{$i}}'

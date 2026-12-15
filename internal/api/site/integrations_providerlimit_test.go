@@ -6,7 +6,6 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -266,9 +265,9 @@ func TestSiteIntegrationsSesKindIsFixedAtCreation(t *testing.T) {
 	})
 }
 
-// The create form sends no Preset and no params for an SES-compatible service: it is saved with
-// no Preset, to be chosen when the Integration is edited (ADR 0232).
-func TestSiteIntegrationsSesCompatibleSavesWithoutAPreset(t *testing.T) {
+// The create form sends no adapter for an SES-compatible service: it is saved with none, to be
+// chosen when the Integration is edited (ADR 0232).
+func TestSiteIntegrationsSesCompatibleSavesWithoutAnAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
@@ -278,21 +277,5 @@ func TestSiteIntegrationsSesCompatibleSavesWithoutAPreset(t *testing.T) {
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
-	assert.Empty(t, created.Preset.Or(""))
-}
-
-// Params without a Preset are refused for an SES Integration as for any provider.
-func TestSiteIntegrationsSesRefusesParamsWithoutAPreset(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name:   siteapi.NewOptName("SES"),
-		Config: sesInput("eu-west-1", "AKIA1234", "secret"),
-		Params: siteapi.NewOptJsonObject(siteapi.JsonObject{
-			"topic_arn": jx.Raw(`"arn:aws:sns:eu-west-1:123456789012:acme-ses-events"`),
-		}),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	fields := refusedFields(t, err)
-	assert.Contains(t, fields, "/params")
+	assert.True(t, created.Inbound.Null)
 }

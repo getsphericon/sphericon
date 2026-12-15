@@ -2,14 +2,11 @@ package external
 
 import (
 	"context"
-	"sync"
 
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -92,21 +89,6 @@ func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externa
 	}
 	read := mapper.IntegrationETagged(res)
 	return &read, nil
-}
-
-// PresetsList returns the Presets the Instance offers with the params schema of each:
-// how an agent learns what an Integration's `params` takes.
-func (h *Handlers) PresetsList(_ context.Context) (*externalapi.PresetList, error) {
-	result := h.presets()
-	return &result, nil
-}
-
-// presetList is the Presets the Instance offers as the list answers them. The registry is loaded
-// once and never changes, so the list is built on the first request and kept.
-func presetList(m *integrations.Module) func() externalapi.PresetList {
-	return sync.OnceValue(func() externalapi.PresetList {
-		return *mapper.PresetList(pagination.NewestPage[*preset.Preset]{Items: m.Choosable()})
-	})
 }
 
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up

@@ -12,7 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
@@ -51,10 +51,11 @@ type RedactedTelegram struct {
 	Username string
 }
 
-// telegramParams are the params of the telegram Preset: the webhook's secret token, which sphericon
-// generates and never shows. rand.Text is base32, within what Telegram takes ([A-Za-z0-9_-]).
-func telegramParams() map[string]any {
-	return map[string]any{"secret": rand.Text() + rand.Text()}
+// telegramSettings are the settings of the telegram adapter: the webhook's secret token, which
+// sphericon generates and never shows. rand.Text is base32, within what Telegram takes
+// ([A-Za-z0-9_-]).
+func telegramSettings() inbound.Settings {
+	return inbound.TelegramSettings{Secret: inbound.NewSecret(rand.Text() + rand.Text())}
 }
 
 // holdsWebhook reports whether an Integration in this state holds its bot's webhook: enabled and
@@ -184,7 +185,7 @@ func (m *Module) releaseToken(ctx context.Context, integrationID int64, token st
 
 // connectTelegram connects the bot of a new Telegram Integration: getMe, then, when it is created
 // enabled, setWebhook at the hook of the key with drop_pending_updates (the first connect clears
-// what another tool left queued), with the webhook secret of its params. It returns the config to
+// what another tool left queued), with the webhook secret of its adapter settings. It returns the config to
 // store, with the bot's id and @username, and, for a bot it registered, the release of the
 // webhook if the save then fails.
 func (m *Module) connectTelegram(ctx context.Context, c connection) (plaintext []byte, undo func(), err error) {
@@ -201,7 +202,11 @@ func (m *Module) connectTelegram(ctx context.Context, c connection) (plaintext [
 		return nil, nil, err
 	}
 	if c.enabled {
-		if err := m.register(ctx, token, c.key, currentSecret(c.params["secret"]), true); err != nil {
+		hook, ok := c.settings.(inbound.TelegramSettings)
+		if !ok {
+			return nil, nil, errors.New("a Telegram Integration is created with the webhook settings the app generated")
+		}
+		if err := m.register(ctx, token, c.key, hook.Secret.Current, true); err != nil {
 			return nil, nil, err
 		}
 	}
@@ -321,13 +326,14 @@ func redactTelegram(plaintext []byte) (RedactedConfig, error) {
 	return RedactedConfig{Telegram: &RedactedTelegram{BotID: c.BotID, Username: c.Username}}, nil
 }
 
-// secretOf is the webhook secret a Telegram Integration's params hold.
+// secretOf is the webhook secret a Telegram Integration's adapter settings hold.
 func (m *Module) secretOf(row *ent.Integration) (string, error) {
-	params, err := m.Params(row)
+	settings, err := m.InboundSettings(row)
 	if err != nil {
 		return "", err
 	}
-	return currentSecret(params["secret"]), nil
+	hook, _ := settings.(inbound.TelegramSettings)
+	return hook.Secret.Current, nil
 }
 
 // reconnect registers a stored Telegram Integration's bot at the hook of key: the webhook of a
@@ -357,23 +363,6 @@ var fieldToken = validation.Nested(fieldname.Config, fieldname.Token)
 
 func tokenFormatError() error {
 	return refuse(fieldToken, i18n.ErrorsIntegrationTelegramTokenFormat, nil)
-}
-
-// Choosable is the Presets a caller may name on an Integration, by name: every Preset of the
-// Instance but one whose params the app generates (the telegram one, fixed to Telegram
-// Integrations), which has no param to show. The twilio Preset is listed for its params (a Twilio
-// Integration's Auth Token), though only a Twilio Integration takes it.
-func (m *Module) Choosable() []*preset.Preset {
-	names := m.presets.Names()
-	out := make([]*preset.Preset, 0, len(names))
-	for _, name := range names {
-		if rule, fixed := fixedTo(&name); fixed && rule.params != nil {
-			continue
-		}
-		p, _ := m.presets.Get(name)
-		out = append(out, p)
-	}
-	return out
 }
 
 // tokenOf is the token a Telegram config input names, trimmed.

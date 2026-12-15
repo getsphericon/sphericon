@@ -100,5 +100,5 @@ func TestATwilioCallbackOfAConnectedAccountIsTakenAndAForgedOneRefusedAndLogged(
 	assert.Equal(t, http.StatusForbidden, forged.Code)
 	assert.Contains(t, logs.String(), `"level":"WARN"`)
 	assert.Contains(t, logs.String(), "not authentic")
-	assert.Contains(t, logs.String(), `"preset":"twilio"`)
+	assert.Contains(t, logs.String(), `"adapter":"twilio"`)
 }

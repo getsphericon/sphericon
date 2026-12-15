@@ -29,8 +29,25 @@ func externalTwilioAuthToken(account twiliotest.Account) externalapi.CreateInteg
 	})}
 }
 
-func authToken(token string) externalapi.OptJsonObject {
-	return externalapi.NewOptJsonObject(externalapi.JsonObject{"auth_token": []byte(`"` + token + `"`)})
+// twilioCreateInbound is the twilio adapter as a create writes it, twilioInbound as an update does.
+func twilioCreateInbound(token string) externalapi.OptNilCreateInboundInput {
+	return createWith(externalapi.NewCreateTwilioInboundInputCreateInboundInputSum(externalapi.CreateTwilioInboundInput{
+		Adapter: externalapi.CreateTwilioInboundInputAdapterTwilio, AuthToken: externalapi.KeptSecret(token),
+	}))
+}
+
+func twilioInbound(token string) externalapi.OptNilInboundInput {
+	return externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewTwilioInboundInputInboundInputSum(externalapi.TwilioInboundInput{
+		Adapter: externalapi.TwilioInboundInputAdapterTwilio, AuthToken: externalapi.KeptSecret(token),
+	})})
+}
+
+func twilioInboundOf(t *testing.T, r *externalapi.IntegrationResource) externalapi.TwilioInboundResource {
+	t.Helper()
+	require.False(t, r.Inbound.Null, "the Integration names an inbound adapter")
+	in, ok := r.Inbound.Value.OneOf.GetTwilioInboundResource()
+	require.True(t, ok)
+	return in
 }
 
 // An API client connects, reads, rotates and archives a Twilio account as the app does (ADR 0016).
@@ -43,14 +60,14 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 
 	t.Run("a bad key is refused", func(t *testing.T) {
 		_, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-			Name: "SMS", Config: externalTwilio(account, key, "wrongsecret"), Params: authToken(account.AuthToken),
+			Name: "SMS", Config: externalTwilio(account, key, "wrongsecret"), Inbound: twilioCreateInbound(account.AuthToken),
 		}, externalapi.IntegrationsCreateParams{})
 		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/secret")
 	})
 
 	row, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-		Name: "SMS", Config: externalTwilio(account, key, key.Secret), Params: authToken(account.AuthToken),
+		Name: "SMS", Config: externalTwilio(account, key, key.Secret), Inbound: twilioCreateInbound(account.AuthToken),
 		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(10),
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
@@ -66,15 +83,17 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	assert.Equal(t, account.SID, cfg.AccountSid)
 	assert.Equal(t, key.SID, cfg.ApiKeySid)
 	assert.Equal(t, externalapi.SmsFromKindNumber, cfg.FromKind)
-	assert.JSONEq(t, `"********"`, string(read.Response.Params["auth_token"]))
+	readInbound := twilioInboundOf(t, &read.Response)
+	assert.Equal(t, []externalapi.TwilioSecret{externalapi.TwilioSecretAuthToken}, readInbound.SecretsSet)
 	written := testhelper.JSONOf(t, &read.Response)
 	assert.NotContains(t, written, key.Secret)
 	assert.NotContains(t, written, account.AuthToken)
 
-	rotated, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Params: authToken("rotatedauthtoken")},
+	rotated, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Inbound: twilioInbound("rotatedauthtoken")},
 		externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(row.Response.ID)))})
 	require.NoError(t, err)
-	assert.Equal(t, []string{"auth_token"}, rotated.Response.SecretsRetiring)
+	rotatedInbound := twilioInboundOf(t, &rotated.Response)
+	assert.Equal(t, []externalapi.TwilioSecret{externalapi.TwilioSecretAuthToken}, rotatedInbound.SecretsRetiring)
 	assert.Equal(t, read.Response.Config, rotated.Response.Config, "the send credential stays")
 
 	err = c.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{ID: row.Response.ID})
@@ -99,7 +118,7 @@ func TestExternalTwilioAuthTokenKindIsReadBackAndSwitchesOnAnUpdate(t *testing.T
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{OneOf: externalapi.NewTwilioApiKeyConfigInputIntegrationConfigInputSum(externalapi.TwilioApiKeyConfigInput{
 			Kind: externalapi.TwilioApiKeyConfigInputKindTwilioApiKey, AccountSid: account.SID, ApiKeySid: key.SID, Secret: externalapi.KeptSecret(key.Secret), From: twilioNumber,
 		})}),
-		Params: authToken(account.AuthToken),
+		Inbound: twilioInbound(account.AuthToken),
 	}, externalapi.IntegrationsUpdateParams{ID: row.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(row.Response.ID)))})
 	require.NoError(t, err)
 	_, ok = switched.Response.Config.OneOf.GetTwilioApiKeyConfig()
@@ -114,7 +133,7 @@ func TestExternalTwilioAPIKeyWithoutItsSIDIsRefusedOnItsField(t *testing.T) {
 	key := env.Twilio.AddAPIKey(account)
 
 	_, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-		Name: "SMS", Config: externalTwilio(account, twiliotest.APIKey{Secret: key.Secret}, key.Secret), Params: authToken(account.AuthToken),
+		Name: "SMS", Config: externalTwilio(account, twiliotest.APIKey{Secret: key.Secret}, key.Secret), Inbound: twilioCreateInbound(account.AuthToken),
 	}, externalapi.IntegrationsCreateParams{})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -139,4 +158,33 @@ func TestExternalTwilioAnUpdateThatSwitchesTheKindRefusesABlankSecret(t *testing
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/secret")
+}
+
+// The twilio adapter is a Twilio Integration's alone, and a Twilio Integration takes no other.
+func TestExternalTwilioAdapterBelongsToTwilioIntegrationsAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	account := env.Twilio.AddAccount()
+	env.Twilio.AddNumber(account, twilioNumber)
+	sms, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "SMS", Config: externalTwilioAuthToken(account)}, externalapi.IntegrationsCreateParams{})
+	require.NoError(t, err)
+	sesTopic := externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewSesInboundInputInboundInputSum(externalapi.SesInboundInput{
+		Adapter: externalapi.SesInboundInputAdapterSes,
+		Form: externalapi.SesFormInput{OneOf: externalapi.NewSesSnsFormInputSesFormInputSum(externalapi.SesSnsFormInput{
+			Form: externalapi.SesSnsFormInputFormSns, Topic: "arn:aws:sns:eu-west-1:123456789012:acme-ses-events",
+		})},
+	})})
+
+	_, other := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Inbound: sesTopic},
+		externalapi.IntegrationsUpdateParams{ID: sms.Response.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(sms.Response.ID)))})
+	_, taken := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
+		Name: "relay", Config: smtpInput("smtp.example.com"), Inbound: twilioCreateInbound("token"),
+	}, externalapi.IntegrationsCreateParams{})
+
+	otherRefused := testhelper.ExternalRefusal(t, other, http.StatusBadRequest)
+	takenRefused := testhelper.ExternalRefusal(t, taken, http.StatusBadRequest)
+	created := twilioInboundOf(t, &sms.Response)
+	assert.Contains(t, testhelper.FieldDetails(otherRefused.Errors), "/inbound/adapter")
+	assert.Contains(t, testhelper.FieldDetails(takenRefused.Errors), "/inbound/adapter")
+	assert.Equal(t, []externalapi.TwilioSecret{externalapi.TwilioSecretAuthToken}, created.SecretsSet, "the Twilio Integration was created reading with its token")
 }
