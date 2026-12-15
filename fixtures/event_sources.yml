@@ -80,3 +80,14 @@
   workspace_id: 904700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# SqConfirmer's server-only RudderStack Event source, which requires confirmed opt-in: the Identify that replaces the
+# address of ContactSqConfirmerConfirmed (sources/identify_address_test delivers with omes_sqconfirmrud_sq-confirmer-rudder-secret-0000000000000).
+- id: 974030 # fixture: EventSourceSqConfirmerRudderStack
+  platform: rudderstack
+  key_prefix: sqconfirmrud
+  key_hash: '{{secretHash "sq-confirmer-rudder-secret-0000000000000"}}'
+  server_only: true
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

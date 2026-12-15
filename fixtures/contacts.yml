@@ -4914,6 +4914,7 @@
   source: manual
   revision: 1
   email: confirmed@sqconfirmer.test
+  subject_id: sq-confirmed
   first_name: Cora
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'

@@ -12,9 +12,16 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
+
+// sqConfirmerRudderKey is the Key of SqConfirmer's server-only RudderStack Event source.
+const sqConfirmerRudderKey = "omes_sqconfirmrud_sq-confirmer-rudder-secret-0000000000000"
 
 // identifyBody is an Identify of user-1 whose traits are the given ones.
 func identifyBody(t *testing.T, traits map[string]any) string {
@@ -118,6 +125,23 @@ func TestAnIdentifyWithTheNewEmailInContextTraitsReplacesTheAddress(t *testing.T
 	moved := optedOutSources(t, env, "context.moved@stark.test")
 	assert.Equal(t, "context.moved@stark.test", c.Email.String())
 	assert.ElementsMatch(t, []string{"broadcasts", "everything"}, moved)
+}
+
+// ADR 0274: an Identify that replaces the address of a Contact who confirmed, in a Workspace that
+// requires confirmed opt-in, leaves the new address mailable.
+func TestAnIdentifyThatReplacesAConfirmedAddressLeavesTheNewOneMailable(t *testing.T) {
+	env := setup(t, mailAt(t, "sqconfirmer.test"))
+	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
+	before, err := eligibility.New().Check(t.Context(), s, check)
+	require.NoError(t, err)
+	require.Equal(t, skipreason.Unconfirmed, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
+
+	deliverOK(t, env, delivery{path: rudderPath, key: sqConfirmerRudderKey, body: identifyOf(t, "sq-confirmed", map[string]any{"traits": map[string]any{"email": "moved@sqconfirmer.test"}})})
+
+	after, err := eligibility.New().Check(t.Context(), s, check)
+	require.NoError(t, err)
+	assert.Equal(t, eligibility.Decision{Eligible: true}, after)
 }
 
 // ADR 0274: consent to texts is for a number. An Identify through a server-only Event source that
