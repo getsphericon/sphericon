@@ -59,6 +59,7 @@ type VersionedStore[O, V any] interface {
 	Load(ctx context.Context, id int64) (*O, error)
 	Read(ctx context.Context, id int64) (VersionState[O, V], error)
 	Position(ctx context.Context, id int64) (VersionState[O, V], error)
+	Lock(ctx context.Context, id int64) error
 	CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time) (bool, error)
 	Newest(ctx context.Context, id int64) (int, error)
 	DeleteDraft(ctx context.Context, id, versionID int64) error
@@ -76,6 +77,7 @@ const (
 	RoleOf_VersionedStore_Load           = RoleRead
 	RoleOf_VersionedStore_Read           = RoleRead
 	RoleOf_VersionedStore_Position       = RoleRead
+	RoleOf_VersionedStore_Lock           = RoleRead
 	RoleOf_VersionedStore_Newest         = RoleRead
 	RoleOf_VersionedStore_CompareAndSwap = RoleStep
 	RoleOf_VersionedStore_DeleteDraft    = RoleStep
@@ -189,6 +191,7 @@ const (
 	RoleOf_AutomationVersionedStore_Load           = RoleRead
 	RoleOf_AutomationVersionedStore_Read           = RoleRead
 	RoleOf_AutomationVersionedStore_Position       = RoleRead
+	RoleOf_AutomationVersionedStore_Lock           = RoleRead
 	RoleOf_AutomationVersionedStore_Newest         = RoleRead
 	RoleOf_AutomationVersionedStore_CompareAndSwap = RoleStart
 	RoleOf_AutomationVersionedStore_DeleteDraft    = RoleStart
@@ -224,6 +227,18 @@ func (p *AutomationVersionedStore) Position(ctx context.Context, id int64) (Vers
 	st := row.VersionState()
 	st.Live, st.Draft = nil, nil
 	return st, nil
+}
+
+// Lock takes the Automation's row for update, as the write of its position does, and holds it to the
+// end of the transaction: a Position read after it is the one no other writer changes before this
+// transaction ends, whether or not this transaction then writes it, and a writer of the row, or an
+// Enrollment-like reader that share-locks it, waits for this one. The Automation is NotFound when it
+// is gone.
+func (p *AutomationVersionedStore) Lock(ctx context.Context, id int64) error {
+	_, err := p.t.all().Where(automation.ID(id)).
+		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
+		OnlyID(ctx)
+	return err
 }
 
 // CompareAndSwap writes the activity state and the deletion markers in one conditional update of
@@ -443,6 +458,7 @@ const (
 	RoleOf_RuleVersionedStore_Load           = RoleRead
 	RoleOf_RuleVersionedStore_Read           = RoleRead
 	RoleOf_RuleVersionedStore_Position       = RoleRead
+	RoleOf_RuleVersionedStore_Lock           = RoleRead
 	RoleOf_RuleVersionedStore_Newest         = RoleRead
 	RoleOf_RuleVersionedStore_CompareAndSwap = RoleStart
 	RoleOf_RuleVersionedStore_DeleteDraft    = RoleStart
@@ -478,6 +494,18 @@ func (p *RuleVersionedStore) Position(ctx context.Context, id int64) (VersionSta
 	st := row.VersionState()
 	st.Live, st.Draft = nil, nil
 	return st, nil
+}
+
+// Lock takes the Rule's row for update, as the write of its position does, and holds it to the
+// end of the transaction: a Position read after it is the one no other writer changes before this
+// transaction ends, whether or not this transaction then writes it, and a writer of the row, or an
+// Enrollment-like reader that share-locks it, waits for this one. The Rule is NotFound when it
+// is gone.
+func (p *RuleVersionedStore) Lock(ctx context.Context, id int64) error {
+	_, err := p.t.all().Where(rule.ID(id)).
+		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
+		OnlyID(ctx)
+	return err
 }
 
 // CompareAndSwap writes the activity state and the deletion markers in one conditional update of

@@ -92,3 +92,46 @@ func TestAStepJobOfAnEnrollmentDeactivateEndedSendsNothing(t *testing.T) {
 	queued := queuedSteps(t, env)
 	assert.Empty(t, queued, "no later step is queued")
 }
+
+// Deactivating an Automation that is inactive already still takes its row, and decides on the state
+// it reads under the lock: a Publish that commits meanwhile makes it active, so the Deactivate
+// deactivates it again (ending the Enrollments made since) rather than leaving it active, which
+// ending the Enrollments of an Automation it left active would be.
+func TestDeactivatingAnInactiveAutomationWaitsForTheRowOfItsWriter(t *testing.T) {
+	e := newRealEnv(t)
+	ctx := t.Context()
+	mod := testhelper.Module[*automations.Module](e.env)
+	// test writes: the first Deactivate leaves the Automation inactive, the state under test
+	_, err := mod.Deactivate(ctx, e.scoped, fixtures.AutomationPaymentRecoveryID)
+	require.NoError(t, err)
+	// the writer of the row, mid-way: a Publish that has written the Automation and not committed
+	writer, err := e.env.SQLDB.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = writer.Rollback() })
+	// raw sql: a Publish's write held uncommitted by a transaction of its own, which ent's client of the env cannot hold open beside the Deactivate under test
+	_, err = writer.ExecContext(ctx, "UPDATE automations SET activity_state = 'active' WHERE id = $1", fixtures.AutomationPaymentRecoveryID)
+	require.NoError(t, err)
+
+	type answer struct {
+		off automations.Deactivated
+		err error
+	}
+	deactivated, done := make(chan answer, 1), make(chan struct{})
+	go func() {
+		// test writes: the Deactivate is the operation under test, raced against the uncommitted Publish
+		off, err := mod.Deactivate(ctx, e.scoped, fixtures.AutomationPaymentRecoveryID)
+		deactivated <- answer{off, err}
+		close(done)
+	}()
+	require.Eventually(t, func() bool {
+		waiting, err := testhelper.LockWaiters(ctx, e.env.SQLDB)
+		return settled(done) || (err == nil && waiting > 0)
+	}, 10*time.Second, 5*time.Millisecond, "the Deactivate waits for the row")
+	require.False(t, settled(done), "the Deactivate of an inactive Automation waits for the row's writer")
+	require.NoError(t, writer.Commit())
+	got := testhelper.Receive(t, deactivated, "the deactivation finishes")
+
+	require.NoError(t, got.err)
+	assert.Equal(t, automation.ActivityStateInactive, got.off.Automation.ActivityState, "decided on the state the writer committed")
+	assert.Equal(t, automation.ActivityStateInactive, e.env.Unscoped.Automation.GetX(ctx, fixtures.AutomationPaymentRecoveryID).ActivityState, "not left active by the Publish it decided before")
+}

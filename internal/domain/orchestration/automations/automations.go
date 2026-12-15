@@ -1855,8 +1855,8 @@ type Deactivated struct {
 // archived Automation is read-only: ErrArchived.
 func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (Deactivated, error) {
 	var ended int
-	a, err := m.life.DeactivateThen(ctx, s, id, func(ctx context.Context, ts *ent.Scoped, pub events.Publisher) (err error) {
-		ended, err = endActive(ctx, ts, pub, id, m.now())
+	a, err := m.life.DeactivateThen(ctx, s, id, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher) (err error) {
+		ended, err = endActive(ctx, ts, m.bus, id, m.now())
 		return err
 	})
 	if err != nil {
