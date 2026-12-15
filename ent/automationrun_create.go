@@ -165,6 +165,34 @@ func (_c *AutomationRunCreate) SetNillableOccurrence(v *datetrigger.StoredOccurr
 	return _c
 }
 
+// SetEnrollingRunID sets the "enrolling_run_id" field.
+func (_c *AutomationRunCreate) SetEnrollingRunID(v int64) *AutomationRunCreate {
+	_c.mutation.SetEnrollingRunID(v)
+	return _c
+}
+
+// SetNillableEnrollingRunID sets the "enrolling_run_id" field if the given value is not nil.
+func (_c *AutomationRunCreate) SetNillableEnrollingRunID(v *int64) *AutomationRunCreate {
+	if v != nil {
+		_c.SetEnrollingRunID(*v)
+	}
+	return _c
+}
+
+// SetEnrollingStepID sets the "enrolling_step_id" field.
+func (_c *AutomationRunCreate) SetEnrollingStepID(v automationstep.ID) *AutomationRunCreate {
+	_c.mutation.SetEnrollingStepID(v)
+	return _c
+}
+
+// SetNillableEnrollingStepID sets the "enrolling_step_id" field if the given value is not nil.
+func (_c *AutomationRunCreate) SetNillableEnrollingStepID(v *automationstep.ID) *AutomationRunCreate {
+	if v != nil {
+		_c.SetEnrollingStepID(*v)
+	}
+	return _c
+}
+
 // SetChain sets the "chain" field.
 func (_c *AutomationRunCreate) SetChain(v []int64) *AutomationRunCreate {
 	_c.mutation.SetChain(v)
@@ -525,6 +553,14 @@ func (_c *AutomationRunCreate) createSpec() (*AutomationRun, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.Occurrence(); ok {
 		_spec.SetField(automationrun.FieldOccurrence, field.TypeInt, value)
 		_node.Occurrence = &value
+	}
+	if value, ok := _c.mutation.EnrollingRunID(); ok {
+		_spec.SetField(automationrun.FieldEnrollingRunID, field.TypeInt64, value)
+		_node.EnrollingRunID = &value
+	}
+	if value, ok := _c.mutation.EnrollingStepID(); ok {
+		_spec.SetField(automationrun.FieldEnrollingStepID, field.TypeUUID, value)
+		_node.EnrollingStepID = &value
 	}
 	if value, ok := _c.mutation.Chain(); ok {
 		_spec.SetField(automationrun.FieldChain, field.TypeJSON, value)
@@ -955,6 +991,12 @@ func (u *AutomationRunUpsertOne) UpdateNewValues() *AutomationRunUpsertOne {
 		}
 		if _, exists := u.create.mutation.Occurrence(); exists {
 			s.SetIgnore(automationrun.FieldOccurrence)
+		}
+		if _, exists := u.create.mutation.EnrollingRunID(); exists {
+			s.SetIgnore(automationrun.FieldEnrollingRunID)
+		}
+		if _, exists := u.create.mutation.EnrollingStepID(); exists {
+			s.SetIgnore(automationrun.FieldEnrollingStepID)
 		}
 		if _, exists := u.create.mutation.Chain(); exists {
 			s.SetIgnore(automationrun.FieldChain)
@@ -1424,6 +1466,12 @@ func (u *AutomationRunUpsertBulk) UpdateNewValues() *AutomationRunUpsertBulk {
 			}
 			if _, exists := b.mutation.Occurrence(); exists {
 				s.SetIgnore(automationrun.FieldOccurrence)
+			}
+			if _, exists := b.mutation.EnrollingRunID(); exists {
+				s.SetIgnore(automationrun.FieldEnrollingRunID)
+			}
+			if _, exists := b.mutation.EnrollingStepID(); exists {
+				s.SetIgnore(automationrun.FieldEnrollingStepID)
 			}
 			if _, exists := b.mutation.Chain(); exists {
 				s.SetIgnore(automationrun.FieldChain)

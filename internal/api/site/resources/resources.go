@@ -192,6 +192,7 @@ import (
 // goverter:extend removeTagStepType
 // goverter:extend httpStepType
 // goverter:extend endStepType
+// goverter:extend enrollStepType
 // goverter:extend branchStepType
 // goverter:extend splitStepType
 // goverter:extend waitForEventStepType
@@ -679,6 +680,7 @@ type Converter interface {
 	// goverter:map Secret | blank
 	HttpStepToResource(source automations.HTTPView) siteapi.HttpStep
 	EndStepToResource(source automations.EndView) siteapi.EndStep
+	EnrollStepToResource(source automations.EnrollView) siteapi.EnrollStep
 	BranchStepToResource(source automations.BranchView) (siteapi.BranchStep, error)
 	BranchPathToResource(source automations.BranchPathView) (siteapi.BranchPath, error)
 	// A Step of the root's union as a Step of a fork's path: the two unions have the same arms, so
@@ -1819,6 +1821,8 @@ func stepSum(c Converter, v automations.StepView) (siteapi.AutomationStepSum, er
 		return siteapi.NewHttpStepAutomationStepSum(c.HttpStepToResource(v)), nil
 	case automations.EndView:
 		return siteapi.NewEndStepAutomationStepSum(c.EndStepToResource(v)), nil
+	case automations.EnrollView:
+		return siteapi.NewEnrollStepAutomationStepSum(c.EnrollStepToResource(v)), nil
 	case automations.BranchView:
 		b, err := c.BranchStepToResource(v)
 		if err != nil {
@@ -1894,7 +1898,10 @@ func removeTagStepType(automationstep.Kind) siteapi.RemoveTagStepType {
 	return siteapi.RemoveTagStepTypeRemoveTag
 }
 func httpStepType(automationstep.Kind) siteapi.HttpStepType { return siteapi.HttpStepTypeHTTP }
-func endStepType(automationstep.Kind) siteapi.EndStepType   { return siteapi.EndStepTypeEnd }
+func enrollStepType(automationstep.Kind) siteapi.EnrollStepType {
+	return siteapi.EnrollStepTypeEnroll
+}
+func endStepType(automationstep.Kind) siteapi.EndStepType { return siteapi.EndStepTypeEnd }
 func branchStepType(automationstep.Kind) siteapi.BranchStepType {
 	return siteapi.BranchStepTypeBranch
 }

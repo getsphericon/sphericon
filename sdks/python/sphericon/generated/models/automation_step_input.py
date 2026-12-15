@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .branch_step_input import BranchStepInput
     from .email_step_input import EmailStepInput
     from .end_step_input import EndStepInput
+    from .enroll_step_input import EnrollStepInput
     from .http_step_input import HttpStepInput
     from .remove_tag_step_input import RemoveTagStepInput
     from .sms_step_input import SmsStepInput
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
 @dataclass
 class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, HttpStepInput, RemoveTagStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
+    Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, RemoveTagStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -35,6 +36,8 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
     email_step_input: Optional[EmailStepInput] = None
     # Composed type representation for type EndStepInput
     end_step_input: Optional[EndStepInput] = None
+    # Composed type representation for type EnrollStepInput
+    enroll_step_input: Optional[EnrollStepInput] = None
     # Composed type representation for type HttpStepInput
     http_step_input: Optional[HttpStepInput] = None
     # Composed type representation for type RemoveTagStepInput
@@ -83,6 +86,10 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .end_step_input import EndStepInput
 
             result.end_step_input = EndStepInput()
+        elif mapping_value and mapping_value.casefold() == "enroll".casefold():
+            from .enroll_step_input import EnrollStepInput
+
+            result.enroll_step_input = EnrollStepInput()
         elif mapping_value and mapping_value.casefold() == "http".casefold():
             from .http_step_input import HttpStepInput
 
@@ -126,6 +133,7 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
         from .branch_step_input import BranchStepInput
         from .email_step_input import EmailStepInput
         from .end_step_input import EndStepInput
+        from .enroll_step_input import EnrollStepInput
         from .http_step_input import HttpStepInput
         from .remove_tag_step_input import RemoveTagStepInput
         from .sms_step_input import SmsStepInput
@@ -143,6 +151,8 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.email_step_input.get_field_deserializers()
         if self.end_step_input:
             return self.end_step_input.get_field_deserializers()
+        if self.enroll_step_input:
+            return self.enroll_step_input.get_field_deserializers()
         if self.http_step_input:
             return self.http_step_input.get_field_deserializers()
         if self.remove_tag_step_input:
@@ -177,6 +187,8 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.email_step_input)
         elif self.end_step_input is not None:
             writer.write_object_value(None, self.end_step_input)
+        elif self.enroll_step_input is not None:
+            writer.write_object_value(None, self.enroll_step_input)
         elif self.http_step_input is not None:
             writer.write_object_value(None, self.http_step_input)
         elif self.remove_tag_step_input is not None:

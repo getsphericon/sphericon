@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
@@ -89,6 +90,16 @@ func SourceID(v string) predicate.AutomationSkippedEntry {
 // FiringID applies equality check predicate on the "firing_id" field. It's identical to FiringIDEQ.
 func FiringID(v int64) predicate.AutomationSkippedEntry {
 	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldFiringID, v))
+}
+
+// EnrollingRunID applies equality check predicate on the "enrolling_run_id" field. It's identical to EnrollingRunIDEQ.
+func EnrollingRunID(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldEnrollingRunID, v))
+}
+
+// EnrollingStepID applies equality check predicate on the "enrolling_step_id" field. It's identical to EnrollingStepIDEQ.
+func EnrollingStepID(v automationstep.ID) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldEnrollingStepID, v))
 }
 
 // Occurrence applies equality check predicate on the "occurrence" field. It's identical to OccurrenceEQ.
@@ -345,6 +356,106 @@ func FiringIDIsNil() predicate.AutomationSkippedEntry {
 // FiringIDNotNil applies the NotNil predicate on the "firing_id" field.
 func FiringIDNotNil() predicate.AutomationSkippedEntry {
 	return predicate.AutomationSkippedEntry(sql.FieldNotNull(FieldFiringID))
+}
+
+// EnrollingRunIDEQ applies the EQ predicate on the "enrolling_run_id" field.
+func EnrollingRunIDEQ(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldEnrollingRunID, v))
+}
+
+// EnrollingRunIDNEQ applies the NEQ predicate on the "enrolling_run_id" field.
+func EnrollingRunIDNEQ(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldNEQ(FieldEnrollingRunID, v))
+}
+
+// EnrollingRunIDIn applies the In predicate on the "enrolling_run_id" field.
+func EnrollingRunIDIn(vs ...int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldIn(FieldEnrollingRunID, vs...))
+}
+
+// EnrollingRunIDNotIn applies the NotIn predicate on the "enrolling_run_id" field.
+func EnrollingRunIDNotIn(vs ...int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldNotIn(FieldEnrollingRunID, vs...))
+}
+
+// EnrollingRunIDGT applies the GT predicate on the "enrolling_run_id" field.
+func EnrollingRunIDGT(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldGT(FieldEnrollingRunID, v))
+}
+
+// EnrollingRunIDGTE applies the GTE predicate on the "enrolling_run_id" field.
+func EnrollingRunIDGTE(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldGTE(FieldEnrollingRunID, v))
+}
+
+// EnrollingRunIDLT applies the LT predicate on the "enrolling_run_id" field.
+func EnrollingRunIDLT(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldLT(FieldEnrollingRunID, v))
+}
+
+// EnrollingRunIDLTE applies the LTE predicate on the "enrolling_run_id" field.
+func EnrollingRunIDLTE(v int64) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldLTE(FieldEnrollingRunID, v))
+}
+
+// EnrollingRunIDIsNil applies the IsNil predicate on the "enrolling_run_id" field.
+func EnrollingRunIDIsNil() predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldIsNull(FieldEnrollingRunID))
+}
+
+// EnrollingRunIDNotNil applies the NotNil predicate on the "enrolling_run_id" field.
+func EnrollingRunIDNotNil() predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldNotNull(FieldEnrollingRunID))
+}
+
+// EnrollingStepIDEQ applies the EQ predicate on the "enrolling_step_id" field.
+func EnrollingStepIDEQ(v automationstep.ID) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldEQ(FieldEnrollingStepID, v))
+}
+
+// EnrollingStepIDNEQ applies the NEQ predicate on the "enrolling_step_id" field.
+func EnrollingStepIDNEQ(v automationstep.ID) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldNEQ(FieldEnrollingStepID, v))
+}
+
+// EnrollingStepIDIn applies the In predicate on the "enrolling_step_id" field.
+func EnrollingStepIDIn(vs ...automationstep.ID) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldIn(FieldEnrollingStepID, vs...))
+}
+
+// EnrollingStepIDNotIn applies the NotIn predicate on the "enrolling_step_id" field.
+func EnrollingStepIDNotIn(vs ...automationstep.ID) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldNotIn(FieldEnrollingStepID, vs...))
+}
+
+// EnrollingStepIDGT applies the GT predicate on the "enrolling_step_id" field.
+func EnrollingStepIDGT(v automationstep.ID) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldGT(FieldEnrollingStepID, v))
+}
+
+// EnrollingStepIDGTE applies the GTE predicate on the "enrolling_step_id" field.
+func EnrollingStepIDGTE(v automationstep.ID) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldGTE(FieldEnrollingStepID, v))
+}
+
+// EnrollingStepIDLT applies the LT predicate on the "enrolling_step_id" field.
+func EnrollingStepIDLT(v automationstep.ID) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldLT(FieldEnrollingStepID, v))
+}
+
+// EnrollingStepIDLTE applies the LTE predicate on the "enrolling_step_id" field.
+func EnrollingStepIDLTE(v automationstep.ID) predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldLTE(FieldEnrollingStepID, v))
+}
+
+// EnrollingStepIDIsNil applies the IsNil predicate on the "enrolling_step_id" field.
+func EnrollingStepIDIsNil() predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldIsNull(FieldEnrollingStepID))
+}
+
+// EnrollingStepIDNotNil applies the NotNil predicate on the "enrolling_step_id" field.
+func EnrollingStepIDNotNil() predicate.AutomationSkippedEntry {
+	return predicate.AutomationSkippedEntry(sql.FieldNotNull(FieldEnrollingStepID))
 }
 
 // OccurrenceEQ applies the EQ predicate on the "occurrence" field.

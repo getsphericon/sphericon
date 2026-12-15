@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -314,6 +315,9 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 			return m.contacts.RemoveTagIn(ctx, sys, run.ContactID, p.Tag)
 		})
 
+	case automationstep.Enroll:
+		return m.enrollStep(ctx, s, run, at, p)
+
 	case automationstep.End:
 		// An End finishes the path and completes the Enrollment at once (ADR 0124): whatever
 		// its path holds after it is never reached.
@@ -464,6 +468,44 @@ func chosen(b automationstep.Branch, truths []conditiontree.Truth) *pathTaken {
 	return taken
 }
 
+// enrollStep runs an Enroll step (ADR 0125): the Contact enters the target Automation's live
+// version as the Enrollment moves on, in the same transaction, under the Contact's lock the move
+// takes first. The new Enrollment begins at the Step's moment and copies this one's `event`, and its
+// chain is this one's with the target added (enroll). The target's entry checks judge the entry; a
+// refusal skips the Step with its reason and the Enrollment goes on. An inactive or archived target
+// takes no entry, so none is judged or recorded there (`inactive_target`). The Enrollment made has
+// its first Step's job queued with it.
+func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Enroll) error {
+	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, pub events.Publisher, q events.Enqueuer, now time.Time) (leaving, error) {
+		o := origin{
+			Action: lo.FromPtr(run.EventAction), OccurredAt: now, Properties: run.EventProperties,
+			Cause: byStep{runID: run.ID, step: at.step}, Chain: run.Chain, BegunOnRunID: run.ID,
+		}
+		inactive := false
+		e, err := m.enroll(ctx, ts, pub, p.AutomationID, run.ContactID, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
+			inactive = !active(a)
+			return !inactive, nil
+		})
+		if errors.Is(err, ErrNoVersion) || inactive {
+			// An Automation never published is as inactive as a deactivated one.
+			return leaving{entrySkipped: automationsteprecord.EntrySkipReasonInactiveTarget}, nil
+		}
+		if err != nil {
+			return leaving{}, err
+		}
+		if e.skipped != "" {
+			return leaving{entrySkipped: automationsteprecord.EntrySkipReason(e.skipped)}, nil
+		}
+		if e.stepping {
+			err := q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
+			if err != nil {
+				return leaving{}, err
+			}
+		}
+		return leaving{}, nil
+	}})
+}
+
 // tag runs a tag step: change changes the Contact's Tags, and the Enrollment moves straight on;
 // it sends nothing. It writes the Contact's row, so it locks the Contact before it moves the
 // Enrollment, in the order an exit takes them (lockContact, #811). The move comes before the
@@ -584,6 +626,10 @@ type stepMove struct {
 
 	contactID int64
 	with      func(*ent.Scoped, events.Publisher) error
+	// decide makes what the Step does in the transaction of the move, before the Step's record is
+	// stamped, and says how the Enrollment leaves it (an Enroll step, whose entry's verdict is its
+	// record's outcome). It may queue the jobs of what it made.
+	decide func(ts *ent.Scoped, pub events.Publisher, q events.Enqueuer, now time.Time) (leaving, error)
 }
 
 // place is the Step an Enrollment stands on: its id, and the index of the tree of the
@@ -613,7 +659,15 @@ func (m *StepExecution) advance(ctx context.Context, s *ent.Scoped, runID int64,
 				return err // an erased Contact's Enrollment is erased with it
 			}
 		}
-		how, err := stillKept(ctx, ts, mv.leaving)
+		how := mv.leaving
+		if mv.decide != nil {
+			decided, err := mv.decide(ts, pub, q, now)
+			if err != nil {
+				return err
+			}
+			how = decided
+		}
+		how, err := stillKept(ctx, ts, how)
 		if err != nil {
 			return err
 		}

@@ -39,6 +39,27 @@ func TestRecordedEventTriggersAutomationEmail(t *testing.T) {
 	w.Inbox.RequireNone(Match{To: other})
 }
 
+// An Enroll step hands the Contact to a second Automation, whose email arrives: the Event enters the
+// first, which enrolls the Contact in the second at its Step.
+func TestAnEnrollStepHandsTheContactToASecondAutomationWhoseEmailArrives(t *testing.T) {
+	t.Parallel()
+	w := env.NewWorkspace(t).Ready()
+	to := w.NewRecipient()
+	w.ImportContacts(to)
+	second := w.PublishAutomation(Automation{
+		TriggerEvent: "e2e.second_never_fired",
+		Subject:      "From the second automation",
+		Text:         "Handed over",
+	})
+	w.PublishEnrollingAutomation("e2e.hand_over", second)
+
+	w.RecordEvent(to, "e2e.hand_over")
+
+	msg := w.Inbox.Wait(Match{To: to})
+	assert.Equal(t, "From the second automation", msg.Subject)
+	assert.Contains(t, msg.HTML, "Handed over")
+}
+
 func TestAutomationStepWrittenInTheEditorSendsItsBuiltBody(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t).Ready()

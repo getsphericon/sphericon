@@ -575,6 +575,11 @@ func (c *InputsImpl) EngagementTrackingState(source external.EngagementTrackingS
 	}
 	return engagementtrackingconsentState
 }
+func (c *InputsImpl) EnrollStepIn(source external.EnrollStepInput) automationstep.Enroll {
+	var automationstepEnroll automationstep.Enroll
+	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
+	return automationstepEnroll
+}
 func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	// automationsEnrollmentsFilter.WithFailure: ignore
@@ -728,6 +733,7 @@ func (c *InputsImpl) PathStepInputSum(source external.PathStepInputSum) external
 	externalapiAutomationStepInputSum.BranchStepInput = source.BranchStepInput
 	externalapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	externalapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
+	externalapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	return externalapiAutomationStepInputSum
 }
 func (c *InputsImpl) PathStepInputType(source external.PathStepInputSumType) external.AutomationStepInputSumType {
@@ -741,6 +747,8 @@ func (c *InputsImpl) PathStepInputType(source external.PathStepInputSumType) ext
 		externalapiAutomationStepInputSumType = external.EmailStepInputAutomationStepInputSum
 	case external.EndStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.EndStepInputAutomationStepInputSum
+	case external.EnrollStepInputPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.EnrollStepInputAutomationStepInputSum
 	case external.HttpStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.HttpStepInputAutomationStepInputSum
 	case external.RemoveTagStepInputPathStepInputSum:
@@ -1021,6 +1029,7 @@ func (c *InputsImpl) SplitPathStepInputSum(source external.SplitPathStepInputSum
 	externalapiAutomationStepInputSum.BranchStepInput = source.BranchStepInput
 	externalapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	externalapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
+	externalapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	return externalapiAutomationStepInputSum
 }
 func (c *InputsImpl) SplitPathStepInputType(source external.SplitPathStepInputSumType) external.AutomationStepInputSumType {
@@ -1034,6 +1043,8 @@ func (c *InputsImpl) SplitPathStepInputType(source external.SplitPathStepInputSu
 		externalapiAutomationStepInputSumType = external.EmailStepInputAutomationStepInputSum
 	case external.EndStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.EndStepInputAutomationStepInputSum
+	case external.EnrollStepInputSplitPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.EnrollStepInputAutomationStepInputSum
 	case external.HttpStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.HttpStepInputAutomationStepInputSum
 	case external.RemoveTagStepInputSplitPathStepInputSum:

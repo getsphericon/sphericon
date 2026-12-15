@@ -286,6 +286,19 @@ export const zAuthorKind = z.enum([
 export const zAutomationActivityState = z.enum(['active', 'inactive']);
 
 /**
+ * How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target.
+ */
+export const zAutomationEnrollSkippedCounts = z.object({
+  noEnrollmentKey: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  cycle: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  activeEnrollment: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  once: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  cooldown: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  enrollmentCeiling: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  inactiveTarget: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * Closed error kind of an HTTP step's body
  */
 export const zAutomationHttpErrorKind = z.enum(['invalid_body']);
@@ -5490,6 +5503,16 @@ export const zApplyTagStepInput = z.strictObject({
 });
 
 /**
+ * What one Enroll step did in the current period, over every version that had it
+ */
+export const zAutomationEnrollFigures = z.object({
+  stepId: zStepId,
+  done: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skippedTotal: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skipped: zAutomationEnrollSkippedCounts
+});
+
+/**
  * The enrollments that took one path of a fork, over every version that had it
  */
 export const zAutomationPathFigures = z.object({
@@ -5593,6 +5616,24 @@ export const zEndStep = z.object({
 export const zEndStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['end'])
+});
+
+/**
+ * A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and meets the target's own entry checks: a refused entry skips the Step with its reason and the Enrollment goes on.
+ */
+export const zEnrollStep = z.object({
+  id: zStepId,
+  type: z.enum(['enroll']),
+  automationId: zEntityId
+});
+
+/**
+ * A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the Automation itself and one the Workspace does not have, and Publish one that is archived.
+ */
+export const zEnrollStepInput = z.strictObject({
+  id: zStepId.exactOptional(),
+  type: z.enum(['enroll']),
+  automationId: zEntityId
 });
 
 /**
@@ -6739,7 +6780,8 @@ export const zAutomationReport = z.object({
   steps: z.array(zAutomationStepFigures),
   versionSteps: z.array(zAutomationVersionStepFigures),
   paths: z.array(zAutomationPathFigures),
-  waitUntilSteps: z.array(zAutomationWaitUntilFigures)
+  waitUntilSteps: z.array(zAutomationWaitUntilFigures),
+  enrollSteps: z.array(zAutomationEnrollFigures)
 });
 
 /**
@@ -8797,7 +8839,10 @@ export const zAutomationStep = z.union([
   }).and(z.lazy((): any => zSplitStep)),
   z.object({
     type: z.literal('wait_for_event')
-  }).and(z.lazy((): any => zWaitForEventStep))
+  }).and(z.lazy((): any => zWaitForEventStep)),
+  z.object({
+    type: z.literal('enroll')
+  }).and(zEnrollStep)
 ]);
 
 /**
@@ -8839,7 +8884,10 @@ export const zAutomationStepInput = z.union([
   }).and(z.lazy((): any => zSplitStepInput)),
   z.object({
     type: z.literal('wait_for_event')
-  }).and(z.lazy((): any => zWaitForEventStepInput))
+  }).and(z.lazy((): any => zWaitForEventStepInput)),
+  z.object({
+    type: z.literal('enroll')
+  }).and(zEnrollStepInput)
 ]);
 
 /**
@@ -9400,7 +9448,10 @@ export const zPathStep = z.union([
   }).and(z.lazy((): any => zSplitStep)),
   z.object({
     type: z.literal('wait_for_event')
-  }).and(z.lazy((): any => zWaitForEventStep))
+  }).and(z.lazy((): any => zWaitForEventStep)),
+  z.object({
+    type: z.literal('enroll')
+  }).and(zEnrollStep)
 ]);
 
 /**
@@ -9442,7 +9493,10 @@ export const zPathStepInput = z.union([
   }).and(z.lazy((): any => zSplitStepInput)),
   z.object({
     type: z.literal('wait_for_event')
-  }).and(z.lazy((): any => zWaitForEventStepInput))
+  }).and(z.lazy((): any => zWaitForEventStepInput)),
+  z.object({
+    type: z.literal('enroll')
+  }).and(zEnrollStepInput)
 ]);
 
 /**
@@ -9780,7 +9834,10 @@ export const zSplitPathStep = z.union([
   }).and(z.lazy((): any => zSplitStep)),
   z.object({
     type: z.literal('wait_for_event')
-  }).and(z.lazy((): any => zWaitForEventStep))
+  }).and(z.lazy((): any => zWaitForEventStep)),
+  z.object({
+    type: z.literal('enroll')
+  }).and(zEnrollStep)
 ]);
 
 /**
@@ -9822,7 +9879,10 @@ export const zSplitPathStepInput = z.union([
   }).and(z.lazy((): any => zSplitStepInput)),
   z.object({
     type: z.literal('wait_for_event')
-  }).and(z.lazy((): any => zWaitForEventStepInput))
+  }).and(z.lazy((): any => zWaitForEventStepInput)),
+  z.object({
+    type: z.literal('enroll')
+  }).and(zEnrollStepInput)
 ]);
 
 /**

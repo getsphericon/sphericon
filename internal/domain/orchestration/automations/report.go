@@ -63,6 +63,24 @@ type Report struct {
 	// WaitUntilSteps is the Enrollments each Wait until let go on at once in the current period,
 	// by its Step id and why (ADR 0126), in Step id order.
 	WaitUntilSteps []WaitUntilFigures
+	// EnrollSteps is what each Enroll step did in the current period, by its Step id (ADR 0125), in
+	// Step id order.
+	EnrollSteps []EnrollFigures
+}
+
+// EnrollFigures is what one Enroll step did, over every version that had it: the Enrollments it
+// made (Done), and the entries it skipped (SkippedTotal), by reason.
+type EnrollFigures struct {
+	StepID       automationstep.ID
+	Done         int
+	SkippedTotal int
+	Skipped      EnrollSkipped
+}
+
+// EnrollSkipped counts an Enroll step's skipped entries by reason: the entry checks', and
+// InactiveTarget, which no check judged.
+type EnrollSkipped struct {
+	NoEnrollmentKey, Cycle, ActiveEnrollment, Once, Cooldown, EnrollmentCeiling, InactiveTarget int
 }
 
 // WaitUntilFigures is how many Enrollments went on at once from one Wait until on a date, over
@@ -235,7 +253,90 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, p Report
 	if report.WaitUntilSteps, err = wentOnByStep(ctx, s, id, period); err != nil {
 		return Report{}, err
 	}
+	if report.EnrollSteps, err = enrolledByStep(ctx, s, id, period); err != nil {
+		return Report{}, err
+	}
 	return report, nil
+}
+
+// enrolledByStep counts what the Automation's Enroll steps did (ADR 0125), by Step id and, for a
+// skip, its reason, as their Step records say: each counted on the moment the Enrollment left the
+// Step, within the window w. The Steps are those any version of the Automation holds.
+func enrolledByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]EnrollFigures, error) {
+	versions, err := s.AutomationVersion().Query().
+		Where(automationversion.AutomationID(id)).
+		Select(automationversion.FieldSteps).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var enrolls []automationstep.ID
+	for _, v := range versions {
+		for _, st := range automationstep.All(v.Steps) {
+			if st.Kind() == automationstep.KindEnroll {
+				enrolls = append(enrolls, st.ID)
+			}
+		}
+	}
+	figures := []EnrollFigures{}
+	if len(enrolls) == 0 {
+		return figures, nil
+	}
+	var rows []struct {
+		StepID automationstep.ID `sql:"step_id"`
+		Reason *string           `sql:"entry_skip_reason"`
+		N      int               `sql:"n"`
+	}
+	err = s.AutomationStepRecord().Query().
+		Where(
+			automationsteprecord.StepIDIn(lo.Uniq(enrolls)...),
+			automationsteprecord.OutcomeIn(automationsteprecord.OutcomeDone, automationsteprecord.OutcomeSkipped),
+			automationsteprecord.LeftAtGTE(w.Since), automationsteprecord.LeftAtLT(w.Until),
+		).
+		Modify(func(sel *sql.Selector) {
+			joinRunsOf(sel, id)
+			sel.Select(
+				sql.As(sel.C(automationsteprecord.FieldStepID), "step_id"),
+				sql.As(sel.C(automationsteprecord.FieldEntrySkipReason), "entry_skip_reason"),
+				sql.As(sql.Count("*"), "n"),
+			).GroupBy(sel.C(automationsteprecord.FieldStepID), sel.C(automationsteprecord.FieldEntrySkipReason))
+		}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	at := map[automationstep.ID]int{}
+	for _, r := range rows {
+		i, ok := at[r.StepID]
+		if !ok {
+			i = len(figures)
+			at[r.StepID] = i
+			figures = append(figures, EnrollFigures{StepID: r.StepID})
+		}
+		f := &figures[i]
+		if r.Reason == nil {
+			f.Done += r.N
+			continue
+		}
+		f.SkippedTotal += r.N
+		switch automationsteprecord.EntrySkipReason(*r.Reason) {
+		case automationsteprecord.EntrySkipReasonNoEnrollmentKey:
+			f.Skipped.NoEnrollmentKey += r.N
+		case automationsteprecord.EntrySkipReasonCycle:
+			f.Skipped.Cycle += r.N
+		case automationsteprecord.EntrySkipReasonActiveEnrollment:
+			f.Skipped.ActiveEnrollment += r.N
+		case automationsteprecord.EntrySkipReasonOnce:
+			f.Skipped.Once += r.N
+		case automationsteprecord.EntrySkipReasonCooldown:
+			f.Skipped.Cooldown += r.N
+		case automationsteprecord.EntrySkipReasonEnrollmentCeiling:
+			f.Skipped.EnrollmentCeiling += r.N
+		case automationsteprecord.EntrySkipReasonInactiveTarget:
+			f.Skipped.InactiveTarget += r.N
+		}
+	}
+	slices.SortFunc(figures, func(a, b EnrollFigures) int { return a.StepID.Compare(b.StepID) })
+	return figures, nil
 }
 
 // wentOnByStep counts the Automation's Enrollments that went on at once from a Wait until (ADR

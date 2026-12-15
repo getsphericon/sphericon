@@ -8,11 +8,12 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
 // AutomationSkippedEntry is an entry into an Automation that its entry checks refused (ADR 0127):
-// the Contact, the triggering Event's source id or the Rule Firing whose Enroll Action tried, why
+// the Contact, the triggering Event's source id, the Rule Firing whose Enroll Action tried or the Enrollment and Step whose Enroll step did, why
 // it was refused and when the entry would have begun. It is unique per Automation and Event (or
 // Firing), so a redelivery records nothing new. It is never deleted for its age (ADR 0215), and it
 // goes with its Contact on Erasure.
@@ -45,6 +46,17 @@ func (AutomationSkippedEntry) Fields() []ent.Field {
 		// The Rule Firing whose Enroll Action was refused; null for a Trigger's entry. The skipped
 		// entry goes with it (CASCADE).
 		field.Int64("firing_id").
+			Optional().
+			Nillable().
+			Immutable(),
+		// The Enrollment and the Step whose Enroll step was refused (ADR 0125); null for an Event's,
+		// a Firing's or an occurrence's entry. A snapshot, as the Enrollment's own (automation_runs).
+		field.Int64("enrolling_run_id").
+			Optional().
+			Nillable().
+			Immutable().
+			Annotations(NoKey{Reason: "a snapshot of the Enrollment whose Enroll step was refused, of the same Contact: both go with the Contact on Erasure"}),
+		field.UUID("enrolling_step_id", automationstep.ID{}).
 			Optional().
 			Nillable().
 			Immutable(),
@@ -102,6 +114,10 @@ func (AutomationSkippedEntry) Indexes() []ent.Index {
 		index.Fields("workspace_id", "automation_id", "firing_id").
 			Unique().
 			StorageKey("automation_skipped_entries_workspace_automation_firing"),
+		// One skipped entry per Automation, enrolling Enrollment and Enroll step (ADR 0125).
+		index.Fields("workspace_id", "automation_id", "enrolling_run_id", "enrolling_step_id").
+			Unique().
+			StorageKey("automation_skipped_entries_workspace_automation_enrolling_step"),
 		// One decided skip per Automation, Contact and occurrence (ADR 0126), and one record of an
 		// occurrence held by the send lock, which is not decided.
 		index.Fields("workspace_id", "automation_id", "contact_id", "occurrence").

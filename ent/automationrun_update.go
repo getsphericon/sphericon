@@ -390,6 +390,12 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationrun.FieldOccurrence, field.TypeInt)
 	}
+	if _u.mutation.EnrollingRunIDCleared() {
+		_spec.ClearField(automationrun.FieldEnrollingRunID, field.TypeInt64)
+	}
+	if _u.mutation.EnrollingStepIDCleared() {
+		_spec.ClearField(automationrun.FieldEnrollingStepID, field.TypeUUID)
+	}
 	if _u.mutation.KeyValueCleared() {
 		_spec.ClearField(automationrun.FieldKeyValue, field.TypeString)
 	}
@@ -926,6 +932,12 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	}
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationrun.FieldOccurrence, field.TypeInt)
+	}
+	if _u.mutation.EnrollingRunIDCleared() {
+		_spec.ClearField(automationrun.FieldEnrollingRunID, field.TypeInt64)
+	}
+	if _u.mutation.EnrollingStepIDCleared() {
+		_spec.ClearField(automationrun.FieldEnrollingStepID, field.TypeUUID)
 	}
 	if _u.mutation.KeyValueCleared() {
 		_spec.ClearField(automationrun.FieldKeyValue, field.TypeString)

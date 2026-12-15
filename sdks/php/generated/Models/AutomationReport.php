@@ -120,6 +120,20 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the enrollSteps property value. Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
+     * @return array<AutomationEnrollFigures>|null
+    */
+    public function getEnrollSteps(): ?array {
+        $val = $this->getBackingStore()->get('enrollSteps');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, AutomationEnrollFigures::class);
+            /** @var array<AutomationEnrollFigures>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'enrollSteps'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -131,6 +145,7 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
             'clicks' => fn(ParseNode $n) => $o->setClicks($n->getIntegerValue()),
             'complained' => fn(ParseNode $n) => $o->setComplained($n->getIntegerValue()),
             'delivered' => fn(ParseNode $n) => $o->setDelivered($n->getIntegerValue()),
+            'enrollSteps' => fn(ParseNode $n) => $o->setEnrollSteps($n->getCollectionOfObjectValues([AutomationEnrollFigures::class, 'createFromDiscriminatorValue'])),
             'links' => fn(ParseNode $n) => $o->setLinks($n->getCollectionOfObjectValues([LinkClicks::class, 'createFromDiscriminatorValue'])),
             'machineOpens' => fn(ParseNode $n) => $o->setMachineOpens($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
             'opens' => fn(ParseNode $n) => $o->setOpens($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
@@ -297,6 +312,7 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('clicks', $this->getClicks());
         $writer->writeIntegerValue('complained', $this->getComplained());
         $writer->writeIntegerValue('delivered', $this->getDelivered());
+        $writer->writeCollectionOfObjectValues('enrollSteps', $this->getEnrollSteps());
         $writer->writeCollectionOfObjectValues('links', $this->getLinks());
         $writer->writeObjectValue('machineOpens', $this->getMachineOpens());
         $writer->writeObjectValue('opens', $this->getOpens());
@@ -365,6 +381,14 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setDelivered(?int $value): void {
         $this->getBackingStore()->set('delivered', $value);
+    }
+
+    /**
+     * Sets the enrollSteps property value. Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
+     * @param array<AutomationEnrollFigures>|null $value Value to set for the enrollSteps property.
+    */
+    public function setEnrollSteps(?array $value): void {
+        $this->getBackingStore()->set('enrollSteps', $value);
     }
 
     /**

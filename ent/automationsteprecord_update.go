@@ -99,6 +99,26 @@ func (_u *AutomationStepRecordUpdate) ClearSkipReason() *AutomationStepRecordUpd
 	return _u
 }
 
+// SetEntrySkipReason sets the "entry_skip_reason" field.
+func (_u *AutomationStepRecordUpdate) SetEntrySkipReason(v automationsteprecord.EntrySkipReason) *AutomationStepRecordUpdate {
+	_u.mutation.SetEntrySkipReason(v)
+	return _u
+}
+
+// SetNillableEntrySkipReason sets the "entry_skip_reason" field if the given value is not nil.
+func (_u *AutomationStepRecordUpdate) SetNillableEntrySkipReason(v *automationsteprecord.EntrySkipReason) *AutomationStepRecordUpdate {
+	if v != nil {
+		_u.SetEntrySkipReason(*v)
+	}
+	return _u
+}
+
+// ClearEntrySkipReason clears the value of the "entry_skip_reason" field.
+func (_u *AutomationStepRecordUpdate) ClearEntrySkipReason() *AutomationStepRecordUpdate {
+	_u.mutation.ClearEntrySkipReason()
+	return _u
+}
+
 // SetPathID sets the "path_id" field.
 func (_u *AutomationStepRecordUpdate) SetPathID(v automationstep.ID) *AutomationStepRecordUpdate {
 	_u.mutation.SetPathID(v)
@@ -320,6 +340,11 @@ func (_u *AutomationStepRecordUpdate) check() error {
 			return &ValidationError{Name: "skip_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.skip_reason": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.EntrySkipReason(); ok {
+		if err := automationsteprecord.EntrySkipReasonValidator(v); err != nil {
+			return &ValidationError{Name: "entry_skip_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.entry_skip_reason": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.HTTPDropped(); ok {
 		if err := automationsteprecord.HTTPDroppedValidator(v); err != nil {
 			return &ValidationError{Name: "http_dropped", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.http_dropped": %w`, err)}
@@ -372,6 +397,12 @@ func (_u *AutomationStepRecordUpdate) sqlSave(ctx context.Context) (_node int, e
 	}
 	if _u.mutation.SkipReasonCleared() {
 		_spec.ClearField(automationsteprecord.FieldSkipReason, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.EntrySkipReason(); ok {
+		_spec.SetField(automationsteprecord.FieldEntrySkipReason, field.TypeEnum, value)
+	}
+	if _u.mutation.EntrySkipReasonCleared() {
+		_spec.ClearField(automationsteprecord.FieldEntrySkipReason, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.PathID(); ok {
 		_spec.SetField(automationsteprecord.FieldPathID, field.TypeUUID, value)
@@ -532,6 +563,26 @@ func (_u *AutomationStepRecordUpdateOne) SetNillableSkipReason(v *skipreason.Rea
 // ClearSkipReason clears the value of the "skip_reason" field.
 func (_u *AutomationStepRecordUpdateOne) ClearSkipReason() *AutomationStepRecordUpdateOne {
 	_u.mutation.ClearSkipReason()
+	return _u
+}
+
+// SetEntrySkipReason sets the "entry_skip_reason" field.
+func (_u *AutomationStepRecordUpdateOne) SetEntrySkipReason(v automationsteprecord.EntrySkipReason) *AutomationStepRecordUpdateOne {
+	_u.mutation.SetEntrySkipReason(v)
+	return _u
+}
+
+// SetNillableEntrySkipReason sets the "entry_skip_reason" field if the given value is not nil.
+func (_u *AutomationStepRecordUpdateOne) SetNillableEntrySkipReason(v *automationsteprecord.EntrySkipReason) *AutomationStepRecordUpdateOne {
+	if v != nil {
+		_u.SetEntrySkipReason(*v)
+	}
+	return _u
+}
+
+// ClearEntrySkipReason clears the value of the "entry_skip_reason" field.
+func (_u *AutomationStepRecordUpdateOne) ClearEntrySkipReason() *AutomationStepRecordUpdateOne {
+	_u.mutation.ClearEntrySkipReason()
 	return _u
 }
 
@@ -769,6 +820,11 @@ func (_u *AutomationStepRecordUpdateOne) check() error {
 			return &ValidationError{Name: "skip_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.skip_reason": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.EntrySkipReason(); ok {
+		if err := automationsteprecord.EntrySkipReasonValidator(v); err != nil {
+			return &ValidationError{Name: "entry_skip_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.entry_skip_reason": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.HTTPDropped(); ok {
 		if err := automationsteprecord.HTTPDroppedValidator(v); err != nil {
 			return &ValidationError{Name: "http_dropped", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.http_dropped": %w`, err)}
@@ -838,6 +894,12 @@ func (_u *AutomationStepRecordUpdateOne) sqlSave(ctx context.Context) (_node *Au
 	}
 	if _u.mutation.SkipReasonCleared() {
 		_spec.ClearField(automationsteprecord.FieldSkipReason, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.EntrySkipReason(); ok {
+		_spec.SetField(automationsteprecord.FieldEntrySkipReason, field.TypeEnum, value)
+	}
+	if _u.mutation.EntrySkipReasonCleared() {
+		_spec.ClearField(automationsteprecord.FieldEntrySkipReason, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.PathID(); ok {
 		_spec.SetField(automationsteprecord.FieldPathID, field.TypeUUID, value)
