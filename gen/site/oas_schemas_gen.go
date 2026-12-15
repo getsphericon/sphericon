@@ -40102,6 +40102,9 @@ type SiteAnalyticsChannelFigures struct {
 	ClickRate float32 `json:"clickRate"`
 	// People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`).
 	Unsubscribed int32 `json:"unsubscribed"`
+	// What the send cohort earned (ADR 0262): the revenue credited to clicks of the tracked messages sent
+	// in the period, whenever it was paid, over the same messages.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetSent returns the value of Sent.
@@ -40129,6 +40132,11 @@ func (s *SiteAnalyticsChannelFigures) GetUnsubscribed() int32 {
 	return s.Unsubscribed
 }
 
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *SiteAnalyticsChannelFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // SetSent sets the value of Sent.
 func (s *SiteAnalyticsChannelFigures) SetSent(val int32) {
 	s.Sent = val
@@ -40152,6 +40160,11 @@ func (s *SiteAnalyticsChannelFigures) SetClickRate(val float32) {
 // SetUnsubscribed sets the value of Unsubscribed.
 func (s *SiteAnalyticsChannelFigures) SetUnsubscribed(val int32) {
 	s.Unsubscribed = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *SiteAnalyticsChannelFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // One Report day of a Channel's row, zero-filled across the range.

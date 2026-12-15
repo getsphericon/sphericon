@@ -6254,6 +6254,7 @@ func (c *ConverterImpl) analyticsreportChannelFiguresToSiteapiSiteAnalyticsChann
 	siteapiSiteAnalyticsChannelFigures.Clicked = count(source.Clicked)
 	siteapiSiteAnalyticsChannelFigures.ClickRate = source.ClickRate
 	siteapiSiteAnalyticsChannelFigures.Unsubscribed = count(source.Unsubscribed)
+	siteapiSiteAnalyticsChannelFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiSiteAnalyticsChannelFigures
 }
 func (c *ConverterImpl) analyticsreportChannelPointToSiteapiSiteAnalyticsChannelPoint(source analyticsreport.ChannelPoint) site.SiteAnalyticsChannelPoint {

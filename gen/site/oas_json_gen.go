@@ -60585,14 +60585,19 @@ func (s *SiteAnalyticsChannelFigures) encodeFields(e *jx.Encoder) {
 		e.FieldStart("unsubscribed")
 		e.Int32(s.Unsubscribed)
 	}
+	{
+		e.FieldStart("revenuePerRecipient")
+		s.RevenuePerRecipient.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSiteAnalyticsChannelFigures = [5]string{
+var jsonFieldsNameOfSiteAnalyticsChannelFigures = [6]string{
 	0: "sent",
 	1: "tracked",
 	2: "clicked",
 	3: "clickRate",
 	4: "unsubscribed",
+	5: "revenuePerRecipient",
 }
 
 // Decode decodes SiteAnalyticsChannelFigures from json.
@@ -60664,6 +60669,16 @@ func (s *SiteAnalyticsChannelFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"unsubscribed\"")
 			}
+		case "revenuePerRecipient":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.RevenuePerRecipient.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -60674,7 +60689,7 @@ func (s *SiteAnalyticsChannelFigures) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

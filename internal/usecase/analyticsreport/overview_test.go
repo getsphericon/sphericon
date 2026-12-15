@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -42,16 +43,23 @@ func rowOf(t *testing.T, ov *analyticsreport.Overview, ch channels.Channel) anal
 	return row
 }
 
-// rowsNow and rowsBefore are each row's figures of a period, by its Channel.
+// countsOf is the figures f without their Revenue per recipient: the counts a test of the sends
+// compares, the revenue tested on its own.
+func countsOf(f analyticsreport.ChannelFigures) analyticsreport.ChannelFigures {
+	f.RevenuePerRecipient = orders.PerRecipient{}
+	return f
+}
+
+// rowsNow and rowsBefore are each row's counts of a period (countsOf), by its Channel.
 func rowsNow(ov *analyticsreport.Overview) map[channels.Channel]analyticsreport.ChannelFigures {
 	return lo.SliceToMap(ov.Channels, func(r analyticsreport.OverviewChannel) (channels.Channel, analyticsreport.ChannelFigures) {
-		return r.Channel, r.Current
+		return r.Channel, countsOf(r.Current)
 	})
 }
 
 func rowsBefore(ov *analyticsreport.Overview) map[channels.Channel]analyticsreport.ChannelFigures {
 	return lo.SliceToMap(ov.Channels, func(r analyticsreport.OverviewChannel) (channels.Channel, analyticsreport.ChannelFigures) {
-		return r.Channel, r.Previous
+		return r.Channel, countsOf(r.Previous)
 	})
 }
 
@@ -155,8 +163,8 @@ func TestAChannelThatSentOnlyInThePeriodBeforeKeepsItsRow(t *testing.T) {
 	order := rowChannels(ov)
 	telegram := rowOf(t, ov, channels.Telegram)
 	assert.Equal(t, []channels.Channel{channels.Telegram, channels.SMS}, order)
-	assert.Equal(t, analyticsreport.ChannelFigures{}, telegram.Current)
-	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 2}, telegram.Previous)
+	assert.Equal(t, analyticsreport.ChannelFigures{}, countsOf(telegram.Current))
+	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 2}, countsOf(telegram.Previous))
 	assert.Equal(t, analyticsreport.Totals{
 		Current:  analyticsreport.TotalFigures{Sent: 2},
 		Previous: analyticsreport.TotalFigures{Sent: 2},
@@ -244,8 +252,8 @@ func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) 
 	order := rowChannels(ov)
 	require.Equal(t, []channels.Channel{channels.Email}, order)
 	email := ov.Channels[0]
-	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 3, Tracked: 3, Clicked: 1, ClickRate: float32(1) / 3, Unsubscribed: 2}, email.Current)
-	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 1, Tracked: 1}, email.Previous)
+	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 3, Tracked: 3, Clicked: 1, ClickRate: float32(1) / 3, Unsubscribed: 2}, countsOf(email.Current))
+	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 1, Tracked: 1}, countsOf(email.Previous))
 	assert.Equal(t, testhelper.TrailingDays(time.Date(2026, 3, 14, 0, 0, 0, 0, time.UTC), 7), pointDates(email.Series), "the series is the current period's")
 }
 
@@ -328,4 +336,47 @@ func TestEveryChannelsSeriesIsCutInTheWorkspaceTimeZone(t *testing.T) {
 		"2026-04-14": {Date: "2026-04-14", Sent: 1},
 		"2026-04-15": {Date: "2026-04-15", Sent: 1},
 	}, sms)
+}
+
+// Fixtures (Brightpath, orders.yml): Orders credited to clicks of its email Broadcasts, of an SMS
+// and of two Telegram messages. Of the email ones, two clicked messages were sent 796 hours ago, in
+// the previous 30 days (99 and 69 USD), and eight in the current ones (77 200 cents net: one of them
+// is partly refunded); one Order is credited to none. Each row's Revenue per recipient is what its
+// send cohort earned over the same messages, its Tracked.
+func TestEachChannelRowHasTheRevenuePerRecipientOfItsSendCohort(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ov := overviewIn(t, env, fixtures.BrightpathID, analyticsreport.Window30Days)
+
+	email, sms, telegram := rowOf(t, ov, channels.Email), rowOf(t, ov, channels.SMS), rowOf(t, ov, channels.Telegram)
+	assert.Equal(t, []int64{77200, 16800, 7900, 15800, 0}, []int64{
+		email.Current.RevenuePerRecipient.Amount, email.Previous.RevenuePerRecipient.Amount,
+		sms.Current.RevenuePerRecipient.Amount, telegram.Current.RevenuePerRecipient.Amount,
+		sms.Previous.RevenuePerRecipient.Amount,
+	})
+	// The denominator is the row's send cohort.
+	assert.Equal(t,
+		[]int{email.Current.Tracked, email.Previous.Tracked, sms.Current.Tracked, telegram.Current.Tracked},
+		[]int{
+			email.Current.RevenuePerRecipient.TrackedMessages, email.Previous.RevenuePerRecipient.TrackedMessages,
+			sms.Current.RevenuePerRecipient.TrackedMessages, telegram.Current.RevenuePerRecipient.TrackedMessages,
+		})
+	assert.Equal(t, "USD", lo.FromPtr(email.Current.RevenuePerRecipient.Currency))
+	assert.InDelta(t, 77200/float64(email.Current.Tracked), lo.FromPtr(email.Current.RevenuePerRecipient.Value), 1e-9)
+	assert.InDelta(t, 7900/float64(sms.Current.Tracked), lo.FromPtr(sms.Current.RevenuePerRecipient.Value), 1e-9)
+	// SMS sent nothing in the period before: no figure, never a zero.
+	assert.Nil(t, sms.Previous.RevenuePerRecipient.Value)
+}
+
+// Mailroom has no Reporting currency: its email row's Revenue per recipient has no value, never a
+// zero it did not count, over its send cohort all the same.
+func TestARowsRevenuePerRecipientHasNoValueWithoutAReportingCurrency(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	email := rowOf(t, overviewIn(t, env, fixtures.MailroomID, analyticsreport.Window7Days), channels.Email)
+
+	require.Positive(t, email.Current.Tracked)
+	assert.Nil(t, email.Current.RevenuePerRecipient.Currency)
+	assert.Nil(t, email.Current.RevenuePerRecipient.Value)
+	assert.Equal(t, email.Current.Tracked, email.Current.RevenuePerRecipient.TrackedMessages)
 }

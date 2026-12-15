@@ -92,9 +92,16 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 		r.Timeseries = nil
 		return r
 	})
+	// Gotham reports in USD and sent no tracked message in either period: no Revenue per recipient.
+	none := siteapi.RevenuePerRecipient{
+		ReportingCurrency: siteapi.NewNilCurrencyCode("USD"), Value: siteapi.NilFloat64{Null: true}, CreditClosesAt: siteapi.NilTimestamp{Null: true},
+	}
+	sent := func(n int32) siteapi.SiteAnalyticsChannelFigures {
+		return siteapi.SiteAnalyticsChannelFigures{Sent: n, RevenuePerRecipient: none}
+	}
 	assert.Equal(t, []siteapi.SiteAnalyticsOverviewChannel{
-		{Channel: siteapi.SiteAnalyticsChannelTelegram, Current: siteapi.SiteAnalyticsChannelFigures{Sent: 2}},
-		{Channel: siteapi.SiteAnalyticsChannelSMS, Current: siteapi.SiteAnalyticsChannelFigures{Sent: 2}},
+		{Channel: siteapi.SiteAnalyticsChannelTelegram, Current: sent(2), Previous: sent(0)},
+		{Channel: siteapi.SiteAnalyticsChannelSMS, Current: sent(2), Previous: sent(0)},
 	}, figures)
 	assert.Equal(t, siteapi.SiteAnalyticsOverviewTotals{Current: siteapi.SiteAnalyticsTotalFigures{Sent: 4}}, ov.Totals)
 	smsDays := sentDays(ov.Channels[1].Timeseries)

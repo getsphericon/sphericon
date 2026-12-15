@@ -5,6 +5,8 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 
 # Workspace analytics are per Channel
 
+> **Amended by [[0262-the-overviews-channels-lead-with-revenue-and-its-revenue-per-recipient]]:** the Channels table leads with revenue and Revenue per recipient, and shows no tracked column.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so the flow does not rest on a kept list.
 
 > Applies [[0210-a-broadcasts-pages-and-contract-are-per-channel]] to the analytics section and the

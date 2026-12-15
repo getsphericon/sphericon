@@ -2878,18 +2878,6 @@ export const zSiteAnalyticsChannelCredit = z.object({
 });
 
 /**
- * What every Channel has of one period (ADR 0211). The click rate is the Channel's own, never
- * pooled with another Channel's.
- */
-export const zSiteAnalyticsChannelFigures = z.object({
-  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  tracked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  clickRate: z.number(),
-  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
-});
-
-/**
  * One Report day of a Channel's row, zero-filled across the range
  */
 export const zSiteAnalyticsChannelPoint = z.object({
@@ -2967,16 +2955,6 @@ export const zSiteAnalyticsOpensCell = z.object({
 export const zSiteAnalyticsOpensByHour = z.object({
   cells: z.array(zSiteAnalyticsOpensCell),
   opens: zOpenCount
-});
-
-/**
- * One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day
- */
-export const zSiteAnalyticsOverviewChannel = z.object({
-  channel: zSiteAnalyticsChannel,
-  current: zSiteAnalyticsChannelFigures,
-  previous: zSiteAnalyticsChannelFigures,
-  timeseries: z.array(zSiteAnalyticsChannelPoint)
 });
 
 /**
@@ -3122,20 +3100,6 @@ export const zSiteAnalyticsTotalFigures = z.object({
 export const zSiteAnalyticsOverviewTotals = z.object({
   current: zSiteAnalyticsTotalFigures,
   previous: zSiteAnalyticsTotalFigures
-});
-
-/**
- * Workspace analytics overview powering the dashboard (ADR 0211): the snapshots, and a row per
- * Channel of the figures every Channel has, for the range and the period just before it, with
- * their totals
- */
-export const zSiteAnalyticsOverview = z.object({
-  contacts: zSiteAnalyticsContacts,
-  automations: zSiteAnalyticsAutomations,
-  current: zSiteAnalyticsPeriod,
-  previous: zSiteAnalyticsPeriod,
-  channels: z.array(zSiteAnalyticsOverviewChannel),
-  totals: zSiteAnalyticsOverviewTotals
 });
 
 /**
@@ -6841,6 +6805,19 @@ export const zSiteAgentConnectionResource = z.object({
 });
 
 /**
+ * What every Channel has of one period (ADR 0211). The click rate is the Channel's own, never
+ * pooled with another Channel's.
+ */
+export const zSiteAnalyticsChannelFigures = z.object({
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  tracked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clickRate: z.number(),
+  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  revenuePerRecipient: zRevenuePerRecipient
+});
+
+/**
  * One action of the Events report
  */
 export const zSiteAnalyticsEventAction = z.object({
@@ -6856,6 +6833,30 @@ export const zSiteAnalyticsEventAction = z.object({
  */
 export const zSiteAnalyticsEvents = z.object({
   actions: z.array(zSiteAnalyticsEventAction)
+});
+
+/**
+ * One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day
+ */
+export const zSiteAnalyticsOverviewChannel = z.object({
+  channel: zSiteAnalyticsChannel,
+  current: zSiteAnalyticsChannelFigures,
+  previous: zSiteAnalyticsChannelFigures,
+  timeseries: z.array(zSiteAnalyticsChannelPoint)
+});
+
+/**
+ * Workspace analytics overview powering the dashboard (ADR 0211): the snapshots, and a row per
+ * Channel of the figures every Channel has, for the range and the period just before it, with
+ * their totals
+ */
+export const zSiteAnalyticsOverview = z.object({
+  contacts: zSiteAnalyticsContacts,
+  automations: zSiteAnalyticsAutomations,
+  current: zSiteAnalyticsPeriod,
+  previous: zSiteAnalyticsPeriod,
+  channels: z.array(zSiteAnalyticsOverviewChannel),
+  totals: zSiteAnalyticsOverviewTotals
 });
 
 /**
