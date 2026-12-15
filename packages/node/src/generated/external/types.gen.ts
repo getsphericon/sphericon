@@ -9475,7 +9475,7 @@ export type OptOutMessage = {
 };
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export const OptOutVia = {
   KEYWORD: 'keyword',
@@ -9486,11 +9486,12 @@ export const OptOutVia = {
   REFUSED_SEND: 'refused_send',
   MANUAL: 'manual',
   IMPORTED: 'imported',
-  ADDRESS_CHANGE: 'address_change'
+  ADDRESS_CHANGE: 'address_change',
+  ACTION: 'action'
 } as const;
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
 
@@ -10361,6 +10362,36 @@ export type RecordEventsResult = {
 };
 
 /**
+ * An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule.
+ */
+export type RecordOptOutAction = {
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSource;
+};
+
+/**
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ */
+export type RecordOptOutActionInput = {
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSourceInput;
+};
+
+/**
  * The answer to recording an Engagement tracking consent: what became of the observation and the consent that stands after it, with the id the consent is read by
  */
 export type RecordedEngagementTrackingConsent = {
@@ -10525,7 +10556,9 @@ export type RuleAction = ({
   type: 'notify';
 } & NotifyAction) | ({
   type: 'set_field';
-} & SetFieldAction);
+} & SetFieldAction) | ({
+  type: 'record_opt_out';
+} & RecordOptOutAction);
 
 /**
  * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
@@ -10542,7 +10575,9 @@ export type RuleActionInput = ({
   type: 'notify';
 } & NotifyActionInput) | ({
   type: 'set_field';
-} & SetFieldActionInput);
+} & SetFieldActionInput) | ({
+  type: 'record_opt_out';
+} & RecordOptOutActionInput);
 
 /**
  * What one Action did when a Rule fired
@@ -10586,7 +10621,8 @@ export const RuleActionType = {
   ENROLL: 'enroll',
   HTTP: 'http',
   NOTIFY: 'notify',
-  SET_FIELD: 'set_field'
+  SET_FIELD: 'set_field',
+  RECORD_OPT_OUT: 'record_opt_out'
 } as const;
 
 /**

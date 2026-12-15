@@ -60,7 +60,7 @@ func fireOn(t *testing.T, env *testhelper.TestEnv, contactID int64, sourceID str
 		return env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyX(ctx)
 	}
 	// test writes: running the Firing's Actions, as the Actions job does, is the step under test
-	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fired[0]))
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, s, fired[0]))
 	return env.Unscoped.RuleFiring.GetX(ctx, fired[0])
 }
 

@@ -39886,7 +39886,8 @@ func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
 // bot (block), a send the provider refused because the person had stopped at the provider
 // (refused_send), an opt-out recorded by hand in the app or through the API, which reached the
 // Workspace by another route (manual), or one brought by an import from another platform (imported),
-// or one carried from the Contact's previous email or phone when it changed (address_change).
+// one carried from the Contact's previous email or phone when it changed (address_change), or one a
+// Rule's Action or an Automation's Step recorded (action, ADR 0277).
 // Ref: #/components/schemas/OptOutVia
 type OptOutVia string
 
@@ -39900,6 +39901,7 @@ const (
 	OptOutViaManual        OptOutVia = "manual"
 	OptOutViaImported      OptOutVia = "imported"
 	OptOutViaAddressChange OptOutVia = "address_change"
+	OptOutViaAction        OptOutVia = "action"
 )
 
 // AllValues returns all OptOutVia values.
@@ -39914,6 +39916,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaManual,
 		OptOutViaImported,
 		OptOutViaAddressChange,
+		OptOutViaAction,
 	}
 }
 
@@ -39937,6 +39940,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaImported:
 		return []byte(s), nil
 	case OptOutViaAddressChange:
+		return []byte(s), nil
+	case OptOutViaAction:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -39972,6 +39977,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaAddressChange:
 		*s = OptOutViaAddressChange
+		return nil
+	case OptOutViaAction:
+		*s = OptOutViaAction
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -45089,6 +45097,162 @@ func (s *RecordEventsResultHeaders) SetResponse(val RecordEventsResult) {
 	s.Response = val
 }
 
+// An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending
+// source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it
+// leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow.
+// Its `via` is `action`. A Contact with no Destination on the Channel is skipped with
+// `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action
+// that lifts an opt-out, and the Event it records fires no Rule.
+// Ref: #/components/schemas/RecordOptOutAction
+type RecordOptOutAction struct {
+	Type RecordOptOutActionType `json:"type"`
+	// The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace,
+	// as one by any route does.
+	Channel ChannelStateChannel `json:"channel"`
+	// What the Contact leaves.
+	SendingSource SendingSource `json:"sendingSource"`
+}
+
+// GetType returns the value of Type.
+func (s *RecordOptOutAction) GetType() RecordOptOutActionType {
+	return s.Type
+}
+
+// GetChannel returns the value of Channel.
+func (s *RecordOptOutAction) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *RecordOptOutAction) GetSendingSource() SendingSource {
+	return s.SendingSource
+}
+
+// SetType sets the value of Type.
+func (s *RecordOptOutAction) SetType(val RecordOptOutActionType) {
+	s.Type = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *RecordOptOutAction) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *RecordOptOutAction) SetSendingSource(val SendingSource) {
+	s.SendingSource = val
+}
+
+// An Action that records an opt-out, as a request writes it. It is checked when saved as the API's
+// create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes
+// `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+// Ref: #/components/schemas/RecordOptOutActionInput
+type RecordOptOutActionInput struct {
+	Type RecordOptOutActionInputType `json:"type"`
+	// The Channel whose Destination opts out.
+	Channel ChannelStateChannel `json:"channel"`
+	// What the Contact leaves.
+	SendingSource SendingSourceInput `json:"sendingSource"`
+}
+
+// GetType returns the value of Type.
+func (s *RecordOptOutActionInput) GetType() RecordOptOutActionInputType {
+	return s.Type
+}
+
+// GetChannel returns the value of Channel.
+func (s *RecordOptOutActionInput) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *RecordOptOutActionInput) GetSendingSource() SendingSourceInput {
+	return s.SendingSource
+}
+
+// SetType sets the value of Type.
+func (s *RecordOptOutActionInput) SetType(val RecordOptOutActionInputType) {
+	s.Type = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *RecordOptOutActionInput) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *RecordOptOutActionInput) SetSendingSource(val SendingSourceInput) {
+	s.SendingSource = val
+}
+
+type RecordOptOutActionInputType string
+
+const (
+	RecordOptOutActionInputTypeRecordOptOut RecordOptOutActionInputType = "record_opt_out"
+)
+
+// AllValues returns all RecordOptOutActionInputType values.
+func (RecordOptOutActionInputType) AllValues() []RecordOptOutActionInputType {
+	return []RecordOptOutActionInputType{
+		RecordOptOutActionInputTypeRecordOptOut,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RecordOptOutActionInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case RecordOptOutActionInputTypeRecordOptOut:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RecordOptOutActionInputType) UnmarshalText(data []byte) error {
+	switch RecordOptOutActionInputType(data) {
+	case RecordOptOutActionInputTypeRecordOptOut:
+		*s = RecordOptOutActionInputTypeRecordOptOut
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type RecordOptOutActionType string
+
+const (
+	RecordOptOutActionTypeRecordOptOut RecordOptOutActionType = "record_opt_out"
+)
+
+// AllValues returns all RecordOptOutActionType values.
+func (RecordOptOutActionType) AllValues() []RecordOptOutActionType {
+	return []RecordOptOutActionType{
+		RecordOptOutActionTypeRecordOptOut,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RecordOptOutActionType) MarshalText() ([]byte, error) {
+	switch s {
+	case RecordOptOutActionTypeRecordOptOut:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RecordOptOutActionType) UnmarshalText(data []byte) error {
+	switch RecordOptOutActionType(data) {
+	case RecordOptOutActionTypeRecordOptOut:
+		*s = RecordOptOutActionTypeRecordOptOut
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The answer to recording an Engagement tracking consent: what became of the observation and the
 // consent that stands after it, with the id the consent is read by.
 // Ref: #/components/schemas/RecordedEngagementTrackingConsent
@@ -45641,13 +45805,14 @@ func (s *RuleActionInput) SetOneOf(val RuleActionInputSum) {
 // RuleActionInputSum represents sum type.
 type RuleActionInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                 RuleActionInputSumType
-	ApplyTagActionInput  ApplyTagActionInput
-	RemoveTagActionInput RemoveTagActionInput
-	EnrollActionInput    EnrollActionInput
-	HttpActionInput      HttpActionInput
-	NotifyActionInput    NotifyActionInput
-	SetFieldActionInput  SetFieldActionInput
+	Type                    RuleActionInputSumType
+	ApplyTagActionInput     ApplyTagActionInput
+	RemoveTagActionInput    RemoveTagActionInput
+	EnrollActionInput       EnrollActionInput
+	HttpActionInput         HttpActionInput
+	NotifyActionInput       NotifyActionInput
+	SetFieldActionInput     SetFieldActionInput
+	RecordOptOutActionInput RecordOptOutActionInput
 }
 
 // RuleActionInputSumType is oneOf type of RuleActionInputSum.
@@ -45655,12 +45820,13 @@ type RuleActionInputSumType string
 
 // Possible values for RuleActionInputSumType.
 const (
-	ApplyTagActionInputRuleActionInputSum  RuleActionInputSumType = "apply_tag"
-	RemoveTagActionInputRuleActionInputSum RuleActionInputSumType = "remove_tag"
-	EnrollActionInputRuleActionInputSum    RuleActionInputSumType = "enroll"
-	HttpActionInputRuleActionInputSum      RuleActionInputSumType = "http"
-	NotifyActionInputRuleActionInputSum    RuleActionInputSumType = "notify"
-	SetFieldActionInputRuleActionInputSum  RuleActionInputSumType = "set_field"
+	ApplyTagActionInputRuleActionInputSum     RuleActionInputSumType = "apply_tag"
+	RemoveTagActionInputRuleActionInputSum    RuleActionInputSumType = "remove_tag"
+	EnrollActionInputRuleActionInputSum       RuleActionInputSumType = "enroll"
+	HttpActionInputRuleActionInputSum         RuleActionInputSumType = "http"
+	NotifyActionInputRuleActionInputSum       RuleActionInputSumType = "notify"
+	SetFieldActionInputRuleActionInputSum     RuleActionInputSumType = "set_field"
+	RecordOptOutActionInputRuleActionInputSum RuleActionInputSumType = "record_opt_out"
 )
 
 // IsApplyTagActionInput reports whether RuleActionInputSum is ApplyTagActionInput.
@@ -45691,6 +45857,11 @@ func (s RuleActionInputSum) IsNotifyActionInput() bool {
 // IsSetFieldActionInput reports whether RuleActionInputSum is SetFieldActionInput.
 func (s RuleActionInputSum) IsSetFieldActionInput() bool {
 	return s.Type == SetFieldActionInputRuleActionInputSum
+}
+
+// IsRecordOptOutActionInput reports whether RuleActionInputSum is RecordOptOutActionInput.
+func (s RuleActionInputSum) IsRecordOptOutActionInput() bool {
+	return s.Type == RecordOptOutActionInputRuleActionInputSum
 }
 
 // SetApplyTagActionInput sets RuleActionInputSum to ApplyTagActionInput.
@@ -45819,6 +45990,27 @@ func NewSetFieldActionInputRuleActionInputSum(v SetFieldActionInput) RuleActionI
 	return s
 }
 
+// SetRecordOptOutActionInput sets RuleActionInputSum to RecordOptOutActionInput.
+func (s *RuleActionInputSum) SetRecordOptOutActionInput(v RecordOptOutActionInput) {
+	s.Type = RecordOptOutActionInputRuleActionInputSum
+	s.RecordOptOutActionInput = v
+}
+
+// GetRecordOptOutActionInput returns RecordOptOutActionInput and true boolean if RuleActionInputSum is RecordOptOutActionInput.
+func (s RuleActionInputSum) GetRecordOptOutActionInput() (v RecordOptOutActionInput, ok bool) {
+	if !s.IsRecordOptOutActionInput() {
+		return v, false
+	}
+	return s.RecordOptOutActionInput, true
+}
+
+// NewRecordOptOutActionInputRuleActionInputSum returns new RuleActionInputSum from RecordOptOutActionInput.
+func NewRecordOptOutActionInputRuleActionInputSum(v RecordOptOutActionInput) RuleActionInputSum {
+	var s RuleActionInputSum
+	s.SetRecordOptOutActionInput(v)
+	return s
+}
+
 // What one Action did when a Rule fired.
 // Ref: #/components/schemas/RuleActionResult
 type RuleActionResult struct {
@@ -45920,13 +46112,14 @@ func (s *RuleActionStatus) UnmarshalText(data []byte) error {
 // RuleActionSum represents sum type.
 type RuleActionSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type            RuleActionSumType
-	ApplyTagAction  ApplyTagAction
-	RemoveTagAction RemoveTagAction
-	EnrollAction    EnrollAction
-	HttpAction      HttpAction
-	NotifyAction    NotifyAction
-	SetFieldAction  SetFieldAction
+	Type               RuleActionSumType
+	ApplyTagAction     ApplyTagAction
+	RemoveTagAction    RemoveTagAction
+	EnrollAction       EnrollAction
+	HttpAction         HttpAction
+	NotifyAction       NotifyAction
+	SetFieldAction     SetFieldAction
+	RecordOptOutAction RecordOptOutAction
 }
 
 // RuleActionSumType is oneOf type of RuleActionSum.
@@ -45934,12 +46127,13 @@ type RuleActionSumType string
 
 // Possible values for RuleActionSumType.
 const (
-	ApplyTagActionRuleActionSum  RuleActionSumType = "apply_tag"
-	RemoveTagActionRuleActionSum RuleActionSumType = "remove_tag"
-	EnrollActionRuleActionSum    RuleActionSumType = "enroll"
-	HttpActionRuleActionSum      RuleActionSumType = "http"
-	NotifyActionRuleActionSum    RuleActionSumType = "notify"
-	SetFieldActionRuleActionSum  RuleActionSumType = "set_field"
+	ApplyTagActionRuleActionSum     RuleActionSumType = "apply_tag"
+	RemoveTagActionRuleActionSum    RuleActionSumType = "remove_tag"
+	EnrollActionRuleActionSum       RuleActionSumType = "enroll"
+	HttpActionRuleActionSum         RuleActionSumType = "http"
+	NotifyActionRuleActionSum       RuleActionSumType = "notify"
+	SetFieldActionRuleActionSum     RuleActionSumType = "set_field"
+	RecordOptOutActionRuleActionSum RuleActionSumType = "record_opt_out"
 )
 
 // IsApplyTagAction reports whether RuleActionSum is ApplyTagAction.
@@ -45959,6 +46153,9 @@ func (s RuleActionSum) IsNotifyAction() bool { return s.Type == NotifyActionRule
 
 // IsSetFieldAction reports whether RuleActionSum is SetFieldAction.
 func (s RuleActionSum) IsSetFieldAction() bool { return s.Type == SetFieldActionRuleActionSum }
+
+// IsRecordOptOutAction reports whether RuleActionSum is RecordOptOutAction.
+func (s RuleActionSum) IsRecordOptOutAction() bool { return s.Type == RecordOptOutActionRuleActionSum }
 
 // SetApplyTagAction sets RuleActionSum to ApplyTagAction.
 func (s *RuleActionSum) SetApplyTagAction(v ApplyTagAction) {
@@ -46086,17 +46283,39 @@ func NewSetFieldActionRuleActionSum(v SetFieldAction) RuleActionSum {
 	return s
 }
 
+// SetRecordOptOutAction sets RuleActionSum to RecordOptOutAction.
+func (s *RuleActionSum) SetRecordOptOutAction(v RecordOptOutAction) {
+	s.Type = RecordOptOutActionRuleActionSum
+	s.RecordOptOutAction = v
+}
+
+// GetRecordOptOutAction returns RecordOptOutAction and true boolean if RuleActionSum is RecordOptOutAction.
+func (s RuleActionSum) GetRecordOptOutAction() (v RecordOptOutAction, ok bool) {
+	if !s.IsRecordOptOutAction() {
+		return v, false
+	}
+	return s.RecordOptOutAction, true
+}
+
+// NewRecordOptOutActionRuleActionSum returns new RuleActionSum from RecordOptOutAction.
+func NewRecordOptOutActionRuleActionSum(v RecordOptOutAction) RuleActionSum {
+	var s RuleActionSum
+	s.SetRecordOptOutAction(v)
+	return s
+}
+
 // Kind of Rule action.
 // Ref: #/components/schemas/RuleActionType
 type RuleActionType string
 
 const (
-	RuleActionTypeApplyTag  RuleActionType = "apply_tag"
-	RuleActionTypeRemoveTag RuleActionType = "remove_tag"
-	RuleActionTypeEnroll    RuleActionType = "enroll"
-	RuleActionTypeHTTP      RuleActionType = "http"
-	RuleActionTypeNotify    RuleActionType = "notify"
-	RuleActionTypeSetField  RuleActionType = "set_field"
+	RuleActionTypeApplyTag     RuleActionType = "apply_tag"
+	RuleActionTypeRemoveTag    RuleActionType = "remove_tag"
+	RuleActionTypeEnroll       RuleActionType = "enroll"
+	RuleActionTypeHTTP         RuleActionType = "http"
+	RuleActionTypeNotify       RuleActionType = "notify"
+	RuleActionTypeSetField     RuleActionType = "set_field"
+	RuleActionTypeRecordOptOut RuleActionType = "record_opt_out"
 )
 
 // AllValues returns all RuleActionType values.
@@ -46108,6 +46327,7 @@ func (RuleActionType) AllValues() []RuleActionType {
 		RuleActionTypeHTTP,
 		RuleActionTypeNotify,
 		RuleActionTypeSetField,
+		RuleActionTypeRecordOptOut,
 	}
 }
 
@@ -46125,6 +46345,8 @@ func (s RuleActionType) MarshalText() ([]byte, error) {
 	case RuleActionTypeNotify:
 		return []byte(s), nil
 	case RuleActionTypeSetField:
+		return []byte(s), nil
+	case RuleActionTypeRecordOptOut:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -46151,6 +46373,9 @@ func (s *RuleActionType) UnmarshalText(data []byte) error {
 		return nil
 	case RuleActionTypeSetField:
 		*s = RuleActionTypeSetField
+		return nil
+	case RuleActionTypeRecordOptOut:
+		*s = RuleActionTypeRecordOptOut
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

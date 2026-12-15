@@ -23,6 +23,7 @@ export function useOptOutVias(): Record<OptOutVia, string> {
     button: t(($) => $.consentLabels.vias.button),
     block: t(($) => $.consentLabels.vias.block),
     refused_send: t(($) => $.consentLabels.vias.refused_send),
+    action: t(($) => $.consentLabels.vias.action),
   }
 }
 

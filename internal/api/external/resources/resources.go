@@ -1971,7 +1971,7 @@ func optNonEmpty(s string) externalapi.OptString {
 
 // ruleActions maps a Rule's stored Actions into the union, each by its type. Stored text the module
 // cannot decode is only ever written by the module itself.
-func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAction {
+func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAction {
 	return lo.Map(actions, func(a ruleaction.Action, _ int) externalapi.RuleAction {
 		switch a.Type {
 		case ruleaction.HTTP:
@@ -1986,6 +1986,10 @@ func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAct
 		case ruleaction.Notify:
 			return externalapi.RuleAction{OneOf: externalapi.NewNotifyActionRuleActionSum(externalapi.NotifyAction{
 				Type: externalapi.NotifyActionTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](a.MembershipIDs), Text: a.Text})}
+		case ruleaction.RecordOptOut:
+			return externalapi.RuleAction{OneOf: externalapi.NewRecordOptOutActionRuleActionSum(externalapi.RecordOptOutAction{
+				Type: externalapi.RecordOptOutActionTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(a.Channel),
+				SendingSource: sendingSource(c, a.SendingSource.Kind(), a.SendingSource.AutomationRef())})}
 		case ruleaction.SetField:
 			return externalapi.RuleAction{OneOf: externalapi.NewSetFieldActionRuleActionSum(externalapi.SetFieldAction{
 				Type: externalapi.SetFieldActionTypeSetField, Field: a.Field, Value: setFieldValue(a.Value)})}

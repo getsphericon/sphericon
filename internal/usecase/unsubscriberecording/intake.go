@@ -71,8 +71,14 @@ func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination st
 // unsubscribeChecked records Unsubscribe's opt-out of dest, an address in its stored form, from a
 // source its caller has checked.
 func (u *UseCase) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source) error {
+	return u.unsubscribeVia(ctx, s, dest, source, events.UnsubscribedByManual)
+}
+
+// unsubscribeVia is unsubscribeChecked for an opt-out made the way via names (one of
+// events.UnsubscribedBy*).
+func (u *UseCase) unsubscribeVia(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source, via string) error {
 	target := linktarget.Unsubscribe{Channel: channels.Email, Source: source, Destination: dest, WorkspaceID: s.WorkspaceID()}
-	return u.record(ctx, s, target, stop{via: events.UnsubscribedByManual, at: u.now(), byHand: true})
+	return u.record(ctx, s, target, stop{via: via, at: u.now(), byHand: true})
 }
 
 // checkSource holds an Automation's source to an Automation of the Workspace, archived or not

@@ -5,8 +5,10 @@ package ruleaction
 import (
 	"fmt"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 )
 
@@ -25,6 +27,9 @@ const (
 	Notify Type = "notify"
 	// SetField gives one Custom field of the Contact a value, or clears it (ADR 0125).
 	SetField Type = "set_field"
+	// RecordOptOut records an Unsubscribe of the Contact's Destination on a Channel from a Sending
+	// source, as an opt-out by any other route does (ADR 0277).
+	RecordOptOut Type = "record_opt_out"
 )
 
 // ValueKind is what a Set field writes: the contract's SetFieldValue by `kind`.
@@ -73,8 +78,8 @@ func (v Value) Stored() Value {
 	return v
 }
 
-// The three members a Rule's Action and an Automation's Step share (ADR 0125): the contract's Enroll,
-// Notify and Set field, one model each in Go and one stored form, the keys written here. A Rule
+// The four members a Rule's Action and an Automation's Step share (ADR 0125, ADR 0277): the contract's
+// Enroll, Notify, Set field and Record opt-out, one model each in Go and one stored form, the keys written here. A Rule
 // stores them flat beside its Action's type (Action), a Step beside its id (automationstep).
 
 // EnrollMember is what an Enroll does: it enrolls the Contact in an Automation.
@@ -106,6 +111,16 @@ func (m SetFieldMember) Stored() SetFieldMember {
 	return m
 }
 
+// OptOutMember is what a Record opt-out does: it records an Unsubscribe of the Contact's own
+// Destination on the Channel from the Sending source (ADR 0277).
+type OptOutMember struct {
+	// Channel is the Channel whose Destination opts out.
+	Channel channels.Channel `json:"channel,omitempty"`
+	// SendingSource is what the Contact leaves, in the text form the stored document keeps
+	// (sendingsource.Source.MarshalText).
+	SendingSource sendingsource.Source `json:"sendingSource,omitzero"`
+}
+
 // Action is one Action of a Rule as stored: its type and the parameters of that type.
 type Action struct {
 	// Call is the call of an http Action (ADR 0039), its Body a Liquid JSON template that sees the
@@ -118,6 +133,8 @@ type Action struct {
 	NotifyMember
 	// SetFieldMember is what a set_field Action does.
 	SetFieldMember
+	// OptOutMember is what a record_opt_out Action does.
+	OptOutMember
 
 	Type Type `json:"type"`
 	// Tag is the Tag name of apply_tag and remove_tag.
@@ -161,6 +178,8 @@ func (a Action) Summary() string {
 	case SetField:
 		// A literal is the author's and may be long: only the field is described.
 		return fmt.Sprintf("Set field %q", a.Field)
+	case RecordOptOut:
+		return fmt.Sprintf("Record an opt-out of %s on %s", a.SendingSource, a.Channel)
 	default:
 		return string(a.Type)
 	}

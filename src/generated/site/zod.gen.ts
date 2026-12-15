@@ -2267,7 +2267,7 @@ export const zOptOutMessage = z.object({
 });
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export const zOptOutVia = z.enum([
   'keyword',
@@ -2278,7 +2278,8 @@ export const zOptOutVia = z.enum([
   'refused_send',
   'manual',
   'imported',
-  'address_change'
+  'address_change',
+  'action'
 ]);
 
 /**
@@ -2716,7 +2717,8 @@ export const zRuleActionType = z.enum([
   'enroll',
   'http',
   'notify',
-  'set_field'
+  'set_field',
+  'record_opt_out'
 ]);
 
 /**
@@ -2822,6 +2824,15 @@ export const zSendingSource = z.object({
 });
 
 /**
+ * An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule.
+ */
+export const zRecordOptOutAction = z.object({
+  type: z.enum(['record_opt_out']),
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSource
+});
+
+/**
  * A Sending source a request names (ADR 0148)
  */
 export const zSendingSourceInput = z.strictObject({
@@ -2833,6 +2844,15 @@ export const zSendingSourceInput = z.strictObject({
  * An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page
  */
 export const zContactOptOutInput = z.strictObject({
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSourceInput
+});
+
+/**
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ */
+export const zRecordOptOutActionInput = z.object({
+  type: z.enum(['record_opt_out']),
   channel: zChannelStateChannel,
   sendingSource: zSendingSourceInput
 });
@@ -4680,6 +4700,9 @@ export const zSiteRuleAction = z.object({
   valueKind: zSetFieldValueKind,
   literal: z.unknown().exactOptional(),
   propertyKey: z.string(),
+  optOutChannel: zChannelStateChannel,
+  optOutSourceKind: zSendingSourceKind,
+  optOutAutomationId: zEntityId.nullable(),
   id: z.string(),
   url: z.string(),
   body: z.string(),
@@ -4710,6 +4733,9 @@ export const zSiteRuleActionEdit = z.strictObject({
   valueKind: zSetFieldValueKind,
   literal: z.unknown().exactOptional(),
   propertyKey: z.string(),
+  optOutChannel: zChannelStateChannel,
+  optOutSourceKind: zSendingSourceKind,
+  optOutAutomationId: zEntityId.nullable(),
   id: z.string(),
   url: z.string(),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5),
@@ -4737,6 +4763,9 @@ export const zSiteRuleActionFields = z.object({
   valueKind: zSetFieldValueKind.default('literal'),
   literal: z.unknown().exactOptional(),
   propertyKey: z.string().default(''),
+  optOutChannel: zChannelStateChannel.default('email'),
+  optOutSourceKind: zSendingSourceKind.default('everything'),
+  optOutAutomationId: zEntityId.nullable().default(null),
   id: z.string().default(''),
   url: z.string().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).default([]),
@@ -4759,6 +4788,9 @@ export const zSiteRuleActionInput = z.strictObject({
   valueKind: zSetFieldValueKind.optional().default('literal'),
   literal: z.unknown().exactOptional(),
   propertyKey: z.string().optional().default(''),
+  optOutChannel: zChannelStateChannel.optional().default('email'),
+  optOutSourceKind: zSendingSourceKind.optional().default('everything'),
+  optOutAutomationId: zEntityId.nullish().default(null),
   id: z.string().optional().default(''),
   url: z.string().optional().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).optional().default([]),
@@ -8940,7 +8972,8 @@ export const zRuleAction = z.discriminatedUnion('type', [
   zEnrollAction.extend({ type: z.literal('enroll') }),
   zHttpAction.extend({ type: z.literal('http') }),
   zNotifyAction.extend({ type: z.literal('notify') }),
-  zSetFieldAction.extend({ type: z.literal('set_field') })
+  zSetFieldAction.extend({ type: z.literal('set_field') }),
+  zRecordOptOutAction.extend({ type: z.literal('record_opt_out') })
 ]);
 
 /**
@@ -9063,7 +9096,8 @@ export const zRuleActionInput = z.discriminatedUnion('type', [
   zEnrollActionInput.extend({ type: z.literal('enroll') }),
   zHttpActionInput.extend({ type: z.literal('http') }),
   zNotifyActionInput.extend({ type: z.literal('notify') }),
-  zSetFieldActionInput.extend({ type: z.literal('set_field') })
+  zSetFieldActionInput.extend({ type: z.literal('set_field') }),
+  zRecordOptOutActionInput.extend({ type: z.literal('record_opt_out') })
 ]);
 
 /**
