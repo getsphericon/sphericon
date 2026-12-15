@@ -5,6 +5,9 @@ build: [2812, 2813, 2814, 2815]
 
 # A rejection of the sender is its own bounce, and suppresses no one
 
+> **Amended by [[0273-the-deliverability-warning-is-the-cores-and-staff-see-who-to-look-at]]:**
+> Staff see a burst of Sender rejections in the Workspace list; it still neither warns nor freezes.
+
 > Amends [[0011-deliverability-rate-metrics]] (not every permanent bounce counts in the Bounce rate, and
 > the core raises a Needs attention item about rejected mail),
 > [[0186-a-run-of-soft-bounces-suppresses-a-destination]] (which codes are the recipient's) and

@@ -4,6 +4,10 @@ status: accepted
 
 # Staff console and abuse detector: one EE feature on the suspension mechanism
 
+> **Amended by [[0273-the-deliverability-warning-is-the-cores-and-staff-see-who-to-look-at]]:**
+> the warning tier is a core item of Needs attention; the detector only freezes, and Staff see three
+> more signals in the Workspace list.
+
 > **Amended by [[0060-an-instance-runs-in-one-mode]]:** the Staff surface needs the `saas` Mode as
 > well as the `staff` license feature; in `selfhosted` it is off even with the key.
 >
