@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -24,7 +25,7 @@ import (
 // checks that one comes before).
 func validateSetField(st *automationstep.Step, s automationstep.SetField) error {
 	if s.Field == "" {
-		return refuse(st, "a set field step names the custom field it sets")
+		return refuseAt(st, fieldname.Field, "a set field step names the custom field it sets")
 	}
 	switch s.Value.Kind {
 	case ruleaction.Literal, ruleaction.Clear:

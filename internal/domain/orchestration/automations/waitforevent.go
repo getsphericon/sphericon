@@ -41,7 +41,7 @@ import (
 // checkStepMessages', and its unknown path is Publish's (checkUnknownPaths).
 func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent) error {
 	if w.TimeoutSeconds < automationversionbounds.WaitForEventTimeoutMin {
-		return refuse(st, fmt.Sprintf("the timeout is %d seconds, and a wait for event waits at least %d", w.TimeoutSeconds, automationversionbounds.WaitForEventTimeoutMin))
+		return refuseAt(st, fieldname.TimeoutSeconds, fmt.Sprintf("the timeout is %d seconds, and a wait for event waits at least %d", w.TimeoutSeconds, automationversionbounds.WaitForEventTimeoutMin))
 	}
 	if err := validateStepName(st, w.Name); err != nil {
 		return err

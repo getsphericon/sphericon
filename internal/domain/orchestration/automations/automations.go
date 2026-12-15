@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -134,13 +135,22 @@ func refuse(st *automationstep.Step, why string) error {
 	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why), why: why}
 }
 
+// refuseAt is refuse for a rule about one field of the Step: the refusal is reported against that
+// field (`seconds`, `paths[1].weight`) below the Step's location in the request, where a client
+// shows it under the field's input.
+func refuseAt(st *automationstep.Step, at, why string) error {
+	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why), why: why, at: at}
+}
+
 // stepRefusalError is ErrInvalidStep of one Step, which its detail names by its id and kind, reported
 // against the request field at the Step's location once the save placed it ("" before). A bound of
 // the contract a part of the Step breaks is the kernel's refusal instead (bound, refuseStep), in its
 // one form, reported against the part's field within the Step's (boundAt).
 type stepRefusalError struct {
-	step   automationstep.ID
-	field  string
+	step  automationstep.ID
+	field string
+	// at is the field of the Step the refusal is about, "" for the Step as a whole.
+	at     string
 	detail string
 	// why is the detail without the Step's name: what a refusal placed at the Step says, beside the
 	// Step it is shown with.
@@ -180,7 +190,11 @@ func (e *stepRefusalError) refusal() error {
 	case e.field == "":
 		return ErrInvalidStep.With(e.detail)
 	}
-	return ErrInvalidStep.Reason(e.field, e.why, validation.Message(ErrInvalidStep.With(e.detail)))
+	field := e.field
+	if e.at != "" {
+		field += "." + e.at
+	}
+	return ErrInvalidStep.Reason(field, e.why, validation.Message(ErrInvalidStep.With(e.detail)))
 }
 
 // contentRefusal is the refusal of the step's content, each field at its path within the Step's
@@ -287,7 +301,7 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 		}
 	case automationstep.Wait:
 		if s.Seconds < automationversionbounds.WaitSecondsMin {
-			return refuse(st, fmt.Sprintf("a wait lasts at least %d seconds", automationversionbounds.WaitSecondsMin))
+			return refuseAt(st, fieldname.Seconds, fmt.Sprintf("a wait lasts at least %d seconds", automationversionbounds.WaitSecondsMin))
 		}
 	case automationstep.WaitUntil:
 		if err := checkUntil(s.Until); err != nil {
@@ -295,11 +309,11 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 		}
 	case automationstep.Tagging:
 		if utf8.RuneCountInString(strings.TrimSpace(s.TagName())) < automationversionbounds.TagStepTagMinLength {
-			return refuse(st, "a tag step needs a tag name")
+			return refuseAt(st, fieldname.Tag, "a tag step needs a tag name")
 		}
 	case automationstep.Enroll:
 		if s.AutomationID < 1 {
-			return refuse(st, "an enroll step names the automation to enroll in")
+			return refuseAt(st, fieldname.AutomationID, "an enroll step names the automation to enroll in")
 		}
 	case automationstep.SetField:
 		if err := validateSetField(st, s); err != nil {
@@ -377,7 +391,7 @@ func validateBranch(st *automationstep.Step, b automationstep.Branch) error {
 	}
 	for i, p := range b.Paths {
 		if !p.Condition.Tests() {
-			return refuse(st, fmt.Sprintf("path %d has no condition", i+1))
+			return refuseAt(st, fieldpath.Index(fieldname.Paths, i)+"."+fieldname.Condition, fmt.Sprintf("path %d has no condition", i+1))
 		}
 	}
 	return nil
@@ -689,12 +703,12 @@ func validateSplit(st *automationstep.Step, sp automationstep.Split) error {
 		return refuse(st, fmt.Sprintf("a split has %d to %d paths, this one has %d", automationversionbounds.SplitPathsMinItems, automationversionbounds.SplitPathsMaxItems, n))
 	}
 	if d := sp.ConversionWindowDays; d < automationversionbounds.SplitConversionWindowMin || d > automationversionbounds.SplitConversionWindowMax {
-		return refuse(st, fmt.Sprintf("the conversion window is %d days, and a split's is %d to %d", d, automationversionbounds.SplitConversionWindowMin, automationversionbounds.SplitConversionWindowMax))
+		return refuseAt(st, fieldname.ConversionWindowDays, fmt.Sprintf("the conversion window is %d days, and a split's is %d to %d", d, automationversionbounds.SplitConversionWindowMin, automationversionbounds.SplitConversionWindowMax))
 	}
 	sum := 0
 	for i, p := range sp.Paths {
 		if p.Weight < automationversionbounds.SplitWeightMin {
-			return refuse(st, fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, automationversionbounds.SplitWeightMin, p.Weight))
+			return refuseAt(st, fieldpath.Index(fieldname.Paths, i)+"."+fieldname.Weight, fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, automationversionbounds.SplitWeightMin, p.Weight))
 		}
 		sum += p.Weight
 	}
@@ -1306,11 +1320,11 @@ func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps a
 	held := lo.SliceToMap(found, func(a *ent.Automation) (int64, *ent.Automation) { return a.ID, a })
 	for id, st := range named {
 		if id == self {
-			return refuse(st, "an enroll step cannot enroll the Contact in its own automation")
+			return refuseAt(st, fieldname.AutomationID, "an enroll step cannot enroll the Contact in its own automation")
 		}
 		target, ok := held[id]
 		if !ok {
-			return refuse(st, fmt.Sprintf("automation %d not found", id))
+			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d not found", id))
 		}
 		if err := refuseDated(st, target); err != nil {
 			return err
@@ -1323,7 +1337,7 @@ func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps a
 // the target.
 func refuseDated(st *automationstep.Step, target *ent.Automation) error {
 	if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
-		return refuse(st, fmt.Sprintf("automation %q starts on a date, and an enroll step cannot enroll the Contact in it", target.Name))
+		return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %q starts on a date, and an enroll step cannot enroll the Contact in it", target.Name))
 	}
 	return nil
 }
@@ -1642,7 +1656,7 @@ func (v versioned) checkEnrollTargetsKept(ctx context.Context, ts *ent.Scoped, s
 	for id, st := range named {
 		target, ok := kept[id]
 		if !ok {
-			return refuse(st, fmt.Sprintf("automation %d is archived", id))
+			return refuseAt(st, fieldname.AutomationID, fmt.Sprintf("automation %d is archived", id))
 		}
 		if err := refuseDated(st, target); err != nil {
 			return err
