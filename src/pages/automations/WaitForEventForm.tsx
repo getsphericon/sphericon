@@ -202,7 +202,6 @@ function MatchersField() {
   const refusals = useRefusals()
   return (
     <MatcherListControl
-      onBlur={field.handleBlur}
       label={t(($) => $.automations.waitForEvent.matchersLabel)}
       itemLabel={(number) => t(($) => $.automations.waitForEvent.matcherNumbered, { number })}
       description={t(($) => $.automations.waitForEvent.matchersHint)}

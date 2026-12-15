@@ -1,7 +1,7 @@
 import { Checkbox, Input, ScrollArea, Stack, Text, TextInput } from '@mantine/core'
 import { IconSearch } from '@tabler/icons-react'
 import { useState } from 'react'
-import type { FocusEventHandler, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useBoundField } from '../../forms/useBoundField.ts'
@@ -18,13 +18,11 @@ export function ScopePicker<Scope extends string>({
   value,
   onChange,
   error,
-  onBlur,
 }: {
   label: string
   options: readonly Scope[]
   value: Scope[]
   onChange: (scopes: Scope[]) => void
-  onBlur?: FocusEventHandler
   error?: ReactNode
 }) {
   const { t } = useTranslation()
@@ -41,7 +39,7 @@ export function ScopePicker<Scope extends string>({
   }
 
   return (
-    <Input.Wrapper label={label} error={error} onBlur={onBlur}>
+    <Input.Wrapper label={label} error={error}>
       <TextInput
         mt="xs"
         aria-label={t(($) => $.settings.scopePicker.filter)}
@@ -97,12 +95,6 @@ export function ScopePicker<Scope extends string>({
 export function ScopePickerField(props: { label: string; options: readonly string[] }) {
   const { field, error } = useBoundField<string[]>()
   return (
-    <ScopePicker
-      {...props}
-      onBlur={field.handleBlur}
-      value={field.state.value}
-      onChange={field.handleChange}
-      error={error}
-    />
+    <ScopePicker {...props} value={field.state.value} onChange={field.handleChange} error={error} />
   )
 }

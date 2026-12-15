@@ -38,7 +38,6 @@ export function FromAddressInputs({ verifiedDomains }: { verifiedDomains: string
         disabled={options.length === 0}
         value={local}
         onChange={(event) => setFrom(event.currentTarget.value, domain)}
-        onBlur={field.handleBlur}
         error={error}
       />
       <Select

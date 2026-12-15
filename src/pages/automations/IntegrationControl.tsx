@@ -35,7 +35,6 @@ export function IntegrationControl({ channel }: { channel: IntegrationChannel })
       name={field.name}
       value={field.state.value ?? DEFAULT_INTEGRATION}
       onChange={(picked) => field.handleChange(picked === DEFAULT_INTEGRATION ? null : picked)}
-      onBlur={field.handleBlur}
       error={error}
     />
   )
