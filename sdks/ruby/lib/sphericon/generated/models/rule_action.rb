@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RemoveTagAction
+      # Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RemoveTagAction, SetFieldAction
       class RuleAction
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -58,6 +58,15 @@ module Sphericon
           @backing_store.set("RemoveTagAction", value)
         end
 
+        # Composed type representation for type SetFieldAction
+        def set_field_action
+          @backing_store.get("SetFieldAction")
+        end
+
+        def set_field_action=(value)
+          @backing_store.set("SetFieldAction", value)
+        end
+
         # Instantiates a new RuleAction and sets the default values.
         # @return a void
         def initialize
@@ -82,12 +91,15 @@ module Sphericon
             result.notify_action = Sphericon::Generated::Models::NotifyAction.new
           elsif mapping_value&.downcase == "remove_tag".downcase
             result.remove_tag_action = Sphericon::Generated::Models::RemoveTagAction.new
+          elsif mapping_value&.downcase == "set_field".downcase
+            result.set_field_action = Sphericon::Generated::Models::SetFieldAction.new
           else
             result.apply_tag_action = Sphericon::Generated::Models::ApplyTagAction.new
             result.enroll_action = Sphericon::Generated::Models::EnrollAction.new
             result.http_action = Sphericon::Generated::Models::HttpAction.new
             result.notify_action = Sphericon::Generated::Models::NotifyAction.new
             result.remove_tag_action = Sphericon::Generated::Models::RemoveTagAction.new
+            result.set_field_action = Sphericon::Generated::Models::SetFieldAction.new
           end
           result
         end
@@ -95,7 +107,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ApplyTagAction"), @backing_store.get("EnrollAction"), @backing_store.get("HttpAction"), @backing_store.get("NotifyAction"), @backing_store.get("RemoveTagAction")) if @backing_store.get("ApplyTagAction") || @backing_store.get("EnrollAction") || @backing_store.get("HttpAction") || @backing_store.get("NotifyAction") || @backing_store.get("RemoveTagAction")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ApplyTagAction"), @backing_store.get("EnrollAction"), @backing_store.get("HttpAction"), @backing_store.get("NotifyAction"), @backing_store.get("RemoveTagAction"), @backing_store.get("SetFieldAction")) if @backing_store.get("ApplyTagAction") || @backing_store.get("EnrollAction") || @backing_store.get("HttpAction") || @backing_store.get("NotifyAction") || @backing_store.get("RemoveTagAction") || @backing_store.get("SetFieldAction")
 
           {}
         end
@@ -106,7 +118,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("ApplyTagAction"), @backing_store.get("EnrollAction"), @backing_store.get("HttpAction"), @backing_store.get("NotifyAction"), @backing_store.get("RemoveTagAction")].compact
+          composed_values = [@backing_store.get("ApplyTagAction"), @backing_store.get("EnrollAction"), @backing_store.get("HttpAction"), @backing_store.get("NotifyAction"), @backing_store.get("RemoveTagAction"), @backing_store.get("SetFieldAction")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

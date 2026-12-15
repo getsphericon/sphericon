@@ -4342,6 +4342,8 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 		siteapiRuleActionType = site.RuleActionTypeNotify
 	case ruleaction.RemoveTag:
 		siteapiRuleActionType = site.RuleActionTypeRemoveTag
+	case ruleaction.SetField:
+		siteapiRuleActionType = site.RuleActionTypeSetField
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

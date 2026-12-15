@@ -11,11 +11,12 @@ if TYPE_CHECKING:
     from .http_action import HttpAction
     from .notify_action import NotifyAction
     from .remove_tag_action import RemoveTagAction
+    from .set_field_action import SetFieldAction
 
 @dataclass
 class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RemoveTagAction
+    Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RemoveTagAction, SetFieldAction
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -30,6 +31,8 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
     notify_action: Optional[NotifyAction] = None
     # Composed type representation for type RemoveTagAction
     remove_tag_action: Optional[RemoveTagAction] = None
+    # Composed type representation for type SetFieldAction
+    set_field_action: Optional[SetFieldAction] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> RuleAction:
@@ -66,6 +69,10 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
             from .remove_tag_action import RemoveTagAction
 
             result.remove_tag_action = RemoveTagAction()
+        elif mapping_value and mapping_value.casefold() == "set_field".casefold():
+            from .set_field_action import SetFieldAction
+
+            result.set_field_action = SetFieldAction()
         return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
@@ -78,6 +85,7 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
         from .http_action import HttpAction
         from .notify_action import NotifyAction
         from .remove_tag_action import RemoveTagAction
+        from .set_field_action import SetFieldAction
 
         if self.apply_tag_action:
             return self.apply_tag_action.get_field_deserializers()
@@ -89,6 +97,8 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
             return self.notify_action.get_field_deserializers()
         if self.remove_tag_action:
             return self.remove_tag_action.get_field_deserializers()
+        if self.set_field_action:
+            return self.set_field_action.get_field_deserializers()
         return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
@@ -109,5 +119,7 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.notify_action)
         elif self.remove_tag_action is not None:
             writer.write_object_value(None, self.remove_tag_action)
+        elif self.set_field_action is not None:
+            writer.write_object_value(None, self.set_field_action)
     
 

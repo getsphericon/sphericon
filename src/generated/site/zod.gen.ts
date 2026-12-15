@@ -2473,17 +2473,6 @@ export const zRevisionInput = z.strictObject({
 });
 
 /**
- * One Action of a Rule, run in order when the Rule fires, by `type`
- */
-export const zRuleAction = z.discriminatedUnion('type', [
-  zApplyTagAction.extend({ type: z.literal('apply_tag') }),
-  zRemoveTagAction.extend({ type: z.literal('remove_tag') }),
-  zEnrollAction.extend({ type: z.literal('enroll') }),
-  zHttpAction.extend({ type: z.literal('http') }),
-  zNotifyAction.extend({ type: z.literal('notify') })
-]);
-
-/**
  * How one Action of a Firing ended
  */
 export const zRuleActionStatus = z.enum([
@@ -2501,7 +2490,8 @@ export const zRuleActionType = z.enum([
   'remove_tag',
   'enroll',
   'http',
-  'notify'
+  'notify',
+  'set_field'
 ]);
 
 /**
@@ -2802,6 +2792,47 @@ export const zSesCompatibleConfigInput = z.object({
 });
 
 /**
+ * A Set field that removes the Custom field's value from the Contact
+ */
+export const zSetFieldClear = z.object({
+  kind: z.enum(['clear'])
+});
+
+/**
+ * A Set field that removes the value, as a request writes it
+ */
+export const zSetFieldClearInput = z.object({
+  kind: z.enum(['clear'])
+});
+
+/**
+ * A Set field's literal: a JSON value the Custom field's type reads. A boolean field reads a
+ * boolean, a number field a number, a string field a string and a datetime field a string in an
+ * ISO form; a value of another type, an object, a list and null are refused on save.
+ */
+export const zSetFieldLiteral = z.object({
+  kind: z.enum(['literal']),
+  value: z.unknown()
+});
+
+/**
+ * A Set field's literal, as a request writes it
+ */
+export const zSetFieldLiteralInput = z.object({
+  kind: z.enum(['literal']),
+  value: z.unknown()
+});
+
+/**
+ * How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated
+ */
+export const zSetFieldValueKind = z.enum([
+  'literal',
+  'clear',
+  'property'
+]);
+
+/**
  * Set the Workspace's Tracking domain
  */
 export const zSetTrackingDomainInput = z.strictObject({
@@ -2841,17 +2872,6 @@ export const zHttpActionInput = z.object({
   secret: zSigningSecret.exactOptional(),
   clearSecret: z.boolean().exactOptional()
 });
-
-/**
- * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
- */
-export const zRuleActionInput = z.discriminatedUnion('type', [
-  zApplyTagActionInput.extend({ type: z.literal('apply_tag') }),
-  zRemoveTagActionInput.extend({ type: z.literal('remove_tag') }),
-  zEnrollActionInput.extend({ type: z.literal('enroll') }),
-  zHttpActionInput.extend({ type: z.literal('http') }),
-  zNotifyActionInput.extend({ type: z.literal('notify') })
-]);
 
 /**
  * How many people work at the User's organization (second question)
@@ -4282,6 +4302,10 @@ export const zSiteRuleAction = z.object({
   automationId: zEntityId.nullable(),
   membershipIds: z.array(zEntityId),
   text: z.string().max(1000),
+  field: z.string(),
+  valueKind: zSetFieldValueKind,
+  literal: z.unknown().exactOptional(),
+  propertyKey: z.string(),
   id: z.string(),
   url: z.string(),
   body: z.string(),
@@ -4308,6 +4332,10 @@ export const zSiteRuleActionEdit = z.strictObject({
   automationId: zEntityId.nullable(),
   membershipIds: z.array(zEntityId),
   text: z.string().max(1000),
+  field: z.string(),
+  valueKind: zSetFieldValueKind,
+  literal: z.unknown().exactOptional(),
+  propertyKey: z.string(),
   id: z.string(),
   url: z.string(),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5),
@@ -4331,6 +4359,10 @@ export const zSiteRuleActionFields = z.object({
   automationId: zEntityId.nullable().default(null),
   membershipIds: z.array(zEntityId).default([]),
   text: z.string().max(1000).default(''),
+  field: z.string().default(''),
+  valueKind: zSetFieldValueKind.default('literal'),
+  literal: z.unknown().exactOptional(),
+  propertyKey: z.string().default(''),
   id: z.string().default(''),
   url: z.string().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).default([]),
@@ -4349,6 +4381,10 @@ export const zSiteRuleActionInput = z.strictObject({
   automationId: zEntityId.nullish().default(null),
   membershipIds: z.array(zEntityId).optional().default([]),
   text: z.string().max(1000).optional().default(''),
+  field: z.string().optional().default(''),
+  valueKind: zSetFieldValueKind.optional().default('literal'),
+  literal: z.unknown().exactOptional(),
+  propertyKey: z.string().optional().default(''),
   id: z.string().optional().default(''),
   url: z.string().optional().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).optional().default([]),
@@ -8137,6 +8173,49 @@ export const zRulePropertyLeaf = z.object({
 });
 
 /**
+ * A Set field that copies one property of an Event: whose it is in `subject`, its key in a field
+ * of its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where
+ * the Event lacks the property, the Action is skipped with `no_property`; where the Custom
+ * field's type does not read the value, with `type_mismatch`.
+ */
+export const zSetFieldProperty = z.object({
+  kind: z.enum(['property']),
+  subject: zRulePropertySource,
+  key: z.string()
+});
+
+/**
+ * What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
+ */
+export const zSetFieldValue = z.discriminatedUnion('kind', [
+  zSetFieldLiteral.extend({ kind: z.literal('literal') }),
+  zSetFieldClear.extend({ kind: z.literal('clear') }),
+  zSetFieldProperty.extend({ kind: z.literal('property') })
+]);
+
+/**
+ * An Action that gives one Custom field of the Contact a value, or clears it. It never creates a
+ * Custom field and never writes a core attribute.
+ */
+export const zSetFieldAction = z.object({
+  type: z.enum(['set_field']),
+  field: z.string(),
+  value: zSetFieldValue
+});
+
+/**
+ * One Action of a Rule, run in order when the Rule fires, by `type`
+ */
+export const zRuleAction = z.discriminatedUnion('type', [
+  zApplyTagAction.extend({ type: z.literal('apply_tag') }),
+  zRemoveTagAction.extend({ type: z.literal('remove_tag') }),
+  zEnrollAction.extend({ type: z.literal('enroll') }),
+  zHttpAction.extend({ type: z.literal('http') }),
+  zNotifyAction.extend({ type: z.literal('notify') }),
+  zSetFieldAction.extend({ type: z.literal('set_field') })
+]);
+
+/**
  * The Event that fired a Rule, whose properties a property test reads
  */
 export const zTriggerSourceInput = z.strictObject({
@@ -8180,6 +8259,46 @@ export const zRulePropertyLeafInput = z.strictObject({
   key: z.string(),
   test: zPropertyTestInput
 });
+
+/**
+ * A Set field that copies one property of an Event, as a request writes it
+ */
+export const zSetFieldPropertyInput = z.object({
+  kind: z.enum(['property']),
+  subject: zRulePropertySourceInput,
+  key: z.string()
+});
+
+/**
+ * What a Set field writes, by `kind`, as a request writes it
+ */
+export const zSetFieldValueInput = z.discriminatedUnion('kind', [
+  zSetFieldLiteralInput.extend({ kind: z.literal('literal') }),
+  zSetFieldClearInput.extend({ kind: z.literal('clear') }),
+  zSetFieldPropertyInput.extend({ kind: z.literal('property') })
+]);
+
+/**
+ * An Action that sets a Custom field, as a request writes it. A key the catalogue has no field
+ * of, and a literal the field's type does not read, are refused.
+ */
+export const zSetFieldActionInput = z.object({
+  type: z.enum(['set_field']),
+  field: z.string(),
+  value: zSetFieldValueInput
+});
+
+/**
+ * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
+ */
+export const zRuleActionInput = z.discriminatedUnion('type', [
+  zApplyTagActionInput.extend({ type: z.literal('apply_tag') }),
+  zRemoveTagActionInput.extend({ type: z.literal('remove_tag') }),
+  zEnrollActionInput.extend({ type: z.literal('enroll') }),
+  zHttpActionInput.extend({ type: z.literal('http') }),
+  zNotifyActionInput.extend({ type: z.literal('notify') }),
+  zSetFieldActionInput.extend({ type: z.literal('set_field') })
+]);
 
 /**
  * A Twilio account that sends with an API key, without its secret

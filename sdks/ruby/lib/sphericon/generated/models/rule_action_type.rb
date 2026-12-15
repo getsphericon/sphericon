@@ -9,7 +9,8 @@ module Sphericon
         Remove_tag: "remove_tag",
         Enroll: "enroll",
         Http: "http",
-        Notify: "notify"
+        Notify: "notify",
+        Set_field: "set_field"
       }.freeze
     end
   end

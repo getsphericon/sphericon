@@ -12,7 +12,8 @@ public enum RuleActionType implements ValuedEnum {
     Remove_tag("remove_tag"),
     Enroll("enroll"),
     Http("http"),
-    Notify("notify");
+    Notify("notify"),
+    Set_field("set_field");
     public final String value;
     RuleActionType(final String value) {
         this.value = value;
@@ -28,6 +29,7 @@ public enum RuleActionType implements ValuedEnum {
             case "enroll": return Enroll;
             case "http": return Http;
             case "notify": return Notify;
+            case "set_field": return Set_field;
             default: return null;
         }
     }

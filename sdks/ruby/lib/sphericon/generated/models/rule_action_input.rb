@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput
+      # Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput, SetFieldActionInput
       class RuleActionInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -58,6 +58,15 @@ module Sphericon
           @backing_store.set("RemoveTagActionInput", value)
         end
 
+        # Composed type representation for type SetFieldActionInput
+        def set_field_action_input
+          @backing_store.get("SetFieldActionInput")
+        end
+
+        def set_field_action_input=(value)
+          @backing_store.set("SetFieldActionInput", value)
+        end
+
         # Instantiates a new RuleActionInput and sets the default values.
         # @return a void
         def initialize
@@ -82,12 +91,15 @@ module Sphericon
             result.notify_action_input = Sphericon::Generated::Models::NotifyActionInput.new
           elsif mapping_value&.downcase == "remove_tag".downcase
             result.remove_tag_action_input = Sphericon::Generated::Models::RemoveTagActionInput.new
+          elsif mapping_value&.downcase == "set_field".downcase
+            result.set_field_action_input = Sphericon::Generated::Models::SetFieldActionInput.new
           else
             result.apply_tag_action_input = Sphericon::Generated::Models::ApplyTagActionInput.new
             result.enroll_action_input = Sphericon::Generated::Models::EnrollActionInput.new
             result.http_action_input = Sphericon::Generated::Models::HttpActionInput.new
             result.notify_action_input = Sphericon::Generated::Models::NotifyActionInput.new
             result.remove_tag_action_input = Sphericon::Generated::Models::RemoveTagActionInput.new
+            result.set_field_action_input = Sphericon::Generated::Models::SetFieldActionInput.new
           end
           result
         end
@@ -95,7 +107,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ApplyTagActionInput"), @backing_store.get("EnrollActionInput"), @backing_store.get("HttpActionInput"), @backing_store.get("NotifyActionInput"), @backing_store.get("RemoveTagActionInput")) if @backing_store.get("ApplyTagActionInput") || @backing_store.get("EnrollActionInput") || @backing_store.get("HttpActionInput") || @backing_store.get("NotifyActionInput") || @backing_store.get("RemoveTagActionInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ApplyTagActionInput"), @backing_store.get("EnrollActionInput"), @backing_store.get("HttpActionInput"), @backing_store.get("NotifyActionInput"), @backing_store.get("RemoveTagActionInput"), @backing_store.get("SetFieldActionInput")) if @backing_store.get("ApplyTagActionInput") || @backing_store.get("EnrollActionInput") || @backing_store.get("HttpActionInput") || @backing_store.get("NotifyActionInput") || @backing_store.get("RemoveTagActionInput") || @backing_store.get("SetFieldActionInput")
 
           {}
         end
@@ -106,7 +118,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("ApplyTagActionInput"), @backing_store.get("EnrollActionInput"), @backing_store.get("HttpActionInput"), @backing_store.get("NotifyActionInput"), @backing_store.get("RemoveTagActionInput")].compact
+          composed_values = [@backing_store.get("ApplyTagActionInput"), @backing_store.get("EnrollActionInput"), @backing_store.get("HttpActionInput"), @backing_store.get("NotifyActionInput"), @backing_store.get("RemoveTagActionInput"), @backing_store.get("SetFieldActionInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

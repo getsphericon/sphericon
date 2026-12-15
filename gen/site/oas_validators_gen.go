@@ -15046,6 +15046,8 @@ func (s RuleActionType) Validate() error {
 		return nil
 	case "notify":
 		return nil
+	case "set_field":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -16838,6 +16840,19 @@ func (s SesEndpoint) Validate() error {
 		return errors.Wrap(err, "string")
 	}
 	return nil
+}
+
+func (s SetFieldValueKind) Validate() error {
+	switch s {
+	case "literal":
+		return nil
+	case "clear":
+		return nil
+	case "property":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *SetTrackingDomainInput) Validate() error {
@@ -25545,6 +25560,17 @@ func (s *SiteRuleAction) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ValueKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "valueKind",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Headers == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -25644,6 +25670,17 @@ func (s *SiteRuleActionEdit) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "text",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ValueKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "valueKind",
 			Error: err,
 		})
 	}
@@ -25759,6 +25796,24 @@ func (s *SiteRuleActionInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "text",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ValueKind.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "valueKind",
 			Error: err,
 		})
 	}

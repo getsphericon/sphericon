@@ -1895,6 +1895,9 @@ func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAct
 		case ruleaction.Notify:
 			return externalapi.RuleAction{OneOf: externalapi.NewNotifyActionRuleActionSum(externalapi.NotifyAction{
 				Type: externalapi.NotifyActionTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](a.MembershipIDs), Text: a.Text})}
+		case ruleaction.SetField:
+			return externalapi.RuleAction{OneOf: externalapi.NewSetFieldActionRuleActionSum(externalapi.SetFieldAction{
+				Type: externalapi.SetFieldActionTypeSetField, Field: a.Field, Value: setFieldValue(a.Value)})}
 		}
 		// Masked: the URL, header values and signing secret never leave the server.
 		return externalapi.RuleAction{OneOf: externalapi.NewHttpActionRuleActionSum(externalapi.HttpAction{
@@ -1904,6 +1907,21 @@ func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAct
 			}),
 		})}
 	})
+}
+
+// setFieldValue is what a Set field writes in the arm of its kind: a oneOf is beyond goverter.
+func setFieldValue(v ruleaction.Value) externalapi.SetFieldValue {
+	switch v.Kind {
+	case ruleaction.Literal:
+		return externalapi.SetFieldValue{OneOf: externalapi.NewSetFieldLiteralSetFieldValueSum(externalapi.SetFieldLiteral{
+			Kind: externalapi.SetFieldLiteralKindLiteral, Value: convert.RawOf(v.Literal)})}
+	case ruleaction.Property:
+		return externalapi.SetFieldValue{OneOf: externalapi.NewSetFieldPropertySetFieldValueSum(externalapi.SetFieldProperty{
+			Kind: externalapi.SetFieldPropertyKindProperty, Key: v.Key,
+			Subject: externalapi.RulePropertySource{OneOf: externalapi.NewTriggerSourceRulePropertySourceSum(externalapi.TriggerSource{Kind: externalapi.TriggerSourceKindTrigger})}})}
+	case ruleaction.Clear:
+	}
+	return externalapi.SetFieldValue{OneOf: externalapi.NewSetFieldClearSetFieldValueSum(externalapi.SetFieldClear{Kind: externalapi.SetFieldClearKindClear})}
 }
 
 func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {

@@ -83,7 +83,8 @@ func (m *Module) Tag(ctx context.Context, l *ent.WorkspaceLocked, name string) e
 // CustomFieldRetype checks that nothing holds the Custom field key against a retype to type t, in
 // Definition use: a Segment, a kept Rule and an armed Broadcast that test it with a Condition leaf
 // a field of type t does not take, whose Conditions would stop compiling (ADR 0006), or that name
-// it in an event test's filter (ADR 0153), and a kept Automation whose live version's or draft's
+// it in an event test's filter (ADR 0153), a kept Rule that sets it with a Set field, whatever t is
+// (ADR 0125), and a kept Automation whose live version's or draft's
 // date Trigger or Wait until waits on its date (ADR 0126), whose Trigger filter names it (ADR 0133)
 // or whose Branch's Condition tests it with such a leaf or names
 // it in an event test's filter (ADR 0124, ADR 0153). A Custom field

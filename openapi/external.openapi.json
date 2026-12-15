@@ -30352,6 +30352,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyAction"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldAction"
           }
         ],
         "discriminator": {
@@ -30361,7 +30364,8 @@
             "remove_tag": "#/components/schemas/RemoveTagAction",
             "enroll": "#/components/schemas/EnrollAction",
             "http": "#/components/schemas/HttpAction",
-            "notify": "#/components/schemas/NotifyAction"
+            "notify": "#/components/schemas/NotifyAction",
+            "set_field": "#/components/schemas/SetFieldAction"
           }
         },
         "description": "One Action of a Rule, run in order when the Rule fires, by `type`"
@@ -30383,6 +30387,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyActionInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldActionInput"
           }
         ],
         "discriminator": {
@@ -30392,7 +30399,8 @@
             "remove_tag": "#/components/schemas/RemoveTagActionInput",
             "enroll": "#/components/schemas/EnrollActionInput",
             "http": "#/components/schemas/HttpActionInput",
-            "notify": "#/components/schemas/NotifyActionInput"
+            "notify": "#/components/schemas/NotifyActionInput",
+            "set_field": "#/components/schemas/SetFieldActionInput"
           }
         },
         "description": "One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused."
@@ -30424,7 +30432,7 @@
       },
       "RuleActionType": {
         "type": "string",
-        "enum": ["apply_tag", "remove_tag", "enroll", "http", "notify"],
+        "enum": ["apply_tag", "remove_tag", "enroll", "http", "notify", "set_field"],
         "description": "Kind of Rule action"
       },
       "RuleActivityState": {
@@ -32290,6 +32298,183 @@
           }
         ],
         "additionalProperties": false
+      },
+      "SetFieldAction": {
+        "type": "object",
+        "required": ["type", "field", "value"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["set_field"]
+          },
+          "field": {
+            "type": "string",
+            "description": "The Custom field's key, one of the Workspace's catalogue"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SetFieldValue",
+            "description": "What it writes"
+          }
+        },
+        "description": "An Action that gives one Custom field of the Contact a value, or clears it. It never creates a\nCustom field and never writes a core attribute."
+      },
+      "SetFieldActionInput": {
+        "type": "object",
+        "required": ["type", "field", "value"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["set_field"]
+          },
+          "field": {
+            "type": "string",
+            "description": "The Custom field's key, one of the Workspace's catalogue"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SetFieldValueInput",
+            "description": "What it writes"
+          }
+        },
+        "description": "An Action that sets a Custom field, as a request writes it. A key the catalogue has no field\nof, and a literal the field's type does not read, are refused.",
+        "additionalProperties": false
+      },
+      "SetFieldClear": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["clear"]
+          }
+        },
+        "description": "A Set field that removes the Custom field's value from the Contact"
+      },
+      "SetFieldClearInput": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["clear"]
+          }
+        },
+        "description": "A Set field that removes the value, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldLiteral": {
+        "type": "object",
+        "required": ["kind", "value"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["literal"]
+          },
+          "value": {
+            "description": "The value to write, as the author saved it",
+            "x-untrusted": true
+          }
+        },
+        "description": "A Set field's literal: a JSON value the Custom field's type reads. A boolean field reads a\nboolean, a number field a number, a string field a string and a datetime field a string in an\nISO form; a value of another type, an object, a list and null are refused on save."
+      },
+      "SetFieldLiteralInput": {
+        "type": "object",
+        "required": ["kind", "value"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["literal"]
+          },
+          "value": {
+            "description": "The value to write: a JSON value the Custom field's type reads, with no coercion (`\"42\"` is\nno number)"
+          }
+        },
+        "description": "A Set field's literal, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldProperty": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/RulePropertySource",
+            "description": "Whose property it is"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field that copies one property of an Event: whose it is in `subject`, its key in a field\nof its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where\nthe Event lacks the property, the Action is skipped with `no_property`; where the Custom\nfield's type does not read the value, with `type_mismatch`."
+      },
+      "SetFieldPropertyInput": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/RulePropertySourceInput",
+            "description": "Whose property it is: a Rule admits only `trigger`, the Event it fired on"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field that copies one property of an Event, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldValue": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteral"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClear"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldProperty"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteral",
+            "clear": "#/components/schemas/SetFieldClear",
+            "property": "#/components/schemas/SetFieldProperty"
+          }
+        },
+        "description": "What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event"
+      },
+      "SetFieldValueInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteralInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClearInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldPropertyInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteralInput",
+            "clear": "#/components/schemas/SetFieldClearInput",
+            "property": "#/components/schemas/SetFieldPropertyInput"
+          }
+        },
+        "description": "What a Set field writes, by `kind`, as a request writes it"
       },
       "SetTrackingDomainInput": {
         "type": "object",

@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput
+ * Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput, SetFieldActionInput
 */
 class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -47,6 +47,8 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setNotifyActionInput(new NotifyActionInput());
             } else if ('remove_tag' === $mappingValue) {
                 $result->setRemoveTagActionInput(new RemoveTagActionInput());
+            } else if ('set_field' === $mappingValue) {
+                $result->setSetFieldActionInput(new SetFieldActionInput());
             }
         }
         return $result;
@@ -99,6 +101,8 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getNotifyActionInput()->getFieldDeserializers();
         } else if ($this->getRemoveTagActionInput() !== null) {
             return $this->getRemoveTagActionInput()->getFieldDeserializers();
+        } else if ($this->getSetFieldActionInput() !== null) {
+            return $this->getSetFieldActionInput()->getFieldDeserializers();
         }
         return [];
     }
@@ -140,6 +144,18 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the SetFieldActionInput property value. Composed type representation for type SetFieldActionInput
+     * @return SetFieldActionInput|null
+    */
+    public function getSetFieldActionInput(): ?SetFieldActionInput {
+        $val = $this->getBackingStore()->get('setFieldActionInput');
+        if (is_null($val) || $val instanceof SetFieldActionInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'setFieldActionInput'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -154,6 +170,8 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getNotifyActionInput());
         } else if ($this->getRemoveTagActionInput() !== null) {
             $writer->writeObjectValue(null, $this->getRemoveTagActionInput());
+        } else if ($this->getSetFieldActionInput() !== null) {
+            $writer->writeObjectValue(null, $this->getSetFieldActionInput());
         }
     }
 
@@ -203,6 +221,14 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setRemoveTagActionInput(?RemoveTagActionInput $value): void {
         $this->getBackingStore()->set('removeTagActionInput', $value);
+    }
+
+    /**
+     * Sets the SetFieldActionInput property value. Composed type representation for type SetFieldActionInput
+     * @param SetFieldActionInput|null $value Value to set for the SetFieldActionInput property.
+    */
+    public function setSetFieldActionInput(?SetFieldActionInput $value): void {
+        $this->getBackingStore()->set('setFieldActionInput', $value);
     }
 
 }

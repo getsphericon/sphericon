@@ -1308,6 +1308,8 @@ func (c *InputsImpl) RuleAction(source site.SiteRuleActionInput) ruleaction.Acti
 	ruleactionAction.AutomationID = ruleAutomationIn(source.AutomationId)
 	ruleactionAction.MembershipIDs = ruleMembershipsIn(source.MembershipIds)
 	ruleactionAction.Text = stringIn(source.Text)
+	ruleactionAction.Field = stringIn(source.Field)
+	ruleactionAction.Value = ruleSetValueIn(source)
 	ruleactionAction.ID = stringIn(source.ID)
 	return ruleactionAction
 }
@@ -1324,6 +1326,8 @@ func (c *InputsImpl) RuleActionType(source site.RuleActionType) ruleaction.Type 
 		ruleactionType = ruleaction.Notify
 	case site.RuleActionTypeRemoveTag:
 		ruleactionType = ruleaction.RemoveTag
+	case site.RuleActionTypeSetField:
+		ruleactionType = ruleaction.SetField
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1366,6 +1370,8 @@ func (c *InputsImpl) RuleEditAction(source site.SiteRuleActionEdit) ruleaction.A
 	ruleactionAction.AutomationID = ruleAutomationEditIn(source.AutomationId)
 	ruleactionAction.MembershipIDs = ruleMembershipsIn(source.MembershipIds)
 	ruleactionAction.Text = source.Text
+	ruleactionAction.Field = source.Field
+	ruleactionAction.Value = ruleSetValueEditIn(source)
 	ruleactionAction.ID = source.ID
 	return ruleactionAction
 }

@@ -44,6 +44,7 @@ func resultActionContains(search string) predicate.RuleFiring {
 		ruleaction.Enroll:    "Enroll in automation",
 		ruleaction.HTTP:      "Call a URL",
 		ruleaction.Notify:    "Notify members",
+		ruleaction.SetField:  "Set field",
 	}
 	needle := strings.ToLower(search)
 	return func(s *sql.Selector) {

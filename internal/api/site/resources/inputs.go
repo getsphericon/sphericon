@@ -531,11 +531,13 @@ type Inputs interface {
 	// goverter:map . Call
 	// goverter:map AutomationId AutomationID | ruleAutomationIn
 	// goverter:map MembershipIds MembershipIDs | ruleMembershipsIn
+	// goverter:map . Value | ruleSetValueIn
 	RuleAction(source siteapi.SiteRuleActionInput) ruleaction.Action
 	RuleEditActions(source []siteapi.SiteRuleActionEdit) []ruleaction.Action
 	// goverter:map . Call
 	// goverter:map AutomationId AutomationID | ruleAutomationEditIn
 	// goverter:map MembershipIds MembershipIDs | ruleMembershipsIn
+	// goverter:map . Value | ruleSetValueEditIn
 	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
@@ -967,6 +969,29 @@ func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error)
 // ruleMembershipsIn is the Memberships a notify Action names; the rules module reads them only for
 // that kind.
 func ruleMembershipsIn(ids []siteapi.EntityId) []int64 { return convert.Keys(ids) }
+
+// ruleSetValueIn is what a set_field Action of a request writes, by the kind the console chose; the
+// rules module reads it only for that type. The console copies from the Event the Rule fired on,
+// the one subject a Rule has.
+func ruleSetValueIn(a siteapi.SiteRuleActionInput) ruleaction.Value {
+	return setValueIn(a.ValueKind.Or(siteapi.SetFieldValueKindLiteral), a.Literal, a.PropertyKey.Or(""))
+}
+
+// ruleSetValueEditIn is ruleSetValueIn for an update, which gives every field.
+func ruleSetValueEditIn(a siteapi.SiteRuleActionEdit) ruleaction.Value {
+	return setValueIn(a.ValueKind, a.Literal, a.PropertyKey)
+}
+
+func setValueIn(kind siteapi.SetFieldValueKind, literal jx.Raw, key string) ruleaction.Value {
+	switch kind {
+	case siteapi.SetFieldValueKindClear:
+		return ruleaction.Value{Kind: ruleaction.Clear}
+	case siteapi.SetFieldValueKindProperty:
+		return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: key}
+	case siteapi.SetFieldValueKindLiteral:
+	}
+	return ruleaction.Value{Kind: ruleaction.Literal, Literal: convert.RawValue(literal)}
+}
 
 // ruleActionsPtrIn is the Actions an update replaces, all of them: none removes every one.
 func ruleActionsPtrIn(c Inputs, actions []siteapi.SiteRuleActionEdit) *[]ruleaction.Action {

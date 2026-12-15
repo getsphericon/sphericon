@@ -7620,7 +7620,9 @@ export type RuleAction = ({
   type: 'http';
 } & HttpAction) | ({
   type: 'notify';
-} & NotifyAction);
+} & NotifyAction) | ({
+  type: 'set_field';
+} & SetFieldAction);
 
 /**
  * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
@@ -7635,7 +7637,9 @@ export type RuleActionInput = ({
   type: 'http';
 } & HttpActionInput) | ({
   type: 'notify';
-} & NotifyActionInput);
+} & NotifyActionInput) | ({
+  type: 'set_field';
+} & SetFieldActionInput);
 
 /**
  * What one Action did when a Rule fired
@@ -7678,7 +7682,8 @@ export const RuleActionType = {
   REMOVE_TAG: 'remove_tag',
   ENROLL: 'enroll',
   HTTP: 'http',
-  NOTIFY: 'notify'
+  NOTIFY: 'notify',
+  SET_FIELD: 'set_field'
 } as const;
 
 /**
@@ -8578,6 +8583,146 @@ export type SesConfigurationSetName = string;
  * The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)
  */
 export type SesEndpoint = string;
+
+/**
+ * An Action that gives one Custom field of the Contact a value, or clears it. It never creates a
+ * Custom field and never writes a core attribute.
+ */
+export type SetFieldAction = {
+  type: 'set_field';
+  /**
+   * The Custom field's key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What it writes
+   */
+  value: SetFieldValue;
+};
+
+/**
+ * An Action that sets a Custom field, as a request writes it. A key the catalogue has no field
+ * of, and a literal the field's type does not read, are refused.
+ */
+export type SetFieldActionInput = {
+  type: 'set_field';
+  /**
+   * The Custom field's key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What it writes
+   */
+  value: SetFieldValueInput;
+};
+
+/**
+ * A Set field that removes the Custom field's value from the Contact
+ */
+export type SetFieldClear = {
+  kind: 'clear';
+};
+
+/**
+ * A Set field that removes the value, as a request writes it
+ */
+export type SetFieldClearInput = {
+  kind: 'clear';
+};
+
+/**
+ * A Set field's literal: a JSON value the Custom field's type reads. A boolean field reads a
+ * boolean, a number field a number, a string field a string and a datetime field a string in an
+ * ISO form; a value of another type, an object, a list and null are refused on save.
+ */
+export type SetFieldLiteral = {
+  kind: 'literal';
+  /**
+   * The value to write, as the author saved it
+   */
+  value: unknown;
+};
+
+/**
+ * A Set field's literal, as a request writes it
+ */
+export type SetFieldLiteralInput = {
+  kind: 'literal';
+  /**
+   * The value to write: a JSON value the Custom field's type reads, with no coercion (`"42"` is
+   * no number)
+   */
+  value: unknown;
+};
+
+/**
+ * A Set field that copies one property of an Event: whose it is in `subject`, its key in a field
+ * of its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where
+ * the Event lacks the property, the Action is skipped with `no_property`; where the Custom
+ * field's type does not read the value, with `type_mismatch`.
+ */
+export type SetFieldProperty = {
+  kind: 'property';
+  /**
+   * Whose property it is
+   */
+  subject: RulePropertySource;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * A Set field that copies one property of an Event, as a request writes it
+ */
+export type SetFieldPropertyInput = {
+  kind: 'property';
+  /**
+   * Whose property it is: a Rule admits only `trigger`, the Event it fired on
+   */
+  subject: RulePropertySourceInput;
+  /**
+   * The property's key
+   */
+  key: string;
+};
+
+/**
+ * What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event
+ */
+export type SetFieldValue = ({
+  kind: 'literal';
+} & SetFieldLiteral) | ({
+  kind: 'clear';
+} & SetFieldClear) | ({
+  kind: 'property';
+} & SetFieldProperty);
+
+/**
+ * What a Set field writes, by `kind`, as a request writes it
+ */
+export type SetFieldValueInput = ({
+  kind: 'literal';
+} & SetFieldLiteralInput) | ({
+  kind: 'clear';
+} & SetFieldClearInput) | ({
+  kind: 'property';
+} & SetFieldPropertyInput);
+
+/**
+ * How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated
+ */
+export const SetFieldValueKind = {
+  LITERAL: 'literal',
+  CLEAR: 'clear',
+  PROPERTY: 'property'
+} as const;
+
+/**
+ * How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated
+ */
+export type SetFieldValueKind = typeof SetFieldValueKind[keyof typeof SetFieldValueKind];
 
 /**
  * Set the Workspace's Tracking domain
@@ -13729,6 +13874,22 @@ export type SiteRuleAction = {
    */
   text: string;
   /**
+   * The Custom field to write (set_field): its key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on
+   */
+  valueKind: SetFieldValueKind;
+  /**
+   * The literal a set_field writes (set_field with a literal): a JSON value the field's type reads, absent while none is given
+   */
+  literal?: unknown;
+  /**
+   * The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)
+   */
+  propertyKey: string;
+  /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
   id: string;
@@ -13782,6 +13943,22 @@ export type SiteRuleActionEdit = {
    * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
    */
   text: string;
+  /**
+   * The Custom field to write (set_field): its key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on
+   */
+  valueKind: SetFieldValueKind;
+  /**
+   * The literal a set_field writes (set_field with a literal): a JSON value the field's type reads, absent while none is given
+   */
+  literal?: unknown;
+  /**
+   * The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)
+   */
+  propertyKey: string;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
@@ -13842,6 +14019,22 @@ export type SiteRuleActionFields = {
    */
   text: string;
   /**
+   * The Custom field to write (set_field): its key, one of the Workspace's catalogue
+   */
+  field: string;
+  /**
+   * What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on
+   */
+  valueKind: SetFieldValueKind;
+  /**
+   * The literal a set_field writes (set_field with a literal): a JSON value the field's type reads, absent while none is given
+   */
+  literal?: unknown;
+  /**
+   * The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)
+   */
+  propertyKey: string;
+  /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
   id: string;
@@ -13895,6 +14088,22 @@ export type SiteRuleActionInput = {
    * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
    */
   text?: string;
+  /**
+   * The Custom field to write (set_field): its key, one of the Workspace's catalogue
+   */
+  field?: string;
+  /**
+   * What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on
+   */
+  valueKind?: SetFieldValueKind;
+  /**
+   * The literal a set_field writes (set_field with a literal): a JSON value the field's type reads, absent while none is given
+   */
+  literal?: unknown;
+  /**
+   * The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)
+   */
+  propertyKey?: string;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */

@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RemoveTagAction
+ * Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RemoveTagAction, SetFieldAction
 */
 class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -47,6 +47,8 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setNotifyAction(new NotifyAction());
             } else if ('remove_tag' === $mappingValue) {
                 $result->setRemoveTagAction(new RemoveTagAction());
+            } else if ('set_field' === $mappingValue) {
+                $result->setSetFieldAction(new SetFieldAction());
             }
         }
         return $result;
@@ -99,6 +101,8 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getNotifyAction()->getFieldDeserializers();
         } else if ($this->getRemoveTagAction() !== null) {
             return $this->getRemoveTagAction()->getFieldDeserializers();
+        } else if ($this->getSetFieldAction() !== null) {
+            return $this->getSetFieldAction()->getFieldDeserializers();
         }
         return [];
     }
@@ -140,6 +144,18 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the SetFieldAction property value. Composed type representation for type SetFieldAction
+     * @return SetFieldAction|null
+    */
+    public function getSetFieldAction(): ?SetFieldAction {
+        $val = $this->getBackingStore()->get('setFieldAction');
+        if (is_null($val) || $val instanceof SetFieldAction) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'setFieldAction'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -154,6 +170,8 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getNotifyAction());
         } else if ($this->getRemoveTagAction() !== null) {
             $writer->writeObjectValue(null, $this->getRemoveTagAction());
+        } else if ($this->getSetFieldAction() !== null) {
+            $writer->writeObjectValue(null, $this->getSetFieldAction());
         }
     }
 
@@ -203,6 +221,14 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setRemoveTagAction(?RemoveTagAction $value): void {
         $this->getBackingStore()->set('removeTagAction', $value);
+    }
+
+    /**
+     * Sets the SetFieldAction property value. Composed type representation for type SetFieldAction
+     * @param SetFieldAction|null $value Value to set for the SetFieldAction property.
+    */
+    public function setSetFieldAction(?SetFieldAction $value): void {
+        $this->getBackingStore()->set('setFieldAction', $value);
     }
 
 }

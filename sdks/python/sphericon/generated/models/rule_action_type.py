@@ -6,4 +6,5 @@ class RuleActionType(str, Enum):
     Enroll = "enroll",
     Http = "http",
     Notify = "notify",
+    Set_field = "set_field",
 

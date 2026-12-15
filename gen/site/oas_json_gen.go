@@ -45958,6 +45958,46 @@ func (s *OptSegmentConditionInput) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SetFieldValueKind as json.
+func (o OptSetFieldValueKind) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes SetFieldValueKind from json.
+func (o *OptSetFieldValueKind) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptSetFieldValueKind to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptSetFieldValueKind) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptSetFieldValueKind) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptSetFieldValueKind{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes SiteOptionalConsentDecision as json.
 func (o OptSiteOptionalConsentDecision) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -53949,6 +53989,8 @@ func (s *RuleActionType) Decode(d *jx.Decoder) error {
 		*s = RuleActionTypeHTTP
 	case RuleActionTypeNotify:
 		*s = RuleActionTypeNotify
+	case RuleActionTypeSetField:
+		*s = RuleActionTypeSetField
 	default:
 		*s = RuleActionType(v)
 	}
@@ -59701,6 +59743,48 @@ func (s SesEndpoint) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SesEndpoint) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SetFieldValueKind as json.
+func (s SetFieldValueKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SetFieldValueKind from json.
+func (s *SetFieldValueKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SetFieldValueKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SetFieldValueKind(v) {
+	case SetFieldValueKindLiteral:
+		*s = SetFieldValueKindLiteral
+	case SetFieldValueKindClear:
+		*s = SetFieldValueKindClear
+	case SetFieldValueKindProperty:
+		*s = SetFieldValueKindProperty
+	default:
+		*s = SetFieldValueKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SetFieldValueKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SetFieldValueKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -93435,6 +93519,24 @@ func (s *SiteRuleAction) encodeFields(e *jx.Encoder) {
 		e.Str(s.Text)
 	}
 	{
+		e.FieldStart("field")
+		e.Str(s.Field)
+	}
+	{
+		e.FieldStart("valueKind")
+		s.ValueKind.Encode(e)
+	}
+	{
+		if len(s.Literal) != 0 {
+			e.FieldStart("literal")
+			e.Raw(s.Literal)
+		}
+	}
+	{
+		e.FieldStart("propertyKey")
+		e.Str(s.PropertyKey)
+	}
+	{
 		e.FieldStart("id")
 		e.Str(s.ID)
 	}
@@ -93468,19 +93570,23 @@ func (s *SiteRuleAction) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteRuleAction = [12]string{
+var jsonFieldsNameOfSiteRuleAction = [16]string{
 	0:  "type",
 	1:  "tag",
 	2:  "automationId",
 	3:  "membershipIds",
 	4:  "text",
-	5:  "id",
-	6:  "url",
-	7:  "body",
-	8:  "secret",
-	9:  "clearSecret",
-	10: "hasSecret",
-	11: "headers",
+	5:  "field",
+	6:  "valueKind",
+	7:  "literal",
+	8:  "propertyKey",
+	9:  "id",
+	10: "url",
+	11: "body",
+	12: "secret",
+	13: "clearSecret",
+	14: "hasSecret",
+	15: "headers",
 }
 
 // Decode decodes SiteRuleAction from json.
@@ -93554,8 +93660,53 @@ func (s *SiteRuleAction) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"text\"")
 			}
-		case "id":
+		case "field":
 			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Str()
+				s.Field = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"field\"")
+			}
+		case "valueKind":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ValueKind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"valueKind\"")
+			}
+		case "literal":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Literal = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"literal\"")
+			}
+		case "propertyKey":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.PropertyKey = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"propertyKey\"")
+			}
+		case "id":
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.ID = string(v)
@@ -93567,7 +93718,7 @@ func (s *SiteRuleAction) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "url":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.URL = string(v)
@@ -93579,7 +93730,7 @@ func (s *SiteRuleAction) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"url\"")
 			}
 		case "body":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.Body = string(v)
@@ -93591,7 +93742,7 @@ func (s *SiteRuleAction) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "secret":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.Secret = string(v)
@@ -93603,7 +93754,7 @@ func (s *SiteRuleAction) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secret\"")
 			}
 		case "clearSecret":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.ClearSecret = bool(v)
@@ -93615,7 +93766,7 @@ func (s *SiteRuleAction) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clearSecret\"")
 			}
 		case "hasSecret":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.HasSecret = bool(v)
@@ -93627,7 +93778,7 @@ func (s *SiteRuleAction) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"hasSecret\"")
 			}
 		case "headers":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.Headers = make([]SiteRuleHttpHeader, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -93654,8 +93805,8 @@ func (s *SiteRuleAction) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
+		0b01111111,
 		0b11111111,
-		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -93735,6 +93886,24 @@ func (s *SiteRuleActionEdit) encodeFields(e *jx.Encoder) {
 		e.Str(s.Text)
 	}
 	{
+		e.FieldStart("field")
+		e.Str(s.Field)
+	}
+	{
+		e.FieldStart("valueKind")
+		s.ValueKind.Encode(e)
+	}
+	{
+		if len(s.Literal) != 0 {
+			e.FieldStart("literal")
+			e.Raw(s.Literal)
+		}
+	}
+	{
+		e.FieldStart("propertyKey")
+		e.Str(s.PropertyKey)
+	}
+	{
 		e.FieldStart("id")
 		e.Str(s.ID)
 	}
@@ -93768,19 +93937,23 @@ func (s *SiteRuleActionEdit) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteRuleActionEdit = [12]string{
+var jsonFieldsNameOfSiteRuleActionEdit = [16]string{
 	0:  "type",
 	1:  "tag",
 	2:  "automationId",
 	3:  "membershipIds",
 	4:  "text",
-	5:  "id",
-	6:  "url",
-	7:  "headers",
-	8:  "body",
-	9:  "secret",
-	10: "clearSecret",
-	11: "hasSecret",
+	5:  "field",
+	6:  "valueKind",
+	7:  "literal",
+	8:  "propertyKey",
+	9:  "id",
+	10: "url",
+	11: "headers",
+	12: "body",
+	13: "secret",
+	14: "clearSecret",
+	15: "hasSecret",
 }
 
 // Decode decodes SiteRuleActionEdit from json.
@@ -93854,8 +94027,53 @@ func (s *SiteRuleActionEdit) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"text\"")
 			}
-		case "id":
+		case "field":
 			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Str()
+				s.Field = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"field\"")
+			}
+		case "valueKind":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.ValueKind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"valueKind\"")
+			}
+		case "literal":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Literal = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"literal\"")
+			}
+		case "propertyKey":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.PropertyKey = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"propertyKey\"")
+			}
+		case "id":
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
 				s.ID = string(v)
@@ -93867,7 +94085,7 @@ func (s *SiteRuleActionEdit) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"id\"")
 			}
 		case "url":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				v, err := d.Str()
 				s.URL = string(v)
@@ -93879,7 +94097,7 @@ func (s *SiteRuleActionEdit) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"url\"")
 			}
 		case "headers":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.Headers = make([]SiteRuleHttpHeaderInput, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -93897,7 +94115,7 @@ func (s *SiteRuleActionEdit) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"headers\"")
 			}
 		case "body":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				v, err := d.Str()
 				s.Body = string(v)
@@ -93909,7 +94127,7 @@ func (s *SiteRuleActionEdit) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "secret":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
 				s.Secret = string(v)
@@ -93921,7 +94139,7 @@ func (s *SiteRuleActionEdit) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secret\"")
 			}
 		case "clearSecret":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.ClearSecret = bool(v)
@@ -93933,7 +94151,7 @@ func (s *SiteRuleActionEdit) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clearSecret\"")
 			}
 		case "hasSecret":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				v, err := d.Bool()
 				s.HasSecret = bool(v)
@@ -93954,8 +94172,8 @@ func (s *SiteRuleActionEdit) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
+		0b01111111,
 		0b11111111,
-		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -94043,6 +94261,30 @@ func (s *SiteRuleActionInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.Field.Set {
+			e.FieldStart("field")
+			s.Field.Encode(e)
+		}
+	}
+	{
+		if s.ValueKind.Set {
+			e.FieldStart("valueKind")
+			s.ValueKind.Encode(e)
+		}
+	}
+	{
+		if len(s.Literal) != 0 {
+			e.FieldStart("literal")
+			e.Raw(s.Literal)
+		}
+	}
+	{
+		if s.PropertyKey.Set {
+			e.FieldStart("propertyKey")
+			s.PropertyKey.Encode(e)
+		}
+	}
+	{
 		if s.ID.Set {
 			e.FieldStart("id")
 			s.ID.Encode(e)
@@ -94090,19 +94332,23 @@ func (s *SiteRuleActionInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteRuleActionInput = [12]string{
+var jsonFieldsNameOfSiteRuleActionInput = [16]string{
 	0:  "type",
 	1:  "tag",
 	2:  "automationId",
 	3:  "membershipIds",
 	4:  "text",
-	5:  "id",
-	6:  "url",
-	7:  "headers",
-	8:  "body",
-	9:  "secret",
-	10: "clearSecret",
-	11: "hasSecret",
+	5:  "field",
+	6:  "valueKind",
+	7:  "literal",
+	8:  "propertyKey",
+	9:  "id",
+	10: "url",
+	11: "headers",
+	12: "body",
+	13: "secret",
+	14: "clearSecret",
+	15: "hasSecret",
 }
 
 // Decode decodes SiteRuleActionInput from json.
@@ -94171,6 +94417,47 @@ func (s *SiteRuleActionInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"text\"")
+			}
+		case "field":
+			if err := func() error {
+				s.Field.Reset()
+				if err := s.Field.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"field\"")
+			}
+		case "valueKind":
+			if err := func() error {
+				s.ValueKind.Reset()
+				if err := s.ValueKind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"valueKind\"")
+			}
+		case "literal":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Literal = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"literal\"")
+			}
+		case "propertyKey":
+			if err := func() error {
+				s.PropertyKey.Reset()
+				if err := s.PropertyKey.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"propertyKey\"")
 			}
 		case "id":
 			if err := func() error {

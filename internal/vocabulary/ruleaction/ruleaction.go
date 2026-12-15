@@ -5,6 +5,7 @@ package ruleaction
 import (
 	"fmt"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 )
@@ -22,7 +23,42 @@ const (
 	HTTP Type = "http"
 	// Notify mails chosen Members of the Workspace a Notice about the Contact (ADR 0125).
 	Notify Type = "notify"
+	// SetField gives one Custom field of the Contact a value, or clears it (ADR 0125).
+	SetField Type = "set_field"
 )
+
+// ValueKind is what a Set field writes: the contract's SetFieldValue by `kind`.
+type ValueKind string
+
+// The kinds of a Set field's value.
+const (
+	// Literal is a JSON value the author saved, which the field's type reads (contacts.TypeReads).
+	Literal ValueKind = "literal"
+	// Clear removes the field's value.
+	Clear ValueKind = "clear"
+	// Property copies one property of an Event.
+	Property ValueKind = "property"
+)
+
+// The reasons a Set field is skipped: the Result's detail.
+const (
+	// SkipNoProperty means the Event the value is copied from lacks the property.
+	SkipNoProperty = "no_property"
+	// SkipTypeMismatch means the field's type does not read the copied value.
+	SkipTypeMismatch = "type_mismatch"
+)
+
+// Value is what a Set field writes.
+type Value struct {
+	Kind ValueKind `json:"kind"`
+	// Literal is the value of a literal, a JSON value as stored.
+	Literal any `json:"literal,omitempty"`
+	// Source is whose property a property value copies; a Rule admits only the Event it fired on
+	// (conditiontree.RuleSources).
+	Source conditiontree.Source `json:"source,omitempty"`
+	// Key is the property's key, as one key (never a prefixed string).
+	Key string `json:"key,omitempty"`
+}
 
 // Action is one Action of a Rule as stored: its type and the parameters of that type.
 type Action struct {
@@ -39,6 +75,10 @@ type Action struct {
 	MembershipIDs []int64 `json:"membership_ids,omitempty"`
 	// Text is the author's text of a notify Action, Liquid in plain text.
 	Text string `json:"text,omitempty"`
+	// Field is the key of the Custom field a set_field Action writes.
+	Field string `json:"field,omitempty"`
+	// Value is what a set_field Action writes.
+	Value Value `json:"value,omitzero"`
 
 	// ID names an http Action across the Rule's versions: an Action being saved that names a
 	// stored one keeps the stored values of the call it does not resend.
@@ -53,6 +93,11 @@ func (a Action) NamesTag(name string) bool {
 // EnrollsInto reports whether the Action enrolls Contacts in the Automation.
 func (a Action) EnrollsInto(automationID int64) bool {
 	return a.Type == Enroll && a.AutomationID == automationID
+}
+
+// SetsField reports whether the Action is a Set field that names the Custom field.
+func (a Action) SetsField(key string) bool {
+	return a.Type == SetField && a.Field == key
 }
 
 // Summary describes an Action in one line, without running it.
@@ -70,6 +115,9 @@ func (a Action) Summary() string {
 	case Notify:
 		// The text is the author's and may be long: only who is told is described.
 		return fmt.Sprintf("Notify %d member(s)", len(a.MembershipIDs))
+	case SetField:
+		// A literal is the author's and may be long: only the field is described.
+		return fmt.Sprintf("Set field %q", a.Field)
 	default:
 		return string(a.Type)
 	}

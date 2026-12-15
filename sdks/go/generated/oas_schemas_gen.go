@@ -41802,6 +41802,7 @@ type RuleActionInputSum struct {
 	EnrollActionInput    EnrollActionInput
 	HttpActionInput      HttpActionInput
 	NotifyActionInput    NotifyActionInput
+	SetFieldActionInput  SetFieldActionInput
 }
 
 // RuleActionInputSumType is oneOf type of RuleActionInputSum.
@@ -41814,6 +41815,7 @@ const (
 	EnrollActionInputRuleActionInputSum    RuleActionInputSumType = "enroll"
 	HttpActionInputRuleActionInputSum      RuleActionInputSumType = "http"
 	NotifyActionInputRuleActionInputSum    RuleActionInputSumType = "notify"
+	SetFieldActionInputRuleActionInputSum  RuleActionInputSumType = "set_field"
 )
 
 // IsApplyTagActionInput reports whether RuleActionInputSum is ApplyTagActionInput.
@@ -41839,6 +41841,11 @@ func (s RuleActionInputSum) IsHttpActionInput() bool {
 // IsNotifyActionInput reports whether RuleActionInputSum is NotifyActionInput.
 func (s RuleActionInputSum) IsNotifyActionInput() bool {
 	return s.Type == NotifyActionInputRuleActionInputSum
+}
+
+// IsSetFieldActionInput reports whether RuleActionInputSum is SetFieldActionInput.
+func (s RuleActionInputSum) IsSetFieldActionInput() bool {
+	return s.Type == SetFieldActionInputRuleActionInputSum
 }
 
 // SetApplyTagActionInput sets RuleActionInputSum to ApplyTagActionInput.
@@ -41943,6 +41950,27 @@ func (s RuleActionInputSum) GetNotifyActionInput() (v NotifyActionInput, ok bool
 func NewNotifyActionInputRuleActionInputSum(v NotifyActionInput) RuleActionInputSum {
 	var s RuleActionInputSum
 	s.SetNotifyActionInput(v)
+	return s
+}
+
+// SetSetFieldActionInput sets RuleActionInputSum to SetFieldActionInput.
+func (s *RuleActionInputSum) SetSetFieldActionInput(v SetFieldActionInput) {
+	s.Type = SetFieldActionInputRuleActionInputSum
+	s.SetFieldActionInput = v
+}
+
+// GetSetFieldActionInput returns SetFieldActionInput and true boolean if RuleActionInputSum is SetFieldActionInput.
+func (s RuleActionInputSum) GetSetFieldActionInput() (v SetFieldActionInput, ok bool) {
+	if !s.IsSetFieldActionInput() {
+		return v, false
+	}
+	return s.SetFieldActionInput, true
+}
+
+// NewSetFieldActionInputRuleActionInputSum returns new RuleActionInputSum from SetFieldActionInput.
+func NewSetFieldActionInputRuleActionInputSum(v SetFieldActionInput) RuleActionInputSum {
+	var s RuleActionInputSum
+	s.SetSetFieldActionInput(v)
 	return s
 }
 
@@ -42053,6 +42081,7 @@ type RuleActionSum struct {
 	EnrollAction    EnrollAction
 	HttpAction      HttpAction
 	NotifyAction    NotifyAction
+	SetFieldAction  SetFieldAction
 }
 
 // RuleActionSumType is oneOf type of RuleActionSum.
@@ -42065,6 +42094,7 @@ const (
 	EnrollActionRuleActionSum    RuleActionSumType = "enroll"
 	HttpActionRuleActionSum      RuleActionSumType = "http"
 	NotifyActionRuleActionSum    RuleActionSumType = "notify"
+	SetFieldActionRuleActionSum  RuleActionSumType = "set_field"
 )
 
 // IsApplyTagAction reports whether RuleActionSum is ApplyTagAction.
@@ -42081,6 +42111,9 @@ func (s RuleActionSum) IsHttpAction() bool { return s.Type == HttpActionRuleActi
 
 // IsNotifyAction reports whether RuleActionSum is NotifyAction.
 func (s RuleActionSum) IsNotifyAction() bool { return s.Type == NotifyActionRuleActionSum }
+
+// IsSetFieldAction reports whether RuleActionSum is SetFieldAction.
+func (s RuleActionSum) IsSetFieldAction() bool { return s.Type == SetFieldActionRuleActionSum }
 
 // SetApplyTagAction sets RuleActionSum to ApplyTagAction.
 func (s *RuleActionSum) SetApplyTagAction(v ApplyTagAction) {
@@ -42187,6 +42220,27 @@ func NewNotifyActionRuleActionSum(v NotifyAction) RuleActionSum {
 	return s
 }
 
+// SetSetFieldAction sets RuleActionSum to SetFieldAction.
+func (s *RuleActionSum) SetSetFieldAction(v SetFieldAction) {
+	s.Type = SetFieldActionRuleActionSum
+	s.SetFieldAction = v
+}
+
+// GetSetFieldAction returns SetFieldAction and true boolean if RuleActionSum is SetFieldAction.
+func (s RuleActionSum) GetSetFieldAction() (v SetFieldAction, ok bool) {
+	if !s.IsSetFieldAction() {
+		return v, false
+	}
+	return s.SetFieldAction, true
+}
+
+// NewSetFieldActionRuleActionSum returns new RuleActionSum from SetFieldAction.
+func NewSetFieldActionRuleActionSum(v SetFieldAction) RuleActionSum {
+	var s RuleActionSum
+	s.SetSetFieldAction(v)
+	return s
+}
+
 // Kind of Rule action.
 // Ref: #/components/schemas/RuleActionType
 type RuleActionType string
@@ -42197,6 +42251,7 @@ const (
 	RuleActionTypeEnroll    RuleActionType = "enroll"
 	RuleActionTypeHTTP      RuleActionType = "http"
 	RuleActionTypeNotify    RuleActionType = "notify"
+	RuleActionTypeSetField  RuleActionType = "set_field"
 )
 
 // AllValues returns all RuleActionType values.
@@ -42207,6 +42262,7 @@ func (RuleActionType) AllValues() []RuleActionType {
 		RuleActionTypeEnroll,
 		RuleActionTypeHTTP,
 		RuleActionTypeNotify,
+		RuleActionTypeSetField,
 	}
 }
 
@@ -42222,6 +42278,8 @@ func (s RuleActionType) MarshalText() ([]byte, error) {
 	case RuleActionTypeHTTP:
 		return []byte(s), nil
 	case RuleActionTypeNotify:
+		return []byte(s), nil
+	case RuleActionTypeSetField:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -42245,6 +42303,9 @@ func (s *RuleActionType) UnmarshalText(data []byte) error {
 		return nil
 	case RuleActionTypeNotify:
 		*s = RuleActionTypeNotify
+		return nil
+	case RuleActionTypeSetField:
+		*s = RuleActionTypeSetField
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -47340,6 +47401,757 @@ func (s *SetBroadcastSegmentInput) GetSegmentId() EntityId {
 // SetSegmentId sets the value of SegmentId.
 func (s *SetBroadcastSegmentInput) SetSegmentId(val EntityId) {
 	s.SegmentId = val
+}
+
+// An Action that gives one Custom field of the Contact a value, or clears it. It never creates a
+// Custom field and never writes a core attribute.
+// Ref: #/components/schemas/SetFieldAction
+type SetFieldAction struct {
+	Type SetFieldActionType `json:"type"`
+	// The Custom field's key, one of the Workspace's catalogue.
+	Field string `json:"field"`
+	// What it writes.
+	Value SetFieldValue `json:"value"`
+}
+
+// GetType returns the value of Type.
+func (s *SetFieldAction) GetType() SetFieldActionType {
+	return s.Type
+}
+
+// GetField returns the value of Field.
+func (s *SetFieldAction) GetField() string {
+	return s.Field
+}
+
+// GetValue returns the value of Value.
+func (s *SetFieldAction) GetValue() SetFieldValue {
+	return s.Value
+}
+
+// SetType sets the value of Type.
+func (s *SetFieldAction) SetType(val SetFieldActionType) {
+	s.Type = val
+}
+
+// SetField sets the value of Field.
+func (s *SetFieldAction) SetField(val string) {
+	s.Field = val
+}
+
+// SetValue sets the value of Value.
+func (s *SetFieldAction) SetValue(val SetFieldValue) {
+	s.Value = val
+}
+
+// An Action that sets a Custom field, as a request writes it. A key the catalogue has no field of, and
+// a literal the field's type does not read, are refused.
+// Ref: #/components/schemas/SetFieldActionInput
+type SetFieldActionInput struct {
+	Type SetFieldActionInputType `json:"type"`
+	// The Custom field's key, one of the Workspace's catalogue.
+	Field string `json:"field"`
+	// What it writes.
+	Value SetFieldValueInput `json:"value"`
+}
+
+// GetType returns the value of Type.
+func (s *SetFieldActionInput) GetType() SetFieldActionInputType {
+	return s.Type
+}
+
+// GetField returns the value of Field.
+func (s *SetFieldActionInput) GetField() string {
+	return s.Field
+}
+
+// GetValue returns the value of Value.
+func (s *SetFieldActionInput) GetValue() SetFieldValueInput {
+	return s.Value
+}
+
+// SetType sets the value of Type.
+func (s *SetFieldActionInput) SetType(val SetFieldActionInputType) {
+	s.Type = val
+}
+
+// SetField sets the value of Field.
+func (s *SetFieldActionInput) SetField(val string) {
+	s.Field = val
+}
+
+// SetValue sets the value of Value.
+func (s *SetFieldActionInput) SetValue(val SetFieldValueInput) {
+	s.Value = val
+}
+
+type SetFieldActionInputType string
+
+const (
+	SetFieldActionInputTypeSetField SetFieldActionInputType = "set_field"
+)
+
+// AllValues returns all SetFieldActionInputType values.
+func (SetFieldActionInputType) AllValues() []SetFieldActionInputType {
+	return []SetFieldActionInputType{
+		SetFieldActionInputTypeSetField,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldActionInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldActionInputTypeSetField:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldActionInputType) UnmarshalText(data []byte) error {
+	switch SetFieldActionInputType(data) {
+	case SetFieldActionInputTypeSetField:
+		*s = SetFieldActionInputTypeSetField
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SetFieldActionType string
+
+const (
+	SetFieldActionTypeSetField SetFieldActionType = "set_field"
+)
+
+// AllValues returns all SetFieldActionType values.
+func (SetFieldActionType) AllValues() []SetFieldActionType {
+	return []SetFieldActionType{
+		SetFieldActionTypeSetField,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldActionType) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldActionTypeSetField:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldActionType) UnmarshalText(data []byte) error {
+	switch SetFieldActionType(data) {
+	case SetFieldActionTypeSetField:
+		*s = SetFieldActionTypeSetField
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Set field that removes the Custom field's value from the Contact.
+// Ref: #/components/schemas/SetFieldClear
+type SetFieldClear struct {
+	Kind SetFieldClearKind `json:"kind"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldClear) GetKind() SetFieldClearKind {
+	return s.Kind
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldClear) SetKind(val SetFieldClearKind) {
+	s.Kind = val
+}
+
+// A Set field that removes the value, as a request writes it.
+// Ref: #/components/schemas/SetFieldClearInput
+type SetFieldClearInput struct {
+	Kind SetFieldClearInputKind `json:"kind"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldClearInput) GetKind() SetFieldClearInputKind {
+	return s.Kind
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldClearInput) SetKind(val SetFieldClearInputKind) {
+	s.Kind = val
+}
+
+type SetFieldClearInputKind string
+
+const (
+	SetFieldClearInputKindClear SetFieldClearInputKind = "clear"
+)
+
+// AllValues returns all SetFieldClearInputKind values.
+func (SetFieldClearInputKind) AllValues() []SetFieldClearInputKind {
+	return []SetFieldClearInputKind{
+		SetFieldClearInputKindClear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldClearInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldClearInputKindClear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldClearInputKind) UnmarshalText(data []byte) error {
+	switch SetFieldClearInputKind(data) {
+	case SetFieldClearInputKindClear:
+		*s = SetFieldClearInputKindClear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SetFieldClearKind string
+
+const (
+	SetFieldClearKindClear SetFieldClearKind = "clear"
+)
+
+// AllValues returns all SetFieldClearKind values.
+func (SetFieldClearKind) AllValues() []SetFieldClearKind {
+	return []SetFieldClearKind{
+		SetFieldClearKindClear,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldClearKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldClearKindClear:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldClearKind) UnmarshalText(data []byte) error {
+	switch SetFieldClearKind(data) {
+	case SetFieldClearKindClear:
+		*s = SetFieldClearKindClear
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Set field's literal: a JSON value the Custom field's type reads. A boolean field reads a boolean,
+// a number field a number, a string field a string and a datetime field a string in an ISO form; a
+// value of another type, an object, a list and null are refused on save.
+// Ref: #/components/schemas/SetFieldLiteral
+type SetFieldLiteral struct {
+	Kind SetFieldLiteralKind `json:"kind"`
+	// The value to write, as the author saved it.
+	Value jx.Raw `json:"value"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldLiteral) GetKind() SetFieldLiteralKind {
+	return s.Kind
+}
+
+// GetValue returns the value of Value.
+func (s *SetFieldLiteral) GetValue() jx.Raw {
+	return s.Value
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldLiteral) SetKind(val SetFieldLiteralKind) {
+	s.Kind = val
+}
+
+// SetValue sets the value of Value.
+func (s *SetFieldLiteral) SetValue(val jx.Raw) {
+	s.Value = val
+}
+
+// A Set field's literal, as a request writes it.
+// Ref: #/components/schemas/SetFieldLiteralInput
+type SetFieldLiteralInput struct {
+	Kind SetFieldLiteralInputKind `json:"kind"`
+	// The value to write: a JSON value the Custom field's type reads, with no coercion (`"42"` is no
+	// number).
+	Value jx.Raw `json:"value"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldLiteralInput) GetKind() SetFieldLiteralInputKind {
+	return s.Kind
+}
+
+// GetValue returns the value of Value.
+func (s *SetFieldLiteralInput) GetValue() jx.Raw {
+	return s.Value
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldLiteralInput) SetKind(val SetFieldLiteralInputKind) {
+	s.Kind = val
+}
+
+// SetValue sets the value of Value.
+func (s *SetFieldLiteralInput) SetValue(val jx.Raw) {
+	s.Value = val
+}
+
+type SetFieldLiteralInputKind string
+
+const (
+	SetFieldLiteralInputKindLiteral SetFieldLiteralInputKind = "literal"
+)
+
+// AllValues returns all SetFieldLiteralInputKind values.
+func (SetFieldLiteralInputKind) AllValues() []SetFieldLiteralInputKind {
+	return []SetFieldLiteralInputKind{
+		SetFieldLiteralInputKindLiteral,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldLiteralInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldLiteralInputKindLiteral:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldLiteralInputKind) UnmarshalText(data []byte) error {
+	switch SetFieldLiteralInputKind(data) {
+	case SetFieldLiteralInputKindLiteral:
+		*s = SetFieldLiteralInputKindLiteral
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SetFieldLiteralKind string
+
+const (
+	SetFieldLiteralKindLiteral SetFieldLiteralKind = "literal"
+)
+
+// AllValues returns all SetFieldLiteralKind values.
+func (SetFieldLiteralKind) AllValues() []SetFieldLiteralKind {
+	return []SetFieldLiteralKind{
+		SetFieldLiteralKindLiteral,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldLiteralKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldLiteralKindLiteral:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldLiteralKind) UnmarshalText(data []byte) error {
+	switch SetFieldLiteralKind(data) {
+	case SetFieldLiteralKindLiteral:
+		*s = SetFieldLiteralKindLiteral
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Set field that copies one property of an Event: whose it is in `subject`, its key in a field of
+// its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where the
+// Event lacks the property, the Action is skipped with `no_property`; where the Custom field's type
+// does not read the value, with `type_mismatch`.
+// Ref: #/components/schemas/SetFieldProperty
+type SetFieldProperty struct {
+	Kind SetFieldPropertyKind `json:"kind"`
+	// Whose property it is.
+	Subject RulePropertySource `json:"subject"`
+	// The property's key.
+	Key string `json:"key"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldProperty) GetKind() SetFieldPropertyKind {
+	return s.Kind
+}
+
+// GetSubject returns the value of Subject.
+func (s *SetFieldProperty) GetSubject() RulePropertySource {
+	return s.Subject
+}
+
+// GetKey returns the value of Key.
+func (s *SetFieldProperty) GetKey() string {
+	return s.Key
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldProperty) SetKind(val SetFieldPropertyKind) {
+	s.Kind = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SetFieldProperty) SetSubject(val RulePropertySource) {
+	s.Subject = val
+}
+
+// SetKey sets the value of Key.
+func (s *SetFieldProperty) SetKey(val string) {
+	s.Key = val
+}
+
+// A Set field that copies one property of an Event, as a request writes it.
+// Ref: #/components/schemas/SetFieldPropertyInput
+type SetFieldPropertyInput struct {
+	Kind SetFieldPropertyInputKind `json:"kind"`
+	// Whose property it is: a Rule admits only `trigger`, the Event it fired on.
+	Subject RulePropertySourceInput `json:"subject"`
+	// The property's key.
+	Key string `json:"key"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SetFieldPropertyInput) GetKind() SetFieldPropertyInputKind {
+	return s.Kind
+}
+
+// GetSubject returns the value of Subject.
+func (s *SetFieldPropertyInput) GetSubject() RulePropertySourceInput {
+	return s.Subject
+}
+
+// GetKey returns the value of Key.
+func (s *SetFieldPropertyInput) GetKey() string {
+	return s.Key
+}
+
+// SetKind sets the value of Kind.
+func (s *SetFieldPropertyInput) SetKind(val SetFieldPropertyInputKind) {
+	s.Kind = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SetFieldPropertyInput) SetSubject(val RulePropertySourceInput) {
+	s.Subject = val
+}
+
+// SetKey sets the value of Key.
+func (s *SetFieldPropertyInput) SetKey(val string) {
+	s.Key = val
+}
+
+type SetFieldPropertyInputKind string
+
+const (
+	SetFieldPropertyInputKindProperty SetFieldPropertyInputKind = "property"
+)
+
+// AllValues returns all SetFieldPropertyInputKind values.
+func (SetFieldPropertyInputKind) AllValues() []SetFieldPropertyInputKind {
+	return []SetFieldPropertyInputKind{
+		SetFieldPropertyInputKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldPropertyInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldPropertyInputKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldPropertyInputKind) UnmarshalText(data []byte) error {
+	switch SetFieldPropertyInputKind(data) {
+	case SetFieldPropertyInputKindProperty:
+		*s = SetFieldPropertyInputKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SetFieldPropertyKind string
+
+const (
+	SetFieldPropertyKindProperty SetFieldPropertyKind = "property"
+)
+
+// AllValues returns all SetFieldPropertyKind values.
+func (SetFieldPropertyKind) AllValues() []SetFieldPropertyKind {
+	return []SetFieldPropertyKind{
+		SetFieldPropertyKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldPropertyKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldPropertyKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldPropertyKind) UnmarshalText(data []byte) error {
+	switch SetFieldPropertyKind(data) {
+	case SetFieldPropertyKindProperty:
+		*s = SetFieldPropertyKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an
+// Event.
+// Ref: #/components/schemas/SetFieldValue
+type SetFieldValue struct {
+	OneOf SetFieldValueSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SetFieldValue) GetOneOf() SetFieldValueSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SetFieldValue) SetOneOf(val SetFieldValueSum) {
+	s.OneOf = val
+}
+
+// What a Set field writes, by `kind`, as a request writes it.
+// Ref: #/components/schemas/SetFieldValueInput
+type SetFieldValueInput struct {
+	OneOf SetFieldValueInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SetFieldValueInput) GetOneOf() SetFieldValueInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SetFieldValueInput) SetOneOf(val SetFieldValueInputSum) {
+	s.OneOf = val
+}
+
+// SetFieldValueInputSum represents sum type.
+type SetFieldValueInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                  SetFieldValueInputSumType
+	SetFieldLiteralInput  SetFieldLiteralInput
+	SetFieldClearInput    SetFieldClearInput
+	SetFieldPropertyInput SetFieldPropertyInput
+}
+
+// SetFieldValueInputSumType is oneOf type of SetFieldValueInputSum.
+type SetFieldValueInputSumType string
+
+// Possible values for SetFieldValueInputSumType.
+const (
+	SetFieldLiteralInputSetFieldValueInputSum  SetFieldValueInputSumType = "literal"
+	SetFieldClearInputSetFieldValueInputSum    SetFieldValueInputSumType = "clear"
+	SetFieldPropertyInputSetFieldValueInputSum SetFieldValueInputSumType = "property"
+)
+
+// IsSetFieldLiteralInput reports whether SetFieldValueInputSum is SetFieldLiteralInput.
+func (s SetFieldValueInputSum) IsSetFieldLiteralInput() bool {
+	return s.Type == SetFieldLiteralInputSetFieldValueInputSum
+}
+
+// IsSetFieldClearInput reports whether SetFieldValueInputSum is SetFieldClearInput.
+func (s SetFieldValueInputSum) IsSetFieldClearInput() bool {
+	return s.Type == SetFieldClearInputSetFieldValueInputSum
+}
+
+// IsSetFieldPropertyInput reports whether SetFieldValueInputSum is SetFieldPropertyInput.
+func (s SetFieldValueInputSum) IsSetFieldPropertyInput() bool {
+	return s.Type == SetFieldPropertyInputSetFieldValueInputSum
+}
+
+// SetSetFieldLiteralInput sets SetFieldValueInputSum to SetFieldLiteralInput.
+func (s *SetFieldValueInputSum) SetSetFieldLiteralInput(v SetFieldLiteralInput) {
+	s.Type = SetFieldLiteralInputSetFieldValueInputSum
+	s.SetFieldLiteralInput = v
+}
+
+// GetSetFieldLiteralInput returns SetFieldLiteralInput and true boolean if SetFieldValueInputSum is SetFieldLiteralInput.
+func (s SetFieldValueInputSum) GetSetFieldLiteralInput() (v SetFieldLiteralInput, ok bool) {
+	if !s.IsSetFieldLiteralInput() {
+		return v, false
+	}
+	return s.SetFieldLiteralInput, true
+}
+
+// NewSetFieldLiteralInputSetFieldValueInputSum returns new SetFieldValueInputSum from SetFieldLiteralInput.
+func NewSetFieldLiteralInputSetFieldValueInputSum(v SetFieldLiteralInput) SetFieldValueInputSum {
+	var s SetFieldValueInputSum
+	s.SetSetFieldLiteralInput(v)
+	return s
+}
+
+// SetSetFieldClearInput sets SetFieldValueInputSum to SetFieldClearInput.
+func (s *SetFieldValueInputSum) SetSetFieldClearInput(v SetFieldClearInput) {
+	s.Type = SetFieldClearInputSetFieldValueInputSum
+	s.SetFieldClearInput = v
+}
+
+// GetSetFieldClearInput returns SetFieldClearInput and true boolean if SetFieldValueInputSum is SetFieldClearInput.
+func (s SetFieldValueInputSum) GetSetFieldClearInput() (v SetFieldClearInput, ok bool) {
+	if !s.IsSetFieldClearInput() {
+		return v, false
+	}
+	return s.SetFieldClearInput, true
+}
+
+// NewSetFieldClearInputSetFieldValueInputSum returns new SetFieldValueInputSum from SetFieldClearInput.
+func NewSetFieldClearInputSetFieldValueInputSum(v SetFieldClearInput) SetFieldValueInputSum {
+	var s SetFieldValueInputSum
+	s.SetSetFieldClearInput(v)
+	return s
+}
+
+// SetSetFieldPropertyInput sets SetFieldValueInputSum to SetFieldPropertyInput.
+func (s *SetFieldValueInputSum) SetSetFieldPropertyInput(v SetFieldPropertyInput) {
+	s.Type = SetFieldPropertyInputSetFieldValueInputSum
+	s.SetFieldPropertyInput = v
+}
+
+// GetSetFieldPropertyInput returns SetFieldPropertyInput and true boolean if SetFieldValueInputSum is SetFieldPropertyInput.
+func (s SetFieldValueInputSum) GetSetFieldPropertyInput() (v SetFieldPropertyInput, ok bool) {
+	if !s.IsSetFieldPropertyInput() {
+		return v, false
+	}
+	return s.SetFieldPropertyInput, true
+}
+
+// NewSetFieldPropertyInputSetFieldValueInputSum returns new SetFieldValueInputSum from SetFieldPropertyInput.
+func NewSetFieldPropertyInputSetFieldValueInputSum(v SetFieldPropertyInput) SetFieldValueInputSum {
+	var s SetFieldValueInputSum
+	s.SetSetFieldPropertyInput(v)
+	return s
+}
+
+// SetFieldValueSum represents sum type.
+type SetFieldValueSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type             SetFieldValueSumType
+	SetFieldLiteral  SetFieldLiteral
+	SetFieldClear    SetFieldClear
+	SetFieldProperty SetFieldProperty
+}
+
+// SetFieldValueSumType is oneOf type of SetFieldValueSum.
+type SetFieldValueSumType string
+
+// Possible values for SetFieldValueSumType.
+const (
+	SetFieldLiteralSetFieldValueSum  SetFieldValueSumType = "literal"
+	SetFieldClearSetFieldValueSum    SetFieldValueSumType = "clear"
+	SetFieldPropertySetFieldValueSum SetFieldValueSumType = "property"
+)
+
+// IsSetFieldLiteral reports whether SetFieldValueSum is SetFieldLiteral.
+func (s SetFieldValueSum) IsSetFieldLiteral() bool { return s.Type == SetFieldLiteralSetFieldValueSum }
+
+// IsSetFieldClear reports whether SetFieldValueSum is SetFieldClear.
+func (s SetFieldValueSum) IsSetFieldClear() bool { return s.Type == SetFieldClearSetFieldValueSum }
+
+// IsSetFieldProperty reports whether SetFieldValueSum is SetFieldProperty.
+func (s SetFieldValueSum) IsSetFieldProperty() bool {
+	return s.Type == SetFieldPropertySetFieldValueSum
+}
+
+// SetSetFieldLiteral sets SetFieldValueSum to SetFieldLiteral.
+func (s *SetFieldValueSum) SetSetFieldLiteral(v SetFieldLiteral) {
+	s.Type = SetFieldLiteralSetFieldValueSum
+	s.SetFieldLiteral = v
+}
+
+// GetSetFieldLiteral returns SetFieldLiteral and true boolean if SetFieldValueSum is SetFieldLiteral.
+func (s SetFieldValueSum) GetSetFieldLiteral() (v SetFieldLiteral, ok bool) {
+	if !s.IsSetFieldLiteral() {
+		return v, false
+	}
+	return s.SetFieldLiteral, true
+}
+
+// NewSetFieldLiteralSetFieldValueSum returns new SetFieldValueSum from SetFieldLiteral.
+func NewSetFieldLiteralSetFieldValueSum(v SetFieldLiteral) SetFieldValueSum {
+	var s SetFieldValueSum
+	s.SetSetFieldLiteral(v)
+	return s
+}
+
+// SetSetFieldClear sets SetFieldValueSum to SetFieldClear.
+func (s *SetFieldValueSum) SetSetFieldClear(v SetFieldClear) {
+	s.Type = SetFieldClearSetFieldValueSum
+	s.SetFieldClear = v
+}
+
+// GetSetFieldClear returns SetFieldClear and true boolean if SetFieldValueSum is SetFieldClear.
+func (s SetFieldValueSum) GetSetFieldClear() (v SetFieldClear, ok bool) {
+	if !s.IsSetFieldClear() {
+		return v, false
+	}
+	return s.SetFieldClear, true
+}
+
+// NewSetFieldClearSetFieldValueSum returns new SetFieldValueSum from SetFieldClear.
+func NewSetFieldClearSetFieldValueSum(v SetFieldClear) SetFieldValueSum {
+	var s SetFieldValueSum
+	s.SetSetFieldClear(v)
+	return s
+}
+
+// SetSetFieldProperty sets SetFieldValueSum to SetFieldProperty.
+func (s *SetFieldValueSum) SetSetFieldProperty(v SetFieldProperty) {
+	s.Type = SetFieldPropertySetFieldValueSum
+	s.SetFieldProperty = v
+}
+
+// GetSetFieldProperty returns SetFieldProperty and true boolean if SetFieldValueSum is SetFieldProperty.
+func (s SetFieldValueSum) GetSetFieldProperty() (v SetFieldProperty, ok bool) {
+	if !s.IsSetFieldProperty() {
+		return v, false
+	}
+	return s.SetFieldProperty, true
+}
+
+// NewSetFieldPropertySetFieldValueSum returns new SetFieldValueSum from SetFieldProperty.
+func NewSetFieldPropertySetFieldValueSum(v SetFieldProperty) SetFieldValueSum {
+	var s SetFieldValueSum
+	s.SetSetFieldProperty(v)
+	return s
 }
 
 // Set the Workspace's Tracking domain.

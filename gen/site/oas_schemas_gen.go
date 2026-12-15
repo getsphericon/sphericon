@@ -30260,6 +30260,71 @@ func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
 	return &v
 }
 
+// NewOptSetFieldValueKind returns new OptSetFieldValueKind with value set to v.
+func NewOptSetFieldValueKind(v SetFieldValueKind) OptSetFieldValueKind {
+	return OptSetFieldValueKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSetFieldValueKind is optional SetFieldValueKind.
+type OptSetFieldValueKind struct {
+	Value SetFieldValueKind
+	Set   bool
+}
+
+// IsSet returns true if OptSetFieldValueKind was set.
+func (o OptSetFieldValueKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSetFieldValueKind) Reset() {
+	var v SetFieldValueKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSetFieldValueKind) SetTo(v SetFieldValueKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSetFieldValueKind) Get() (v SetFieldValueKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSetFieldValueKind) Or(d SetFieldValueKind) SetFieldValueKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSetFieldValueKindFromPtr returns new OptSetFieldValueKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptSetFieldValueKindFromPtr(v *SetFieldValueKind) OptSetFieldValueKind {
+	if v == nil {
+		return OptSetFieldValueKind{}
+	}
+	return NewOptSetFieldValueKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSetFieldValueKind) Ptr() *SetFieldValueKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteAnalyticsRange returns new OptSiteAnalyticsRange with value set to v.
 func NewOptSiteAnalyticsRange(v SiteAnalyticsRange) OptSiteAnalyticsRange {
 	return OptSiteAnalyticsRange{
@@ -36296,6 +36361,7 @@ const (
 	RuleActionTypeEnroll    RuleActionType = "enroll"
 	RuleActionTypeHTTP      RuleActionType = "http"
 	RuleActionTypeNotify    RuleActionType = "notify"
+	RuleActionTypeSetField  RuleActionType = "set_field"
 )
 
 // AllValues returns all RuleActionType values.
@@ -36306,6 +36372,7 @@ func (RuleActionType) AllValues() []RuleActionType {
 		RuleActionTypeEnroll,
 		RuleActionTypeHTTP,
 		RuleActionTypeNotify,
+		RuleActionTypeSetField,
 	}
 }
 
@@ -36321,6 +36388,8 @@ func (s RuleActionType) MarshalText() ([]byte, error) {
 	case RuleActionTypeHTTP:
 		return []byte(s), nil
 	case RuleActionTypeNotify:
+		return []byte(s), nil
+	case RuleActionTypeSetField:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -36344,6 +36413,9 @@ func (s *RuleActionType) UnmarshalText(data []byte) error {
 		return nil
 	case RuleActionTypeNotify:
 		*s = RuleActionTypeNotify
+		return nil
+	case RuleActionTypeSetField:
+		*s = RuleActionTypeSetField
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -39575,6 +39647,56 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 }
 
 type SesEndpoint string
+
+// How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated.
+// Ref: #/components/schemas/SetFieldValueKind
+type SetFieldValueKind string
+
+const (
+	SetFieldValueKindLiteral  SetFieldValueKind = "literal"
+	SetFieldValueKindClear    SetFieldValueKind = "clear"
+	SetFieldValueKindProperty SetFieldValueKind = "property"
+)
+
+// AllValues returns all SetFieldValueKind values.
+func (SetFieldValueKind) AllValues() []SetFieldValueKind {
+	return []SetFieldValueKind{
+		SetFieldValueKindLiteral,
+		SetFieldValueKindClear,
+		SetFieldValueKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SetFieldValueKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SetFieldValueKindLiteral:
+		return []byte(s), nil
+	case SetFieldValueKindClear:
+		return []byte(s), nil
+	case SetFieldValueKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SetFieldValueKind) UnmarshalText(data []byte) error {
+	switch SetFieldValueKind(data) {
+	case SetFieldValueKindLiteral:
+		*s = SetFieldValueKindLiteral
+		return nil
+	case SetFieldValueKindClear:
+		*s = SetFieldValueKindClear
+		return nil
+	case SetFieldValueKindProperty:
+		*s = SetFieldValueKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // Set the Workspace's Tracking domain.
 // Ref: #/components/schemas/SetTrackingDomainInput
@@ -54835,6 +54957,16 @@ type SiteRuleAction struct {
 	// The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's
 	// fields and `event`. A text that does not parse is refused.
 	Text string `json:"text"`
+	// The Custom field to write (set_field): its key, one of the Workspace's catalogue.
+	Field string `json:"field"`
+	// What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on.
+	ValueKind SetFieldValueKind `json:"valueKind"`
+	// The literal a set_field writes (set_field with a literal): a JSON value the field's type reads,
+	// absent while none is given.
+	Literal jx.Raw `json:"literal"`
+	// The key of the property a set_field copies from the Event the Rule fired on (set_field with a
+	// property).
+	PropertyKey string `json:"propertyKey"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -54878,6 +55010,26 @@ func (s *SiteRuleAction) GetMembershipIds() []EntityId {
 // GetText returns the value of Text.
 func (s *SiteRuleAction) GetText() string {
 	return s.Text
+}
+
+// GetField returns the value of Field.
+func (s *SiteRuleAction) GetField() string {
+	return s.Field
+}
+
+// GetValueKind returns the value of ValueKind.
+func (s *SiteRuleAction) GetValueKind() SetFieldValueKind {
+	return s.ValueKind
+}
+
+// GetLiteral returns the value of Literal.
+func (s *SiteRuleAction) GetLiteral() jx.Raw {
+	return s.Literal
+}
+
+// GetPropertyKey returns the value of PropertyKey.
+func (s *SiteRuleAction) GetPropertyKey() string {
+	return s.PropertyKey
 }
 
 // GetID returns the value of ID.
@@ -54940,6 +55092,26 @@ func (s *SiteRuleAction) SetText(val string) {
 	s.Text = val
 }
 
+// SetField sets the value of Field.
+func (s *SiteRuleAction) SetField(val string) {
+	s.Field = val
+}
+
+// SetValueKind sets the value of ValueKind.
+func (s *SiteRuleAction) SetValueKind(val SetFieldValueKind) {
+	s.ValueKind = val
+}
+
+// SetLiteral sets the value of Literal.
+func (s *SiteRuleAction) SetLiteral(val jx.Raw) {
+	s.Literal = val
+}
+
+// SetPropertyKey sets the value of PropertyKey.
+func (s *SiteRuleAction) SetPropertyKey(val string) {
+	s.PropertyKey = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteRuleAction) SetID(val string) {
 	s.ID = val
@@ -54990,6 +55162,16 @@ type SiteRuleActionEdit struct {
 	// The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's
 	// fields and `event`. A text that does not parse is refused.
 	Text string `json:"text"`
+	// The Custom field to write (set_field): its key, one of the Workspace's catalogue.
+	Field string `json:"field"`
+	// What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on.
+	ValueKind SetFieldValueKind `json:"valueKind"`
+	// The literal a set_field writes (set_field with a literal): a JSON value the field's type reads,
+	// absent while none is given.
+	Literal jx.Raw `json:"literal"`
+	// The key of the property a set_field copies from the Event the Rule fired on (set_field with a
+	// property).
+	PropertyKey string `json:"propertyKey"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -55033,6 +55215,26 @@ func (s *SiteRuleActionEdit) GetMembershipIds() []EntityId {
 // GetText returns the value of Text.
 func (s *SiteRuleActionEdit) GetText() string {
 	return s.Text
+}
+
+// GetField returns the value of Field.
+func (s *SiteRuleActionEdit) GetField() string {
+	return s.Field
+}
+
+// GetValueKind returns the value of ValueKind.
+func (s *SiteRuleActionEdit) GetValueKind() SetFieldValueKind {
+	return s.ValueKind
+}
+
+// GetLiteral returns the value of Literal.
+func (s *SiteRuleActionEdit) GetLiteral() jx.Raw {
+	return s.Literal
+}
+
+// GetPropertyKey returns the value of PropertyKey.
+func (s *SiteRuleActionEdit) GetPropertyKey() string {
+	return s.PropertyKey
 }
 
 // GetID returns the value of ID.
@@ -55095,6 +55297,26 @@ func (s *SiteRuleActionEdit) SetText(val string) {
 	s.Text = val
 }
 
+// SetField sets the value of Field.
+func (s *SiteRuleActionEdit) SetField(val string) {
+	s.Field = val
+}
+
+// SetValueKind sets the value of ValueKind.
+func (s *SiteRuleActionEdit) SetValueKind(val SetFieldValueKind) {
+	s.ValueKind = val
+}
+
+// SetLiteral sets the value of Literal.
+func (s *SiteRuleActionEdit) SetLiteral(val jx.Raw) {
+	s.Literal = val
+}
+
+// SetPropertyKey sets the value of PropertyKey.
+func (s *SiteRuleActionEdit) SetPropertyKey(val string) {
+	s.PropertyKey = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteRuleActionEdit) SetID(val string) {
 	s.ID = val
@@ -55146,6 +55368,16 @@ type SiteRuleActionInput struct {
 	// The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's
 	// fields and `event`. A text that does not parse is refused.
 	Text OptString `json:"text"`
+	// The Custom field to write (set_field): its key, one of the Workspace's catalogue.
+	Field OptString `json:"field"`
+	// What a set_field writes: a literal, nothing, or a property of the Event the Rule fired on.
+	ValueKind OptSetFieldValueKind `json:"valueKind"`
+	// The literal a set_field writes (set_field with a literal): a JSON value the field's type reads,
+	// absent while none is given.
+	Literal jx.Raw `json:"literal"`
+	// The key of the property a set_field copies from the Event the Rule fired on (set_field with a
+	// property).
+	PropertyKey OptString `json:"propertyKey"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID OptString `json:"id"`
@@ -55189,6 +55421,26 @@ func (s *SiteRuleActionInput) GetMembershipIds() []EntityId {
 // GetText returns the value of Text.
 func (s *SiteRuleActionInput) GetText() OptString {
 	return s.Text
+}
+
+// GetField returns the value of Field.
+func (s *SiteRuleActionInput) GetField() OptString {
+	return s.Field
+}
+
+// GetValueKind returns the value of ValueKind.
+func (s *SiteRuleActionInput) GetValueKind() OptSetFieldValueKind {
+	return s.ValueKind
+}
+
+// GetLiteral returns the value of Literal.
+func (s *SiteRuleActionInput) GetLiteral() jx.Raw {
+	return s.Literal
+}
+
+// GetPropertyKey returns the value of PropertyKey.
+func (s *SiteRuleActionInput) GetPropertyKey() OptString {
+	return s.PropertyKey
 }
 
 // GetID returns the value of ID.
@@ -55249,6 +55501,26 @@ func (s *SiteRuleActionInput) SetMembershipIds(val []EntityId) {
 // SetText sets the value of Text.
 func (s *SiteRuleActionInput) SetText(val OptString) {
 	s.Text = val
+}
+
+// SetField sets the value of Field.
+func (s *SiteRuleActionInput) SetField(val OptString) {
+	s.Field = val
+}
+
+// SetValueKind sets the value of ValueKind.
+func (s *SiteRuleActionInput) SetValueKind(val OptSetFieldValueKind) {
+	s.ValueKind = val
+}
+
+// SetLiteral sets the value of Literal.
+func (s *SiteRuleActionInput) SetLiteral(val jx.Raw) {
+	s.Literal = val
+}
+
+// SetPropertyKey sets the value of PropertyKey.
+func (s *SiteRuleActionInput) SetPropertyKey(val OptString) {
+	s.PropertyKey = val
 }
 
 // SetID sets the value of ID.

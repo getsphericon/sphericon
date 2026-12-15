@@ -10,4 +10,5 @@ class RuleActionType extends Enum {
     public const ENROLL = "enroll";
     public const HTTP = "http";
     public const NOTIFY = "notify";
+    public const SET_FIELD = "set_field";
 }
