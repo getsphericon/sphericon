@@ -17,8 +17,6 @@ const (
 	NameMembershipSecondFactorReminderDue = "membership.second_factor_reminder_due"
 	// NameWorkspaceSuspended: the Workspace was suspended (ADR 0007).
 	NameWorkspaceSuspended = "workspace.suspended"
-	// NameWorkspaceAbuseWarned: the abuse detector warned the Workspace of a breach (ADR 0026).
-	NameWorkspaceAbuseWarned = "workspace.abuse_warned"
 	// NameJoinDomainLost: a verified Join domain of the Workspace lost its verification, by a
 	// re-check or by a hand-over to another Workspace (ADR 0051).
 	NameJoinDomainLost = "join_domain.lost"
@@ -81,23 +79,6 @@ type WorkspaceSuspended struct {
 func (*WorkspaceSuspended) EventName() string  { return NameWorkspaceSuspended }
 func (*WorkspaceSuspended) EventVersion() int  { return 1 }
 func (e *WorkspaceSuspended) Workspace() int64 { return e.WorkspaceID }
-
-// AbuseWarned is the abuse detector's warning of a breach on the Workspace's sending domain
-// Domain, worded by the detector as it found it: the breached rate's name (Metric), its value and
-// its limit as percentages, and the counts behind the rate.
-type AbuseWarned struct {
-	WorkspaceID int64  `json:"workspaceId"`
-	Domain      string `json:"domain"`
-	Metric      string `json:"metric"`
-	Rate        string `json:"rate"`
-	Limit       string `json:"limit"`
-	Count       int64  `json:"count"`
-	Total       int64  `json:"total"`
-}
-
-func (*AbuseWarned) EventName() string  { return NameWorkspaceAbuseWarned }
-func (*AbuseWarned) EventVersion() int  { return 1 }
-func (e *AbuseWarned) Workspace() int64 { return e.WorkspaceID }
 
 // JoinDomainLost is the Join domain Domain of the Workspace no longer verified; Record is the
 // DNS record that proves it again.

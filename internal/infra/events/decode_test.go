@@ -45,7 +45,6 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		events.NameWorkspaceSecondFactorRequired,
 		events.NameMembershipSecondFactorReminderDue,
 		events.NameWorkspaceSuspended,
-		events.NameWorkspaceAbuseWarned,
 		events.NameJoinDomainLost,
 		events.NameSendingDomainVerificationLost,
 		events.NameTrackingDomainReplaced,

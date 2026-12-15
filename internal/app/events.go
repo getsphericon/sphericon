@@ -1,6 +1,9 @@
 package app
 
-import "github.com/getsphericon/sphericon/internal/infra/events"
+import (
+	"github.com/getsphericon/sphericon/ee/insightevents"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+)
 
 // EventRegistry is the Registry of every domain event type of the application (ADR 0263): the one
 // list of them. The composition root installs it when it builds the bus, and the test harness
@@ -10,5 +13,8 @@ import "github.com/getsphericon/sphericon/internal/infra/events"
 func EventRegistry() *events.Registry {
 	r := events.NewRegistry()
 	events.Register(r)
+	// The Enterprise Edition's events: only its detector publishes the Abuse warning, and the core
+	// declares none (ADR 0263).
+	insightevents.Register(r)
 	return r
 }

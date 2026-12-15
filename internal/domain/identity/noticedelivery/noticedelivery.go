@@ -140,7 +140,8 @@ func issuerOf(ev events.DomainEvent) issuer {
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.secondFactorReminder(ctx, e) }
 	case *events.WorkspaceSuspended:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.suspended(ctx, e) }
-	case *events.AbuseWarned:
+	case abuseWarning:
+		// An Enterprise event, read through its interface: the core never imports ee.
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.abuseWarned(ctx, e) }
 	case *events.JoinDomainLost:
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
@@ -494,16 +495,25 @@ var disabledReasons = map[events.WebhookDisabledReason]i18n.ID{
 	events.WebhookDisabledPersistentFailure: i18n.EmailWebhookDisabledReasonPersistentFailure,
 }
 
+// abuseWarning is the Abuse warning, an event of the Enterprise Edition's detector (ee/insightevents,
+// ADR 0263). The core declares no such type and reads one by this method, which returns the
+// Workspace, the Sending domain, the breached rate's name, its value and its limit as percentages,
+// and the counts behind it.
+type abuseWarning interface {
+	AbuseWarning() (workspaceID int64, domain, metric, rate, limit string, count, total int64)
+}
+
 // abuseWarned passes the abuse detector's warning of a breach on a Workspace's sending domain to its
 // Owners.
-func (u *Module) abuseWarned(ctx context.Context, e *events.AbuseWarned) ([]Notice, error) {
-	ws, err := u.workspace(ctx, e.WorkspaceID)
+func (u *Module) abuseWarned(ctx context.Context, e abuseWarning) ([]Notice, error) {
+	workspaceID, domain, metric, rate, limit, count, total := e.AbuseWarning()
+	ws, err := u.workspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}
-	return u.toOwners(ctx, e.WorkspaceID, i18n.EmailAbuseWarningSubject, i18n.EmailAbuseWarningBody, map[string]any{
-		"Workspace": ws.Name, "Domain": e.Domain, "Metric": e.Metric, "Rate": e.Rate,
-		"Count": e.Count, "Total": e.Total, "Limit": e.Limit, "Support": u.cfg.Support,
+	return u.toOwners(ctx, workspaceID, i18n.EmailAbuseWarningSubject, i18n.EmailAbuseWarningBody, map[string]any{
+		"Workspace": ws.Name, "Domain": domain, "Metric": metric, "Rate": rate,
+		"Count": count, "Total": total, "Limit": limit, "Support": u.cfg.Support,
 	})
 }
 

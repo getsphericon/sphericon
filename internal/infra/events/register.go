@@ -89,7 +89,6 @@ func Register(r *Registry) {
 	r.Register(NameWorkspaceSecondFactorRequired, func() DomainEvent { return &SecondFactorRequired{} })
 	r.Register(NameMembershipSecondFactorReminderDue, func() DomainEvent { return &SecondFactorReminderDue{} })
 	r.Register(NameWorkspaceSuspended, func() DomainEvent { return &WorkspaceSuspended{} })
-	r.Register(NameWorkspaceAbuseWarned, func() DomainEvent { return &AbuseWarned{} })
 	r.Register(NameJoinDomainLost, func() DomainEvent { return &JoinDomainLost{} })
 	r.Register(NameSendingDomainVerificationLost, func() DomainEvent { return &SendingDomainVerificationLost{} })
 	r.Register(NameTrackingDomainReplaced, func() DomainEvent { return &TrackingDomainReplaced{} })
