@@ -8,8 +8,18 @@ import { PathComparisonFigure } from '../../components/PathComparisonFigure.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { AutomationReport, AutomationSplitFigures } from '../../generated/site/types.gen.ts'
+import type {
+  AbsentFigure,
+  AutomationReport,
+  AutomationSplitFigures,
+} from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+
+// The line that says why a figure is absent, by its reason.
+const ABSENT_KEY = {
+  no_goal: 'absentNoGoal',
+  paths_unlike: 'absentPathsUnlike',
+} as const satisfies Record<AbsentFigure['reason'], 'absentNoGoal' | 'absentPathsUnlike'>
 
 // The Splits of one version, each path compared with the first (ADR 0192). The live version is read
 // with the report and picked first; an earlier one is read on request, by its number, and shows
@@ -158,13 +168,9 @@ function SplitSection({
       </Table.ScrollContainer>
       {split.absent.map((absent) => (
         <Text key={absent.figure} size="sm" c="dimmed">
-          {t(
-            ($) =>
-              absent.reason === 'no_goal'
-                ? $.automations.report.splits.absentNoGoal
-                : $.automations.report.splits.absentPathsUnlike,
-            { figure: t(($) => $.automations.report.splits.absent[absent.figure]) },
-          )}
+          {t(($) => $.automations.report.splits[ABSENT_KEY[absent.reason]], {
+            figure: t(($) => $.automations.report.splits.absent[absent.figure]),
+          })}
         </Text>
       ))}
       {split.comparisons.length > 0 && (

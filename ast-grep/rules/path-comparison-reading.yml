@@ -3,7 +3,7 @@ language: Tsx
 severity: error
 message: "rule 6: a Split's path comparison is read outside PathComparisonFigure; fix: render it with <PathComparisonFigure comparison={...} /> or <PathComparisonMark comparison={...} /> (src/components/PathComparisonFigure.tsx), the one reader of its status and difference"
 note: >-
-  PathComparisonFigure draws every comparison of a Split's path with its first (ADR 0192): the
+  PathComparisonFigure (with the pure decisions of src/components/pathComparison.ts) draws every comparison of a Split's path with its first (ADR 0192): the
   estimate, the interval around zero, the status and, when significant, the direction. A page that
   reads a comparison's `status` or `difference` itself decides "significant" or "better" on its own
   terms, and the readings drift apart. A comparison is a value named for it (`comparison`,
@@ -43,3 +43,5 @@ files:
 ignores:
   - src/generated/**
   - src/components/PathComparisonFigure.tsx
+  # What PathComparisonFigure says is decided here, as pure logic with its own test.
+  - src/components/pathComparison.ts

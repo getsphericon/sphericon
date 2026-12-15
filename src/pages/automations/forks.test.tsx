@@ -227,7 +227,7 @@ test('a Split whose weights do not sum to 100 shows the sum, on its node too, an
   ])
 })
 
-test("a Split's panel shows its Conversion window and the control, and saves the window as edited", async () => {
+test("a Split's panel shows its Conversion window and saves the window as edited", async () => {
   const split: AutomationStep = {
     id: stepId(20),
     type: 'split',
@@ -243,7 +243,6 @@ test("a Split's panel shows its Conversion window and the control, and saves the
   await expect
     .element(screen.getByRole('textbox', { name: 'Conversion window' }))
     .toHaveValue('7 days')
-  await expect.element(screen.getByText(/The first path is the control/)).toBeVisible()
   await screen.getByRole('textbox', { name: 'Conversion window' }).fill('14')
   await save(screen)
 

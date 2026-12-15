@@ -3,17 +3,17 @@ import { useTranslation } from 'react-i18next'
 
 import type { PathComparison } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
+import { comparisonView, directionColor, significantDirection } from './pathComparison.ts'
 
 // The widest the bar draws and how tall: its scale is symmetric around zero, the middle.
 const BAR_WIDTH = 160
 const BAR_HEIGHT = 12
 
 // A path of a Split against the first on one figure (ADR 0192), as every screen shows it and the one
-// reader of its `status` and `difference` (ast-grep path-comparison-reading): the estimate in
-// percentage points, the interval as a bar around zero, the status and, once the difference is
-// significant, which way it goes. While collecting, the estimate and the interval are still shown,
-// said not to be judged yet. The Revenue per recipient's difference is money, not points: in the
-// Reporting currency the screen names, a hyphen without one.
+// reader of its `status` and `difference` (ast-grep path-comparison-reading): the estimate, the
+// interval as a bar around zero, the status and, once the difference is significant, which way it
+// goes. What it says is decided in comparisonView; this words and formats it. The Revenue per
+// recipient's difference is money in the Reporting currency the screen names, a dash without one.
 export function PathComparisonFigure({
   comparison,
   currency,
@@ -23,14 +23,15 @@ export function PathComparisonFigure({
 }) {
   const { t } = useTranslation()
   const { formatPointChange, formatMoney } = useFormat()
-  const { difference, lower, upper, status, direction } = comparison
-  const money = comparison.figure === 'revenue_per_recipient'
+  const view = comparisonView(comparison)
+  const { direction, status } = view
   const show = (value: number) => {
-    if (!money) {
+    if (view.measure === 'points') {
       return formatPointChange(value, 0)
     }
-    return currency === undefined || currency === null ? '-' : formatMoney(value, currency)
+    return currency === undefined || currency === null ? '–' : formatMoney(value, currency)
   }
+  const { difference, lower, upper } = comparison
   return (
     <Stack gap={4}>
       <Group gap="xs" wrap="nowrap">
@@ -38,11 +39,11 @@ export function PathComparisonFigure({
           {t(($) => $.automations.comparison.figures[comparison.figure])}
         </Text>
         <Text size="sm" fw={700}>
-          {money
+          {view.measure === 'amount'
             ? t(($) => $.automations.comparison.perRecipient, { value: show(difference) })
             : t(($) => $.automations.comparison.points, { value: show(difference) })}
         </Text>
-        <Badge variant="light" color={statusColor(status, direction)}>
+        <Badge variant="light" color={view.color}>
           {status === 'significant' && direction !== undefined
             ? t(($) => $.automations.comparison.significant[direction])
             : t(($) => $.automations.comparison.status[status])}
@@ -53,14 +54,14 @@ export function PathComparisonFigure({
         lower={lower}
         upper={upper}
         label={
-          lower === undefined || upper === undefined
+          view.interval === null
             ? t(($) => $.automations.comparison.noInterval)
             : t(
                 ($) =>
-                  money
+                  view.measure === 'amount'
                     ? $.automations.comparison.intervalAmount
                     : $.automations.comparison.interval,
-                { lower: show(lower), upper: show(upper) },
+                { lower: show(view.interval.lower), upper: show(view.interval.upper) },
               )
         }
       />
@@ -72,24 +73,20 @@ export function PathComparisonFigure({
 // worse than the first path, nothing before.
 export function PathComparisonMark({ comparison }: { comparison: PathComparison }) {
   const { t } = useTranslation()
-  if (comparison.status !== 'significant' || comparison.direction === undefined) {
+  const direction = significantDirection(comparison)
+  if (direction === undefined) {
     return null
   }
   return (
-    <Badge size="xs" variant="light" color={comparison.direction === 'better' ? 'teal' : 'red'}>
-      {t(($) => $.automations.comparison.significant[comparison.direction ?? 'better'])}
+    <Badge size="xs" variant="light" color={directionColor(direction)}>
+      {t(($) => $.automations.comparison.significant[direction])}
     </Badge>
   )
 }
 
-function statusColor(status: PathComparison['status'], direction: PathComparison['direction']) {
-  if (status !== 'significant') {
-    return 'gray'
-  }
-  return direction === 'worse' ? 'red' : 'teal'
-}
-
-// The interval as a bar and the estimate as a tick on it, zero in the middle: the scale reaches the
+// The interval as a bar and the estimate as a tick on it, zero in the middle. It is drawn by hand
+// because @mantine/charts has no mark of an interval around zero (its bars and lines plot series on
+// axes), and a 160px inline mark is not a chart of the data: the scale reaches the
 // farthest of the interval, the estimate and zero. An interval with no bounds draws the tick alone.
 function IntervalBar({
   difference,
