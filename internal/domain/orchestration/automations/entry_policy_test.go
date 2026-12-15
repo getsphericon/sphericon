@@ -241,7 +241,7 @@ func TestTheEntryPolicyDefaultsToOnceAndACooldownUnderAnHourIsRefused(t *testing
 	require.ErrorIs(t, refused, validation.ErrOutOfRange)
 	field, ok := errors.AsType[*validation.RefusalError](refused)
 	require.True(t, ok, "a cooldown under an hour is a refusal: %v", refused)
-	assert.Equal(t, "cooldownHours", field.Field())
+	assert.Equal(t, "trigger.cooldownHours", field.Field())
 }
 
 // A change of the Entry policy alone is a change of the definition: it writes the draft.

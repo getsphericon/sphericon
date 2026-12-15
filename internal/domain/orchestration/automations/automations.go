@@ -131,9 +131,7 @@ func StoredSteps(p automationstep.Path) automationstep.Path {
 
 // refuse is ErrInvalidStep naming the Step by its id and kind (ADR 0122), and why. The save places
 // it at the Step's location in the request (placeStep), where it says why alone.
-func refuse(st *automationstep.Step, why string) error {
-	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why), why: why}
-}
+func refuse(st *automationstep.Step, why string) error { return refuseAt(st, "", why) }
 
 // refuseAt is refuse for a rule about one field of the Step: the refusal is reported against that
 // field (`seconds`, `paths[1].weight`) below the Step's location in the request, where a client
@@ -246,7 +244,7 @@ func refusePart(st *automationstep.Step, within string, err error) error {
 	}
 	at := bound.Field()
 	if within != "" {
-		at = within + "." + at
+		at = validation.Nested(within, at)
 	}
 	return &stepRefusalError{step: st.ID, bound: bound, boundAt: at}
 }
@@ -263,7 +261,7 @@ func placeStep(err error, steps automationstep.Path) error {
 		return err
 	}
 	placed := *refused
-	placed.field = stepsField + "." + at
+	placed.field = validation.Nested(stepsField, at)
 	return &placed
 }
 

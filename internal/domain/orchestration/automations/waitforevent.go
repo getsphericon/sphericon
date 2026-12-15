@@ -53,7 +53,7 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 		}
 		err := validation.MinItems(fieldname.Matchers, len(a.Matchers), automationversionbounds.AwaitedMatchersMinItems)
 		if bound, ok := boundRefusal(err); ok {
-			return &stepRefusalError{step: st.ID, bound: bound, boundAt: fieldname.Awaits + "." + bound.Field()}
+			return &stepRefusalError{step: st.ID, bound: bound, boundAt: validation.Nested(fieldname.Awaits, bound.Field())}
 		}
 		var seen []eventmatcher.Matcher
 		for _, matcher := range a.Matchers {
