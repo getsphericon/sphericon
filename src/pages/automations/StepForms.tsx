@@ -325,7 +325,7 @@ function WaitUntilForm({ step, onEdit }: StepFormProps<'wait_until'>) {
 
   return (
     <Stack>
-      <Input.Wrapper label={t(($) => $.automations.waitUntilFormLabel)}>
+      <Input.Wrapper withBlockChildren label={t(($) => $.automations.waitUntilFormLabel)}>
         <SegmentedControl
           display="flex"
           data={WAIT_UNTIL_FORMS.map((form) => ({ value: form, label: forms[form] }))}

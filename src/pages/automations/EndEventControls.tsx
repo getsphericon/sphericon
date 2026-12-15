@@ -63,7 +63,7 @@ function EndingEditor({
               <IconTrash size={16} />
             </ActionIcon>
           </Group>
-          <Input.Wrapper label={t(($) => $.automations.triggerFilterLabel)}>
+          <Input.Wrapper withBlockChildren label={t(($) => $.automations.triggerFilterLabel)}>
             <EventFilterField
               label={t(($) => $.automations.triggerFilterLabel)}
               action={draft.action}
@@ -105,8 +105,14 @@ export function MatcherListControl({
   const [keys, setKeys] = useState(() => drafts.map(() => crypto.randomUUID()))
 
   return (
-    <Input.Wrapper label={label} description={description} error={error} onBlur={onBlur}>
-      <Stack gap="xs" mt="xs">
+    <Input.Wrapper
+      withBlockChildren
+      label={label}
+      description={description}
+      error={error}
+      onBlur={onBlur}
+    >
+      <Stack gap="xs">
         {drafts.map((draft, i) => (
           <EndingEditor
             key={keys[i] ?? i}
@@ -168,10 +174,11 @@ export function GoalEventControl({
 
   return (
     <Input.Wrapper
+      withBlockChildren
       label={t(($) => $.automations.goalEventLabel)}
       description={t(($) => $.automations.goalEventHint)}
     >
-      <Stack gap="xs" mt="xs">
+      <Stack gap="xs">
         {draft === null ? (
           <Button
             variant="light"

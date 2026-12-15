@@ -20,6 +20,7 @@ export function TriggerFilterControl({
 
   return (
     <Input.Wrapper
+      withBlockChildren
       label={t(($) => $.automations.triggerFilterLabel)}
       description={t(($) => $.automations.triggerFilterHint)}
     >
