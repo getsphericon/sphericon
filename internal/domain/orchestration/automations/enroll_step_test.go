@@ -31,9 +31,9 @@ func TestASaveRefusesAnEnrollStepNamingItsOwnAutomationOrAStrangers(t *testing.T
 	_, strangerErr := m.Update(t.Context(), s, source, automations.UpdateInput{Steps: enrollingIn(fixtures.AutomationWelcomeSeriesID)})
 	_, keptErr := m.Update(t.Context(), s, source, automations.UpdateInput{Steps: enrollingIn(fixtures.AutomationEnrollTargetID)})
 
-	assert.ErrorIs(t, ownErr, automations.ErrInvalidStep)
-	assert.ErrorIs(t, strangerErr, automations.ErrInvalidStep)
-	assert.NoError(t, keptErr)
+	require.ErrorIs(t, ownErr, automations.ErrInvalidStep)
+	require.ErrorIs(t, strangerErr, automations.ErrInvalidStep)
+	require.NoError(t, keptErr)
 }
 
 // An Automation an active Automation's live version enrolls in is not archived, and the refusal
