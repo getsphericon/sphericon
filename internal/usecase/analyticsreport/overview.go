@@ -220,9 +220,9 @@ func channelPoint(day string, rows []ChannelRow) ChannelPoint {
 // totalsOf sums the rows' counts, so the totals row adds up to the rows the table shows.
 func totalsOf(rows []OverviewChannel) Totals {
 	var out Totals
-	for _, r := range rows {
-		out.Current = out.Current.plus(r.Current)
-		out.Previous = out.Previous.plus(r.Previous)
+	for i := range rows {
+		out.Current = out.Current.plus(rows[i].Current)
+		out.Previous = out.Previous.plus(rows[i].Previous)
 	}
 	return out
 }
