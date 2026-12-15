@@ -16243,7 +16243,8 @@
           "once",
           "cooldown",
           "enrollmentCeiling",
-          "inactiveTarget"
+          "inactiveTarget",
+          "dateTrigger"
         ],
         "properties": {
           "noEnrollmentKey": {
@@ -16280,9 +16281,14 @@
             "type": "integer",
             "format": "int32",
             "description": "The target was inactive or archived, so no entry check was made"
+          },
+          "dateTrigger": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made"
           }
         },
-        "description": "How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target."
+        "description": "How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target."
       },
       "AutomationEnrolledWebhookEvent": {
         "type": "object",

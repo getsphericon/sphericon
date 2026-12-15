@@ -78,9 +78,9 @@ type EnrollFigures struct {
 }
 
 // EnrollSkipped counts an Enroll step's skipped entries by reason: the entry checks', and
-// InactiveTarget, which no check judged.
+// InactiveTarget and DateTrigger, which no check judged.
 type EnrollSkipped struct {
-	NoEnrollmentKey, Cycle, ActiveEnrollment, Once, Cooldown, EnrollmentCeiling, InactiveTarget int
+	NoEnrollmentKey, Cycle, ActiveEnrollment, Once, Cooldown, EnrollmentCeiling, InactiveTarget, DateTrigger int
 }
 
 // WaitUntilFigures is how many Enrollments went on at once from one Wait until on a date, over
@@ -333,6 +333,8 @@ func enrolledByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wi
 			f.Skipped.EnrollmentCeiling += r.N
 		case automationsteprecord.EntrySkipReasonInactiveTarget:
 			f.Skipped.InactiveTarget += r.N
+		case automationsteprecord.EntrySkipReasonDateTrigger:
+			f.Skipped.DateTrigger += r.N
 		}
 	}
 	slices.SortFunc(figures, func(a, b EnrollFigures) int { return a.StepID.Compare(b.StepID) })

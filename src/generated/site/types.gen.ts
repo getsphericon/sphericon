@@ -651,7 +651,7 @@ export type AutomationEnrollFigures = {
 };
 
 /**
- * How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target.
+ * How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target.
  */
 export type AutomationEnrollSkippedCounts = {
   /**
@@ -682,6 +682,10 @@ export type AutomationEnrollSkippedCounts = {
    * The target was inactive or archived, so no entry check was made
    */
   inactiveTarget: number;
+  /**
+   * The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made
+   */
+  dateTrigger: number;
 };
 
 /**

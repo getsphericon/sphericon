@@ -4075,6 +4075,7 @@ func (c *ConverterImpl) automationsEnrollSkippedToExternalapiAutomationEnrollSki
 	externalapiAutomationEnrollSkippedCounts.Cooldown = count(source.Cooldown)
 	externalapiAutomationEnrollSkippedCounts.EnrollmentCeiling = count(source.EnrollmentCeiling)
 	externalapiAutomationEnrollSkippedCounts.InactiveTarget = count(source.InactiveTarget)
+	externalapiAutomationEnrollSkippedCounts.DateTrigger = count(source.DateTrigger)
 	return externalapiAutomationEnrollSkippedCounts
 }
 func (c *ConverterImpl) automationsPathFiguresToExternalapiAutomationPathFigures(source automations.PathFigures) external.AutomationPathFigures {

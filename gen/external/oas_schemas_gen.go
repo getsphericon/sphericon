@@ -3476,8 +3476,8 @@ func (s *AutomationEnrollFigures) SetSkipped(val AutomationEnrollSkippedCounts) 
 }
 
 // How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their
-// order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and
-// nothing is recorded in the target.
+// order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live
+// version having a date Trigger: no check is made then, and nothing is recorded in the target.
 // Ref: #/components/schemas/AutomationEnrollSkippedCounts
 type AutomationEnrollSkippedCounts struct {
 	// The entry was refused as no key: the Event copied lacks the property the target's Enrollment key
@@ -3495,6 +3495,9 @@ type AutomationEnrollSkippedCounts struct {
 	EnrollmentCeiling int32 `json:"enrollmentCeiling"`
 	// The target was inactive or archived, so no entry check was made.
 	InactiveTarget int32 `json:"inactiveTarget"`
+	// The target's live version has a date Trigger, which only its occurrences enroll into, so no entry
+	// check was made.
+	DateTrigger int32 `json:"dateTrigger"`
 }
 
 // GetNoEnrollmentKey returns the value of NoEnrollmentKey.
@@ -3532,6 +3535,11 @@ func (s *AutomationEnrollSkippedCounts) GetInactiveTarget() int32 {
 	return s.InactiveTarget
 }
 
+// GetDateTrigger returns the value of DateTrigger.
+func (s *AutomationEnrollSkippedCounts) GetDateTrigger() int32 {
+	return s.DateTrigger
+}
+
 // SetNoEnrollmentKey sets the value of NoEnrollmentKey.
 func (s *AutomationEnrollSkippedCounts) SetNoEnrollmentKey(val int32) {
 	s.NoEnrollmentKey = val
@@ -3565,6 +3573,11 @@ func (s *AutomationEnrollSkippedCounts) SetEnrollmentCeiling(val int32) {
 // SetInactiveTarget sets the value of InactiveTarget.
 func (s *AutomationEnrollSkippedCounts) SetInactiveTarget(val int32) {
 	s.InactiveTarget = val
+}
+
+// SetDateTrigger sets the value of DateTrigger.
+func (s *AutomationEnrollSkippedCounts) SetDateTrigger(val int32) {
+	s.DateTrigger = val
 }
 
 // Closed error kind of an HTTP step's body.

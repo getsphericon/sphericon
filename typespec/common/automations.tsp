@@ -1318,7 +1318,7 @@ model AutomationEnrollFigures {
   skipped: AutomationEnrollSkippedCounts;
 }
 
-/** How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target. */
+/** How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target. */
 model AutomationEnrollSkippedCounts {
   /** The entry was refused as no key: the Event copied lacks the property the target's Enrollment key names */
   noEnrollmentKey: int32;
@@ -1340,6 +1340,9 @@ model AutomationEnrollSkippedCounts {
 
   /** The target was inactive or archived, so no entry check was made */
   inactiveTarget: int32;
+
+  /** The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made */
+  dateTrigger: int32;
 }
 
 /** The enrollments that went on at once from one Wait until on a date instead of waiting, by why:

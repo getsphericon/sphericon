@@ -170,3 +170,24 @@ func TestTheReportCountsWhatEachEnrollStepDidAndSkipped(t *testing.T) {
 		{StepId: externalapi.StepId(secondStep), SkippedTotal: 1, Skipped: externalapi.AutomationEnrollSkippedCounts{ActiveEnrollment: 1}},
 	}, skipped.EnrollSteps)
 }
+
+// An Enroll step of an older version that meets a target whose live version has since published a
+// date Trigger skips with `date_trigger`: no entry check is made, the target records no skipped
+// entry and takes no Enrollment but its occurrences, and the Enrollment moves on.
+func TestAnEnrollStepIntoATargetThatNowHasADateTriggerIsSkippedWithoutASkippedEntry(t *testing.T) {
+	env := testhelper.Setup(t)
+	target := int64(fixtures.AutomationEnrollTargetDatedID)
+
+	startsEnrollStep(t, env, "en_go_dated", nil)
+
+	runID := enrollmentOf(t, env, fixtures.AutomationEnrollSourceDatedID, fixtures.ContactEnrollStepUmaID)
+	record := enrollRecordOf(t, env, runID)
+	row := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
+	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationsteprecord.EntrySkipReasonDateTrigger, lo.FromPtr(record.EntrySkipReason))
+	waitID := env.StepIDAt(t, runID, 1)
+	assert.Equal(t, waitID, lo.FromPtr(row.CurrentStepID), "the Enrollment went on")
+	skips := skipsOf(t, env, fixtures.EnrollStepID, target, fixtures.ContactEnrollStepUmaID)
+	assert.Empty(t, skips)
+	assert.Empty(t, env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(target)).AllX(t.Context()))
+}
