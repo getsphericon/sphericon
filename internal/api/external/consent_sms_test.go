@@ -137,7 +137,7 @@ func TestAnOffChannelSMSOptOutBlocksTheNumber(t *testing.T) {
 	decision := smsDecision(t, env, fixtures.ContactTexterPhone)
 	assert.Equal(t, skipreason.UnsubscribedEverything, decision.Reason)
 	unsubscribed := env.QueuedOne(t, systemevent.SmsUnsubscribed, map[string]any{
-		"phone": fixtures.ContactTexterPhone, "via": events.UnsubscribedByManual,
+		"phone": fixtures.ContactTexterPhone, "via": events.UnsubscribedByAPI,
 	})
 	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(unsubscribed.Data["contactId"]), "the Contact whose phone it is records the opt-out")
 }

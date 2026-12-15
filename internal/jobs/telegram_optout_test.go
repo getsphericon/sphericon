@@ -478,7 +478,7 @@ func TestARecordedOptOutByHandOnTelegramCoversTheUser(t *testing.T) {
 	assert.Equal(t, externalapi.SendingSource{Kind: externalapi.SendingSourceKindEverything}, created.SendingSource)
 	stopped := optedOut(t, env, optOutUser)
 	assert.True(t, stopped)
-	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByManual})
+	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByAPI})
 	assert.Equal(t, strconv.Itoa(fixtures.ContactJlTgBobBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
 }
 

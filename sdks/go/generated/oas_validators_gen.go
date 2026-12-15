@@ -17826,6 +17826,36 @@ func (s *KeptResponse) Validate() error {
 	return nil
 }
 
+func (s *LiftUnsubscribeResultHeaders) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *LineFilter) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -20188,6 +20218,8 @@ func (s OptOutVia) Validate() error {
 		return nil
 	case "manual":
 		return nil
+	case "api":
+		return nil
 	case "imported":
 		return nil
 	case "address_change":
@@ -21796,6 +21828,8 @@ func (s ProblemCode) Validate() error {
 	case "unverified_from":
 		return nil
 	case "confirmation_email_required":
+		return nil
+	case "unsubscribe_not_liftable":
 		return nil
 	case "image_storage_not_configured":
 		return nil

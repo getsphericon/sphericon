@@ -378,6 +378,8 @@ func entryOf(f events.ConsentFact, e *ent.Event) HistoryEntry {
 		}
 	case events.ConsentReturned:
 		out.SendingSource = f.SendingSource
+		// A return says how only where its way is an opt-out's too (`api`: the customer's server).
+		out.Via = known(unsubscribe.Via(f.Via), unsubscribe.ViaValidator)
 	case events.ConsentTrackingGranted, events.ConsentTrackingDenied:
 		out.TrackingProvenance = known(engagementtrackingconsent.Provenance(f.Provenance), engagementtrackingconsent.ProvenanceValidator)
 	}

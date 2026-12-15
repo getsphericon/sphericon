@@ -45,6 +45,7 @@ public enum ProblemCode implements ValuedEnum {
     Local_time_passed("local_time_passed"),
     Unverified_from("unverified_from"),
     Confirmation_email_required("confirmation_email_required"),
+    Unsubscribe_not_liftable("unsubscribe_not_liftable"),
     Image_storage_not_configured("image_storage_not_configured");
     public final String value;
     ProblemCode(final String value) {
@@ -93,6 +94,7 @@ public enum ProblemCode implements ValuedEnum {
             case "local_time_passed": return Local_time_passed;
             case "unverified_from": return Unverified_from;
             case "confirmation_email_required": return Confirmation_email_required;
+            case "unsubscribe_not_liftable": return Unsubscribe_not_liftable;
             case "image_storage_not_configured": return Image_storage_not_configured;
             default: return null;
         }

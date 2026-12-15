@@ -155,6 +155,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Confirmation_email_required,
         #pragma warning restore CS1591
+        [EnumMember(Value = "unsubscribe_not_liftable")]
+        #pragma warning disable CS1591
+        Unsubscribe_not_liftable,
+        #pragma warning restore CS1591
         [EnumMember(Value = "image_storage_not_configured")]
         #pragma warning disable CS1591
         Image_storage_not_configured,

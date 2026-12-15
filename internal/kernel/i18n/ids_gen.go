@@ -525,7 +525,9 @@ var (
 	ErrorsTransactionalTemplateFooterTag                  = ID{key: "errors.transactional_template_footer_tag"}
 	ErrorsTransactionalTemplateMarketing                  = ID{key: "errors.transactional_template_marketing"}
 	ErrorsUnknownApiVersion                               = ID{key: "errors.unknown_api_version"}
+	ErrorsUnsubscribeLiftEmailOnly                        = ID{key: "errors.unsubscribe_lift_email_only"}
 	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}
+	ErrorsUnsubscribeNotLiftable                          = ID{key: "errors.unsubscribe_not_liftable"}
 	ErrorsUnverifiedFrom                                  = ID{key: "errors.unverified_from"}
 	ErrorsVariablesInvalid                                = ID{key: "errors.variables_invalid"}
 	ErrorsVerifyLinkBad                                   = ID{key: "errors.verify_link_bad"}

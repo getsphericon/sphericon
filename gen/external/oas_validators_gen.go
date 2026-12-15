@@ -18436,6 +18436,8 @@ func (s OptOutVia) Validate() error {
 		return nil
 	case "manual":
 		return nil
+	case "api":
+		return nil
 	case "imported":
 		return nil
 	case "address_change":
@@ -20014,6 +20016,8 @@ func (s ProblemCode) Validate() error {
 	case "unverified_from":
 		return nil
 	case "confirmation_email_required":
+		return nil
+	case "unsubscribe_not_liftable":
 		return nil
 	case "image_storage_not_configured":
 		return nil

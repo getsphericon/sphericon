@@ -5,6 +5,7 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Models;
 using Sphericon.Generated.Unsubscribes.Item;
+using Sphericon.Generated.Unsubscribes.Lift;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -18,6 +19,11 @@ namespace Sphericon.Generated.Unsubscribes
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UnsubscribesRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The lift property</summary>
+        public global::Sphericon.Generated.Unsubscribes.Lift.LiftRequestBuilder Lift
+        {
+            get => new global::Sphericon.Generated.Unsubscribes.Lift.LiftRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>Gets an item from the Sphericon.Generated.unsubscribes.item collection</summary>
         /// <param name="position">The id of the unsubscribe</param>
         /// <returns>A <see cref="global::Sphericon.Generated.Unsubscribes.Item.UnsubscribesItemRequestBuilder"/></returns>
@@ -70,7 +76,7 @@ namespace Sphericon.Generated.Unsubscribes
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.UnsubscribeList>(requestInfo, global::Sphericon.Generated.Models.UnsubscribeList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        /// Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.UnsubscribeResource"/></returns>
         /// <param name="body">Request body for recording an unsubscribe</param>
@@ -114,7 +120,7 @@ namespace Sphericon.Generated.Unsubscribes
             return requestInfo;
         }
         /// <summary>
-        /// Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        /// Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for recording an unsubscribe</param>

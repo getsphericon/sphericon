@@ -2368,7 +2368,7 @@ export const zOptOutMessage = z.object({
 });
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
  */
 export const zOptOutVia = z.enum([
   'keyword',
@@ -2378,6 +2378,7 @@ export const zOptOutVia = z.enum([
   'one_click',
   'refused_send',
   'manual',
+  'api',
   'imported',
   'address_change'
 ]);
@@ -2649,6 +2650,7 @@ export const zProblemCode = z.enum([
   'local_time_passed',
   'unverified_from',
   'confirmation_email_required',
+  'unsubscribe_not_liftable',
   'image_storage_not_configured'
 ]);
 
@@ -9604,6 +9606,7 @@ export const zProblemDetails = z.object({
   errors: z.array(zFieldProblem).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   nextRequestAt: zTimestamp.exactOptional(),
+  via: z.string().exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()

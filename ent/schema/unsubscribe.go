@@ -73,7 +73,7 @@ func (Unsubscribe) Fields() []ent.Field {
 		// (unsubscribes.Add); it is not personal data, so it outlives an Erasure with the row (ADR
 		// 0213). Display only: the opt-out means the same whatever way it was made.
 		field.Enum("via").
-			Values("keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported", "address_change").
+			Values("keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change").
 			Optional().
 			Nillable(),
 		// The contact this destination belongs to, when known. Display only;

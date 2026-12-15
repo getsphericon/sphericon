@@ -536,6 +536,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "confirmation_email_required":
 		return nil
+	case "unsubscribe_not_liftable":
+		return nil
 	case "image_storage_not_configured":
 		return nil
 	default:

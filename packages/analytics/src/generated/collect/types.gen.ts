@@ -265,6 +265,7 @@ export const ProblemCode = {
   LOCAL_TIME_PASSED: 'local_time_passed',
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
+  UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
 } as const;
 
@@ -344,6 +345,10 @@ export type ProblemDetails = {
    * address wait of a verification mail request (ADR 0223)
    */
   nextRequestAt?: Timestamp;
+  /**
+   * How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+   */
+  via?: string;
   /**
    * Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
    */

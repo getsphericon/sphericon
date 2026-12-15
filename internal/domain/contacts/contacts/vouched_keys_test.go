@@ -151,7 +151,7 @@ func TestAVouchedReplacementCarriesTheUnsubscribesOfTheOldAddress(t *testing.T) 
 	email := channelOf(t, env, acme, id, channels.Email)
 	assert.Equal(t, "new.vouch7@example.com", *email.Destination)
 	assert.Equal(t, eligibility.StateOptedOut, email.State)
-	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{sendingsource.Everything(): unsubscribe.ViaAddressChange}, viasBySource(email))
+	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{sendingsource.Everything(): unsubscribe.ViaLink}, viasBySource(email))
 }
 
 // Consent an item carries for an email left out as another Contact's is recorded for no address:

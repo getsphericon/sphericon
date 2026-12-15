@@ -204,6 +204,13 @@ enum ProblemCode {
    * settings */
   confirmationEmailRequired: "confirmation_email_required",
 
+  /** The opt-out the customer's server asked to lift was not recorded by an API token (ADR 0270): a
+   * person stopped by a link, at their mailbox provider or in a Channel, or a Member recorded or
+   * imported it. Only the person lifts such a refusal. Nothing was lifted; the problem's `via` says
+   * how the person stopped, so the customer's page can say how to come back */
+  @status(409)
+  unsubscribeNotLiftable: "unsubscribe_not_liftable",
+
   /** The Instance has no storage for uploaded pictures (ADR 0078): its operator has not set
    * `SPHERICON_BLOB_URL`. Nothing was stored; a picture can still be inserted by its URL */
   imageStorageNotConfigured: "image_storage_not_configured",
@@ -270,6 +277,9 @@ model ProblemDetails {
   /** When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up
    * address wait of a verification mail request (ADR 0223) */
   nextRequestAt?: Timestamp;
+
+  /** How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts */
+  via?: string;
 
   /** Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`) */
   debug?: ProblemDebug;

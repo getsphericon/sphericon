@@ -42,6 +42,7 @@ module Sphericon
         Local_time_passed: "local_time_passed",
         Unverified_from: "unverified_from",
         Confirmation_email_required: "confirmation_email_required",
+        Unsubscribe_not_liftable: "unsubscribe_not_liftable",
         Image_storage_not_configured: "image_storage_not_configured"
       }.freeze
     end

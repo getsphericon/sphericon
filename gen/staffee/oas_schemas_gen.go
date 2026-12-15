@@ -2296,6 +2296,7 @@ const (
 	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
+	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 )
 
@@ -2339,6 +2340,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
+		ProblemCodeUnsubscribeNotLiftable,
 		ProblemCodeImageStorageNotConfigured,
 	}
 }
@@ -2419,6 +2421,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeUnverifiedFrom:
 		return []byte(s), nil
 	case ProblemCodeConfirmationEmailRequired:
+		return []byte(s), nil
+	case ProblemCodeUnsubscribeNotLiftable:
 		return []byte(s), nil
 	case ProblemCodeImageStorageNotConfigured:
 		return []byte(s), nil
@@ -2541,6 +2545,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 	case ProblemCodeConfirmationEmailRequired:
 		*s = ProblemCodeConfirmationEmailRequired
 		return nil
+	case ProblemCodeUnsubscribeNotLiftable:
+		*s = ProblemCodeUnsubscribeNotLiftable
+		return nil
 	case ProblemCodeImageStorageNotConfigured:
 		*s = ProblemCodeImageStorageNotConfigured
 		return nil
@@ -2638,6 +2645,9 @@ type ProblemDetails struct {
 	// When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up address
 	// wait of a verification mail request (ADR 0223).
 	NextRequestAt OptTimestamp `json:"nextRequestAt"`
+	// How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a
+	// value of `OptOutVia` of the consent contracts.
+	Via OptString `json:"via"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
 	Debug OptProblemDebug `json:"debug"`
 	// A removal refused because live work still uses the row (a 409, ADR 0049): the rows that use it,
@@ -2691,6 +2701,11 @@ func (s *ProblemDetails) GetRetryAfter() OptInt32 {
 // GetNextRequestAt returns the value of NextRequestAt.
 func (s *ProblemDetails) GetNextRequestAt() OptTimestamp {
 	return s.NextRequestAt
+}
+
+// GetVia returns the value of Via.
+func (s *ProblemDetails) GetVia() OptString {
+	return s.Via
 }
 
 // GetDebug returns the value of Debug.
@@ -2751,6 +2766,11 @@ func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 // SetNextRequestAt sets the value of NextRequestAt.
 func (s *ProblemDetails) SetNextRequestAt(val OptTimestamp) {
 	s.NextRequestAt = val
+}
+
+// SetVia sets the value of Via.
+func (s *ProblemDetails) SetVia(val OptString) {
+	s.Via = val
 }
 
 // SetDebug sets the value of Debug.

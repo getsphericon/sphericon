@@ -862,6 +862,12 @@ type UnsubscribesGetParams struct {
 	ID EntityId
 }
 
+// UnsubscribesLiftParams is parameters of Unsubscribes_lift operation.
+type UnsubscribesLiftParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
 // UnsubscribesListParams is parameters of Unsubscribes_list operation.
 type UnsubscribesListParams struct {
 	// The `nextCursor` of the page before, opaque; absent for the first page.

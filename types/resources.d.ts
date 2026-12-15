@@ -1393,6 +1393,7 @@ export default interface Resources {
       },
       "vias": {
         "address_change": "Followed an address change",
+        "api": "Recorded through the API",
         "block": "Blocked the bot",
         "button": "Unsubscribe button",
         "imported": "Imported",

@@ -734,6 +734,7 @@ module Sphericon
       autoload :JsonObject, ::File.expand_path("json_object", __dir__)
       autoload :KeptEvent, ::File.expand_path("kept_event", __dir__)
       autoload :KeptResponse, ::File.expand_path("kept_response", __dir__)
+      autoload :LiftUnsubscribeResult, ::File.expand_path("lift_unsubscribe_result", __dir__)
       autoload :LineFilter, ::File.expand_path("line_filter", __dir__)
       autoload :LineFilterInput, ::File.expand_path("line_filter_input", __dir__)
       autoload :LineFilterNode, ::File.expand_path("line_filter_node", __dir__)

@@ -48,6 +48,7 @@ var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.TrackingDomainsCreateOperation:      {},
 	externalapi.TrackingDomainsVerifyOperation:      {},
 	externalapi.UnsubscribesCreateOperation:         {},
+	externalapi.UnsubscribesLiftOperation:           {},
 	externalapi.WebhooksCreateOperation:             {},
 	externalapi.WebhooksRegenerateSecretOperation:   {},
 	externalapi.WebhooksTestOperation:               {},

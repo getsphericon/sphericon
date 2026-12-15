@@ -95,6 +95,8 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeUnknownAPIVersion
 	case validation.CodeUnknownProperty:
 		siteapiProblemCode = site.ProblemCodeUnknownProperty
+	case validation.CodeUnsubscribeNotLiftable:
+		siteapiProblemCode = site.ProblemCodeUnsubscribeNotLiftable
 	case validation.CodeUnverifiedFrom:
 		siteapiProblemCode = site.ProblemCodeUnverifiedFrom
 	default:
@@ -119,6 +121,7 @@ func (c *ConverterImpl) Collect(source *site.ProblemDetails) collect.ProblemDeta
 		}
 		collectapiProblemDetails.RetryAfter = c.siteapiOptInt32ToCollectapiOptInt32((*source).RetryAfter)
 		collectapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToCollectapiOptTimestamp((*source).NextRequestAt)
+		collectapiProblemDetails.Via = c.siteapiOptStringToCollectapiOptString((*source).Via)
 		collectapiProblemDetails.Debug = c.siteapiOptProblemDebugToCollectapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			collectapiProblemDetails.UsedBy = make([]collect.UsedBy, len((*source).UsedBy))
@@ -212,6 +215,8 @@ func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode
 		collectapiProblemCode = collect.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		collectapiProblemCode = collect.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnsubscribeNotLiftable:
+		collectapiProblemCode = collect.ProblemCodeUnsubscribeNotLiftable
 	case site.ProblemCodeUnverifiedFrom:
 		collectapiProblemCode = collect.ProblemCodeUnverifiedFrom
 	default:
@@ -254,6 +259,7 @@ func (c *ConverterImpl) External(source *site.ProblemDetails) external.ProblemDe
 		}
 		externalapiProblemDetails.RetryAfter = c.siteapiOptInt32ToExternalapiOptInt32((*source).RetryAfter)
 		externalapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToExternalapiOptTimestamp((*source).NextRequestAt)
+		externalapiProblemDetails.Via = c.siteapiOptStringToExternalapiOptString((*source).Via)
 		externalapiProblemDetails.Debug = c.siteapiOptProblemDebugToExternalapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			externalapiProblemDetails.UsedBy = make([]external.UsedBy, len((*source).UsedBy))
@@ -347,6 +353,8 @@ func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCo
 		externalapiProblemCode = external.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		externalapiProblemCode = external.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnsubscribeNotLiftable:
+		externalapiProblemCode = external.ProblemCodeUnsubscribeNotLiftable
 	case site.ProblemCodeUnverifiedFrom:
 		externalapiProblemCode = external.ProblemCodeUnverifiedFrom
 	default:
@@ -389,6 +397,7 @@ func (c *ConverterImpl) Service(source *site.ProblemDetails) service.ProblemDeta
 		}
 		serviceapiProblemDetails.RetryAfter = c.siteapiOptInt32ToServiceapiOptInt32((*source).RetryAfter)
 		serviceapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToServiceapiOptTimestamp((*source).NextRequestAt)
+		serviceapiProblemDetails.Via = c.siteapiOptStringToServiceapiOptString((*source).Via)
 		serviceapiProblemDetails.Debug = c.siteapiOptProblemDebugToServiceapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			serviceapiProblemDetails.UsedBy = make([]service.UsedBy, len((*source).UsedBy))
@@ -482,6 +491,8 @@ func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode
 		serviceapiProblemCode = service.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		serviceapiProblemCode = service.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnsubscribeNotLiftable:
+		serviceapiProblemCode = service.ProblemCodeUnsubscribeNotLiftable
 	case site.ProblemCodeUnverifiedFrom:
 		serviceapiProblemCode = service.ProblemCodeUnverifiedFrom
 	default:
@@ -540,6 +551,7 @@ func (c *ConverterImpl) Staff(source *site.ProblemDetails) staff.ProblemDetails 
 		}
 		staffapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffapiOptInt32((*source).RetryAfter)
 		staffapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToStaffapiOptTimestamp((*source).NextRequestAt)
+		staffapiProblemDetails.Via = c.siteapiOptStringToStaffapiOptString((*source).Via)
 		staffapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			staffapiProblemDetails.UsedBy = make([]staff.UsedBy, len((*source).UsedBy))
@@ -633,6 +645,8 @@ func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		staffapiProblemCode = staff.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnsubscribeNotLiftable:
+		staffapiProblemCode = staff.ProblemCodeUnsubscribeNotLiftable
 	case site.ProblemCodeUnverifiedFrom:
 		staffapiProblemCode = staff.ProblemCodeUnverifiedFrom
 	default:
@@ -675,6 +689,7 @@ func (c *ConverterImpl) Staffee(source *site.ProblemDetails) staffee.ProblemDeta
 		}
 		staffeeapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffeeapiOptInt32((*source).RetryAfter)
 		staffeeapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToStaffeeapiOptTimestamp((*source).NextRequestAt)
+		staffeeapiProblemDetails.Via = c.siteapiOptStringToStaffeeapiOptString((*source).Via)
 		staffeeapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffeeapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			staffeeapiProblemDetails.UsedBy = make([]staffee.UsedBy, len((*source).UsedBy))
@@ -768,6 +783,8 @@ func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode
 		staffeeapiProblemCode = staffee.ProblemCodeUnknownAPIVersion
 	case site.ProblemCodeUnknownProperty:
 		staffeeapiProblemCode = staffee.ProblemCodeUnknownProperty
+	case site.ProblemCodeUnsubscribeNotLiftable:
+		staffeeapiProblemCode = staffee.ProblemCodeUnsubscribeNotLiftable
 	case site.ProblemCodeUnverifiedFrom:
 		staffeeapiProblemCode = staffee.ProblemCodeUnverifiedFrom
 	default:

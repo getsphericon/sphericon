@@ -2704,6 +2704,8 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) e
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.OptOutVia {
 	var externalapiOptOutVia external.OptOutVia
 	switch source {
+	case unsubscribe.ViaAPI:
+		externalapiOptOutVia = external.OptOutViaAPI
 	case unsubscribe.ViaAddressChange:
 		externalapiOptOutVia = external.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:

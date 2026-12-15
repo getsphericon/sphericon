@@ -38,6 +38,7 @@ type UseCase struct {
 	unsubs      *unsubscribes.Module
 	stops       *channelstop.Module
 	consent     *contactconsent.Module
+	locks       *contactlock.Module
 	now         func() time.Time
 }
 
@@ -50,7 +51,7 @@ func New(bus *events.Bus, out *outboundmessages.Module, enrollments *automations
 	stops *channelstop.Module, consent *contactconsent.Module, now func() time.Time,
 ) *UseCase {
 	return &UseCase{
-		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, now: now,
+		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, locks: contactlock.New(), now: now,
 	}
 }
 

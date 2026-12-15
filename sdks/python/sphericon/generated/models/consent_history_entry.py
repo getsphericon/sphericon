@@ -48,7 +48,7 @@ class ConsentHistoryEntry(AdditionalDataHolder, BackedModel, Parsable):
     suppression_reason: Optional[SuppressionReason] = None
     # Who recorded an Engagement tracking consent; null on every other kind
     tracking_provenance: Optional[EngagementTrackingProvenance] = None
-    # How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+    # How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
     via: Optional[OptOutVia] = None
     # The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one
     wording: Optional[ConsentHistoryEntry_wording] = None

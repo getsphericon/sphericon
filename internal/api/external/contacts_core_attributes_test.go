@@ -108,7 +108,7 @@ func relocationClient(t *testing.T, env *testhelper.TestEnv) *externalapi.Client
 }
 
 // ADR 0265: the Unsubscribes of the address a batch upsert replaces follow the new one, and the
-// consent read says they followed an address change.
+// consent read says how the person stopped, as the old address's did (ADR 0270).
 func TestExternalUpsertCarriesTheUnsubscribesOfAReplacedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := relocationClient(t, env)
@@ -121,6 +121,6 @@ func TestExternalUpsertCarriesTheUnsubscribesOfAReplacedAddress(t *testing.T) {
 
 	email := channelOf(t, consentOf(t, c, fixtures.ContactCarry1ID), externalapi.ChannelStateChannelEmail)
 	assert.Equal(t, externalapi.ChannelStateOptedOut, email.State)
-	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaAddressChange)},
+	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaLink)},
 		lo.Map(email.OptOuts, func(o externalapi.StandingOptOut, _ int) externalapi.NilOptOutVia { return o.Via }))
 }

@@ -259,6 +259,8 @@
   "errors.destination_invalid": "invalid destination",
   "errors.suppression_not_found": "suppression not found",
   "errors.unsubscribe_not_found": "unsubscribe not found",
+  "errors.unsubscribe_not_liftable": "only the person lifts an opt-out they made themselves, or a Member recorded or an import brought: only an opt-out an API token recorded is lifted by one",
+  "errors.unsubscribe_lift_email_only": "only an email opt-out is lifted: a stop on another channel is undone in the channel",
   "errors.confirmation_not_found": "confirmation not found",
   "errors.engagement_tracking_consent_not_found": "engagement tracking consent not found",
   "errors.invitation_not_found": "invitation not found",

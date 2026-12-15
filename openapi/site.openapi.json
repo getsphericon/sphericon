@@ -24275,7 +24275,7 @@
                 "type": "null"
               }
             ],
-            "description": "How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say"
+            "description": "How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say"
           },
           "message": {
             "anyOf": [
@@ -31096,10 +31096,11 @@
           "one_click",
           "refused_send",
           "manual",
+          "api",
           "imported",
           "address_change"
         ],
-        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)"
+        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)"
       },
       "OrderCountTest": {
         "type": "object",
@@ -31937,6 +31938,7 @@
           "local_time_passed",
           "unverified_from",
           "confirmation_email_required",
+          "unsubscribe_not_liftable",
           "image_storage_not_configured"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
@@ -32053,6 +32055,10 @@
           {
             "code": "local_time_passed",
             "status": 409
+          },
+          {
+            "code": "unsubscribe_not_liftable",
+            "status": 409
           }
         ]
       },
@@ -32127,6 +32133,10 @@
           "nextRequestAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
+          },
+          "via": {
+            "type": "string",
+            "description": "How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts"
           },
           "debug": {
             "$ref": "#/components/schemas/ProblemDebug",

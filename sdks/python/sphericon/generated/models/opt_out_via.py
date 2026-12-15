@@ -8,6 +8,7 @@ class OptOutVia(str, Enum):
     One_click = "one_click",
     Refused_send = "refused_send",
     Manual = "manual",
+    Api = "api",
     Imported = "imported",
     Address_change = "address_change",
 

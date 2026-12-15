@@ -711,6 +711,8 @@ func TestMCPConsentOnlyNarrows(t *testing.T) {
 	require.NoError(t, err)
 	for _, tool := range list.Tools {
 		assert.NotContains(t, strings.ToLower(tool.Name), "resubscribe")
+		// The customer's server lifts the opt-out it recorded through /api (ADR 0270); an agent only narrows.
+		assert.NotContains(t, strings.ToLower(tool.Name), "lift", "no tool lifts an opt-out")
 	}
 	consentTools := lo.Filter(list.Tools, func(tool *mcp.Tool, _ int) bool {
 		name := strings.ToLower(tool.Name)

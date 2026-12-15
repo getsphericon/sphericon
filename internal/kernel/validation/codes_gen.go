@@ -45,6 +45,7 @@ const (
 	CodeLocalTimePassed                 Code = "local_time_passed"
 	CodeUnverifiedFrom                  Code = "unverified_from"
 	CodeConfirmationEmailRequired       Code = "confirmation_email_required"
+	CodeUnsubscribeNotLiftable          Code = "unsubscribe_not_liftable"
 	CodeImageStorageNotConfigured       Code = "image_storage_not_configured"
 )
 
@@ -87,5 +88,6 @@ var Codes = []Code{
 	CodeLocalTimePassed,
 	CodeUnverifiedFrom,
 	CodeConfirmationEmailRequired,
+	CodeUnsubscribeNotLiftable,
 	CodeImageStorageNotConfigured,
 }

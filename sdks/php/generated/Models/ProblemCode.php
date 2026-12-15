@@ -42,5 +42,6 @@ class ProblemCode extends Enum {
     public const LOCAL_TIME_PASSED = "local_time_passed";
     public const UNVERIFIED_FROM = "unverified_from";
     public const CONFIRMATION_EMAIL_REQUIRED = "confirmation_email_required";
+    public const UNSUBSCRIBE_NOT_LIFTABLE = "unsubscribe_not_liftable";
     public const IMAGE_STORAGE_NOT_CONFIGURED = "image_storage_not_configured";
 }

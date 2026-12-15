@@ -14521,7 +14521,8 @@ type ConsentHistoryEntry struct {
 	// The Sending source of an opt-out or a return; null on every other kind, and on an email observation
 	// that changed nothing, which does not say which.
 	SendingSource NilSendingSource `json:"sendingSource"`
-	// How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say.
+	// How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the
+	// opt-out (ADR 0270). Null on every other kind and where the Event does not say.
 	Via NilOptOutVia `json:"via"`
 	// The message whose link or button an opt-out used; null when it names none.
 	Message NilOptOutMessage `json:"message"`
@@ -30912,6 +30913,82 @@ func (s *KeptResponse) SetDropped(val OptHttpBodyDropped) {
 
 type KeptSecret string
 
+// The answer of a lift of an opt-out (ADR 0270).
+// Ref: #/components/schemas/LiftUnsubscribeResult
+type LiftUnsubscribeResult struct {
+	// Whether an opt-out was lifted: false when none of that Sending source stood.
+	Lifted bool `json:"lifted"`
+}
+
+// GetLifted returns the value of Lifted.
+func (s *LiftUnsubscribeResult) GetLifted() bool {
+	return s.Lifted
+}
+
+// SetLifted sets the value of Lifted.
+func (s *LiftUnsubscribeResult) SetLifted(val bool) {
+	s.Lifted = val
+}
+
+// LiftUnsubscribeResultHeaders wraps LiftUnsubscribeResult with response headers.
+type LiftUnsubscribeResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           LiftUnsubscribeResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *LiftUnsubscribeResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *LiftUnsubscribeResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *LiftUnsubscribeResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *LiftUnsubscribeResultHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *LiftUnsubscribeResultHeaders) GetResponse() LiftUnsubscribeResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *LiftUnsubscribeResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *LiftUnsubscribeResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *LiftUnsubscribeResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *LiftUnsubscribeResultHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *LiftUnsubscribeResultHeaders) SetResponse(val LiftUnsubscribeResult) {
+	s.Response = val
+}
+
 // The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
 // line of an Order. An Order passes when one of its lines matches.
 // Ref: #/components/schemas/LineFilter
@@ -42348,9 +42425,11 @@ func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
 // message's unsubscribe button (button) or link, on email the page that link leads to (link), a
 // mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked
 // bot (block), a send the provider refused because the person had stopped at the provider
-// (refused_send), an opt-out recorded by hand in the app or through the API, which reached the
-// Workspace by another route (manual), or one brought by an import from another platform (imported),
-// or one carried from the Contact's previous email or phone when it changed (address_change).
+// (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the
+// Workspace by another route (manual), one recorded through the external API by an API token (api),
+// the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another
+// platform (imported), or one carried from the Contact's previous email or phone when it changed
+// (address_change).
 // Ref: #/components/schemas/OptOutVia
 type OptOutVia string
 
@@ -42362,6 +42441,7 @@ const (
 	OptOutViaOneClick      OptOutVia = "one_click"
 	OptOutViaRefusedSend   OptOutVia = "refused_send"
 	OptOutViaManual        OptOutVia = "manual"
+	OptOutViaAPI           OptOutVia = "api"
 	OptOutViaImported      OptOutVia = "imported"
 	OptOutViaAddressChange OptOutVia = "address_change"
 )
@@ -42376,6 +42456,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaOneClick,
 		OptOutViaRefusedSend,
 		OptOutViaManual,
+		OptOutViaAPI,
 		OptOutViaImported,
 		OptOutViaAddressChange,
 	}
@@ -42397,6 +42478,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaRefusedSend:
 		return []byte(s), nil
 	case OptOutViaManual:
+		return []byte(s), nil
+	case OptOutViaAPI:
 		return []byte(s), nil
 	case OptOutViaImported:
 		return []byte(s), nil
@@ -42430,6 +42513,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaManual:
 		*s = OptOutViaManual
+		return nil
+	case OptOutViaAPI:
+		*s = OptOutViaAPI
 		return nil
 	case OptOutViaImported:
 		*s = OptOutViaImported
@@ -46392,6 +46478,7 @@ const (
 	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
+	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 )
 
@@ -46435,6 +46522,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
+		ProblemCodeUnsubscribeNotLiftable,
 		ProblemCodeImageStorageNotConfigured,
 	}
 }
@@ -46515,6 +46603,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeUnverifiedFrom:
 		return []byte(s), nil
 	case ProblemCodeConfirmationEmailRequired:
+		return []byte(s), nil
+	case ProblemCodeUnsubscribeNotLiftable:
 		return []byte(s), nil
 	case ProblemCodeImageStorageNotConfigured:
 		return []byte(s), nil
@@ -46637,6 +46727,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 	case ProblemCodeConfirmationEmailRequired:
 		*s = ProblemCodeConfirmationEmailRequired
 		return nil
+	case ProblemCodeUnsubscribeNotLiftable:
+		*s = ProblemCodeUnsubscribeNotLiftable
+		return nil
 	case ProblemCodeImageStorageNotConfigured:
 		*s = ProblemCodeImageStorageNotConfigured
 		return nil
@@ -46734,6 +46827,9 @@ type ProblemDetails struct {
 	// When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up address
 	// wait of a verification mail request (ADR 0223).
 	NextRequestAt OptTimestamp `json:"nextRequestAt"`
+	// How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a
+	// value of `OptOutVia` of the consent contracts.
+	Via OptString `json:"via"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
 	Debug OptProblemDebug `json:"debug"`
 	// A removal refused because live work still uses the row (a 409, ADR 0049): the rows that use it,
@@ -46787,6 +46883,11 @@ func (s *ProblemDetails) GetRetryAfter() OptInt32 {
 // GetNextRequestAt returns the value of NextRequestAt.
 func (s *ProblemDetails) GetNextRequestAt() OptTimestamp {
 	return s.NextRequestAt
+}
+
+// GetVia returns the value of Via.
+func (s *ProblemDetails) GetVia() OptString {
+	return s.Via
 }
 
 // GetDebug returns the value of Debug.
@@ -46847,6 +46948,11 @@ func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 // SetNextRequestAt sets the value of NextRequestAt.
 func (s *ProblemDetails) SetNextRequestAt(val OptTimestamp) {
 	s.NextRequestAt = val
+}
+
+// SetVia sets the value of Via.
+func (s *ProblemDetails) SetVia(val OptString) {
+	s.Via = val
 }
 
 // SetDebug sets the value of Debug.

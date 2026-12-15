@@ -161,6 +161,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("usedBy", value); }
         }
 #endif
+        /// <summary>How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Via
+        {
+            get { return BackingStore?.Get<string?>("via"); }
+            set { BackingStore?.Set("via", value); }
+        }
+#nullable restore
+#else
+        public string Via
+        {
+            get { return BackingStore?.Get<string>("via"); }
+            set { BackingStore?.Set("via", value); }
+        }
+#endif
         /// <summary>A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, eachhanded over or deleted first; empty when the refusal is another rule&apos;s</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -214,6 +230,7 @@ namespace Sphericon.Generated.Models
                 { "title", n => { Title = n.GetStringValue(); } },
                 { "type", n => { Type = n.GetStringValue(); } },
                 { "usedBy", n => { UsedBy = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.UsedBy>(global::Sphericon.Generated.Models.UsedBy.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "via", n => { Via = n.GetStringValue(); } },
                 { "workspaces", n => { Workspaces = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.SoleOwnedWorkspace>(global::Sphericon.Generated.Models.SoleOwnedWorkspace.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -235,6 +252,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("title", Title);
             writer.WriteStringValue("type", Type);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.UsedBy>("usedBy", UsedBy);
+            writer.WriteStringValue("via", Via);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.SoleOwnedWorkspace>("workspaces", Workspaces);
             writer.WriteAdditionalData(AdditionalData);
         }

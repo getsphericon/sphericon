@@ -102,6 +102,23 @@ func (w *Workspace) RequireUnsubscribed(email string) {
 	}, "%s never read as unsubscribed from broadcasts", email)
 }
 
+// ServerUnsubscribes is the customer's server clearing the box for marketing email in its own account
+// page: it records, through the external API with the Workspace's token, an opt-out of Broadcasts.
+func (w *Workspace) ServerUnsubscribes(email string) {
+	w.t.Helper()
+	_, err := w.api.UnsubscribesCreate(w.t.Context(), &externalapi.CreateUnsubscribeInput{Destination: email}, externalapi.UnsubscribesCreateParams{})
+	require.NoError(w.t, err, "record the opt-out")
+}
+
+// ServerLiftsUnsubscribe is the customer's server ticking the box again: it lifts, through the
+// external API, the opt-out of Broadcasts it recorded, and requires that one was lifted.
+func (w *Workspace) ServerLiftsUnsubscribe(email string) {
+	w.t.Helper()
+	lifted, err := w.api.UnsubscribesLift(w.t.Context(), &externalapi.CreateUnsubscribeInput{Destination: email}, externalapi.UnsubscribesLiftParams{})
+	require.NoError(w.t, err, "lift the opt-out")
+	require.True(w.t, lifted.Lifted, "an opt-out of %s stood", email)
+}
+
 // contactExport reads the data export of the Contact with this email through the external API.
 // It reports not found while the API answers anything but the export (the Contact cannot be read
 // yet), and an error when the call or the export itself fails.

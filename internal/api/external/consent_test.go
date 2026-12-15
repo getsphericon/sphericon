@@ -123,8 +123,8 @@ func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
 	assert.False(t, welcomeSeries.Eligible)
 }
 
-// An opt-out the API records is `manual`, in the consent read and on email.unsubscribed.
-func TestExternalUnsubscribesCreateIsRecordedAsManual(t *testing.T) {
+// An opt-out an API token records is `api`, in the consent read and on email.unsubscribed (ADR 0270).
+func TestExternalUnsubscribesCreateIsRecordedAsAPI(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
@@ -132,11 +132,11 @@ func TestExternalUnsubscribesCreateIsRecordedAsManual(t *testing.T) {
 	require.NoError(t, err)
 
 	read := channelOf(t, consentOf(t, env.ExternalScoped(t, apitokens.ScopeContactsRead), fixtures.ContactAliceID), externalapi.ChannelStateChannelEmail)
-	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaManual)},
+	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaAPI)},
 		lo.Map(read.OptOuts, func(o externalapi.StandingOptOut, _ int) externalapi.NilOptOutVia { return o.Via }))
 	unsubscribed := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
 	vias := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) any { return m.Data["via"] })
-	assert.Equal(t, []any{events.UnsubscribedByManual}, vias)
+	assert.Equal(t, []any{events.UnsubscribedByAPI}, vias)
 }
 
 func TestExternalUnsubscribesCreateAutomationSource(t *testing.T) {
@@ -208,7 +208,7 @@ func TestExternalSuppressionsCreateNeedsTheSuppressionsWriteScope(t *testing.T) 
 
 // Consent only narrows through /api (ADR 0016): the contract has no operation that
 // resubscribes, removes an Unsubscribe, lifts a Suppression or removes an Engagement tracking
-// consent.
+// consent, but the one the customer's server lifts its own email opt-out with (ADR 0270).
 func TestExternalContractHasNoWideningConsentOperation(t *testing.T) {
 	raw, err := os.ReadFile("../../../openapi/external.openapi.json")
 	require.NoError(t, err)
@@ -237,7 +237,8 @@ func TestExternalContractHasNoWideningConsentOperation(t *testing.T) {
 		assert.Containsf(t, []string{"get", "post"}, r.method, "%s %s: consent routes only narrow (create) and read", r.method, r.path)
 	}
 	consentPaths := lo.Uniq(lo.Map(consent, func(r route, _ int) string { return r.path }))
-	assert.ElementsMatch(t, []string{"/suppressions", "/suppressions/{id}", "/unsubscribes", "/unsubscribes/{id}"}, consentPaths, "exactly add-suppression and unsubscribe, with their reads")
+	assert.ElementsMatch(t, []string{"/suppressions", "/suppressions/{id}", "/unsubscribes", "/unsubscribes/lift", "/unsubscribes/{id}"}, consentPaths,
+		"exactly add-suppression and unsubscribe, with their reads and the lift of an API token's opt-out")
 	// Engagement tracking consent is recorded and read, never lifted: a refusal stands until the
 	// person lifts it (ADR 0121).
 	tracking := lo.Filter(routes, func(r route, _ int) bool { return strings.Contains(r.path, "/engagement-tracking-consents") })

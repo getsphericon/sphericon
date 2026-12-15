@@ -129,6 +129,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             'title' => fn(ParseNode $n) => $o->setTitle($n->getStringValue()),
             'type' => fn(ParseNode $n) => $o->setType($n->getStringValue()),
             'usedBy' => fn(ParseNode $n) => $o->setUsedBy($n->getCollectionOfObjectValues([UsedBy::class, 'createFromDiscriminatorValue'])),
+            'via' => fn(ParseNode $n) => $o->setVia($n->getStringValue()),
             'workspaces' => fn(ParseNode $n) => $o->setWorkspaces($n->getCollectionOfObjectValues([SoleOwnedWorkspace::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -228,6 +229,18 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     }
 
     /**
+     * Gets the via property value. How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+     * @return string|null
+    */
+    public function getVia(): ?string {
+        $val = $this->getBackingStore()->get('via');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'via'");
+    }
+
+    /**
      * Gets the workspaces property value. A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, eachhanded over or deleted first; empty when the refusal is another rule's
      * @return array<SoleOwnedWorkspace>|null
     */
@@ -257,6 +270,7 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
         $writer->writeStringValue('title', $this->getTitle());
         $writer->writeStringValue('type', $this->getType());
         $writer->writeCollectionOfObjectValues('usedBy', $this->getUsedBy());
+        $writer->writeStringValue('via', $this->getVia());
         $writer->writeCollectionOfObjectValues('workspaces', $this->getWorkspaces());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -363,6 +377,14 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     */
     public function setUsedBy(?array $value): void {
         $this->getBackingStore()->set('usedBy', $value);
+    }
+
+    /**
+     * Sets the via property value. How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+     * @param string|null $value Value to set for the via property.
+    */
+    public function setVia(?string $value): void {
+        $this->getBackingStore()->set('via', $value);
     }
 
     /**
