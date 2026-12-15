@@ -12,7 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // Several rows copy the id of a relation that never changes by its meaning (a version's Automation
@@ -88,6 +90,22 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 		assert.Empty(t, disagree)
 	})
 
+	// The send stamps a message's Sending source from its kind: every Broadcast shares one, an
+	// Automation is its own, and a transactional or confirmation message carries none.
+	t.Run("a message's Sending source is its kind's", func(t *testing.T) {
+		want := map[outboundmessage.Kind]sendingsource.Kind{
+			outboundmessage.KindBroadcast:     sendingsource.KindBroadcasts,
+			outboundmessage.KindAutomation:    sendingsource.KindAutomation,
+			outboundmessage.KindTransactional: "",
+			outboundmessage.KindConfirmation:  "",
+		}
+		messages, err := env.Unscoped.OutboundMessage.Query().All(ctx)
+		require.NoError(t, err)
+		require.NotEmpty(t, messages, "the fixtures hold an outbound message")
+		disagree := lo.FlatMap(messages, func(m *ent.OutboundMessage, _ int) []string { return sourceDisagreements(m, want) })
+		assert.Empty(t, disagree)
+	})
+
 	t.Run("an Order's credited Automation is its credited version's", func(t *testing.T) {
 		orders, err := env.Unscoped.Order.Query().
 			Where(order.Or(order.AutomationIDNotNil(), order.CreditedVersionIDNotNil())).
@@ -132,6 +150,23 @@ func assertCopiesAgree[T any](t *testing.T, kind string, rows []T, sides func(T)
 		}
 	}
 	assert.Empty(t, disagree)
+}
+
+// sourceDisagreements is how the message m's Sending source disagrees with want, its kind's: another
+// source, a kind want does not name, or a source that cannot be read as the app reads it (an
+// `automation` source names the message's own Automation). None when they agree.
+func sourceDisagreements(m *ent.OutboundMessage, want map[outboundmessage.Kind]sendingsource.Kind) []string {
+	var disagree []string
+	got := lo.FromPtr(m.SendingSource)
+	if source, known := want[m.Kind]; !known || got != source {
+		disagree = append(disagree, fmt.Sprintf("outbound message %d of kind %s has Sending source %q, its kind's is %q", m.ID, m.Kind, got, source))
+	}
+	if got != "" {
+		if _, err := sendingsource.Of(got, outboundmessages.SourceAutomationID(m)); err != nil {
+			disagree = append(disagree, fmt.Sprintf("outbound message %d has Sending source %q without its Automation", m.ID, got))
+		}
+	}
+	return disagree
 }
 
 // versionAutomation is the Automation of a version, or 0 for a row that names none.

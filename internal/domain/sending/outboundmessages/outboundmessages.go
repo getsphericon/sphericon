@@ -1070,13 +1070,11 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 	if msg == nil {
 		ref := BroadcastRef{BroadcastID: rec.BroadcastID, RecipientID: rec.ID}
 		create := s.OutboundMessage().Create().
-			SetKind(ref.Kind()).
 			SetChannel(f.Channel).
 			SetIdempotencyKey(key).
-			SetSendingSource(ref.mode().Source().Kind()).
 			SetDeliveryState(outboundmessage.DeliveryStateFailed).
 			SetFailure(cause.Error())
-		ref.stamp(create)
+		stampRef(create, ref)
 		recipientWaited(rec).stamp(create)
 		if rec.ContactID != 0 {
 			create.SetContactID(rec.ContactID)

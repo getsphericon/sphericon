@@ -40,7 +40,7 @@ type ConfirmationRef struct {
 
 func (ConfirmationRef) Kind() outboundmessage.Kind { return outboundmessage.KindConfirmation }
 
-func (ConfirmationRef) stamp(*ent.OutboundMessageScopedCreate) {}
+func (ConfirmationRef) stampIDs(*ent.OutboundMessageScopedCreate) {}
 
 func (ConfirmationRef) owners() (broadcastID, automationID int64) { return 0, 0 }
 

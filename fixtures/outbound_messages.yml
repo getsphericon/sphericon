@@ -115,6 +115,7 @@
 # disabled SES one (2). integration_id is a foreign key.
 - id: 107
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:fixture-usage-107'
   broadcast_id: 7343
   channel: email
@@ -129,6 +130,7 @@
   updated_at: '{{hoursAgo 2}}'
 - id: 108 # fixture: OutboundMessageAutomationSentRecently
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:fixture-usage-108'
   automation_id: 108
   automation_version_id: 108
@@ -146,6 +148,7 @@
   updated_at: '{{hoursAgo 20}}'
 - id: 109
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:fixture-usage-109'
   broadcast_id: 7343
   channel: email
@@ -160,6 +163,7 @@
   updated_at: '{{hoursAgo 30}}'
 - id: 110
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:fixture-usage-110'
   broadcast_id: 7343
   channel: email
@@ -187,6 +191,7 @@
   updated_at: '2026-01-01 00:00:00'
 - id: 901 # fixture: OutboundMessageGlobexUsage
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:fixture-usage-901'
   broadcast_id: 7344
   channel: email
@@ -204,6 +209,7 @@
 # any analytics window, so Globex's rates and usage stay those of its other rows.
 - id: 7300 # fixture: OutboundMessageGlobexAutomationCaptured
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:captured:7300'
   channel: email
   destination: reader@globex.test
@@ -227,6 +233,7 @@
 # and one to ContactBystander.
 - id: 300 # fixture: OutboundMessageErasableBroadcast
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:3000'
   channel: email
   subject: Erin's launch news
@@ -260,6 +267,7 @@
 # Erasure deletes while the message stays.
 - id: 305 # fixture: OutboundMessageErasableAutomation
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:3000:42ba7642-d13f-55bb-8dfe-56d6b7ca7bdf'
   channel: email
   destination: erin@initech.test
@@ -279,6 +287,7 @@
   updated_at: '2026-01-02 00:00:00'
 - id: 302 # fixture: OutboundMessageBystander
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:3001'
   channel: email
   destination: ben@initech.test
@@ -311,6 +320,7 @@
 # (`sphericon doctor` warns about it, ADR 0036).
 - id: 304 # fixture: OutboundMessageMovedOrigin
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:3002'
   channel: email
   destination: moved@initech.test
@@ -4793,6 +4803,7 @@
 # claim carries the Unix epoch as its claim time: a pending email is in flight whatever its claim time.
 - id: 5818
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'meter:month21-a'
   channel: email
   destination: meter-month21-a@example.com
@@ -4814,7 +4825,8 @@
   created_at: '{{monthAgo 21 5 10 0}}'
   updated_at: '{{monthAgo 21 5 10 0}}'
 - id: 5820
-  kind: automation
+  kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'meter:month21-sms'
   channel: sms
   destination: meter-month21-sms@example.com
@@ -4825,7 +4837,8 @@
   created_at: '{{monthAgo 21 5 10 0}}'
   updated_at: '{{monthAgo 21 5 10 0}}'
 - id: 5821
-  kind: automation
+  kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'meter:month21-telegram'
   channel: telegram
   destination: meter-month21-telegram@example.com
@@ -4837,6 +4850,7 @@
   updated_at: '{{monthAgo 21 5 10 0}}'
 - id: 5822
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'meter:month21-captured'
   channel: email
   destination: meter-month21-captured@example.com
@@ -4849,6 +4863,7 @@
   updated_at: '{{monthAgo 21 5 10 0}}'
 - id: 5823
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'meter:month21-pending'
   channel: email
   destination: meter-month21-pending@example.com
@@ -4859,6 +4874,7 @@
   updated_at: '{{monthAgo 21 5 10 0}}'
 - id: 5824
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'meter:month21-unconfirmed'
   channel: email
   destination: meter-month21-unconfirmed@example.com
@@ -4870,6 +4886,7 @@
   updated_at: '{{monthAgo 21 5 10 0}}'
 - id: 5825
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'meter:month21-released'
   channel: email
   destination: meter-month21-released@example.com
@@ -4880,6 +4897,7 @@
   updated_at: '{{monthAgo 21 5 10 0}}'
 - id: 5826
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'meter:month21-sms-pending'
   channel: sms
   destination: meter-month21-sms-pending@example.com
@@ -4978,6 +4996,7 @@
 # (it starts on `signup`) and one of the On open Automation, whose own open must not enroll it.
 - id: 5701 # fixture: OutboundMessageAutomationTracked
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:5701:0'
   channel: email
   destination: alice.automation@example.com
@@ -4997,6 +5016,7 @@
   updated_at: '{{daysAgo 400}}'
 - id: 5702 # fixture: OutboundMessageAutomationOnOpen
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:5702:0'
   channel: email
   destination: alice.automation@example.com
@@ -5016,6 +5036,7 @@
 # report has more than one stamped message (ADR 0053).
 - id: 5703 # fixture: OutboundMessageAutomationComplained
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:5703:0'
   channel: email
   destination: bob.automation@example.com
@@ -5038,6 +5059,7 @@
 # under one Step id (ADR 0122): its report sums the two and keeps each version's share.
 - id: 10601
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:onboarding:10601'
   channel: email
   destination: drip.one@example.com
@@ -5055,6 +5077,7 @@
   updated_at: '{{daysAgo 400}}'
 - id: 10602
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:onboarding:10602'
   channel: email
   destination: drip.two@example.com
@@ -6399,6 +6422,7 @@
   updated_at: '{{daysAgo 3}}'
 - id: 970015 # fixture: OutboundMessageMailroomAutomation
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:tw-counts1-970015'
   automation_id: 970001
   automation_version_id: 970001
@@ -6589,6 +6613,7 @@
   updated_at: '{{daysAgo 5}}'
 - id: 902200 # fixture: OutboundMessageRazedBroadcast
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:902200'
   channel: email
   subject: Razed launch news
@@ -6607,6 +6632,7 @@
 # Dispatch, Patient and Inflight: the outbound messages.
 - id: 903123
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:903123'
   channel: email
   destination: bob@dispatch.example.com
@@ -6621,6 +6647,7 @@
   updated_at: '{{daysAgo 1}}'
 - id: 903126
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:903126'
   channel: email
   destination: bob@dispatch.example.com
@@ -6635,6 +6662,7 @@
   updated_at: '{{daysAgo 1}}'
 - id: 903130
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:903130'
   channel: email
   destination: bob@dispatch.example.com
@@ -6649,6 +6677,7 @@
   updated_at: '{{daysAgo 1}}'
 - id: 903132
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:903132'
   channel: email
   destination: bob@dispatch.example.com
@@ -6664,6 +6693,7 @@
   updated_at: '{{daysAgo 1}}'
 - id: 903401 # fixture: OutboundMessagePatientSkipped
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'patient:skipped-frequency-cap'
   channel: email
   destination: contact@patient.example.com
@@ -6817,6 +6847,7 @@
 # Throttled, Allowance, Mailed and Spent: the outbound messages.
 - id: 946222
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:946222'
   channel: email
   destination: bob@throttled.example.com
@@ -6831,6 +6862,7 @@
   updated_at: '{{daysAgo 1}}'
 - id: 946232
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:946232'
   channel: email
   destination: bob@throttled.example.com
@@ -6992,6 +7024,7 @@
   created_at: '{{hoursAgo 30}}'
   updated_at: '{{hoursAgo 30}}'
   kind: 'broadcast'
+  sending_source: broadcasts
   idempotency_key: 'broadcast:fixture-usage-109'
   channel: 'email'
   destination: 'usage.old+inrazedall@codebasics.dev'
@@ -7239,7 +7272,7 @@
   channel: email
   destination: ethan@holding.test
   contact_id: 947801
-  sending_source: automations
+  sending_source: automation
   delivery_state: skipped
   skipped_reason: suppressed
   claimed_at: '{{hoursAgo 1}}'
@@ -7254,6 +7287,7 @@
 # JlWithdrawal: the welcome email of AutomationRunJlWithdrawalAlice, sent to the address Alice has left and clicked.
 - id: 922010 # fixture: OutboundMessageJlWithdrawalWelcome
   kind: automation
+  sending_source: automation
   idempotency_key: 'automation:922010:cae10187-ea9c-440b-9281-ef57f3fc69ba'
   channel: email
   subject: Welcome
@@ -9231,6 +9265,7 @@
 # (tracking/default_withdrawal_test).
 - id: 1090000 # fixture: OutboundMessageSqWithdrawUsage
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:fixture-sqwithdraw-usage'
   broadcast_id: 1090001
   channel: email
@@ -9270,6 +9305,7 @@
 # CapProbe: the three emails to its reader, an hour apart, whose places the probe test reads.
 - id: 1110022 # fixture: OutboundMessageCapProbe1
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:capprobe-1'
   broadcast_id: 1110022
   channel: email
@@ -9283,6 +9319,7 @@
   updated_at: '{{hoursAgo 3}}'
 - id: 1110023 # fixture: OutboundMessageCapProbe2
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:capprobe-2'
   broadcast_id: 1110022
   channel: email
@@ -9296,6 +9333,7 @@
   updated_at: '{{hoursAgo 2}}'
 - id: 1110024 # fixture: OutboundMessageCapProbe3
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:capprobe-3'
   broadcast_id: 1110022
   channel: email
@@ -9335,6 +9373,7 @@
 # Capped reader hold one each, an hour old; CapEmail3's reader three, counted 3, 2 and 1 hours ago.
 - id: 1130010 # fixture: OutboundMessageCapEmail1Leo
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:outboundmessagecapemail1leo'
   broadcast_id: 998000
   channel: email
@@ -9348,6 +9387,7 @@
   updated_at: '{{hoursAgo 1}}'
 - id: 1130011 # fixture: OutboundMessageCapEmail1Capped
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:outboundmessagecapemail1capped'
   broadcast_id: 998000
   channel: email
@@ -9361,6 +9401,7 @@
   updated_at: '{{hoursAgo 1}}'
 - id: 1130012 # fixture: OutboundMessageCapEmail3Reader1
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:outboundmessagecapemail3reader1'
   broadcast_id: 998010
   channel: email
@@ -9374,6 +9415,7 @@
   updated_at: '{{hoursAgo 3}}'
 - id: 1130013 # fixture: OutboundMessageCapEmail3Reader2
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:outboundmessagecapemail3reader2'
   broadcast_id: 998010
   channel: email
@@ -9387,6 +9429,7 @@
   updated_at: '{{hoursAgo 2}}'
 - id: 1130014 # fixture: OutboundMessageCapEmail3Reader3
   kind: broadcast
+  sending_source: broadcasts
   idempotency_key: 'broadcast:outboundmessagecapemail3reader3'
   broadcast_id: 998010
   channel: email
