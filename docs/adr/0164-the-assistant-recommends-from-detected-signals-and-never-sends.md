@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [1467, 2737, 2802, 2803]
+build: [2805]
 ---
 
 # The assistant recommends from detected signals and never sends
@@ -75,11 +75,14 @@ Protection a click, not an open, is the signal to read.
 - **Detectors decide when; each proposes a Segment by a fixed rule.** A detector is a fixed rule over
   figures the app already has, one of a closed list, in this order of priority:
   1. **Unengaged Contacts to sunset**: at least 200 Contacts whose engagement is known, each created
-     at least 180 days ago, sent at least 5 messages in that time, and with no click in the last 180
-     days. Clicks only, never opens and never a machine click (ADR 0053); a Contact whose engagement
+     at least 365 days ago, sent at least 5 messages in that time, and with no click in the last 365
+     days. A year is where the guidance starts: M3AAWG reads an address inactive for 12 months as a
+     possible recycled spam trap, and Spamhaus asks a sender to start a sunset at one year and tighten
+     it later; earlier cooling is the second detector's. Clicks only, never opens and never a machine click (ADR 0053); a Contact whose engagement
      is unknown is left out (ADR 0123). Its object is the Workspace. It proposes a Segment of those
-     Contacts, and its sentence says to try to re-engage them first and to stop mailing those who
-     still do not respond; it suppresses no one.
+     Contacts, and its sentence says to try to re-engage them first, sent in parts over several days
+     and never to the whole group at once, and to stop mailing those who still do not respond; it
+     suppresses no one.
   2. **A Segment whose engaged share fell**: among the Contacts in a Segment a Broadcast went to in
      the last 30 days, the share who clicked a message in the last 30 days against the share who
      clicked in the 30 days before, read as two Conditions with their unknown results left out of
