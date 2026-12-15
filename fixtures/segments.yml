@@ -891,3 +891,10 @@
   workspace_id: 920700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcZonedCap: all its Contacts.
+- id: 920730 # fixture: SegmentBcZonedCapAll
+  revision: 1
+  name: All
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

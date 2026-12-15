@@ -5734,3 +5734,26 @@
   updated_at: '2026-01-01 00:00:00'
   link_preview: true
   link_tracking: true
+# BcZonedCap's Backlog: sending, local time 12:00 on 4 March 2030, its three Recipients placed.
+- id: 920730 # fixture: BroadcastBcZonedCapBacklog
+  channel: email
+  revision: 1
+  name: BcZonedCap Backlog
+  subject: Hello from BcZonedCap
+  from_name: BcZonedCap
+  from_email: hello@bczonedcap.example.com
+  body: *bczonedBody
+  doc: *bczonedDoc
+  style: *bczonedStyle
+  send_state: sending
+  sending_started_at: '2030-03-03 22:00:00+00'
+  scheduled_at: '2030-03-03 22:00:00+00'
+  local_date: '2030-03-04'
+  local_time: '12:00'
+  workspace_id: 920730
+  segment_id: 920730
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true

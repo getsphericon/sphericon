@@ -6537,3 +6537,30 @@
   workspace_id: 920700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 920730 # fixture: ContactBcZonedCapTomo
+  source: manual
+  revision: 1
+  email: tomo@bczonedcap.example.com
+  first_name: Tomo
+  time_zone: Europe/Berlin
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920731 # fixture: ContactBcZonedCapBea
+  source: manual
+  revision: 1
+  email: bea@bczonedcap.example.com
+  first_name: Bea
+  time_zone: Europe/Berlin
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920732 # fixture: ContactBcZonedCapNia
+  source: manual
+  revision: 1
+  email: nia@bczonedcap.example.com
+  first_name: Nia
+  time_zone: Europe/Berlin
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

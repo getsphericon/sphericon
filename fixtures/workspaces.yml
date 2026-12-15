@@ -4939,3 +4939,19 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# BcZonedCap: a Workspace with a Send cap of 1000 a day, whose bucket is empty at 11:30 on 4 March 2030, for the backlog under a Send cap (internal/domain/orchestration/broadcasts).
+- id: 920730 # fixture: BcZonedCap
+  revision: 1
+  name: BcZonedCap
+  collect_key: omck_test_bczonedcap_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  timezone: Europe/Berlin
+  send_cap: 1000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

@@ -11,10 +11,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func utc(year int, month time.Month, day, hour, minute int) time.Time {
@@ -111,6 +115,53 @@ func TestAZoneChangedAfterTheFreezeMovesNothing(t *testing.T) {
 	assert.Equal(t, d.dueOf(first), d.dueOf(again), "no Recipient is added, lost or moved")
 }
 
+// A Contact added to the Segment after Schedule and before the start is a Recipient, due at the time in
+// its zone, as with any Broadcast resolved at the start.
+func TestAContactAddedBeforeTheStartIsARecipient(t *testing.T) {
+	d := newDeliveryOf(t, func() time.Time { return utc(2026, time.November, 20, 20, 0) }, fixtures.BcZonedID, fixtures.BroadcastBcZonedLocalID)
+	var late *ent.Contact
+	require.NoError(t, d.env.Bus.WithinScopedTx(t.Context(), d.s, func(ts *ent.Scoped, _ events.Publisher) (err error) {
+		// test writes: the Contact that joins the Segment after Schedule is the operation under test: the plan resolves its audience at the start, no fixture can hold a Contact that did not exist at Schedule
+		late, err = ts.Contact().Create().SetSource(contact.SourceManual).SetEmail("late@bczoned.example.com").SetTimeZone("Australia/Adelaide").Save(t.Context())
+		return err
+	}))
+
+	sched, err := d.run(fixtures.BroadcastBcZonedLocalID)
+
+	require.NoError(t, err)
+	assert.True(t, utc(2026, time.November, 20, 23, 30).Equal(d.dueOf(sched)[late.ID]), "10:00 in Adelaide, UTC+10:30 in November")
+}
+
+// A Hold at the start keeps the plan from running: no Recipient exists until it lifts, and then the
+// Recipients already due go at once and the rest at their due moments.
+func TestAHoldAtTheStartFreezesNothingUntilItLifts(t *testing.T) {
+	clock := testhelper.NewClock(utc(2026, time.November, 20, 20, 0))
+	d := newDeliveryOf(t, clock.Now, fixtures.BcZonedID, fixtures.BroadcastBcZonedLocalID)
+	// test writes: the Hold at the start is part of the behaviour under test: the same plan holds before the lift and goes through after it, and no fixture Workspace holds a Local-time Broadcast
+	_, err := testhelper.Module[*suspension.Suspender](d.env).Suspend(d.t.Context(), fixtures.BcZonedID, suspension.SuspendInput{By: suspension.System, Reason: "abuse report"})
+	require.NoError(t, err)
+
+	_, err = d.run(fixtures.BroadcastBcZonedLocalID)
+
+	var held *broadcasts.HeldError
+	require.ErrorAs(t, err, &held)
+	assert.Empty(t, d.recipientIDs(fixtures.BroadcastBcZonedLocalID), "no Recipient exists while it is held")
+	now := utc(2026, time.November, 21, 2, 0)
+	clock.Set(now)
+	// test writes: the lift of the Hold is the operation under test: the same plan holds before it and goes through after it
+	_, err = testhelper.Module[*suspension.Suspender](d.env).Unsuspend(d.t.Context(), fixtures.BcZonedID, suspension.System)
+	require.NoError(t, err)
+
+	sched, err := d.run(fixtures.BroadcastBcZonedLocalID)
+
+	require.NoError(t, err)
+	due := d.dueOf(sched)
+	assert.True(t, now.Equal(due[fixtures.ContactBcZonedKiritimatiID]), "due since 20:00 the day before: at once")
+	assert.True(t, now.Equal(due[fixtures.ContactBcZonedTokyoID]), "due at 01:00: at once")
+	assert.True(t, utc(2026, time.November, 21, 9, 0).Equal(due[fixtures.ContactBcZonedBerlinID]))
+	assert.True(t, utc(2026, time.November, 21, 15, 0).Equal(due[fixtures.ContactBcZonedNewYorkID]))
+}
+
 // A plan that starts after some Recipients' due moments sends them at once and the rest at their due
 // moments: the plan of the Broadcast scheduled for 20:00 UTC on the 20th runs at 02:00 on the 21st.
 func TestAPlanThatStartsLateSendsTheRecipientsAlreadyDueAtOnce(t *testing.T) {
@@ -163,6 +214,21 @@ func TestARecipientNotYetDueIsNotInTheBacklogAheadOfADeferredOne(t *testing.T) {
 
 	// Nobody is ahead of Nia: about a second plus jitter, not the two tokens' worth Tomo would make.
 	assert.LessOrEqual(t, deferred.Delay, 1300*time.Millisecond)
+}
+
+// A Recipient deferred by the Send cap waits behind only the Recipients that are awake and due, as
+// under a Provider limit. BcZonedCap's bucket is empty at 11:30, and one token takes 86.4 seconds:
+// Bea, due and pending, is ahead of Nia, Tomo (the lowest id, due at 18:00) is not, so the wait is two
+// tokens' worth, 172.8 seconds and its jitter, and not the three tokens' worth Tomo would make.
+func TestARecipientNotYetDueIsNotInTheBacklogAheadOfOneDeferredBySendCap(t *testing.T) {
+	d := newDeliveryWith(t, func() time.Time { return utc(2030, time.March, 4, 11, 30) }, fixtures.BcZonedCapID, fixtures.BroadcastBcZonedCapBacklogID, outboundmessages.Config{SendCaps: true})
+	nia := d.recipient(fixtures.ContactBcZonedCapNiaID)
+
+	var deferred *broadcasts.DeferredError
+	require.ErrorAs(t, d.del.SendRecipient(d.t.Context(), d.s, nia), &deferred)
+
+	assert.GreaterOrEqual(t, deferred.Delay, 172*time.Second)
+	assert.LessOrEqual(t, deferred.Delay, 210*time.Second)
 }
 
 // Cancel in the middle of the span counts the Recipients not yet due as cancelled with the rest of the
