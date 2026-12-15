@@ -1,0 +1,6 @@
+- id: 1
+  revision: 1
+  name: Inbound
+  collect_key: omck_test_inbound_collect_key
+  engagement_tracking_default: track
+  attribution_window_days: 5
