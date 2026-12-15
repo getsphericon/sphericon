@@ -2,6 +2,8 @@ package automations_test
 
 import (
 	"errors"
+	"maps"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -12,8 +14,25 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
+
+// refusedFields are the json names of the request fields a refusal is reported against: every field
+// a form lists, or the one field of a single refusal.
+func refusedFields(t *testing.T, err error) []string {
+	t.Helper()
+	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return slices.Collect(maps.Keys(form.Messages()))
+	}
+	refusal, ok := errors.AsType[*validation.RefusalError](err)
+	require.True(t, ok, "the error is a refusal")
+	return []string{refusal.Field()}
+}
 
 // A refusal of a rule that is about one field of a Step names that field, below the Step's
 // location in the request, so a client shows it under the field; a rule about the Step as a whole
@@ -47,9 +66,8 @@ func TestAStepRefusalNamesTheFieldItIsAbout(t *testing.T) {
 			})
 
 			require.ErrorIs(t, err, automations.ErrInvalidStep)
-			refused, ok := errors.AsType[*validation.FieldsError](err)
-			require.True(t, ok)
-			assert.Contains(t, refused.Messages(), c.field)
+			fields := refusedFields(t, err)
+			assert.Contains(t, fields, c.field)
 		})
 	}
 }
@@ -63,7 +81,105 @@ func TestAnEnrollRefusalNamesTheAutomationField(t *testing.T) {
 	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.EnrollStepID), source, automations.UpdateInput{Steps: enrollingIn(source)})
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
-	refused, ok := errors.AsType[*validation.FieldsError](err)
-	require.True(t, ok)
-	assert.Contains(t, refused.Messages(), "steps.steps[0].automationId")
+	fields := refusedFields(t, err)
+	assert.Contains(t, fields, "steps.steps[0].automationId")
+}
+
+// The other rules of a Step that are about one field name it too: a name another Step holds, the
+// HTTP step's call, a Set field's value, a Notify's members, a Wait until's date field, the
+// Condition of a Branch path and the Integration a send step names (ADR 0206).
+func TestAStepRefusalOfAnotherRuleNamesItsField(t *testing.T) {
+	env := testhelper.Setup(t)
+	missing := int64(999999)
+	for name, c := range map[string]struct {
+		steps automationstep.Path
+		field string
+	}{
+		"a name another step holds": {
+			automationstep.Root(waitNamed(t, purchaseID, "purchase", nil), waitNamed(t, reviewID, "purchase", nil)),
+			"steps.steps[1].name",
+		},
+		"a hook URL that is no URL": {
+			automationstep.Root(automationstep.New(automationstep.HTTP{Name: "hook", URL: "nope", Body: "{}"})),
+			"steps.steps[0].url",
+		},
+		"a copied property with no key": {
+			automationstep.Root(automationstep.New(automationstep.SetField{Field: "plan", Value: ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger}})),
+			"steps.steps[0].value.key",
+		},
+		"a copy from a wait for event that is not named": {
+			automationstep.Root(automationstep.New(automationstep.SetField{Field: "plan", Value: ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Key: "k"}})),
+			"steps.steps[0].value.subject.name",
+		},
+		"a notify naming nobody": {
+			automationstep.Root(automationstep.New(automationstep.Notify{Text: "hi"})),
+			"steps.steps[0].membershipIds",
+		},
+		"a wait until on a field the catalogue lacks": {
+			automationstep.Root(automationstep.New(automationstep.WaitUntil{Until: automationstep.OnDate{Date: datetrigger.Date{
+				Field: datetrigger.Field{Kind: datetrigger.CustomField, Key: "no_such_field"}, Recurrence: localcalendar.Once, LocalTime: "10:00",
+			}}})),
+			"steps.steps[0].until.field",
+		},
+		"a branch path whose condition is unreadable": {
+			automationstep.Root(automationstep.Step{ID: judgeID, Payload: automationstep.Branch{
+				Paths:     []automationstep.BranchPath{{Condition: conditiontree.Branch{Group: groupOf(t, `{"kind":"bogus"}`)}, Steps: []automationstep.Step{}}},
+				Otherwise: automationstep.Root(),
+			}}),
+			"steps.steps[0].paths[0].condition",
+		},
+		"a branch path whose message test names a later step": {
+			version(t, testingBranch(messageTest(t, laterID, conditiontree.MessageOpened)), emailStep(laterID)),
+			"steps.steps[4].paths[0].condition",
+		},
+		"a branch path whose awaited test names no wait for event": {
+			automationstep.Root(waitNamed(t, purchaseID, "purchase", nil), judging(t, awaitedOver100("refund"))),
+			"steps.steps[1].paths[0].condition",
+		},
+		"an integration the workspace lacks": {
+			automationstep.Root(automationstep.New(emailVia(&missing))),
+			"steps.steps[0].integrationId",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := saveVersion(t, env, c.steps)
+
+			require.Error(t, err)
+			fields := refusedFields(t, err)
+			assert.Contains(t, fields, c.field)
+		})
+	}
+}
+
+// The Trigger, exit and goal events are refused on the field of the request they are about: the
+// action or the filter of the Event matcher, and the Trigger's entry settings.
+func TestAnEventRefusalNamesTheFieldItIsAbout(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*automations.Module](env)
+	paid := eventmatcher.Matcher{Action: "paid"}
+	unknownTag := propertyEq(t, "tag", "no-such-tag")
+	for name, c := range map[string]struct {
+		in    automations.CreateInput
+		field string
+	}{
+		"a blank trigger event":         {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: " "}}}, "trigger.action"},
+		"an infrastructure trigger":     {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.EmailSent}}}, "trigger.action"},
+		"a trigger filter of a tag":     {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: unknownTag}}}, "trigger.filter"},
+		"an exit that is blank":         {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{paid, {Action: " "}}}, "exitEvents[1].action"},
+		"an exit filter of a tag":       {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, ExitEvents: []eventmatcher.Matcher{{Action: systemevent.ContactTagged, Filter: unknownTag}}}, "exitEvents[0].filter"},
+		"a goal that is infrastructure": {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.EmailDelivered}}, "goalEvent.action"},
+		"a goal filter of a tag":        {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, GoalEvent: &eventmatcher.Matcher{Action: systemevent.ContactTagged, Filter: unknownTag}}, "goalEvent.filter"},
+		"a cooldown out of its bounds":  {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, Entry: automations.Entry{Policy: "again", CooldownHours: new(0)}}, "trigger.cooldownHours"},
+		"an entry policy nobody knows":  {automations.CreateInput{Trigger: automations.EventTrigger{Matcher: paid}, Entry: automations.Entry{Policy: "sometimes"}}, "trigger.entryPolicy"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c.in.Name = "x"
+			// test writes: the Create under test: it refuses the event, naming the field
+			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), c.in)
+
+			require.Error(t, err)
+			fields := refusedFields(t, err)
+			assert.Contains(t, fields, c.field)
+		})
+	}
 }

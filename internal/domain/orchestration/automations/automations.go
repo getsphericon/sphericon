@@ -142,6 +142,11 @@ func refuseAt(st *automationstep.Step, at, why string) error {
 	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why), why: why, at: at}
 }
 
+// pathField is the field of the Step the key of its i-th path is, `paths[1].weight`.
+func pathField(i int, key string) string {
+	return validation.Nested(fieldpath.Index(fieldname.Paths, i), key)
+}
+
 // stepRefusalError is ErrInvalidStep of one Step, which its detail names by its id and kind, reported
 // against the request field at the Step's location once the save placed it ("" before). A bound of
 // the contract a part of the Step breaks is the kernel's refusal instead (bound, refuseStep), in its
@@ -186,13 +191,13 @@ func (e *stepRefusalError) refusal() error {
 	case e.bound != nil && e.field == "":
 		return e.bound
 	case e.bound != nil:
-		return e.bound.On(e.field + "." + e.boundAt)
+		return e.bound.On(validation.Nested(e.field, e.boundAt))
 	case e.field == "":
 		return ErrInvalidStep.With(e.detail)
 	}
 	field := e.field
 	if e.at != "" {
-		field += "." + e.at
+		field = validation.Nested(field, e.at)
 	}
 	return ErrInvalidStep.Reason(field, e.why, validation.Message(ErrInvalidStep.With(e.detail)))
 }
@@ -391,7 +396,7 @@ func validateBranch(st *automationstep.Step, b automationstep.Branch) error {
 	}
 	for i, p := range b.Paths {
 		if !p.Condition.Tests() {
-			return refuseAt(st, fieldpath.Index(fieldname.Paths, i)+"."+fieldname.Condition, fmt.Sprintf("path %d has no condition", i+1))
+			return refuseAt(st, pathField(i, fieldname.Condition), fmt.Sprintf("path %d has no condition", i+1))
 		}
 	}
 	return nil
@@ -453,7 +458,7 @@ func checkStepMessages(steps automationstep.Path) error {
 				for _, test := range condition.StepMessageTests(path.Condition.Group) {
 					refusal := messageRefusal{names: "the message test names step", before: "the branch"}
 					if why := refusal.problem(passed[test.Step], test.Step, test.Engagement); why != "" {
-						return refuse(st, fmt.Sprintf("path %d: %s", i+1, why))
+						return refuseAt(st, pathField(i, fieldname.Condition), fmt.Sprintf("path %d: %s", i+1, why))
 					}
 				}
 			}
@@ -638,7 +643,7 @@ func (m *Module) checkDateFields(ctx context.Context, s *ent.Scoped, steps autom
 			return err
 		}
 		if problem != "" {
-			return refuse(st, problem)
+			return refuseAt(st, validation.Nested(fieldname.Until, fieldname.Field), problem)
 		}
 	}
 	return nil
@@ -708,7 +713,7 @@ func validateSplit(st *automationstep.Step, sp automationstep.Split) error {
 	sum := 0
 	for i, p := range sp.Paths {
 		if p.Weight < automationversionbounds.SplitWeightMin {
-			return refuseAt(st, fieldpath.Index(fieldname.Paths, i)+"."+fieldname.Weight, fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, automationversionbounds.SplitWeightMin, p.Weight))
+			return refuseAt(st, pathField(i, fieldname.Weight), fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, automationversionbounds.SplitWeightMin, p.Weight))
 		}
 		sum += p.Weight
 	}
@@ -735,7 +740,8 @@ func (m *Module) checkBranches(ctx context.Context, s *ent.Scoped, steps automat
 		for i, p := range b.Paths {
 			at := fmt.Sprintf("path %d: ", i+1)
 			check := func() error { return m.conditions.CheckBranch(ctx, s, p.Condition) }
-			if err := m.checkCondition(ctx, s, st, p.Condition.Group, check, at, at); err != nil {
+			refusal := func(why string) error { return refuseAt(st, pathField(i, fieldname.Condition), why) }
+			if err := m.checkCondition(ctx, s, st, p.Condition.Group, check, refusal, at, at); err != nil {
 				return err
 			}
 		}
@@ -745,15 +751,15 @@ func (m *Module) checkBranches(ctx context.Context, s *ent.Scoped, steps automat
 
 // checkCondition checks the Condition g of the Step st with check, the condition module's check
 // of its place, bounded as a Rule's (rules.MaxConditionNodes). A refusal of its size starts with
-// sizeAt, any other with at; one of a Broadcast or Automation the Workspace does not have
-// (messagesenders) is ErrUnknownSender (ADR 0153).
-func (m *Module) checkCondition(ctx context.Context, s *ent.Scoped, st *automationstep.Step, g conditiontree.Group, check func() error, sizeAt, at string) error {
+// sizeAt, any other with at, both worded by refusal; one of a Broadcast or Automation the Workspace
+// does not have (messagesenders) is ErrUnknownSender (ADR 0153).
+func (m *Module) checkCondition(ctx context.Context, s *ent.Scoped, st *automationstep.Step, g conditiontree.Group, check func() error, refusal func(why string) error, sizeAt, at string) error {
 	if size := g.Size(); size > rules.MaxConditionNodes {
-		return refuse(st, fmt.Sprintf("%sa condition has at most %d groups and tests, this one has %d", sizeAt, rules.MaxConditionNodes, size))
+		return refusal(fmt.Sprintf("%sa condition has at most %d groups and tests, this one has %d", sizeAt, rules.MaxConditionNodes, size))
 	}
 	err := check()
 	if errors.Is(err, condition.ErrInvalid) {
-		return refuse(st, at+err.Error())
+		return refusal(at + err.Error())
 	}
 	if err != nil {
 		return err
@@ -808,21 +814,22 @@ var customerActions = map[string][]string{"email.": engagementTriggers, "telegra
 // action is empty or an infrastructure Event (eventProblem), or its filter does not read as an Event
 // filter (condition.CompileEventFilter): an entry the contract's type admits but the filter cannot
 // hold, a property key that is empty, a test a property does not take. A filter is bounded as a
-// Rule's Condition is. Empty when it can.
-func matcherProblem(m eventmatcher.Matcher) string {
+// Rule's Condition is. It names the field of the matcher at fault, `action` or `filter`; empty when
+// the matcher can.
+func matcherProblem(m eventmatcher.Matcher) (field, problem string) {
 	if problem := eventProblem(m.Action); problem != "" {
-		return problem
+		return fieldname.Action, problem
 	}
 	if m.Filter == nil {
-		return ""
+		return "", ""
 	}
 	if size := m.Filter.Size(); size > rules.MaxConditionNodes {
-		return fmt.Sprintf("a filter has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size)
+		return fieldname.Filter, fmt.Sprintf("a filter has at most %d groups and tests, this one has %d", rules.MaxConditionNodes, size)
 	}
 	if _, err := condition.CompileEventFilter(m.Action, *m.Filter); err != nil {
-		return "the filter: " + err.Error()
+		return fieldname.Filter, "the filter: " + err.Error()
 	}
-	return ""
+	return "", ""
 }
 
 // eventProblem says why the action can neither start nor end an Automation: it is empty, an
@@ -849,23 +856,29 @@ func eventProblem(action string) string {
 func validateEvents(def definition) error {
 	switch t := def.trigger.(type) {
 	case EventTrigger:
-		if problem := matcherProblem(t.Matcher); problem != "" {
-			return ErrInvalidTrigger.With(problem)
+		if field, problem := matcherProblem(t.Matcher); problem != "" {
+			return ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, field), problem, "")
 		}
 	case DateTrigger:
 	}
-	for _, e := range def.exits {
-		if problem := matcherProblem(e); problem != "" {
-			return ErrInvalidExitEvent.With(problem)
+	for i, e := range def.exits {
+		if field, problem := matcherProblem(e); problem != "" {
+			return ErrInvalidExitEvent.Reason(validation.Nested(fieldpath.Index(fieldname.ExitEvents, i), field), problem, "")
 		}
 	}
 	if def.goal == nil {
 		return nil
 	}
-	if problem := matcherProblem(*def.goal); problem != "" {
-		return ErrInvalidGoalEvent.With(problem)
+	if field, problem := matcherProblem(*def.goal); problem != "" {
+		return ErrInvalidGoalEvent.Reason(validation.Nested(fieldname.GoalEvent, field), problem, "")
 	}
 	return nil
+}
+
+// refuseFilter is the refusal, worded by base, of the filter of the Event matcher at the request
+// field at (`trigger`, `exitEvents[1]`, `goalEvent`): what checkNamed words.
+func refuseFilter(base *validation.RefusalError, at string) func(why string) error {
+	return func(why string) error { return base.Reason(validation.Nested(at, fieldname.Filter), why, "") }
 }
 
 // Trigger is what enrolls a Contact in an Automation, one of two kinds: an Event matcher
@@ -939,7 +952,7 @@ const errDateTriggerEntry = "a date trigger takes no entry policy, cooldown or e
 func (m *Module) checkDate(ctx context.Context, s *ent.Scoped, d datetrigger.Date) error {
 	if err := dateProblem(d); err != nil {
 		if bound, ok := boundRefusal(err); ok {
-			return bound.On(fieldname.Trigger + "." + bound.Field())
+			return bound.On(validation.Nested(fieldname.Trigger, bound.Field()))
 		}
 		return errDateTriggerRefused.With(err.Error())
 	}
@@ -948,7 +961,7 @@ func (m *Module) checkDate(ctx context.Context, s *ent.Scoped, d datetrigger.Dat
 		return err
 	}
 	if problem != "" {
-		return errDateTriggerRefused.With(problem)
+		return ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.Field), problem, "")
 	}
 	return nil
 }
@@ -1016,13 +1029,16 @@ var defaultEntry = entrySettings{
 func normalizeEntry(e Entry) (entrySettings, error) {
 	policy := cmp.Or(e.Policy, automationversion.EntryPolicyOnce)
 	if err := automationversion.EntryPolicyValidator(policy); err != nil {
-		return entrySettings{}, ErrInvalidTrigger.With(fmt.Sprintf("%q is not an entry policy", policy))
+		return entrySettings{}, ErrInvalidTrigger.Reason(validation.Nested(fieldname.Trigger, fieldname.EntryPolicy), fmt.Sprintf("%q is not an entry policy", policy), "")
 	}
 	hours := automationversionbounds.TriggerCooldownHoursDefault
 	if e.CooldownHours != nil {
 		hours = *e.CooldownHours
 	}
 	if err := validation.Range(fieldname.CooldownHours, hours, automationversionbounds.EntryCooldownHoursMin, automationversionbounds.EntryCooldownHoursMax); err != nil {
+		if bound, ok := boundRefusal(err); ok {
+			return entrySettings{}, bound.On(validation.Nested(fieldname.Trigger, bound.Field()))
+		}
 		return entrySettings{}, err
 	}
 	var key *string
@@ -1253,14 +1269,14 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		}
 	}
 	if e.exits != nil {
-		for _, exit := range def.exits {
-			if err := v.m.checkNamed(ctx, ts, exit, "", ErrInvalidExitEvent.With); err != nil {
+		for i, exit := range def.exits {
+			if err := v.m.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
 				return definition{}, err
 			}
 		}
 	}
 	if e.goal.Changes() && def.goal != nil {
-		if err := v.m.checkNamed(ctx, ts, *def.goal, "", ErrInvalidGoalEvent.With); err != nil {
+		if err := v.m.checkNamed(ctx, ts, *def.goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent)); err != nil {
 			return definition{}, err
 		}
 	}
@@ -1415,15 +1431,18 @@ func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored
 	if err := v.m.checkEffects(ctx, ts, steps, false); err != nil {
 		return automationstep.Path{}, err
 	}
-	// Each Integration the steps name is checked once, however many steps send through it.
-	var named []int64
+	// Each Integration the steps name is checked once, however many steps send through it; one that
+	// is missing is refused on the first Step that names it.
+	checked := map[int64]bool{}
 	for _, st := range automationstep.All(steps) {
-		if id := st.Integration(); id != nil {
-			named = append(named, *id)
+		id := st.Integration()
+		if id == nil || checked[*id] {
+			continue
 		}
-	}
-	for _, id := range lo.Uniq(named) {
-		if err := checkIntegration(ctx, ts, &id); err != nil {
+		checked[*id] = true
+		if err := checkIntegration(ctx, ts, id); errors.Is(err, ErrIntegrationNotFound) {
+			return automationstep.Path{}, &stepRefusalError{step: st.ID, bound: ErrIntegrationNotFound, boundAt: fieldname.IntegrationID}
+		} else if err != nil {
 			return automationstep.Path{}, err
 		}
 	}
@@ -1454,7 +1473,7 @@ func eventMatcherOf(v *ent.AutomationVersion) eventmatcher.Matcher {
 func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) error {
 	switch t := t.(type) {
 	case EventTrigger:
-		return m.checkNamed(ctx, s, t.Matcher, "", ErrInvalidTrigger.With)
+		return m.checkNamed(ctx, s, t.Matcher, "", refuseFilter(ErrInvalidTrigger, fieldname.Trigger))
 	case DateTrigger:
 		return m.checkDate(ctx, s, t.Date)
 	}

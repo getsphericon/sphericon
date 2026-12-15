@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -195,7 +196,7 @@ func checkAwaitedTests(steps automationstep.Path) error {
 					why = responseProblem(steps, st.ID, path.Condition.Group)
 				}
 				if why != "" {
-					return refuse(st, fmt.Sprintf("path %d: %s", i+1, why))
+					return refuseAt(st, pathField(i, fieldname.Condition), fmt.Sprintf("path %d: %s", i+1, why))
 				}
 			}
 		case automationstep.SetField:
