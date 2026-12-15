@@ -126,3 +126,20 @@ func TestASplitOfAnAutomationWithNoGoalHasNoGoalRate(t *testing.T) {
 	assert.Empty(t, got.Comparisons)
 	assert.False(t, pathOf(controlPath, got).Conversions.Set)
 }
+
+// An Event loaded as history converts nobody, though dated inside the window; the same Event arriving
+// live does.
+func TestLoadedHistoryConvertsNobody(t *testing.T) {
+	w := newAcmeSplitOf(t, holdouts(pathSpec{controlPath, 50, ""}, pathSpec{variantPath, 50, ""}))
+	byPath := w.shoppersByPath(t, 20)
+	control := byPath[0][:2]
+	w.reach(t, control)
+	w.clock.Advance(2 * oneDay)
+	w.achieveFromHistory(t, control[:1], w.clock.Now().Add(-oneDay))
+	w.achieve(t, control[1:])
+	w.clock.Advance(6 * oneDay)
+
+	got := w.report(t)
+
+	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathId: pathOf(controlPath, got).PathId, Enrollments: 2, Counted: 2, Conversions: siteapi.NewOptInt32(1)}, pathOf(controlPath, got))
+}

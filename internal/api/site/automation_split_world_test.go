@@ -201,6 +201,22 @@ func (w *acmeSplit) achieve(t *testing.T, emails []string) {
 	w.env.ShopEmailEvents(t, fixtures.AcmeID, emails, w.spec.goal)
 }
 
+// achieveFromHistory has the shop load the goal Event of the shoppers as history, dated at, which
+// reaches no Automation.
+func (w *acmeSplit) achieveFromHistory(t *testing.T, emails []string, at time.Time) {
+	t.Helper()
+	in := &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true)}
+	for _, email := range emails {
+		in.Events = append(in.Events, externalapi.EventInput{
+			SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: w.spec.goal,
+			OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(at)),
+		})
+	}
+	shop := w.env.ExternalWithToken(t, w.env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeEventsWrite))
+	// test writes: loaded history is the Event whose conversion is under test
+	require.NoError(t, testhelper.RecordEvents(t.Context(), shop, in))
+}
+
 // follow has the shoppers follow, in a person's browser, a link of the email they were sent.
 func (w *acmeSplit) follow(t *testing.T, emails []string) {
 	t.Helper()
