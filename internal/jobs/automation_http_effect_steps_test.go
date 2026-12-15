@@ -72,7 +72,7 @@ func TestASetFieldStepAndANotifyStepAfterAnHTTPStepReadItsResponse(t *testing.T)
 
 	got := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	setRecord := recordOfStep(t, env, runID, 2)
-	outcome, skipped := lo.FromPtr(setRecord.Outcome), lo.FromPtr(setRecord.EffectSkipReason)
+	outcome, skipped := lo.FromPtr(setRecord.Outcome), lo.FromPtr(setRecord.SkipReason)
 	assert.Equal(t, automationsteprecord.OutcomeDone, outcome)
 	assert.Empty(t, skipped)
 	assert.Equal(t, "SAVE10", got)
@@ -97,7 +97,7 @@ func TestASetFieldStepOfAnHTTPResponseWithoutThePropertyIsSkipped(t *testing.T) 
 	callShop(t, env, runID, `{"other":1}`)
 
 	rec := recordOfStep(t, env, runID, 1)
-	assert.Equal(t, automationsteprecord.EffectSkipReasonNoProperty, lo.FromPtr(rec.EffectSkipReason))
+	assert.Equal(t, automationstep.SkipNoProperty, lo.FromPtr(rec.SkipReason))
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "kept", plan)
 }

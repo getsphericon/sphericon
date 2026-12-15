@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -131,6 +132,20 @@ func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
 		lo.Map(results, func(r ruleaction.Result, _ int) ruleaction.Outcome { return r.Status }))
 	assert.Equal(t, string(notify.SkipReasonNotifyCap), results[2].Detail)
 	assert.Equal(t, []string{ownerAddress, ownerAddress}, recipients(env), "the skipped one sent nothing")
+}
+
+// A Notify whose text goes past the render's budget with this Contact's data is skipped, as a Step's
+// is, and the Firing is done: missing data never fails a flow.
+func TestARulesNotifyWhoseTextCannotBeRenderedWithTheContactsDataIsSkipped(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, notifyMembers[:1], overBudgetText)
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+
+	f := fireNotify(t, env, contactID, "evt-1", map[string]any{"list": lo.Times(80, func(i int) any { return i })})
+
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Notify, Status: ruleaction.Skipped, Detail: string(automationstep.SkipRenderFailed)}}, f.Results)
+	assert.NotNil(t, f.CompletedAt, "the Firing is done")
+	assert.Empty(t, env.SystemMail.Messages())
 }
 
 func TestANotifyWhoseMembersAllLeftIsSkipped(t *testing.T) {

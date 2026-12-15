@@ -161,11 +161,35 @@ func TestASetFieldStepWithNoPropertyOrAMismatchedValueIsSkippedAndTheEnrollmentG
 	runID := enrollmentOf(t, env, auto, contactID)
 	first, second := recordOfStep(t, env, runID, 0), recordOfStep(t, env, runID, 1)
 	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(first.Outcome))
-	assert.Equal(t, automationsteprecord.EffectSkipReasonNoProperty, lo.FromPtr(first.EffectSkipReason))
-	assert.Equal(t, automationsteprecord.EffectSkipReasonTypeMismatch, lo.FromPtr(second.EffectSkipReason))
+	assert.Equal(t, automationstep.SkipNoProperty, lo.FromPtr(first.SkipReason))
+	assert.Equal(t, automationstep.SkipTypeMismatch, lo.FromPtr(second.SkipReason))
 	got7 := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "kept", got7, "the Enrollment went on")
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+}
+
+// overBudgetText loops over an Event's list inside a loop over it: it parses, and renders nothing
+// while the list is empty, but passes the render's budget with no list longer than about seventy.
+const overBudgetText = "{% for a in event.properties.list %}{% for b in event.properties.list %}x{% endfor %}{% endfor %}"
+
+// A Notify whose text goes past the render's budget with this Contact's data is skipped with
+// `render_failed`, never failed, and the Enrollment goes on: missing data never fails a flow.
+func TestANotifyStepWhoseTextCannotBeRenderedWithTheContactsDataIsSkippedAndTheEnrollmentGoesOn(t *testing.T) {
+	env := testhelper.Setup(t)
+	auto := effectAutomation(t, env, "Too much", notifyStep(notifyMembers[:1], overBudgetText),
+		setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("kept")))
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+
+	demoRequestedBy(t, env, contactID, map[string]any{"list": lo.Times(80, func(i int) any { return i })})
+
+	runID := enrollmentOf(t, env, auto, contactID)
+	record := recordOfStep(t, env, runID, 0)
+	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
+	assert.Equal(t, automationstep.SkipRenderFailed, lo.FromPtr(record.SkipReason))
+	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
+	assert.Equal(t, "kept", plan, "the Enrollment went on")
+	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+	assert.Empty(t, env.SystemMail.Messages(), "no Notice went out")
 }
 
 // A Step job run twice writes once and notifies once.
@@ -215,7 +239,7 @@ func TestANotifyStepOverTheCapIsSkippedWithItsReason(t *testing.T) {
 
 	record := recordOfStep(t, env, enrollmentOf(t, env, auto, second), 0)
 	assert.Equal(t, automationsteprecord.OutcomeSkipped, lo.FromPtr(record.Outcome))
-	assert.Equal(t, automationsteprecord.EffectSkipReasonNotifyCap, lo.FromPtr(record.EffectSkipReason))
+	assert.Equal(t, automationstep.SkipNotifyCap, lo.FromPtr(record.SkipReason))
 	assert.Equal(t, []string{ownerAddress}, recipients(env))
 }
 
@@ -307,9 +331,10 @@ func TestASetFieldStepWhoseChangeMatchesItsOwnTriggerIsSkippedAsACycle(t *testin
 	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonCycle}, got10)
 }
 
-// A Set field step of an older version whose field has since changed type is skipped with `no_field`,
-// and the Enrollment goes on: the save checked the literal against the type it had then.
-func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsNoField(t *testing.T) {
+// A Set field step of an older version whose field has since changed type is skipped with
+// `type_mismatch`, as a copied value the type does not read is, and the Enrollment goes on: the save
+// checked the literal against the type it had then. `no_field` is only a field gone from the catalogue.
+func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsATypeMismatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -335,7 +360,7 @@ func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsNoField(t 
 	env.PerformEnqueuedJobs(t, automations.RunStepArgs{})
 
 	record := recordOfStep(t, env, runID, 0)
-	assert.Equal(t, automationsteprecord.EffectSkipReasonNoField, lo.FromPtr(record.EffectSkipReason))
+	assert.Equal(t, automationstep.SkipTypeMismatch, lo.FromPtr(record.SkipReason))
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 }
 

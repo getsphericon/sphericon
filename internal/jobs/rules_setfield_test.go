@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
@@ -125,8 +126,8 @@ func TestASetFieldWithoutDataIsSkippedAndTheFiringIsDone(t *testing.T) {
 	f := fireOn(t, env, fixtures.ContactBobID, "evt-1", map[string]any{"courses": "42"})
 
 	assert.Equal(t, []ruleaction.Result{
-		{Type: ruleaction.SetField, Status: ruleaction.Skipped, Detail: ruleaction.SkipNoProperty},
-		{Type: ruleaction.SetField, Status: ruleaction.Skipped, Detail: ruleaction.SkipTypeMismatch},
+		{Type: ruleaction.SetField, Status: ruleaction.Skipped, Detail: string(automationstep.SkipNoProperty)},
+		{Type: ruleaction.SetField, Status: ruleaction.Skipped, Detail: string(automationstep.SkipTypeMismatch)},
 		{Type: ruleaction.SetField, Status: ruleaction.Succeeded},
 	}, f.Results, `"42" is no number, and the Action after a skip still runs`)
 	assert.NotNil(t, f.CompletedAt)

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -22,7 +23,7 @@ import (
 func TestAFiringThatWaitedForAPublishFiresNothingOnTheSupersededVersion(t *testing.T) {
 	e := newRealEnv(t)
 	ctx := t.Context()
-	m := rules.New(e.env.Cipher, e.env.Bus, testhelper.Module[*contacts.Module](e.env), testhelper.Module[*knownhosts.Module](e.env), nil, time.Now, nil)
+	m := rules.New(e.env.Cipher, e.env.Bus, testhelper.Module[*contacts.Module](e.env), testhelper.Module[*knownhosts.Module](e.env), testhelper.Module[*notifies.Module](e.env), nil, time.Now)
 	probe := e.env.SQLDB
 	waiters := func(n int, msg string) {
 		t.Helper()
