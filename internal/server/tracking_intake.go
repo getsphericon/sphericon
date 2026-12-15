@@ -152,6 +152,9 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 		}
 	}
 	r, items := o.request(source, decode.Name, raw, req)
+	if entry, ok := entryOfOperation(decode.Name); ok {
+		events.Unread(ctx, entry, eventsOfRequest(ctx, len(items)))
+	}
 	reason := "Could not decode the tracking request"
 	if json.Valid(raw) {
 		reason = detail

@@ -18,32 +18,8 @@ Two variables are read apart from the list below:
   traces and metrics. The [example configuration](otel.example.yaml) sends both over OTLP/HTTP to a
   local collector at `http://localhost:4318`. To use a different collector, set
   `OTEL_EXPORTER_OTLP_ENDPOINT` to its base URL without a trailing slash. OTLP export is off when
-  `OTEL_CONFIG_FILE` is unset. Logs go to stdout.
-
-Intake metrics (ADR 0260). The Instance counts what its intake does, on the same meter provider, so
-an operator can tell from metrics alone whether data arrives, is refused and is stored. Each series
-starts at 0 for every label combination, so a quiet Instance reports zeros, not missing series. No
-label names a Workspace, an Event source or a Contact (ADR 0018).
-
-| Counter                  | Unit        | Labels                          | Counted when                                              |
-| ------------------------ | ----------- | ------------------------------- | --------------------------------------------------------- |
-| `ingest.events.received` | `{event}`   | `channel`, `platform`           | An Event or Identify is read off a call, before any check |
-| `ingest.events.written`  | `{event}`   | `channel`, `platform`           | It is stored (a Backfill included)                        |
-| `ingest.refusals`        | `{event}`   | `channel`, `platform`, `reason` | It is refused, with the refusal's reason                  |
-| `contacts.writes`        | `{contact}` | `op`, `origin`                  | A Contact is created, updated, merged or erased           |
-
-- `channel` is `source` (an Event source), `api` (the external API) or `tracker`. `platform` is the
-  Event source's platform (`segment`, `rudderstack`), `none` on the other channels.
-- `reason` is `reserved_action`, `rejected` (the platform refuses the Event itself), `invalid` (the
-  call is outside the contract) or `failed` (the Instance could not store it).
-- `op` is `created`, `updated`, `merged` or `erased`. `origin` is the Contact source of the door the
-  write came through: `manual` (the console), `api`, `tracker`, `import`, `event_source` or
-  `instance` (the Instance's own work). An edit that changes nothing is no write, and `merged`
-  stays at 0 until the Instance can merge Contacts.
-- A repeat of a client event id is stored once and counted once. A call type an Event source's
-  door deliberately leaves unrecorded is received and neither written nor refused, so `received`
-  can exceed `written` and `refusals` together.
-- Over the Prometheus listener the names read `ingest_events_received_total` and so on.
+  `OTEL_CONFIG_FILE` is unset. Logs go to stdout. The metrics the Instance exports are listed in
+  [metrics](metrics.md).
 
 <!-- The list between the envdoc markers is generated from the `env` tags and doc comments of
 config.Environment: change the code and run `mise run generate:configdoc`, never edit it by hand. -->
