@@ -357,3 +357,71 @@ test('a Notify offers the status of an HTTP step before it, and none of one afte
     .click()
   await expect.element(screen.getByRole('menuitem', { name: 'http.coupon.status' })).toBeVisible()
 })
+
+test('a Set field and a Notify offer the Event a Wait for event before them received', async () => {
+  const purchase: AutomationStep = {
+    id: stepId(50),
+    type: 'wait_for_event',
+    name: 'purchase',
+    timeoutSeconds: 86_400,
+    awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+    arrived: { id: stepId(51), steps: [] },
+    timedOut: { id: stepId(52), steps: [] },
+  }
+  const { screen, saved } = await editing([purchase])
+
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: 'Set a field' }).click()
+  const panel = panelOf(screen, 'Set a field')
+  await panel.getByRole('combobox', { name: 'Custom field' }).click()
+  await screen.getByRole('option', { name: 'Plan' }).click()
+  await panel.getByRole('combobox', { name: 'Write' }).click()
+  await screen.getByRole('option', { name: 'A property of the event' }).click()
+  await panel.getByRole('combobox', { name: 'Source' }).click()
+  await screen
+    .getByRole('option', { name: 'The event the wait for event step purchase received' })
+    .click()
+  await panel.getByRole('textbox', { name: 'Event property' }).fill('plan')
+  await save(screen)
+
+  await expect.poll(saved).toMatchObject([
+    [
+      { type: 'wait_for_event' },
+      {
+        type: 'set_field',
+        value: { kind: 'property', subject: { kind: 'awaited', name: 'purchase' }, key: 'plan' },
+      },
+    ],
+  ])
+})
+
+test("a Set field reading a Wait for event's Event that a path skips shows the warning", async () => {
+  const purchase: AutomationStep = {
+    id: stepId(50),
+    type: 'wait_for_event',
+    name: 'purchase',
+    timeoutSeconds: 86_400,
+    awaits: { kind: 'event', matchers: [{ action: 'order.created' }] },
+    arrived: { id: stepId(51), steps: [] },
+    timedOut: { id: stepId(52), steps: [] },
+  }
+  const split: AutomationStep = {
+    id: stepId(53),
+    type: 'split',
+    paths: [
+      { id: stepId(54), weight: 50, steps: [purchase] },
+      { id: stepId(55), weight: 50, steps: [] },
+    ],
+  }
+  const set: AutomationStep = {
+    id: stepId(56),
+    type: 'set_field',
+    field: 'plan',
+    value: { kind: 'property', subject: { kind: 'awaited', name: 'purchase' }, key: 'plan' },
+  }
+  const { screen } = await editing([split, set])
+
+  await nodeButton(screen, 'Set a field').click()
+
+  await expect.element(panelOf(screen, 'Set a field').getByText(/awaited\.purchase/)).toBeVisible()
+})

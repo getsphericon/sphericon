@@ -712,6 +712,7 @@ export default interface Resources {
         "fieldLabel": "Custom field",
         "propertyKeyHint": "The key of one property of the source event. A property the event lacks skips the step.",
         "propertyKeyLabel": "Event property",
+        "sourceAwaited": "The event the wait for event step {{name}} received",
         "sourceEvent": "The event that started the automation",
         "sourceHttp": "The response of the HTTP step {{name}}",
         "sourceLabel": "Source"

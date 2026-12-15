@@ -14,7 +14,13 @@ import { zNotifyStepInput, zSiteAutomationsListQuery } from '../../generated/sit
 import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { maxItemsOf, maxPageSize } from '../../utils/bounds.ts'
-import { CONTACT_TAGS, EVENT, httpResponse, insertTag } from '../../utils/mergeTags.ts'
+import {
+  awaitedEvent,
+  CONTACT_TAGS,
+  EVENT,
+  httpResponse,
+  insertTag,
+} from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { EditedStep } from './definition.ts'
 import { stepSchemas } from './stepSchemas.ts'
@@ -69,18 +75,30 @@ export function EnrollForm({ step, onEdit }: EffectFormProps<'enroll'>) {
 
 type Source = StepOf<'set_field'>['draft']['source']
 
+const AWAITED_PREFIX = awaitedEvent('')
 const HTTP_PREFIX = httpResponse('')
 
-// The picker's value of a source as the draft holds it, and back: the Event is `event`, an HTTP
-// step's response `http.<name>`, as a message reads them (mergeTags.ts). A new source kind adds its
-// pair here.
+// The picker's value of a source as the draft holds it, and back: the Event is `event`, a Wait for
+// event's Event `awaited.<name>` and an HTTP step's response `http.<name>`, as a message reads them
+// (mergeTags.ts). A new source kind adds its pair here.
 function sourceValue(source: Source): string {
-  return source.kind === 'trigger' ? EVENT : httpResponse(source.name)
+  switch (source.kind) {
+    case 'trigger':
+      return EVENT
+    case 'awaited':
+      return awaitedEvent(source.name)
+    case 'http':
+    default:
+      return httpResponse(source.name)
+  }
 }
 
 function sourceOf(value: string): Source | null {
   if (value === EVENT) {
     return { kind: 'trigger' }
+  }
+  if (value.startsWith(AWAITED_PREFIX)) {
+    return { kind: 'awaited', name: value.slice(AWAITED_PREFIX.length) }
   }
   return value.startsWith(HTTP_PREFIX)
     ? { kind: 'http', name: value.slice(HTTP_PREFIX.length) }
@@ -104,13 +122,18 @@ export function SetFieldForm({
     onEdit: (draft) => onEdit({ ...step, draft }),
   })
   const fields = catalogue.data?.items ?? []
-  const sources = bound.sources.map((source) => ({
-    value: source,
-    label:
-      source === EVENT
-        ? t(($) => $.automations.setField.sourceEvent)
-        : t(($) => $.automations.setField.sourceHttp, { name: source.slice(HTTP_PREFIX.length) }),
-  }))
+  const sourceLabel = (source: string): string => {
+    if (source === EVENT) {
+      return t(($) => $.automations.setField.sourceEvent)
+    }
+    if (source.startsWith(AWAITED_PREFIX)) {
+      return t(($) => $.automations.setField.sourceAwaited, {
+        name: source.slice(AWAITED_PREFIX.length),
+      })
+    }
+    return t(($) => $.automations.setField.sourceHttp, { name: source.slice(HTTP_PREFIX.length) })
+  }
+  const sources = bound.sources.map((source) => ({ value: source, label: sourceLabel(source) }))
 
   return (
     <Stack>
