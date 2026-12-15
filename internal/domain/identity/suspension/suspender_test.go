@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -29,15 +29,15 @@ func TestSuspendAndUnsuspendAWorkspaceByItsID(t *testing.T) {
 	assert.Equal(t, workspace.SuspendedByKindStaff, *ws.SuspendedByKind)
 	assert.Equal(t, "4242", *ws.SuspendedByID)
 	assert.Equal(t, "complaint rate", *ws.SuspensionReason)
-	suspended := testhelper.Queued[*events.WorkspaceSuspended](t, env, events.NameWorkspaceSuspended)
-	notified := lo.Map(suspended, func(e *events.WorkspaceSuspended, _ int) int64 { return e.WorkspaceID })
+	suspended := testhelper.Queued[*identityevents.WorkspaceSuspended](t, env, identityevents.NameWorkspaceSuspended)
+	notified := lo.Map(suspended, func(e *identityevents.WorkspaceSuspended, _ int) int64 { return e.WorkspaceID })
 	require.Equal(t, []int64{fixtures.KramericaID}, notified, "the owner is told")
 
 	changed, err = suspender.Suspend(ctx, fixtures.KramericaID, suspension.SuspendInput{By: suspension.CLI, Reason: "again"})
 	require.NoError(t, err)
 	assert.False(t, changed, "already suspended: nothing changes")
-	suspended = testhelper.Queued[*events.WorkspaceSuspended](t, env, events.NameWorkspaceSuspended)
-	notified = lo.Map(suspended, func(e *events.WorkspaceSuspended, _ int) int64 { return e.WorkspaceID })
+	suspended = testhelper.Queued[*identityevents.WorkspaceSuspended](t, env, identityevents.NameWorkspaceSuspended)
+	notified = lo.Map(suspended, func(e *identityevents.WorkspaceSuspended, _ int) int64 { return e.WorkspaceID })
 	assert.Equal(t, []int64{fixtures.KramericaID}, notified, "and the owner is not told twice")
 	assert.Equal(t, "complaint rate", *env.DB.Workspace.GetX(ctx, fixtures.KramericaID).SuspensionReason)
 

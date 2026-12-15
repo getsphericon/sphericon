@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -260,7 +261,7 @@ type IdentityLink struct {
 // LinkIdentity attaches a provider account to the User, whatever email the provider
 // reports (the subject is the key, ADR 0048). The session epoch stays: a new way to sign in
 // takes nothing from the sessions already open. Every link tells the owner, as a link at sign-in
-// does: it publishes events.IdentityLinked in its transaction, whose notice carries the "this was
+// does: it publishes identityevents.IdentityLinked in its transaction, whose notice carries the "this was
 // not me" link that undoes it (ADR 0176). A subject that already belongs to another User is
 // ErrIdentityInUse; one that already belongs to this User changes nothing and tells nobody
 // (Added is false).
@@ -285,7 +286,7 @@ func (a *Module) LinkIdentity(ctx context.Context, in LinkIdentityInput) (Identi
 		if err := a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserIdentityLink, Diff: map[string]any{"provider": provider}}); err != nil {
 			return err
 		}
-		return a.bus.PublishIn(ctx, tx, &events.IdentityLinked{UserID: saved.ID, Email: saved.Email.String(), Provider: provider, IdentityID: identityID})
+		return a.bus.PublishIn(ctx, tx, &identityevents.IdentityLinked{UserID: saved.ID, Email: saved.Email.String(), Provider: provider, IdentityID: identityID})
 	})
 	if err != nil {
 		return IdentityLink{}, err
@@ -396,7 +397,7 @@ func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID in
 		return HolderLink{}, err
 	}
 	// The owner is told, with the link that undoes it (ADR 0048, ADR 0176).
-	if err := a.bus.PublishIn(ctx, tx, &events.IdentityLinked{UserID: linked.ID, Email: linked.Email.String(), Provider: in.Provider, IdentityID: identityID}); err != nil {
+	if err := a.bus.PublishIn(ctx, tx, &identityevents.IdentityLinked{UserID: linked.ID, Email: linked.Email.String(), Provider: in.Provider, IdentityID: identityID}); err != nil {
 		return HolderLink{}, err
 	}
 	return HolderLink{User: linked, IdentityID: identityID, FirstProof: stamped}, nil

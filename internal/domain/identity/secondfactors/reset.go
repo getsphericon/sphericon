@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -73,7 +74,7 @@ func (m *Module) ResetByStaff(ctx context.Context, email string) error {
 
 // resetAndTellIn resets the User's Second factor on the transaction tx (resetIn) and tells of it:
 // `user.second_factor_reset` by actor in the log of every Workspace the User holds a Membership in,
-// and events.SecondFactorReset, whose Notice mails the User (ADR 0177).
+// and identityevents.SecondFactorReset, whose Notice mails the User (ADR 0177).
 func (m *Module) resetAndTellIn(ctx context.Context, tx *ent.Client, pub events.Publisher, userID int64, actor events.Actor) error {
 	u, err := m.resetIn(ctx, tx, userID)
 	if err != nil {
@@ -82,7 +83,7 @@ func (m *Module) resetAndTellIn(ctx context.Context, tx *ent.Client, pub events.
 	if err := m.users.RecordActionOnUser(ctx, tx, users.ActionOnUser{Actor: actor, User: u, Action: events.ActionUserSecondFactorReset}); err != nil {
 		return err
 	}
-	return pub.Publish(ctx, &events.SecondFactorReset{UserID: u.ID, Email: u.Email.String()})
+	return pub.Publish(ctx, &identityevents.SecondFactorReset{UserID: u.ID, Email: u.Email.String()})
 }
 
 // ClearFactorAndPasskeysIn clears whatever Second factor, Recovery codes and Passkeys the User holds on the

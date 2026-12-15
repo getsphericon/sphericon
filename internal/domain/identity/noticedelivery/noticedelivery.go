@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -114,35 +115,35 @@ type issuer func(ctx context.Context, u *Module) ([]Notice, error)
 // A new Notice is added here, and both CallsForNotices and Issue follow.
 func issuerOf(ev events.DomainEvent) issuer {
 	switch e := ev.(type) {
-	case *events.LinkRequested:
+	case *identityevents.LinkRequested:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.link(ctx, e) }
-	case *events.AddressClaimed:
+	case *identityevents.AddressClaimed:
 		return func(_ context.Context, u *Module) ([]Notice, error) { return u.addressClaimed(e), nil }
-	case *events.UserSignedUp:
+	case *identityevents.UserSignedUp:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{welcome(e)}, nil }
-	case *events.EmailChanged:
+	case *identityevents.EmailChanged:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.emailChanged(ctx, e) }
-	case *events.PasswordChanged:
+	case *identityevents.PasswordChanged:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{passwordChanged(e)}, nil }
-	case *events.IdentityLinked:
+	case *identityevents.IdentityLinked:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.identityLinked(ctx, e) }
-	case *events.UserDeleted:
+	case *identityevents.UserDeleted:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{userDeleted(e)}, nil }
-	case *events.PasskeyChange:
+	case *identityevents.PasskeyChange:
 		return func(context.Context, *Module) ([]Notice, error) { return passkeyChanged(e) }
-	case *events.SecondFactorReset:
+	case *identityevents.SecondFactorReset:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{secondFactorReset(e)}, nil }
-	case *events.InvitationCreated:
+	case *identityevents.InvitationCreated:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.invitation(ctx, e) }
-	case *events.SecondFactorRequired:
+	case *identityevents.SecondFactorRequired:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.secondFactorRequired(ctx, e) }
-	case *events.SecondFactorReminderDue:
+	case *identityevents.SecondFactorReminderDue:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.secondFactorReminder(ctx, e) }
-	case *events.WorkspaceSuspended:
+	case *identityevents.WorkspaceSuspended:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.suspended(ctx, e) }
 	case *events.AbuseWarned:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.abuseWarned(ctx, e) }
-	case *events.JoinDomainLost:
+	case *identityevents.JoinDomainLost:
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailJoinDomainUnverifiedSubject, i18n.EmailJoinDomainUnverifiedBody,
 				map[string]any{"Domain": e.Domain, "Record": e.Record})
@@ -178,7 +179,7 @@ func issuerOf(ev events.DomainEvent) issuer {
 }
 
 // passwordChanged tells a User their password was changed.
-func passwordChanged(e *events.PasswordChanged) Notice {
+func passwordChanged(e *identityevents.PasswordChanged) Notice {
 	return Notice{To: e.Email, Subject: i18n.T(i18n.EmailPasswordChangedSubject, nil), Text: i18n.T(i18n.EmailPasswordChangedBody, nil)}
 }
 
@@ -191,50 +192,52 @@ func accountFooter() string { return i18n.T(i18n.EmailAuthFooter, nil) }
 type linkCopy struct {
 	subject, intro i18n.ID
 	page           func() applink.Link
-	mint           func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error)
+	mint           func(l *users.Links, usr *ent.User, e *identityevents.LinkRequested) (string, error)
 	// stale reports that a queued request cannot issue a fresh credential: the mailbox or the
 	// session it was asked for lost its authority while delivery was pending.
-	stale func(usr *ent.User, e *events.LinkRequested) bool
+	stale func(usr *ent.User, e *identityevents.LinkRequested) bool
 }
 
 // addressMoved is the staleness of a link mailed to the User's own address: it moved since.
-func addressMoved(usr *ent.User, e *events.LinkRequested) bool { return e.Email != usr.Email.String() }
+func addressMoved(usr *ent.User, e *identityevents.LinkRequested) bool {
+	return e.Email != usr.Email.String()
+}
 
 // sessionEnded is the staleness of a link mailed to an address the User asks for, not their own:
 // the session that asked has ended since.
-func sessionEnded(usr *ent.User, e *events.LinkRequested) bool {
+func sessionEnded(usr *ent.User, e *identityevents.LinkRequested) bool {
 	return e.SessionEpoch != usr.SessionEpoch
 }
 
 // linkCopies is the mail of every link request.
 var linkCopies = map[string]linkCopy{
-	events.NameUserPasswordResetRequested: {
+	identityevents.NameUserPasswordResetRequested: {
 		subject: i18n.EmailPasswordResetSubject, page: pagelinks.ResetPassword, intro: i18n.EmailPasswordResetIntro,
-		mint: func(l *users.Links, usr *ent.User, _ *events.LinkRequested) (string, error) {
+		mint: func(l *users.Links, usr *ent.User, _ *identityevents.LinkRequested) (string, error) {
 			return l.PasswordResetLink(usr)
 		},
 		stale: addressMoved,
 	},
-	events.NameUserVerificationRequested: {
+	identityevents.NameUserVerificationRequested: {
 		subject: i18n.EmailEmailVerifySubject, page: pagelinks.VerifyEmail, intro: i18n.EmailEmailVerifyIntro,
-		mint: func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error) {
+		mint: func(l *users.Links, usr *ent.User, e *identityevents.LinkRequested) (string, error) {
 			return l.VerificationLink(usr, e.BrowserHash)
 		},
-		stale: func(usr *ent.User, e *events.LinkRequested) bool {
+		stale: func(usr *ent.User, e *identityevents.LinkRequested) bool {
 			// A replacement Sign-up must not issue a credential bound to an earlier browser.
 			return usr.EmailVerifiedAt != nil || addressMoved(usr, e) || sessionEnded(usr, e)
 		},
 	},
-	events.NameUserEmailChangeRequested: {
+	identityevents.NameUserEmailChangeRequested: {
 		subject: i18n.EmailEmailChangeSubject, page: pagelinks.ConfirmEmailChange, intro: i18n.EmailEmailChangeIntro,
-		mint: func(l *users.Links, usr *ent.User, e *events.LinkRequested) (string, error) {
+		mint: func(l *users.Links, usr *ent.User, e *identityevents.LinkRequested) (string, error) {
 			return l.EmailChangeLink(usr, e.Email)
 		},
 		stale: sessionEnded,
 	},
-	events.NameUserDeletionRequested: {
+	identityevents.NameUserDeletionRequested: {
 		subject: i18n.EmailUserDeletionSubject, page: pagelinks.DeleteAccount, intro: i18n.EmailUserDeletionIntro,
-		mint: func(l *users.Links, usr *ent.User, _ *events.LinkRequested) (string, error) {
+		mint: func(l *users.Links, usr *ent.User, _ *identityevents.LinkRequested) (string, error) {
 			return l.DeletionLink(usr)
 		},
 		stale: addressMoved,
@@ -243,7 +246,7 @@ var linkCopies = map[string]linkCopy{
 
 // link is the mail of a link request that is delivered: the link is minted now, bound to the User
 // as they are (a password changed since the request ends it).
-func (u *Module) link(ctx context.Context, e *events.LinkRequested) ([]Notice, error) {
+func (u *Module) link(ctx context.Context, e *identityevents.LinkRequested) ([]Notice, error) {
 	c, ok := linkCopies[e.Action]
 	if !ok {
 		return nil, fmt.Errorf("notice: unknown link request %q", e.Action)
@@ -264,7 +267,7 @@ func (u *Module) link(ctx context.Context, e *events.LinkRequested) ([]Notice, e
 	}
 	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.cfg.AppURL), accountFooter())
 	notice := Notice{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}
-	if e.Action == events.NameUserVerificationRequested {
+	if e.Action == identityevents.NameUserVerificationRequested {
 		notice.Verification = true
 	}
 	return []Notice{notice}, nil
@@ -293,7 +296,7 @@ func (u *Module) user(ctx context.Context, id int64) (*ent.User, bool, error) {
 
 // addressClaimed is the notice a Sign-up or an email change to a Taken address sends its owner. It
 // carries no token, so it can never be a way in.
-func (u *Module) addressClaimed(e *events.AddressClaimed) []Notice {
+func (u *Module) addressClaimed(e *identityevents.AddressClaimed) []Notice {
 	if !e.Deliver {
 		return nil
 	}
@@ -306,7 +309,7 @@ func (u *Module) addressClaimed(e *events.AddressClaimed) []Notice {
 }
 
 // welcome greets a User whose Sign-up completed, to an address that is now proven.
-func welcome(e *events.UserSignedUp) Notice {
+func welcome(e *identityevents.UserSignedUp) Notice {
 	greeting := e.Name
 	if greeting == "" {
 		greeting = i18n.T(i18n.EmailWelcomeGreetingFallback, nil)
@@ -320,7 +323,7 @@ func welcome(e *events.UserSignedUp) Notice {
 
 // identityLinked tells the owner of the account that a Sign-in provider was linked, at a sign-in or
 // by the User, with the link that undoes it.
-func (u *Module) identityLinked(ctx context.Context, e *events.IdentityLinked) ([]Notice, error) {
+func (u *Module) identityLinked(ctx context.Context, e *identityevents.IdentityLinked) ([]Notice, error) {
 	usr, found, err := u.user(ctx, e.UserID)
 	if err != nil || !found {
 		return nil, err
@@ -338,20 +341,20 @@ func (u *Module) identityLinked(ctx context.Context, e *events.IdentityLinked) (
 
 // userDeleted is the one mail a User deletion sends the address: the owner of the mailbox learns
 // of a deletion they did not make. No token and no link.
-func userDeleted(e *events.UserDeleted) Notice {
+func userDeleted(e *identityevents.UserDeleted) Notice {
 	body := fmt.Sprintf("%s\n\n%s\n", i18n.T(i18n.EmailUserDeletedIntro, nil), i18n.T(i18n.EmailUserDeletedNotMe, nil))
 	return Notice{To: e.Email, Subject: i18n.T(i18n.EmailUserDeletedSubject, nil), Text: body}
 }
 
 // passkeyCopy is the subject and intro of a Passkey notice by the change it reports.
 var passkeyCopy = map[string][2]i18n.ID{
-	events.NameUserPasskeyAdded:   {i18n.EmailPasskeyAddedSubject, i18n.EmailPasskeyAddedIntro},
-	events.NameUserPasskeyRemoved: {i18n.EmailPasskeyRemovedSubject, i18n.EmailPasskeyRemovedIntro},
+	identityevents.NameUserPasskeyAdded:   {i18n.EmailPasskeyAddedSubject, i18n.EmailPasskeyAddedIntro},
+	identityevents.NameUserPasskeyRemoved: {i18n.EmailPasskeyRemovedSubject, i18n.EmailPasskeyRemovedIntro},
 }
 
 // passkeyChanged tells the owner of the account that a Passkey was added or removed. No token and
 // no link.
-func passkeyChanged(e *events.PasskeyChange) ([]Notice, error) {
+func passkeyChanged(e *identityevents.PasskeyChange) ([]Notice, error) {
 	c, ok := passkeyCopy[e.Action]
 	if !ok {
 		return nil, fmt.Errorf("notice: unknown passkey change %q", e.Action)
@@ -363,14 +366,14 @@ func passkeyChanged(e *events.PasskeyChange) ([]Notice, error) {
 // secondFactorReset tells the owner of the account that a Second factor reset cleared their
 // Second factor, Recovery codes and Passkeys and ended their sessions (ADR 0177): whoever reset it,
 // in whichever Workspace, the User learns of it. No token and no link.
-func secondFactorReset(e *events.SecondFactorReset) Notice {
+func secondFactorReset(e *identityevents.SecondFactorReset) Notice {
 	body := fmt.Sprintf("%s\n\n%s\n", i18n.T(i18n.EmailSecondFactorResetIntro, nil), i18n.T(i18n.EmailSecondFactorResetNotMe, nil))
 	return Notice{To: e.Email, Subject: i18n.T(i18n.EmailSecondFactorResetSubject, nil), Text: body}
 }
 
 // invitation is the mail of an Invitation, with its one-time link. The Workspace and the inviter
 // are named as they are now; an inviter gone since is "Someone".
-func (u *Module) invitation(ctx context.Context, e *events.InvitationCreated) ([]Notice, error) {
+func (u *Module) invitation(ctx context.Context, e *identityevents.InvitationCreated) ([]Notice, error) {
 	ws, err := u.workspace(ctx, e.WorkspaceID)
 	if err != nil {
 		return nil, err
@@ -394,7 +397,7 @@ func (u *Module) invitation(ctx context.Context, e *events.InvitationCreated) ([
 
 // secondFactorRequired mails every Member of the Workspace who has no Second factor their deadline.
 // The Memberships are read now, so a requirement switched off again in between mails no one.
-func (u *Module) secondFactorRequired(ctx context.Context, e *events.SecondFactorRequired) ([]Notice, error) {
+func (u *Module) secondFactorRequired(ctx context.Context, e *identityevents.SecondFactorRequired) ([]Notice, error) {
 	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().WithUser().WithWorkspace().All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("notice: load the members of workspace %d: %w", e.WorkspaceID, err)
@@ -414,7 +417,7 @@ func (u *Module) secondFactorRequired(ctx context.Context, e *events.SecondFacto
 
 // secondFactorReminder reminds the Member of the claimed reminder that their grace ends at its
 // deadline, unless they have a Second factor by now or are no longer a Member.
-func (u *Module) secondFactorReminder(ctx context.Context, e *events.SecondFactorReminderDue) ([]Notice, error) {
+func (u *Module) secondFactorReminder(ctx context.Context, e *identityevents.SecondFactorReminderDue) ([]Notice, error) {
 	m, err := u.client.Scoped(e.WorkspaceID).Membership().Query().
 		Where(membership.ID(e.MembershipID)).WithUser().WithWorkspace().Only(ctx)
 	if ent.IsNotFound(err) {
@@ -459,7 +462,7 @@ func mailTime(t time.Time, zone *string) string {
 // suspended tells the Owners of a suspended Workspace that its sending is frozen, why and who set
 // it (ADR 0007), through the System sender because the Workspace cannot send while suspended (ADR
 // 0015), and records on the Workspace that they were told. A suspension lifted since tells no one.
-func (u *Module) suspended(ctx context.Context, e *events.WorkspaceSuspended) ([]Notice, error) {
+func (u *Module) suspended(ctx context.Context, e *identityevents.WorkspaceSuspended) ([]Notice, error) {
 	ws, err := u.workspace(ctx, e.WorkspaceID)
 	if err != nil {
 		return nil, err
@@ -555,7 +558,7 @@ func maskedEmail(email emailaddress.Address) string {
 	}
 	return masked
 }
-func (u *Module) emailChanged(ctx context.Context, e *events.EmailChanged) ([]Notice, error) {
+func (u *Module) emailChanged(ctx context.Context, e *identityevents.EmailChanged) ([]Notice, error) {
 	// The event carries the address a User holds, already in its Email case.
 	newEmail, err := emailaddress.Parse(e.NewEmail)
 	if err != nil {

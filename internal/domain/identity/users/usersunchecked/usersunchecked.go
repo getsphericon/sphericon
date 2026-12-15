@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 )
 
 // Module is the users module's unchecked removal: it opens a Deletion on the User's row and
@@ -23,7 +24,7 @@ type Module struct {
 }
 
 // New builds the unchecked removal over the users module it locks the User's row through, and the
-// bus it publishes events.UserDeleted on, in the transaction of the deletion.
+// bus it publishes identityevents.UserDeleted on, in the transaction of the deletion.
 func New(usersModule *users.Module, bus *events.Bus) *Module {
 	return &Module{users: usersModule, bus: bus}
 }
@@ -56,7 +57,7 @@ func (m *Module) DeletionIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 func (d *Deletion) User() *ent.User { return d.user }
 
 // ApplyDeletion deletes the User d was opened on, on the transaction tx it was opened in, and
-// publishes events.UserDeleted in that transaction, which tells the address (ADR 0105), without
+// publishes identityevents.UserDeleted in that transaction, which tells the address (ADR 0105), without
 // asking who asks or what the User owns: the use case proved the one and refused the only Owner of
 // a live Workspace, and removed every Membership, under the same lock before. Linked identities,
 // the Second factor and its Recovery codes follow by cascade, an Invitation the User sent keeps its
@@ -66,5 +67,5 @@ func (m *Module) ApplyDeletion(ctx context.Context, tx *ent.Client, d *Deletion)
 	if err := tx.User.DeleteOneID(d.user.ID).Exec(ctx); err != nil {
 		return err
 	}
-	return m.bus.PublishIn(ctx, tx, &events.UserDeleted{UserID: d.user.ID, Email: d.user.Email.String()})
+	return m.bus.PublishIn(ctx, tx, &identityevents.UserDeleted{UserID: d.user.ID, Email: d.user.Email.String()})
 }

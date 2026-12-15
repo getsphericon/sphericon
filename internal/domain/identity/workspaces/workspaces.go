@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -303,7 +304,7 @@ type SetSecondFactorRequirementInput struct {
 // (ADR 0020) on, starting now, or off. Switching it on while it is on keeps the
 // original start, so no member's grace restarts. A change is recorded as a
 // `workspace.update` Audit entry of the scope's actor, and switching it on publishes
-// events.SecondFactorRequired in the same transaction, which tells the members without a Second
+// identityevents.SecondFactorRequired in the same transaction, which tells the members without a Second
 // factor (ADR 0105). Switching it on is an edit made on in.Revision,
 // as every edit of its settings is (ADR 0119); lifting it names none (nil): it is the one operation a member withheld by the
 // requirement may still perform, and it takes away a demand rather than writing over anything an
@@ -329,7 +330,7 @@ func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, 
 		if err != nil || !in.Required || before.SecondFactorRequiredAt != nil {
 			return err
 		}
-		return pub.Publish(ctx, &events.SecondFactorRequired{WorkspaceID: ts.WorkspaceID()})
+		return pub.Publish(ctx, &identityevents.SecondFactorRequired{WorkspaceID: ts.WorkspaceID()})
 	})
 	return updated, err
 }

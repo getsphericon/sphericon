@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -28,17 +29,17 @@ func TestJournalKeepsUnconsumedFactsAndInstanceFactsWithoutTheirPersonalPayload(
 	bus := events.New(entclient.Core.New(env.SQLDB), func() time.Time { return at })
 	ctx := logging.WithRequestID(t.Context(), "request-with-private-data@example.com")
 	for _, fact := range []events.DomainEvent{
-		&events.InvitationCreated{WorkspaceID: fixtures.AcmeID, Email: "invitee@example.com", Token: "secret-invitation-token"},
-		&events.LinkRequested{Action: events.NameUserPasswordResetRequested, Email: "account@example.com", BrowserHash: "private-browser"},
+		&identityevents.InvitationCreated{WorkspaceID: fixtures.AcmeID, Email: "invitee@example.com", Token: "secret-invitation-token"},
+		&identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, Email: "account@example.com", BrowserHash: "private-browser"},
 	} {
 		require.NoError(t, bus.Publish(ctx, fact), "no consumer and no queue are needed to retain a publication")
 	}
-	rows := env.DB.EventJournalEntry.Query().Where(eventjournalentry.NameIn(events.NameInvitationCreated, events.NameUserPasswordResetRequested)).Order(eventjournalentry.ByID()).AllX(t.Context())
+	rows := env.DB.EventJournalEntry.Query().Where(eventjournalentry.NameIn(identityevents.NameInvitationCreated, identityevents.NameUserPasswordResetRequested)).Order(eventjournalentry.ByID()).AllX(t.Context())
 	names := make([]string, 0, len(rows))
 	for _, row := range rows {
 		names = append(names, row.Name)
 	}
-	require.Equal(t, []string{events.NameInvitationCreated, events.NameUserPasswordResetRequested}, names)
+	require.Equal(t, []string{identityevents.NameInvitationCreated, identityevents.NameUserPasswordResetRequested}, names)
 	assert.Equal(t, int64(fixtures.AcmeID), *rows[0].WorkspaceID)
 	assert.Nil(t, rows[1].WorkspaceID, "an Instance fact is not assigned to an invented Workspace")
 	for _, row := range rows {
@@ -122,18 +123,18 @@ func TestJournalFailureRollsBackTheProducerAndItsQueuedWork(t *testing.T) {
 func TestJournalErasureIsBatchedAndConfinedToItsWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	for range 3 {
-		require.NoError(t, env.Bus.Publish(t.Context(), &events.SecondFactorRequired{WorkspaceID: fixtures.AcmeID}))
+		require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.SecondFactorRequired{WorkspaceID: fixtures.AcmeID}))
 	}
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.SecondFactorRequired{WorkspaceID: fixtures.InitechID}))
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.PasskeyChange{Action: events.NameUserPasskeyAdded}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.SecondFactorRequired{WorkspaceID: fixtures.InitechID}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded}))
 	for _, want := range []int{2, 1, 0} {
 		n, err := env.Bus.EraseWorkspaceJournalBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), 2)
 		require.NoError(t, err)
 		assert.Equal(t, want, n)
 	}
 	initech := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.InitechID)).OnlyX(t.Context())
-	assert.Equal(t, events.NameWorkspaceSecondFactorRequired, initech.Name)
-	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(events.NameUserPasskeyAdded)).Only(t.Context())
+	assert.Equal(t, identityevents.NameWorkspaceSecondFactorRequired, initech.Name)
+	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(identityevents.NameUserPasskeyAdded)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, instance.WorkspaceID)
 }

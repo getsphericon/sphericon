@@ -7,21 +7,8 @@ import "time"
 // webhook. Each is published in the transaction of the change it reports, so it exists iff the
 // change commits.
 const (
-	// NameInvitationCreated: an Invitation to the Workspace was made or renewed.
-	NameInvitationCreated = "invitation.created"
-	// NameWorkspaceSecondFactorRequired: the Workspace's Two-factor requirement was switched on
-	// (ADR 0020).
-	NameWorkspaceSecondFactorRequired = "workspace.second_factor_required"
-	// NameMembershipSecondFactorReminderDue: the grace of a Member without a Second factor ends
-	// soon, and the reminder of that grace was claimed (ADR 0020).
-	NameMembershipSecondFactorReminderDue = "membership.second_factor_reminder_due"
-	// NameWorkspaceSuspended: the Workspace was suspended (ADR 0007).
-	NameWorkspaceSuspended = "workspace.suspended"
 	// NameWorkspaceAbuseWarned: the abuse detector warned the Workspace of a breach (ADR 0026).
 	NameWorkspaceAbuseWarned = "workspace.abuse_warned"
-	// NameJoinDomainLost: a verified Join domain of the Workspace lost its verification, by a
-	// re-check or by a hand-over to another Workspace (ADR 0051).
-	NameJoinDomainLost = "join_domain.lost"
 	// NameSendingDomainVerificationLost: a check found that a verified Sending domain lost its
 	// DKIM verification (ADR 0046).
 	NameSendingDomainVerificationLost = "sending_domain.verification_lost"
@@ -34,53 +21,6 @@ const (
 	// NameWebhookEndpointDisabled: the delivery turned a Webhook endpoint off (ADR 0039).
 	NameWebhookEndpointDisabled = "webhook_endpoint.disabled"
 )
-
-// InvitationCreated is an Invitation of Email to the Workspace by the User InvitedBy (0 for
-// none), with the one-time Token of its link: the token is stored hashed, so the event is the
-// one place it is kept until it is mailed.
-type InvitationCreated struct {
-	WorkspaceID  int64  `json:"workspaceId"`
-	InvitationID int64  `json:"invitationId"`
-	Email        string `json:"email"`
-	Token        string `json:"token"`
-	InvitedBy    int64  `json:"invitedBy,omitempty"`
-}
-
-func (*InvitationCreated) EventName() string  { return NameInvitationCreated }
-func (*InvitationCreated) EventVersion() int  { return 1 }
-func (e *InvitationCreated) Workspace() int64 { return e.WorkspaceID }
-
-// SecondFactorRequired is the Workspace's Two-factor requirement switched on. Who has no Second
-// factor is read when it is handled, so a requirement switched off again in between asks no one.
-type SecondFactorRequired struct {
-	WorkspaceID int64 `json:"workspaceId"`
-}
-
-func (*SecondFactorRequired) EventName() string  { return NameWorkspaceSecondFactorRequired }
-func (*SecondFactorRequired) EventVersion() int  { return 1 }
-func (e *SecondFactorRequired) Workspace() int64 { return e.WorkspaceID }
-
-// SecondFactorReminderDue is the claimed reminder of the Membership MembershipID, whose grace
-// under the Workspace's Two-factor requirement ends at Deadline.
-type SecondFactorReminderDue struct {
-	WorkspaceID  int64     `json:"workspaceId"`
-	MembershipID int64     `json:"membershipId"`
-	Deadline     time.Time `json:"deadline"`
-}
-
-func (*SecondFactorReminderDue) EventName() string  { return NameMembershipSecondFactorReminderDue }
-func (*SecondFactorReminderDue) EventVersion() int  { return 1 }
-func (e *SecondFactorReminderDue) Workspace() int64 { return e.WorkspaceID }
-
-// WorkspaceSuspended is the Workspace suspended. Why and by whom is on the Workspace, read when
-// it is handled, so a suspension lifted in between tells no one.
-type WorkspaceSuspended struct {
-	WorkspaceID int64 `json:"workspaceId"`
-}
-
-func (*WorkspaceSuspended) EventName() string  { return NameWorkspaceSuspended }
-func (*WorkspaceSuspended) EventVersion() int  { return 1 }
-func (e *WorkspaceSuspended) Workspace() int64 { return e.WorkspaceID }
 
 // AbuseWarned is the abuse detector's warning of a breach on the Workspace's sending domain
 // Domain, worded by the detector as it found it: the breached rate's name (Metric), its value and
@@ -98,19 +38,6 @@ type AbuseWarned struct {
 func (*AbuseWarned) EventName() string  { return NameWorkspaceAbuseWarned }
 func (*AbuseWarned) EventVersion() int  { return 1 }
 func (e *AbuseWarned) Workspace() int64 { return e.WorkspaceID }
-
-// JoinDomainLost is the Join domain Domain of the Workspace no longer verified; Record is the
-// DNS record that proves it again.
-type JoinDomainLost struct {
-	WorkspaceID  int64  `json:"workspaceId"`
-	JoinDomainID int64  `json:"joinDomainId"`
-	Domain       string `json:"domain"`
-	Record       string `json:"record"`
-}
-
-func (*JoinDomainLost) EventName() string  { return NameJoinDomainLost }
-func (*JoinDomainLost) EventVersion() int  { return 1 }
-func (e *JoinDomainLost) Workspace() int64 { return e.WorkspaceID }
 
 // SendingDomainVerificationLost is the Sending domain Domain of the Workspace no longer
 // verified; Record is the DKIM record that verifies it again.

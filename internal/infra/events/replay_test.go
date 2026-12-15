@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -197,7 +198,7 @@ func TestReplayAndJournalRespectWorkspacePurge(t *testing.T) {
 	for _, ws := range []int64{fixtures.AcmeID, fixtures.InitechID} {
 		require.NoError(t, env.Bus.Publish(t.Context(), &events.MessageUnsubscribed{WorkspaceID: ws, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, ObservedAt: at}))
 	}
-	require.NoError(t, env.Bus.Publish(t.Context(), &events.PasskeyChange{Action: events.NameUserPasskeyAdded, Email: "private@example.com"}))
+	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded, Email: "private@example.com"}))
 	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(t.Context(), func(_ *ent.Client, purger events.WorkspacePurger) error {
 		return purger.PurgeWorkspaceJobs(t.Context(), fixtures.InitechID)
 	}))
@@ -205,7 +206,7 @@ func TestReplayAndJournalRespectWorkspacePurge(t *testing.T) {
 	assert.Empty(t, erased)
 	acme := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(fixtures.AcmeID)).AllX(t.Context())
 	assert.Contains(t, lo.Map(acme, func(e *ent.EventJournalEntry, _ int) string { return e.Name }), events.NameMessageUnsubscribed)
-	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(events.NameUserPasskeyAdded)).Only(t.Context())
+	instance, err := env.DB.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceIDIsNil(), eventjournalentry.Name(identityevents.NameUserPasskeyAdded)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, instance.WorkspaceID)
 	result, err := env.Bus.Replay(t.Context(), fixtures.InitechID, events.ReplayRequest{Consumer: jobs.BroadcastUnsubscribeEventArgs{}.Kind(), From: at, Before: at.Add(time.Minute)})

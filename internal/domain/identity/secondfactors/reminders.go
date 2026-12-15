@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 )
 
 // ReminderLead is how long before a User's grace ends they are reminded to set up a
@@ -18,7 +19,7 @@ const ReminderLead = 24 * time.Hour
 // RemindDeadlines reminds, once per grace, every User without a Second factor whose grace in a
 // Workspace with a Two-factor requirement ends within ReminderLead of now (the module's clock). The
 // Membership records the reminder (memberships.Module.ClaimSecondFactorReminder) and the claim publishes
-// events.SecondFactorReminderDue in its transaction, so a concurrent or repeated call never
+// identityevents.SecondFactorReminderDue in its transaction, so a concurrent or repeated call never
 // reminds twice and the reminder's Notice exists iff the claim commits (ADR 0105). A reminder from
 // an earlier grace (the requirement switched off and on again) does not count. It lists the
 // Memberships of every Workspace, so it takes the access across Workspaces u; each claim is scoped to the
@@ -57,6 +58,6 @@ func (m *Module) remindOnce(ctx context.Context, s *ent.Scoped, ms *ent.Membersh
 		if err != nil || !claimed {
 			return err
 		}
-		return pub.Publish(ctx, &events.SecondFactorReminderDue{WorkspaceID: ms.WorkspaceID, MembershipID: ms.ID, Deadline: deadline})
+		return pub.Publish(ctx, &identityevents.SecondFactorReminderDue{WorkspaceID: ms.WorkspaceID, MembershipID: ms.ID, Deadline: deadline})
 	})
 }
