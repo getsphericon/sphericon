@@ -51,5 +51,6 @@ focuses nothing).
 - A list's whole-row click stays, with its reason beside the rule in `ui.md`: it is the data grid's
   own `onRowClick` and `highlightOnHover`, not code over the grid, and the row is a larger target
   than its name, as in Gmail, Linear or Stripe. A selection of rows comes by the grid's checkbox,
-  only with an action on it, and leaves the row's click as it is. Only the restyled row names (the row's color,
-  no underline) and the pointer cursor over the grid's styles went, as restyling Mantine.
+  only with an action on it, and leaves the row's click as it is. The row shows the pointer as Mantine's own
+  row-click demos set it (`styles={{ tbody: { cursor: 'pointer' } }}`), and its name reads as the
+  row's text through Anchor's own props (`c`, `underline`): the row, not its name, is the target.

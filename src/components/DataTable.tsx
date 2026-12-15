@@ -58,6 +58,11 @@ type DataTableProps<T extends RowData> = Omit<
   options?: GridOptions<T>
 }
 
+// The pointer over rows a click opens, as Mantine's own row-click demos set it: the grid highlights
+// such a row but leaves the cursor as it is. The details an expanded row shows are not a target.
+const clickableRows = { tbody: { cursor: 'pointer' } }
+const expandableRows = { ...clickableRows, expandedRow: { cursor: 'default' } }
+
 // DataTable is Mantine's DataGrid over the rows of a table, with the click of its rows declared by
 // `rowClick`. A row's click runs only for a click on the row itself (isRowClick): the grid runs it
 // (and its expandOnRowClick) for any click in the row, and a control in a row (a link, a menu, a
@@ -124,6 +129,7 @@ export function DataTable<T extends RowData>({
         {...props}
         emptyState={emptyState}
         highlightOnHover
+        styles={expandableRows}
         renderExpandedRow={({ row }): ReactNode => expand.content(row.original)}
         onRowClick={(row, event) => {
           if (isRowClick(event.currentTarget, event.target) && row.getCanExpand()) {
@@ -161,6 +167,7 @@ export function DataTable<T extends RowData>({
       {...props}
       emptyState={emptyState}
       highlightOnHover
+      styles={clickableRows}
       onRowClick={(row, event) => {
         if (isRowClick(event.currentTarget, event.target)) {
           open(row.original, event.ctrlKey || event.metaKey || event.shiftKey)
