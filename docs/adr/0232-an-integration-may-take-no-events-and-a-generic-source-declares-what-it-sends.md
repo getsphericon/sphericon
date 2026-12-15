@@ -5,6 +5,9 @@ build: [2437, 2438, 2439, 2440]
 
 # An Integration may take no events, and a generic source declares what it sends
 
+> **Amended by [[0284-an-ingest-hook-that-goes-quiet-needs-attention]]:**
+> an Ingest hook that goes quiet Needs attention.
+
 > Amends [[0037-inbound-provider-callbacks-are-presets-on-an-integration]] (an Integration may have
 > no Preset), [[0185-the-complaint-rate-counts-mail-to-providers-that-report-complaints]] and
 > [[0186-a-run-of-soft-bounces-suppresses-a-destination]] (what a source reports is decided when its

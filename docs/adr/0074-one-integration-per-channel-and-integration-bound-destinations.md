@@ -4,6 +4,9 @@ status: accepted
 
 # One Integration per Channel, and Destinations bound to their Integration
 
+> **Amended by [[0289-an-sms-provider-the-app-does-not-ship-is-reached-over-http]]:**
+> an SMS provider the app does not ship is reached over HTTP, so a Self-hoster can add one.
+
 sphericon sends email only. The Integration already carries a `channel` with `sms` reserved, and
 Send-eligibility is keyed by (channel, Destination), but nothing beyond email was designed. Adding
 SMS, WhatsApp, Telegram, web push and mobile push showed two things the email model never had to

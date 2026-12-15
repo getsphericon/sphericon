@@ -5,6 +5,9 @@ build: [1549, 1551, 1552, 1616]
 
 # A Trigger, exit or goal matches an Event by its action and properties
 
+> **Amended by [[0282-a-property-test-reads-a-list-by-one-element-that-passes-a-filter]]:**
+> a filter may test a list by one element that passes a filter of its own.
+
 > **Amended by [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]]:** a matcher's filter is run by Postgres as one SQL/JSON path on the Event's
 > properties, not in memory, and it may hold the sent-by test of a message's System event. A Wait for
 > event awaits matchers too.

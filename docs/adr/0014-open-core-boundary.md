@@ -4,6 +4,9 @@ status: accepted
 
 # Open-core boundary: gate on org-shape, not product value
 
+> **Amended by [[0288-moving-from-another-platform-is-not-the-apps-and-a-csv-import-waits-for-every-column]]:**
+> the core has the CSV import and no importer for a named platform.
+
 > **See also [[0060-an-instance-runs-in-one-mode]]:** an Instance's Mode (`selfhosted` or `saas`) is
 > independent of the License key and unlocks no EE feature; it only decides how the deployment behaves.
 

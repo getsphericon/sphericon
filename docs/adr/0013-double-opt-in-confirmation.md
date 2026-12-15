@@ -5,6 +5,9 @@ build: [1500, 1604]
 
 # Double opt-in: confirmation as a positive event, not a subscription status
 
+> **Amended by [[0279-the-token-of-a-mailed-link-is-sealed]]:**
+> the claims of the confirmation token are sealed, so the link shows no address.
+
 > **Amended by [[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]]:**
 > a change of a Contact's email carries its Confirmation to the new address, with the provenance `carried`.
 

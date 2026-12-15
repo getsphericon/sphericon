@@ -4,6 +4,10 @@ status: accepted
 
 # Transactional is a first-class send surface, binding templates by reference
 
+> **Amended by [[0280-a-sending-domain-that-carries-both-kinds-of-mail-gets-advice]]:**
+> a Sending domain that carries both kinds of mail at volume gets advice on its page; nothing is
+> refused.
+
 sphericon supports **transactional email** as a third send surface alongside Broadcast and
 Automation, so a customer can run marketing _and_ transactional sends through one service
 rather than bolting on a SendGrid/Postmark. A **Transactional send** is a single-recipient

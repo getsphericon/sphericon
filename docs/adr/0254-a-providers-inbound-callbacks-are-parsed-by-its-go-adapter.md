@@ -5,6 +5,9 @@ build: [2687, 2688, 2689, 2690, 2691, 2692, 2694, 2695]
 
 # A provider's inbound callbacks are parsed by its Go adapter
 
+> **Amended by [[0289-an-sms-provider-the-app-does-not-ship-is-reached-over-http]]:**
+> `generic` also takes Inbound messages, and declares whether they come.
+
 > Supersedes [[0037-inbound-provider-callbacks-are-presets-on-an-integration]] and
 > [[0076-presets-parse-inbound-and-the-core-reads-what-it-means]]: the YAML Preset, its gojq
 > transform, `SPHERICON_PRESETS_DIR` and `sphericon preset test` go. What those two decided and

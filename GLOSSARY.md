@@ -282,7 +282,8 @@ _Avoid_: Sync, bulk create
 A Contact intake from a file a Member holding `contacts:import` uploads in the app: its columns
 mapped to keys, attributes, Custom fields, Tags, consent and refusal columns (the old platform's
 opt-outs and bounces, by the cell values the Member lists, each with the time it may state), each
-text read in the format the Member chooses, previewed with the opt-outs it would record, then run as
+text read in the format the Member chooses; it does not run until every column is mapped or set to be
+skipped. It is previewed with the opt-outs it would record, then run as
 a job whose refused rows can be downloaded for a week; the file is deleted when it ends. A blank
 cell changes nothing, and a value its field cannot read is dropped, not the row. Like a Backfill it
 starts nothing (no Automation, Rule, exit, wait or Webhook) unless the Member asks it to; its
@@ -311,7 +312,9 @@ leaves a PII-free `contact.erased`
 Event, stored without any Contact reference (its webhook delivery carries the customer's own
 subject_id so downstream copies can be erased). A person who later reappears (Identify, import) is a new Contact and
 is not blocked; surviving opt-outs still apply to them. The Workspace is the controller and sphericon
-the processor, so Erasure is a Workspace action, never a data-subject self-service form. A request
+the processor, so Erasure is a Workspace action, never a data-subject self-service form. An Owner or
+Admin may also erase the Contacts of a Segment by hand, each by an Erasure of its own; there is no
+schedule. A request
 names a person by address, so the Workspace's owners and admins can also start it from an address
 (a **Privacy request**), even when no Contact holds that address any more: then only the delivery
 records of the address are anonymized. A Privacy request starts with a lookup that shows counts,
@@ -370,7 +373,8 @@ _Avoid_: Operator (one of a test's ways to compare), condition type
 
 **Property test**:
 A **Leaf** that tests one property of an Event, naming whose Event it is (its subject: in a Rule,
-the triggering Event) and the property's key apart, so a key holding a dot is one key.
+the triggering Event) and the property's key apart, so a key holding a dot is one key. A test of a list
+holds when one element passes the whole filter it carries.
 _Avoid_: Trigger field, prefixed key
 
 **Score**:
@@ -947,9 +951,10 @@ The reversible, per-source Outcome that stops sending without consuming recipien
 pauses with its remaining recipients pending, Automation Enrollments wait, a Transactional request
 is refused. Distinct from _Skipped_, which is final for one destination. The reasons are
 `workspace_suspended`, `workspace_pending_deletion`, `staff_hold`, `no_integration`,
-`unverified_domain`, `provider_stopped`, `provider_refused` and `high_bounces`. `high_bounces` holds one
-email Broadcast whose hard bounces passed the core's limit, and alone among them is lifted by a person:
-a Member continues or cancels the Broadcast in the console. `unverified_domain` holds a send that
+`unverified_domain`, `provider_stopped`, `provider_refused`, `high_bounces` and `content_refused`. `high_bounces` holds one
+email Broadcast whose hard bounces passed the core's limit, and `content_refused` one SMS Broadcast whose
+text was refused too often; these two alone are lifted by a person: a Member continues or cancels the
+Broadcast in the console. `unverified_domain` holds a send that
 had started from a verified Sending domain and no longer sends from one, since a send does not
 start without one.
 `provider_refused` is found at send time: the
@@ -1381,6 +1386,9 @@ number's inbound webhook, a Messaging Service's inbound and status webhooks), ag
 key is regenerated; otherwise the hook URL is shown to paste into Twilio. Deleting it leaves the
 sender's webhooks as they are. Its Provider limit is the user's alone. Registering the sender with
 carriers (10DLC, toll-free verification, short codes) is the Workspace's.
+An **SMS over HTTP** Integration reaches an SMS provider sphericon does not ship, through a service that
+translates: its config is the service's `https` endpoint, an account id, a secret key and a sender, and
+reports and Inbound messages come back through the `generic` adapter.
 An **email** Integration has a From, the address its mail is sent from when the message names none.
 It need not be on a verified Sending domain when the Integration is saved, so a Workspace may
 connect its provider first and verify its domain after; no send through it starts until it is.
@@ -1438,7 +1446,8 @@ _Avoid_: Service worker (the browser's mechanism the site's file is one of), sw.
 **Message token**:
 The signed token the open pixel, the click links and the unsubscribe link of an email carry, naming
 the **Outbound message** (ADR 0053). Following it records the open or the click, or reaches the
-unsubscribe page; it holds no address and needs no row of its own. Telegram and SMS links use a
+unsubscribe page; it shows no address and needs no row of its own: the claims of one that names a
+Destination (the unsubscribe, confirmation and **Preference page** links) are sealed, not only signed. Telegram and SMS links use a
 **Short tracked link** instead.
 _Avoid_: Tracking token, tracking pixel id
 
@@ -1774,7 +1783,7 @@ are built into the binary (ses, postmark, mailgun, telegram, twilio, generic), n
 Workspace. SES's callbacks come in one of two forms (an SNS notification, or the event posted as it is), chosen in the adapter's settings. `generic` is the one for a source with no adapter of its own (a provider that only
 publishes its events to a stream, a mail server of one's own): it reads Delivery notices already in
 the app's shape, signed with Standard Webhooks, so a small forwarder the operator writes converts
-them first. An Integration may have none; nothing of its mail then comes back.
+them first. It reads Inbound messages too, and its settings say whether they come. An Integration may have none; nothing of its mail then comes back.
 _Avoid_: plugin, provider (alone)
 
 **Delivery notice**:
@@ -1998,8 +2007,8 @@ _Avoid_: Security key (a device that can hold one), WebAuthn credential, biometr
 A Workspace-level policy, set by an Owner or Admin, that every User with a Membership in it must sign in
 with a Second factor or a Passkey. A session started with the password or a Sign-in provider alone does
 not meet it for a User who has no Second factor; that session gets a 7-day grace period before access
-is withheld.
-_Avoid_: Enforced 2FA, mandatory MFA
+is withheld. On a `saas` Instance, arming marketing email turns it on, and it then stays on.
+_Avoid_: Enforced 2FA
 
 **Second factor reset**:
 An Owner or Admin removing another User's Second factor, including a pending enrollment, and
@@ -2111,7 +2120,7 @@ tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent 
 limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
 sandbox, a Sending domain without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender
 rejection**), an email Integration with no Inbound adapter, so no bounce or
-complaint of its mail comes back, a **Quiet Event source**, so Automations its Events trigger do not start, listing them, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
+complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source**, so Automations its Events trigger do not start, listing them, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
 deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a

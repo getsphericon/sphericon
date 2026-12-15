@@ -5,6 +5,9 @@ build: [1839, 1840, 1841, 1842, 1843, 1844, 1845, 1846, 1847, 1848, 1849]
 
 # Contacts come in by a mapped CSV import and leave by a streamed CSV export
 
+> **Amended by [[0288-moving-from-another-platform-is-not-the-apps-and-a-csv-import-waits-for-every-column]]:**
+> an import does not run until every column is mapped or set to be skipped.
+
 > **Amended below:** an import's Events carry one history mark on their envelope; its refusals act
 > as any refusal does; a blank cell changes nothing and existing Contacts may be left untouched;
 > each text is read in a format the Member chooses; the batch upsert gains Tags, email consent and

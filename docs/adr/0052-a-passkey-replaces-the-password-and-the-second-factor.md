@@ -4,6 +4,9 @@ status: accepted
 
 # A passkey replaces the password and the Second factor
 
+> **Amended by [[0281-arming-marketing-email-on-a-saas-instance-turns-the-two-factor-requirement-on]]:**
+> on a `saas` Instance, arming marketing email turns the Two-factor requirement on for good.
+
 > **Amended by [[0170-the-first-proof-of-an-address-drops-what-was-set-up-before-it]]:** Passkeys
 > registered before a User's address was first proven are removed by that proof.
 

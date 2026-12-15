@@ -4,6 +4,9 @@ status: accepted
 
 # Enforced session expiry, session epoch and two-step login on go-pkgz
 
+> **Amended by [[0281-arming-marketing-email-on-a-saas-instance-turns-the-two-factor-requirement-on]]:**
+> on a `saas` Instance, arming marketing email turns the Two-factor requirement on for good.
+
 > Amended by [[0198-account-notices-for-email-and-password-changes]] for the Notices sent after
 > the login address or password changes.
 

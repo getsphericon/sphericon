@@ -4,6 +4,9 @@ status: superseded in part by ADR 0101 (queued work is River jobs: the outbox ro
 
 # GDPR erasure and subject-access export: delete is erasure, Events are the one append-only exception
 
+> **Amended by [[0283-the-contacts-of-a-segment-are-erased-by-hand]]:**
+> the Contacts of a Segment are erased by hand in the console, each by the Erasure below.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** there are no evidentiary or analytical Events: Erasure is one of the three things that remove an Event.
 
 > **Amended by [[0141-a-destinations-consent-history-is-read-from-its-evidentiary-events]]:**

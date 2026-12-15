@@ -5,6 +5,9 @@ build: [1549, 1446, 2471, 1563, 1616, 1621]
 
 # A property test runs in Postgres as one SQL/JSON path
 
+> **Amended by [[0282-a-property-test-reads-a-list-by-one-element-that-passes-a-filter]]:**
+> a property that holds a list is tested by one element that passes a filter.
+
 > Amends [[0054-a-rule-is-a-stateless-reaction-to-an-event-built-on-the-segment-condition-tree]] (where a
 > `trigger:<key>` leaf is evaluated), [[0122-an-automation-branches-into-nested-paths-that-rejoin]] (where a
 > Branch reads the Enrollment's `event`), [[0124-an-automation-chooses-a-path-by-condition-by-weight-or-by-an-awaited-event]]

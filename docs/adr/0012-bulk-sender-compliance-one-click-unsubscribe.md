@@ -4,6 +4,9 @@ status: accepted
 
 # Bulk-sender compliance: RFC 8058 one-click unsubscribe & DMARC readiness
 
+> **Amended by [[0279-the-token-of-a-mailed-link-is-sealed]]:**
+> the claims of the link's token are sealed, so the link shows no address.
+
 > **Amended by [[0276-a-topic-is-an-optional-sending-source-over-several-senders]]:** the link and the one-click
 > `POST` of a message whose sender has a Topic carry the Topic.
 

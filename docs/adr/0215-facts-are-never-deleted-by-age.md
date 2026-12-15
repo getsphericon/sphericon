@@ -5,6 +5,9 @@ build: [2247, 2248, 2249, 2250, 2251, 2252, 2253, 2254, 2255]
 
 # Facts are never deleted by age
 
+> **Amended by [[0283-the-contacts-of-a-segment-are-erased-by-hand]]:**
+> inactive Contacts are removed by an Erasure of a Segment, by hand.
+
 > Supersedes [[0019-event-retention]] (analytical Events expire, evidentiary Events do not) and
 > [[0143-old-outbound-messages-are-folded-into-stored-figures-and-deleted]] (old Outbound messages
 > are folded into stored figures and deleted).

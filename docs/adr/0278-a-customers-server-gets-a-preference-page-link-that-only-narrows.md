@@ -5,6 +5,9 @@ build: [2857]
 
 # A customer's server gets a Preference page link that only narrows
 
+> **Amended by [[0279-the-token-of-a-mailed-link-is-sealed]]:**
+> the token of the link is sealed.
+
 > Amends [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]] (one more link to
 > the page). It answers the option [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]] left for
 > later.

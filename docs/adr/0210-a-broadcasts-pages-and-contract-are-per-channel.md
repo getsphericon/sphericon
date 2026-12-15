@@ -5,6 +5,10 @@ build: [2196, 2197, 2198, 2199, 2200, 2201, 2202, 2203]
 
 # A Broadcast's pages and contract are per Channel
 
+> **Amended by [[0287-a-channel-is-compared-exhaustively-wherever-channels-mix]]:**
+> Automation steps, Integrations and Suppressions are not split, and stop being exceptions of the
+> check.
+
 > Amends [[0080-a-broadcast-has-one-channel]] (one Broadcast entity, shown and written through one
 > representation), [[0203-a-console-form-edits-the-site-resource-as-it-is]] and
 > [[0206-the-site-contract-takes-a-console-forms-values-as-they-are]] (the form of a Broadcast edits

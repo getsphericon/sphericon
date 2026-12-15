@@ -4,6 +4,9 @@ status: accepted
 
 # One Outbound send for every Channel
 
+> **Amended by [[0290-an-sms-broadcast-refused-for-its-content-is-held]]:**
+> the refusals gain `content`, which may hold an SMS Broadcast.
+
 The Outbound send (ADR 0015) is email's: eligibility, the Sending-domain gate, rendering, the
 unsubscribe footer and headers, DKIM, the provider call and the Outbound message, whose delivery
 result is stamped by Delivery notices (ADR 0053). The new Channels (ADR 0074) send through other
