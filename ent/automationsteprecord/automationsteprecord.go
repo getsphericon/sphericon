@@ -9,7 +9,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 const (
@@ -35,10 +34,6 @@ const (
 	FieldOutcome = "outcome"
 	// FieldSkipReason holds the string denoting the skip_reason field in the database.
 	FieldSkipReason = "skip_reason"
-	// FieldEntrySkipReason holds the string denoting the entry_skip_reason field in the database.
-	FieldEntrySkipReason = "entry_skip_reason"
-	// FieldEffectSkipReason holds the string denoting the effect_skip_reason field in the database.
-	FieldEffectSkipReason = "effect_skip_reason"
 	// FieldPathID holds the string denoting the path_id field in the database.
 	FieldPathID = "path_id"
 	// FieldPathOutcomes holds the string denoting the path_outcomes field in the database.
@@ -97,8 +92,6 @@ var Columns = []string{
 	FieldLeftAt,
 	FieldOutcome,
 	FieldSkipReason,
-	FieldEntrySkipReason,
-	FieldEffectSkipReason,
 	FieldPathID,
 	FieldPathOutcomes,
 	FieldDueAt,
@@ -157,68 +150,12 @@ func OutcomeValidator(o Outcome) error {
 }
 
 // SkipReasonValidator is a validator for the "skip_reason" field enum values. It is called by the builders before save.
-func SkipReasonValidator(sr skipreason.Reason) error {
+func SkipReasonValidator(sr automationstep.SkipReason) error {
 	switch sr {
-	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap":
+	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed":
 		return nil
 	default:
 		return fmt.Errorf("automationsteprecord: invalid enum value for skip_reason field: %q", sr)
-	}
-}
-
-// EntrySkipReason defines the type for the "entry_skip_reason" enum field.
-type EntrySkipReason string
-
-// EntrySkipReason values.
-const (
-	EntrySkipReasonNoEnrollmentKey   EntrySkipReason = "no_enrollment_key"
-	EntrySkipReasonCycle             EntrySkipReason = "cycle"
-	EntrySkipReasonActiveEnrollment  EntrySkipReason = "active_enrollment"
-	EntrySkipReasonOnce              EntrySkipReason = "once"
-	EntrySkipReasonCooldown          EntrySkipReason = "cooldown"
-	EntrySkipReasonEnrollmentCeiling EntrySkipReason = "enrollment_ceiling"
-	EntrySkipReasonInactiveTarget    EntrySkipReason = "inactive_target"
-	EntrySkipReasonDateTrigger       EntrySkipReason = "date_trigger"
-)
-
-func (esr EntrySkipReason) String() string {
-	return string(esr)
-}
-
-// EntrySkipReasonValidator is a validator for the "entry_skip_reason" field enum values. It is called by the builders before save.
-func EntrySkipReasonValidator(esr EntrySkipReason) error {
-	switch esr {
-	case EntrySkipReasonNoEnrollmentKey, EntrySkipReasonCycle, EntrySkipReasonActiveEnrollment, EntrySkipReasonOnce, EntrySkipReasonCooldown, EntrySkipReasonEnrollmentCeiling, EntrySkipReasonInactiveTarget, EntrySkipReasonDateTrigger:
-		return nil
-	default:
-		return fmt.Errorf("automationsteprecord: invalid enum value for entry_skip_reason field: %q", esr)
-	}
-}
-
-// EffectSkipReason defines the type for the "effect_skip_reason" enum field.
-type EffectSkipReason string
-
-// EffectSkipReason values.
-const (
-	EffectSkipReasonNoProperty     EffectSkipReason = "no_property"
-	EffectSkipReasonTypeMismatch   EffectSkipReason = "type_mismatch"
-	EffectSkipReasonNoField        EffectSkipReason = "no_field"
-	EffectSkipReasonNoMembers      EffectSkipReason = "no_members"
-	EffectSkipReasonNotifyCap      EffectSkipReason = "notify_cap"
-	EffectSkipReasonNoSystemSender EffectSkipReason = "no_system_sender"
-)
-
-func (esr EffectSkipReason) String() string {
-	return string(esr)
-}
-
-// EffectSkipReasonValidator is a validator for the "effect_skip_reason" field enum values. It is called by the builders before save.
-func EffectSkipReasonValidator(esr EffectSkipReason) error {
-	switch esr {
-	case EffectSkipReasonNoProperty, EffectSkipReasonTypeMismatch, EffectSkipReasonNoField, EffectSkipReasonNoMembers, EffectSkipReasonNotifyCap, EffectSkipReasonNoSystemSender:
-		return nil
-	default:
-		return fmt.Errorf("automationsteprecord: invalid enum value for effect_skip_reason field: %q", esr)
 	}
 }
 
@@ -293,16 +230,6 @@ func ByOutcome(opts ...sql.OrderTermOption) OrderOption {
 // BySkipReason orders the results by the skip_reason field.
 func BySkipReason(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSkipReason, opts...).ToFunc()
-}
-
-// ByEntrySkipReason orders the results by the entry_skip_reason field.
-func ByEntrySkipReason(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEntrySkipReason, opts...).ToFunc()
-}
-
-// ByEffectSkipReason orders the results by the effect_skip_reason field.
-func ByEffectSkipReason(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEffectSkipReason, opts...).ToFunc()
 }
 
 // ByPathID orders the results by the path_id field.
@@ -387,14 +314,4 @@ const (
 // Values is every value of the Outcome enum, in the schema's order.
 func (Outcome) Values() []string {
 	return []string{"done", "skipped", "path"}
-}
-
-// Values is every value of the EntrySkipReason enum, in the schema's order.
-func (EntrySkipReason) Values() []string {
-	return []string{"no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger"}
-}
-
-// Values is every value of the EffectSkipReason enum, in the schema's order.
-func (EffectSkipReason) Values() []string {
-	return []string{"no_property", "type_mismatch", "no_field", "no_members", "notify_cap", "no_system_sender"}
 }

@@ -3924,7 +3924,7 @@ func (m *AutomationStepRecordMutation) OldOutcome(ctx context.Context) (v *autom
 // OldSkipReason returns the old "skip_reason" field's value of the AutomationStepRecord entity.
 // If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationStepRecordMutation) OldSkipReason(ctx context.Context) (v *skipreason.Reason, err error) {
+func (m *AutomationStepRecordMutation) OldSkipReason(ctx context.Context) (v *automationstep.SkipReason, err error) {
 	if !m.Op().Is(OpUpdateOne) {
 		return v, errors.New("OldSkipReason is only allowed on UpdateOne operations")
 	}
@@ -3936,40 +3936,6 @@ func (m *AutomationStepRecordMutation) OldSkipReason(ctx context.Context) (v *sk
 		return v, fmt.Errorf("querying old value for OldSkipReason: %w", err)
 	}
 	return oldValue.SkipReason, nil
-}
-
-// OldEntrySkipReason returns the old "entry_skip_reason" field's value of the AutomationStepRecord entity.
-// If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationStepRecordMutation) OldEntrySkipReason(ctx context.Context) (v *automationsteprecord.EntrySkipReason, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldEntrySkipReason is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldEntrySkipReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEntrySkipReason: %w", err)
-	}
-	return oldValue.EntrySkipReason, nil
-}
-
-// OldEffectSkipReason returns the old "effect_skip_reason" field's value of the AutomationStepRecord entity.
-// If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AutomationStepRecordMutation) OldEffectSkipReason(ctx context.Context) (v *automationsteprecord.EffectSkipReason, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldEffectSkipReason is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldEffectSkipReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEffectSkipReason: %w", err)
-	}
-	return oldValue.EffectSkipReason, nil
 }
 
 // OldPathID returns the old "path_id" field's value of the AutomationStepRecord entity.
@@ -4199,10 +4165,6 @@ func (m *AutomationStepRecordMutation) OldField(ctx context.Context, name string
 		return m.OldOutcome(ctx)
 	case automationsteprecord.FieldSkipReason:
 		return m.OldSkipReason(ctx)
-	case automationsteprecord.FieldEntrySkipReason:
-		return m.OldEntrySkipReason(ctx)
-	case automationsteprecord.FieldEffectSkipReason:
-		return m.OldEffectSkipReason(ctx)
 	case automationsteprecord.FieldPathID:
 		return m.OldPathID(ctx)
 	case automationsteprecord.FieldPathOutcomes:

@@ -40,14 +40,6 @@ const (
 	Property ValueKind = "property"
 )
 
-// The reasons a Set field is skipped: the Result's detail.
-const (
-	// SkipNoProperty means the Event the value is copied from lacks the property.
-	SkipNoProperty = "no_property"
-	// SkipTypeMismatch means the field's type does not read the copied value.
-	SkipTypeMismatch = "type_mismatch"
-)
-
 // Value is what a Set field writes.
 type Value struct {
 	Kind ValueKind `json:"kind"`
@@ -63,6 +55,57 @@ type Value struct {
 	Key string `json:"key,omitempty"`
 }
 
+// Stored is the Value with the fields that do not belong to its kind dropped; a kind nobody knows is
+// kept as it is, which a save refuses before it is stored.
+func (v Value) Stored() Value {
+	switch v.Kind {
+	case Literal:
+		return Value{Kind: v.Kind, Literal: v.Literal}
+	case Clear:
+		return Value{Kind: v.Kind}
+	case Property:
+		name := ""
+		if v.Source == conditiontree.SourceHttp || v.Source == conditiontree.SourceAwaited {
+			name = v.Name
+		}
+		return Value{Kind: v.Kind, Source: v.Source, Name: name, Key: v.Key}
+	}
+	return v
+}
+
+// The three members a Rule's Action and an Automation's Step share (ADR 0125): the contract's Enroll,
+// Notify and Set field, one model each in Go and one stored form, the keys written here. A Rule
+// stores them flat beside its Action's type (Action), a Step beside its id (automationstep).
+
+// EnrollMember is what an Enroll does: it enrolls the Contact in an Automation.
+type EnrollMember struct {
+	// AutomationID is the Automation the Contact is enrolled in.
+	AutomationID int64 `json:"automationId,omitempty"`
+}
+
+// NotifyMember is what a Notify does: it mails Members a Notice about the Contact.
+type NotifyMember struct {
+	// MembershipIDs are the Memberships it mails, in the order the author gave them.
+	MembershipIDs []int64 `json:"membershipIds,omitempty"`
+	// Text is the author's text of the Notice, Liquid in plain text.
+	Text string `json:"text,omitempty"`
+}
+
+// SetFieldMember is what a Set field does: it gives one Custom field of the Contact a value, or
+// clears it.
+type SetFieldMember struct {
+	// Field is the key of the Custom field, one of the Workspace's catalogue.
+	Field string `json:"field,omitempty"`
+	// Value is what it writes.
+	Value Value `json:"value,omitzero"`
+}
+
+// Stored is the member with its Value as stored (Value.Stored).
+func (m SetFieldMember) Stored() SetFieldMember {
+	m.Value = m.Value.Stored()
+	return m
+}
+
 // Action is one Action of a Rule as stored: its type and the parameters of that type.
 type Action struct {
 	// Call is the call of an http Action (ADR 0039), its Body a Liquid JSON template that sees the
@@ -72,16 +115,12 @@ type Action struct {
 	Type Type `json:"type"`
 	// Tag is the Tag name of apply_tag and remove_tag.
 	Tag string `json:"tag,omitempty"`
-	// AutomationID is the Automation enroll enrolls the Contact in.
-	AutomationID int64 `json:"automation_id,omitempty"`
-	// MembershipIDs are the Memberships a notify Action mails, in the order the author gave them.
-	MembershipIDs []int64 `json:"membership_ids,omitempty"`
-	// Text is the author's text of a notify Action, Liquid in plain text.
-	Text string `json:"text,omitempty"`
-	// Field is the key of the Custom field a set_field Action writes.
-	Field string `json:"field,omitempty"`
-	// Value is what a set_field Action writes.
-	Value Value `json:"value,omitzero"`
+	// EnrollMember is what an enroll Action does.
+	EnrollMember
+	// NotifyMember is what a notify Action does.
+	NotifyMember
+	// SetFieldMember is what a set_field Action does.
+	SetFieldMember
 
 	// ID names an http Action across the Rule's versions: an Action being saved that names a
 	// stored one keeps the stored values of the call it does not resend.

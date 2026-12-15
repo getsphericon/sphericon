@@ -61,10 +61,11 @@ func (Notify) Fields() []ent.Field {
 			Values("queued", "skipped").
 			Immutable(),
 		// Why a skipped Notify did nothing, in the order of the checks: `no_members` (every chosen
-		// Member has left the Workspace), `no_system_sender` (the Instance has no outbound mail) or
-		// `notify_cap` (the Workspace's hourly cap of queued Notifies was reached). Null when queued.
+		// Member has left the Workspace), `no_system_sender` (the Instance has no outbound mail),
+		// `notify_cap` (the Workspace's hourly cap of queued Notifies was reached) or `render_failed`
+		// (the text cannot be rendered with this Contact's data). Null when queued.
 		field.Enum("skip_reason").
-			Values("no_members", "no_system_sender", "notify_cap").
+			Values("no_members", "no_system_sender", "notify_cap", "render_failed").
 			Optional().
 			Nillable().
 			Immutable(),

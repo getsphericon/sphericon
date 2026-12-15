@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // Mutation represents an operation that mutates the AutomationStepRecord nodes in the graph.
@@ -25,9 +24,7 @@ type Mutation struct {
 	reached_at               *time.Time
 	left_at                  *time.Time
 	outcome                  *Outcome
-	skip_reason              *skipreason.Reason
-	entry_skip_reason        *EntrySkipReason
-	effect_skip_reason       *EffectSkipReason
+	skip_reason              *automationstep.SkipReason
 	path_id                  *automationstep.ID
 	path_outcomes            *map[automationstep.ID]conditiontree.Truth
 	due_at                   *time.Time
@@ -244,12 +241,12 @@ func (m *Mutation) ResetOutcome() {
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (m *Mutation) SetSkipReason(s skipreason.Reason) {
-	m.skip_reason = &s
+func (m *Mutation) SetSkipReason(ar automationstep.SkipReason) {
+	m.skip_reason = &ar
 }
 
 // SkipReason returns the value of the "skip_reason" field in the mutation.
-func (m *Mutation) SkipReason() (r skipreason.Reason, exists bool) {
+func (m *Mutation) SkipReason() (r automationstep.SkipReason, exists bool) {
 	v := m.skip_reason
 	if v == nil {
 		return
@@ -273,70 +270,6 @@ func (m *Mutation) SkipReasonCleared() bool {
 func (m *Mutation) ResetSkipReason() {
 	m.skip_reason = nil
 	delete(m.clearedFields, FieldSkipReason)
-}
-
-// SetEntrySkipReason sets the "entry_skip_reason" field.
-func (m *Mutation) SetEntrySkipReason(asr EntrySkipReason) {
-	m.entry_skip_reason = &asr
-}
-
-// EntrySkipReason returns the value of the "entry_skip_reason" field in the mutation.
-func (m *Mutation) EntrySkipReason() (r EntrySkipReason, exists bool) {
-	v := m.entry_skip_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearEntrySkipReason clears the value of the "entry_skip_reason" field.
-func (m *Mutation) ClearEntrySkipReason() {
-	m.entry_skip_reason = nil
-	m.clearedFields[FieldEntrySkipReason] = struct{}{}
-}
-
-// EntrySkipReasonCleared returns if the "entry_skip_reason" field was cleared in this mutation.
-func (m *Mutation) EntrySkipReasonCleared() bool {
-	_, ok := m.clearedFields[FieldEntrySkipReason]
-	return ok
-}
-
-// ResetEntrySkipReason resets all changes to the "entry_skip_reason" field.
-func (m *Mutation) ResetEntrySkipReason() {
-	m.entry_skip_reason = nil
-	delete(m.clearedFields, FieldEntrySkipReason)
-}
-
-// SetEffectSkipReason sets the "effect_skip_reason" field.
-func (m *Mutation) SetEffectSkipReason(asr EffectSkipReason) {
-	m.effect_skip_reason = &asr
-}
-
-// EffectSkipReason returns the value of the "effect_skip_reason" field in the mutation.
-func (m *Mutation) EffectSkipReason() (r EffectSkipReason, exists bool) {
-	v := m.effect_skip_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearEffectSkipReason clears the value of the "effect_skip_reason" field.
-func (m *Mutation) ClearEffectSkipReason() {
-	m.effect_skip_reason = nil
-	m.clearedFields[FieldEffectSkipReason] = struct{}{}
-}
-
-// EffectSkipReasonCleared returns if the "effect_skip_reason" field was cleared in this mutation.
-func (m *Mutation) EffectSkipReasonCleared() bool {
-	_, ok := m.clearedFields[FieldEffectSkipReason]
-	return ok
-}
-
-// ResetEffectSkipReason resets all changes to the "effect_skip_reason" field.
-func (m *Mutation) ResetEffectSkipReason() {
-	m.effect_skip_reason = nil
-	delete(m.clearedFields, FieldEffectSkipReason)
 }
 
 // SetPathID sets the "path_id" field.
@@ -869,7 +802,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -896,12 +829,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.skip_reason != nil {
 		fields = append(fields, FieldSkipReason)
-	}
-	if m.entry_skip_reason != nil {
-		fields = append(fields, FieldEntrySkipReason)
-	}
-	if m.effect_skip_reason != nil {
-		fields = append(fields, FieldEffectSkipReason)
 	}
 	if m.path_id != nil {
 		fields = append(fields, FieldPathID)
@@ -965,10 +892,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Outcome()
 	case FieldSkipReason:
 		return m.SkipReason()
-	case FieldEntrySkipReason:
-		return m.EntrySkipReason()
-	case FieldEffectSkipReason:
-		return m.EffectSkipReason()
 	case FieldPathID:
 		return m.PathID()
 	case FieldPathOutcomes:
@@ -1066,25 +989,11 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetOutcome(v)
 		return nil
 	case FieldSkipReason:
-		v, ok := value.(skipreason.Reason)
+		v, ok := value.(automationstep.SkipReason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSkipReason(v)
-		return nil
-	case FieldEntrySkipReason:
-		v, ok := value.(EntrySkipReason)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEntrySkipReason(v)
-		return nil
-	case FieldEffectSkipReason:
-		v, ok := value.(EffectSkipReason)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEffectSkipReason(v)
 		return nil
 	case FieldPathID:
 		v, ok := value.(automationstep.ID)
@@ -1236,12 +1145,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSkipReason) {
 		fields = append(fields, FieldSkipReason)
 	}
-	if m.FieldCleared(FieldEntrySkipReason) {
-		fields = append(fields, FieldEntrySkipReason)
-	}
-	if m.FieldCleared(FieldEffectSkipReason) {
-		fields = append(fields, FieldEffectSkipReason)
-	}
 	if m.FieldCleared(FieldPathID) {
 		fields = append(fields, FieldPathID)
 	}
@@ -1300,12 +1203,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldSkipReason:
 		m.ClearSkipReason()
-		return nil
-	case FieldEntrySkipReason:
-		m.ClearEntrySkipReason()
-		return nil
-	case FieldEffectSkipReason:
-		m.ClearEffectSkipReason()
 		return nil
 	case FieldPathID:
 		m.ClearPathID()
@@ -1377,12 +1274,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSkipReason:
 		m.ResetSkipReason()
-		return nil
-	case FieldEntrySkipReason:
-		m.ResetEntrySkipReason()
-		return nil
-	case FieldEffectSkipReason:
-		m.ResetEffectSkipReason()
 		return nil
 	case FieldPathID:
 		m.ResetPathID()

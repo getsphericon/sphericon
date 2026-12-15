@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // AutomationStepRecordCreate is the builder for creating a AutomationStepRecord entity.
@@ -106,43 +105,15 @@ func (_c *AutomationStepRecordCreate) SetNillableOutcome(v *automationsteprecord
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (_c *AutomationStepRecordCreate) SetSkipReason(v skipreason.Reason) *AutomationStepRecordCreate {
+func (_c *AutomationStepRecordCreate) SetSkipReason(v automationstep.SkipReason) *AutomationStepRecordCreate {
 	_c.mutation.SetSkipReason(v)
 	return _c
 }
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_c *AutomationStepRecordCreate) SetNillableSkipReason(v *skipreason.Reason) *AutomationStepRecordCreate {
+func (_c *AutomationStepRecordCreate) SetNillableSkipReason(v *automationstep.SkipReason) *AutomationStepRecordCreate {
 	if v != nil {
 		_c.SetSkipReason(*v)
-	}
-	return _c
-}
-
-// SetEntrySkipReason sets the "entry_skip_reason" field.
-func (_c *AutomationStepRecordCreate) SetEntrySkipReason(v automationsteprecord.EntrySkipReason) *AutomationStepRecordCreate {
-	_c.mutation.SetEntrySkipReason(v)
-	return _c
-}
-
-// SetNillableEntrySkipReason sets the "entry_skip_reason" field if the given value is not nil.
-func (_c *AutomationStepRecordCreate) SetNillableEntrySkipReason(v *automationsteprecord.EntrySkipReason) *AutomationStepRecordCreate {
-	if v != nil {
-		_c.SetEntrySkipReason(*v)
-	}
-	return _c
-}
-
-// SetEffectSkipReason sets the "effect_skip_reason" field.
-func (_c *AutomationStepRecordCreate) SetEffectSkipReason(v automationsteprecord.EffectSkipReason) *AutomationStepRecordCreate {
-	_c.mutation.SetEffectSkipReason(v)
-	return _c
-}
-
-// SetNillableEffectSkipReason sets the "effect_skip_reason" field if the given value is not nil.
-func (_c *AutomationStepRecordCreate) SetNillableEffectSkipReason(v *automationsteprecord.EffectSkipReason) *AutomationStepRecordCreate {
-	if v != nil {
-		_c.SetEffectSkipReason(*v)
 	}
 	return _c
 }
@@ -374,16 +345,6 @@ func (_c *AutomationStepRecordCreate) check() error {
 			return &ValidationError{Name: "skip_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.skip_reason": %w`, err)}
 		}
 	}
-	if v, ok := _c.mutation.EntrySkipReason(); ok {
-		if err := automationsteprecord.EntrySkipReasonValidator(v); err != nil {
-			return &ValidationError{Name: "entry_skip_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.entry_skip_reason": %w`, err)}
-		}
-	}
-	if v, ok := _c.mutation.EffectSkipReason(); ok {
-		if err := automationsteprecord.EffectSkipReasonValidator(v); err != nil {
-			return &ValidationError{Name: "effect_skip_reason", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.effect_skip_reason": %w`, err)}
-		}
-	}
 	if v, ok := _c.mutation.WentOn(); ok {
 		if err := automationsteprecord.WentOnValidator(v); err != nil {
 			return &ValidationError{Name: "went_on", err: fmt.Errorf(`ent: validator failed for field "AutomationStepRecord.went_on": %w`, err)}
@@ -459,14 +420,6 @@ func (_c *AutomationStepRecordCreate) createSpec() (*AutomationStepRecord, *sqlg
 	if value, ok := _c.mutation.SkipReason(); ok {
 		_spec.SetField(automationsteprecord.FieldSkipReason, field.TypeEnum, value)
 		_node.SkipReason = &value
-	}
-	if value, ok := _c.mutation.EntrySkipReason(); ok {
-		_spec.SetField(automationsteprecord.FieldEntrySkipReason, field.TypeEnum, value)
-		_node.EntrySkipReason = &value
-	}
-	if value, ok := _c.mutation.EffectSkipReason(); ok {
-		_spec.SetField(automationsteprecord.FieldEffectSkipReason, field.TypeEnum, value)
-		_node.EffectSkipReason = &value
 	}
 	if value, ok := _c.mutation.PathID(); ok {
 		_spec.SetField(automationsteprecord.FieldPathID, field.TypeUUID, value)

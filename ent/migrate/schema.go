@@ -619,9 +619,7 @@ var (
 		{Name: "reached_at", Type: field.TypeTime},
 		{Name: "left_at", Type: field.TypeTime, Nullable: true},
 		{Name: "outcome", Type: field.TypeEnum, Nullable: true, Enums: []string{"done", "skipped", "path"}},
-		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
-		{Name: "entry_skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger"}},
-		{Name: "effect_skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"no_property", "type_mismatch", "no_field", "no_members", "notify_cap", "no_system_sender"}},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed"}},
 		{Name: "path_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "path_outcomes", Type: field.TypeJSON, Nullable: true},
 		{Name: "due_at", Type: field.TypeTime, Nullable: true},
@@ -645,13 +643,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_step_records_automation_runs_run",
-				Columns:    []*schema.Column{AutomationStepRecordsColumns[22]},
+				Columns:    []*schema.Column{AutomationStepRecordsColumns[20]},
 				RefColumns: []*schema.Column{AutomationRunsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_step_records_workspaces_automation_step_records",
-				Columns:    []*schema.Column{AutomationStepRecordsColumns[23]},
+				Columns:    []*schema.Column{AutomationStepRecordsColumns[21]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -660,12 +658,12 @@ var (
 			{
 				Name:    "automation_step_records_workspace_id_run_id_step_id",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationStepRecordsColumns[23], AutomationStepRecordsColumns[22], AutomationStepRecordsColumns[3]},
+				Columns: []*schema.Column{AutomationStepRecordsColumns[21], AutomationStepRecordsColumns[20], AutomationStepRecordsColumns[3]},
 			},
 			{
 				Name:    "automation_step_records_awaited_event_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationStepRecordsColumns[23], AutomationStepRecordsColumns[15]},
+				Columns: []*schema.Column{AutomationStepRecordsColumns[21], AutomationStepRecordsColumns[13]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "awaited_event_id IS NOT NULL",
 				},
@@ -2887,7 +2885,7 @@ var (
 		{Name: "run_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "step_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "outcome", Type: field.TypeEnum, Enums: []string{"queued", "skipped"}},
-		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"no_members", "no_system_sender", "notify_cap"}},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"no_members", "no_system_sender", "notify_cap", "render_failed"}},
 		{Name: "contact_id", Type: field.TypeInt64},
 		{Name: "firing_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},

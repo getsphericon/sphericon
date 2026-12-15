@@ -10653,7 +10653,7 @@ func (x *AutomationStepRecordScopedCreate) SetNillableOutcome(v *automationstepr
 const RoleOf_AutomationStepRecordScopedCreate_SetNillableOutcome = RoleStep
 
 // SetSkipReason sets the "skip_reason" field.
-func (x *AutomationStepRecordScopedCreate) SetSkipReason(v skipreason.Reason) *AutomationStepRecordScopedCreate {
+func (x *AutomationStepRecordScopedCreate) SetSkipReason(v automationstep.SkipReason) *AutomationStepRecordScopedCreate {
 	x.set = append(x.set, func(b *AutomationStepRecordCreate) { b.SetSkipReason(v) })
 	return x
 }
@@ -10661,7 +10661,7 @@ func (x *AutomationStepRecordScopedCreate) SetSkipReason(v skipreason.Reason) *A
 const RoleOf_AutomationStepRecordScopedCreate_SetSkipReason = RoleStep
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (x *AutomationStepRecordScopedCreate) SetNillableSkipReason(v *skipreason.Reason) *AutomationStepRecordScopedCreate {
+func (x *AutomationStepRecordScopedCreate) SetNillableSkipReason(v *automationstep.SkipReason) *AutomationStepRecordScopedCreate {
 	if v != nil {
 		x.SetSkipReason(*v)
 	}
@@ -10669,42 +10669,6 @@ func (x *AutomationStepRecordScopedCreate) SetNillableSkipReason(v *skipreason.R
 }
 
 const RoleOf_AutomationStepRecordScopedCreate_SetNillableSkipReason = RoleStep
-
-// SetEntrySkipReason sets the "entry_skip_reason" field.
-func (x *AutomationStepRecordScopedCreate) SetEntrySkipReason(v automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedCreate {
-	x.set = append(x.set, func(b *AutomationStepRecordCreate) { b.SetEntrySkipReason(v) })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedCreate_SetEntrySkipReason = RoleStep
-
-// SetNillableEntrySkipReason sets the "entry_skip_reason" field if the given value is not nil.
-func (x *AutomationStepRecordScopedCreate) SetNillableEntrySkipReason(v *automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedCreate {
-	if v != nil {
-		x.SetEntrySkipReason(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedCreate_SetNillableEntrySkipReason = RoleStep
-
-// SetEffectSkipReason sets the "effect_skip_reason" field.
-func (x *AutomationStepRecordScopedCreate) SetEffectSkipReason(v automationsteprecord.EffectSkipReason) *AutomationStepRecordScopedCreate {
-	x.set = append(x.set, func(b *AutomationStepRecordCreate) { b.SetEffectSkipReason(v) })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedCreate_SetEffectSkipReason = RoleStep
-
-// SetNillableEffectSkipReason sets the "effect_skip_reason" field if the given value is not nil.
-func (x *AutomationStepRecordScopedCreate) SetNillableEffectSkipReason(v *automationsteprecord.EffectSkipReason) *AutomationStepRecordScopedCreate {
-	if v != nil {
-		x.SetEffectSkipReason(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedCreate_SetNillableEffectSkipReason = RoleStep
 
 // SetPathID sets the "path_id" field.
 func (x *AutomationStepRecordScopedCreate) SetPathID(v automationstep.ID) *AutomationStepRecordScopedCreate {
@@ -11077,7 +11041,7 @@ const RoleOf_AutomationStepRecordScopedUpdateOne_ClearOutcome = RoleStep
 const ClearsState_AutomationStepRecordScopedUpdateOne_ClearOutcome = "Outcome"
 
 // SetSkipReason sets the "skip_reason" field.
-func (x *AutomationStepRecordScopedUpdateOne) SetSkipReason(v skipreason.Reason) *AutomationStepRecordScopedUpdateOne {
+func (x *AutomationStepRecordScopedUpdateOne) SetSkipReason(v automationstep.SkipReason) *AutomationStepRecordScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.SetSkipReason(v) })
 	return x
 }
@@ -11085,7 +11049,7 @@ func (x *AutomationStepRecordScopedUpdateOne) SetSkipReason(v skipreason.Reason)
 const RoleOf_AutomationStepRecordScopedUpdateOne_SetSkipReason = RoleStep
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (x *AutomationStepRecordScopedUpdateOne) SetNillableSkipReason(v *skipreason.Reason) *AutomationStepRecordScopedUpdateOne {
+func (x *AutomationStepRecordScopedUpdateOne) SetNillableSkipReason(v *automationstep.SkipReason) *AutomationStepRecordScopedUpdateOne {
 	if v != nil {
 		x.SetSkipReason(*v)
 	}
@@ -11101,58 +11065,6 @@ func (x *AutomationStepRecordScopedUpdateOne) ClearSkipReason() *AutomationStepR
 }
 
 const RoleOf_AutomationStepRecordScopedUpdateOne_ClearSkipReason = RoleStep
-
-// SetEntrySkipReason sets the "entry_skip_reason" field.
-func (x *AutomationStepRecordScopedUpdateOne) SetEntrySkipReason(v automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.SetEntrySkipReason(v) })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdateOne_SetEntrySkipReason = RoleStep
-
-// SetNillableEntrySkipReason sets the "entry_skip_reason" field if the given value is not nil.
-func (x *AutomationStepRecordScopedUpdateOne) SetNillableEntrySkipReason(v *automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedUpdateOne {
-	if v != nil {
-		x.SetEntrySkipReason(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdateOne_SetNillableEntrySkipReason = RoleStep
-
-// ClearEntrySkipReason clears the value of the "entry_skip_reason" field.
-func (x *AutomationStepRecordScopedUpdateOne) ClearEntrySkipReason() *AutomationStepRecordScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.ClearEntrySkipReason() })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdateOne_ClearEntrySkipReason = RoleStep
-
-// SetEffectSkipReason sets the "effect_skip_reason" field.
-func (x *AutomationStepRecordScopedUpdateOne) SetEffectSkipReason(v automationsteprecord.EffectSkipReason) *AutomationStepRecordScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.SetEffectSkipReason(v) })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdateOne_SetEffectSkipReason = RoleStep
-
-// SetNillableEffectSkipReason sets the "effect_skip_reason" field if the given value is not nil.
-func (x *AutomationStepRecordScopedUpdateOne) SetNillableEffectSkipReason(v *automationsteprecord.EffectSkipReason) *AutomationStepRecordScopedUpdateOne {
-	if v != nil {
-		x.SetEffectSkipReason(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdateOne_SetNillableEffectSkipReason = RoleStep
-
-// ClearEffectSkipReason clears the value of the "effect_skip_reason" field.
-func (x *AutomationStepRecordScopedUpdateOne) ClearEffectSkipReason() *AutomationStepRecordScopedUpdateOne {
-	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.ClearEffectSkipReason() })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdateOne_ClearEffectSkipReason = RoleStep
 
 // SetPathID sets the "path_id" field.
 func (x *AutomationStepRecordScopedUpdateOne) SetPathID(v automationstep.ID) *AutomationStepRecordScopedUpdateOne {
@@ -11527,7 +11439,7 @@ const RoleOf_AutomationStepRecordScopedUpdate_ClearOutcome = RoleStep
 const ClearsState_AutomationStepRecordScopedUpdate_ClearOutcome = "Outcome"
 
 // SetSkipReason sets the "skip_reason" field.
-func (x *AutomationStepRecordScopedUpdate) SetSkipReason(v skipreason.Reason) *AutomationStepRecordScopedUpdate {
+func (x *AutomationStepRecordScopedUpdate) SetSkipReason(v automationstep.SkipReason) *AutomationStepRecordScopedUpdate {
 	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.SetSkipReason(v) })
 	return x
 }
@@ -11535,7 +11447,7 @@ func (x *AutomationStepRecordScopedUpdate) SetSkipReason(v skipreason.Reason) *A
 const RoleOf_AutomationStepRecordScopedUpdate_SetSkipReason = RoleStep
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (x *AutomationStepRecordScopedUpdate) SetNillableSkipReason(v *skipreason.Reason) *AutomationStepRecordScopedUpdate {
+func (x *AutomationStepRecordScopedUpdate) SetNillableSkipReason(v *automationstep.SkipReason) *AutomationStepRecordScopedUpdate {
 	if v != nil {
 		x.SetSkipReason(*v)
 	}
@@ -11551,58 +11463,6 @@ func (x *AutomationStepRecordScopedUpdate) ClearSkipReason() *AutomationStepReco
 }
 
 const RoleOf_AutomationStepRecordScopedUpdate_ClearSkipReason = RoleStep
-
-// SetEntrySkipReason sets the "entry_skip_reason" field.
-func (x *AutomationStepRecordScopedUpdate) SetEntrySkipReason(v automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedUpdate {
-	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.SetEntrySkipReason(v) })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdate_SetEntrySkipReason = RoleStep
-
-// SetNillableEntrySkipReason sets the "entry_skip_reason" field if the given value is not nil.
-func (x *AutomationStepRecordScopedUpdate) SetNillableEntrySkipReason(v *automationsteprecord.EntrySkipReason) *AutomationStepRecordScopedUpdate {
-	if v != nil {
-		x.SetEntrySkipReason(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdate_SetNillableEntrySkipReason = RoleStep
-
-// ClearEntrySkipReason clears the value of the "entry_skip_reason" field.
-func (x *AutomationStepRecordScopedUpdate) ClearEntrySkipReason() *AutomationStepRecordScopedUpdate {
-	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.ClearEntrySkipReason() })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdate_ClearEntrySkipReason = RoleStep
-
-// SetEffectSkipReason sets the "effect_skip_reason" field.
-func (x *AutomationStepRecordScopedUpdate) SetEffectSkipReason(v automationsteprecord.EffectSkipReason) *AutomationStepRecordScopedUpdate {
-	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.SetEffectSkipReason(v) })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdate_SetEffectSkipReason = RoleStep
-
-// SetNillableEffectSkipReason sets the "effect_skip_reason" field if the given value is not nil.
-func (x *AutomationStepRecordScopedUpdate) SetNillableEffectSkipReason(v *automationsteprecord.EffectSkipReason) *AutomationStepRecordScopedUpdate {
-	if v != nil {
-		x.SetEffectSkipReason(*v)
-	}
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdate_SetNillableEffectSkipReason = RoleStep
-
-// ClearEffectSkipReason clears the value of the "effect_skip_reason" field.
-func (x *AutomationStepRecordScopedUpdate) ClearEffectSkipReason() *AutomationStepRecordScopedUpdate {
-	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.ClearEffectSkipReason() })
-	return x
-}
-
-const RoleOf_AutomationStepRecordScopedUpdate_ClearEffectSkipReason = RoleStep
 
 // SetPathID sets the "path_id" field.
 func (x *AutomationStepRecordScopedUpdate) SetPathID(v automationstep.ID) *AutomationStepRecordScopedUpdate {
