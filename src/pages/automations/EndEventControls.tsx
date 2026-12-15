@@ -1,6 +1,7 @@
 import {
   ActionIcon,
   Autocomplete,
+  Box,
   Button,
   Fieldset,
   Group,
@@ -44,25 +45,27 @@ function EndingEditor({
     <Fieldset variant="unstyled" m={0} aria-label={label}>
       <Paper withBorder p="xs">
         <Stack gap="xs">
-          <Group gap="xs" align="flex-end" wrap="nowrap">
-            <Autocomplete
-              flex={1}
-              label={t(($) => $.automations.endingActionLabel)}
-              data={events}
-              renderOption={({ option }) => <EventActionOption action={option.value} />}
-              filter={actionFilter}
-              value={draft.action}
-              onChange={(action) => onChange({ ...draft, action: action.trim() })}
-            />
-            <ActionIcon
-              variant="subtle"
-              size="lg"
-              aria-label={t(($) => $.automations.endingRemove)}
-              onClick={onRemove}
-            >
-              <IconTrash size={16} />
-            </ActionIcon>
-          </Group>
+          <Autocomplete
+            label={t(($) => $.automations.endingActionLabel)}
+            data={events}
+            renderOption={({ option }) => <EventActionOption action={option.value} />}
+            filter={actionFilter}
+            value={draft.action}
+            onChange={(action) => onChange({ ...draft, action: action.trim() })}
+            inputContainer={(input) => (
+              <Group gap="xs" wrap="nowrap">
+                <Box flex={1}>{input}</Box>
+                <ActionIcon
+                  variant="subtle"
+                  size="input-sm"
+                  aria-label={t(($) => $.automations.endingRemove)}
+                  onClick={onRemove}
+                >
+                  <IconTrash size={16} />
+                </ActionIcon>
+              </Group>
+            )}
+          />
           <Input.Wrapper withBlockChildren label={t(($) => $.automations.triggerFilterLabel)}>
             <EventFilterField
               label={t(($) => $.automations.triggerFilterLabel)}

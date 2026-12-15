@@ -1,4 +1,4 @@
-import { Button, Group, Popover, Select, Stack, TextInput } from '@mantine/core'
+import { Box, Button, Group, Popover, Select, Stack, TextInput } from '@mantine/core'
 import type { ButtonProps } from '@mantine/core'
 import { getHotkeyHandler } from '@mantine/hooks'
 import { IconBolt } from '@tabler/icons-react'
@@ -66,20 +66,23 @@ export function PropertyTagInsert({
               onChange={setPicked}
             />
           ) : null}
-          <Group gap="xs" align="flex-end">
-            <TextInput
-              label={t(($) => $.propertyTag.nameLabel)}
-              description={t(($) => $.propertyTag.nameHint)}
-              placeholder="amount"
-              value={property}
-              onChange={(event) => setProperty(event.currentTarget.value)}
-              // Made in the handler: onInsert may read a caret ref, which render must not.
-              onKeyDown={(event) => getHotkeyHandler([['Enter', insert]])(event)}
-            />
-            <Button disabled={tag === null} onClick={insert}>
-              {t(($) => $.propertyTag.insert)}
-            </Button>
-          </Group>
+          <TextInput
+            label={t(($) => $.propertyTag.nameLabel)}
+            description={t(($) => $.propertyTag.nameHint)}
+            placeholder="amount"
+            value={property}
+            onChange={(event) => setProperty(event.currentTarget.value)}
+            // Made in the handler: onInsert may read a caret ref, which render must not.
+            onKeyDown={(event) => getHotkeyHandler([['Enter', insert]])(event)}
+            inputContainer={(input) => (
+              <Group gap="xs" wrap="nowrap">
+                <Box flex={1}>{input}</Box>
+                <Button disabled={tag === null} onClick={insert}>
+                  {t(($) => $.propertyTag.insert)}
+                </Button>
+              </Group>
+            )}
+          />
         </Stack>
       </Popover.Dropdown>
     </Popover>

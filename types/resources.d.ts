@@ -2692,6 +2692,7 @@ export default interface Resources {
     },
     "rules": {
       "actionAutomationLabel": "Automation",
+      "actionNumbered": "Action {{number}}",
       "actionRemove": "Remove action",
       "actionTagLabel": "Tag",
       "actionType": {
@@ -2700,7 +2701,7 @@ export default interface Resources {
         "http": "Call a URL",
         "remove_tag": "Remove tag"
       },
-      "actionTypeLabel": "Action",
+      "actionTypeLabel": "Type",
       "actions": "Rule actions",
       "actionsHint": "Run in order each time the rule fires",
       "actionsLabel": "Actions",

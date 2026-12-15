@@ -1,4 +1,4 @@
-import { ActionIcon, Button, Fieldset, Group, Stack } from '@mantine/core'
+import { ActionIcon, Box, Button, Fieldset, Group, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
@@ -49,27 +49,39 @@ export const HttpActionFields = withForm({
                   m={0}
                   aria-label={t(($) => $.httpHeaders.rowNumbered, { number: row + 1 })}
                 >
-                  <Group align="flex-end" wrap="nowrap">
+                  {/* Top-aligned, so a description or an error under one field moves no other;
+                      Remove stands beside the input it ends the row with (Mantine's
+                      inputContainer), under the label and over its error. */}
+                  <Group align="flex-start" wrap="nowrap">
                     <form.AppField name={`actions[${index}].headers[${row}].name`}>
-                      {(field) => <field.TextField label={t(($) => $.httpHeaders.nameLabel)} />}
+                      {(field) => (
+                        <field.TextField flex={1} label={t(($) => $.httpHeaders.nameLabel)} />
+                      )}
                     </form.AppField>
                     <form.AppField name={`actions[${index}].headers[${row}].value`}>
                       {(field) => (
                         <field.PasswordField
+                          flex={1}
                           label={t(($) => $.httpHeaders.valueLabel)}
                           description={
                             saved && value === '' ? t(($) => $.httpHeaders.keepHint) : undefined
                           }
+                          inputContainer={(input) => (
+                            <Group gap="xs" wrap="nowrap">
+                              <Box flex={1}>{input}</Box>
+                              <ActionIcon
+                                size="input-sm"
+                                variant="subtle"
+                                aria-label={t(($) => $.httpHeaders.remove)}
+                                onClick={() => headers.removeValue(row)}
+                              >
+                                <IconTrash size={16} />
+                              </ActionIcon>
+                            </Group>
+                          )}
                         />
                       )}
                     </form.AppField>
-                    <ActionIcon
-                      variant="subtle"
-                      aria-label={t(($) => $.httpHeaders.remove)}
-                      onClick={() => headers.removeValue(row)}
-                    >
-                      <IconTrash size={16} />
-                    </ActionIcon>
                   </Group>
                 </Fieldset>
               ))}
