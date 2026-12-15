@@ -163,9 +163,9 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 	hook := siteapi.SiteRuleActionInput{
 		Type: siteapi.RuleActionTypeHTTP, URL: siteapi.NewOptString("https://hooks.example.com/x"), Body: siteapi.NewOptString("{}"),
 	}
-	hookExt := externalapi.RuleActionInput{
-		Type: externalapi.RuleActionTypeHTTP, URL: externalapi.NewOptString("https://hooks.example.com/x"), Body: externalapi.NewOptString("{}"),
-	}
+	hookExt := externalapi.RuleActionInput{OneOf: externalapi.NewHttpActionInputRuleActionInputSum(externalapi.HttpActionInput{
+		Type: externalapi.HttpActionInputTypeHTTP, URL: externalapi.NewOptString("https://hooks.example.com/x"), Body: externalapi.NewOptString("{}"),
+	})}
 	hooks := []siteapi.SiteRuleActionInput{hook, hook, hook, hook, hook, hook}
 	hooksExt := []externalapi.RuleActionInput{hookExt, hookExt, hookExt, hookExt, hookExt, hookExt}
 

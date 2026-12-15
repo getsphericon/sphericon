@@ -10,8 +10,11 @@ if TYPE_CHECKING:
     from .branch_step import BranchStep
     from .email_step import EmailStep
     from .end_step import EndStep
+    from .enroll_step import EnrollStep
     from .http_step import HttpStep
+    from .notify_step import NotifyStep
     from .remove_tag_step import RemoveTagStep
+    from .set_field_step import SetFieldStep
     from .sms_step import SmsStep
     from .split_step import SplitStep
     from .telegram_step import TelegramStep
@@ -22,7 +25,7 @@ if TYPE_CHECKING:
 @dataclass
 class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, HttpStep, RemoveTagStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
+    Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -35,10 +38,16 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
     email_step: Optional[EmailStep] = None
     # Composed type representation for type EndStep
     end_step: Optional[EndStep] = None
+    # Composed type representation for type EnrollStep
+    enroll_step: Optional[EnrollStep] = None
     # Composed type representation for type HttpStep
     http_step: Optional[HttpStep] = None
+    # Composed type representation for type NotifyStep
+    notify_step: Optional[NotifyStep] = None
     # Composed type representation for type RemoveTagStep
     remove_tag_step: Optional[RemoveTagStep] = None
+    # Composed type representation for type SetFieldStep
+    set_field_step: Optional[SetFieldStep] = None
     # Composed type representation for type SmsStep
     sms_step: Optional[SmsStep] = None
     # Composed type representation for type SplitStep
@@ -83,14 +92,26 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
             from .end_step import EndStep
 
             result.end_step = EndStep()
+        elif mapping_value and mapping_value.casefold() == "enroll".casefold():
+            from .enroll_step import EnrollStep
+
+            result.enroll_step = EnrollStep()
         elif mapping_value and mapping_value.casefold() == "http".casefold():
             from .http_step import HttpStep
 
             result.http_step = HttpStep()
+        elif mapping_value and mapping_value.casefold() == "notify".casefold():
+            from .notify_step import NotifyStep
+
+            result.notify_step = NotifyStep()
         elif mapping_value and mapping_value.casefold() == "remove_tag".casefold():
             from .remove_tag_step import RemoveTagStep
 
             result.remove_tag_step = RemoveTagStep()
+        elif mapping_value and mapping_value.casefold() == "set_field".casefold():
+            from .set_field_step import SetFieldStep
+
+            result.set_field_step = SetFieldStep()
         elif mapping_value and mapping_value.casefold() == "sms".casefold():
             from .sms_step import SmsStep
 
@@ -126,8 +147,11 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
         from .branch_step import BranchStep
         from .email_step import EmailStep
         from .end_step import EndStep
+        from .enroll_step import EnrollStep
         from .http_step import HttpStep
+        from .notify_step import NotifyStep
         from .remove_tag_step import RemoveTagStep
+        from .set_field_step import SetFieldStep
         from .sms_step import SmsStep
         from .split_step import SplitStep
         from .telegram_step import TelegramStep
@@ -143,10 +167,16 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
             return self.email_step.get_field_deserializers()
         if self.end_step:
             return self.end_step.get_field_deserializers()
+        if self.enroll_step:
+            return self.enroll_step.get_field_deserializers()
         if self.http_step:
             return self.http_step.get_field_deserializers()
+        if self.notify_step:
+            return self.notify_step.get_field_deserializers()
         if self.remove_tag_step:
             return self.remove_tag_step.get_field_deserializers()
+        if self.set_field_step:
+            return self.set_field_step.get_field_deserializers()
         if self.sms_step:
             return self.sms_step.get_field_deserializers()
         if self.split_step:
@@ -177,10 +207,16 @@ class SplitPathStep(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.email_step)
         elif self.end_step is not None:
             writer.write_object_value(None, self.end_step)
+        elif self.enroll_step is not None:
+            writer.write_object_value(None, self.enroll_step)
         elif self.http_step is not None:
             writer.write_object_value(None, self.http_step)
+        elif self.notify_step is not None:
+            writer.write_object_value(None, self.notify_step)
         elif self.remove_tag_step is not None:
             writer.write_object_value(None, self.remove_tag_step)
+        elif self.set_field_step is not None:
+            writer.write_object_value(None, self.set_field_step)
         elif self.sms_step is not None:
             writer.write_object_value(None, self.sms_step)
         elif self.split_step is not None:

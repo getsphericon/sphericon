@@ -8,11 +8,13 @@ import (
 	"time"
 
 	"github.com/riverqueue/river"
+	"github.com/riverqueue/river/rivertype"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
+	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
 // The Notices (ADR 0105): every mail sphericon sends on its own behalf, through the System sender,
@@ -65,6 +67,15 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		return err
 	}
 	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
+		switch n.Delivery {
+		case noticedelivery.DeliveryAboutContact:
+			// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
+			// Contact, so an Erasure finds it.
+			return SendNotifyNoticeArgs{
+				WorkspaceID: env.WorkspaceID, ContactID: n.ContactID, EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text,
+			}
+		case noticedelivery.DeliveryPlain:
+		}
 		return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
 	})
 	if err != nil {
@@ -115,16 +126,24 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 			slog.Int64("job_id", job.ID), slog.Int("attempt", job.Attempt))
 		return river.JobCancel(errors.New("send notice: the person may ask for another link"))
 	}
+	return sendNotice(ctx, w.sender, job.JobRow, job.Args.To, job.Args.Subject, job.Args.Text, !job.Args.RetryUntil.IsZero())
+}
+
+// sendNotice sends one Notice through the System sender and judges a failure as Notice delivery
+// does (noticedelivery.Judge): a temporary one is retried, one the provider refuses for good ends the
+// job and is logged as an error, and a verification Notice (verification true) alerts the operator
+// when the sender is misconfigured.
+func sendNotice(ctx context.Context, sender messaging.EmailSender, job *rivertype.JobRow, to, subject, text string, verification bool) error {
 	var err error
-	if w.sender == nil {
+	if sender == nil {
 		err = fmt.Errorf("send notice: no system email sender configured: %w", messaging.ErrSenderConfiguration)
 	} else {
-		_, err = w.sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: job.Args.To, Subject: job.Args.Subject, Text: job.Args.Text})
+		_, err = sender.Send(ctx, messaging.EmailMessage{Unsigned: true, To: to, Subject: subject, Text: text})
 	}
 	if err == nil {
 		return nil
 	}
-	failure := noticedelivery.Judge(err, !job.Args.RetryUntil.IsZero())
+	failure := noticedelivery.Judge(err, verification)
 	if failure.AlertOperator {
 		// The operator's alert: links requested after the sender is repaired go out.
 		messaging.RecordVerificationSenderConfigurationFailure(ctx)
@@ -139,4 +158,42 @@ func (w *SendNoticeWorker) Work(ctx context.Context, job *river.Job[SendNoticeAr
 		return river.JobCancel(err)
 	}
 	return err
+}
+
+// SendNotifyNoticeArgs is a Notify's Notice to one Member (ADR 0125), through the System sender. It
+// is a job of the Workspace and names the Contact the Notice is about, whose values its text holds:
+// an Erasure deletes it while it is not sent (jobkind.SendNotifyNotice). It is unique on the event
+// and the address, as every Notice is.
+type SendNotifyNoticeArgs struct {
+	jobkind.Workspace
+
+	ContactID int64  `json:"contact_id"`
+	EventID   string `json:"event_id" river:"unique"`
+	To        string `json:"to" river:"unique"`
+	Subject   string `json:"subject"`
+	Text      string `json:"text"`
+}
+
+func (SendNotifyNoticeArgs) Kind() string { return jobkind.SendNotifyNotice.Kind }
+
+func (SendNotifyNoticeArgs) InsertOpts() river.InsertOpts {
+	return river.InsertOpts{UniqueOpts: river.UniqueOpts{ByArgs: true}}
+}
+
+// SendNotifyNoticeWorker sends a Notify's Notice through the System sender, as SendNoticeWorker
+// sends the others: a send the provider refuses for good ends the job, a temporary failure is
+// retried. Nothing waits for it: a Notify's Firing or Enrollment is done when the Notice is queued.
+type SendNotifyNoticeWorker struct {
+	river.WorkerDefaults[SendNotifyNoticeArgs]
+
+	sender messaging.EmailSender
+}
+
+// NewSendNotifyNoticeWorker is the worker that sends the Notify Notices through sender.
+func NewSendNotifyNoticeWorker(sender messaging.EmailSender) *SendNotifyNoticeWorker {
+	return &SendNotifyNoticeWorker{sender: sender}
+}
+
+func (w *SendNotifyNoticeWorker) Work(ctx context.Context, job *river.Job[SendNotifyNoticeArgs]) error {
+	return sendNotice(ctx, w.sender, job.JobRow, job.Args.To, job.Args.Subject, job.Args.Text, false)
 }

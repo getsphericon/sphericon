@@ -10,8 +10,10 @@ import java.util.Objects;
 public enum RuleActionType implements ValuedEnum {
     Apply_tag("apply_tag"),
     Remove_tag("remove_tag"),
-    Enroll_automation("enroll_automation"),
-    Http("http");
+    Enroll("enroll"),
+    Http("http"),
+    Notify("notify"),
+    Set_field("set_field");
     public final String value;
     RuleActionType(final String value) {
         this.value = value;
@@ -24,8 +26,10 @@ public enum RuleActionType implements ValuedEnum {
         switch(searchValue) {
             case "apply_tag": return Apply_tag;
             case "remove_tag": return Remove_tag;
-            case "enroll_automation": return Enroll_automation;
+            case "enroll": return Enroll;
             case "http": return Http;
+            case "notify": return Notify;
+            case "set_field": return Set_field;
             default: return null;
         }
     }

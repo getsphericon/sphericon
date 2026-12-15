@@ -37,7 +37,7 @@ func argFields(t reflect.Type) map[string]reflect.Kind {
 func TestEveryPurgeKeyNamesAnIntegerArgumentOfItsJob(t *testing.T) {
 	byKind := map[string]river.JobArgs{}
 	for _, args := range []river.JobArgs{
-		jobs.DeliverWebhookArgs{}, jobs.EvaluateTriggerArgs{}, jobs.SendRecipientArgs{}, jobs.EvaluateRulesArgs{},
+		jobs.DeliverWebhookArgs{}, jobs.EvaluateTriggerArgs{}, jobs.SendRecipientArgs{}, jobs.EvaluateRulesArgs{}, jobs.SendNotifyNoticeArgs{},
 		automations.RunStepArgs{}, automations.RunHTTPStepArgs{}, confirmationrequests.SendArgs{},
 	} {
 		byKind[args.Kind()] = args

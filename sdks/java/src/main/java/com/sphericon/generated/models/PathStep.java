@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ApplyTagStep}, {@link BranchStep}, {@link EmailStep}, {@link EndStep}, {@link HttpStep}, {@link RemoveTagStep}, {@link SmsStep}, {@link SplitStep}, {@link TelegramStep}, {@link WaitForEventStep}, {@link WaitStep}, {@link WaitUntilStep}
+ * Composed type wrapper for classes {@link ApplyTagStep}, {@link BranchStep}, {@link EmailStep}, {@link EndStep}, {@link EnrollStep}, {@link HttpStep}, {@link NotifyStep}, {@link RemoveTagStep}, {@link SetFieldStep}, {@link SmsStep}, {@link SplitStep}, {@link TelegramStep}, {@link WaitForEventStep}, {@link WaitStep}, {@link WaitUntilStep}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -46,10 +46,16 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
                 result.setEmailStep(new EmailStep());
             } else if ("end".equalsIgnoreCase(mappingValue)) {
                 result.setEndStep(new EndStep());
+            } else if ("enroll".equalsIgnoreCase(mappingValue)) {
+                result.setEnrollStep(new EnrollStep());
             } else if ("http".equalsIgnoreCase(mappingValue)) {
                 result.setHttpStep(new HttpStep());
+            } else if ("notify".equalsIgnoreCase(mappingValue)) {
+                result.setNotifyStep(new NotifyStep());
             } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
                 result.setRemoveTagStep(new RemoveTagStep());
+            } else if ("set_field".equalsIgnoreCase(mappingValue)) {
+                result.setSetFieldStep(new SetFieldStep());
             } else if ("sms".equalsIgnoreCase(mappingValue)) {
                 result.setSmsStep(new SmsStep());
             } else if ("split".equalsIgnoreCase(mappingValue)) {
@@ -107,6 +113,14 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
         return this.backingStore.get("endStep");
     }
     /**
+     * Gets the EnrollStep property value. Composed type representation for type {@link EnrollStep}
+     * @return a {@link EnrollStep}
+     */
+    @jakarta.annotation.Nullable
+    public EnrollStep getEnrollStep() {
+        return this.backingStore.get("enrollStep");
+    }
+    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
@@ -120,10 +134,16 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
             return this.getEmailStep().getFieldDeserializers();
         } else if (this.getEndStep() != null) {
             return this.getEndStep().getFieldDeserializers();
+        } else if (this.getEnrollStep() != null) {
+            return this.getEnrollStep().getFieldDeserializers();
         } else if (this.getHttpStep() != null) {
             return this.getHttpStep().getFieldDeserializers();
+        } else if (this.getNotifyStep() != null) {
+            return this.getNotifyStep().getFieldDeserializers();
         } else if (this.getRemoveTagStep() != null) {
             return this.getRemoveTagStep().getFieldDeserializers();
+        } else if (this.getSetFieldStep() != null) {
+            return this.getSetFieldStep().getFieldDeserializers();
         } else if (this.getSmsStep() != null) {
             return this.getSmsStep().getFieldDeserializers();
         } else if (this.getSplitStep() != null) {
@@ -148,12 +168,28 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
         return this.backingStore.get("httpStep");
     }
     /**
+     * Gets the NotifyStep property value. Composed type representation for type {@link NotifyStep}
+     * @return a {@link NotifyStep}
+     */
+    @jakarta.annotation.Nullable
+    public NotifyStep getNotifyStep() {
+        return this.backingStore.get("notifyStep");
+    }
+    /**
      * Gets the RemoveTagStep property value. Composed type representation for type {@link RemoveTagStep}
      * @return a {@link RemoveTagStep}
      */
     @jakarta.annotation.Nullable
     public RemoveTagStep getRemoveTagStep() {
         return this.backingStore.get("removeTagStep");
+    }
+    /**
+     * Gets the SetFieldStep property value. Composed type representation for type {@link SetFieldStep}
+     * @return a {@link SetFieldStep}
+     */
+    @jakarta.annotation.Nullable
+    public SetFieldStep getSetFieldStep() {
+        return this.backingStore.get("setFieldStep");
     }
     /**
      * Gets the SmsStep property value. Composed type representation for type {@link SmsStep}
@@ -217,10 +253,16 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
             writer.writeObjectValue(null, this.getEmailStep());
         } else if (this.getEndStep() != null) {
             writer.writeObjectValue(null, this.getEndStep());
+        } else if (this.getEnrollStep() != null) {
+            writer.writeObjectValue(null, this.getEnrollStep());
         } else if (this.getHttpStep() != null) {
             writer.writeObjectValue(null, this.getHttpStep());
+        } else if (this.getNotifyStep() != null) {
+            writer.writeObjectValue(null, this.getNotifyStep());
         } else if (this.getRemoveTagStep() != null) {
             writer.writeObjectValue(null, this.getRemoveTagStep());
+        } else if (this.getSetFieldStep() != null) {
+            writer.writeObjectValue(null, this.getSetFieldStep());
         } else if (this.getSmsStep() != null) {
             writer.writeObjectValue(null, this.getSmsStep());
         } else if (this.getSplitStep() != null) {
@@ -272,6 +314,13 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
         this.backingStore.set("endStep", value);
     }
     /**
+     * Sets the EnrollStep property value. Composed type representation for type {@link EnrollStep}
+     * @param value Value to set for the EnrollStep property.
+     */
+    public void setEnrollStep(@jakarta.annotation.Nullable final EnrollStep value) {
+        this.backingStore.set("enrollStep", value);
+    }
+    /**
      * Sets the HttpStep property value. Composed type representation for type {@link HttpStep}
      * @param value Value to set for the HttpStep property.
      */
@@ -279,11 +328,25 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
         this.backingStore.set("httpStep", value);
     }
     /**
+     * Sets the NotifyStep property value. Composed type representation for type {@link NotifyStep}
+     * @param value Value to set for the NotifyStep property.
+     */
+    public void setNotifyStep(@jakarta.annotation.Nullable final NotifyStep value) {
+        this.backingStore.set("notifyStep", value);
+    }
+    /**
      * Sets the RemoveTagStep property value. Composed type representation for type {@link RemoveTagStep}
      * @param value Value to set for the RemoveTagStep property.
      */
     public void setRemoveTagStep(@jakarta.annotation.Nullable final RemoveTagStep value) {
         this.backingStore.set("removeTagStep", value);
+    }
+    /**
+     * Sets the SetFieldStep property value. Composed type representation for type {@link SetFieldStep}
+     * @param value Value to set for the SetFieldStep property.
+     */
+    public void setSetFieldStep(@jakarta.annotation.Nullable final SetFieldStep value) {
+        this.backingStore.set("setFieldStep", value);
     }
     /**
      * Sets the SmsStep property value. Composed type representation for type {@link SmsStep}

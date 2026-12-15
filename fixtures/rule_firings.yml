@@ -170,7 +170,7 @@
   contact_id: 20003
   action: signup
   source_id: 'bp:signup-1'
-  results: '[{"type":"enroll_automation","status":"succeeded"}]'
+  results: '[{"type":"enroll","status":"succeeded"}]'
   completed_at: '{{hoursAgo 90}}'
   workspace_id: 20
   created_at: '{{hoursAgo 91}}'
@@ -350,7 +350,7 @@
   contact_id: 933538
   action: ending_ruled_done
   source_id: 'fixture:ending-ruled-done'
-  results: '[{"type":"enroll_automation","status":"pending"}]'
+  results: '[{"type":"enroll","status":"pending"}]'
   workspace_id: 938200
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'

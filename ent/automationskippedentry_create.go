@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
@@ -97,6 +98,34 @@ func (_c *AutomationSkippedEntryCreate) SetFiringID(v int64) *AutomationSkippedE
 func (_c *AutomationSkippedEntryCreate) SetNillableFiringID(v *int64) *AutomationSkippedEntryCreate {
 	if v != nil {
 		_c.SetFiringID(*v)
+	}
+	return _c
+}
+
+// SetEnrollingRunID sets the "enrolling_run_id" field.
+func (_c *AutomationSkippedEntryCreate) SetEnrollingRunID(v int64) *AutomationSkippedEntryCreate {
+	_c.mutation.SetEnrollingRunID(v)
+	return _c
+}
+
+// SetNillableEnrollingRunID sets the "enrolling_run_id" field if the given value is not nil.
+func (_c *AutomationSkippedEntryCreate) SetNillableEnrollingRunID(v *int64) *AutomationSkippedEntryCreate {
+	if v != nil {
+		_c.SetEnrollingRunID(*v)
+	}
+	return _c
+}
+
+// SetEnrollingStepID sets the "enrolling_step_id" field.
+func (_c *AutomationSkippedEntryCreate) SetEnrollingStepID(v automationstep.ID) *AutomationSkippedEntryCreate {
+	_c.mutation.SetEnrollingStepID(v)
+	return _c
+}
+
+// SetNillableEnrollingStepID sets the "enrolling_step_id" field if the given value is not nil.
+func (_c *AutomationSkippedEntryCreate) SetNillableEnrollingStepID(v *automationstep.ID) *AutomationSkippedEntryCreate {
+	if v != nil {
+		_c.SetEnrollingStepID(*v)
 	}
 	return _c
 }
@@ -280,6 +309,14 @@ func (_c *AutomationSkippedEntryCreate) createSpec() (*AutomationSkippedEntry, *
 		_spec.SetField(automationskippedentry.FieldSourceID, field.TypeString, value)
 		_node.SourceID = &value
 	}
+	if value, ok := _c.mutation.EnrollingRunID(); ok {
+		_spec.SetField(automationskippedentry.FieldEnrollingRunID, field.TypeInt64, value)
+		_node.EnrollingRunID = &value
+	}
+	if value, ok := _c.mutation.EnrollingStepID(); ok {
+		_spec.SetField(automationskippedentry.FieldEnrollingStepID, field.TypeUUID, value)
+		_node.EnrollingStepID = &value
+	}
 	if value, ok := _c.mutation.Occurrence(); ok {
 		_spec.SetField(automationskippedentry.FieldOccurrence, field.TypeInt, value)
 		_node.Occurrence = &value
@@ -458,6 +495,12 @@ func (u *AutomationSkippedEntryUpsertOne) UpdateNewValues() *AutomationSkippedEn
 		}
 		if _, exists := u.create.mutation.FiringID(); exists {
 			s.SetIgnore(automationskippedentry.FieldFiringID)
+		}
+		if _, exists := u.create.mutation.EnrollingRunID(); exists {
+			s.SetIgnore(automationskippedentry.FieldEnrollingRunID)
+		}
+		if _, exists := u.create.mutation.EnrollingStepID(); exists {
+			s.SetIgnore(automationskippedentry.FieldEnrollingStepID)
 		}
 		if _, exists := u.create.mutation.Occurrence(); exists {
 			s.SetIgnore(automationskippedentry.FieldOccurrence)
@@ -712,6 +755,12 @@ func (u *AutomationSkippedEntryUpsertBulk) UpdateNewValues() *AutomationSkippedE
 			}
 			if _, exists := b.mutation.FiringID(); exists {
 				s.SetIgnore(automationskippedentry.FieldFiringID)
+			}
+			if _, exists := b.mutation.EnrollingRunID(); exists {
+				s.SetIgnore(automationskippedentry.FieldEnrollingRunID)
+			}
+			if _, exists := b.mutation.EnrollingStepID(); exists {
+				s.SetIgnore(automationskippedentry.FieldEnrollingStepID)
 			}
 			if _, exists := b.mutation.Occurrence(); exists {
 				s.SetIgnore(automationskippedentry.FieldOccurrence)

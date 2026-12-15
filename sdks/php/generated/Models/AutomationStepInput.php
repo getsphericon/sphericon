@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, HttpStepInput, RemoveTagStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
+ * Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, NotifyStepInput, RemoveTagStepInput, SetFieldStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
 */
 class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -45,10 +45,16 @@ class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setEmailStepInput(new EmailStepInput());
             } else if ('end' === $mappingValue) {
                 $result->setEndStepInput(new EndStepInput());
+            } else if ('enroll' === $mappingValue) {
+                $result->setEnrollStepInput(new EnrollStepInput());
             } else if ('http' === $mappingValue) {
                 $result->setHttpStepInput(new HttpStepInput());
+            } else if ('notify' === $mappingValue) {
+                $result->setNotifyStepInput(new NotifyStepInput());
             } else if ('remove_tag' === $mappingValue) {
                 $result->setRemoveTagStepInput(new RemoveTagStepInput());
+            } else if ('set_field' === $mappingValue) {
+                $result->setSetFieldStepInput(new SetFieldStepInput());
             } else if ('sms' === $mappingValue) {
                 $result->setSmsStepInput(new SmsStepInput());
             } else if ('split' === $mappingValue) {
@@ -123,6 +129,18 @@ class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the EnrollStepInput property value. Composed type representation for type EnrollStepInput
+     * @return EnrollStepInput|null
+    */
+    public function getEnrollStepInput(): ?EnrollStepInput {
+        $val = $this->getBackingStore()->get('enrollStepInput');
+        if (is_null($val) || $val instanceof EnrollStepInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'enrollStepInput'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -135,10 +153,16 @@ class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getEmailStepInput()->getFieldDeserializers();
         } else if ($this->getEndStepInput() !== null) {
             return $this->getEndStepInput()->getFieldDeserializers();
+        } else if ($this->getEnrollStepInput() !== null) {
+            return $this->getEnrollStepInput()->getFieldDeserializers();
         } else if ($this->getHttpStepInput() !== null) {
             return $this->getHttpStepInput()->getFieldDeserializers();
+        } else if ($this->getNotifyStepInput() !== null) {
+            return $this->getNotifyStepInput()->getFieldDeserializers();
         } else if ($this->getRemoveTagStepInput() !== null) {
             return $this->getRemoveTagStepInput()->getFieldDeserializers();
+        } else if ($this->getSetFieldStepInput() !== null) {
+            return $this->getSetFieldStepInput()->getFieldDeserializers();
         } else if ($this->getSmsStepInput() !== null) {
             return $this->getSmsStepInput()->getFieldDeserializers();
         } else if ($this->getSplitStepInput() !== null) {
@@ -168,6 +192,18 @@ class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Gets the NotifyStepInput property value. Composed type representation for type NotifyStepInput
+     * @return NotifyStepInput|null
+    */
+    public function getNotifyStepInput(): ?NotifyStepInput {
+        $val = $this->getBackingStore()->get('notifyStepInput');
+        if (is_null($val) || $val instanceof NotifyStepInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'notifyStepInput'");
+    }
+
+    /**
      * Gets the RemoveTagStepInput property value. Composed type representation for type RemoveTagStepInput
      * @return RemoveTagStepInput|null
     */
@@ -177,6 +213,18 @@ class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'removeTagStepInput'");
+    }
+
+    /**
+     * Gets the SetFieldStepInput property value. Composed type representation for type SetFieldStepInput
+     * @return SetFieldStepInput|null
+    */
+    public function getSetFieldStepInput(): ?SetFieldStepInput {
+        $val = $this->getBackingStore()->get('setFieldStepInput');
+        if (is_null($val) || $val instanceof SetFieldStepInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'setFieldStepInput'");
     }
 
     /**
@@ -264,10 +312,16 @@ class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getEmailStepInput());
         } else if ($this->getEndStepInput() !== null) {
             $writer->writeObjectValue(null, $this->getEndStepInput());
+        } else if ($this->getEnrollStepInput() !== null) {
+            $writer->writeObjectValue(null, $this->getEnrollStepInput());
         } else if ($this->getHttpStepInput() !== null) {
             $writer->writeObjectValue(null, $this->getHttpStepInput());
+        } else if ($this->getNotifyStepInput() !== null) {
+            $writer->writeObjectValue(null, $this->getNotifyStepInput());
         } else if ($this->getRemoveTagStepInput() !== null) {
             $writer->writeObjectValue(null, $this->getRemoveTagStepInput());
+        } else if ($this->getSetFieldStepInput() !== null) {
+            $writer->writeObjectValue(null, $this->getSetFieldStepInput());
         } else if ($this->getSmsStepInput() !== null) {
             $writer->writeObjectValue(null, $this->getSmsStepInput());
         } else if ($this->getSplitStepInput() !== null) {
@@ -324,6 +378,14 @@ class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Sets the EnrollStepInput property value. Composed type representation for type EnrollStepInput
+     * @param EnrollStepInput|null $value Value to set for the EnrollStepInput property.
+    */
+    public function setEnrollStepInput(?EnrollStepInput $value): void {
+        $this->getBackingStore()->set('enrollStepInput', $value);
+    }
+
+    /**
      * Sets the HttpStepInput property value. Composed type representation for type HttpStepInput
      * @param HttpStepInput|null $value Value to set for the HttpStepInput property.
     */
@@ -332,11 +394,27 @@ class AutomationStepInput implements BackedModel, ComposedTypeWrapper, Parsable
     }
 
     /**
+     * Sets the NotifyStepInput property value. Composed type representation for type NotifyStepInput
+     * @param NotifyStepInput|null $value Value to set for the NotifyStepInput property.
+    */
+    public function setNotifyStepInput(?NotifyStepInput $value): void {
+        $this->getBackingStore()->set('notifyStepInput', $value);
+    }
+
+    /**
      * Sets the RemoveTagStepInput property value. Composed type representation for type RemoveTagStepInput
      * @param RemoveTagStepInput|null $value Value to set for the RemoveTagStepInput property.
     */
     public function setRemoveTagStepInput(?RemoveTagStepInput $value): void {
         $this->getBackingStore()->set('removeTagStepInput', $value);
+    }
+
+    /**
+     * Sets the SetFieldStepInput property value. Composed type representation for type SetFieldStepInput
+     * @param SetFieldStepInput|null $value Value to set for the SetFieldStepInput property.
+    */
+    public function setSetFieldStepInput(?SetFieldStepInput $value): void {
+        $this->getBackingStore()->set('setFieldStepInput', $value);
     }
 
     /**

@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // AutomationStepRecord is the model entity for the AutomationStepRecord schema.
@@ -40,7 +39,7 @@ type AutomationStepRecord struct {
 	// Outcome holds the value of the "outcome" field.
 	Outcome *automationsteprecord.Outcome `json:"outcome,omitempty"`
 	// SkipReason holds the value of the "skip_reason" field.
-	SkipReason *skipreason.Reason `json:"skip_reason,omitempty"`
+	SkipReason *automationstep.SkipReason `json:"skip_reason,omitempty"`
 	// PathID holds the value of the "path_id" field.
 	PathID *automationstep.ID `json:"path_id,omitempty"`
 	// PathOutcomes holds the value of the "path_outcomes" field.
@@ -196,8 +195,8 @@ func (_m *AutomationStepRecord) assignValues(columns []string, values []any) err
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field skip_reason", values[i])
 			} else if value.Valid {
-				_m.SkipReason = new(skipreason.Reason)
-				*_m.SkipReason = skipreason.Reason(value.String)
+				_m.SkipReason = new(automationstep.SkipReason)
+				*_m.SkipReason = automationstep.SkipReason(value.String)
 			}
 		case automationsteprecord.FieldPathID:
 			if value, ok := values[i].(*sql.NullScanner); !ok {

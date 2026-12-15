@@ -61,6 +61,9 @@ type Workspace struct {
 	// FromName is the sender display name configured on the Integration.
 	FromName string
 
+	// Name is the Workspace's name.
+	Name string
+
 	// OwnerEmail is the address of the User who created the Workspace.
 	OwnerEmail string
 
@@ -118,7 +121,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 	domain := id + "." + ownersDomain
 	w := &Workspace{
 		t: tb, env: e, api: api, collect: collect, site: newSite(tb, e.BaseURL, cookie.Value),
-		workspaceID: convert.ID[siteapi.EntityId](ws.ID), OwnerEmail: user.Email.String(),
+		workspaceID: convert.ID[siteapi.EntityId](ws.ID), Name: ws.Name, OwnerEmail: user.Email.String(),
 		Domain:    domain,
 		FromEmail: "news@" + domain,
 		FromName:  "E2E News",

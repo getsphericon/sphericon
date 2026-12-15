@@ -410,6 +410,20 @@ func (_c *OutboundMessageCreate) SetNillableClickedAt(v *time.Time) *OutboundMes
 	return _c
 }
 
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (_c *OutboundMessageCreate) SetUnsubscribedAt(v time.Time) *OutboundMessageCreate {
+	_c.mutation.SetUnsubscribedAt(v)
+	return _c
+}
+
+// SetNillableUnsubscribedAt sets the "unsubscribed_at" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableUnsubscribedAt(v *time.Time) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetUnsubscribedAt(*v)
+	}
+	return _c
+}
+
 // SetCaptured sets the "captured" field.
 func (_c *OutboundMessageCreate) SetCaptured(v bool) *OutboundMessageCreate {
 	_c.mutation.SetCaptured(v)
@@ -996,6 +1010,10 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 	if value, ok := _c.mutation.ClickedAt(); ok {
 		_spec.SetField(outboundmessage.FieldClickedAt, field.TypeTime, value)
 		_node.ClickedAt = &value
+	}
+	if value, ok := _c.mutation.UnsubscribedAt(); ok {
+		_spec.SetField(outboundmessage.FieldUnsubscribedAt, field.TypeTime, value)
+		_node.UnsubscribedAt = &value
 	}
 	if value, ok := _c.mutation.Captured(); ok {
 		_spec.SetField(outboundmessage.FieldCaptured, field.TypeBool, value)
@@ -1689,6 +1707,24 @@ func (u *OutboundMessageUpsert) UpdateClickedAt() *OutboundMessageUpsert {
 // ClearClickedAt clears the value of the "clicked_at" field.
 func (u *OutboundMessageUpsert) ClearClickedAt() *OutboundMessageUpsert {
 	u.SetNull(outboundmessage.FieldClickedAt)
+	return u
+}
+
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (u *OutboundMessageUpsert) SetUnsubscribedAt(v time.Time) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldUnsubscribedAt, v)
+	return u
+}
+
+// UpdateUnsubscribedAt sets the "unsubscribed_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateUnsubscribedAt() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldUnsubscribedAt)
+	return u
+}
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (u *OutboundMessageUpsert) ClearUnsubscribedAt() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldUnsubscribedAt)
 	return u
 }
 
@@ -2432,6 +2468,27 @@ func (u *OutboundMessageUpsertOne) UpdateClickedAt() *OutboundMessageUpsertOne {
 func (u *OutboundMessageUpsertOne) ClearClickedAt() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearClickedAt()
+	})
+}
+
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (u *OutboundMessageUpsertOne) SetUnsubscribedAt(v time.Time) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetUnsubscribedAt(v)
+	})
+}
+
+// UpdateUnsubscribedAt sets the "unsubscribed_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateUnsubscribedAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateUnsubscribedAt()
+	})
+}
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (u *OutboundMessageUpsertOne) ClearUnsubscribedAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearUnsubscribedAt()
 	})
 }
 
@@ -3369,6 +3426,27 @@ func (u *OutboundMessageUpsertBulk) UpdateClickedAt() *OutboundMessageUpsertBulk
 func (u *OutboundMessageUpsertBulk) ClearClickedAt() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearClickedAt()
+	})
+}
+
+// SetUnsubscribedAt sets the "unsubscribed_at" field.
+func (u *OutboundMessageUpsertBulk) SetUnsubscribedAt(v time.Time) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetUnsubscribedAt(v)
+	})
+}
+
+// UpdateUnsubscribedAt sets the "unsubscribed_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateUnsubscribedAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateUnsubscribedAt()
+	})
+}
+
+// ClearUnsubscribedAt clears the value of the "unsubscribed_at" field.
+func (u *OutboundMessageUpsertBulk) ClearUnsubscribedAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearUnsubscribedAt()
 	})
 }
 

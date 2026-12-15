@@ -28,6 +28,9 @@ type Mutation struct {
 	trigger_source_id   *string
 	occurrence          *datetrigger.StoredOccurrence
 	addoccurrence       *datetrigger.StoredOccurrence
+	enrolling_run_id    *int64
+	addenrolling_run_id *int64
+	enrolling_step_id   *automationstep.ID
 	chain               *[]int64
 	appendchain         []int64
 	ordinal             *int
@@ -404,6 +407,91 @@ func (m *Mutation) ResetOccurrence() {
 	m.occurrence = nil
 	m.addoccurrence = nil
 	delete(m.clearedFields, FieldOccurrence)
+}
+
+// SetEnrollingRunID sets the "enrolling_run_id" field.
+func (m *Mutation) SetEnrollingRunID(i int64) {
+	m.enrolling_run_id = &i
+	m.addenrolling_run_id = nil
+}
+
+// EnrollingRunID returns the value of the "enrolling_run_id" field in the mutation.
+func (m *Mutation) EnrollingRunID() (r int64, exists bool) {
+	v := m.enrolling_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddEnrollingRunID adds i to the "enrolling_run_id" field.
+func (m *Mutation) AddEnrollingRunID(i int64) {
+	if m.addenrolling_run_id != nil {
+		*m.addenrolling_run_id += i
+	} else {
+		m.addenrolling_run_id = &i
+	}
+}
+
+// AddedEnrollingRunID returns the value that was added to the "enrolling_run_id" field in this mutation.
+func (m *Mutation) AddedEnrollingRunID() (r int64, exists bool) {
+	v := m.addenrolling_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEnrollingRunID clears the value of the "enrolling_run_id" field.
+func (m *Mutation) ClearEnrollingRunID() {
+	m.enrolling_run_id = nil
+	m.addenrolling_run_id = nil
+	m.clearedFields[FieldEnrollingRunID] = struct{}{}
+}
+
+// EnrollingRunIDCleared returns if the "enrolling_run_id" field was cleared in this mutation.
+func (m *Mutation) EnrollingRunIDCleared() bool {
+	_, ok := m.clearedFields[FieldEnrollingRunID]
+	return ok
+}
+
+// ResetEnrollingRunID resets all changes to the "enrolling_run_id" field.
+func (m *Mutation) ResetEnrollingRunID() {
+	m.enrolling_run_id = nil
+	m.addenrolling_run_id = nil
+	delete(m.clearedFields, FieldEnrollingRunID)
+}
+
+// SetEnrollingStepID sets the "enrolling_step_id" field.
+func (m *Mutation) SetEnrollingStepID(a automationstep.ID) {
+	m.enrolling_step_id = &a
+}
+
+// EnrollingStepID returns the value of the "enrolling_step_id" field in the mutation.
+func (m *Mutation) EnrollingStepID() (r automationstep.ID, exists bool) {
+	v := m.enrolling_step_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEnrollingStepID clears the value of the "enrolling_step_id" field.
+func (m *Mutation) ClearEnrollingStepID() {
+	m.enrolling_step_id = nil
+	m.clearedFields[FieldEnrollingStepID] = struct{}{}
+}
+
+// EnrollingStepIDCleared returns if the "enrolling_step_id" field was cleared in this mutation.
+func (m *Mutation) EnrollingStepIDCleared() bool {
+	_, ok := m.clearedFields[FieldEnrollingStepID]
+	return ok
+}
+
+// ResetEnrollingStepID resets all changes to the "enrolling_step_id" field.
+func (m *Mutation) ResetEnrollingStepID() {
+	m.enrolling_step_id = nil
+	delete(m.clearedFields, FieldEnrollingStepID)
 }
 
 // SetChain sets the "chain" field.
@@ -1011,7 +1099,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 24)
+	fields := make([]string, 0, 26)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1050,6 +1138,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.occurrence != nil {
 		fields = append(fields, FieldOccurrence)
+	}
+	if m.enrolling_run_id != nil {
+		fields = append(fields, FieldEnrollingRunID)
+	}
+	if m.enrolling_step_id != nil {
+		fields = append(fields, FieldEnrollingStepID)
 	}
 	if m.chain != nil {
 		fields = append(fields, FieldChain)
@@ -1118,6 +1212,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.FiringID()
 	case FieldOccurrence:
 		return m.Occurrence()
+	case FieldEnrollingRunID:
+		return m.EnrollingRunID()
+	case FieldEnrollingStepID:
+		return m.EnrollingStepID()
 	case FieldChain:
 		return m.Chain()
 	case FieldOrdinal:
@@ -1247,6 +1345,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOccurrence(v)
 		return nil
+	case FieldEnrollingRunID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnrollingRunID(v)
+		return nil
+	case FieldEnrollingStepID:
+		v, ok := value.(automationstep.ID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnrollingStepID(v)
+		return nil
 	case FieldChain:
 		v, ok := value.([]int64)
 		if !ok {
@@ -1335,6 +1447,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addoccurrence != nil {
 		fields = append(fields, FieldOccurrence)
 	}
+	if m.addenrolling_run_id != nil {
+		fields = append(fields, FieldEnrollingRunID)
+	}
 	if m.addordinal != nil {
 		fields = append(fields, FieldOrdinal)
 	}
@@ -1351,6 +1466,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldOccurrence:
 		return m.AddedOccurrence()
+	case FieldEnrollingRunID:
+		return m.AddedEnrollingRunID()
 	case FieldOrdinal:
 		return m.AddedOrdinal()
 	case FieldFailureStatus:
@@ -1370,6 +1487,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddOccurrence(v)
+		return nil
+	case FieldEnrollingRunID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddEnrollingRunID(v)
 		return nil
 	case FieldOrdinal:
 		v, ok := value.(int)
@@ -1407,6 +1531,12 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldOccurrence) {
 		fields = append(fields, FieldOccurrence)
+	}
+	if m.FieldCleared(FieldEnrollingRunID) {
+		fields = append(fields, FieldEnrollingRunID)
+	}
+	if m.FieldCleared(FieldEnrollingStepID) {
+		fields = append(fields, FieldEnrollingStepID)
 	}
 	if m.FieldCleared(FieldKeyValue) {
 		fields = append(fields, FieldKeyValue)
@@ -1463,6 +1593,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldOccurrence:
 		m.ClearOccurrence()
+		return nil
+	case FieldEnrollingRunID:
+		m.ClearEnrollingRunID()
+		return nil
+	case FieldEnrollingStepID:
+		m.ClearEnrollingStepID()
 		return nil
 	case FieldKeyValue:
 		m.ClearKeyValue()
@@ -1537,6 +1673,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldOccurrence:
 		m.ResetOccurrence()
+		return nil
+	case FieldEnrollingRunID:
+		m.ResetEnrollingRunID()
+		return nil
+	case FieldEnrollingStepID:
+		m.ResetEnrollingStepID()
 		return nil
 	case FieldChain:
 		m.ResetChain()

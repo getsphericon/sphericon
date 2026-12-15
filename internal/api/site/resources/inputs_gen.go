@@ -882,6 +882,11 @@ func (c *InputsImpl) EngagementTrackingState(source site.EngagementTrackingState
 	}
 	return engagementtrackingconsentState
 }
+func (c *InputsImpl) EnrollStepIn(source site.EnrollStepInput) automationstep.Enroll {
+	var automationstepEnroll automationstep.Enroll
+	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
+	return automationstepEnroll
+}
 func (c *InputsImpl) EnrollmentsFilter(source site.SiteEnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	automationsEnrollmentsFilter.WithFailure = boolIn(source.WithFailure)
@@ -1159,6 +1164,9 @@ func (c *InputsImpl) PathStepInputSum(source site.PathStepInputSum) site.Automat
 	siteapiAutomationStepInputSum.BranchStepInput = source.BranchStepInput
 	siteapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	siteapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
+	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
+	siteapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
+	siteapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.AutomationStepInputSumType {
@@ -1172,10 +1180,16 @@ func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.Au
 		siteapiAutomationStepInputSumType = site.EmailStepInputAutomationStepInputSum
 	case site.EndStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.EndStepInputAutomationStepInputSum
+	case site.EnrollStepInputPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.EnrollStepInputAutomationStepInputSum
 	case site.HttpStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
+	case site.NotifyStepInputPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.NotifyStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.RemoveTagStepInputAutomationStepInputSum
+	case site.SetFieldStepInputPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.SetFieldStepInputAutomationStepInputSum
 	case site.SmsStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.SmsStepInputAutomationStepInputSum
 	case site.SplitStepInputPathStepInputSum:
@@ -1321,9 +1335,11 @@ func (c *InputsImpl) RevenueSettingsSet(source *site.SiteUpdateRevenueSettingsIn
 func (c *InputsImpl) RuleAction(source site.SiteRuleActionInput) ruleaction.Action {
 	var ruleactionAction ruleaction.Action
 	ruleactionAction.Call = c.siteapiSiteRuleActionInputToHttpspecCall(source)
+	ruleactionAction.EnrollMember = ruleEnrollIn(source)
+	ruleactionAction.NotifyMember = ruleNotifyIn(source)
+	ruleactionAction.SetFieldMember = ruleSetFieldIn(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = stringIn(source.Tag)
-	ruleactionAction.AutomationID = ruleAutomationIn(source.AutomationId)
 	ruleactionAction.ID = stringIn(source.ID)
 	return ruleactionAction
 }
@@ -1332,12 +1348,16 @@ func (c *InputsImpl) RuleActionType(source site.RuleActionType) ruleaction.Type 
 	switch source {
 	case site.RuleActionTypeApplyTag:
 		ruleactionType = ruleaction.ApplyTag
-	case site.RuleActionTypeEnrollAutomation:
+	case site.RuleActionTypeEnroll:
 		ruleactionType = ruleaction.Enroll
 	case site.RuleActionTypeHTTP:
 		ruleactionType = ruleaction.HTTP
+	case site.RuleActionTypeNotify:
+		ruleactionType = ruleaction.Notify
 	case site.RuleActionTypeRemoveTag:
 		ruleactionType = ruleaction.RemoveTag
+	case site.RuleActionTypeSetField:
+		ruleactionType = ruleaction.SetField
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1375,9 +1395,11 @@ func (c *InputsImpl) RuleCreate(source *site.SiteCreateRuleInput) (rules.CreateI
 func (c *InputsImpl) RuleEditAction(source site.SiteRuleActionEdit) ruleaction.Action {
 	var ruleactionAction ruleaction.Action
 	ruleactionAction.Call = c.siteapiSiteRuleActionEditToHttpspecCall(source)
+	ruleactionAction.EnrollMember = ruleEnrollEditIn(source)
+	ruleactionAction.NotifyMember = ruleNotifyEditIn(source)
+	ruleactionAction.SetFieldMember = ruleSetFieldEditIn(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = source.Tag
-	ruleactionAction.AutomationID = ruleAutomationEditIn(source.AutomationId)
 	ruleactionAction.ID = source.ID
 	return ruleactionAction
 }
@@ -1772,6 +1794,9 @@ func (c *InputsImpl) SplitPathStepInputSum(source site.SplitPathStepInputSum) si
 	siteapiAutomationStepInputSum.BranchStepInput = source.BranchStepInput
 	siteapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
 	siteapiAutomationStepInputSum.WaitForEventStepInput = source.WaitForEventStepInput
+	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
+	siteapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
+	siteapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumType) site.AutomationStepInputSumType {
@@ -1785,10 +1810,16 @@ func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumTyp
 		siteapiAutomationStepInputSumType = site.EmailStepInputAutomationStepInputSum
 	case site.EndStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.EndStepInputAutomationStepInputSum
+	case site.EnrollStepInputSplitPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.EnrollStepInputAutomationStepInputSum
 	case site.HttpStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
+	case site.NotifyStepInputSplitPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.NotifyStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.RemoveTagStepInputAutomationStepInputSum
+	case site.SetFieldStepInputSplitPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.SetFieldStepInputAutomationStepInputSum
 	case site.SmsStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.SmsStepInputAutomationStepInputSum
 	case site.SplitStepInputSplitPathStepInputSum:

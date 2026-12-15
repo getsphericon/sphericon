@@ -39,6 +39,35 @@ func TestRecordedEventTriggersAutomationEmail(t *testing.T) {
 	w.Inbox.RequireNone(Match{To: other})
 }
 
+// A recorded Event with a plan enters an Automation whose Steps copy the plan into the Contact's
+// Custom field, enroll the Contact in a second Automation and notify the Workspace's owner: the plan
+// reads through the API, the second Automation's email arrives, and the owner's Notice comes from the
+// System sender, names the Automation and links to the Contact (ADR 0125).
+func TestAnAutomationSetsAFieldEnrollsInASecondAutomationAndNotifiesTheOwner(t *testing.T) {
+	t.Parallel()
+	w := env.NewWorkspace(t).Ready()
+	to := w.NewRecipient()
+	contact := w.ImportContactWithField(to, "plan", "free")
+	second := w.PublishAutomation(Automation{
+		TriggerEvent: "e2e.second_never_fired",
+		Subject:      "From the second automation",
+		Text:         "Handed over",
+	})
+	first := w.PublishEffectsAutomation(EffectsAutomation{
+		TriggerEvent: "e2e.demo_requested", Field: "plan", Property: "plan", Next: second, NoticeText: "Wants a demo on the {{ event.properties.plan }} plan",
+	})
+
+	w.RecordEventWith(to, "e2e.demo_requested", map[string]string{"plan": "pro"})
+
+	handed := w.Inbox.Wait(Match{To: to})
+	assert.Equal(t, "From the second automation", handed.Subject)
+	assert.Contains(t, handed.HTML, "Handed over")
+	assert.Equal(t, `"pro"`, w.ContactField(contact, "plan"), "the plan was set from the Event")
+	notice := w.Inbox.Wait(Match{To: w.OwnerEmail, Subject: w.NoticeSubject(first)})
+	assert.Contains(t, notice.Text, "Wants a demo on the pro plan")
+	assert.Contains(t, notice.Text, w.ContactLink(contact), "the Notice links to the Contact")
+}
+
 func TestAutomationStepWrittenInTheEditorSendsItsBuiltBody(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t).Ready()

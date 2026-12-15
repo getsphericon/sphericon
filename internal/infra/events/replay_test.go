@@ -169,10 +169,15 @@ func TestReplayMeasurementsSurviveContactErasureAndNeverRestoreIdentity(t *testi
 			}
 			replay := func() {
 				for range 2 {
-					for _, args := range []river.JobArgs{jobs.MessageObservationArgs{}, jobs.BroadcastUnsubscribeEventArgs{}} {
+					// The observation consumer retains the open and the unsubscribe stamp; the Broadcast's, the unsubscribe.
+					for _, consumer := range []struct {
+						args     river.JobArgs
+						retained int
+					}{{jobs.MessageObservationArgs{}, 2}, {jobs.BroadcastUnsubscribeEventArgs{}, 1}} {
+						args := consumer.args
 						result, err := env.Bus.Replay(t.Context(), fixtures.InitechID, events.ReplayRequest{Consumer: args.Kind(), From: at, Before: at.Add(time.Minute)})
 						require.NoError(t, err)
-						assert.Equal(t, 1, result.Enqueued)
+						assert.Equal(t, consumer.retained, result.Enqueued)
 						env.PerformEnqueuedJobs(t, args)
 					}
 				}

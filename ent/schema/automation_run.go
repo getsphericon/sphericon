@@ -102,6 +102,20 @@ func (AutomationRun) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Immutable(),
+		// The Enrollment and the Step whose Enroll step made this Enrollment (ADR 0125): one Enroll
+		// step enrolls a Contact in an Automation once, so a Step job delivered again makes nothing.
+		// Both are null for an Enrollment an Event, a Firing or an occurrence made, and both set for
+		// one a Step made. A snapshot, without a key: they say where it came from, and the
+		// Enrollment they name is the Contact's own and goes with it on Erasure.
+		field.Int64("enrolling_run_id").
+			Optional().
+			Nillable().
+			Immutable().
+			Annotations(NoKey{Reason: "a snapshot of the Enrollment whose Enroll step made this one, in the same Workspace and of the same Contact: both go with the Contact on Erasure"}),
+		field.UUID("enrolling_step_id", automationstep.ID{}).
+			Optional().
+			Nillable().
+			Immutable(),
 		// The ids of the Automations the chain that made the Enrollment passed through, its own
 		// included, ascending (ADR 0127): the list of the Event or the Firing's Event that caused
 		// it, and its Automation. Everything published on behalf of the Enrollment carries it
@@ -237,6 +251,12 @@ func (AutomationRun) Indexes() []ent.Index {
 			Unique().
 			Annotations(entsql.IndexWhere("occurrence IS NOT NULL")).
 			StorageKey(OccurrenceEnrollmentIndex),
+		// One Enrollment per Automation, enrolling Enrollment and Enroll step (ADR 0125): a Step job
+		// delivered again makes nothing. Both columns are null for any other Enrollment, and a null
+		// is distinct, so no other Enrollment meets it.
+		index.Fields("workspace_id", "automation_id", "enrolling_run_id", "enrolling_step_id").
+			Unique().
+			StorageKey("automation_runs_workspace_automation_enrolling_step"),
 		// The firing foreign key's index.
 		index.Fields("workspace_id", "firing_id"),
 		// Erasure reaches runs by contact, and deleting a Contact finds its runs by its foreign key.

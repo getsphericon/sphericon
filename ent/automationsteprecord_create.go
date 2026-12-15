@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // AutomationStepRecordCreate is the builder for creating a AutomationStepRecord entity.
@@ -106,13 +105,13 @@ func (_c *AutomationStepRecordCreate) SetNillableOutcome(v *automationsteprecord
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (_c *AutomationStepRecordCreate) SetSkipReason(v skipreason.Reason) *AutomationStepRecordCreate {
+func (_c *AutomationStepRecordCreate) SetSkipReason(v automationstep.SkipReason) *AutomationStepRecordCreate {
 	_c.mutation.SetSkipReason(v)
 	return _c
 }
 
 // SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
-func (_c *AutomationStepRecordCreate) SetNillableSkipReason(v *skipreason.Reason) *AutomationStepRecordCreate {
+func (_c *AutomationStepRecordCreate) SetNillableSkipReason(v *automationstep.SkipReason) *AutomationStepRecordCreate {
 	if v != nil {
 		_c.SetSkipReason(*v)
 	}

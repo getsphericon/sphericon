@@ -9,10 +9,17 @@ interface Attribute {
 }
 
 // A label beside its value, one row per attribute; an attribute the Contact has none of shows a
-// dash.
+// dash. A label or a value without spaces (a Custom field key such as `marketing_opt_in_enabled`, a
+// URL) breaks anywhere when it has to: the fixed layout keeps the label column narrow, and the text
+// would otherwise run out of its cell and over the value beside it.
 export function AttributeTable({ rows }: { rows: Attribute[] }) {
   return (
-    <Table variant="vertical" layout="fixed" withTableBorder>
+    <Table
+      variant="vertical"
+      layout="fixed"
+      withTableBorder
+      styles={{ th: { overflowWrap: 'anywhere' }, td: { overflowWrap: 'anywhere' } }}
+    >
       <Table.Tbody>
         {rows.map(({ label, value, icon, action }) => (
           <Table.Tr key={label}>

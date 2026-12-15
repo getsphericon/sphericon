@@ -9,6 +9,7 @@ import {
   isFork,
   newAwaitedDrafts,
   newDateDraft,
+  newSetFieldDraft,
   newTimeOfDayDraft,
 } from './definition.ts'
 import type {
@@ -103,6 +104,13 @@ function newEditedStep(
         kind,
         draft: { form: 'time_of_day', timeOfDay: newTimeOfDayDraft(), date: newDateDraft() },
       }
+    // A new Enroll has no Automation picked, a new Set field no Custom field, a new Notify no Member.
+    case 'enroll':
+      return { id, kind, draft: { automationId: '' } }
+    case 'set_field':
+      return { id, kind, draft: newSetFieldDraft() }
+    case 'notify':
+      return { id, kind, draft: { membershipIds: [], text: '' } }
     case 'apply_tag':
     case 'remove_tag':
     default:

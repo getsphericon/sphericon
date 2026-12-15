@@ -378,6 +378,8 @@ var (
 		{Name: "event_properties", Type: field.TypeJSON, Nullable: true},
 		{Name: "trigger_source_id", Type: field.TypeString, Nullable: true},
 		{Name: "occurrence", Type: field.TypeInt, Nullable: true},
+		{Name: "enrolling_run_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "enrolling_step_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "chain", Type: field.TypeJSON, Default: "[]"},
 		{Name: "ordinal", Type: field.TypeInt},
 		{Name: "key_value", Type: field.TypeString, Nullable: true},
@@ -403,31 +405,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_runs_automations_runs",
-				Columns:    []*schema.Column{AutomationRunsColumns[20]},
+				Columns:    []*schema.Column{AutomationRunsColumns[22]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_runs_contacts_contact",
-				Columns:    []*schema.Column{AutomationRunsColumns[21]},
+				Columns:    []*schema.Column{AutomationRunsColumns[23]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_runs_rule_firings_firing",
-				Columns:    []*schema.Column{AutomationRunsColumns[22]},
+				Columns:    []*schema.Column{AutomationRunsColumns[24]},
 				RefColumns: []*schema.Column{RuleFiringsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "automation_runs_automation_versions_runs",
-				Columns:    []*schema.Column{AutomationRunsColumns[23]},
+				Columns:    []*schema.Column{AutomationRunsColumns[25]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "automation_runs_workspaces_automation_runs",
-				Columns:    []*schema.Column{AutomationRunsColumns[24]},
+				Columns:    []*schema.Column{AutomationRunsColumns[26]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -436,12 +438,12 @@ var (
 			{
 				Name:    "automationrun_workspace_id_automation_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[1], AutomationRunsColumns[0]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[1], AutomationRunsColumns[0]},
 			},
 			{
 				Name:    "automation_runs_active_enrollment",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[21], AutomationRunsColumns[11]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[23], AutomationRunsColumns[13]},
 				Annotation: &entsql.IndexAnnotation{
 					Where:            "progress_state = 'active'",
 					NullsNotDistinct: true,
@@ -450,55 +452,60 @@ var (
 			{
 				Name:    "automation_runs_workspace_automation_contact_ordinal",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[21], AutomationRunsColumns[10]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[23], AutomationRunsColumns[12]},
 			},
 			{
 				Name:    "automation_runs_workspace_automation_trigger_source",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[7]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[7]},
 			},
 			{
 				Name:    "automation_runs_workspace_automation_firing",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[22]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[24]},
 			},
 			{
 				Name:    "automation_runs_occurrence",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[21], AutomationRunsColumns[8]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[23], AutomationRunsColumns[8]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "occurrence IS NOT NULL",
 				},
 			},
 			{
+				Name:    "automation_runs_workspace_automation_enrolling_step",
+				Unique:  true,
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[9], AutomationRunsColumns[10]},
+			},
+			{
 				Name:    "automationrun_workspace_id_firing_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[22]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[24]},
 			},
 			{
 				Name:    "automationrun_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[21]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[23]},
 			},
 			{
 				Name:    "automationrun_workspace_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[23]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[25]},
 			},
 			{
 				Name:    "automationrun_workspace_id_automation_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[23]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[25]},
 			},
 			{
 				Name:    "automationrun_workspace_id_automation_id_began_at",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[4]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[4]},
 			},
 			{
 				Name:    "automationrun_workspace_id_automation_id_ended_at",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[24], AutomationRunsColumns[20], AutomationRunsColumns[12]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[22], AutomationRunsColumns[14]},
 			},
 		},
 	}
@@ -508,6 +515,8 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "source_id", Type: field.TypeString, Nullable: true},
+		{Name: "enrolling_run_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "enrolling_step_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "occurrence", Type: field.TypeInt, Nullable: true},
 		{Name: "reason", Type: field.TypeEnum, Enums: []string{"no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "missed", "send_locked"}},
 		{Name: "occurred_at", Type: field.TypeTime},
@@ -524,25 +533,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_skipped_entries_automations_automation",
-				Columns:    []*schema.Column{AutomationSkippedEntriesColumns[7]},
+				Columns:    []*schema.Column{AutomationSkippedEntriesColumns[9]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_skipped_entries_contacts_contact",
-				Columns:    []*schema.Column{AutomationSkippedEntriesColumns[8]},
+				Columns:    []*schema.Column{AutomationSkippedEntriesColumns[10]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_skipped_entries_rule_firings_firing",
-				Columns:    []*schema.Column{AutomationSkippedEntriesColumns[9]},
+				Columns:    []*schema.Column{AutomationSkippedEntriesColumns[11]},
 				RefColumns: []*schema.Column{RuleFiringsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_skipped_entries_workspaces_automation_skipped_entries",
-				Columns:    []*schema.Column{AutomationSkippedEntriesColumns[10]},
+				Columns:    []*schema.Column{AutomationSkippedEntriesColumns[12]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -551,22 +560,27 @@ var (
 			{
 				Name:    "automationskippedentry_workspace_id_automation_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[7], AutomationSkippedEntriesColumns[1], AutomationSkippedEntriesColumns[0]},
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[12], AutomationSkippedEntriesColumns[9], AutomationSkippedEntriesColumns[1], AutomationSkippedEntriesColumns[0]},
 			},
 			{
 				Name:    "automation_skipped_entries_workspace_automation_source",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[7], AutomationSkippedEntriesColumns[3]},
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[12], AutomationSkippedEntriesColumns[9], AutomationSkippedEntriesColumns[3]},
 			},
 			{
 				Name:    "automation_skipped_entries_workspace_automation_firing",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[7], AutomationSkippedEntriesColumns[9]},
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[12], AutomationSkippedEntriesColumns[9], AutomationSkippedEntriesColumns[11]},
+			},
+			{
+				Name:    "automation_skipped_entries_workspace_automation_enrolling_step",
+				Unique:  true,
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[12], AutomationSkippedEntriesColumns[9], AutomationSkippedEntriesColumns[4], AutomationSkippedEntriesColumns[5]},
 			},
 			{
 				Name:    "automation_skipped_entries_occurrence",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[7], AutomationSkippedEntriesColumns[8], AutomationSkippedEntriesColumns[4]},
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[12], AutomationSkippedEntriesColumns[9], AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "occurrence IS NOT NULL AND reason <> 'send_locked'",
 				},
@@ -574,7 +588,7 @@ var (
 			{
 				Name:    "automation_skipped_entries_occurrence_send_locked",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[7], AutomationSkippedEntriesColumns[8], AutomationSkippedEntriesColumns[4]},
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[12], AutomationSkippedEntriesColumns[9], AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "occurrence IS NOT NULL AND reason = 'send_locked'",
 				},
@@ -582,17 +596,17 @@ var (
 			{
 				Name:    "automationskippedentry_workspace_id_automation_id_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[7], AutomationSkippedEntriesColumns[6]},
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[12], AutomationSkippedEntriesColumns[9], AutomationSkippedEntriesColumns[8]},
 			},
 			{
 				Name:    "automationskippedentry_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[8]},
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[12], AutomationSkippedEntriesColumns[10]},
 			},
 			{
 				Name:    "automationskippedentry_workspace_id_firing_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[9]},
+				Columns: []*schema.Column{AutomationSkippedEntriesColumns[12], AutomationSkippedEntriesColumns[11]},
 			},
 		},
 	}
@@ -605,7 +619,7 @@ var (
 		{Name: "reached_at", Type: field.TypeTime},
 		{Name: "left_at", Type: field.TypeTime, Nullable: true},
 		{Name: "outcome", Type: field.TypeEnum, Nullable: true, Enums: []string{"done", "skipped", "path"}},
-		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap"}},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed"}},
 		{Name: "path_id", Type: field.TypeUUID, Nullable: true},
 		{Name: "path_outcomes", Type: field.TypeJSON, Nullable: true},
 		{Name: "due_at", Type: field.TypeTime, Nullable: true},
@@ -2862,6 +2876,68 @@ var (
 			},
 		},
 	}
+	// NotifiesColumns holds the columns for the "notifies" table.
+	NotifiesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "action_index", Type: field.TypeInt, Nullable: true},
+		{Name: "run_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "step_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "outcome", Type: field.TypeEnum, Enums: []string{"queued", "skipped"}},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"no_members", "no_system_sender", "notify_cap", "render_failed"}},
+		{Name: "contact_id", Type: field.TypeInt64},
+		{Name: "firing_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// NotifiesTable holds the schema information for the "notifies" table.
+	NotifiesTable = &schema.Table{
+		Name:       "notifies",
+		Columns:    NotifiesColumns,
+		PrimaryKey: []*schema.Column{NotifiesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "notifies_contacts_contact",
+				Columns:    []*schema.Column{NotifiesColumns[8]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "notifies_rule_firings_firing",
+				Columns:    []*schema.Column{NotifiesColumns[9]},
+				RefColumns: []*schema.Column{RuleFiringsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "notifies_workspaces_notifies",
+				Columns:    []*schema.Column{NotifiesColumns[10]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "notifies_workspace_firing_action",
+				Unique:  true,
+				Columns: []*schema.Column{NotifiesColumns[10], NotifiesColumns[9], NotifiesColumns[3]},
+			},
+			{
+				Name:    "notifies_workspace_run_step",
+				Unique:  true,
+				Columns: []*schema.Column{NotifiesColumns[10], NotifiesColumns[4], NotifiesColumns[5]},
+			},
+			{
+				Name:    "notify_workspace_id_outcome_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{NotifiesColumns[10], NotifiesColumns[6], NotifiesColumns[1]},
+			},
+			{
+				Name:    "notify_workspace_id_contact_id",
+				Unique:  false,
+				Columns: []*schema.Column{NotifiesColumns[10], NotifiesColumns[8]},
+			},
+		},
+	}
 	// OauthClientsColumns holds the columns for the "oauth_clients" table.
 	OauthClientsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -3230,6 +3306,7 @@ var (
 		{Name: "undelivered_code", Type: field.TypeString, Nullable: true},
 		{Name: "opened_at", Type: field.TypeTime, Nullable: true},
 		{Name: "clicked_at", Type: field.TypeTime, Nullable: true},
+		{Name: "unsubscribed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "captured", Type: field.TypeBool, Default: false},
 		{Name: "tracked", Type: field.TypeBool, Default: false},
 		{Name: "tracking_decided_at", Type: field.TypeTime, Nullable: true},
@@ -3256,55 +3333,55 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "outbound_messages_broadcasts_broadcast",
-				Columns:    []*schema.Column{OutboundMessagesColumns[37]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[38]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_automations_automation",
-				Columns:    []*schema.Column{OutboundMessagesColumns[38]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[39]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_automation_versions_automation_version",
-				Columns:    []*schema.Column{OutboundMessagesColumns[39]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[40]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_integrations_integration",
-				Columns:    []*schema.Column{OutboundMessagesColumns[40]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[41]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "outbound_messages_broadcast_recipients_broadcast_recipient",
-				Columns:    []*schema.Column{OutboundMessagesColumns[41]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[42]},
 				RefColumns: []*schema.Column{BroadcastRecipientsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_automation_runs_automation_run",
-				Columns:    []*schema.Column{OutboundMessagesColumns[42]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[43]},
 				RefColumns: []*schema.Column{AutomationRunsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_contacts_contact",
-				Columns:    []*schema.Column{OutboundMessagesColumns[43]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[44]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_email_templates_template",
-				Columns:    []*schema.Column{OutboundMessagesColumns[44]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[45]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "outbound_messages_workspaces_outbound_messages",
-				Columns:    []*schema.Column{OutboundMessagesColumns[45]},
+				Columns:    []*schema.Column{OutboundMessagesColumns[46]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3313,32 +3390,32 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_idempotency_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[4]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[4]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_kind_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[3], OutboundMessagesColumns[1]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[3], OutboundMessagesColumns[1]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_integration_id_sent_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[40], OutboundMessagesColumns[21]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[41], OutboundMessagesColumns[21]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_sending_domain_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[9], OutboundMessagesColumns[1]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[9], OutboundMessagesColumns[1]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_provider_message_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[10]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[10]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_destination_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[6], OutboundMessagesColumns[0]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[6], OutboundMessagesColumns[0]},
 			},
 			{
 				Name:    "outboundmessage_destinations",
@@ -3352,17 +3429,17 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[43]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[44]},
 			},
 			{
 				Name:    "outboundmessage_workspace_id_broadcast_id_delivery_state",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[37], OutboundMessagesColumns[11]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[38], OutboundMessagesColumns[11]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_broadcast_recipient_id_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[41]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[42]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_recipient_id IS NOT NULL",
 				},
@@ -3370,12 +3447,12 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_broadcast_recipient_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[41]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[42]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_run_id_step_key",
 				Unique:  true,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[42], OutboundMessagesColumns[34]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[43], OutboundMessagesColumns[35]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_run_id IS NOT NULL AND automation_step_id IS NOT NULL",
 				},
@@ -3383,32 +3460,32 @@ var (
 			{
 				Name:    "outbound_messages_workspace_id_broadcast_id_recipient",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[37], OutboundMessagesColumns[41]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[38], OutboundMessagesColumns[42]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_id_run",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[38], OutboundMessagesColumns[42]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[39], OutboundMessagesColumns[43]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_run_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[42]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[43]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[39]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[40]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_template_id",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[44]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[45]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_sent_at_broadcast",
 				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[45], OutboundMessagesColumns[21]},
+				Columns: []*schema.Column{OutboundMessagesColumns[46], OutboundMessagesColumns[21]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_recipient_id IS NOT NULL",
 				},
@@ -5232,6 +5309,7 @@ var (
 		LegalDocumentDraftsTable,
 		LegalDocumentVersionsTable,
 		MembershipsTable,
+		NotifiesTable,
 		OauthClientsTable,
 		OauthCodesTable,
 		OauthRefreshTokensTable,
@@ -5562,6 +5640,12 @@ func init() {
 	MembershipsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	MembershipsTable.Annotation = &entsql.Annotation{
 		Table: "memberships",
+	}
+	NotifiesTable.ForeignKeys[0].RefTable = ContactsTable
+	NotifiesTable.ForeignKeys[1].RefTable = RuleFiringsTable
+	NotifiesTable.ForeignKeys[2].RefTable = WorkspacesTable
+	NotifiesTable.Annotation = &entsql.Annotation{
+		Table: "notifies",
 	}
 	OauthClientsTable.Annotation = &entsql.Annotation{
 		Table: "oauth_clients",

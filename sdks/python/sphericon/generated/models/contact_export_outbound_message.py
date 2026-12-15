@@ -86,6 +86,8 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
     undelivered_at: Optional[Timestamp] = None
     # The provider's error code of the undelivered report (Twilio's ErrorCode)
     undelivered_code: Optional[ContactExportOutboundMessage_undeliveredCode] = None
+    # When the contact first opted out by a link in the message, null when they did not
+    unsubscribed_at: Optional[Timestamp] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ContactExportOutboundMessage:
@@ -155,6 +157,7 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
             "trackingWithdrawnAt": lambda n : setattr(self, 'tracking_withdrawn_at', n.get_object_value(Timestamp)),
             "undeliveredAt": lambda n : setattr(self, 'undelivered_at', n.get_object_value(Timestamp)),
             "undeliveredCode": lambda n : setattr(self, 'undelivered_code', n.get_object_value(ContactExportOutboundMessage_undeliveredCode)),
+            "unsubscribedAt": lambda n : setattr(self, 'unsubscribed_at', n.get_object_value(Timestamp)),
         }
         return fields
     
@@ -195,6 +198,7 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("trackingWithdrawnAt", self.tracking_withdrawn_at)
         writer.write_object_value("undeliveredAt", self.undelivered_at)
         writer.write_object_value("undeliveredCode", self.undelivered_code)
+        writer.write_object_value("unsubscribedAt", self.unsubscribed_at)
         writer.write_additional_data_value(self.additional_data)
     
 

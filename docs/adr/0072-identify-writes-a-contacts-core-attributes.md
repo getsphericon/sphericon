@@ -4,6 +4,11 @@ status: accepted
 
 # Identify writes a Contact's core attributes
 
+> **Amended by [[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]]:**
+> an assertion of the customer's server (a server-only Event source, a proven Identify, the batch
+> upsert) replaces the email and phone of a Contact it finds by its `subjectId`; every other write
+> still only fills an alias key.
+
 > **Amended by [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]:**
 > an Identify without an Identity token only fills: on a Contact that exists it writes only the core
 > attributes it has no value of. A proven Identify writes them as below.

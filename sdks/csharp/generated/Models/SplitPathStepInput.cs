@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagStepInput"/>, <see cref="global::Sphericon.Generated.Models.BranchStepInput"/>, <see cref="global::Sphericon.Generated.Models.EmailStepInput"/>, <see cref="global::Sphericon.Generated.Models.EndStepInput"/>, <see cref="global::Sphericon.Generated.Models.HttpStepInput"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagStepInput"/>, <see cref="global::Sphericon.Generated.Models.SmsStepInput"/>, <see cref="global::Sphericon.Generated.Models.SplitStepInput"/>, <see cref="global::Sphericon.Generated.Models.TelegramStepInput"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventStepInput"/>, <see cref="global::Sphericon.Generated.Models.WaitStepInput"/>, <see cref="global::Sphericon.Generated.Models.WaitUntilStepInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagStepInput"/>, <see cref="global::Sphericon.Generated.Models.BranchStepInput"/>, <see cref="global::Sphericon.Generated.Models.EmailStepInput"/>, <see cref="global::Sphericon.Generated.Models.EndStepInput"/>, <see cref="global::Sphericon.Generated.Models.EnrollStepInput"/>, <see cref="global::Sphericon.Generated.Models.HttpStepInput"/>, <see cref="global::Sphericon.Generated.Models.NotifyStepInput"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagStepInput"/>, <see cref="global::Sphericon.Generated.Models.SetFieldStepInput"/>, <see cref="global::Sphericon.Generated.Models.SmsStepInput"/>, <see cref="global::Sphericon.Generated.Models.SplitStepInput"/>, <see cref="global::Sphericon.Generated.Models.TelegramStepInput"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventStepInput"/>, <see cref="global::Sphericon.Generated.Models.WaitStepInput"/>, <see cref="global::Sphericon.Generated.Models.WaitUntilStepInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SplitPathStepInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -80,6 +80,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("EndStepInput", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.EnrollStepInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EnrollStepInput? EnrollStepInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollStepInput?>("EnrollStepInput"); }
+            set { BackingStore?.Set("EnrollStepInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EnrollStepInput EnrollStepInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EnrollStepInput>("EnrollStepInput"); }
+            set { BackingStore?.Set("EnrollStepInput", value); }
+        }
+#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.HttpStepInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -96,6 +112,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("HttpStepInput", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.NotifyStepInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.NotifyStepInput? NotifyStepInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.NotifyStepInput?>("NotifyStepInput"); }
+            set { BackingStore?.Set("NotifyStepInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.NotifyStepInput NotifyStepInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.NotifyStepInput>("NotifyStepInput"); }
+            set { BackingStore?.Set("NotifyStepInput", value); }
+        }
+#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RemoveTagStepInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -110,6 +142,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.RemoveTagStepInput>("RemoveTagStepInput"); }
             set { BackingStore?.Set("RemoveTagStepInput", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SetFieldStepInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SetFieldStepInput? SetFieldStepInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepInput?>("SetFieldStepInput"); }
+            set { BackingStore?.Set("SetFieldStepInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SetFieldStepInput SetFieldStepInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepInput>("SetFieldStepInput"); }
+            set { BackingStore?.Set("SetFieldStepInput", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmsStepInput"/></summary>
@@ -241,13 +289,25 @@ namespace Sphericon.Generated.Models
             {
                 result.EndStepInput = new global::Sphericon.Generated.Models.EndStepInput();
             }
+            else if("enroll".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.EnrollStepInput = new global::Sphericon.Generated.Models.EnrollStepInput();
+            }
             else if("http".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.HttpStepInput = new global::Sphericon.Generated.Models.HttpStepInput();
             }
+            else if("notify".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.NotifyStepInput = new global::Sphericon.Generated.Models.NotifyStepInput();
+            }
             else if("remove_tag".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.RemoveTagStepInput = new global::Sphericon.Generated.Models.RemoveTagStepInput();
+            }
+            else if("set_field".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.SetFieldStepInput = new global::Sphericon.Generated.Models.SetFieldStepInput();
             }
             else if("sms".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
@@ -297,13 +357,25 @@ namespace Sphericon.Generated.Models
             {
                 return EndStepInput.GetFieldDeserializers();
             }
+            else if(EnrollStepInput != null)
+            {
+                return EnrollStepInput.GetFieldDeserializers();
+            }
             else if(HttpStepInput != null)
             {
                 return HttpStepInput.GetFieldDeserializers();
             }
+            else if(NotifyStepInput != null)
+            {
+                return NotifyStepInput.GetFieldDeserializers();
+            }
             else if(RemoveTagStepInput != null)
             {
                 return RemoveTagStepInput.GetFieldDeserializers();
+            }
+            else if(SetFieldStepInput != null)
+            {
+                return SetFieldStepInput.GetFieldDeserializers();
             }
             else if(SmsStepInput != null)
             {
@@ -354,13 +426,25 @@ namespace Sphericon.Generated.Models
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.EndStepInput>(null, EndStepInput);
             }
+            else if(EnrollStepInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.EnrollStepInput>(null, EnrollStepInput);
+            }
             else if(HttpStepInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.HttpStepInput>(null, HttpStepInput);
             }
+            else if(NotifyStepInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.NotifyStepInput>(null, NotifyStepInput);
+            }
             else if(RemoveTagStepInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.RemoveTagStepInput>(null, RemoveTagStepInput);
+            }
+            else if(SetFieldStepInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldStepInput>(null, SetFieldStepInput);
             }
             else if(SmsStepInput != null)
             {

@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -1243,6 +1244,21 @@ func (_c *WorkspaceCreate) AddAutomationSkippedEntries(v ...*AutomationSkippedEn
 		ids[i] = v[i].ID
 	}
 	return _c.AddAutomationSkippedEntryIDs(ids...)
+}
+
+// AddNotifyIDs adds the "notifies" edge to the Notify entity by IDs.
+func (_c *WorkspaceCreate) AddNotifyIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddNotifyIDs(ids...)
+	return _c
+}
+
+// AddNotifies adds the "notifies" edges to the Notify entity.
+func (_c *WorkspaceCreate) AddNotifies(v ...*Notify) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddNotifyIDs(ids...)
 }
 
 // AddAutomationOccurrenceCursorIDs adds the "automation_occurrence_cursors" edge to the AutomationOccurrenceCursor entity by IDs.
@@ -2860,6 +2876,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationskippedentry.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.NotifiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.NotifiesTable,
+			Columns: []string{workspace.NotifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(notify.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

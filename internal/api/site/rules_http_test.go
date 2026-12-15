@@ -93,7 +93,7 @@ func TestSiteRuleSentBackAsReadChangesNothing(t *testing.T) {
 		Actions: []siteapi.SiteRuleActionInput{
 			{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("seen")},
 			{Type: siteapi.RuleActionTypeRemoveTag, Tag: siteapi.NewOptString("trial")},
-			{Type: siteapi.RuleActionTypeEnrollAutomation, AutomationId: siteapi.NewOptNilEntityId(greeting.Actions[0].AutomationId.Value)},
+			{Type: siteapi.RuleActionTypeEnroll, AutomationId: siteapi.NewOptNilEntityId(greeting.Actions[0].AutomationId.Value)},
 			hookAction,
 		},
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})

@@ -184,6 +184,12 @@ func (OutboundMessage) Fields() []ent.Field {
 		// stamps nothing.
 		field.Time("opened_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		field.Time("clicked_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
+		// The first opt-out answering a link in the message: stamped once like the results above,
+		// whatever surface sent it, by the anonymous attribution fact an unsubscribe by a link
+		// publishes (events.MessageUnsubscribed). An opt-out by hand names no message and stamps
+		// none. The row outlives the Contact's Erasure, so an Automation's unsubscribe figure keeps
+		// counting (as a Broadcast's does on its recipient).
+		field.Time("unsubscribed_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		// True when the sender the message went through said it delivers nowhere outside (a
 		// Test inbox, ADR 0058): the message was captured, not delivered. Stamped with the
 		// send from the sender's own capability, so it outlives the Integration's state and

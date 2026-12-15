@@ -63,9 +63,59 @@ type Report struct {
 	// WaitUntilSteps is the Enrollments each Wait until let go on at once in the current period,
 	// by its Step id and why (ADR 0126), in Step id order.
 	WaitUntilSteps []WaitUntilFigures
+	// EnrollSteps is what each Enroll step did in the current period, by its Step id (ADR 0125), in
+	// Step id order.
+	EnrollSteps []EnrollFigures
+	// SetFieldSteps and NotifySteps are what each Set field and each Notify step did in the current
+	// period, by its Step id (ADR 0125), in Step id order.
+	SetFieldSteps []SetFieldFigures
+	NotifySteps   []NotifyFigures
 	// Splits is each Split of the version read: its paths' figures over that version's Enrollments,
 	// each path against the first (ADR 0192).
 	Splits []SplitFigures
+}
+
+// SetFieldFigures is what one Set field step did, over every version that had it: the Enrollments
+// it wrote for (Done), and those it skipped (SkippedTotal), by reason.
+type SetFieldFigures struct {
+	StepID       automationstep.ID
+	Done         int
+	SkippedTotal int
+	Skipped      SetFieldSkipped
+}
+
+// SetFieldSkipped counts a Set field step's skips by reason.
+type SetFieldSkipped struct {
+	NoProperty, TypeMismatch, NoField int
+}
+
+// NotifyFigures is what one Notify step did, over every version that had it: the Enrollments whose
+// Notice it queued (Done), and those it skipped (SkippedTotal), by reason.
+type NotifyFigures struct {
+	StepID       automationstep.ID
+	Done         int
+	SkippedTotal int
+	Skipped      NotifySkipped
+}
+
+// NotifySkipped counts a Notify step's skips by reason.
+type NotifySkipped struct {
+	NoMembers, NotifyCap, NoSystemSender, RenderFailed int
+}
+
+// EnrollFigures is what one Enroll step did, over every version that had it: the Enrollments it
+// made (Done), and the entries it skipped (SkippedTotal), by reason.
+type EnrollFigures struct {
+	StepID       automationstep.ID
+	Done         int
+	SkippedTotal int
+	Skipped      EnrollSkipped
+}
+
+// EnrollSkipped counts an Enroll step's skipped entries by reason: the entry checks', and
+// InactiveTarget and DateTrigger, which no check judged.
+type EnrollSkipped struct {
+	NoEnrollmentKey, Cycle, ActiveEnrollment, Once, Cooldown, EnrollmentCeiling, InactiveTarget, DateTrigger int
 }
 
 // WaitUntilFigures is how many Enrollments went on at once from one Wait until on a date, over
@@ -99,30 +149,30 @@ type StepFigures struct {
 	RevenuePerRecipient orders.PerRecipient
 }
 
-// Unsubscribed is the <channel>.unsubscribed Events that name an Automation, on each Channel it
-// sends on, over its whole history: they are kept whatever their age (ADR 0019), and an Erasure
-// clears the Automation from an erased Contact's Events.
+// Unsubscribed is the opt-outs by a link in a message an Automation sent, on each Channel it sends
+// on, over its whole history. It is attribution, as a Broadcast's is: the stamp
+// (outbound_messages.unsubscribed_at) is on the anonymous delivery record, so the count survives an
+// Erasure, which anonymises the Events. An opt-out of the Automation by hand names no message and
+// counts nothing.
 type Unsubscribed struct {
 	Email, SMS, Telegram int
 }
 
-// unsubscribedThrough counts the <channel>.unsubscribed Events that name the Automation id, by
-// Channel.
+// unsubscribedThrough counts the Automation's messages stamped as answered by an opt-out, by Channel.
 func unsubscribedThrough(ctx context.Context, s *ent.Scoped, id int64) (Unsubscribed, error) {
 	var rows []struct {
-		Action string `json:"action"`
-		Count  int    `json:"count"`
+		Channel channels.Channel `json:"channel"`
+		Count   int              `json:"count"`
 	}
-	err := s.Event().Query().
-		Where(event.AutomationID(id), event.ActionIn(lo.Values(systemevent.UnsubscribedActions)...)).
-		GroupBy(event.FieldAction).Aggregate(ent.Count()).Scan(ctx, &rows)
+	err := s.OutboundMessage().Query().
+		Where(outboundmessage.AutomationID(id), outboundmessage.UnsubscribedAtNotNil()).
+		GroupBy(outboundmessage.FieldChannel).Aggregate(ent.Count()).Scan(ctx, &rows)
 	if err != nil {
 		return Unsubscribed{}, err
 	}
 	var out Unsubscribed
-	channelOf := lo.Invert(systemevent.UnsubscribedActions)
 	for _, row := range rows {
-		switch channelOf[row.Action] {
+		switch row.Channel {
 		case channels.Email:
 			out.Email = row.Count
 		case channels.SMS:
@@ -261,7 +311,229 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repor
 	if report.WaitUntilSteps, err = wentOnByStep(ctx, s, id, period); err != nil {
 		return Report{}, err
 	}
+	if report.EnrollSteps, err = enrolledByStep(ctx, s, id, period); err != nil {
+		return Report{}, err
+	}
+	if report.SetFieldSteps, report.NotifySteps, err = effectsByStep(ctx, s, id, period); err != nil {
+		return Report{}, err
+	}
 	return report, nil
+}
+
+// stepsOfKinds are the Steps any version of the Automation holds that are of one of the kinds, by id.
+func stepsOfKinds(ctx context.Context, s *ent.Scoped, id int64, kinds ...automationstep.Kind) (map[automationstep.ID]automationstep.Kind, error) {
+	versions, err := s.AutomationVersion().Query().
+		Where(automationversion.AutomationID(id)).
+		Select(automationversion.FieldSteps).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	found := map[automationstep.ID]automationstep.Kind{}
+	for _, v := range versions {
+		for _, st := range automationstep.All(v.Steps) {
+			if slices.Contains(kinds, st.Kind()) {
+				found[st.ID] = st.Kind()
+			}
+		}
+	}
+	return found, nil
+}
+
+// stepOutcome is what the Enrollments that left a Step did there: how many did it (Done), and how
+// many skipped it, by the reason its record keeps.
+type stepOutcome struct {
+	done    int
+	skipped map[automationstep.SkipReason]int
+}
+
+// outcomesByStep counts, for each of the Steps, the Enrollments that left it in the window w, as
+// their Step records say: done, or skipped with the reason of the one skip_reason column, each
+// counted on the moment the Enrollment left the Step. A record with another outcome (a path taken)
+// counts for neither.
+func outcomesByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, steps []automationstep.ID) (map[automationstep.ID]*stepOutcome, error) {
+	var rows []struct {
+		StepID  automationstep.ID            `sql:"step_id"`
+		Outcome automationsteprecord.Outcome `sql:"outcome"`
+		Reason  *automationstep.SkipReason   `sql:"skip_reason"`
+		N       int                          `sql:"n"`
+	}
+	err := s.AutomationStepRecord().Query().
+		Where(
+			automationsteprecord.StepIDIn(steps...),
+			automationsteprecord.OutcomeIn(automationsteprecord.OutcomeDone, automationsteprecord.OutcomeSkipped),
+			automationsteprecord.LeftAtGTE(w.Since), automationsteprecord.LeftAtLT(w.Until),
+		).
+		Modify(func(sel *sql.Selector) {
+			joinRunsOf(sel, id)
+			sel.Select(
+				sql.As(sel.C(automationsteprecord.FieldStepID), "step_id"),
+				sql.As(sel.C(automationsteprecord.FieldOutcome), "outcome"),
+				sql.As(sel.C(automationsteprecord.FieldSkipReason), "skip_reason"),
+				sql.As(sql.Count("*"), "n"),
+			).GroupBy(sel.C(automationsteprecord.FieldStepID), sel.C(automationsteprecord.FieldOutcome), sel.C(automationsteprecord.FieldSkipReason))
+		}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	out := map[automationstep.ID]*stepOutcome{}
+	for _, r := range rows {
+		o, ok := out[r.StepID]
+		if !ok {
+			o = &stepOutcome{skipped: map[automationstep.SkipReason]int{}}
+			out[r.StepID] = o
+		}
+		switch r.Outcome {
+		case automationsteprecord.OutcomeDone:
+			o.done += r.N
+		case automationsteprecord.OutcomeSkipped:
+			o.skipped[lo.FromPtr(r.Reason)] += r.N
+		case automationsteprecord.OutcomePath:
+			// a fork's record: no effect Step takes it
+		}
+	}
+	return out, nil
+}
+
+// skippedTotal is how many Enrollments skipped the Step, by any reason.
+func (o *stepOutcome) skippedTotal() int {
+	return lo.Sum(lo.Values(o.skipped))
+}
+
+// enrolledByStep counts what the Automation's Enroll steps did (ADR 0125), by Step id and, for a
+// skip, its reason, as their Step records say, within the window w. The Steps are those any version
+// of the Automation holds.
+func enrolledByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]EnrollFigures, error) {
+	steps, err := stepsOfKinds(ctx, s, id, automationstep.KindEnroll)
+	if err != nil {
+		return nil, err
+	}
+	figures := []EnrollFigures{}
+	if len(steps) == 0 {
+		return figures, nil
+	}
+	outcomes, err := outcomesByStep(ctx, s, id, w, lo.Keys(steps))
+	if err != nil {
+		return nil, err
+	}
+	for stepID, o := range outcomes {
+		figures = append(figures, EnrollFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: enrollSkipped(o.skipped)})
+	}
+	slices.SortFunc(figures, func(a, b EnrollFigures) int { return a.StepID.Compare(b.StepID) })
+	return figures, nil
+}
+
+// effectsByStep counts what the Automation's Set field and Notify steps did (ADR 0125), by Step id
+// and, for a skip, its reason, as their Step records say, within the window w. The Steps are those
+// any version of the Automation holds.
+func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]SetFieldFigures, []NotifyFigures, error) {
+	kindOf, err := stepsOfKinds(ctx, s, id, automationstep.KindSetField, automationstep.KindNotify)
+	if err != nil {
+		return nil, nil, err
+	}
+	setFields, notifies := []SetFieldFigures{}, []NotifyFigures{}
+	if len(kindOf) == 0 {
+		return setFields, notifies, nil
+	}
+	outcomes, err := outcomesByStep(ctx, s, id, w, lo.Keys(kindOf))
+	if err != nil {
+		return nil, nil, err
+	}
+	for stepID, o := range outcomes {
+		switch kindOf[stepID] {
+		case automationstep.KindNotify:
+			notifies = append(notifies, NotifyFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: notifySkipped(o.skipped)})
+		case automationstep.KindSetField:
+			setFields = append(setFields, SetFieldFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: setFieldSkipped(o.skipped)})
+		case automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWait, automationstep.KindWaitUntil,
+			automationstep.KindApplyTag, automationstep.KindRemoveTag, automationstep.KindHTTP, automationstep.KindEnd, automationstep.KindBranch,
+			automationstep.KindSplit, automationstep.KindWaitForEvent, automationstep.KindEnroll:
+			// Only a Set field and a Notify are asked for (stepsOfKinds).
+		}
+	}
+	slices.SortFunc(setFields, func(a, b SetFieldFigures) int { return a.StepID.Compare(b.StepID) })
+	slices.SortFunc(notifies, func(a, b NotifyFigures) int { return a.StepID.Compare(b.StepID) })
+	return setFields, notifies, nil
+}
+
+// enrollSkipped is an Enroll step's skips by reason; a reason it never records counts for none.
+func enrollSkipped(by map[automationstep.SkipReason]int) EnrollSkipped {
+	var out EnrollSkipped
+	for reason, n := range by {
+		switch reason {
+		case automationstep.SkipNoEnrollmentKey:
+			out.NoEnrollmentKey += n
+		case automationstep.SkipCycle:
+			out.Cycle += n
+		case automationstep.SkipActiveEnrollment:
+			out.ActiveEnrollment += n
+		case automationstep.SkipOnce:
+			out.Once += n
+		case automationstep.SkipCooldown:
+			out.Cooldown += n
+		case automationstep.SkipEnrollmentCeiling:
+			out.EnrollmentCeiling += n
+		case automationstep.SkipInactiveTarget:
+			out.InactiveTarget += n
+		case automationstep.SkipDateTrigger:
+			out.DateTrigger += n
+		case automationstep.SkipSuppressed, automationstep.SkipUnsubscribedEverything, automationstep.SkipUnsubscribedSource,
+			automationstep.SkipControlGroup, automationstep.SkipUnconfirmed, automationstep.SkipNoDestination,
+			automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
+			automationstep.SkipNoProperty, automationstep.SkipTypeMismatch, automationstep.SkipNoField,
+			automationstep.SkipNoMembers, automationstep.SkipNoSystemSender, automationstep.SkipNotifyCap, automationstep.SkipRenderFailed:
+			// a send's, a Set field's or a Notify's reason, which no Enroll step records
+		}
+	}
+	return out
+}
+
+// setFieldSkipped is a Set field step's skips by reason; a reason it never records counts for none.
+func setFieldSkipped(by map[automationstep.SkipReason]int) SetFieldSkipped {
+	var out SetFieldSkipped
+	for reason, n := range by {
+		switch reason {
+		case automationstep.SkipNoProperty:
+			out.NoProperty += n
+		case automationstep.SkipTypeMismatch:
+			out.TypeMismatch += n
+		case automationstep.SkipNoField:
+			out.NoField += n
+		case automationstep.SkipSuppressed, automationstep.SkipUnsubscribedEverything, automationstep.SkipUnsubscribedSource,
+			automationstep.SkipControlGroup, automationstep.SkipUnconfirmed, automationstep.SkipNoDestination,
+			automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
+			automationstep.SkipNoEnrollmentKey, automationstep.SkipCycle, automationstep.SkipActiveEnrollment, automationstep.SkipOnce,
+			automationstep.SkipCooldown, automationstep.SkipEnrollmentCeiling, automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger,
+			automationstep.SkipNoMembers, automationstep.SkipNoSystemSender, automationstep.SkipNotifyCap, automationstep.SkipRenderFailed:
+			// a send's, an Enroll step's or a Notify's reason, which no Set field step records
+		}
+	}
+	return out
+}
+
+// notifySkipped is a Notify step's skips by reason; a reason it never records counts for none.
+func notifySkipped(by map[automationstep.SkipReason]int) NotifySkipped {
+	var out NotifySkipped
+	for reason, n := range by {
+		switch reason {
+		case automationstep.SkipNoMembers:
+			out.NoMembers += n
+		case automationstep.SkipNotifyCap:
+			out.NotifyCap += n
+		case automationstep.SkipNoSystemSender:
+			out.NoSystemSender += n
+		case automationstep.SkipRenderFailed:
+			out.RenderFailed += n
+		case automationstep.SkipSuppressed, automationstep.SkipUnsubscribedEverything, automationstep.SkipUnsubscribedSource,
+			automationstep.SkipControlGroup, automationstep.SkipUnconfirmed, automationstep.SkipNoDestination,
+			automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
+			automationstep.SkipNoEnrollmentKey, automationstep.SkipCycle, automationstep.SkipActiveEnrollment, automationstep.SkipOnce,
+			automationstep.SkipCooldown, automationstep.SkipEnrollmentCeiling, automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger,
+			automationstep.SkipNoProperty, automationstep.SkipTypeMismatch, automationstep.SkipNoField:
+			// a send's, an Enroll step's or a Set field's reason, which no Notify step records
+		}
+	}
+	return out
 }
 
 // wentOnByStep counts the Automation's Enrollments that went on at once from a Wait until (ADR

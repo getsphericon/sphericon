@@ -14863,6 +14863,37 @@
         "type": "object",
         "description": "The version an answer was made at, in the `Sphericon-Version` header (ADR 0222): the one the\nrequest named, otherwise the one its credential pinned, otherwise the current one. A middleware\nwrites it before the handler runs, so it is optional here and no handler sets it."
       },
+      "ApplyTagAction": {
+        "type": "object",
+        "required": ["type", "tag"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["apply_tag"]
+          },
+          "tag": {
+            "type": "string",
+            "description": "The Tag's name"
+          }
+        },
+        "description": "An Action that applies a Tag to the Contact"
+      },
+      "ApplyTagActionInput": {
+        "type": "object",
+        "required": ["type", "tag"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["apply_tag"]
+          },
+          "tag": {
+            "type": "string",
+            "description": "The Tag's name, trimmed: a name blank once trimmed is refused"
+          }
+        },
+        "description": "An Action that applies a Tag, as a request writes it",
+        "additionalProperties": false
+      },
       "ApplyTagInput": {
         "type": "object",
         "required": ["name"],
@@ -15021,7 +15052,8 @@
           "webhookDisabled",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
-          "postalAddressMissing"
+          "postalAddressMissing",
+          "notifyCapReached"
         ],
         "description": "What a Needs attention item is about"
       },
@@ -15305,6 +15337,7 @@
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "postalAddressMissing",
+          "notifyCapReached",
           "workspaceSuspended",
           "staffHold"
         ],
@@ -16110,6 +16143,87 @@
           }
         ]
       },
+      "AutomationEnrollFigures": {
+        "type": "object",
+        "required": ["stepId", "done", "skippedTotal", "skipped"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Enroll step's id, the same in every version"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step made in the target"
+          },
+          "skippedTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Entries the Step skipped, the sum of `skipped`"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/AutomationEnrollSkippedCounts",
+            "description": "The skipped entries by reason"
+          }
+        },
+        "description": "What one Enroll step did in the current period, over every version that had it"
+      },
+      "AutomationEnrollSkippedCounts": {
+        "type": "object",
+        "required": [
+          "noEnrollmentKey",
+          "cycle",
+          "activeEnrollment",
+          "once",
+          "cooldown",
+          "enrollmentCeiling",
+          "inactiveTarget",
+          "dateTrigger"
+        ],
+        "properties": {
+          "noEnrollmentKey": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The entry was refused as no key: the Event copied lacks the property the target's Enrollment key names"
+          },
+          "cycle": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The enrolling Enrollment's chain already passed through the target"
+          },
+          "activeEnrollment": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact had an active Enrollment in the target"
+          },
+          "once": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact had been enrolled in the target before, under its `once` Entry policy"
+          },
+          "cooldown": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact's previous Enrollment in the target began sooner than its cooldown"
+          },
+          "enrollmentCeiling": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day"
+          },
+          "inactiveTarget": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The target was inactive or archived, so no entry check was made"
+          },
+          "dateTrigger": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made"
+          }
+        },
+        "description": "How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target."
+      },
       "AutomationEnrolledWebhookEvent": {
         "type": "object",
         "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
@@ -16364,6 +16478,58 @@
           }
         ]
       },
+      "AutomationNotifyFigures": {
+        "type": "object",
+        "required": ["stepId", "done", "skippedTotal", "skipped"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Notify step's id, the same in every version"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments whose Notice the Step queued"
+          },
+          "skippedTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step skipped, the sum of `skipped`"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/AutomationNotifySkippedCounts",
+            "description": "The skips by reason"
+          }
+        },
+        "description": "What one Notify step did in the current period, over every version that had it"
+      },
+      "AutomationNotifySkippedCounts": {
+        "type": "object",
+        "required": ["noMembers", "notifyCap", "noSystemSender", "renderFailed"],
+        "properties": {
+          "noMembers": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Every Member the Step names had left the Workspace"
+          },
+          "notifyCap": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Workspace's hourly cap of Notices was reached"
+          },
+          "noSystemSender": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Instance has no outbound mail, so no System sender"
+          },
+          "renderFailed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The text could not be rendered with the Contact's data"
+          }
+        },
+        "description": "How many times a Notify step was skipped, by reason"
+      },
       "AutomationPath": {
         "type": "object",
         "required": ["id", "steps"],
@@ -16527,6 +16693,9 @@
           "versionSteps",
           "paths",
           "waitUntilSteps",
+          "enrollSteps",
+          "setFieldSteps",
+          "notifySteps",
           "splits"
         ],
         "properties": {
@@ -16613,6 +16782,27 @@
               "$ref": "#/components/schemas/AutomationWaitUntilFigures"
             },
             "description": "Each Wait until by its Step id, summed over every version that had it: the enrollments that\nleft it in the current period without waiting, because its date had no moment ahead within 366\ndays (ADR 0126). In Step id order: one entry per Wait until any enrollment left so, so one that\nevery enrollment waited on has none"
+          },
+          "enrollSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationEnrollFigures"
+            },
+            "description": "Each Enroll step by its Step id, summed over every version that had it: the Enrollments it\nmade and the entries it skipped, by reason, counted in the current period on the moment the\nEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step any\nEnrollment left in the period."
+          },
+          "setFieldSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationSetFieldFigures"
+            },
+            "description": "Each Set field step by its Step id, summed over every version that had it: the Enrollments it\nwrote for and those it skipped, by reason, counted in the current period on the moment the\nEnrollment left the Step (ADR 0125). In Step id order: one entry per Set field step any\nEnrollment left in the period."
+          },
+          "notifySteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationNotifyFigures"
+            },
+            "description": "Each Notify step by its Step id, summed over every version that had it: the Enrollments whose\nNotice it queued and those it skipped, by reason, counted in the current period on the moment\nthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any\nEnrollment left in the period."
           },
           "splits": {
             "type": "array",
@@ -16735,6 +16925,9 @@
             "versionSteps": [],
             "paths": [],
             "waitUntilSteps": [],
+            "enrollSteps": [],
+            "setFieldSteps": [],
+            "notifySteps": [],
             "splits": []
           }
         ]
@@ -16951,6 +17144,53 @@
         },
         "description": "One Report day of an automation's results"
       },
+      "AutomationSetFieldFigures": {
+        "type": "object",
+        "required": ["stepId", "done", "skippedTotal", "skipped"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Set field step's id, the same in every version"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step wrote the field for, or cleared it"
+          },
+          "skippedTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step skipped, the sum of `skipped`"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/AutomationSetFieldSkippedCounts",
+            "description": "The skips by reason"
+          }
+        },
+        "description": "What one Set field step did in the current period, over every version that had it"
+      },
+      "AutomationSetFieldSkippedCounts": {
+        "type": "object",
+        "required": ["noProperty", "typeMismatch", "noField"],
+        "properties": {
+          "noProperty": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The `event` the Enrollment began with lacked the property"
+          },
+          "typeMismatch": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The field's type does not read the value copied"
+          },
+          "noField": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The field is gone from the catalogue, or its type changed since the version was published"
+          }
+        },
+        "description": "How many times a Set field step was skipped, by reason"
+      },
       "AutomationSkippedCounts": {
         "type": "object",
         "required": [
@@ -17113,6 +17353,15 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStep"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStep"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStep"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStep"
           }
         ],
         "discriminator": {
@@ -17129,7 +17378,10 @@
             "end": "#/components/schemas/EndStep",
             "branch": "#/components/schemas/BranchStep",
             "split": "#/components/schemas/SplitStep",
-            "wait_for_event": "#/components/schemas/WaitForEventStep"
+            "wait_for_event": "#/components/schemas/WaitForEventStep",
+            "enroll": "#/components/schemas/EnrollStep",
+            "set_field": "#/components/schemas/SetFieldStep",
+            "notify": "#/components/schemas/NotifyStep"
           }
         },
         "description": "One Step of an automation, by `type`"
@@ -17230,6 +17482,15 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStepInput"
           }
         ],
         "discriminator": {
@@ -17246,7 +17507,10 @@
             "end": "#/components/schemas/EndStepInput",
             "branch": "#/components/schemas/BranchStepInput",
             "split": "#/components/schemas/SplitStepInput",
-            "wait_for_event": "#/components/schemas/WaitForEventStepInput"
+            "wait_for_event": "#/components/schemas/WaitForEventStepInput",
+            "enroll": "#/components/schemas/EnrollStepInput",
+            "set_field": "#/components/schemas/SetFieldStepInput",
+            "notify": "#/components/schemas/NotifyStepInput"
           }
         },
         "description": "One Step of an automation, by `type`, as a request writes it. A field of another kind is refused."
@@ -21157,6 +21421,7 @@
           "complainedAt",
           "openedAt",
           "clickedAt",
+          "unsubscribedAt",
           "captured",
           "tracked",
           "trackingDecidedAt",
@@ -21348,6 +21613,17 @@
               }
             ],
             "description": "When the contact first clicked a link of the message (a person, not a mail client)"
+          },
+          "unsubscribedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the contact first opted out by a link in the message, null when they did not"
           },
           "captured": {
             "type": "boolean",
@@ -26151,6 +26427,76 @@
         },
         "description": "The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.` and `telegram.` siblings"
       },
+      "EnrollAction": {
+        "type": "object",
+        "required": ["type", "automationId"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["enroll"]
+          },
+          "automationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation to enroll the Contact in"
+          }
+        },
+        "description": "An Action that enrolls the Contact in an Automation's live version, once ever"
+      },
+      "EnrollActionInput": {
+        "type": "object",
+        "required": ["type", "automationId"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["enroll"]
+          },
+          "automationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation to enroll the Contact in"
+          }
+        },
+        "description": "An Action that enrolls the Contact in an Automation, as a request writes it",
+        "additionalProperties": false
+      },
+      "EnrollStep": {
+        "type": "object",
+        "required": ["id", "type", "automationId"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["enroll"]
+          },
+          "automationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation to enroll the Contact in"
+          }
+        },
+        "description": "A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and meets the target's own entry checks: a refused entry skips the Step with its reason and the Enrollment goes on."
+      },
+      "EnrollStepInput": {
+        "type": "object",
+        "required": ["type", "automationId"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["enroll"]
+          },
+          "automationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation to enroll the Contact in"
+          }
+        },
+        "description": "A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the Automation itself and one the Workspace does not have, and Publish one that is archived.",
+        "additionalProperties": false
+      },
       "EnrollmentFailure": {
         "type": "object",
         "required": ["kind"],
@@ -27160,6 +27506,76 @@
         "type": "string",
         "enum": ["link", "image", "http"],
         "description": "What uses a host: a message's link or image, or an HTTP call"
+      },
+      "HttpAction": {
+        "type": "object",
+        "required": ["type", "id", "body", "headers", "hasSecret"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["http"]
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id. Send it back on edit so the Action keeps its secrets."
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped"
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationHttpHeader"
+            },
+            "description": "The request headers, only the names are returned"
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored"
+          }
+        },
+        "description": "An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret\nare secrets: never read back."
+      },
+      "HttpActionInput": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["http"]
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id. Assigned on save; send it back on edit so the Action keeps its secrets."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https."
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationHttpHeaderInput"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 request headers"
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/SigningSecret",
+            "description": "Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret."
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save"
+          }
+        },
+        "description": "An Action that POSTs a JSON body to a URL, as a request writes it",
+        "additionalProperties": false
       },
       "HttpBodyDropped": {
         "type": "string",
@@ -28931,6 +29347,112 @@
         "minLength": 1,
         "description": "A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)"
       },
+      "NotifyAction": {
+        "type": "object",
+        "required": ["type", "membershipIds", "text"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["notify"]
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The Memberships to mail, one to ten, as saved: one of a Member who left is still listed"
+          },
+          "text": {
+            "type": "string",
+            "description": "The author's text, Liquid in plain text that names the Contact's fields and `event`",
+            "x-untrusted": true
+          }
+        },
+        "description": "An Action that mails chosen Members of the Workspace a Notice about the Contact, from the\nSystem sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The\nrecipients are Memberships, never addresses: a Member who left the Workspace stops getting it.\nOver the Workspace's hourly cap, with no Member left, with no System sender or with a text that\ncannot be rendered with the Contact's data, the Action is skipped, with `notify_cap`,\n`no_members`, `no_system_sender` or `render_failed`."
+      },
+      "NotifyActionInput": {
+        "type": "object",
+        "required": ["type", "membershipIds", "text"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["notify"]
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A\nMembership that is not the Workspace's is refused, so a draft naming a Member who left must\ndrop them before it is saved again."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's\nfields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is\nrefused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never\na link."
+          }
+        },
+        "description": "An Action that notifies Members, as a request writes it",
+        "additionalProperties": false
+      },
+      "NotifyStep": {
+        "type": "object",
+        "required": ["id", "type", "membershipIds", "text"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["notify"]
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The Memberships to mail, one to ten, as saved: one of a Member who left is still listed"
+          },
+          "text": {
+            "type": "string",
+            "description": "The author's text, Liquid in plain text that names the Contact's fields and `event`",
+            "x-untrusted": true
+          }
+        },
+        "description": "A Step that mails chosen Members of the Workspace a Notice about the Contact, from the System sender, in a fixed frame that names the Automation, the Contact and links to the Contact (ADR 0125). It is a Rule's Notify Action with the Step's id beside it. The Notice is queued with the Enrollment's move and delivered off it: an exit right after the Step cannot recall it and a failed delivery never fails the Enrollment. Over the Workspace's hourly cap, with no Member left or with no System sender, the Step is skipped with `notify_cap`, `no_members` or `no_system_sender`; where the text cannot be rendered with the Contact's data (it goes past what a render may do), with `render_failed`. The Enrollment goes on in every case."
+      },
+      "NotifyStepInput": {
+        "type": "object",
+        "required": ["type", "membershipIds", "text"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["notify"]
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A Membership that is not the Workspace's is refused, so a draft naming a Member who left must drop them before it is saved again."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never a link."
+          }
+        },
+        "description": "A Step that notifies Members, as a request writes it",
+        "additionalProperties": false
+      },
       "NumberOperator": {
         "type": "string",
         "enum": ["gt", "gte", "lt", "lte"],
@@ -29425,6 +29947,15 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStep"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStep"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStep"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStep"
           }
         ],
         "discriminator": {
@@ -29441,6 +29972,9 @@
             "end": "#/components/schemas/EndStep",
             "split": "#/components/schemas/SplitStep",
             "wait_for_event": "#/components/schemas/WaitForEventStep",
+            "enroll": "#/components/schemas/EnrollStep",
+            "set_field": "#/components/schemas/SetFieldStep",
+            "notify": "#/components/schemas/NotifyStep",
             "branch": "#/components/schemas/BranchStep"
           }
         },
@@ -29484,6 +30018,15 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStepInput"
           }
         ],
         "discriminator": {
@@ -29500,6 +30043,9 @@
             "end": "#/components/schemas/EndStepInput",
             "split": "#/components/schemas/SplitStepInput",
             "wait_for_event": "#/components/schemas/WaitForEventStepInput",
+            "enroll": "#/components/schemas/EnrollStepInput",
+            "set_field": "#/components/schemas/SetFieldStepInput",
+            "notify": "#/components/schemas/NotifyStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }
         },
@@ -30290,6 +30836,37 @@
         "maxLength": 35,
         "description": "A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and\nnumbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400)."
       },
+      "RemoveTagAction": {
+        "type": "object",
+        "required": ["type", "tag"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["remove_tag"]
+          },
+          "tag": {
+            "type": "string",
+            "description": "The Tag's name"
+          }
+        },
+        "description": "An Action that removes a Tag from the Contact"
+      },
+      "RemoveTagActionInput": {
+        "type": "object",
+        "required": ["type", "tag"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["remove_tag"]
+          },
+          "tag": {
+            "type": "string",
+            "description": "The Tag's name, trimmed: a name blank once trimmed is refused"
+          }
+        },
+        "description": "An Action that removes a Tag, as a request writes it",
+        "additionalProperties": false
+      },
       "RemoveTagStep": {
         "type": "object",
         "required": ["id", "type", "tag"],
@@ -30427,106 +31004,73 @@
       },
       "RuleAction": {
         "type": "object",
-        "required": ["type"],
-        "properties": {
-          "type": {
-            "$ref": "#/components/schemas/RuleActionType",
-            "description": "Action kind"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ApplyTagAction"
           },
-          "tag": {
-            "type": "string",
-            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)"
+          {
+            "$ref": "#/components/schemas/RemoveTagAction"
           },
-          "automationId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "Automation to enroll the Contact in, once ever (enroll_automation)"
+          {
+            "$ref": "#/components/schemas/EnrollAction"
           },
-          "id": {
-            "type": "string",
-            "description": "Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets."
+          {
+            "$ref": "#/components/schemas/HttpAction"
           },
-          "url": {
-            "type": "string",
-            "description": "URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https."
+          {
+            "$ref": "#/components/schemas/NotifyAction"
           },
-          "headers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AutomationHttpHeader"
-            },
-            "maxItems": 5,
-            "description": "Up to 5 request headers (http actions). On read, only the names are returned."
-          },
-          "body": {
-            "type": "string",
-            "description": "Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/SigningSecret",
-            "description": "Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret."
-          },
-          "clearSecret": {
-            "type": "boolean",
-            "description": "Remove the signing secret on save (http actions)"
-          },
-          "hasSecret": {
-            "type": "boolean",
-            "description": "Whether a signing secret is stored (http actions, read only)"
+          {
+            "$ref": "#/components/schemas/SetFieldAction"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "apply_tag": "#/components/schemas/ApplyTagAction",
+            "remove_tag": "#/components/schemas/RemoveTagAction",
+            "enroll": "#/components/schemas/EnrollAction",
+            "http": "#/components/schemas/HttpAction",
+            "notify": "#/components/schemas/NotifyAction",
+            "set_field": "#/components/schemas/SetFieldAction"
           }
         },
-        "description": "One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call."
+        "description": "One Action of a Rule, run in order when the Rule fires, by `type`"
       },
       "RuleActionInput": {
         "type": "object",
-        "required": ["type"],
-        "properties": {
-          "type": {
-            "$ref": "#/components/schemas/RuleActionType",
-            "description": "Action kind"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ApplyTagActionInput"
           },
-          "tag": {
-            "type": "string",
-            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)"
+          {
+            "$ref": "#/components/schemas/RemoveTagActionInput"
           },
-          "automationId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "Automation to enroll the Contact in, once ever (enroll_automation)"
+          {
+            "$ref": "#/components/schemas/EnrollActionInput"
           },
-          "id": {
-            "type": "string",
-            "description": "Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets."
+          {
+            "$ref": "#/components/schemas/HttpActionInput"
           },
-          "url": {
-            "type": "string",
-            "description": "URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https."
+          {
+            "$ref": "#/components/schemas/NotifyActionInput"
           },
-          "headers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AutomationHttpHeaderInput"
-            },
-            "maxItems": 5,
-            "description": "Up to 5 request headers (http actions). On read, only the names are returned."
-          },
-          "body": {
-            "type": "string",
-            "description": "Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/SigningSecret",
-            "description": "Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret."
-          },
-          "clearSecret": {
-            "type": "boolean",
-            "description": "Remove the signing secret on save (http actions)"
-          },
-          "hasSecret": {
-            "type": "boolean",
-            "description": "Whether a signing secret is stored (http actions, read only)"
+          {
+            "$ref": "#/components/schemas/SetFieldActionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "apply_tag": "#/components/schemas/ApplyTagActionInput",
+            "remove_tag": "#/components/schemas/RemoveTagActionInput",
+            "enroll": "#/components/schemas/EnrollActionInput",
+            "http": "#/components/schemas/HttpActionInput",
+            "notify": "#/components/schemas/NotifyActionInput",
+            "set_field": "#/components/schemas/SetFieldActionInput"
           }
         },
-        "description": "One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.",
-        "additionalProperties": false
+        "description": "One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused."
       },
       "RuleActionResult": {
         "type": "object",
@@ -30555,7 +31099,7 @@
       },
       "RuleActionType": {
         "type": "string",
-        "enum": ["apply_tag", "remove_tag", "enroll_automation", "http"],
+        "enum": ["apply_tag", "remove_tag", "enroll", "http", "notify", "set_field"],
         "description": "Kind of Rule action"
       },
       "RuleActivityState": {
@@ -32574,6 +33118,315 @@
         ],
         "additionalProperties": false
       },
+      "SetFieldAction": {
+        "type": "object",
+        "required": ["type", "field", "value"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["set_field"]
+          },
+          "field": {
+            "type": "string",
+            "description": "The Custom field's key, one of the Workspace's catalogue"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SetFieldValue",
+            "description": "What it writes"
+          }
+        },
+        "description": "An Action that gives one Custom field of the Contact a value, or clears it. It never creates a\nCustom field and never writes a core attribute."
+      },
+      "SetFieldActionInput": {
+        "type": "object",
+        "required": ["type", "field", "value"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["set_field"]
+          },
+          "field": {
+            "type": "string",
+            "description": "The Custom field's key, one of the Workspace's catalogue"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SetFieldValueInput",
+            "description": "What it writes"
+          }
+        },
+        "description": "An Action that sets a Custom field, as a request writes it. A key the catalogue has no field\nof, and a literal the field's type does not read, are refused.",
+        "additionalProperties": false
+      },
+      "SetFieldClear": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["clear"]
+          }
+        },
+        "description": "A Set field that removes the Custom field's value from the Contact"
+      },
+      "SetFieldClearInput": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["clear"]
+          }
+        },
+        "description": "A Set field that removes the value, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldLiteral": {
+        "type": "object",
+        "required": ["kind", "value"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["literal"]
+          },
+          "value": {
+            "description": "The value to write, as the author saved it",
+            "x-untrusted": true
+          }
+        },
+        "description": "A Set field's literal: a JSON value the Custom field's type reads. A boolean field reads a\nboolean, a number field a number, a string field a string and a datetime field a string in an\nISO form; a value of another type, an object, a list and null are refused on save."
+      },
+      "SetFieldLiteralInput": {
+        "type": "object",
+        "required": ["kind", "value"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["literal"]
+          },
+          "value": {
+            "description": "The value to write: a JSON value the Custom field's type reads, with no coercion (`\"42\"` is\nno number)"
+          }
+        },
+        "description": "A Set field's literal, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldProperty": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/RulePropertySource",
+            "description": "Whose property it is"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field that copies one property of an Event: whose it is in `subject`, its key in a field\nof its own, so a key holding a dot is one key. A Rule admits only the Event it fired on. Where\nthe Event lacks the property, the Action is skipped with `no_property`; where the Custom\nfield's type does not read the value, with `type_mismatch`; where the field is gone from the\ncatalogue, with `no_field`."
+      },
+      "SetFieldPropertyInput": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/RulePropertySourceInput",
+            "description": "Whose property it is: a Rule admits only `trigger`, the Event it fired on"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field that copies one property of an Event, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldStep": {
+        "type": "object",
+        "required": ["id", "type", "field", "value"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["set_field"]
+          },
+          "field": {
+            "type": "string",
+            "description": "The Custom field's key, one of the Workspace's catalogue"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SetFieldStepValue",
+            "description": "What it writes"
+          }
+        },
+        "description": "A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor's and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, the Event a Wait for event arrived on, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case."
+      },
+      "SetFieldStepInput": {
+        "type": "object",
+        "required": ["type", "field", "value"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["set_field"]
+          },
+          "field": {
+            "type": "string",
+            "description": "The Custom field's key, one of the Workspace's catalogue"
+          },
+          "value": {
+            "$ref": "#/components/schemas/SetFieldStepValueInput",
+            "description": "What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's response (`http`)"
+          }
+        },
+        "description": "A Step that sets a Custom field, as a request writes it. A key the catalogue has no field of, and a literal the field's type does not read, are refused.",
+        "additionalProperties": false
+      },
+      "SetFieldStepProperty": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/StepPropertySource",
+            "description": "Whose property it is"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, of the Event an earlier Wait for event arrived on, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`."
+      },
+      "SetFieldStepPropertyInput": {
+        "type": "object",
+        "required": ["kind", "subject", "key"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "subject": {
+            "$ref": "#/components/schemas/StepPropertySourceInput",
+            "description": "Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)"
+          },
+          "key": {
+            "type": "string",
+            "description": "The property's key"
+          }
+        },
+        "description": "A Set field Step's copy of one property, as a request writes it",
+        "additionalProperties": false
+      },
+      "SetFieldStepValue": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteral"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClear"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepProperty"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteral",
+            "clear": "#/components/schemas/SetFieldClear",
+            "property": "#/components/schemas/SetFieldStepProperty"
+          }
+        },
+        "description": "What a Set field Step writes, by `kind`: a literal, nothing (a clear) or a copy of one property"
+      },
+      "SetFieldStepValueInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteralInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClearInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepPropertyInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteralInput",
+            "clear": "#/components/schemas/SetFieldClearInput",
+            "property": "#/components/schemas/SetFieldStepPropertyInput"
+          }
+        },
+        "description": "What a Set field Step writes, by `kind`, as a request writes it"
+      },
+      "SetFieldValue": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteral"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClear"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldProperty"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteral",
+            "clear": "#/components/schemas/SetFieldClear",
+            "property": "#/components/schemas/SetFieldProperty"
+          }
+        },
+        "description": "What a Set field writes, by `kind`: a literal, nothing (a clear) or a copy of one property of an Event"
+      },
+      "SetFieldValueInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SetFieldLiteralInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldClearInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldPropertyInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "literal": "#/components/schemas/SetFieldLiteralInput",
+            "clear": "#/components/schemas/SetFieldClearInput",
+            "property": "#/components/schemas/SetFieldPropertyInput"
+          }
+        },
+        "description": "What a Set field writes, by `kind`, as a request writes it"
+      },
       "SetTrackingDomainInput": {
         "type": "object",
         "required": ["host"],
@@ -33883,6 +34736,15 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStep"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStep"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStep"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStep"
           }
         ],
         "discriminator": {
@@ -33898,6 +34760,9 @@
             "http": "#/components/schemas/HttpStep",
             "end": "#/components/schemas/EndStep",
             "wait_for_event": "#/components/schemas/WaitForEventStep",
+            "enroll": "#/components/schemas/EnrollStep",
+            "set_field": "#/components/schemas/SetFieldStep",
+            "notify": "#/components/schemas/NotifyStep",
             "split": "#/components/schemas/SplitStep",
             "branch": "#/components/schemas/BranchStep"
           }
@@ -33942,6 +34807,15 @@
           },
           {
             "$ref": "#/components/schemas/WaitForEventStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/EnrollStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/SetFieldStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/NotifyStepInput"
           }
         ],
         "discriminator": {
@@ -33957,6 +34831,9 @@
             "http": "#/components/schemas/HttpStepInput",
             "end": "#/components/schemas/EndStepInput",
             "wait_for_event": "#/components/schemas/WaitForEventStepInput",
+            "enroll": "#/components/schemas/EnrollStepInput",
+            "set_field": "#/components/schemas/SetFieldStepInput",
+            "notify": "#/components/schemas/NotifyStepInput",
             "split": "#/components/schemas/SplitStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }
@@ -34114,6 +34991,52 @@
         "maxLength": 64,
         "pattern": "^[a-z][a-z0-9_]*$",
         "description": "The name of a Wait for event (ADR 0136) or an HTTP step (ADR 0161), which later Steps read what\nit kept by, as `awaited.<name>` or `http.<name>`: lower-case letters, digits and underscores,\nstarting with a letter. It belongs to one Step id across every version of its Automation, and no\nother Wait for event or HTTP step there holds it."
+      },
+      "StepPropertySource": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TriggerSource"
+          },
+          {
+            "$ref": "#/components/schemas/AwaitedSource"
+          },
+          {
+            "$ref": "#/components/schemas/HttpSource"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "trigger": "#/components/schemas/TriggerSource",
+            "awaited": "#/components/schemas/AwaitedSource",
+            "http": "#/components/schemas/HttpSource"
+          }
+        },
+        "description": "Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one\nan earlier Wait for event arrived on, or the body an earlier HTTP step answered with"
+      },
+      "StepPropertySourceInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TriggerSourceInput"
+          },
+          {
+            "$ref": "#/components/schemas/AwaitedSourceInput"
+          },
+          {
+            "$ref": "#/components/schemas/HttpSourceInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "trigger": "#/components/schemas/TriggerSourceInput",
+            "awaited": "#/components/schemas/AwaitedSourceInput",
+            "http": "#/components/schemas/HttpSourceInput"
+          }
+        },
+        "description": "Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one\nan earlier Wait for event arrived on, or the body an earlier HTTP step answered with"
       },
       "SuppressionChannel": {
         "type": "string",

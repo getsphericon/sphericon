@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -169,7 +170,7 @@ func (h *httpStepHarness) stepper() *automations.StepExecution {
 }
 
 func (h *httpStepHarness) worker(allow webhook.Allowlist) *jobs.RunHTTPStepWorker {
-	steps := automations.NewStepExecution(h.Bus, newMod(h.TestEnv, resolvingTo(h.sender)), testhelper.Module[*contacts.Module](h.TestEnv), noFence, h.cipher,
+	steps := automations.NewStepExecution(h.Bus, newMod(h.TestEnv, resolvingTo(h.sender)), testhelper.Module[*contacts.Module](h.TestEnv), testhelper.Module[*notifies.Module](h.TestEnv), noFence, h.cipher,
 		h.rcv.routed(webhook.NewClientAllowing(2*time.Second, allow)), func() time.Time { return h.clock })
 	return jobs.NewRunHTTPStepWorker(h.Unscoped, steps, lowestDraw)
 }

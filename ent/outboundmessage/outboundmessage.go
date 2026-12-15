@@ -79,6 +79,8 @@ const (
 	FieldOpenedAt = "opened_at"
 	// FieldClickedAt holds the string denoting the clicked_at field in the database.
 	FieldClickedAt = "clicked_at"
+	// FieldUnsubscribedAt holds the string denoting the unsubscribed_at field in the database.
+	FieldUnsubscribedAt = "unsubscribed_at"
 	// FieldCaptured holds the string denoting the captured field in the database.
 	FieldCaptured = "captured"
 	// FieldTracked holds the string denoting the tracked field in the database.
@@ -245,6 +247,7 @@ var Columns = []string{
 	FieldUndeliveredCode,
 	FieldOpenedAt,
 	FieldClickedAt,
+	FieldUnsubscribedAt,
 	FieldCaptured,
 	FieldTracked,
 	FieldTrackingDecidedAt,
@@ -563,6 +566,11 @@ func ByOpenedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByClickedAt orders the results by the clicked_at field.
 func ByClickedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldClickedAt, opts...).ToFunc()
+}
+
+// ByUnsubscribedAt orders the results by the unsubscribed_at field.
+func ByUnsubscribedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUnsubscribedAt, opts...).ToFunc()
 }
 
 // ByCaptured orders the results by the captured field.
