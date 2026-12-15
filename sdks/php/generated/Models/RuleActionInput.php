@@ -2,18 +2,18 @@
 
 namespace Sphericon\Generated\Models;
 
+use Microsoft\Kiota\Abstractions\Serialization\ComposedTypeWrapper;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
 use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
 use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
-use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+ * Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput
 */
-class RuleActionInput implements BackedModel, Parsable 
+class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -33,19 +33,35 @@ class RuleActionInput implements BackedModel, Parsable
      * @return RuleActionInput
     */
     public static function createFromDiscriminatorValue(ParseNode $parseNode): RuleActionInput {
-        return new RuleActionInput();
+        $result = new RuleActionInput();
+        $mappingValueNode = $parseNode->getChildNode("type");
+        if ($mappingValueNode !== null) {
+            $mappingValue = $mappingValueNode->getStringValue();
+            if ('apply_tag' === $mappingValue) {
+                $result->setApplyTagActionInput(new ApplyTagActionInput());
+            } else if ('enroll' === $mappingValue) {
+                $result->setEnrollActionInput(new EnrollActionInput());
+            } else if ('http' === $mappingValue) {
+                $result->setHttpActionInput(new HttpActionInput());
+            } else if ('notify' === $mappingValue) {
+                $result->setNotifyActionInput(new NotifyActionInput());
+            } else if ('remove_tag' === $mappingValue) {
+                $result->setRemoveTagActionInput(new RemoveTagActionInput());
+            }
+        }
+        return $result;
     }
 
     /**
-     * Gets the automationId property value. Automation to enroll the Contact in, once ever (enroll_automation)
-     * @return string|null
+     * Gets the ApplyTagActionInput property value. Composed type representation for type ApplyTagActionInput
+     * @return ApplyTagActionInput|null
     */
-    public function getAutomationId(): ?string {
-        $val = $this->getBackingStore()->get('automationId');
-        if (is_null($val) || is_string($val)) {
+    public function getApplyTagActionInput(): ?ApplyTagActionInput {
+        $val = $this->getBackingStore()->get('applyTagActionInput');
+        if (is_null($val) || $val instanceof ApplyTagActionInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'automationId'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'applyTagActionInput'");
     }
 
     /**
@@ -57,27 +73,15 @@ class RuleActionInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the body property value. Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-     * @return string|null
+     * Gets the EnrollActionInput property value. Composed type representation for type EnrollActionInput
+     * @return EnrollActionInput|null
     */
-    public function getBody(): ?string {
-        $val = $this->getBackingStore()->get('body');
-        if (is_null($val) || is_string($val)) {
+    public function getEnrollActionInput(): ?EnrollActionInput {
+        $val = $this->getBackingStore()->get('enrollActionInput');
+        if (is_null($val) || $val instanceof EnrollActionInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'body'");
-    }
-
-    /**
-     * Gets the clearSecret property value. Remove the signing secret on save (http actions)
-     * @return bool|null
-    */
-    public function getClearSecret(): ?bool {
-        $val = $this->getBackingStore()->get('clearSecret');
-        if (is_null($val) || is_bool($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'clearSecret'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'enrollActionInput'");
     }
 
     /**
@@ -85,105 +89,54 @@ class RuleActionInput implements BackedModel, Parsable
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        $o = $this;
-        return  [
-            'automationId' => fn(ParseNode $n) => $o->setAutomationId($n->getStringValue()),
-            'body' => fn(ParseNode $n) => $o->setBody($n->getStringValue()),
-            'clearSecret' => fn(ParseNode $n) => $o->setClearSecret($n->getBooleanValue()),
-            'hasSecret' => fn(ParseNode $n) => $o->setHasSecret($n->getBooleanValue()),
-            'headers' => fn(ParseNode $n) => $o->setHeaders($n->getCollectionOfObjectValues([AutomationHttpHeaderInput::class, 'createFromDiscriminatorValue'])),
-            'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'secret' => fn(ParseNode $n) => $o->setSecret($n->getStringValue()),
-            'tag' => fn(ParseNode $n) => $o->setTag($n->getStringValue()),
-            'type' => fn(ParseNode $n) => $o->setType($n->getEnumValue(RuleActionType::class)),
-            'url' => fn(ParseNode $n) => $o->setUrl($n->getStringValue()),
-        ];
+        if ($this->getApplyTagActionInput() !== null) {
+            return $this->getApplyTagActionInput()->getFieldDeserializers();
+        } else if ($this->getEnrollActionInput() !== null) {
+            return $this->getEnrollActionInput()->getFieldDeserializers();
+        } else if ($this->getHttpActionInput() !== null) {
+            return $this->getHttpActionInput()->getFieldDeserializers();
+        } else if ($this->getNotifyActionInput() !== null) {
+            return $this->getNotifyActionInput()->getFieldDeserializers();
+        } else if ($this->getRemoveTagActionInput() !== null) {
+            return $this->getRemoveTagActionInput()->getFieldDeserializers();
+        }
+        return [];
     }
 
     /**
-     * Gets the hasSecret property value. Whether a signing secret is stored (http actions, read only)
-     * @return bool|null
+     * Gets the HttpActionInput property value. Composed type representation for type HttpActionInput
+     * @return HttpActionInput|null
     */
-    public function getHasSecret(): ?bool {
-        $val = $this->getBackingStore()->get('hasSecret');
-        if (is_null($val) || is_bool($val)) {
+    public function getHttpActionInput(): ?HttpActionInput {
+        $val = $this->getBackingStore()->get('httpActionInput');
+        if (is_null($val) || $val instanceof HttpActionInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'hasSecret'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'httpActionInput'");
     }
 
     /**
-     * Gets the headers property value. Up to 5 request headers (http actions). On read, only the names are returned.
-     * @return array<AutomationHttpHeaderInput>|null
+     * Gets the NotifyActionInput property value. Composed type representation for type NotifyActionInput
+     * @return NotifyActionInput|null
     */
-    public function getHeaders(): ?array {
-        $val = $this->getBackingStore()->get('headers');
-        if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, AutomationHttpHeaderInput::class);
-            /** @var array<AutomationHttpHeaderInput>|null $val */
+    public function getNotifyActionInput(): ?NotifyActionInput {
+        $val = $this->getBackingStore()->get('notifyActionInput');
+        if (is_null($val) || $val instanceof NotifyActionInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'headers'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'notifyActionInput'");
     }
 
     /**
-     * Gets the id property value. Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-     * @return string|null
+     * Gets the RemoveTagActionInput property value. Composed type representation for type RemoveTagActionInput
+     * @return RemoveTagActionInput|null
     */
-    public function getId(): ?string {
-        $val = $this->getBackingStore()->get('id');
-        if (is_null($val) || is_string($val)) {
+    public function getRemoveTagActionInput(): ?RemoveTagActionInput {
+        $val = $this->getBackingStore()->get('removeTagActionInput');
+        if (is_null($val) || $val instanceof RemoveTagActionInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'id'");
-    }
-
-    /**
-     * Gets the secret property value. Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-     * @return string|null
-    */
-    public function getSecret(): ?string {
-        $val = $this->getBackingStore()->get('secret');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'secret'");
-    }
-
-    /**
-     * Gets the tag property value. Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-     * @return string|null
-    */
-    public function getTag(): ?string {
-        $val = $this->getBackingStore()->get('tag');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'tag'");
-    }
-
-    /**
-     * Gets the type property value. Action kind
-     * @return RuleActionType|null
-    */
-    public function getType(): ?RuleActionType {
-        $val = $this->getBackingStore()->get('type');
-        if (is_null($val) || $val instanceof RuleActionType) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'type'");
-    }
-
-    /**
-     * Gets the url property value. URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-     * @return string|null
-    */
-    public function getUrl(): ?string {
-        $val = $this->getBackingStore()->get('url');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'url'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'removeTagActionInput'");
     }
 
     /**
@@ -191,24 +144,25 @@ class RuleActionInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeStringValue('automationId', $this->getAutomationId());
-        $writer->writeStringValue('body', $this->getBody());
-        $writer->writeBooleanValue('clearSecret', $this->getClearSecret());
-        $writer->writeBooleanValue('hasSecret', $this->getHasSecret());
-        $writer->writeCollectionOfObjectValues('headers', $this->getHeaders());
-        $writer->writeStringValue('id', $this->getId());
-        $writer->writeStringValue('secret', $this->getSecret());
-        $writer->writeStringValue('tag', $this->getTag());
-        $writer->writeEnumValue('type', $this->getType());
-        $writer->writeStringValue('url', $this->getUrl());
+        if ($this->getApplyTagActionInput() !== null) {
+            $writer->writeObjectValue(null, $this->getApplyTagActionInput());
+        } else if ($this->getEnrollActionInput() !== null) {
+            $writer->writeObjectValue(null, $this->getEnrollActionInput());
+        } else if ($this->getHttpActionInput() !== null) {
+            $writer->writeObjectValue(null, $this->getHttpActionInput());
+        } else if ($this->getNotifyActionInput() !== null) {
+            $writer->writeObjectValue(null, $this->getNotifyActionInput());
+        } else if ($this->getRemoveTagActionInput() !== null) {
+            $writer->writeObjectValue(null, $this->getRemoveTagActionInput());
+        }
     }
 
     /**
-     * Sets the automationId property value. Automation to enroll the Contact in, once ever (enroll_automation)
-     * @param string|null $value Value to set for the automationId property.
+     * Sets the ApplyTagActionInput property value. Composed type representation for type ApplyTagActionInput
+     * @param ApplyTagActionInput|null $value Value to set for the ApplyTagActionInput property.
     */
-    public function setAutomationId(?string $value): void {
-        $this->getBackingStore()->set('automationId', $value);
+    public function setApplyTagActionInput(?ApplyTagActionInput $value): void {
+        $this->getBackingStore()->set('applyTagActionInput', $value);
     }
 
     /**
@@ -220,75 +174,35 @@ class RuleActionInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the body property value. Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-     * @param string|null $value Value to set for the body property.
+     * Sets the EnrollActionInput property value. Composed type representation for type EnrollActionInput
+     * @param EnrollActionInput|null $value Value to set for the EnrollActionInput property.
     */
-    public function setBody(?string $value): void {
-        $this->getBackingStore()->set('body', $value);
+    public function setEnrollActionInput(?EnrollActionInput $value): void {
+        $this->getBackingStore()->set('enrollActionInput', $value);
     }
 
     /**
-     * Sets the clearSecret property value. Remove the signing secret on save (http actions)
-     * @param bool|null $value Value to set for the clearSecret property.
+     * Sets the HttpActionInput property value. Composed type representation for type HttpActionInput
+     * @param HttpActionInput|null $value Value to set for the HttpActionInput property.
     */
-    public function setClearSecret(?bool $value): void {
-        $this->getBackingStore()->set('clearSecret', $value);
+    public function setHttpActionInput(?HttpActionInput $value): void {
+        $this->getBackingStore()->set('httpActionInput', $value);
     }
 
     /**
-     * Sets the hasSecret property value. Whether a signing secret is stored (http actions, read only)
-     * @param bool|null $value Value to set for the hasSecret property.
+     * Sets the NotifyActionInput property value. Composed type representation for type NotifyActionInput
+     * @param NotifyActionInput|null $value Value to set for the NotifyActionInput property.
     */
-    public function setHasSecret(?bool $value): void {
-        $this->getBackingStore()->set('hasSecret', $value);
+    public function setNotifyActionInput(?NotifyActionInput $value): void {
+        $this->getBackingStore()->set('notifyActionInput', $value);
     }
 
     /**
-     * Sets the headers property value. Up to 5 request headers (http actions). On read, only the names are returned.
-     * @param array<AutomationHttpHeaderInput>|null $value Value to set for the headers property.
+     * Sets the RemoveTagActionInput property value. Composed type representation for type RemoveTagActionInput
+     * @param RemoveTagActionInput|null $value Value to set for the RemoveTagActionInput property.
     */
-    public function setHeaders(?array $value): void {
-        $this->getBackingStore()->set('headers', $value);
-    }
-
-    /**
-     * Sets the id property value. Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-     * @param string|null $value Value to set for the id property.
-    */
-    public function setId(?string $value): void {
-        $this->getBackingStore()->set('id', $value);
-    }
-
-    /**
-     * Sets the secret property value. Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-     * @param string|null $value Value to set for the secret property.
-    */
-    public function setSecret(?string $value): void {
-        $this->getBackingStore()->set('secret', $value);
-    }
-
-    /**
-     * Sets the tag property value. Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-     * @param string|null $value Value to set for the tag property.
-    */
-    public function setTag(?string $value): void {
-        $this->getBackingStore()->set('tag', $value);
-    }
-
-    /**
-     * Sets the type property value. Action kind
-     * @param RuleActionType|null $value Value to set for the type property.
-    */
-    public function setType(?RuleActionType $value): void {
-        $this->getBackingStore()->set('type', $value);
-    }
-
-    /**
-     * Sets the url property value. URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-     * @param string|null $value Value to set for the url property.
-    */
-    public function setUrl(?string $value): void {
-        $this->getBackingStore()->set('url', $value);
+    public function setRemoveTagActionInput(?RemoveTagActionInput $value): void {
+        $this->getBackingStore()->set('removeTagActionInput', $value);
     }
 
 }

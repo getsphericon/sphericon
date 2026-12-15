@@ -75,7 +75,7 @@ func TestARuleOnARefusalOfTrackingFiresWhenOneIsRecorded(t *testing.T) {
 	rule, err := author.RulesCreate(t.Context(), &externalapi.CreateRuleInput{
 		Name:          "Ask again later",
 		TriggerEvents: []string{systemevent.EmailEngagementTrackingDenied},
-		Actions:       []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("refused-tracking")}},
+		Actions:       []externalapi.RuleActionInput{applyTagAction("refused-tracking")},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{ID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})

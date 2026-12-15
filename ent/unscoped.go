@@ -130,6 +130,8 @@ type Unscoped struct {
 	LegalDocumentVersion *LegalDocumentVersionClient
 	// Membership is the client for interacting with the Membership builders.
 	Membership *MembershipClient
+	// Notify is the client for interacting with the Notify builders.
+	Notify *NotifyClient
 	// OAuthClient is the client for interacting with the OAuthClient builders.
 	OAuthClient *OAuthClientClient
 	// OAuthCode is the client for interacting with the OAuthCode builders.
@@ -300,6 +302,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		LegalDocumentDraft:            c.LegalDocumentDraft,
 		LegalDocumentVersion:          c.LegalDocumentVersion,
 		Membership:                    c.Membership,
+		Notify:                        c.Notify,
 		OAuthClient:                   c.OAuthClient,
 		OAuthCode:                     c.OAuthCode,
 		OAuthRefreshToken:             c.OAuthRefreshToken,

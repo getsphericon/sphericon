@@ -500,6 +500,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindIntegrationProviderSandbox
 	case needsattentionreport.KindIntegrationProviderStopped:
 		siteapiAttentionKind = site.AttentionKindIntegrationProviderStopped
+	case needsattentionreport.KindNotifyCapReached:
+		siteapiAttentionKind = site.AttentionKindNotifyCapReached
 	case needsattentionreport.KindPostalAddressMissing:
 		siteapiAttentionKind = site.AttentionKindPostalAddressMissing
 	case needsattentionreport.KindProviderLimitSpent:
@@ -4333,9 +4335,11 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 	case ruleaction.ApplyTag:
 		siteapiRuleActionType = site.RuleActionTypeApplyTag
 	case ruleaction.Enroll:
-		siteapiRuleActionType = site.RuleActionTypeEnrollAutomation
+		siteapiRuleActionType = site.RuleActionTypeEnroll
 	case ruleaction.HTTP:
 		siteapiRuleActionType = site.RuleActionTypeHTTP
+	case ruleaction.Notify:
+		siteapiRuleActionType = site.RuleActionTypeNotify
 	case ruleaction.RemoveTag:
 		siteapiRuleActionType = site.RuleActionTypeRemoveTag
 	default:

@@ -45,7 +45,7 @@ func newHTTPRule(t *testing.T, env *testhelper.TestEnv, m *rules.Module) (id int
 
 func TestAnHTTPActionIsStoredSealed(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil)
 
 	id, _ := newHTTPRule(t, env, m)
 
@@ -76,7 +76,7 @@ func draftOf(t *testing.T, r *ent.Rule) *ent.RuleVersion {
 func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 	const actionID = "01J00000000000000000000001" // the Action of RuleOrRulesHook, whose live version holds the URL, header and secret below
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil)
 	s := env.DB.Scoped(fixtures.OrRulesID)
 	id := int64(fixtures.RuleOrRulesHookID)
 
@@ -100,7 +100,7 @@ func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 
 func TestAnInvalidHTTPActionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil)
 	cases := map[string]ruleaction.Action{
 		"no url":                  {Type: ruleaction.HTTP, Body: `{}`},
 		"not http":                {Type: ruleaction.HTTP, URL: "ftp://example.com", Body: `{}`},

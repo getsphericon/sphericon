@@ -26,9 +26,10 @@ func TestExternalRulesReadAnEnrollAction(t *testing.T) {
 	require.NoError(t, err)
 	live, published := rule.Response.Live.Get()
 	require.True(t, published)
-	actionTypes := lo.Map(live.Actions, func(a externalapi.RuleAction, _ int) externalapi.RuleActionType { return a.Type })
-	require.Equal(t, []externalapi.RuleActionType{externalapi.RuleActionTypeEnrollAutomation}, actionTypes)
-	assert.Equal(t, entityIDString(fixtures.AutomationJobsGreetingID), live.Actions[0].AutomationId.Or(entityIDString(0)))
+	require.NotEmpty(t, live.Actions)
+	enroll, isEnroll := live.Actions[0].OneOf.GetEnrollAction()
+	require.True(t, isEnroll, "an enroll Action, by its type")
+	assert.Equal(t, entityIDString(fixtures.AutomationJobsGreetingID), enroll.AutomationId)
 }
 
 func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
@@ -47,9 +48,10 @@ func TestExternalRulesReadNeedsTheAutomationsReadScope(t *testing.T) {
 	assert.Equal(t, []string{"rule_vip"}, live.TriggerEvents)
 	condition := testhelper.JSONOf(t, &live.Condition)
 	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`, condition)
-	actionTypes := lo.Map(live.Actions, func(a externalapi.RuleAction, _ int) externalapi.RuleActionType { return a.Type })
-	require.Equal(t, []externalapi.RuleActionType{externalapi.RuleActionTypeApplyTag}, actionTypes)
-	assert.Equal(t, "rule-vip-seen", live.Actions[0].Tag.Or(""))
+	require.NotEmpty(t, live.Actions)
+	tag, isTag := live.Actions[0].OneOf.GetApplyTagAction()
+	require.True(t, isTag, "an apply_tag Action, by its type")
+	assert.Equal(t, "rule-vip-seen", tag.Tag)
 
 	listed, err := reader.RuleFiringsList(ctx, externalapi.RuleFiringsListParams{RuleId: entityIDString(fixtures.RuleTagClickedID)})
 	require.NoError(t, err)
@@ -76,7 +78,7 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 	res, err := author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Tag who clicks",
 		TriggerEvents: []string{systemevent.EmailClicked},
-		Actions:       []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("clicker")}},
+		Actions:       []externalapi.RuleActionInput{applyTagAction("clicker")},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleActivityStateInactive, res.Response.ActivityState)
@@ -99,7 +101,7 @@ func TestExternalRulesCreatePublishAndDeactivate(t *testing.T) {
 	_, err = author.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name:          "Clicked twice this week",
 		TriggerEvents: []string{systemevent.EmailClicked},
-		Actions:       []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("keen")}},
+		Actions:       []externalapi.RuleActionInput{applyTagAction("keen")},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"email.clicked","operator":"atLeast","times":2,"withinDays":7}]}`)),
 	}, externalapi.RulesCreateParams{})

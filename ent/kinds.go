@@ -77,6 +77,7 @@ var Kinds = map[string]Kind{
 	"LegalDocumentDraft":            {Table: "legal_document_drafts", Kind: schema.Kind{}},
 	"LegalDocumentVersion":          {Table: "legal_document_versions", Kind: schema.Kind{}},
 	"Membership":                    {Table: "memberships", Kind: schema.Kind{WorkspaceOwned: true}},
+	"Notify":                        {Table: "notifies", Kind: schema.Kind{WorkspaceOwned: true}},
 	"OAuthClient":                   {Table: "oauth_clients", Kind: schema.Kind{}},
 	"OAuthCode":                     {Table: "oauth_codes", Kind: schema.Kind{WorkspaceOwned: true}},
 	"OAuthRefreshToken":             {Table: "oauth_refresh_tokens", Kind: schema.Kind{}},

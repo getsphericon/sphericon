@@ -29,18 +29,20 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 
 	res, err := author.RulesUpdate(ctx, &externalapi.UpdateRuleInput{TriggerEvents: []string{"rule_vip", "anything"},
 		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
-		Actions:   []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("hijacked")}},
+		Actions:   []externalapi.RuleActionInput{applyTagAction("hijacked")},
 	}, externalapi.RulesUpdateParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 	require.NoError(t, err)
 	live, _ := res.Response.Live.Get()
 	draft, drafted := res.Response.Draft.Get()
 	require.True(t, drafted)
 	assert.Equal(t, []string{"rule_vip"}, live.TriggerEvents)
-	assert.Equal(t, "rule-vip-seen", live.Actions[0].Tag.Or(""))
+	tag1 := applyTagOf(t, live.Actions[0])
+	assert.Equal(t, "rule-vip-seen", tag1)
 	assert.Equal(t, []string{"rule_vip", "anything"}, draft.TriggerEvents)
-	assert.Equal(t, "hijacked", draft.Actions[0].Tag.Or(""))
+	tag2 := applyTagOf(t, draft.Actions[0])
+	assert.Equal(t, "hijacked", tag2)
 
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	// test writes: Evaluate runs the live rule version against the Event, which the test asserts
 	bob, err := m.Evaluate(ctx, s, rules.Event{ContactID: fixtures.ContactBobID, Action: "rule_vip", SourceID: "evt-748-bob", RecordedAt: time.Now()})
@@ -64,7 +66,8 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 	require.NoError(t, err)
 	newLive, _ := now.Response.Live.Get()
 	assert.EqualValues(t, 2, newLive.Number)
-	assert.Equal(t, "hijacked", newLive.Actions[0].Tag.Or(""))
+	tag3 := applyTagOf(t, newLive.Actions[0])
+	assert.Equal(t, "hijacked", tag3)
 	assert.True(t, now.Response.Draft.Null)
 }
 
@@ -84,7 +87,8 @@ func TestExternalRevertDropsTheDraft(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, res.Response.Draft.Null)
 	live, _ := res.Response.Live.Get()
-	assert.Equal(t, "rule-clicked", live.Actions[0].Tag.Or(""))
+	tag4 := applyTagOf(t, live.Actions[0])
+	assert.Equal(t, "rule-clicked", tag4)
 
 	_, err = author.RulesRevert(ctx, externalapi.RulesRevertParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)

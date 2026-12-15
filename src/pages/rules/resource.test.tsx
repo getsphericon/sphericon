@@ -9,6 +9,7 @@ import {
   handleSiteCustomFieldsList,
   handleSiteEventsActions,
   handleSiteEventsList,
+  handleSiteMembershipsList,
   handleSiteRulesDryRun,
   handleSiteRulesCreate,
   handleSiteRulesGet,
@@ -291,7 +292,7 @@ const ENROLLING = ruleRead({
     number: 1,
     triggerEvents: ['signed_up'],
     condition: CONDITION,
-    actions: [ruleAction({ type: 'enroll_automation', automationId: testId(5) })],
+    actions: [ruleAction({ type: 'enroll', automationId: testId(5) })],
   },
 })
 
@@ -350,9 +351,87 @@ test('an enroll action picks one of the automations and saves it', async () => {
     .toEqual([
       {
         ...ENROLLING,
-        actions: [ruleAction({ type: 'enroll_automation', automationId: testId(6) })],
+        actions: [ruleAction({ type: 'enroll', automationId: testId(6) })],
       },
     ])
+})
+
+const OWNER = {
+  id: testId(21),
+  userId: testId(10),
+  name: 'Ann',
+  email: 'ann@example.com',
+  role: 'owner' as const,
+  source: 'creator' as const,
+  createdAt: '2026-01-01T00:00:00Z',
+}
+
+const NOTIFYING = ruleRead({
+  ...STORED,
+  draft: {
+    number: 1,
+    triggerEvents: ['signed_up'],
+    condition: CONDITION,
+    actions: [ruleAction({ type: 'notify', membershipIds: [testId(21), testId(99)], text: 'Hi' })],
+  },
+})
+
+test('a notify action shows a Member who left as such and saves the chosen Members and text', async () => {
+  const bodies: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteMembershipsList({ body: [OWNER] }),
+    handleSiteRulesGet({ body: NOTIFYING }),
+    handleSiteRulesUpdate(recording(bodies, STORED)),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+
+  await expect.element(screen.getByText('Ann (ann@example.com)').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('A Member who left').first()).toBeInTheDocument()
+  await screen.getByRole('textbox', { name: 'Text' }).fill('Call them: {{ first_name }}')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        ...NOTIFYING,
+        actions: [
+          ruleAction({
+            type: 'notify',
+            membershipIds: [testId(21), testId(99)],
+            text: 'Call them: {{ first_name }}',
+          }),
+        ],
+      },
+    ])
+})
+
+test('a notify action with no Member shows the refusal under its Members', async () => {
+  serveCatalogue()
+  worker.use(
+    handleSiteMembershipsList({ body: [OWNER] }),
+    handleSiteRulesGet({
+      body: ruleRead({
+        ...STORED,
+        draft: {
+          number: 1,
+          triggerEvents: ['signed_up'],
+          condition: CONDITION,
+          actions: [ruleAction({ type: 'notify', membershipIds: [], text: 'Hi' })],
+        },
+      }),
+    }),
+    handleSiteRulesUpdate(() =>
+      problem(400, { errors: { 'actions[0].membershipIds': ['name at least one Member'] } }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText('name at least one Member')).toBeInTheDocument()
 })
 
 // A recorded Event the try picks.

@@ -20385,6 +20385,36 @@
         ],
         "description": "Every API token scope: the one vocabulary of the external API"
       },
+      "ApplyTagAction": {
+        "type": "object",
+        "required": ["type", "tag"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["apply_tag"]
+          },
+          "tag": {
+            "type": "string",
+            "description": "The Tag's name"
+          }
+        },
+        "description": "An Action that applies a Tag to the Contact"
+      },
+      "ApplyTagActionInput": {
+        "type": "object",
+        "required": ["type", "tag"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["apply_tag"]
+          },
+          "tag": {
+            "type": "string",
+            "description": "The Tag's name, trimmed: a name blank once trimmed is refused"
+          }
+        },
+        "description": "An Action that applies a Tag, as a request writes it"
+      },
       "ApplyTagInput": {
         "type": "object",
         "required": ["name"],
@@ -20462,7 +20492,8 @@
           "webhookDisabled",
           "sendingDomainNotBulkReady",
           "integrationNoPreset",
-          "postalAddressMissing"
+          "postalAddressMissing",
+          "notifyCapReached"
         ],
         "description": "What a Needs attention item is about"
       },
@@ -27485,6 +27516,36 @@
         },
         "description": "What a test of a Contact's Engagement tracking consent on one Channel asks of it, by `kind`: a\ncomparison with `granted` or `denied`, or a presence test of whether any is recorded."
       },
+      "EnrollAction": {
+        "type": "object",
+        "required": ["type", "automationId"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["enroll"]
+          },
+          "automationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation to enroll the Contact in"
+          }
+        },
+        "description": "An Action that enrolls the Contact in an Automation's live version, once ever"
+      },
+      "EnrollActionInput": {
+        "type": "object",
+        "required": ["type", "automationId"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["enroll"]
+          },
+          "automationId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation to enroll the Contact in"
+          }
+        },
+        "description": "An Action that enrolls the Contact in an Automation, as a request writes it"
+      },
       "EnrollStep": {
         "type": "object",
         "required": ["id", "type", "automationId"],
@@ -28287,6 +28348,75 @@
         "type": "string",
         "enum": ["link", "image", "http"],
         "description": "What uses a host: a message's link or image, or an HTTP call"
+      },
+      "HttpAction": {
+        "type": "object",
+        "required": ["type", "id", "body", "headers", "hasSecret"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["http"]
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id. Send it back on edit so the Action keeps its secrets."
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped"
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationHttpHeader"
+            },
+            "description": "The request headers, only the names are returned"
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored"
+          }
+        },
+        "description": "An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret\nare secrets: never read back."
+      },
+      "HttpActionInput": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["http"]
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id. Assigned on save; send it back on edit so the Action keeps its secrets."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https."
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationHttpHeaderInput"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 request headers"
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/SigningSecret",
+            "description": "Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret."
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save"
+          }
+        },
+        "description": "An Action that POSTs a JSON body to a URL, as a request writes it"
       },
       "HttpBodyDropped": {
         "type": "string",
@@ -29165,6 +29295,54 @@
         "type": "string",
         "minLength": 1,
         "description": "A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)"
+      },
+      "NotifyAction": {
+        "type": "object",
+        "required": ["type", "membershipIds", "text"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["notify"]
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The Memberships to mail, one to ten, as saved: one of a Member who left is still listed"
+          },
+          "text": {
+            "type": "string",
+            "description": "The author's text, Liquid in plain text that names the Contact's fields and `event`",
+            "x-untrusted": true
+          }
+        },
+        "description": "An Action that mails chosen Members of the Workspace a Notice about the Contact, from the\nSystem sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The\nrecipients are Memberships, never addresses: a Member who left the Workspace stops getting it."
+      },
+      "NotifyActionInput": {
+        "type": "object",
+        "required": ["type", "membershipIds", "text"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["notify"]
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "description": "The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A\nMembership that is not the Workspace's is refused, so a draft naming a Member who left must\ndrop them before it is saved again."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's\nfields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is\nrefused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never\na link."
+          }
+        },
+        "description": "An Action that notifies Members, as a request writes it"
       },
       "NumberOperator": {
         "type": "string",
@@ -30404,6 +30582,36 @@
         "maxLength": 35,
         "description": "A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and\nnumbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400)."
       },
+      "RemoveTagAction": {
+        "type": "object",
+        "required": ["type", "tag"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["remove_tag"]
+          },
+          "tag": {
+            "type": "string",
+            "description": "The Tag's name"
+          }
+        },
+        "description": "An Action that removes a Tag from the Contact"
+      },
+      "RemoveTagActionInput": {
+        "type": "object",
+        "required": ["type", "tag"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["remove_tag"]
+          },
+          "tag": {
+            "type": "string",
+            "description": "The Tag's name, trimmed: a name blank once trimmed is refused"
+          }
+        },
+        "description": "An Action that removes a Tag, as a request writes it"
+      },
       "RemoveTagStep": {
         "type": "object",
         "required": ["id", "type", "tag"],
@@ -30549,105 +30757,65 @@
       },
       "RuleAction": {
         "type": "object",
-        "required": ["type"],
-        "properties": {
-          "type": {
-            "$ref": "#/components/schemas/RuleActionType",
-            "description": "Action kind"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ApplyTagAction"
           },
-          "tag": {
-            "type": "string",
-            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)"
+          {
+            "$ref": "#/components/schemas/RemoveTagAction"
           },
-          "automationId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "Automation to enroll the Contact in, once ever (enroll_automation)"
+          {
+            "$ref": "#/components/schemas/EnrollAction"
           },
-          "id": {
-            "type": "string",
-            "description": "Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets."
+          {
+            "$ref": "#/components/schemas/HttpAction"
           },
-          "url": {
-            "type": "string",
-            "description": "URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https."
-          },
-          "headers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AutomationHttpHeader"
-            },
-            "maxItems": 5,
-            "description": "Up to 5 request headers (http actions). On read, only the names are returned."
-          },
-          "body": {
-            "type": "string",
-            "description": "Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/SigningSecret",
-            "description": "Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret."
-          },
-          "clearSecret": {
-            "type": "boolean",
-            "description": "Remove the signing secret on save (http actions)"
-          },
-          "hasSecret": {
-            "type": "boolean",
-            "description": "Whether a signing secret is stored (http actions, read only)"
+          {
+            "$ref": "#/components/schemas/NotifyAction"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "apply_tag": "#/components/schemas/ApplyTagAction",
+            "remove_tag": "#/components/schemas/RemoveTagAction",
+            "enroll": "#/components/schemas/EnrollAction",
+            "http": "#/components/schemas/HttpAction",
+            "notify": "#/components/schemas/NotifyAction"
           }
         },
-        "description": "One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call."
+        "description": "One Action of a Rule, run in order when the Rule fires, by `type`"
       },
       "RuleActionInput": {
         "type": "object",
-        "required": ["type"],
-        "properties": {
-          "type": {
-            "$ref": "#/components/schemas/RuleActionType",
-            "description": "Action kind"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ApplyTagActionInput"
           },
-          "tag": {
-            "type": "string",
-            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)"
+          {
+            "$ref": "#/components/schemas/RemoveTagActionInput"
           },
-          "automationId": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "Automation to enroll the Contact in, once ever (enroll_automation)"
+          {
+            "$ref": "#/components/schemas/EnrollActionInput"
           },
-          "id": {
-            "type": "string",
-            "description": "Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets."
+          {
+            "$ref": "#/components/schemas/HttpActionInput"
           },
-          "url": {
-            "type": "string",
-            "description": "URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https."
-          },
-          "headers": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AutomationHttpHeaderInput"
-            },
-            "maxItems": 5,
-            "description": "Up to 5 request headers (http actions). On read, only the names are returned."
-          },
-          "body": {
-            "type": "string",
-            "description": "Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
-          },
-          "secret": {
-            "$ref": "#/components/schemas/SigningSecret",
-            "description": "Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret."
-          },
-          "clearSecret": {
-            "type": "boolean",
-            "description": "Remove the signing secret on save (http actions)"
-          },
-          "hasSecret": {
-            "type": "boolean",
-            "description": "Whether a signing secret is stored (http actions, read only)"
+          {
+            "$ref": "#/components/schemas/NotifyActionInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "apply_tag": "#/components/schemas/ApplyTagActionInput",
+            "remove_tag": "#/components/schemas/RemoveTagActionInput",
+            "enroll": "#/components/schemas/EnrollActionInput",
+            "http": "#/components/schemas/HttpActionInput",
+            "notify": "#/components/schemas/NotifyActionInput"
           }
         },
-        "description": "One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call."
+        "description": "One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused."
       },
       "RuleActionResult": {
         "type": "object",
@@ -30676,7 +30844,7 @@
       },
       "RuleActionType": {
         "type": "string",
-        "enum": ["apply_tag", "remove_tag", "enroll_automation", "http"],
+        "enum": ["apply_tag", "remove_tag", "enroll", "http", "notify"],
         "description": "Kind of Rule action"
       },
       "RuleActivityState": {
@@ -39149,6 +39317,8 @@
           "type",
           "tag",
           "automationId",
+          "membershipIds",
+          "text",
           "id",
           "url",
           "body",
@@ -39175,7 +39345,19 @@
                 "type": "null"
               }
             ],
-            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen"
+            "description": "Automation to enroll the Contact in, once ever (enroll); null while none is chosen"
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused."
           },
           "id": {
             "type": "string",
@@ -39217,6 +39399,8 @@
           "type",
           "tag",
           "automationId",
+          "membershipIds",
+          "text",
           "id",
           "url",
           "headers",
@@ -39243,7 +39427,19 @@
                 "type": "null"
               }
             ],
-            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen"
+            "description": "Automation to enroll the Contact in, once ever (enroll); null while none is chosen"
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused."
           },
           "id": {
             "type": "string",
@@ -39287,6 +39483,8 @@
           "type",
           "tag",
           "automationId",
+          "membershipIds",
+          "text",
           "id",
           "url",
           "headers",
@@ -39314,8 +39512,22 @@
                 "type": "null"
               }
             ],
-            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen",
+            "description": "Automation to enroll the Contact in, once ever (enroll); null while none is chosen",
             "default": null
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first.",
+            "default": []
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.",
+            "default": ""
           },
           "id": {
             "type": "string",
@@ -39381,8 +39593,22 @@
                 "type": "null"
               }
             ],
-            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen",
+            "description": "Automation to enroll the Contact in, once ever (enroll); null while none is chosen",
             "default": null
+          },
+          "membershipIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first.",
+            "default": []
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.",
+            "default": ""
           },
           "id": {
             "type": "string",

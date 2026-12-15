@@ -17,49 +17,156 @@ enum RuleActivityState {
 enum RuleActionType {
   apply_tag,
   remove_tag,
-  enroll_automation,
+  enroll,
   http,
+  notify,
 }
 
-/** One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call. */
-model RuleActionOf<Header> {
-  /** Action kind */
-  type: RuleActionType;
+// The Actions of a Rule are a union by `type` (ADR 0125). Each member is one model, and a Step of
+// an Automation takes the same body by spreading it beside its id (`NotifyStep`, `EnrollStep`), so
+// a Notify or an Enroll reads the same in a Rule and in an Automation. A Rule has no id on its
+// Actions but an http Action's, which names it across the Rule's versions.
 
-  /** Tag name to apply to or remove from the Contact (apply_tag and remove_tag) */
-  tag?: string;
+/** An Action that applies a Tag to the Contact */
+model ApplyTagAction {
+  type: "apply_tag";
 
-  /** Automation to enroll the Contact in, once ever (enroll_automation) */
-  automationId?: EntityId;
+  /** The Tag's name */
+  tag: string;
+}
 
-  /** Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets. */
+/** An Action that applies a Tag, as a request writes it */
+model ApplyTagActionInput {
+  type: "apply_tag";
+
+  /** The Tag's name, trimmed: a name blank once trimmed is refused */
+  tag: string;
+}
+
+/** An Action that removes a Tag from the Contact */
+model RemoveTagAction {
+  type: "remove_tag";
+
+  /** The Tag's name */
+  tag: string;
+}
+
+/** An Action that removes a Tag, as a request writes it */
+model RemoveTagActionInput {
+  type: "remove_tag";
+
+  /** The Tag's name, trimmed: a name blank once trimmed is refused */
+  tag: string;
+}
+
+/** An Action that enrolls the Contact in an Automation's live version, once ever */
+model EnrollAction {
+  type: "enroll";
+
+  /** The Automation to enroll the Contact in */
+  automationId: EntityId;
+}
+
+/** An Action that enrolls the Contact in an Automation, as a request writes it */
+model EnrollActionInput is EnrollAction;
+
+/** An Action that mails chosen Members of the Workspace a Notice about the Contact, from the
+ * System sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The
+ * recipients are Memberships, never addresses: a Member who left the Workspace stops getting it. */
+model NotifyAction {
+  type: "notify";
+
+  /** The Memberships to mail, one to ten, as saved: one of a Member who left is still listed */
+  membershipIds: EntityId[];
+
+  /** The author's text, Liquid in plain text that names the Contact's fields and `event` */
+  @untrusted
+  text: string;
+}
+
+/** An Action that notifies Members, as a request writes it */
+model NotifyActionInput {
+  type: "notify";
+
+  /** The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A
+   * Membership that is not the Workspace's is refused, so a draft naming a Member who left must
+   * drop them before it is saved again. */
+  @minItems(1)
+  @maxItems(10)
+  membershipIds: EntityId[];
+
+  /** The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's
+   * fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is
+   * refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never
+   * a link. */
+  @maxLength(1000)
+  text: string;
+}
+
+/** An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret
+ * are secrets: never read back. */
+model HttpAction {
+  type: "http";
+
+  /** Action id. Send it back on edit so the Action keeps its secrets. */
+  id: string;
+
+  /** Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped */
+  body: string;
+
+  /** The request headers, only the names are returned */
+  headers: AutomationHttpHeader[];
+
+  /** Whether a signing secret is stored */
+  hasSecret: boolean;
+}
+
+/** An Action that POSTs a JSON body to a URL, as a request writes it */
+model HttpActionInput {
+  type: "http";
+
+  /** Action id. Assigned on save; send it back on edit so the Action keeps its secrets. */
   id?: string;
 
-  /** URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. */
+  /** URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. */
   url?: string;
 
-  /** Up to 5 request headers (http actions). On read, only the names are returned. */
+  /** Up to 5 request headers */
   @maxItems(5)
-  headers?: Header[];
+  headers?: AutomationHttpHeaderInput[];
 
-  /** Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
+  /** Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
   body?: string;
 
-  /** Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret. */
+  /** Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret. */
   secret?: SigningSecret;
 
-  /** Remove the signing secret on save (http actions) */
+  /** Remove the signing secret on save */
   clearSecret?: boolean;
-
-  /** Whether a signing secret is stored (http actions, read only) */
-  hasSecret?: boolean;
 }
 
-model RuleAction is RuleActionOf<AutomationHttpHeader>;
+/** One Action of a Rule, run in order when the Rule fires, by `type` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "type" })
+union RuleAction {
+  apply_tag: ApplyTagAction,
+  remove_tag: RemoveTagAction,
+  enroll: EnrollAction,
+  http: HttpAction,
+  notify: NotifyAction,
+}
 
 // The action a request sends is closed at every depth, the one a response returns stays open (ADR
 // 0148): one shape, two models.
-model RuleActionInput is RuleActionOf<AutomationHttpHeaderInput>;
+
+/** One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "type" })
+union RuleActionInput {
+  apply_tag: ApplyTagActionInput,
+  remove_tag: RemoveTagActionInput,
+  enroll: EnrollActionInput,
+  http: HttpActionInput,
+  notify: NotifyActionInput,
+}
 
 /** One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions */
 model RuleVersion {
@@ -101,7 +208,7 @@ model RuleActionResult {
 @example(#{
   name: "Tag buyers",
   triggerEvents: #["order.completed"],
-  actions: #[#{ type: RuleActionType.apply_tag, tag: "buyer" }],
+  actions: #[#{ type: "apply_tag", tag: "buyer" }],
 })
 model CreateRuleInput {
   name: Name;
@@ -208,5 +315,5 @@ const ruleVersionExample: RuleVersion = #{
     combinator: ConditionCombinator.and,
     entries: #[],
   },
-  actions: #[#{ type: RuleActionType.apply_tag, tag: "buyer" }],
+  actions: #[#{ type: "apply_tag", tag: "buyer" }],
 };

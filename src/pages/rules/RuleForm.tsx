@@ -20,8 +20,9 @@ import {
 } from '../../hooks/useEventActionLabel.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
-import { ruleActionKinds, takesAutomation, takesCall, takesTag } from './actions.ts'
+import { ruleActionKinds, takesAutomation, takesCall, takesNotify, takesTag } from './actions.ts'
 import { HttpActionFields } from './HttpActionFields.tsx'
+import { NotifyActionFields } from './NotifyActionFields.tsx'
 import { blankRule, newAction } from './ruleValues.ts'
 
 // Mantine's Input adds half of xs below a description. These two groups render custom controls.
@@ -139,6 +140,7 @@ export const RuleFields = withForm({
                       </ActionIcon>
                     </Group>
                     {takesCall(type) ? <HttpActionFields form={form} index={index} /> : null}
+                    {takesNotify(type) ? <NotifyActionFields form={form} index={index} /> : null}
                   </Stack>
                 ))}
                 <Group>

@@ -530,10 +530,12 @@ type Inputs interface {
 	RuleActions(source []siteapi.SiteRuleActionInput) []ruleaction.Action
 	// goverter:map . Call
 	// goverter:map AutomationId AutomationID | ruleAutomationIn
+	// goverter:map MembershipIds MembershipIDs | ruleMembershipsIn
 	RuleAction(source siteapi.SiteRuleActionInput) ruleaction.Action
 	RuleEditActions(source []siteapi.SiteRuleActionEdit) []ruleaction.Action
 	// goverter:map . Call
 	// goverter:map AutomationId AutomationID | ruleAutomationEditIn
+	// goverter:map MembershipIds MembershipIDs | ruleMembershipsIn
 	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
@@ -961,6 +963,10 @@ func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error)
 	}
 	return automationstep.AwaitedEvent{Matchers: matchers, Condition: cond}, nil
 }
+
+// ruleMembershipsIn is the Memberships a notify Action names; the rules module reads them only for
+// that kind.
+func ruleMembershipsIn(ids []siteapi.EntityId) []int64 { return convert.Keys(ids) }
 
 // ruleActionsPtrIn is the Actions an update replaces, all of them: none removes every one.
 func ruleActionsPtrIn(c Inputs, actions []siteapi.SiteRuleActionEdit) *[]ruleaction.Action {

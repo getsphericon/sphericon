@@ -198,6 +198,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderSandbox
 	case needsattentionreport.KindIntegrationProviderStopped:
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderStopped
+	case needsattentionreport.KindNotifyCapReached:
+		externalapiAttentionKind = external.AttentionKindNotifyCapReached
 	case needsattentionreport.KindPostalAddressMissing:
 		externalapiAttentionKind = external.AttentionKindPostalAddressMissing
 	case needsattentionreport.KindProviderLimitSpent:
@@ -2650,9 +2652,11 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 	case ruleaction.ApplyTag:
 		externalapiRuleActionType = external.RuleActionTypeApplyTag
 	case ruleaction.Enroll:
-		externalapiRuleActionType = external.RuleActionTypeEnrollAutomation
+		externalapiRuleActionType = external.RuleActionTypeEnroll
 	case ruleaction.HTTP:
 		externalapiRuleActionType = external.RuleActionTypeHTTP
+	case ruleaction.Notify:
+		externalapiRuleActionType = external.RuleActionTypeNotify
 	case ruleaction.RemoveTag:
 		externalapiRuleActionType = external.RuleActionTypeRemoveTag
 	default:

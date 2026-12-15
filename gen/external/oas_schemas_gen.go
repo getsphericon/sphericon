@@ -499,6 +499,130 @@ func (s *ApiVersion) UnmarshalText(data []byte) error {
 	}
 }
 
+// An Action that applies a Tag to the Contact.
+// Ref: #/components/schemas/ApplyTagAction
+type ApplyTagAction struct {
+	Type ApplyTagActionType `json:"type"`
+	// The Tag's name.
+	Tag string `json:"tag"`
+}
+
+// GetType returns the value of Type.
+func (s *ApplyTagAction) GetType() ApplyTagActionType {
+	return s.Type
+}
+
+// GetTag returns the value of Tag.
+func (s *ApplyTagAction) GetTag() string {
+	return s.Tag
+}
+
+// SetType sets the value of Type.
+func (s *ApplyTagAction) SetType(val ApplyTagActionType) {
+	s.Type = val
+}
+
+// SetTag sets the value of Tag.
+func (s *ApplyTagAction) SetTag(val string) {
+	s.Tag = val
+}
+
+// An Action that applies a Tag, as a request writes it.
+// Ref: #/components/schemas/ApplyTagActionInput
+type ApplyTagActionInput struct {
+	Type ApplyTagActionInputType `json:"type"`
+	// The Tag's name, trimmed: a name blank once trimmed is refused.
+	Tag string `json:"tag"`
+}
+
+// GetType returns the value of Type.
+func (s *ApplyTagActionInput) GetType() ApplyTagActionInputType {
+	return s.Type
+}
+
+// GetTag returns the value of Tag.
+func (s *ApplyTagActionInput) GetTag() string {
+	return s.Tag
+}
+
+// SetType sets the value of Type.
+func (s *ApplyTagActionInput) SetType(val ApplyTagActionInputType) {
+	s.Type = val
+}
+
+// SetTag sets the value of Tag.
+func (s *ApplyTagActionInput) SetTag(val string) {
+	s.Tag = val
+}
+
+type ApplyTagActionInputType string
+
+const (
+	ApplyTagActionInputTypeApplyTag ApplyTagActionInputType = "apply_tag"
+)
+
+// AllValues returns all ApplyTagActionInputType values.
+func (ApplyTagActionInputType) AllValues() []ApplyTagActionInputType {
+	return []ApplyTagActionInputType{
+		ApplyTagActionInputTypeApplyTag,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ApplyTagActionInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case ApplyTagActionInputTypeApplyTag:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ApplyTagActionInputType) UnmarshalText(data []byte) error {
+	switch ApplyTagActionInputType(data) {
+	case ApplyTagActionInputTypeApplyTag:
+		*s = ApplyTagActionInputTypeApplyTag
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ApplyTagActionType string
+
+const (
+	ApplyTagActionTypeApplyTag ApplyTagActionType = "apply_tag"
+)
+
+// AllValues returns all ApplyTagActionType values.
+func (ApplyTagActionType) AllValues() []ApplyTagActionType {
+	return []ApplyTagActionType{
+		ApplyTagActionTypeApplyTag,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ApplyTagActionType) MarshalText() ([]byte, error) {
+	switch s {
+	case ApplyTagActionTypeApplyTag:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ApplyTagActionType) UnmarshalText(data []byte) error {
+	switch ApplyTagActionType(data) {
+	case ApplyTagActionTypeApplyTag:
+		*s = ApplyTagActionTypeApplyTag
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Request body for applying a tag to a contact.
 // Ref: #/components/schemas/ApplyTagInput
 type ApplyTagInput struct {
@@ -933,6 +1057,7 @@ const (
 	AttentionKindSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoPreset           AttentionKind = "integrationNoPreset"
 	AttentionKindPostalAddressMissing          AttentionKind = "postalAddressMissing"
+	AttentionKindNotifyCapReached              AttentionKind = "notifyCapReached"
 )
 
 // AllValues returns all AttentionKind values.
@@ -956,6 +1081,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoPreset,
 		AttentionKindPostalAddressMissing,
+		AttentionKindNotifyCapReached,
 	}
 }
 
@@ -997,6 +1123,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindIntegrationNoPreset:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
+		return []byte(s), nil
+	case AttentionKindNotifyCapReached:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1059,6 +1187,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
+		return nil
+	case AttentionKindNotifyCapReached:
+		*s = AttentionKindNotifyCapReached
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -19322,6 +19453,130 @@ func NewPresenceTestEngagementTrackingTestSum(v PresenceTest) EngagementTracking
 	return s
 }
 
+// An Action that enrolls the Contact in an Automation's live version, once ever.
+// Ref: #/components/schemas/EnrollAction
+type EnrollAction struct {
+	Type EnrollActionType `json:"type"`
+	// The Automation to enroll the Contact in.
+	AutomationId EntityId `json:"automationId"`
+}
+
+// GetType returns the value of Type.
+func (s *EnrollAction) GetType() EnrollActionType {
+	return s.Type
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *EnrollAction) GetAutomationId() EntityId {
+	return s.AutomationId
+}
+
+// SetType sets the value of Type.
+func (s *EnrollAction) SetType(val EnrollActionType) {
+	s.Type = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *EnrollAction) SetAutomationId(val EntityId) {
+	s.AutomationId = val
+}
+
+// An Action that enrolls the Contact in an Automation, as a request writes it.
+// Ref: #/components/schemas/EnrollActionInput
+type EnrollActionInput struct {
+	Type EnrollActionInputType `json:"type"`
+	// The Automation to enroll the Contact in.
+	AutomationId EntityId `json:"automationId"`
+}
+
+// GetType returns the value of Type.
+func (s *EnrollActionInput) GetType() EnrollActionInputType {
+	return s.Type
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *EnrollActionInput) GetAutomationId() EntityId {
+	return s.AutomationId
+}
+
+// SetType sets the value of Type.
+func (s *EnrollActionInput) SetType(val EnrollActionInputType) {
+	s.Type = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *EnrollActionInput) SetAutomationId(val EntityId) {
+	s.AutomationId = val
+}
+
+type EnrollActionInputType string
+
+const (
+	EnrollActionInputTypeEnroll EnrollActionInputType = "enroll"
+)
+
+// AllValues returns all EnrollActionInputType values.
+func (EnrollActionInputType) AllValues() []EnrollActionInputType {
+	return []EnrollActionInputType{
+		EnrollActionInputTypeEnroll,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EnrollActionInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case EnrollActionInputTypeEnroll:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EnrollActionInputType) UnmarshalText(data []byte) error {
+	switch EnrollActionInputType(data) {
+	case EnrollActionInputTypeEnroll:
+		*s = EnrollActionInputTypeEnroll
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type EnrollActionType string
+
+const (
+	EnrollActionTypeEnroll EnrollActionType = "enroll"
+)
+
+// AllValues returns all EnrollActionType values.
+func (EnrollActionType) AllValues() []EnrollActionType {
+	return []EnrollActionType{
+		EnrollActionTypeEnroll,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EnrollActionType) MarshalText() ([]byte, error) {
+	switch s {
+	case EnrollActionTypeEnroll:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EnrollActionType) UnmarshalText(data []byte) error {
+	switch EnrollActionType(data) {
+	case EnrollActionTypeEnroll:
+		*s = EnrollActionTypeEnroll
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Step that enrolls the Contact in another Automation while the Enrollment goes on to its next Step
 // (ADR 0125). A hand-off is an Enroll step followed by an End. The new Enrollment stands on the
 // target's live version, begins at the Step's moment with a copy of this Enrollment's `event`, and
@@ -21746,6 +22001,231 @@ func (s *HostUse) UnmarshalText(data []byte) error {
 		return nil
 	case HostUseHTTP:
 		*s = HostUseHTTP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret are
+// secrets: never read back.
+// Ref: #/components/schemas/HttpAction
+type HttpAction struct {
+	Type HttpActionType `json:"type"`
+	// Action id. Send it back on edit so the Action keeps its secrets.
+	ID string `json:"id"`
+	// Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings
+	// JSON-escaped.
+	Body string `json:"body"`
+	// The request headers, only the names are returned.
+	Headers []AutomationHttpHeader `json:"headers"`
+	// Whether a signing secret is stored.
+	HasSecret bool `json:"hasSecret"`
+}
+
+// GetType returns the value of Type.
+func (s *HttpAction) GetType() HttpActionType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *HttpAction) GetID() string {
+	return s.ID
+}
+
+// GetBody returns the value of Body.
+func (s *HttpAction) GetBody() string {
+	return s.Body
+}
+
+// GetHeaders returns the value of Headers.
+func (s *HttpAction) GetHeaders() []AutomationHttpHeader {
+	return s.Headers
+}
+
+// GetHasSecret returns the value of HasSecret.
+func (s *HttpAction) GetHasSecret() bool {
+	return s.HasSecret
+}
+
+// SetType sets the value of Type.
+func (s *HttpAction) SetType(val HttpActionType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *HttpAction) SetID(val string) {
+	s.ID = val
+}
+
+// SetBody sets the value of Body.
+func (s *HttpAction) SetBody(val string) {
+	s.Body = val
+}
+
+// SetHeaders sets the value of Headers.
+func (s *HttpAction) SetHeaders(val []AutomationHttpHeader) {
+	s.Headers = val
+}
+
+// SetHasSecret sets the value of HasSecret.
+func (s *HttpAction) SetHasSecret(val bool) {
+	s.HasSecret = val
+}
+
+// An Action that POSTs a JSON body to a URL, as a request writes it.
+// Ref: #/components/schemas/HttpActionInput
+type HttpActionInput struct {
+	Type HttpActionInputType `json:"type"`
+	// Action id. Assigned on save; send it back on edit so the Action keeps its secrets.
+	ID OptString `json:"id"`
+	// URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB,
+	// http or https.
+	URL OptString `json:"url"`
+	// Up to 5 request headers.
+	Headers []AutomationHttpHeaderInput `json:"headers"`
+	// Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings
+	// JSON-escaped, up to 64 KiB, must render to valid JSON.
+	Body OptString `json:"body"`
+	// Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when
+	// editing to keep the stored secret.
+	Secret OptSigningSecret `json:"secret"`
+	// Remove the signing secret on save.
+	ClearSecret OptBool `json:"clearSecret"`
+}
+
+// GetType returns the value of Type.
+func (s *HttpActionInput) GetType() HttpActionInputType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *HttpActionInput) GetID() OptString {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *HttpActionInput) GetURL() OptString {
+	return s.URL
+}
+
+// GetHeaders returns the value of Headers.
+func (s *HttpActionInput) GetHeaders() []AutomationHttpHeaderInput {
+	return s.Headers
+}
+
+// GetBody returns the value of Body.
+func (s *HttpActionInput) GetBody() OptString {
+	return s.Body
+}
+
+// GetSecret returns the value of Secret.
+func (s *HttpActionInput) GetSecret() OptSigningSecret {
+	return s.Secret
+}
+
+// GetClearSecret returns the value of ClearSecret.
+func (s *HttpActionInput) GetClearSecret() OptBool {
+	return s.ClearSecret
+}
+
+// SetType sets the value of Type.
+func (s *HttpActionInput) SetType(val HttpActionInputType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *HttpActionInput) SetID(val OptString) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *HttpActionInput) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetHeaders sets the value of Headers.
+func (s *HttpActionInput) SetHeaders(val []AutomationHttpHeaderInput) {
+	s.Headers = val
+}
+
+// SetBody sets the value of Body.
+func (s *HttpActionInput) SetBody(val OptString) {
+	s.Body = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *HttpActionInput) SetSecret(val OptSigningSecret) {
+	s.Secret = val
+}
+
+// SetClearSecret sets the value of ClearSecret.
+func (s *HttpActionInput) SetClearSecret(val OptBool) {
+	s.ClearSecret = val
+}
+
+type HttpActionInputType string
+
+const (
+	HttpActionInputTypeHTTP HttpActionInputType = "http"
+)
+
+// AllValues returns all HttpActionInputType values.
+func (HttpActionInputType) AllValues() []HttpActionInputType {
+	return []HttpActionInputType{
+		HttpActionInputTypeHTTP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HttpActionInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case HttpActionInputTypeHTTP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HttpActionInputType) UnmarshalText(data []byte) error {
+	switch HttpActionInputType(data) {
+	case HttpActionInputTypeHTTP:
+		*s = HttpActionInputTypeHTTP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type HttpActionType string
+
+const (
+	HttpActionTypeHTTP HttpActionType = "http"
+)
+
+// AllValues returns all HttpActionType values.
+func (HttpActionType) AllValues() []HttpActionType {
+	return []HttpActionType{
+		HttpActionTypeHTTP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HttpActionType) MarshalText() ([]byte, error) {
+	switch s {
+	case HttpActionTypeHTTP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HttpActionType) UnmarshalText(data []byte) error {
+	switch HttpActionType(data) {
+	case HttpActionTypeHTTP:
+		*s = HttpActionTypeHTTP
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -28559,6 +29039,160 @@ func (o NilVisitorNamespace) Ptr() *VisitorNamespace {
 		return nil
 	}
 	return &v
+}
+
+// An Action that mails chosen Members of the Workspace a Notice about the Contact, from the System
+// sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The recipients
+// are Memberships, never addresses: a Member who left the Workspace stops getting it.
+// Ref: #/components/schemas/NotifyAction
+type NotifyAction struct {
+	Type NotifyActionType `json:"type"`
+	// The Memberships to mail, one to ten, as saved: one of a Member who left is still listed.
+	MembershipIds []EntityId `json:"membershipIds"`
+	// The author's text, Liquid in plain text that names the Contact's fields and `event`.
+	Text string `json:"text"`
+}
+
+// GetType returns the value of Type.
+func (s *NotifyAction) GetType() NotifyActionType {
+	return s.Type
+}
+
+// GetMembershipIds returns the value of MembershipIds.
+func (s *NotifyAction) GetMembershipIds() []EntityId {
+	return s.MembershipIds
+}
+
+// GetText returns the value of Text.
+func (s *NotifyAction) GetText() string {
+	return s.Text
+}
+
+// SetType sets the value of Type.
+func (s *NotifyAction) SetType(val NotifyActionType) {
+	s.Type = val
+}
+
+// SetMembershipIds sets the value of MembershipIds.
+func (s *NotifyAction) SetMembershipIds(val []EntityId) {
+	s.MembershipIds = val
+}
+
+// SetText sets the value of Text.
+func (s *NotifyAction) SetText(val string) {
+	s.Text = val
+}
+
+// An Action that notifies Members, as a request writes it.
+// Ref: #/components/schemas/NotifyActionInput
+type NotifyActionInput struct {
+	Type NotifyActionInputType `json:"type"`
+	// The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A Membership
+	// that is not the Workspace's is refused, so a draft naming a Member who left must drop them before it
+	// is saved again.
+	MembershipIds []EntityId `json:"membershipIds"`
+	// The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's fields and
+	// `event` (`event.action`, `event.properties.<key>`). A text that does not parse is refused. Whatever
+	// a Contact or an Event supplied is cut to 200 characters in the mail and never a link.
+	Text string `json:"text"`
+}
+
+// GetType returns the value of Type.
+func (s *NotifyActionInput) GetType() NotifyActionInputType {
+	return s.Type
+}
+
+// GetMembershipIds returns the value of MembershipIds.
+func (s *NotifyActionInput) GetMembershipIds() []EntityId {
+	return s.MembershipIds
+}
+
+// GetText returns the value of Text.
+func (s *NotifyActionInput) GetText() string {
+	return s.Text
+}
+
+// SetType sets the value of Type.
+func (s *NotifyActionInput) SetType(val NotifyActionInputType) {
+	s.Type = val
+}
+
+// SetMembershipIds sets the value of MembershipIds.
+func (s *NotifyActionInput) SetMembershipIds(val []EntityId) {
+	s.MembershipIds = val
+}
+
+// SetText sets the value of Text.
+func (s *NotifyActionInput) SetText(val string) {
+	s.Text = val
+}
+
+type NotifyActionInputType string
+
+const (
+	NotifyActionInputTypeNotify NotifyActionInputType = "notify"
+)
+
+// AllValues returns all NotifyActionInputType values.
+func (NotifyActionInputType) AllValues() []NotifyActionInputType {
+	return []NotifyActionInputType{
+		NotifyActionInputTypeNotify,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NotifyActionInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case NotifyActionInputTypeNotify:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NotifyActionInputType) UnmarshalText(data []byte) error {
+	switch NotifyActionInputType(data) {
+	case NotifyActionInputTypeNotify:
+		*s = NotifyActionInputTypeNotify
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type NotifyActionType string
+
+const (
+	NotifyActionTypeNotify NotifyActionType = "notify"
+)
+
+// AllValues returns all NotifyActionType values.
+func (NotifyActionType) AllValues() []NotifyActionType {
+	return []NotifyActionType{
+		NotifyActionTypeNotify,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s NotifyActionType) MarshalText() ([]byte, error) {
+	switch s {
+	case NotifyActionTypeNotify:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *NotifyActionType) UnmarshalText(data []byte) error {
+	switch NotifyActionType(data) {
+	case NotifyActionTypeNotify:
+		*s = NotifyActionTypeNotify
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // How a number test compares the value with its own: greater than, greater than or equal, less than,
@@ -37621,6 +38255,130 @@ func (s *RecordedEngagementTrackingConsentHeaders) SetResponse(val RecordedEngag
 	s.Response = val
 }
 
+// An Action that removes a Tag from the Contact.
+// Ref: #/components/schemas/RemoveTagAction
+type RemoveTagAction struct {
+	Type RemoveTagActionType `json:"type"`
+	// The Tag's name.
+	Tag string `json:"tag"`
+}
+
+// GetType returns the value of Type.
+func (s *RemoveTagAction) GetType() RemoveTagActionType {
+	return s.Type
+}
+
+// GetTag returns the value of Tag.
+func (s *RemoveTagAction) GetTag() string {
+	return s.Tag
+}
+
+// SetType sets the value of Type.
+func (s *RemoveTagAction) SetType(val RemoveTagActionType) {
+	s.Type = val
+}
+
+// SetTag sets the value of Tag.
+func (s *RemoveTagAction) SetTag(val string) {
+	s.Tag = val
+}
+
+// An Action that removes a Tag, as a request writes it.
+// Ref: #/components/schemas/RemoveTagActionInput
+type RemoveTagActionInput struct {
+	Type RemoveTagActionInputType `json:"type"`
+	// The Tag's name, trimmed: a name blank once trimmed is refused.
+	Tag string `json:"tag"`
+}
+
+// GetType returns the value of Type.
+func (s *RemoveTagActionInput) GetType() RemoveTagActionInputType {
+	return s.Type
+}
+
+// GetTag returns the value of Tag.
+func (s *RemoveTagActionInput) GetTag() string {
+	return s.Tag
+}
+
+// SetType sets the value of Type.
+func (s *RemoveTagActionInput) SetType(val RemoveTagActionInputType) {
+	s.Type = val
+}
+
+// SetTag sets the value of Tag.
+func (s *RemoveTagActionInput) SetTag(val string) {
+	s.Tag = val
+}
+
+type RemoveTagActionInputType string
+
+const (
+	RemoveTagActionInputTypeRemoveTag RemoveTagActionInputType = "remove_tag"
+)
+
+// AllValues returns all RemoveTagActionInputType values.
+func (RemoveTagActionInputType) AllValues() []RemoveTagActionInputType {
+	return []RemoveTagActionInputType{
+		RemoveTagActionInputTypeRemoveTag,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RemoveTagActionInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case RemoveTagActionInputTypeRemoveTag:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RemoveTagActionInputType) UnmarshalText(data []byte) error {
+	switch RemoveTagActionInputType(data) {
+	case RemoveTagActionInputTypeRemoveTag:
+		*s = RemoveTagActionInputTypeRemoveTag
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type RemoveTagActionType string
+
+const (
+	RemoveTagActionTypeRemoveTag RemoveTagActionType = "remove_tag"
+)
+
+// AllValues returns all RemoveTagActionType values.
+func (RemoveTagActionType) AllValues() []RemoveTagActionType {
+	return []RemoveTagActionType{
+		RemoveTagActionTypeRemoveTag,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RemoveTagActionType) MarshalText() ([]byte, error) {
+	switch s {
+	case RemoveTagActionTypeRemoveTag:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RemoveTagActionType) UnmarshalText(data []byte) error {
+	switch RemoveTagActionType(data) {
+	case RemoveTagActionTypeRemoveTag:
+		*s = RemoveTagActionTypeRemoveTag
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Step that removes a Tag from the enrolled Contact.
 // Ref: #/components/schemas/RemoveTagStep
 type RemoveTagStep struct {
@@ -37902,262 +38660,189 @@ func (s *ReviewHost) SetURL(val OptString) {
 
 type Revision int
 
-// One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag
-// name, http actions the call.
+// One Action of a Rule, run in order when the Rule fires, by `type`.
 // Ref: #/components/schemas/RuleAction
 type RuleAction struct {
-	// Action kind.
-	Type RuleActionType `json:"type"`
-	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
-	Tag OptString `json:"tag"`
-	// Automation to enroll the Contact in, once ever (enroll_automation).
-	AutomationId OptEntityId `json:"automationId"`
-	// Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-	ID OptString `json:"id"`
-	// URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored
-	// URL. Up to 2 KiB, http or https.
-	URL OptString `json:"url"`
-	// Up to 5 request headers (http actions). On read, only the names are returned.
-	Headers []AutomationHttpHeader `json:"headers"`
-	// Liquid JSON request body (http actions): Contact bindings plus `event.action` and
-	// `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON.
-	Body OptString `json:"body"`
-	// Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never
-	// returned. Omit it when editing to keep the stored secret.
-	Secret OptSigningSecret `json:"secret"`
-	// Remove the signing secret on save (http actions).
-	ClearSecret OptBool `json:"clearSecret"`
-	// Whether a signing secret is stored (http actions, read only).
-	HasSecret OptBool `json:"hasSecret"`
+	OneOf RuleActionSum
 }
 
-// GetType returns the value of Type.
-func (s *RuleAction) GetType() RuleActionType {
-	return s.Type
+// GetOneOf returns the value of OneOf.
+func (s *RuleAction) GetOneOf() RuleActionSum {
+	return s.OneOf
 }
 
-// GetTag returns the value of Tag.
-func (s *RuleAction) GetTag() OptString {
-	return s.Tag
+// SetOneOf sets the value of OneOf.
+func (s *RuleAction) SetOneOf(val RuleActionSum) {
+	s.OneOf = val
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *RuleAction) GetAutomationId() OptEntityId {
-	return s.AutomationId
-}
-
-// GetID returns the value of ID.
-func (s *RuleAction) GetID() OptString {
-	return s.ID
-}
-
-// GetURL returns the value of URL.
-func (s *RuleAction) GetURL() OptString {
-	return s.URL
-}
-
-// GetHeaders returns the value of Headers.
-func (s *RuleAction) GetHeaders() []AutomationHttpHeader {
-	return s.Headers
-}
-
-// GetBody returns the value of Body.
-func (s *RuleAction) GetBody() OptString {
-	return s.Body
-}
-
-// GetSecret returns the value of Secret.
-func (s *RuleAction) GetSecret() OptSigningSecret {
-	return s.Secret
-}
-
-// GetClearSecret returns the value of ClearSecret.
-func (s *RuleAction) GetClearSecret() OptBool {
-	return s.ClearSecret
-}
-
-// GetHasSecret returns the value of HasSecret.
-func (s *RuleAction) GetHasSecret() OptBool {
-	return s.HasSecret
-}
-
-// SetType sets the value of Type.
-func (s *RuleAction) SetType(val RuleActionType) {
-	s.Type = val
-}
-
-// SetTag sets the value of Tag.
-func (s *RuleAction) SetTag(val OptString) {
-	s.Tag = val
-}
-
-// SetAutomationId sets the value of AutomationId.
-func (s *RuleAction) SetAutomationId(val OptEntityId) {
-	s.AutomationId = val
-}
-
-// SetID sets the value of ID.
-func (s *RuleAction) SetID(val OptString) {
-	s.ID = val
-}
-
-// SetURL sets the value of URL.
-func (s *RuleAction) SetURL(val OptString) {
-	s.URL = val
-}
-
-// SetHeaders sets the value of Headers.
-func (s *RuleAction) SetHeaders(val []AutomationHttpHeader) {
-	s.Headers = val
-}
-
-// SetBody sets the value of Body.
-func (s *RuleAction) SetBody(val OptString) {
-	s.Body = val
-}
-
-// SetSecret sets the value of Secret.
-func (s *RuleAction) SetSecret(val OptSigningSecret) {
-	s.Secret = val
-}
-
-// SetClearSecret sets the value of ClearSecret.
-func (s *RuleAction) SetClearSecret(val OptBool) {
-	s.ClearSecret = val
-}
-
-// SetHasSecret sets the value of HasSecret.
-func (s *RuleAction) SetHasSecret(val OptBool) {
-	s.HasSecret = val
-}
-
-// One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag
-// name, http actions the call.
+// One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
 // Ref: #/components/schemas/RuleActionInput
 type RuleActionInput struct {
-	// Action kind.
-	Type RuleActionType `json:"type"`
-	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
-	Tag OptString `json:"tag"`
-	// Automation to enroll the Contact in, once ever (enroll_automation).
-	AutomationId OptEntityId `json:"automationId"`
-	// Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-	ID OptString `json:"id"`
-	// URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored
-	// URL. Up to 2 KiB, http or https.
-	URL OptString `json:"url"`
-	// Up to 5 request headers (http actions). On read, only the names are returned.
-	Headers []AutomationHttpHeaderInput `json:"headers"`
-	// Liquid JSON request body (http actions): Contact bindings plus `event.action` and
-	// `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON.
-	Body OptString `json:"body"`
-	// Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never
-	// returned. Omit it when editing to keep the stored secret.
-	Secret OptSigningSecret `json:"secret"`
-	// Remove the signing secret on save (http actions).
-	ClearSecret OptBool `json:"clearSecret"`
-	// Whether a signing secret is stored (http actions, read only).
-	HasSecret OptBool `json:"hasSecret"`
+	OneOf RuleActionInputSum
 }
 
-// GetType returns the value of Type.
-func (s *RuleActionInput) GetType() RuleActionType {
-	return s.Type
+// GetOneOf returns the value of OneOf.
+func (s *RuleActionInput) GetOneOf() RuleActionInputSum {
+	return s.OneOf
 }
 
-// GetTag returns the value of Tag.
-func (s *RuleActionInput) GetTag() OptString {
-	return s.Tag
+// SetOneOf sets the value of OneOf.
+func (s *RuleActionInput) SetOneOf(val RuleActionInputSum) {
+	s.OneOf = val
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *RuleActionInput) GetAutomationId() OptEntityId {
-	return s.AutomationId
+// RuleActionInputSum represents sum type.
+type RuleActionInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                 RuleActionInputSumType
+	ApplyTagActionInput  ApplyTagActionInput
+	RemoveTagActionInput RemoveTagActionInput
+	EnrollActionInput    EnrollActionInput
+	HttpActionInput      HttpActionInput
+	NotifyActionInput    NotifyActionInput
 }
 
-// GetID returns the value of ID.
-func (s *RuleActionInput) GetID() OptString {
-	return s.ID
+// RuleActionInputSumType is oneOf type of RuleActionInputSum.
+type RuleActionInputSumType string
+
+// Possible values for RuleActionInputSumType.
+const (
+	ApplyTagActionInputRuleActionInputSum  RuleActionInputSumType = "apply_tag"
+	RemoveTagActionInputRuleActionInputSum RuleActionInputSumType = "remove_tag"
+	EnrollActionInputRuleActionInputSum    RuleActionInputSumType = "enroll"
+	HttpActionInputRuleActionInputSum      RuleActionInputSumType = "http"
+	NotifyActionInputRuleActionInputSum    RuleActionInputSumType = "notify"
+)
+
+// IsApplyTagActionInput reports whether RuleActionInputSum is ApplyTagActionInput.
+func (s RuleActionInputSum) IsApplyTagActionInput() bool {
+	return s.Type == ApplyTagActionInputRuleActionInputSum
 }
 
-// GetURL returns the value of URL.
-func (s *RuleActionInput) GetURL() OptString {
-	return s.URL
+// IsRemoveTagActionInput reports whether RuleActionInputSum is RemoveTagActionInput.
+func (s RuleActionInputSum) IsRemoveTagActionInput() bool {
+	return s.Type == RemoveTagActionInputRuleActionInputSum
 }
 
-// GetHeaders returns the value of Headers.
-func (s *RuleActionInput) GetHeaders() []AutomationHttpHeaderInput {
-	return s.Headers
+// IsEnrollActionInput reports whether RuleActionInputSum is EnrollActionInput.
+func (s RuleActionInputSum) IsEnrollActionInput() bool {
+	return s.Type == EnrollActionInputRuleActionInputSum
 }
 
-// GetBody returns the value of Body.
-func (s *RuleActionInput) GetBody() OptString {
-	return s.Body
+// IsHttpActionInput reports whether RuleActionInputSum is HttpActionInput.
+func (s RuleActionInputSum) IsHttpActionInput() bool {
+	return s.Type == HttpActionInputRuleActionInputSum
 }
 
-// GetSecret returns the value of Secret.
-func (s *RuleActionInput) GetSecret() OptSigningSecret {
-	return s.Secret
+// IsNotifyActionInput reports whether RuleActionInputSum is NotifyActionInput.
+func (s RuleActionInputSum) IsNotifyActionInput() bool {
+	return s.Type == NotifyActionInputRuleActionInputSum
 }
 
-// GetClearSecret returns the value of ClearSecret.
-func (s *RuleActionInput) GetClearSecret() OptBool {
-	return s.ClearSecret
+// SetApplyTagActionInput sets RuleActionInputSum to ApplyTagActionInput.
+func (s *RuleActionInputSum) SetApplyTagActionInput(v ApplyTagActionInput) {
+	s.Type = ApplyTagActionInputRuleActionInputSum
+	s.ApplyTagActionInput = v
 }
 
-// GetHasSecret returns the value of HasSecret.
-func (s *RuleActionInput) GetHasSecret() OptBool {
-	return s.HasSecret
+// GetApplyTagActionInput returns ApplyTagActionInput and true boolean if RuleActionInputSum is ApplyTagActionInput.
+func (s RuleActionInputSum) GetApplyTagActionInput() (v ApplyTagActionInput, ok bool) {
+	if !s.IsApplyTagActionInput() {
+		return v, false
+	}
+	return s.ApplyTagActionInput, true
 }
 
-// SetType sets the value of Type.
-func (s *RuleActionInput) SetType(val RuleActionType) {
-	s.Type = val
+// NewApplyTagActionInputRuleActionInputSum returns new RuleActionInputSum from ApplyTagActionInput.
+func NewApplyTagActionInputRuleActionInputSum(v ApplyTagActionInput) RuleActionInputSum {
+	var s RuleActionInputSum
+	s.SetApplyTagActionInput(v)
+	return s
 }
 
-// SetTag sets the value of Tag.
-func (s *RuleActionInput) SetTag(val OptString) {
-	s.Tag = val
+// SetRemoveTagActionInput sets RuleActionInputSum to RemoveTagActionInput.
+func (s *RuleActionInputSum) SetRemoveTagActionInput(v RemoveTagActionInput) {
+	s.Type = RemoveTagActionInputRuleActionInputSum
+	s.RemoveTagActionInput = v
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *RuleActionInput) SetAutomationId(val OptEntityId) {
-	s.AutomationId = val
+// GetRemoveTagActionInput returns RemoveTagActionInput and true boolean if RuleActionInputSum is RemoveTagActionInput.
+func (s RuleActionInputSum) GetRemoveTagActionInput() (v RemoveTagActionInput, ok bool) {
+	if !s.IsRemoveTagActionInput() {
+		return v, false
+	}
+	return s.RemoveTagActionInput, true
 }
 
-// SetID sets the value of ID.
-func (s *RuleActionInput) SetID(val OptString) {
-	s.ID = val
+// NewRemoveTagActionInputRuleActionInputSum returns new RuleActionInputSum from RemoveTagActionInput.
+func NewRemoveTagActionInputRuleActionInputSum(v RemoveTagActionInput) RuleActionInputSum {
+	var s RuleActionInputSum
+	s.SetRemoveTagActionInput(v)
+	return s
 }
 
-// SetURL sets the value of URL.
-func (s *RuleActionInput) SetURL(val OptString) {
-	s.URL = val
+// SetEnrollActionInput sets RuleActionInputSum to EnrollActionInput.
+func (s *RuleActionInputSum) SetEnrollActionInput(v EnrollActionInput) {
+	s.Type = EnrollActionInputRuleActionInputSum
+	s.EnrollActionInput = v
 }
 
-// SetHeaders sets the value of Headers.
-func (s *RuleActionInput) SetHeaders(val []AutomationHttpHeaderInput) {
-	s.Headers = val
+// GetEnrollActionInput returns EnrollActionInput and true boolean if RuleActionInputSum is EnrollActionInput.
+func (s RuleActionInputSum) GetEnrollActionInput() (v EnrollActionInput, ok bool) {
+	if !s.IsEnrollActionInput() {
+		return v, false
+	}
+	return s.EnrollActionInput, true
 }
 
-// SetBody sets the value of Body.
-func (s *RuleActionInput) SetBody(val OptString) {
-	s.Body = val
+// NewEnrollActionInputRuleActionInputSum returns new RuleActionInputSum from EnrollActionInput.
+func NewEnrollActionInputRuleActionInputSum(v EnrollActionInput) RuleActionInputSum {
+	var s RuleActionInputSum
+	s.SetEnrollActionInput(v)
+	return s
 }
 
-// SetSecret sets the value of Secret.
-func (s *RuleActionInput) SetSecret(val OptSigningSecret) {
-	s.Secret = val
+// SetHttpActionInput sets RuleActionInputSum to HttpActionInput.
+func (s *RuleActionInputSum) SetHttpActionInput(v HttpActionInput) {
+	s.Type = HttpActionInputRuleActionInputSum
+	s.HttpActionInput = v
 }
 
-// SetClearSecret sets the value of ClearSecret.
-func (s *RuleActionInput) SetClearSecret(val OptBool) {
-	s.ClearSecret = val
+// GetHttpActionInput returns HttpActionInput and true boolean if RuleActionInputSum is HttpActionInput.
+func (s RuleActionInputSum) GetHttpActionInput() (v HttpActionInput, ok bool) {
+	if !s.IsHttpActionInput() {
+		return v, false
+	}
+	return s.HttpActionInput, true
 }
 
-// SetHasSecret sets the value of HasSecret.
-func (s *RuleActionInput) SetHasSecret(val OptBool) {
-	s.HasSecret = val
+// NewHttpActionInputRuleActionInputSum returns new RuleActionInputSum from HttpActionInput.
+func NewHttpActionInputRuleActionInputSum(v HttpActionInput) RuleActionInputSum {
+	var s RuleActionInputSum
+	s.SetHttpActionInput(v)
+	return s
+}
+
+// SetNotifyActionInput sets RuleActionInputSum to NotifyActionInput.
+func (s *RuleActionInputSum) SetNotifyActionInput(v NotifyActionInput) {
+	s.Type = NotifyActionInputRuleActionInputSum
+	s.NotifyActionInput = v
+}
+
+// GetNotifyActionInput returns NotifyActionInput and true boolean if RuleActionInputSum is NotifyActionInput.
+func (s RuleActionInputSum) GetNotifyActionInput() (v NotifyActionInput, ok bool) {
+	if !s.IsNotifyActionInput() {
+		return v, false
+	}
+	return s.NotifyActionInput, true
+}
+
+// NewNotifyActionInputRuleActionInputSum returns new RuleActionInputSum from NotifyActionInput.
+func NewNotifyActionInputRuleActionInputSum(v NotifyActionInput) RuleActionInputSum {
+	var s RuleActionInputSum
+	s.SetNotifyActionInput(v)
+	return s
 }
 
 // What one Action did when a Rule fired.
@@ -38258,15 +38943,159 @@ func (s *RuleActionStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// RuleActionSum represents sum type.
+type RuleActionSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type            RuleActionSumType
+	ApplyTagAction  ApplyTagAction
+	RemoveTagAction RemoveTagAction
+	EnrollAction    EnrollAction
+	HttpAction      HttpAction
+	NotifyAction    NotifyAction
+}
+
+// RuleActionSumType is oneOf type of RuleActionSum.
+type RuleActionSumType string
+
+// Possible values for RuleActionSumType.
+const (
+	ApplyTagActionRuleActionSum  RuleActionSumType = "apply_tag"
+	RemoveTagActionRuleActionSum RuleActionSumType = "remove_tag"
+	EnrollActionRuleActionSum    RuleActionSumType = "enroll"
+	HttpActionRuleActionSum      RuleActionSumType = "http"
+	NotifyActionRuleActionSum    RuleActionSumType = "notify"
+)
+
+// IsApplyTagAction reports whether RuleActionSum is ApplyTagAction.
+func (s RuleActionSum) IsApplyTagAction() bool { return s.Type == ApplyTagActionRuleActionSum }
+
+// IsRemoveTagAction reports whether RuleActionSum is RemoveTagAction.
+func (s RuleActionSum) IsRemoveTagAction() bool { return s.Type == RemoveTagActionRuleActionSum }
+
+// IsEnrollAction reports whether RuleActionSum is EnrollAction.
+func (s RuleActionSum) IsEnrollAction() bool { return s.Type == EnrollActionRuleActionSum }
+
+// IsHttpAction reports whether RuleActionSum is HttpAction.
+func (s RuleActionSum) IsHttpAction() bool { return s.Type == HttpActionRuleActionSum }
+
+// IsNotifyAction reports whether RuleActionSum is NotifyAction.
+func (s RuleActionSum) IsNotifyAction() bool { return s.Type == NotifyActionRuleActionSum }
+
+// SetApplyTagAction sets RuleActionSum to ApplyTagAction.
+func (s *RuleActionSum) SetApplyTagAction(v ApplyTagAction) {
+	s.Type = ApplyTagActionRuleActionSum
+	s.ApplyTagAction = v
+}
+
+// GetApplyTagAction returns ApplyTagAction and true boolean if RuleActionSum is ApplyTagAction.
+func (s RuleActionSum) GetApplyTagAction() (v ApplyTagAction, ok bool) {
+	if !s.IsApplyTagAction() {
+		return v, false
+	}
+	return s.ApplyTagAction, true
+}
+
+// NewApplyTagActionRuleActionSum returns new RuleActionSum from ApplyTagAction.
+func NewApplyTagActionRuleActionSum(v ApplyTagAction) RuleActionSum {
+	var s RuleActionSum
+	s.SetApplyTagAction(v)
+	return s
+}
+
+// SetRemoveTagAction sets RuleActionSum to RemoveTagAction.
+func (s *RuleActionSum) SetRemoveTagAction(v RemoveTagAction) {
+	s.Type = RemoveTagActionRuleActionSum
+	s.RemoveTagAction = v
+}
+
+// GetRemoveTagAction returns RemoveTagAction and true boolean if RuleActionSum is RemoveTagAction.
+func (s RuleActionSum) GetRemoveTagAction() (v RemoveTagAction, ok bool) {
+	if !s.IsRemoveTagAction() {
+		return v, false
+	}
+	return s.RemoveTagAction, true
+}
+
+// NewRemoveTagActionRuleActionSum returns new RuleActionSum from RemoveTagAction.
+func NewRemoveTagActionRuleActionSum(v RemoveTagAction) RuleActionSum {
+	var s RuleActionSum
+	s.SetRemoveTagAction(v)
+	return s
+}
+
+// SetEnrollAction sets RuleActionSum to EnrollAction.
+func (s *RuleActionSum) SetEnrollAction(v EnrollAction) {
+	s.Type = EnrollActionRuleActionSum
+	s.EnrollAction = v
+}
+
+// GetEnrollAction returns EnrollAction and true boolean if RuleActionSum is EnrollAction.
+func (s RuleActionSum) GetEnrollAction() (v EnrollAction, ok bool) {
+	if !s.IsEnrollAction() {
+		return v, false
+	}
+	return s.EnrollAction, true
+}
+
+// NewEnrollActionRuleActionSum returns new RuleActionSum from EnrollAction.
+func NewEnrollActionRuleActionSum(v EnrollAction) RuleActionSum {
+	var s RuleActionSum
+	s.SetEnrollAction(v)
+	return s
+}
+
+// SetHttpAction sets RuleActionSum to HttpAction.
+func (s *RuleActionSum) SetHttpAction(v HttpAction) {
+	s.Type = HttpActionRuleActionSum
+	s.HttpAction = v
+}
+
+// GetHttpAction returns HttpAction and true boolean if RuleActionSum is HttpAction.
+func (s RuleActionSum) GetHttpAction() (v HttpAction, ok bool) {
+	if !s.IsHttpAction() {
+		return v, false
+	}
+	return s.HttpAction, true
+}
+
+// NewHttpActionRuleActionSum returns new RuleActionSum from HttpAction.
+func NewHttpActionRuleActionSum(v HttpAction) RuleActionSum {
+	var s RuleActionSum
+	s.SetHttpAction(v)
+	return s
+}
+
+// SetNotifyAction sets RuleActionSum to NotifyAction.
+func (s *RuleActionSum) SetNotifyAction(v NotifyAction) {
+	s.Type = NotifyActionRuleActionSum
+	s.NotifyAction = v
+}
+
+// GetNotifyAction returns NotifyAction and true boolean if RuleActionSum is NotifyAction.
+func (s RuleActionSum) GetNotifyAction() (v NotifyAction, ok bool) {
+	if !s.IsNotifyAction() {
+		return v, false
+	}
+	return s.NotifyAction, true
+}
+
+// NewNotifyActionRuleActionSum returns new RuleActionSum from NotifyAction.
+func NewNotifyActionRuleActionSum(v NotifyAction) RuleActionSum {
+	var s RuleActionSum
+	s.SetNotifyAction(v)
+	return s
+}
+
 // Kind of Rule action.
 // Ref: #/components/schemas/RuleActionType
 type RuleActionType string
 
 const (
-	RuleActionTypeApplyTag         RuleActionType = "apply_tag"
-	RuleActionTypeRemoveTag        RuleActionType = "remove_tag"
-	RuleActionTypeEnrollAutomation RuleActionType = "enroll_automation"
-	RuleActionTypeHTTP             RuleActionType = "http"
+	RuleActionTypeApplyTag  RuleActionType = "apply_tag"
+	RuleActionTypeRemoveTag RuleActionType = "remove_tag"
+	RuleActionTypeEnroll    RuleActionType = "enroll"
+	RuleActionTypeHTTP      RuleActionType = "http"
+	RuleActionTypeNotify    RuleActionType = "notify"
 )
 
 // AllValues returns all RuleActionType values.
@@ -38274,8 +39103,9 @@ func (RuleActionType) AllValues() []RuleActionType {
 	return []RuleActionType{
 		RuleActionTypeApplyTag,
 		RuleActionTypeRemoveTag,
-		RuleActionTypeEnrollAutomation,
+		RuleActionTypeEnroll,
 		RuleActionTypeHTTP,
+		RuleActionTypeNotify,
 	}
 }
 
@@ -38286,9 +39116,11 @@ func (s RuleActionType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case RuleActionTypeRemoveTag:
 		return []byte(s), nil
-	case RuleActionTypeEnrollAutomation:
+	case RuleActionTypeEnroll:
 		return []byte(s), nil
 	case RuleActionTypeHTTP:
+		return []byte(s), nil
+	case RuleActionTypeNotify:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -38304,11 +39136,14 @@ func (s *RuleActionType) UnmarshalText(data []byte) error {
 	case RuleActionTypeRemoveTag:
 		*s = RuleActionTypeRemoveTag
 		return nil
-	case RuleActionTypeEnrollAutomation:
-		*s = RuleActionTypeEnrollAutomation
+	case RuleActionTypeEnroll:
+		*s = RuleActionTypeEnroll
 		return nil
 	case RuleActionTypeHTTP:
 		*s = RuleActionTypeHTTP
+		return nil
+	case RuleActionTypeNotify:
+		*s = RuleActionTypeNotify
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

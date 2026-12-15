@@ -17,9 +17,11 @@ const (
 	ApplyTag  Type = "apply_tag"
 	RemoveTag Type = "remove_tag"
 	// Enroll enrolls the Contact in an Automation (once ever, ADR 0046).
-	Enroll Type = "enroll_automation"
+	Enroll Type = "enroll"
 	// HTTP calls a URL with a body rendered for the Contact and the Event.
 	HTTP Type = "http"
+	// Notify mails chosen Members of the Workspace a Notice about the Contact (ADR 0125).
+	Notify Type = "notify"
 )
 
 // Action is one Action of a Rule as stored: its type and the parameters of that type.
@@ -31,8 +33,12 @@ type Action struct {
 	Type Type `json:"type"`
 	// Tag is the Tag name of apply_tag and remove_tag.
 	Tag string `json:"tag,omitempty"`
-	// AutomationID is the Automation enroll_automation enrolls the Contact in.
+	// AutomationID is the Automation enroll enrolls the Contact in.
 	AutomationID int64 `json:"automation_id,omitempty"`
+	// MembershipIDs are the Memberships a notify Action mails, in the order the author gave them.
+	MembershipIDs []int64 `json:"membership_ids,omitempty"`
+	// Text is the author's text of a notify Action, Liquid in plain text.
+	Text string `json:"text,omitempty"`
 
 	// ID names an http Action across the Rule's versions: an Action being saved that names a
 	// stored one keeps the stored values of the call it does not resend.
@@ -61,6 +67,9 @@ func (a Action) Summary() string {
 	case HTTP:
 		// The URL is stored sealed and may carry a secret: never described here.
 		return "Call an HTTP endpoint"
+	case Notify:
+		// The text is the author's and may be long: only who is told is described.
+		return fmt.Sprintf("Notify %d member(s)", len(a.MembershipIDs))
 	default:
 		return string(a.Type)
 	}
