@@ -7,7 +7,10 @@ of the scoped client (ScopedEntity) carries each Workspace-owned entity's.
 {{ define "kinds" }}
 {{ template "header" $ }}
 
-import "{{ $.Config.Package }}/schema"
+import (
+	"{{ $.Config.Package }}/schema"
+	"github.com/getsphericon/sphericon/internal/vocabulary/tablecolumn"
+)
 
 // Kind is what ent/schema makes of an entity (schema.Kind, which internal/entgen classifies), and
 // its table.
@@ -38,7 +41,7 @@ var Kinds = map[string]Kind{
 
 // OwnerKeys are the owner keys of the schema: internal/infra/devdb writes them beside the Workspace
 // keys.
-var OwnerKeys = []schema.OwnerKeyColumns{
+var OwnerKeys = []tablecolumn.OwnerKey{
 {{- range $k := ownerKeys }}
 	{Table: "{{ $k.Table }}", Field: "{{ $k.Field }}", Owner: "{{ $k.Owner }}", Child: "{{ $k.Child }}", ChildOwner: "{{ $k.ChildOwner }}"},
 {{- end }}

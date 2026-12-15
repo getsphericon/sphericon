@@ -14,11 +14,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -174,7 +174,7 @@ func active(a *ent.Automation) bool {
 
 // The unique constraints of the Automation's tables (ADR 0106): no client can break them.
 var _ = db.Declare(
-	db.Fault(schema.ActiveEnrollmentIndex,
+	db.Fault(automationindex.ActiveEnrollment,
 		"an Enrollment is made under the Contact's lock once the entry checks found none of the Contact's active in the Automation"),
 	db.Fault("automation_runs_workspace_automation_contact_ordinal",
 		"an Enrollment's ordinal is the next after the Contact's Enrollments in the Automation, read under the Contact's lock"),

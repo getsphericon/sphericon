@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 )
 
 // AutomationOccurrenceCursor is how far the date scheduler has decided the occurrences of an
@@ -76,9 +78,6 @@ func (AutomationOccurrenceCursor) Indexes() []ent.Index {
 		// One cursor per Automation; it serves the Automation's composite foreign key too.
 		index.Fields("workspace_id", "automation_id").
 			Unique().
-			StorageKey(OccurrenceCursorIndex),
+			StorageKey(automationindex.OccurrenceCursor),
 	}
 }
-
-// OccurrenceCursorIndex is the unique index of an Automation's occurrence cursor.
-const OccurrenceCursorIndex = "automation_occurrence_cursors_automation"

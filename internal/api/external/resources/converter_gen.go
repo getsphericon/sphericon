@@ -19,7 +19,6 @@ import (
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	eventsource "github.com/getsphericon/sphericon/ent/eventsource"
 	rule "github.com/getsphericon/sphericon/ent/rule"
-	schema "github.com/getsphericon/sphericon/ent/schema"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	trackingdomain "github.com/getsphericon/sphericon/ent/trackingdomain"
 	unsubscribe "github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -66,6 +65,7 @@ import (
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	capturedheader "github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	closedset "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -994,7 +994,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) e
 		if (*source).Headers != nil {
 			externalapiCapturedMessageResource.Headers = make([]external.CapturedMessageHeader, len((*source).Headers))
 			for i := 0; i < len((*source).Headers); i++ {
-				externalapiCapturedMessageResource.Headers[i] = c.schemaCapturedHeaderToExternalapiCapturedMessageHeader((*source).Headers[i])
+				externalapiCapturedMessageResource.Headers[i] = c.capturedheaderHeaderToExternalapiCapturedMessageHeader((*source).Headers[i])
 			}
 		}
 		if (*source).Links != nil {
@@ -4238,6 +4238,12 @@ func (c *ConverterImpl) automationstepIDToExternalapiStepId(source automationste
 	}
 	return externalapiStepId
 }
+func (c *ConverterImpl) capturedheaderHeaderToExternalapiCapturedMessageHeader(source capturedheader.Header) external.CapturedMessageHeader {
+	var externalapiCapturedMessageHeader external.CapturedMessageHeader
+	externalapiCapturedMessageHeader.Name = source.Name
+	externalapiCapturedMessageHeader.Value = source.Value
+	return externalapiCapturedMessageHeader
+}
 func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source ent.Broadcast) external.EmailBroadcastContent {
 	var externalapiEmailBroadcastContent external.EmailBroadcastContent
 	externalapiEmailBroadcastContent.Channel = emailContentChannel(source.Channel)
@@ -4347,10 +4353,4 @@ func (c *ConverterImpl) rulesPlannedActionToExternalapiRuleDryRunAction(source r
 	externalapiRuleDryRunAction.Type = string(source.Type)
 	externalapiRuleDryRunAction.Summary = source.Summary
 	return externalapiRuleDryRunAction
-}
-func (c *ConverterImpl) schemaCapturedHeaderToExternalapiCapturedMessageHeader(source schema.CapturedHeader) external.CapturedMessageHeader {
-	var externalapiCapturedMessageHeader external.CapturedMessageHeader
-	externalapiCapturedMessageHeader.Name = source.Name
-	externalapiCapturedMessageHeader.Value = source.Value
-	return externalapiCapturedMessageHeader
 }

@@ -24,7 +24,6 @@ import (
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
 	rule "github.com/getsphericon/sphericon/ent/rule"
-	schema "github.com/getsphericon/sphericon/ent/schema"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
@@ -91,6 +90,7 @@ import (
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	capturedheader "github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	closedset "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -1274,7 +1274,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) s
 		if (*source).Headers != nil {
 			siteapiSiteCapturedMessageResource.Headers = make([]site.SiteCapturedMessageHeader, len((*source).Headers))
 			for i := 0; i < len((*source).Headers); i++ {
-				siteapiSiteCapturedMessageResource.Headers[i] = c.schemaCapturedHeaderToSiteapiSiteCapturedMessageHeader((*source).Headers[i])
+				siteapiSiteCapturedMessageResource.Headers[i] = c.capturedheaderHeaderToSiteapiSiteCapturedMessageHeader((*source).Headers[i])
 			}
 		}
 		if (*source).Links != nil {
@@ -6590,6 +6590,12 @@ func (c *ConverterImpl) automationstepIDToSiteapiStepId(source automationstep.ID
 	}
 	return siteapiStepId
 }
+func (c *ConverterImpl) capturedheaderHeaderToSiteapiSiteCapturedMessageHeader(source capturedheader.Header) site.SiteCapturedMessageHeader {
+	var siteapiSiteCapturedMessageHeader site.SiteCapturedMessageHeader
+	siteapiSiteCapturedMessageHeader.Name = source.Name
+	siteapiSiteCapturedMessageHeader.Value = source.Value
+	return siteapiSiteCapturedMessageHeader
+}
 func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clicks) site.LinkClicks {
 	var siteapiLinkClicks site.LinkClicks
 	siteapiLinkClicks.URL = source.URL
@@ -6679,12 +6685,6 @@ func (c *ConverterImpl) rulesPlannedActionToSiteapiRuleDryRunAction(source rules
 	siteapiRuleDryRunAction.Type = string(source.Type)
 	siteapiRuleDryRunAction.Summary = source.Summary
 	return siteapiRuleDryRunAction
-}
-func (c *ConverterImpl) schemaCapturedHeaderToSiteapiSiteCapturedMessageHeader(source schema.CapturedHeader) site.SiteCapturedMessageHeader {
-	var siteapiSiteCapturedMessageHeader site.SiteCapturedMessageHeader
-	siteapiSiteCapturedMessageHeader.Name = source.Name
-	siteapiSiteCapturedMessageHeader.Value = source.Value
-	return siteapiSiteCapturedMessageHeader
 }
 func (c *ConverterImpl) setupchecklistStepsToSiteapiSiteSetupSteps(source setupchecklist.Steps) site.SiteSetupSteps {
 	var siteapiSiteSetupSteps site.SiteSetupSteps

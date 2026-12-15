@@ -4,9 +4,9 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
 // Review is what a Publish of an Automation would approve (versioneddefinition.Review, ADR 0132): its
@@ -30,6 +30,6 @@ func approvalOf(m *Module) *versioneddefinition.Approval[ent.Automation, ent.Aut
 
 // The unique constraint of the Automation's authors (ADR 0106): no client can break it.
 var _ = db.Declare(
-	db.Fault(schema.AuthorsUnapprovedIndex("Automation"),
-		schema.AuthorsUnapprovedFault),
+	db.Fault(authortable.UnapprovedIndex("Automation"),
+		authortable.UnapprovedFault),
 )

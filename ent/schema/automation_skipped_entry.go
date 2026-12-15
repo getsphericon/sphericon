@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
@@ -106,12 +107,12 @@ func (AutomationSkippedEntry) Indexes() []ent.Index {
 		// occurrence held by the send lock, which is not decided.
 		index.Fields("workspace_id", "automation_id", "contact_id", "occurrence").
 			Unique().
-			Annotations(entsql.IndexWhere(OccurrenceSkipWhere)).
-			StorageKey(OccurrenceSkipIndex),
+			Annotations(entsql.IndexWhere(automationindex.OccurrenceSkipWhere)).
+			StorageKey(automationindex.OccurrenceSkip),
 		index.Fields("workspace_id", "automation_id", "contact_id", "occurrence").
 			Unique().
-			Annotations(entsql.IndexWhere(OccurrenceSendLockedWhere)).
-			StorageKey(OccurrenceSendLockedIndex),
+			Annotations(entsql.IndexWhere(automationindex.OccurrenceSendLockedWhere)).
+			StorageKey(automationindex.OccurrenceSendLocked),
 		// The report counts an Automation's skipped entries in a window; the list reads them newest
 		// first.
 		index.Fields("workspace_id", "automation_id", "occurred_at"),
@@ -121,17 +122,3 @@ func (AutomationSkippedEntry) Indexes() []ent.Index {
 		index.Fields("workspace_id", "firing_id"),
 	}
 }
-
-// The partial unique indexes of an occurrence's skipped entries (ADR 0126): the one that decides it
-// (`active_enrollment` or `missed`), and the one record of it held by the send lock.
-const (
-	OccurrenceSkipIndex       = "automation_skipped_entries_occurrence"
-	OccurrenceSendLockedIndex = "automation_skipped_entries_occurrence_send_locked"
-)
-
-// The predicates of the two partial indexes, which an insert on one names in its ON CONFLICT
-// clause: Postgres infers a partial index only from a predicate that implies the index's.
-const (
-	OccurrenceSkipWhere       = "occurrence IS NOT NULL AND reason <> 'send_locked'"
-	OccurrenceSendLockedWhere = "occurrence IS NOT NULL AND reason = 'send_locked'"
-)

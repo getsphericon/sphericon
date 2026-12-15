@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/binding"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 )
 
@@ -16,7 +15,7 @@ import (
 // enum without its `<channel>.bound` in the contract would fail the hand-over of the first Visitor
 // holding a Binding on it.
 func TestEveryChannelOfBindingsHasItsBoundEvent(t *testing.T) {
-	channels := bindingChannels()
+	channels := binding.Channel("").Values()
 	require.NotEmpty(t, channels)
 	for _, ch := range channels {
 		_, err := bindings.BoundAction(binding.Channel(ch))
@@ -29,17 +28,4 @@ func TestEveryChannelOfBindingsHasItsBoundEvent(t *testing.T) {
 func TestAChannelWithoutABoundEventIsRefused(t *testing.T) {
 	_, err := bindings.BoundAction(binding.Channel("pigeon"))
 	require.Error(t, err)
-}
-
-// bindingChannels are the values of the Binding's channel enum, as the schema declares them.
-func bindingChannels() []string {
-	var channels []string
-	for _, f := range (schema.Binding{}).Fields() {
-		if d := f.Descriptor(); d.Name == binding.FieldChannel {
-			for _, e := range d.Enums {
-				channels = append(channels, e.V)
-			}
-		}
-	}
-	return channels
 }

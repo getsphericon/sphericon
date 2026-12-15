@@ -10,7 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -29,8 +29,8 @@ type Mutation struct {
 	subject                 *string
 	html                    *string
 	text                    *string
-	headers                 *[]schema.CapturedHeader
-	appendheaders           []schema.CapturedHeader
+	headers                 *[]capturedheader.Header
+	appendheaders           []capturedheader.Header
 	links                   *[]string
 	appendlinks             []string
 	from_unverified         *bool
@@ -379,13 +379,13 @@ func (m *Mutation) ResetText() {
 }
 
 // SetHeaders sets the "headers" field.
-func (m *Mutation) SetHeaders(sh []schema.CapturedHeader) {
-	m.headers = &sh
+func (m *Mutation) SetHeaders(c []capturedheader.Header) {
+	m.headers = &c
 	m.appendheaders = nil
 }
 
 // Headers returns the value of the "headers" field in the mutation.
-func (m *Mutation) Headers() (r []schema.CapturedHeader, exists bool) {
+func (m *Mutation) Headers() (r []capturedheader.Header, exists bool) {
 	v := m.headers
 	if v == nil {
 		return
@@ -393,13 +393,13 @@ func (m *Mutation) Headers() (r []schema.CapturedHeader, exists bool) {
 	return *v, true
 }
 
-// AppendHeaders adds sh to the "headers" field.
-func (m *Mutation) AppendHeaders(sh []schema.CapturedHeader) {
-	m.appendheaders = append(m.appendheaders, sh...)
+// AppendHeaders adds c to the "headers" field.
+func (m *Mutation) AppendHeaders(c []capturedheader.Header) {
+	m.appendheaders = append(m.appendheaders, c...)
 }
 
 // AppendedHeaders returns the list of values that were appended to the "headers" field in this mutation.
-func (m *Mutation) AppendedHeaders() ([]schema.CapturedHeader, bool) {
+func (m *Mutation) AppendedHeaders() ([]capturedheader.Header, bool) {
 	if len(m.appendheaders) == 0 {
 		return nil, false
 	}
@@ -816,7 +816,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetText(v)
 		return nil
 	case FieldHeaders:
-		v, ok := value.([]schema.CapturedHeader)
+		v, ok := value.([]capturedheader.Header)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

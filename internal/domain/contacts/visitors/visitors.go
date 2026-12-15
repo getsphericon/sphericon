@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -26,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // Module resolves Visitors and collects their Events. The bus opens the transaction each collected
@@ -136,7 +136,7 @@ func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, visitorID string) 
 // The unique constraint of the Visitor's table (ADR 0106): one Visitor per Visitor id in the tracker's
 // namespace and in each Event source's, which EnsureIn and findOrCreateVisitor insert ON CONFLICT on.
 var _ = db.Declare(
-	db.Fault(schema.VisitorIndex, "a Visitor is inserted ON CONFLICT (workspace_id, event_source_id, visitor_id), and neither its Visitor id nor its Event source ever changes"),
+	db.Fault(visitornamespace.VisitorIndex, "a Visitor is inserted ON CONFLICT (workspace_id, event_source_id, visitor_id), and neither its Visitor id nor its Event source ever changes"),
 )
 
 // Collect refuses the whole batch when an event is outside the contract's bounds (its visitor id,
