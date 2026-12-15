@@ -16,7 +16,7 @@ import {
   siteBroadcastsGetOptions,
   siteEventsActionsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
+import { useSortedEventActions } from '../../hooks/useEventActionLabel.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -75,7 +75,7 @@ export function ActivityPage() {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const [live, setLive] = useState(true)
-  const labelOf = useEventActionLabel()
+  const sortedEvents = useSortedEventActions()
   // The page, the action and the send are the URL's; a changed filter starts on its first page.
   const search = activityRoute.useSearch()
   const { action, filters } = useFeedFilters()
@@ -84,9 +84,7 @@ export function ActivityPage() {
   // shown while the list loads or when it names an action not recorded.
   const actionsQuery = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
   const actionNames = actionsQuery.data?.actions ?? []
-  const actionOptions = (
-    action && !actionNames.includes(action) ? [action, ...actionNames] : actionNames
-  ).map((name) => ({ value: name, label: labelOf(name) }))
+  const actionOptions = sortedEvents(action ? [action, ...actionNames] : actionNames)
 
   return (
     <PagedTable

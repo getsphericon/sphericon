@@ -10,6 +10,7 @@ import {
   handleSiteAutomationsUnknownPath,
   handleSiteAutomationsUpdate,
   handleSiteEnrollmentsList,
+  handleSiteEventsActions,
   handleSiteEventsPropertyKeys,
   handleSiteTagsList,
   handleSiteTemplatesGet,
@@ -36,6 +37,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   DEFAULT_STYLE,
   emailTemplate,
+  eventActions,
   hex,
   inAppAuthor,
   NO_DRAFT_REVIEW,
@@ -271,6 +273,11 @@ test("the filter of a Tag's Trigger offers the Workspace's Tags as the tag teste
 
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('contact.tagged')
+  await screen.getByRole('option', { name: /contact\.tagged/ }).click()
+  // The pick puts the code in the field, not its words.
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Trigger event' }))
+    .toHaveValue('contact.tagged')
   await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByLabelText('Event property name').fill('tag')
   await screen.getByRole('combobox', { name: 'Value' }).click()
@@ -900,4 +907,25 @@ test.each([
   await screen.getByRole('button', { name: `Add ${editor} event` }).click()
   await fillOpenAndSave(screen, screen.getByRole('combobox', { name: 'Event', exact: true }))
   await expect.poll(() => bodies).toMatchObject([sent])
+})
+
+test("the Trigger event suggests the Workspace's own actions after the built-in events, and no other System event", async () => {
+  const { screen } = await renderEditor(
+    STORED,
+    handleSiteEventsActions({ body: eventActions(['email.sent', 'order.completed']) }),
+  )
+  await nodeButton(screen, 'Trigger').click()
+  const trigger = screen.getByRole('combobox', { name: 'Trigger event' })
+  await trigger.fill('')
+  await trigger.click()
+  const listbox = screen.getByRole('listbox')
+  await expect.element(listbox.getByText('Custom events')).toBeVisible()
+
+  const options = listbox
+    .getByRole('option')
+    .elements()
+    .map((option) => option.textContent)
+  expect(options.at(0)).toBe('Became a contactcontact.created')
+  expect(options.at(-1)).toBe('order.completed')
+  expect(options).not.toContain('Was sent an emailemail.sent')
 })

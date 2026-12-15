@@ -25,7 +25,7 @@ import { RuleActionStatus } from '../../generated/site/types.gen.ts'
 import type { SiteRuleVersion } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
-import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
+import { useSortedEventActions } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
@@ -96,14 +96,14 @@ function RuleDetail() {
     siteRulesGetOptions({ path: { workspaceId, id: ruleId } }),
   )
   const kind = useResourceKind('rule')
-  const labelOf = useEventActionLabel()
+  const sortedEvents = useSortedEventActions()
   const events = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
   const eventNames = new Set([
     ...(rule.live?.triggerEvents ?? []),
     ...(events.data?.actions ?? []),
     ...(search.action ? [search.action] : []),
   ])
-  const eventOptions = Array.from(eventNames, (name) => ({ value: name, label: labelOf(name) }))
+  const eventOptions = sortedEvents(eventNames)
 
   const confirm = useConfirmation()
   const deactivate = useResourceMutation({

@@ -1171,6 +1171,10 @@
       "notPerformed": "not performed",
       "performed": "performed"
     },
+    "fieldGroups": {
+      "contact": "Contact",
+      "other": "Other"
+    },
     "fields": {
       "birthday": "Birthday",
       "orderCount": "Number of Orders",
@@ -2158,6 +2162,16 @@
       "title": "Replace the message?"
     },
     "useTemplate": "Start from template"
+  },
+  "eventActionGroups": {
+    "automation": "Automations",
+    "contact": "Contact",
+    "custom": "Custom events",
+    "email": "Email",
+    "sms": "SMS",
+    "telegram": "Telegram",
+    "website": "Website",
+    "workspace": "Workspace"
   },
   "eventActions": {
     "auditEntry": "Audit log entry",

@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
-import { TRIGGER_EVENTS } from './triggerEvents.ts'
+import { useTriggerEventGroups } from './triggerEvents.ts'
 
 // The Trigger's action is any Event action a Workspace records, so the field takes free text and
-// offers the built-in events as suggestions.
+// offers the built-in events and the Workspace's own as suggestions.
 export function TriggerControl({
   value,
   onChange,
@@ -16,12 +16,13 @@ export function TriggerControl({
 }) {
   const { t } = useTranslation()
   const actionFilter = useEventActionFilter()
+  const events = useTriggerEventGroups()
 
   return (
     <Autocomplete
       label={t(($) => $.automations.triggerLabel)}
       description={t(($) => $.automations.triggerHint)}
-      data={[...TRIGGER_EVENTS]}
+      data={events}
       renderOption={({ option }) => <EventActionOption action={option.value} />}
       filter={actionFilter}
       value={value}

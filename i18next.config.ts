@@ -38,6 +38,7 @@ export default defineConfig({
       'contactCsvExport.columns.*',
       'contacts.channelStateFilters.*',
       'customFields.types.*',
+      'eventActionGroups.*',
       'eventActions.*',
       'kinds.*',
       'mailboxProviders.provider.*',

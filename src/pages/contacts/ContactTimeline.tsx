@@ -8,7 +8,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { siteEventsContactTimelineOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
+import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
 interface Props {
@@ -36,7 +36,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
   const { days, points } = useSuspenseQuery(options).data
   const lanes = Map.groupBy(points, (point) => point.action)
   const [actionFilter, setActionFilter] = useState<string | null>(null)
-  const labelOf = useEventActionLabel()
+  const eventGroups = useEventActionGroups()
   const first = days.at(0)
   const last = days.at(-1)
   const title = t(($) => $.activity.timelineTitle)
@@ -52,7 +52,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
           placeholder={t(($) => $.activity.action)}
           value={actionFilter}
           onChange={setActionFilter}
-          data={Array.from(lanes.keys(), (value) => ({ value, label: labelOf(value) }))}
+          data={eventGroups(lanes.keys())}
         />
         <TableRefresh queryKey={options.queryKey} />
       </Group>
