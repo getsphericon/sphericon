@@ -77,13 +77,13 @@ func DedupKey(source string, workspaceID int64, clientEventID string) string {
 // CheckAction wrap it, as validation.ParseEmail wraps emailaddress's errors.
 var ErrRejected = errors.New("events: event rejected")
 
-// Rejection is the bus's refusal of an Event for Reason: a plain error that is an ErrRejected.
+// RejectedError is the bus's refusal of an Event for Reason: a plain error that is an ErrRejected.
 // eventintake.Refusal gives it the code and message of the refusal it is shown as.
-type Rejection struct{ Reason string }
+type RejectedError struct{ Reason string }
 
-func (r *Rejection) Error() string { return "events: event rejected: " + r.Reason }
+func (r *RejectedError) Error() string { return "events: event rejected: " + r.Reason }
 
-func (r *Rejection) Is(target error) bool { return target == ErrRejected }
+func (r *RejectedError) Is(target error) bool { return target == ErrRejected }
 
 // ErrReservedAction marks an Event that claims an action reserved for the system; it is an
 // ErrRejected, which errors.Is still matches, that the intake counts apart (ADR 0260).

@@ -4,7 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/infra/eventlogpage"
+	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 

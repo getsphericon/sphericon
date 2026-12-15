@@ -44,11 +44,11 @@ func CheckAction(action string) error {
 	return nil
 }
 
-// Refusal is err as the refusal a person is shown when it is the bus's own Rejection, and err as it is
+// Refusal is err as the refusal a person is shown when it is the bus's own RejectedError, and err as it is
 // otherwise: the bus names no catalogue, so the code that publishes an Event a customer sent puts the
 // words on its refusal.
 func Refusal(err error) error {
-	if r, ok := errors.AsType[*events.Rejection](err); ok {
+	if r, ok := errors.AsType[*events.RejectedError](err); ok {
 		return Reject(r.Reason)
 	}
 	return err

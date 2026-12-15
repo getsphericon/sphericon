@@ -649,8 +649,8 @@ components:
     priority: 1
   # The bus (docs/design/domain-events.md): it stores and queues the Events of every context, so it
   # names no catalogue and a new message leaves it, and the 146 packages above it, as they were (ADR 0263).
-  # The packages beside it (eventintake, eventlogpage) wear the refusals and the pages the bus does not.
-  bus: { in: internal/infra/events }
+  # The packages beside it (eventintake, and events/eventlogpage below it) wear the refusals and the pages the bus does not.
+  bus: { in: internal/infra/events, except: [internal/infra/events/eventlogpage] }
   # The generated ent client: a component so the kernel can name it (kernel: must_not_depend_on); to
   # everyone else it stays open (common).
   ent: { in: ent }
