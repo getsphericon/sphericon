@@ -27,7 +27,6 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
@@ -57,7 +56,7 @@ import {
 } from './flowEdits.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { useNodeErrors } from './nodeErrors.ts'
-import { refusedNodes } from './refusedNodes.ts'
+import { refusalFields, refusalMessage, refusedNodes } from './refusedNodes.ts'
 import type { NodeRefusal } from './refusedNodes.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
@@ -97,7 +96,6 @@ export function AutomationBuilder({
   brandFooter,
 }: AutomationBuilderProps) {
   const { t } = useTranslation()
-  const notify = useNotify()
   const path = { workspaceId, id: automation.id }
   // The flow the canvas draws and the panel edits: the canvas's own state (a widget's shape, not
   // the API's), started from the read and put back to the Automation each Save or Revert answers.
@@ -132,6 +130,8 @@ export function AutomationBuilder({
   // message: shown on the node and in its panel until the node is edited or Save is run again.
   const sent = useRef<unknown>(null)
   const [refused, setRefused] = useState<ReadonlyMap<string, NodeRefusal>>(new Map())
+  // How many Saves were refused, so that the open panel opens anew to show its refusal.
+  const [refusals, setRefusals] = useState(0)
   const unrefuse = (id: string) =>
     setRefused((current) => {
       if (!current.has(id)) {
@@ -172,6 +172,7 @@ export function AutomationBuilder({
         return false
       }
       setRefused(nodes)
+      setRefusals((count) => count + 1)
       setSelected(nodes.keys().next().value ?? null)
       return true
     },
@@ -215,14 +216,6 @@ export function AutomationBuilder({
   async function send(name: string) {
     const submission = automationSubmission(name, flow)
     if (submission === null) {
-      return
-    }
-    if (submission.filterIncomplete) {
-      notify({
-        outcome: 'error',
-        title: t(($) => $.automations.triggerFilterIncompleteTitle),
-        message: t(($) => $.automations.triggerFilterIncomplete),
-      })
       return
     }
     sent.current = submission.body
@@ -309,7 +302,7 @@ export function AutomationBuilder({
   const errors = nodeErrors(flow)
   const errorOf = (id: string): string | null =>
     (shown(id) ? errors.find((node) => node.id === id)?.message : undefined) ??
-    refused.get(id)?.message ??
+    refusalMessage(refused.get(id)) ??
     null
   const forks: ForkControls = {
     storedName: (id) => names.get(id),
@@ -454,6 +447,7 @@ export function AutomationBuilder({
             <PanelNode
               value={{
                 shown: shown(selected),
+                refusals: refusalFields(refused.get(selected)),
                 touch: () => touch(selected),
                 validatorRef,
               }}
@@ -461,8 +455,9 @@ export function AutomationBuilder({
               <StepPanel
                 // The panel's form opens anew on another node, whose form is seeded from that node
                 // alone (two Steps of a kind never share its values), and after a Save or a Revert,
-                // which put the Automation they answered on the canvas.
-                key={`${selected}:${update.data?.revision}:${revert.data?.revision}`}
+                // which put the Automation they answered on the canvas, and after a refused Save, which puts its
+                // messages under the fields.
+                key={`${selected}:${update.data?.revision}:${revert.data?.revision}:${refusals}`}
                 flow={flow}
                 selected={selected}
                 editable={editable}

@@ -23,7 +23,12 @@ export interface Refusal {
 // would leave the form invalid without a word), or an empty object when the problem names no
 // field. Undefined `unplaced` means every message shows under a field, and no toast is wanted.
 export function placeRefusals(form: AnyFormApi, error: unknown) {
-  const fieldErrors = getProblemFieldErrors(error) ?? {}
+  return placeFieldErrors(form, getProblemFieldErrors(error) ?? {})
+}
+
+// placeFieldErrors is placeRefusals for messages already read off a problem, or from a form's own
+// names (the Automation editor's panels, which take the messages of a refusal of the whole canvas).
+export function placeFieldErrors(form: AnyFormApi, fieldErrors: Record<string, string[]>) {
   const placed: string[] = []
   const refusals = new Map<string, Refusal[]>()
   for (const [name, [message]] of Object.entries(fieldErrors)) {

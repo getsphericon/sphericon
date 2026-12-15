@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { allSteps } from './definition.ts'
+import { allSteps, definitionOf } from './definition.ts'
 import type {
   DateDraft,
   Flow,
@@ -170,8 +170,13 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
   }
 
   return (current) => {
+    // A filter of the Trigger, an exit or the goal still being typed is the Trigger node's: its
+    // controls say which test lacks what (useFilterErrors).
     const triggerError =
-      current.trigger.kind === 'date' ? momentError(dateSchema, current.trigger.date) : null
+      (current.trigger.kind === 'date' ? momentError(dateSchema, current.trigger.date) : null) ??
+      (definitionOf(current).filterIncomplete
+        ? t(($) => $.automations.triggerFilterIncomplete)
+        : null)
     return [
       ...(triggerError === null ? [] : [{ id: TRIGGER_NODE_ID, message: triggerError }]),
       ...allSteps(current.path).flatMap((step) => {

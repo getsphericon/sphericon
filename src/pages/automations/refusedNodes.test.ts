@@ -73,37 +73,77 @@ function refusal(errors: Record<string, string[]>) {
   }
 }
 
-// Each node a refusal is placed on, with the message it shows.
+// Each node a refusal is placed on, with the message it shows of the node and under its fields.
 function placed(error: unknown) {
   const nodes = refusedNodes(error, SENT)
-  return nodes && [...nodes].map(([node, { message }]) => [node, message])
+  return nodes && [...nodes].map(([node, { message, fields }]) => [node, message, fields])
 }
 
-test('a refusal of a Step lands on the Step at its location', () => {
+test('a refusal of a Step as a whole lands on the Step at its location', () => {
   expect(placed(refusal({ 'steps.steps[1]': ['heading level 9 is not allowed'] }))).toEqual([
-    [stepId(12), 'heading level 9 is not allowed'],
+    [stepId(12), 'heading level 9 is not allowed', {}],
   ])
 })
 
-test("a refusal of the Trigger or of one of its fields lands on the Trigger's node", () => {
+test("a refusal of the Trigger as a whole lands on the Trigger's node, and one of its date's fields under that field", () => {
   expect(placed(refusal({ trigger: ['no Custom field "trial_ends_at"'] }))).toEqual([
-    [TRIGGER_NODE_ID, 'no Custom field "trial_ends_at"'],
+    [TRIGGER_NODE_ID, 'no Custom field "trial_ends_at"', {}],
   ])
-  expect(placed(refusal({ 'trigger.localTime': ['must match HH:MM'] }))).toEqual([
-    [TRIGGER_NODE_ID, 'must match HH:MM'],
+  expect(
+    placed(
+      refusal({ 'trigger.localTime': ['must match HH:MM'], 'trigger.offsetDays': ['too far'] }),
+    ),
+  ).toEqual([[TRIGGER_NODE_ID, null, { localTime: ['must match HH:MM'], days: ['too far'] }]])
+})
+
+test("a refusal of an Event Trigger's part is the node's, since its controls are no form's", () => {
+  const sent = { ...SENT, trigger: { kind: 'event', action: 'paid' } }
+  const nodes = refusedNodes(refusal({ 'trigger.cooldownHours': ['too long'] }), sent)
+
+  expect(nodes && [...nodes.values()].map(({ message, fields }) => [message, fields])).toEqual([
+    ['too long', {}],
   ])
 })
 
-test('a refusal of a field inside a Step lands on that Step, and one inside a fork on the deepest Step', () => {
+test("a refusal of a field inside a Step lands under that field of the Step's form, and one inside a fork on the deepest Step", () => {
   expect(placed(refusal({ 'steps.steps[2].until.offsetDays': ['must be at most 365'] }))).toEqual([
-    [stepId(22), 'must be at most 365'],
+    [stepId(22), null, { days: ['must be at most 365'] }],
   ])
   expect(placed(refusal({ 'steps.steps[3].paths[0].steps[0].tag': ['too long'] }))).toEqual([
-    [stepId(32), 'too long'],
+    [stepId(32), null, { tag: ['too long'] }],
+  ])
+  expect(placed(refusal({ 'steps.steps[3].paths[0].condition': ['tests nothing'] }))).toEqual([
+    [stepId(30), null, { 'paths[0].condition': ['tests nothing'] }],
   ])
 })
 
-test('a refusal of two nodes places each its own first message, in the order listed', () => {
+test("a Wait for event's awaited part and a Set field's write are the form's own names", () => {
+  const sent = {
+    steps: {
+      id: stepId(1),
+      steps: [
+        { id: stepId(2), type: 'set_field', field: 'plan', value: { kind: 'property', key: 'x' } },
+        { id: stepId(3), type: 'wait_for_event', name: 'paid', awaits: { matchers: [{}] } },
+      ],
+    },
+  }
+  const nodes = refusedNodes(
+    refusal({
+      'steps.steps[0].value.key': ['blank'],
+      'steps.steps[0].field': ['unknown'],
+      'steps.steps[1].awaits.matchers[0].action': ['blank'],
+      'steps.steps[1].timeoutSeconds': ['too short'],
+    }),
+    sent,
+  )
+
+  expect(nodes && [...nodes].map(([node, { fields }]) => [node, fields])).toEqual([
+    [stepId(2), { key: ['blank'], field: ['unknown'] }],
+    [stepId(3), { 'matchers[0].action': ['blank'], timeoutSeconds: ['too short'] }],
+  ])
+})
+
+test('a refusal of two nodes places each its own messages, in the order listed', () => {
   expect(
     placed(
       refusal({
@@ -112,8 +152,8 @@ test('a refusal of two nodes places each its own first message, in the order lis
       }),
     ),
   ).toEqual([
-    [TRIGGER_NODE_ID, 'must match HH:MM'],
-    [stepId(22), 'must be at most 365'],
+    [TRIGGER_NODE_ID, null, { localTime: ['must match HH:MM', 'a second message'] }],
+    [stepId(22), null, { days: ['must be at most 365'] }],
   ])
 })
 

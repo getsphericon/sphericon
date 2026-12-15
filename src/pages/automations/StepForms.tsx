@@ -17,7 +17,6 @@ import { PreviewTextField } from '../../components/EmailContentFields.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import { useAppForm } from '../../forms/useAppForm.ts'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import {
   zHttpStepInput,
@@ -34,7 +33,7 @@ import { IntegrationControl } from './IntegrationControl.tsx'
 import { MessageControl } from './MessageControl.tsx'
 import { DateOccurrenceForm, TimeOfDayForm } from './MomentForms.tsx'
 import { stepSchemas } from './stepSchemas.ts'
-import { usePanelForm } from './stepValidator.ts'
+import { usePanelForm, useSendStepForm } from './stepValidator.ts'
 
 type StepOf<K extends EditedKind> = Extract<EditedStep, { kind: K }>
 
@@ -49,18 +48,6 @@ interface StepFormProps<K extends EditedKind> {
 // do: the panel of a Step whose controls are no form's (a Wait until's) edits through it.
 function draftEdit<S extends { draft: object }>(step: S, onEdit: (step: S) => void) {
   return (patch: Partial<S['draft']>) => onEdit({ ...step, draft: { ...step.draft, ...patch } })
-}
-
-// useSendStepForm is the form of a send Step's panel (email, Telegram, SMS): its message is the
-// content fields a Broadcast's form shows too, and its Integration the picker's. It has no rule of
-// its own to check, since the server checks the message, so it validates nothing itself; a refusal
-// set on its fields shows at their inputs (ADR 0203). Each change goes back to the flow as the step's
-// draft (TanStack Form's own listener), the draft the canvas draws and a Save sends.
-function useSendStepForm<TDraft>(draft: TDraft, onEdit: (draft: TDraft) => void) {
-  return useAppForm({
-    defaultValues: draft,
-    listeners: { onChange: ({ formApi }) => onEdit(formApi.state.values) },
-  })
 }
 
 // An email step's panel holds its message, written in Email blocks (ADR 0218).

@@ -138,7 +138,7 @@ test("a tag of spaces is sent as typed, and the server's refusal shows on its no
         problem(400, {
           title: 'Unprocessable Entity',
           detail: 'The request is not valid.',
-          errors: { 'steps.steps[0]': [refusal] },
+          errors: { 'steps.steps[0].tag': [refusal] },
         }),
       ),
     ),
@@ -149,7 +149,9 @@ test("a tag of spaces is sent as typed, and the server's refusal shows on its no
   await save(screen)
 
   await expect.element(nodeButton(screen, 'Apply tag', refusal)).toBeVisible()
-  await expect.element(panelOf(screen, 'Apply tag').getByText(refusal)).toBeVisible()
+  await expect
+    .element(panelOf(screen, 'Apply tag').getByRole('textbox', { name: 'Tag' }))
+    .toHaveAccessibleDescription(refusal)
   expect(sent).toMatchObject([{ steps: { steps: [{ ...TAG, tag: '   ' }] } }])
 })
 
