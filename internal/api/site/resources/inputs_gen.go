@@ -1327,11 +1327,11 @@ func (c *InputsImpl) RevenueSettingsSet(source *site.SiteUpdateRevenueSettingsIn
 func (c *InputsImpl) RuleAction(source site.SiteRuleActionInput) ruleaction.Action {
 	var ruleactionAction ruleaction.Action
 	ruleactionAction.Call = c.siteapiSiteRuleActionInputToHttpspecCall(source)
-	ruleactionAction.Type = c.RuleActionType(source.Type)
-	ruleactionAction.Tag = stringIn(source.Tag)
 	ruleactionAction.EnrollMember = ruleEnrollIn(source)
 	ruleactionAction.NotifyMember = ruleNotifyIn(source)
 	ruleactionAction.SetFieldMember = ruleSetFieldIn(source)
+	ruleactionAction.Type = c.RuleActionType(source.Type)
+	ruleactionAction.Tag = stringIn(source.Tag)
 	ruleactionAction.ID = stringIn(source.ID)
 	return ruleactionAction
 }
@@ -1387,11 +1387,11 @@ func (c *InputsImpl) RuleCreate(source *site.SiteCreateRuleInput) (rules.CreateI
 func (c *InputsImpl) RuleEditAction(source site.SiteRuleActionEdit) ruleaction.Action {
 	var ruleactionAction ruleaction.Action
 	ruleactionAction.Call = c.siteapiSiteRuleActionEditToHttpspecCall(source)
-	ruleactionAction.Type = c.RuleActionType(source.Type)
-	ruleactionAction.Tag = source.Tag
 	ruleactionAction.EnrollMember = ruleEnrollEditIn(source)
 	ruleactionAction.NotifyMember = ruleNotifyEditIn(source)
 	ruleactionAction.SetFieldMember = ruleSetFieldEditIn(source)
+	ruleactionAction.Type = c.RuleActionType(source.Type)
+	ruleactionAction.Tag = source.Tag
 	ruleactionAction.ID = source.ID
 	return ruleactionAction
 }
