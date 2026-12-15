@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 )
 
 // Registry maps a bus event name to a constructor for its concrete type, so a serialized envelope
@@ -78,6 +79,13 @@ func (r *Registry) Decode(env Envelope) (DomainEvent, error) {
 	return ev, nil
 }
 
+// SharedNames is what a type declares when its EventName depends on its content (a Channel, a
+// resolution) and one type is registered under several names: every name it answers to. Validate
+// checks the registered name is one of them.
+type SharedNames interface {
+	EventNames() []string
+}
+
 // Validate reports what is wrong with the Registry: a name registered twice (an alias counts), an
 // alias of a name that is not registered, an event a Webhook endpoint may receive that has no
 // webhook shape (WebhookShaped), a name its type does not answer to (EventName), a Projected event
@@ -91,7 +99,13 @@ func (r *Registry) Validate() error {
 	}
 	for _, name := range r.Names() {
 		ev := r.ctors[name]()
-		if got := ev.EventName(); got != name {
+		// A type several names share (an Action) answers by the field its envelope carries.
+		_ = json.Unmarshal([]byte(`{"action":`+strconv.Quote(name)+`}`), ev)
+		if shared, isShared := ev.(SharedNames); isShared {
+			if !slices.Contains(shared.EventNames(), name) {
+				errs = append(errs, fmt.Errorf("events: %q is registered for %T, which answers to %q", name, ev, shared.EventNames()))
+			}
+		} else if got := ev.EventName(); got != name {
 			errs = append(errs, fmt.Errorf("events: %q is registered for %T, which answers to %q", name, ev, got))
 		}
 		_, projected := ev.(Projected)

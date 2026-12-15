@@ -27,6 +27,11 @@ type renamed struct{ plain }
 
 func (*renamed) EventName() string { return "other_name" }
 
+// shared answers to either of two names.
+type shared struct{ plain }
+
+func (*shared) EventNames() []string { return []string{"first", "second"} }
+
 // projected has an Event row and no erasure policy; withPolicy declares one.
 type projected struct{ plain }
 
@@ -78,6 +83,17 @@ func TestRegistryRefusesWhatTheBusCannotServe(t *testing.T) {
 		r := events.NewRegistry()
 		r.Register("plain", func() events.DomainEvent { return &renamed{} })
 		require.ErrorContains(t, r.Validate(), `"plain" is registered for *events_test.renamed, which answers to "other_name"`)
+	})
+	t.Run("a type of several names under one it declares", func(t *testing.T) {
+		r := events.NewRegistry()
+		r.Register("first", func() events.DomainEvent { return &shared{} })
+		r.Register("second", func() events.DomainEvent { return &shared{} })
+		require.NoError(t, r.Validate())
+	})
+	t.Run("a type of several names under one it does not declare", func(t *testing.T) {
+		r := events.NewRegistry()
+		r.Register("third", func() events.DomainEvent { return &shared{} })
+		require.ErrorContains(t, r.Validate(), `"third" is registered for *events_test.shared`)
 	})
 	t.Run("an event with a row and no erasure policy", func(t *testing.T) {
 		r := events.NewRegistry()

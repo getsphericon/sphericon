@@ -317,8 +317,8 @@ components:
   # own, so no core package imports it.
   ee-events:
     in: ee/insightevents
-    allow_importers: ['ee-domain-*', wiring]
-    because: an Enterprise event type is published by an Enterprise domain module and registered by the wiring (ADR 0263); the core never imports the Enterprise Edition and reads such an event through an interface of its own
+    allow_importers: ['ee-domain-*', wiring, ee-edition]
+    because: an Enterprise event type is published by an Enterprise domain module and registered by the Edition's RegisterEvents, which the wiring calls (ADR 0263); the core never imports the Enterprise Edition and reads such an event through an interface of its own
   # The Enterprise job runner (ee/jobs, ADR 0111): the workers, periodic schedules and event
   # consumers of the Enterprise modules and use cases, a driver with the core runner's rules. Only
   # the wiring builds it and hands its jobextension.Extension to the core's job client.
