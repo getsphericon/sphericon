@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule&apos;s Set field Action with the Step&apos;s id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor&apos;s and records `contact.field_changed` only when the value changes. Where the `event` the Enrollment began with lacks the property, the Step is skipped with `no_property`; where the field&apos;s type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
+    /// A Step that gives one Custom field of the Contact a value, or clears it, as the Enrollment goes on to its next Step (ADR 0125). It is a Rule&apos;s Set field Action with the Step&apos;s id beside it. It never creates a Custom field and never writes a core attribute. The write is the `system` actor&apos;s and records `contact.field_changed` only when the value changes. Where the source (the `event` the Enrollment began with, or the body an earlier HTTP step kept) lacks the property, the Step is skipped with `no_property`; where the field&apos;s type does not read the value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the version was published, with `no_field`. The Enrollment goes on in every case.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SetFieldStep : IAdditionalDataHolder, IBackedModel, IParsable
@@ -53,16 +53,16 @@ namespace Sphericon.Generated.Models
         /// <summary>What it writes</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.SetFieldValue? Value
+        public global::Sphericon.Generated.Models.SetFieldStepValue? Value
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldValue?>("value"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepValue?>("value"); }
             set { BackingStore?.Set("value", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.SetFieldValue Value
+        public global::Sphericon.Generated.Models.SetFieldStepValue Value
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldValue>("value"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SetFieldStepValue>("value"); }
             set { BackingStore?.Set("value", value); }
         }
 #endif
@@ -95,7 +95,7 @@ namespace Sphericon.Generated.Models
                 { "field", n => { Field = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetGuidValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.SetFieldStep_type>(); } },
-                { "value", n => { Value = n.GetObjectValue<global::Sphericon.Generated.Models.SetFieldValue>(global::Sphericon.Generated.Models.SetFieldValue.CreateFromDiscriminatorValue); } },
+                { "value", n => { Value = n.GetObjectValue<global::Sphericon.Generated.Models.SetFieldStepValue>(global::Sphericon.Generated.Models.SetFieldStepValue.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -108,7 +108,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("field", Field);
             writer.WriteGuidValue("id", Id);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SetFieldStep_type>("type", Type);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldValue>("value", Value);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SetFieldStepValue>("value", Value);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

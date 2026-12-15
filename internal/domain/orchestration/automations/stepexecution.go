@@ -531,6 +531,15 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 // with its reason, and the Enrollment goes on in every case. A literal the field's type does not
 // read is the field having changed since the version was published (the save checked it): `no_field`.
 func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.SetField) error {
+	properties := run.EventProperties
+	if p.Value.Kind == ruleaction.Property && p.Value.Source == conditiontree.SourceHttp {
+		// The body the named HTTP step kept (ADR 0161); none kept leaves nothing to copy from.
+		kept, err := keptOn(ctx, s, run.ID, at.index)
+		if err != nil {
+			return err
+		}
+		properties = kept.HTTP[p.Value.Name].Body
+	}
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		sys := m.out.AsSystem(ts)
 		var err error
@@ -542,7 +551,7 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 			err = m.contacts.SetFieldIn(ctx, sys, run.ContactID, contacts.FieldValue{Key: p.Field, Value: p.Value.Literal})
 			catalogueRefused = errors.Is(err, contacts.ErrCustomFieldType)
 		case ruleaction.Property:
-			value, ok := run.EventProperties[p.Value.Key]
+			value, ok := properties[p.Value.Key]
 			if !ok {
 				return leaving{effectSkipped: automationsteprecord.EffectSkipReasonNoProperty}, nil
 			}
@@ -565,14 +574,18 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 // sender or over the Workspace's cap is a skip with its reason; one whose text cannot be rendered
 // fails the Enrollment.
 func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.Notify) error {
-	err := m.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
+	kept, err := keptOn(ctx, s, run.ID, at.index)
+	if err != nil {
+		return err
+	}
+	err = m.advance(ctx, s, run.ID, at, stepMove{decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
 		a, err := ts.Automation().Get(ctx, run.AutomationID)
 		if err != nil {
 			return leaving{}, err
 		}
 		out, err := m.notify.ForStep(ctx, ts, notifies.StepNotify{
 			RunID: run.ID, StepID: at.step, ContactID: run.ContactID, AutomationName: a.Name,
-			EventAction: lo.FromPtr(run.EventAction), EventProperties: run.EventProperties,
+			Variables:     outboundmessages.EnrollmentVariables(run, kept),
 			MembershipIDs: p.MembershipIDs, Text: p.Text,
 		})
 		if err != nil {

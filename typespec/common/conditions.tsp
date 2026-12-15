@@ -440,6 +440,22 @@ union RulePropertySourceInput {
   trigger: TriggerSourceInput,
 }
 
+/** Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * body an earlier HTTP step answered with */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union StepPropertySource {
+  trigger: TriggerSource,
+  http: HttpSource,
+}
+
+/** Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the
+ * body an earlier HTTP step answered with */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union StepPropertySourceInput {
+  trigger: TriggerSourceInput,
+  http: HttpSourceInput,
+}
+
 /** Whose properties a Branch path's property test reads, by `kind`: the Event the Enrollment
  * began with, the one an earlier Wait for event arrived on, or the body an earlier HTTP step
  * answered with */
