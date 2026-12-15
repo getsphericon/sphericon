@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -57,19 +58,19 @@ func Of(ev events.DomainEvent, envID string) *Fact {
 		kind := systemevent.InstanceActivitySendingDomainVerified
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
 			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "sendingDomainId": id(e.SendingDomainID)}}
-	case *events.AutomationCreated:
+	case *orchestrationevents.AutomationCreated:
 		kind := systemevent.InstanceActivityAutomationCreated
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
 			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID)}}
-	case *events.AutomationPublished:
+	case *orchestrationevents.AutomationPublished:
 		kind := systemevent.InstanceActivityAutomationPublished
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
 			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID), "wasActive": e.WasActive}}
-	case *events.BroadcastCreated:
+	case *orchestrationevents.BroadcastCreated:
 		kind := systemevent.InstanceActivityBroadcastCreated
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
 			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}
-	case *events.BroadcastSendingStarted:
+	case *orchestrationevents.BroadcastSendingStarted:
 		kind := systemevent.InstanceActivityBroadcastSendingStarted
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
 			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -122,7 +123,7 @@ func move(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int64,
 // lifecycleEvent is a System event of an Enrollment's lifecycle and the Enrollment's chain, which
 // it is published on behalf of (ADR 0127).
 type lifecycleEvent struct {
-	change *events.EnrollmentChange
+	change *orchestrationevents.EnrollmentChange
 	chain  []int64
 }
 
@@ -171,12 +172,12 @@ func publishEnrollment(ctx context.Context, s *ent.Scoped, pub events.Publisher,
 }
 
 // enrollmentChange is the System event action of the Enrollment run, whose Contact edge is loaded.
-func enrollmentChange(s *ent.Scoped, action string, run *ent.AutomationRun) *events.EnrollmentChange {
+func enrollmentChange(s *ent.Scoped, action string, run *ent.AutomationRun) *orchestrationevents.EnrollmentChange {
 	var email string
 	if c := run.Edges.Contact; c != nil {
 		email = lo.FromPtr(c.Email).String()
 	}
-	return &events.EnrollmentChange{
+	return &orchestrationevents.EnrollmentChange{
 		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: run.ContactID, Email: email, AutomationID: run.AutomationID,
 	}
 }

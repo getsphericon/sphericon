@@ -8,10 +8,6 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 // types move to a <context>events package with a Register of its own that the app function calls.
 func Register(r *Registry) {
 	r.Register(NameWorkspaceCreated, func() DomainEvent { return &WorkspaceCreated{} })
-	r.Register(NameAutomationCreated, func() DomainEvent { return &AutomationCreated{} })
-	r.Register(NameAutomationPublished, func() DomainEvent { return &AutomationPublished{} })
-	r.Register(NameBroadcastCreated, func() DomainEvent { return &BroadcastCreated{} })
-	r.Register(NameBroadcastSendingStarted, func() DomainEvent { return &BroadcastSendingStarted{} })
 	r.Register(NameSmsOptOutRecorded, func() DomainEvent { return &SmsOptOutRecorded{} })
 	r.Register(NameEmailSuppressionRecorded, func() DomainEvent { return &EmailSuppressionRecorded{} })
 	r.Register(NameSmsSuppressionRecorded, func() DomainEvent { return &SmsSuppressionRecorded{} })
@@ -24,10 +20,6 @@ func Register(r *Registry) {
 	r.Register(systemevent.ContactTagged, func() DomainEvent { return &ContactTagChange{} })
 	r.Register(systemevent.ContactUntagged, func() DomainEvent { return &ContactTagChange{} })
 	r.Register(systemevent.ContactFieldChanged, func() DomainEvent { return &ContactFieldChanged{} })
-	r.Register(systemevent.AutomationEnrolled, func() DomainEvent { return &EnrollmentChange{} })
-	r.Register(systemevent.AutomationCompleted, func() DomainEvent { return &EnrollmentChange{} })
-	r.Register(systemevent.AutomationGoalReached, func() DomainEvent { return &EnrollmentChange{} })
-	r.Register(systemevent.AutomationExited, func() DomainEvent { return &EnrollmentChange{} })
 	r.Register(systemevent.TelegramBound, func() DomainEvent { return &BindingChange{} })
 	r.Register(systemevent.TelegramUnbound, func() DomainEvent { return &BindingChange{} })
 	r.Register(systemevent.TelegramReceived, func() DomainEvent { return &TelegramReceived{} })

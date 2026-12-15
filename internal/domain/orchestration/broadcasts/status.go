@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -141,7 +142,7 @@ func copyCondition(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, from, t
 type tableOf func(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.SendState], s *ent.Scoped, at time.Time) *stateless.StateMachine
 
 // tableOn is the table of the Broadcast lifecycle whose entry into sending stamps when the send
-// started and tells bus of it (events.BroadcastSendingStarted), in the transaction of the move.
+// started and tells bus of it (orchestrationevents.BroadcastSendingStarted), in the transaction of the move.
 func tableOn(bus *events.Bus) tableOf {
 	return func(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.SendState], s *ent.Scoped, at time.Time) *stateless.StateMachine {
 		return table(b, c, storage, func(ctx context.Context, _ ...any) error {
@@ -152,7 +153,7 @@ func tableOn(bus *events.Bus) tableOf {
 			if err != nil {
 				return err
 			}
-			return bus.PublishIn(ctx, s, &events.BroadcastSendingStarted{
+			return bus.PublishIn(ctx, s, &orchestrationevents.BroadcastSendingStarted{
 				WorkspaceID: b.WorkspaceID, BroadcastID: b.ID, UserID: userID, OccurredAt: at,
 			})
 		})

@@ -165,16 +165,6 @@ func (e *ContactFieldChanged) WebhookShape() any {
 	return contactFieldChangedData{ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), Key: e.Key, Value: e.Value}
 }
 
-type enrollmentChangeData struct {
-	ContactID    string  `json:"contactId"`
-	Email        *string `json:"email"`
-	AutomationID string  `json:"automationId"`
-}
-
-func (e *EnrollmentChange) WebhookShape() any {
-	return enrollmentChangeData{ContactID: PublicID(e.ContactID), Email: TextOrNull(e.Email), AutomationID: PublicID(e.AutomationID)}
-}
-
 type bindingChangeData struct {
 	ContactID     string  `json:"contactId"`
 	Email         *string `json:"email"`

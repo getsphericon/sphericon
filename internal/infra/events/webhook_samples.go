@@ -105,9 +105,6 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 	case *ContactFieldChanged:
 		*ev = ContactFieldChanged{WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, Key: "plan", Value: "pro"}
 		return ev
-	case *EnrollmentChange:
-		*ev = EnrollmentChange{Action: name, WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, AutomationID: SampleAutomation}
-		return ev
 	case *BindingChange:
 		*ev = BindingChange{Action: name, WorkspaceID: ws, ContactID: SampleContactID, Email: SampleEmail, IntegrationID: SampleIntegration}
 		return ev
