@@ -483,9 +483,9 @@ var (
 				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[24]},
 			},
 			{
-				Name:    "automationrun_workspace_id_contact_id",
+				Name:    "automationrun_workspace_id_contact_id_firing_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[23]},
+				Columns: []*schema.Column{AutomationRunsColumns[26], AutomationRunsColumns[23], AutomationRunsColumns[24]},
 			},
 			{
 				Name:    "automationrun_workspace_id_version_id",
@@ -3838,11 +3838,6 @@ var (
 				Name:    "rulefiring_workspace_id_rule_id_source_id",
 				Unique:  true,
 				Columns: []*schema.Column{RuleFiringsColumns[11], RuleFiringsColumns[8], RuleFiringsColumns[4]},
-			},
-			{
-				Name:    "rule_firings_workspace_id_contact_id",
-				Unique:  false,
-				Columns: []*schema.Column{RuleFiringsColumns[11], RuleFiringsColumns[9]},
 			},
 			{
 				Name:    "rulefiring_workspace_id_version_id",

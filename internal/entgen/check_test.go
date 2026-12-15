@@ -218,14 +218,8 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"OutboundMessage.contact+broadcast_recipient":       "by construction: broadcasts.Delivery.deliver loads the recipient's Contact (rec.ContactID) and FailRecipient stamps rec.ContactID; the fixture test covers the fixtures",
 		"OutboundMessage.automation_version+automation_run": "AutomationStep writes run.VersionID itself, so the version is the run's by construction; the only writer, and the version number is given beside it",
 		"OutboundMessage.integration+broadcast":             "the Broadcast's Integration is edited only while it is a draft (editOfDraft) and BroadcastRecipient copies b.IntegrationID onto the Request at the send: by construction",
-<<<<<<< HEAD
 		"Notify.contact+firing":                             "notifies.ForRule writes the Contact and the Firing of the Action that runs, both from the Firing the Runner hands over; no check compares the Firing's Contact with it",
-		"AutomationSkippedEntry.contact+firing":             "automations.recordSkip writes the Contact and the Firing of the same entry; like the Enrollment's, nothing compares the Firing's Contact with it",
-||||||| parent of 35f89b9 (fix(automations): refuse a skipped entry on another Contact's Firing (ADR 0250))
-		"AutomationSkippedEntry.contact+firing":             "automations.recordSkip writes the Contact and the Firing of the same entry; like the Enrollment's, nothing compares the Firing's Contact with it",
-=======
 		"AutomationSkippedEntry.contact+firing":             "automations.recordSkip checks that the Firing its cause names belongs to the entry's Contact and refuses the write otherwise (TestASkippedEntryOfAFiringOfAnotherContactIsRefused); no key, the table being written once per skip and never moved",
->>>>>>> 35f89b9 (fix(automations): refuse a skipped entry on another Contact's Firing (ADR 0250))
 		"CapturedMessage.automation+outbound_message":       "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",
 		"CapturedMessage.integration+outbound_message":      "Capture writes its own Integration (the capturer's) beside the message the origin names; a capped Test inbox, and nothing compares the Integration with the message's",
 		"Binding.contact+visitor":                           "a Binding names a Contact or a Visitor, never both: StoreStartToken refuses both, createBinding and rebind write one, HandOver clears the Visitor when it sets the Contact; nothing in the database says exactly one, no CHECK being allowed",
