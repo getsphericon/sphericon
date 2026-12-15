@@ -1,3 +1,5 @@
+// Package identityevents holds the identity context's event types: the User's account and a
+// Workspace's members and standing (ADR 0263).
 package identityevents
 
 import "github.com/getsphericon/sphericon/internal/infra/events"
