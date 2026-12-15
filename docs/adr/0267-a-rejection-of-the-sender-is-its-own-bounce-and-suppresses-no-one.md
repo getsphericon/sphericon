@@ -1,7 +1,6 @@
 ---
 status: accepted
-build: none
-terms: [Sender rejection]
+build: [2811]
 ---
 
 # A rejection of the sender is its own bounce, and suppresses no one
