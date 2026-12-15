@@ -28,7 +28,7 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	require.True(t, created.SegmentId.IsNull(), "a create that leaves segmentId out chooses no audience")
 	schedule := func(revision siteapi.Revision) error {
 		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-			Revision:    revision,
+			Revision: revision,
 			Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 		return err
@@ -66,7 +66,7 @@ func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
 	assert.True(t, unchosen.SegmentId.Null)
 
 	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision:    unchosen.Revision,
+		Revision: unchosen.Revision,
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: params.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -90,7 +90,7 @@ func TestSiteScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	id := idStr(fixtures.BroadcastReachProDraftID)
 
 	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastReachProDraftID)),
+		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastReachProDraftID)),
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ReachID), ID: id})
 
