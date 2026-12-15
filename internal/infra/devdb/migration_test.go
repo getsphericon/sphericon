@@ -110,7 +110,7 @@ func TestGenerateMigrationWritesTheOwnerKeysOfTheAnnotatedEdges(t *testing.T) {
 	assert.Contains(t, up, `ADD CONSTRAINT "automation_runs_version_id_owner" FOREIGN KEY ("workspace_id", "automation_id", "version_id") REFERENCES "automation_versions" ("workspace_id", "automation_id", "id")`)
 	assert.Contains(t, up, `ADD CONSTRAINT "rule_firings_version_id_owner" FOREIGN KEY ("workspace_id", "rule_id", "version_id") REFERENCES "rule_versions" ("workspace_id", "rule_id", "id")`)
 	// A required edge's key keeps the Workspace key's action; an optional edge's clears only its column.
-	assert.Contains(t, up, `ADD CONSTRAINT "outbound_messages_automation_run_id_owner" FOREIGN KEY ("workspace_id", "automation_id", "automation_run_id") REFERENCES "automation_runs" ("workspace_id", "automation_id", "id") ON UPDATE NO ACTION ON DELETE RESTRICT`)
+	assert.Contains(t, up, `ADD CONSTRAINT "outbound_messages_automation_run_id_owner" FOREIGN KEY ("workspace_id", "automation_id", "automation_run_id") REFERENCES "automation_runs" ("workspace_id", "automation_id", "id") ON UPDATE NO ACTION ON DELETE SET NULL (automation_run_id)`)
 	assert.Contains(t, up, `ADD CONSTRAINT "outbound_messages_broadcast_recipient_id_owner" FOREIGN KEY ("workspace_id", "broadcast_id", "broadcast_recipient_id") REFERENCES "broadcast_recipients" ("workspace_id", "broadcast_id", "id") ON UPDATE NO ACTION ON DELETE SET NULL (broadcast_recipient_id)`)
 }
 
