@@ -11,6 +11,10 @@ status: superseded in part by ADR 0053 (a delivered denominator replaces the pro
 
 > **Amended by [[0186-a-run-of-soft-bounces-suppresses-a-destination]]:** a run of five soft bounces on the recipient's side over at least seven days suppresses the Destination; a soft bounce still counts in no rate.
 
+> **Amended by [[0267-a-rejection-of-the-sender-is-its-own-bounce-and-suppresses-no-one]]:**
+> a Sender rejection, permanent or not, counts in no Bounce rate; it is a figure of its own, and one
+> Mailbox provider rejecting a Sending domain's mail is a Needs attention item.
+
 > **Amended by [[0130-deliverability-is-observed-through-feedback-ids-gmails-postmaster-data-and-content-checks]]:**
 > Gmail's own spam rate for the whole domain is shown beside the Complaint rate as Gmail's, never
 > read by automated decisions.

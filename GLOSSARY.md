@@ -1508,7 +1508,7 @@ _Avoid_: Spam score, sender score, reputation score (we expose honest ratios, no
 The sibling reputation ratio `hard_bounces / sent`, same (Workspace, Sending domain) grain
 and trailing-window flow semantics as **Complaint rate**. Only **hard bounces** —
 the same ones that suppress and that mailbox providers penalize — count in the numerator;
-**soft bounces** are excluded from the headline (at most a secondary counter), so
+**soft bounces** and **Sender rejections** are excluded (the second is a figure beside it), so
 the metric measures list hygiene, not temporary blips. One hard bounce is thus used two
 coherent ways: it suppresses (Suppression) and it is the Bounce-rate numerator.
 _Avoid_: Delivery-failure rate (that would fold in soft bounces)
@@ -1761,7 +1761,7 @@ _Avoid_: plugin, provider (alone)
 **Delivery notice**:
 The one normalized shape of a delivery result an Inbound adapter produces: a Destination, its kind
 (delivery, read or undelivered on any Channel; bounce, complaint, delayed or dropped on email), for
-a bounce whether it is hard or soft, and, when the provider
+a bounce whether it is hard, soft or a **Sender rejection**, and, when the provider
 returns it, the provider's message id, which links the notice to the Outbound message it is
 about. Only hard bounces and complaints enter Suppression. A notice with no message id stays
 at the level of the address.
@@ -1803,14 +1803,22 @@ _Avoid_: Bounce (that is email's), failed delivery
 
 **Hard bounce**:
 A bounce the receiving side reports as permanent: the Destination does not exist or refuses mail
-for good. It suppresses at once (Suppression) and is the numerator of the **Bounce rate**.
+for good. It suppresses at once (Suppression) and is the numerator of the **Bounce rate**. A permanent
+refusal of the sender or the message is a **Sender rejection**, not this.
 _Avoid_: Permanent bounce, permanent failure (the industry says hard; one word for one thing)
 
 **Soft bounce**:
-A bounce the receiving side reports as temporary: a full mailbox, a server that is down, a
-message that is too large. It does not count in the **Bounce rate**, and one alone does not
+A bounce the receiving side reports as temporary and that is no **Sender rejection**: a full mailbox,
+a server that is down. It does not count in the **Bounce rate**, and one alone does not
 suppress, but a **Soft bounce run** does; the Outbound message still carries it as a bounce.
 _Avoid_: Transient bounce, temporary failure (the industry says soft; one word for one thing)
+
+**Sender rejection**:
+A bounce in which the receiving side refuses the sender or the message, not the address: failed
+authentication, a policy or reputation block, refused content, a message that is too large. It may be
+permanent or temporary. It never suppresses and counts in neither the **Bounce rate** nor a **Soft
+bounce run**; it is a figure of its own, over sent.
+_Avoid_: Block, blocked (a person blocks a bot), policy bounce, rejected email
 
 **Soft bounce run**:
 At least five **Soft bounces** to one Destination about its address or its mailbox (not the message,
@@ -2082,7 +2090,8 @@ of its own, an active Automation whose email steps a send would hold now, a Work
 postal address); degraded, mail goes out later, in part or at risk (the abuse detector's warning
 tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
-sandbox, a Sending domain without DMARC, an email Integration with no Inbound adapter, so no bounce or
+sandbox, a Sending domain without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender
+rejection**), an email Integration with no Inbound adapter, so no bounce or
 complaint of its mail comes back, a **Quiet Event source**, so Automations its Events trigger do not start, listing them, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
 deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
