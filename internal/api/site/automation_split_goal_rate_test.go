@@ -8,9 +8,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/contact"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // The Split report's goal rate (ADR 0192): Acme's shoppers are enrolled by an Event and sent down a
@@ -138,6 +143,38 @@ func TestLoadedHistoryConvertsNobody(t *testing.T) {
 	w.achieveFromHistory(t, control[:1], w.clock.Now().Add(-oneDay))
 	w.achieve(t, control[1:])
 	w.clock.Advance(6 * oneDay)
+
+	got := w.report(t)
+
+	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathId: pathOf(controlPath, got).PathId, Enrollments: 2, Counted: 2, Conversions: siteapi.NewOptInt32(1)}, pathOf(controlPath, got))
+}
+
+// An Enrollment that exited (the Contact unsubscribed from the Automation while it waited after the
+// Split) still converts on a goal Event within the window after it left the Split.
+func TestAnExitedEnrollmentConvertsOnAGoalEventWithinTheWindow(t *testing.T) {
+	spec := holdouts(pathSpec{controlPath, 50, ""}, pathSpec{variantPath, 50, ""})
+	spec.wait = true
+	w := newAcmeSplitOf(t, spec)
+	control := w.shoppersByPath(t, 20)[0][:2]
+	// test writes: the Event enrolls them; only the Split's step is run, so each stands on the Wait
+	shop := w.env.ExternalWithToken(t, w.env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeEventsWrite))
+	in := &externalapi.RecordEventsInput{}
+	for _, email := range control {
+		in.Events = append(in.Events, externalapi.EventInput{SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: "cart_left"})
+	}
+	require.NoError(t, testhelper.RecordEvents(t.Context(), shop, in))
+	w.env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	w.env.RunNextStep(t, w.env.Steps())
+	w.env.RunNextStep(t, w.env.Steps())
+	w.clock.Advance(oneDay)
+	for _, email := range control {
+		c := w.env.Unscoped.Contact.Query().Where(contact.Email(emailaddress.Address(email))).OnlyX(t.Context())
+		exited, err := w.env.ExitEnrollment(t.Context(), w.env.DB.Scoped(fixtures.AcmeID), testhelper.Key(w.id), c.ID)
+		require.NoError(t, err)
+		require.True(t, exited)
+	}
+	w.achieve(t, control[:1])
+	w.clock.Advance(7 * oneDay)
 
 	got := w.report(t)
 

@@ -55,6 +55,8 @@ type pathSpec struct {
 type splitSpec struct {
 	paths []pathSpec
 	goal  string
+	// wait makes each path hold a long Wait, so an Enrollment stands on it after leaving the Split.
+	wait bool
 }
 
 // twoEmails is a 50/50 Split of two emails with a purchase for its goal.
@@ -86,7 +88,7 @@ func newAcmeSplitOf(t *testing.T, spec splitSpec) *acmeSplit {
 	clock.Set(env.FixturesNow())
 	w := &acmeSplit{env: env, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), spec: spec}
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	paths := lo.Map(spec.paths, func(p pathSpec, _ int) string { return p.json() })
+	paths := lo.Map(spec.paths, func(p pathSpec, _ int) string { return p.json(spec.wait) })
 	in := &siteapi.CreateAutomationInput{
 		Name:    "Cart split",
 		Trigger: testhelper.SiteTrigger("cart_left"),
@@ -104,8 +106,11 @@ func newAcmeSplitOf(t *testing.T, spec splitSpec) *acmeSplit {
 	return w
 }
 
-func (p pathSpec) json() string {
+func (p pathSpec) json(wait bool) string {
 	steps := ""
+	if wait {
+		steps = `{"type":"wait","seconds":2592000}`
+	}
 	if p.mail != "" {
 		steps = `{"id":"` + p.mail + `","type":"email","subject":"Your cart waits","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]},` + footerParagraph + `]}`
 	}
