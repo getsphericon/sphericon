@@ -17154,6 +17154,17 @@ func (s *SiteAnalyticsChannelFigures) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.RevenuePerRecipient.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revenuePerRecipient",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}

@@ -87,6 +87,13 @@ const nothing: SiteAnalyticsChannelFigures = {
   clicked: 0,
   clickRate: 0,
   unsubscribed: 0,
+  revenuePerRecipient: {
+    reportingCurrency: null,
+    amount: 0,
+    trackedMessages: 0,
+    value: null,
+    creditClosesAt: null,
+  },
 }
 const days: SiteAnalyticsChannelPoint[] = [
   { date: '2026-10-30', sent: 0, clicked: 0 },
@@ -467,9 +474,15 @@ test('the period shows a row per Channel, each figure with the previous period a
     .toHaveAttribute('href', '/workspaces/101/analytics/sms?range=30d')
   await expectAccessible()
 
+  // The send cohort's size is the Channel report's: the table has no tracked column.
+  await expect
+    .element(screen.getByRole('columnheader', { name: 'Tracked' }))
+    .not.toBeInTheDocument()
+  await expect.element(email.getByText('80', { exact: true })).not.toBeInTheDocument()
+
   // Each figure of a row shows the previous period and the change since.
   await Promise.all(
-    ['50 (+100%)', '40 (+100%)', '4 (+400%)', '10% (+15 pp)', '1 (+200%)'].map(async (previous) =>
+    ['50 (+100%)', '4 (+400%)', '10% (+15 pp)', '1 (+200%)'].map(async (previous) =>
       expect.element(email.getByText(previous, { exact: true })).toBeInTheDocument(),
     ),
   )
@@ -572,6 +585,15 @@ test('revenue shows the total, the credited share and the orders in the Reportin
   await expect.element(screen.getByText('17', { exact: true })).toBeInTheDocument()
 })
 
+// earned is a Revenue per recipient in USD of the given revenue over the given tracked messages.
+const earned = (amount: number, trackedMessages: number) => ({
+  reportingCurrency: 'USD' as const,
+  amount,
+  trackedMessages,
+  value: amount / trackedMessages,
+  creditClosesAt: null,
+})
+
 test('the Channels show the revenue credited through each, with the previous period', async () => {
   worker.use(
     handleSiteAnalyticsRevenue({
@@ -602,13 +624,50 @@ test('the Channels show the revenue credited through each, with the previous per
     }),
   )
 
-  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
+  worker.use(
+    handleSiteAnalyticsOverview({
+      body: {
+        ...sentByEmailAndSMS,
+        channels: [
+          row(
+            'email',
+            {
+              sent: 100,
+              tracked: 80,
+              clicked: 20,
+              clickRate: 0.25,
+              unsubscribed: 3,
+              revenuePerRecipient: earned(24000, 80),
+            },
+            {
+              sent: 50,
+              tracked: 40,
+              clicked: 4,
+              clickRate: 0.1,
+              unsubscribed: 1,
+              revenuePerRecipient: earned(2000, 40),
+            },
+          ),
+          row('sms', { sent: 30, tracked: 10, clicked: 1, clickRate: 0.1, unsubscribed: 1 }),
+        ],
+      },
+    }),
+  )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   const email = screen.getByRole('row', { name: /^Email/ })
   const sms = screen.getByRole('row', { name: /^SMS/ })
   const totals = screen.getByRole('row', { name: /^Total/ })
+  // A row leads with its revenue.
+  await expect
+    .element(screen.getByRole('row', { name: /^Channel Revenue/ }))
+    .toHaveTextContent('ChannelRevenueRevenue per recipientSentClickedClick rateUnsubscribed')
+  // The Revenue per recipient of the send cohort, with the previous period's under it.
+  await expect.element(email.getByText('$3.00', { exact: true })).toBeInTheDocument()
+  await expect.element(email.getByText('$0.50', { exact: true })).toBeInTheDocument()
+  // With no tracked message there is no figure, never a zero.
+  await expect.element(sms.getByText('-', { exact: true }).first()).toBeInTheDocument()
   await expect.element(email.getByText('$250.00', { exact: true })).toBeInTheDocument()
   // Nothing was credited through email before: there is no change to show.
   await expect.element(email.getByText('$0.00', { exact: true })).toBeInTheDocument()
@@ -630,6 +689,9 @@ test('a Workspace that never sent an Order has no revenue column', async () => {
   const email = screen.getByRole('row', { name: /^Email/ })
   await expect.element(email).toBeInTheDocument()
   await expect.element(email.getByText(/\$/)).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('columnheader', { name: 'Revenue per recipient' }))
+    .not.toBeInTheDocument()
 })
 
 test('a new period keeps the figures on screen until its own are in', async () => {

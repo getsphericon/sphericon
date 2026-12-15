@@ -32258,7 +32258,14 @@
       },
       "SiteAnalyticsChannelFigures": {
         "type": "object",
-        "required": ["sent", "tracked", "clicked", "clickRate", "unsubscribed"],
+        "required": [
+          "sent",
+          "tracked",
+          "clicked",
+          "clickRate",
+          "unsubscribed",
+          "revenuePerRecipient"
+        ],
         "properties": {
           "sent": {
             "type": "integer",
@@ -32284,6 +32291,10 @@
             "type": "integer",
             "format": "int32",
             "description": "People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`)"
+          },
+          "revenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "What the send cohort earned (ADR 0262): the revenue credited to clicks of the tracked messages sent in the period, whenever it was paid, over the same messages"
           }
         },
         "description": "What every Channel has of one period (ADR 0211). The click rate is the Channel's own, never\npooled with another Channel's."

@@ -2564,13 +2564,14 @@
     "attentionReview": "Review",
     "channels": {
       "channel": "Channel",
-      "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix",
+      "note": "A click rate and a revenue per recipient are their Channel's own: the total has neither, as an average over several Channels moves with their mix",
       "previous": {
         "30d": "Under each figure: the previous 30 days and the change since",
         "7d": "Under each figure: the previous 7 days and the change since",
         "90d": "Under each figure: the previous 90 days and the change since"
       },
       "revenue": "Revenue",
+      "revenueNote": "Revenue is what the period's payments credited through the Channel; revenue per recipient is what the messages sent in the period earned, whenever it was paid, over those of them that were tracked",
       "title": "Channels",
       "total": "Total"
     },

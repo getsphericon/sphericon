@@ -8729,6 +8729,10 @@ export type SiteAnalyticsChannelFigures = {
    * People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`)
    */
   unsubscribed: number;
+  /**
+   * What the send cohort earned (ADR 0262): the revenue credited to clicks of the tracked messages sent in the period, whenever it was paid, over the same messages
+   */
+  revenuePerRecipient: RevenuePerRecipient;
 };
 
 /**
