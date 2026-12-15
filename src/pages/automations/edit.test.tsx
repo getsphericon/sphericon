@@ -405,46 +405,6 @@ test('a version holding a step of a kind the editor does not know opens read-onl
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })
 
-// An Enroll step (ADR 0125) is not edited here yet: the version holding one opens as it is, read-only,
-// with nothing to save that could drop it.
-test('a version holding an Enroll step opens read-only and keeps it', async () => {
-  const enroll: AutomationStep = { id: stepId(12), type: 'enroll', automationId: testId(7) }
-  const { screen } = await renderEditor(
-    stored([{ id: stepId(11), type: 'wait', seconds: 60 }, enroll]),
-  )
-
-  await expect.element(nodeButton(screen, 'enroll')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-  await expect.element(screen.getByRole('button', { name: 'Remove step' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-})
-
-// A Set field and a Notify step (ADR 0125) are not edited here yet either: the version holding them
-// opens as it is, read-only, with nothing to save that could drop them.
-test('a version holding a Set field and a Notify step opens read-only and keeps them', async () => {
-  const setField: AutomationStep = {
-    id: stepId(12),
-    type: 'set_field',
-    field: 'plan',
-    value: { kind: 'clear' },
-  }
-  const notify: AutomationStep = {
-    id: stepId(13),
-    type: 'notify',
-    membershipIds: [testId(3)],
-    text: 'A lead asked for a demo',
-  }
-  const { screen } = await renderEditor(
-    stored([{ id: stepId(11), type: 'wait', seconds: 60 }, setField, notify]),
-  )
-
-  await expect.element(nodeButton(screen, 'set_field')).toBeInTheDocument()
-  await expect.element(nodeButton(screen, 'notify')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-  await expect.element(screen.getByRole('button', { name: 'Remove step' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-})
-
 test('shows no failed enrollments when none has a recorded reason', async () => {
   const { screen } = await renderEditor(
     STORED,

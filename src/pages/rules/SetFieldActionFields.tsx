@@ -3,6 +3,7 @@ import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { SetFieldLiteralInput } from '../../components/SetFieldLiteralInput.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -10,7 +11,6 @@ import { SetFieldValueKind } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { blankRule } from './ruleValues.ts'
-import { SetFieldLiteralInput } from './SetFieldLiteralInput.tsx'
 
 // The Action of the form these fields are for, by its place in the form's Actions.
 const firstAction: { index: number } = { index: 0 }

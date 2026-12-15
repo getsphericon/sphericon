@@ -1,8 +1,8 @@
 import { NumberInput, Select, TextInput } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { useBoundField } from '../../forms/useBoundField.ts'
-import { CustomFieldType } from '../../generated/site/types.gen.ts'
+import { useBoundField } from '../forms/useBoundField.ts'
+import { CustomFieldType } from '../generated/site/types.gen.ts'
 
 // The literal of a Set field, an input fit for the type of the Custom field it writes: a number, a
 // choice of yes and no, or text (a string, or a date in ISO form). The form holds the value as the

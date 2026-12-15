@@ -1,14 +1,12 @@
 import { Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { siteMembershipsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
-import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
 import { automationTags, CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import { blankRule } from './ruleValues.ts'
 
@@ -28,21 +26,9 @@ export const NotifyActionFields = withForm({
   props: firstAction,
   render: function Render({ form, index }) {
     const { t } = useTranslation()
-    const { workspaceId } = workspaceRoute.useParams()
-    const members = useQuery(siteMembershipsListOptions({ path: { workspaceId } }))
     const chosen = useSelector(form.store, (state) => state.values.actions[index]?.membershipIds)
     const text = useSelector(form.store, (state) => state.values.actions[index]?.text)
-
-    const current = (members.data ?? []).map((member) => ({
-      value: member.id,
-      label: `${member.name} (${member.email})`,
-    }))
-    // Left only once the list is read: until then every Member would read as departed.
-    const departed = members.isSuccess
-      ? (chosen ?? [])
-          .filter((id) => !current.some((option) => option.value === id))
-          .map((id) => ({ value: id, label: t(($) => $.rules.notify.departed) }))
-      : []
+    const members = useNotifyMembers(chosen)
 
     return (
       <Stack gap="xs">
@@ -52,7 +38,7 @@ export const NotifyActionFields = withForm({
               label={t(($) => $.rules.notify.membersLabel)}
               description={t(($) => $.rules.notify.membersHint)}
               searchable
-              data={[...current, ...departed]}
+              data={members}
             />
           )}
         </form.AppField>
