@@ -1,4 +1,4 @@
-import { Button, Group, Menu, Stack, Text } from '@mantine/core'
+import { Button, EmptyState, Group, Menu, Stack, Text } from '@mantine/core'
 import { IconBolt, IconChevronDown, IconPlus, IconSpeakerphone } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
@@ -33,7 +33,8 @@ const when = (b: SiteBroadcastSummary) => (b.sendState === 'sent' ? b.sentAt : b
 // SendsTable is what is going out and what went out last, as one table: the Broadcasts sending or
 // scheduled, soonest first, then the last ones sent with their click rate, which every Channel
 // reports (ADR 0211), and a line with how many Automations are live. A Workspace that has none of
-// them yet gets one line instead of an empty table. The Automations snapshot does not depend on
+// them yet gets the table's empty state instead, under its header (docs/standards/ui.md), with no
+// Automations line of zeros. The Automations snapshot does not depend on
 // the page's period, but it comes in the overview, so it is read with the page's period: the
 // same query the figures read, once.
 //
@@ -63,13 +64,7 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
   })
   const automations = overview.data.automations
   const records = [...upcoming.data.items, ...sent.data.items]
-  if (records.length === 0 && automations.total === 0) {
-    return (
-      <Text size="sm" c="dimmed">
-        {t(($) => $.overview.sends.empty)}
-      </Text>
-    )
-  }
+  const empty = records.length === 0 && automations.total === 0
 
   // recipients is how many a Broadcast is for; while it sends, how far it is; before its audience
   // is counted, nothing. The audience is counted when the send is planned, which comes after the
@@ -86,12 +81,18 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
 
   return (
     <Stack gap="sm">
-      {records.length > 0 && (
+      {(records.length > 0 || empty) && (
         <DataTable<SiteBroadcastSummary>
           // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
           striped
           rowClick={{ link: broadcastReport }}
           data={records}
+          emptyState={
+            <EmptyState
+              title={t(($) => $.overview.sends.empty)}
+              description={t(($) => $.overview.sends.emptyDescription)}
+            />
+          }
           columns={[
             {
               accessorKey: 'name',
@@ -140,20 +141,22 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
           ]}
         />
       )}
-      <Group justify="space-between">
-        <Text size="sm">
-          {t(($) => $.overview.sends.automations, {
-            count: automations.active,
-            runs: automations.runsActive,
-          })}{' '}
-          <AnchorLink to={automationsRoute.to} params={{ workspaceId }}>
-            {t(($) => $.overview.sends.allAutomations)}
+      {!empty && (
+        <Group justify="space-between">
+          <Text size="sm">
+            {t(($) => $.overview.sends.automations, {
+              count: automations.active,
+              runs: automations.runsActive,
+            })}{' '}
+            <AnchorLink to={automationsRoute.to} params={{ workspaceId }}>
+              {t(($) => $.overview.sends.allAutomations)}
+            </AnchorLink>
+          </Text>
+          <AnchorLink to={broadcastsRoute.to} params={{ workspaceId }} size="sm">
+            {t(($) => $.overview.sends.allBroadcasts)}
           </AnchorLink>
-        </Text>
-        <AnchorLink to={broadcastsRoute.to} params={{ workspaceId }} size="sm">
-          {t(($) => $.overview.sends.allBroadcasts)}
-        </AnchorLink>
-      </Group>
+        </Group>
+      )}
     </Stack>
   )
 }

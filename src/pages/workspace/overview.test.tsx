@@ -384,8 +384,11 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
   // No Integration and nothing sent: the overview answers no row and no Contact.
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText(/Nothing has gone out yet/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('table')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Nothing sent yet', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/Start with a broadcast, or an automation/))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText(/active automation/)).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Create', exact: true }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
