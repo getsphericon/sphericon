@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -168,7 +169,7 @@ func TestARetriedRuleJobFiresTheRuleOnce(t *testing.T) {
 	evaluations := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind)
 	evaluated := lo.Map(evaluations, func(args jobs.EvaluateRulesArgs, _ int) string { return args.Action })
 	require.Equal(t, []string{"rule_revisit"}, evaluated)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now)
 	for _, args := range []jobs.EvaluateRulesArgs{evaluations[0], evaluations[0]} {
 		// test writes: evaluating the same Event twice is the operation under test: a retried job must fire the Rule once, the Firing being unique on the Event's source id
 		_, err := m.Evaluate(ctx, env.DB.Scoped(fixtures.AcmeID), rules.Event{

@@ -187,6 +187,7 @@ func judgeEntry(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 		Select(
 			automationrun.FieldOrdinal, automationrun.FieldProgressState, automationrun.FieldBeganAt, automationrun.FieldEndedAt,
 			automationrun.FieldKeyValue, automationrun.FieldTriggerSourceID, automationrun.FieldFiringID, automationrun.FieldOccurrence,
+			automationrun.FieldEnrollingRunID, automationrun.FieldEnrollingStepID,
 		).
 		All(ctx)
 	if err != nil {
@@ -253,6 +254,10 @@ var _ = db.Declare(
 		"a skipped entry of an Event is written with ON CONFLICT DO NOTHING on this index"),
 	db.Fault("automation_skipped_entries_workspace_automation_firing",
 		"a skipped entry of a Firing is written with ON CONFLICT DO NOTHING on this index"),
+	db.Fault("automation_runs_workspace_automation_enrolling_step",
+		"an Enrollment an Enroll step makes is written with ON CONFLICT DO NOTHING on this index: a Step job delivered again makes nothing"),
+	db.Fault("automation_skipped_entries_workspace_automation_enrolling_step",
+		"a skipped entry of an Enroll step is written with ON CONFLICT DO NOTHING on this index"),
 	db.Fault(schema.OccurrenceEnrollmentIndex,
 		"an Enrollment on an occurrence of a date Trigger is written with ON CONFLICT DO NOTHING on this index"),
 	db.Fault(schema.OccurrenceSkipIndex,

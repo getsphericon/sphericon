@@ -7,6 +7,7 @@ import (
 	entsql "entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
@@ -41,6 +42,30 @@ func keyValueOf(ctx context.Context, s *ent.Scoped, sourceID, key string) (*stri
 		Modify(func(sel *entsql.Selector) {
 			// raw sql: ent has no expression for a JSON member read as text (->>).
 			sel.Select().AppendSelectExprAs(entsql.ExprFunc(keyText(sel, key)), "value")
+		}).
+		Scan(ctx, &rows)
+	if err != nil || len(rows) == 0 || !rows[0].Value.Valid {
+		return nil, err
+	}
+	return &rows[0].Value.String, nil
+}
+
+// keyOf is the value of the key an entry carries: the one the stored Event it began on holds, or,
+// for an Enroll step's entry (ADR 0125), the one the copied `event` of the enrolling Enrollment holds.
+func keyOf(ctx context.Context, s *ent.Scoped, o origin, key string) (*string, error) {
+	if o.BegunOnRunID == 0 {
+		return keyValueOf(ctx, s, o.BegunOnSourceID, key)
+	}
+	var rows []struct {
+		Value sql.NullString `sql:"value"`
+	}
+	err := s.AutomationRun().Query().
+		Where(automationrun.ID(o.BegunOnRunID)).
+		Modify(func(sel *entsql.Selector) {
+			// raw sql: ent has no expression for a JSON member read as text (->>).
+			sel.Select().AppendSelectExprAs(entsql.ExprFunc(func(b *entsql.Builder) {
+				b.WriteString("(").Ident(sel.C(automationrun.FieldEventProperties)).WriteString(" ->> ").Arg(key).WriteString(")")
+			}), "value")
 		}).
 		Scan(ctx, &rows)
 	if err != nil || len(rows) == 0 || !rows[0].Value.Valid {

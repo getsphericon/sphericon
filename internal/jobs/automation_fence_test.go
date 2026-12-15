@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -102,7 +103,7 @@ func (e *realEnv) stepper(t *testing.T, sender messaging.EmailSender) *automatio
 	t.Helper()
 	bus := e.bus(t)
 	mod := outboundmessages.New(bus, holds.New(nil, func() bool { return true }, 0, time.Now), resolvingTo(sender), messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](e.env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
-	return automations.NewStepExecution(bus, mod, testhelper.Module[*contacts.Module](e.env), e.fence, nil, nil, time.Now)
+	return automations.NewStepExecution(bus, mod, testhelper.Module[*contacts.Module](e.env), testhelper.Module[*notifies.Module](e.env), e.fence, nil, nil, time.Now)
 }
 
 // enrollments is the env's Step execution, for a race that hands it an Event: it ends and makes
@@ -193,7 +194,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	}
 	bus := e.bus(t)
 	runID := int64(fixtures.AutomationRunFenceHttpWaitAliceID)
-	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewStepExecution(bus, nil, testhelper.Module[*contacts.Module](e.env), e.fence, cipher, rcv.routed(webhook.NewClientAllowing(2*time.Second, rcv.allow)), time.Now), lowestDraw)
+	w := jobs.NewRunHTTPStepWorker(testhelper.UnscopedOf(e.client), automations.NewStepExecution(bus, nil, testhelper.Module[*contacts.Module](e.env), testhelper.Module[*notifies.Module](e.env), e.fence, cipher, rcv.routed(webhook.NewClientAllowing(2*time.Second, rcv.allow)), time.Now), lowestDraw)
 
 	call := e.env.StepIDAt(t, runID, 0)
 	workDone := make(chan error, 1)

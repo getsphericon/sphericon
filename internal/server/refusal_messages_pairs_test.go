@@ -58,7 +58,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API create of a rule with a blank tag action is refused with "tag is required"
 				return refusalOf(c.RulesCreate(t.Context(), &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"signup"},
-					Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("  ")}}}, externalapi.RulesCreateParams{}))
+					Actions: []externalapi.RuleActionInput{applyTagAction("  ")}}, externalapi.RulesCreateParams{}))
 			},
 		},
 		{

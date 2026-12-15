@@ -1,6 +1,6 @@
 // Package rulesuse reads the Definition use the Rules make of a row (GLOSSARY "Definition use"):
 // the kept Rules whose live version or draft names a Tag, in a Condition leaf or a tag Action, or
-// tests a Custom field with a leaf a type does not take. It is a reader of the Removal check
+// tests a Custom field with a leaf a type does not take or sets it with a Set field. It is a reader of the Removal check
 // (internal/domain/orchestration/removalcheck), the one package easement lets import it, so every
 // removal that checks a row reads every holder, and which builds its Module. The rules module does
 // not import it.
@@ -30,8 +30,9 @@ func New() *Module { return &Module{} }
 // UnfitForCustomFieldType returns the Workspace's kept Rules, in id order, whose live version or
 // draft tests the Custom field key in its Condition with a leaf a field of type t does not take, so
 // it would stop compiling were the field retyped, or names the field in an event test's filter (ADR
-// 0153), which any retype would leave naming a field that is not there. A deleted Rule acts on
-// nothing, so it does not count.
+// 0153), which any retype would leave naming a field that is not there, or sets it with a Set field
+// (ADR 0125), whatever the new type, since its literal and its copied value were checked against the
+// type the field has. A deleted Rule acts on nothing, so it does not count.
 func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfield.Type) ([]*ent.Rule, error) {
 	kept, err := keptWithVersions(ctx, l)
 	if err != nil {
@@ -39,7 +40,8 @@ func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLo
 	}
 	return lo.Filter(kept, func(r *ent.Rule, _ int) bool {
 		return lo.SomeBy(versions(r), func(v *ent.RuleVersion) bool {
-			return condition.HoldsCustomField(v.Condition.Group, key, t)
+			return condition.HoldsCustomField(v.Condition.Group, key, t) ||
+				slices.ContainsFunc(v.Actions, func(a ruleaction.Action) bool { return a.SetsField(key) })
 		})
 	}), nil
 }

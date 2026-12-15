@@ -545,6 +545,41 @@ func TestAnErasureRemovesTheContactsSkippedEntries(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.SkippedEntryBystanderID}, bystander)
 }
 
+// An Erasure removes the Enrollments an Enroll step made (ADR 0125) and the entries it skipped, with
+// the Contact like any other: Uma's Enrollment in Target, made by Source's Enroll step, and the
+// entry SourceSecond's Enroll step skipped, are gone.
+func TestAnErasureRemovesWhatTheEnrollStepsOfTheContactMade(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	uma := int64(fixtures.ContactEnrollStepUmaID)
+	for _, action := range []string{"en_go", "en_go_second"} {
+		// test writes: the Events that enter Uma into the Automations whose Enroll steps make an Enrollment and a skipped entry are the scenario the Erasure removes
+		require.NoError(t, env.Bus.WithinTx(ctx, func(_ *ent.Client, pub events.Publisher) error {
+			return pub.Publish(ctx, &events.CollectedEvent{WorkspaceID: fixtures.EnrollStepID, ContactID: uma, Action: action})
+		}))
+		env.PerformEnqueuedJobs(t)
+	}
+	target := int64(fixtures.AutomationEnrollTargetID)
+	made := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(target), automationrun.ContactID(uma)).ExistX(ctx)
+	skipped := func() []int64 {
+		page, err := testhelper.Module[*automations.Module](env).SkippedEntries(ctx, env.DB.Scoped(fixtures.EnrollStepID),
+			pagination.Params{Page: 1, PageSize: 10}, automations.SkippedEntriesFilter{AutomationID: target, ContactID: uma})
+		require.NoError(t, err)
+		return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) int64 { return e.ID })
+	}
+	before := skipped()
+	require.NotEmpty(t, before, "Uma's second entry was skipped")
+
+	err := erase(t, env, fixtures.EnrollStepID, contacterasure.Identifier{ContactID: uma})
+
+	require.NoError(t, err)
+	assert.True(t, made, "the Enroll step made an Enrollment")
+	remaining := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(target)).AllX(ctx)
+	assert.Empty(t, remaining)
+	erased := skipped()
+	assert.Empty(t, erased)
+}
+
 // A message found only by the subject's address (a transactional send that never had a Contact)
 // that names an Enrollment of the subject loses the Enrollment with the Contact, as a message found
 // by the Contact does: the Enrollment is deleted, and the message stays without it.

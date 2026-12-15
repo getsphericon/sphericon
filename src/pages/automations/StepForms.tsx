@@ -28,6 +28,7 @@ import { boundsOf, maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
+import { EnrollForm, NotifyForm, SetFieldForm } from './EffectForms.tsx'
 import { HttpDryRun } from './HttpStepControls.tsx'
 import { IntegrationControl } from './IntegrationControl.tsx'
 import { MessageControl } from './MessageControl.tsx'
@@ -391,6 +392,12 @@ export function StepForm({
       return <WaitForm step={step} {...props} />
     case 'wait_until':
       return <WaitUntilForm step={step} {...props} />
+    case 'enroll':
+      return <EnrollForm step={step} onEdit={onEdit} />
+    case 'set_field':
+      return <SetFieldForm step={step} {...props} />
+    case 'notify':
+      return <NotifyForm step={step} {...props} />
     case 'apply_tag':
     case 'remove_tag':
     default:

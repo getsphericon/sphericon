@@ -20,6 +20,7 @@ const (
 	limit                = "limit"
 	telemetryReport      = "TelemetryReport"
 	httpcallOwner        = "internal/infra/httpcall"
+	notifyOwner          = "internal/domain/orchestration/notifies"
 	consentDest          = "ConsentDestination"
 	destination          = "destination"
 	automationVersion    = "AutomationVersion"
@@ -103,8 +104,20 @@ var Bounds = []Bound{
 		Spec: site, Schema: "SiteRuleActionInput", Property: "headers", Owners: []string{httpcallOwner},
 	},
 	{Name: "HTTPCallHeaders", Spec: site, Schema: "SiteRuleActionEdit", Property: "headers"},
-	{Name: "HTTPCallHeaders", Spec: external, Schema: "RuleActionInput", Property: "headers"},
+	{Name: "HTTPCallHeaders", Spec: external, Schema: "HttpActionInput", Property: "headers"},
 	{Name: "HTTPCallHeaders", Spec: site, Schema: "HttpStepInput", Property: "headers"},
+	{
+		Name: "NotifyMembers", Doc: "are the Memberships a Notify mails.",
+		Spec: external, Schema: "NotifyActionInput", Property: "membershipIds", Owners: []string{notifyOwner},
+	},
+	{
+		Name: "NotifyText", Doc: "is the author's text of a Notify, Liquid in plain text.",
+		Spec: external, Schema: "NotifyActionInput", Property: "text", Owners: []string{notifyOwner},
+	},
+	{Name: "NotifyMembers", Spec: external, Schema: "NotifyStepInput", Property: "membershipIds"},
+	{Name: "NotifyText", Spec: external, Schema: "NotifyStepInput", Property: "text"},
+	{Name: "NotifyText", Spec: site, Schema: "SiteRuleActionInput", Property: "text"},
+	{Name: "NotifyText", Spec: site, Schema: "SiteRuleActionEdit", Property: "text"},
 	{
 		Name: contactCity, Doc: "is a Contact's city.",
 		Spec: external, Schema: contactCity, Owners: []string{contactOwner},

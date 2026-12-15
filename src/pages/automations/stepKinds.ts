@@ -3,7 +3,10 @@ import {
   IconBolt,
   IconBrandTelegram,
   IconCalendarTime,
+  IconBellRinging,
   IconClock,
+  IconDatabaseEdit,
+  IconUserPlus,
   IconFlag,
   IconGitBranch,
   IconHourglass,
@@ -71,6 +74,21 @@ export function useStepKinds(): Record<InsertedKind, StepKindInfo> {
         label: t(($) => $.automations.stepRemoveTag),
         description: t(($) => $.automations.removeTagNodeDescription),
         icon: IconTagOff,
+      },
+      set_field: {
+        label: t(($) => $.automations.stepSetField),
+        description: t(($) => $.automations.setFieldNodeDescription),
+        icon: IconDatabaseEdit,
+      },
+      enroll: {
+        label: t(($) => $.automations.stepEnroll),
+        description: t(($) => $.automations.enrollNodeDescription),
+        icon: IconUserPlus,
+      },
+      notify: {
+        label: t(($) => $.automations.stepNotify),
+        description: t(($) => $.automations.notifyNodeDescription),
+        icon: IconBellRinging,
       },
       http: {
         label: t(($) => $.automations.stepHttp),

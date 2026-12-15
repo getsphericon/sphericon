@@ -61,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
@@ -328,7 +329,7 @@ func init() {
 	// automationrun.DefaultBeganAt holds the default value on creation for the began_at field.
 	automationrun.DefaultBeganAt = automationrunDescBeganAt.Default.(func() time.Time)
 	// automationrunDescChain is the schema descriptor for chain field.
-	automationrunDescChain := automationrunFields[11].Descriptor()
+	automationrunDescChain := automationrunFields[13].Descriptor()
 	// automationrun.DefaultChain holds the default value on creation for the chain field.
 	automationrun.DefaultChain = automationrunDescChain.Default.([]int64)
 	automationskippedentryMixin := schema.AutomationSkippedEntry{}.Mixin()
@@ -1410,6 +1411,21 @@ func init() {
 	membership.DefaultUpdatedAt = membershipDescUpdatedAt.Default.(func() time.Time)
 	// membership.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	membership.UpdateDefaultUpdatedAt = membershipDescUpdatedAt.UpdateDefault.(func() time.Time)
+	notifyMixin := schema.Notify{}.Mixin()
+	notifyMixinFields0 := notifyMixin[0].Fields()
+	_ = notifyMixinFields0
+	notifyFields := schema.Notify{}.Fields()
+	_ = notifyFields
+	// notifyDescCreatedAt is the schema descriptor for created_at field.
+	notifyDescCreatedAt := notifyMixinFields0[0].Descriptor()
+	// notify.DefaultCreatedAt holds the default value on creation for the created_at field.
+	notify.DefaultCreatedAt = notifyDescCreatedAt.Default.(func() time.Time)
+	// notifyDescUpdatedAt is the schema descriptor for updated_at field.
+	notifyDescUpdatedAt := notifyMixinFields0[1].Descriptor()
+	// notify.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	notify.DefaultUpdatedAt = notifyDescUpdatedAt.Default.(func() time.Time)
+	// notify.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	notify.UpdateDefaultUpdatedAt = notifyDescUpdatedAt.UpdateDefault.(func() time.Time)
 	oauthclientMixin := schema.OAuthClient{}.Mixin()
 	oauthclientMixinFields0 := oauthclientMixin[0].Fields()
 	_ = oauthclientMixinFields0

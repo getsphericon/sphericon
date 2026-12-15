@@ -157,8 +157,21 @@ function refsUsed(step: FlowStep): string[] {
       // Only the Event form saves its Condition.
       names = step.draft.form === 'event' ? refsInCondition(step.draft.condition) : []
       break
+    case 'notify':
+      names = refsInText(step.draft.text)
+      break
+    // A Set field copying a property of an awaited Event or an HTTP step's response reads it.
+    case 'set_field': {
+      const { source } = step.draft
+      names =
+        step.draft.write === 'property' && source.kind !== 'trigger'
+          ? [`${source.kind}.${source.name}`]
+          : []
+      break
+    }
     case 'wait':
     case 'wait_until':
+    case 'enroll':
     case 'apply_tag':
     case 'remove_tag':
     case 'split':

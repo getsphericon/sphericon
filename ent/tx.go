@@ -128,6 +128,8 @@ type Tx struct {
 	LegalDocumentVersion *LegalDocumentVersionClient
 	// Membership is the client for interacting with the Membership builders.
 	Membership *MembershipClient
+	// Notify is the client for interacting with the Notify builders.
+	Notify *NotifyClient
 	// OAuthClient is the client for interacting with the OAuthClient builders.
 	OAuthClient *OAuthClientClient
 	// OAuthCode is the client for interacting with the OAuthCode builders.
@@ -434,6 +436,7 @@ func (tx *Tx) init() {
 	tx.LegalDocumentDraft = NewLegalDocumentDraftClient(tx.config)
 	tx.LegalDocumentVersion = NewLegalDocumentVersionClient(tx.config)
 	tx.Membership = NewMembershipClient(tx.config)
+	tx.Notify = NewNotifyClient(tx.config)
 	tx.OAuthClient = NewOAuthClientClient(tx.config)
 	tx.OAuthCode = NewOAuthCodeClient(tx.config)
 	tx.OAuthRefreshToken = NewOAuthRefreshTokenClient(tx.config)

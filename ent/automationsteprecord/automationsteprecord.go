@@ -9,7 +9,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 const (
@@ -151,9 +150,9 @@ func OutcomeValidator(o Outcome) error {
 }
 
 // SkipReasonValidator is a validator for the "skip_reason" field enum values. It is called by the builders before save.
-func SkipReasonValidator(sr skipreason.Reason) error {
+func SkipReasonValidator(sr automationstep.SkipReason) error {
 	switch sr {
-	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap":
+	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "unconfirmed", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed":
 		return nil
 	default:
 		return fmt.Errorf("automationsteprecord: invalid enum value for skip_reason field: %q", sr)

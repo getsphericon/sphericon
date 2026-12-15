@@ -2836,3 +2836,88 @@
   workspace_id: 1130000
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+
+# EnrollStep: an Automation's Enroll step hands the Contact to another Automation (internal/jobs automation_enroll_test.go). Source, SourceSecond and SourceThird
+# each enroll in Target, which exits on `en_exit`; the Ring pair enroll each other.
+- id: 1777001 # fixture: AutomationEnrollSource
+  revision: 1
+  name: Enroll Source
+  activity_state: active
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1777002 # fixture: AutomationEnrollSourceSecond
+  revision: 1
+  name: Enroll SourceSecond
+  activity_state: active
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1777003 # fixture: AutomationEnrollSourceThird
+  revision: 1
+  name: Enroll SourceThird
+  activity_state: active
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1777004 # fixture: AutomationEnrollTarget
+  revision: 1
+  name: Enroll Target
+  activity_state: active
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1777005 # fixture: AutomationEnrollSourceInactive
+  revision: 1
+  name: Enroll SourceInactive
+  activity_state: active
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1777006 # fixture: AutomationEnrollTargetInactive
+  revision: 1
+  name: Enroll TargetInactive
+  activity_state: inactive
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1777007 # fixture: AutomationEnrollRingFirst
+  revision: 1
+  name: Enroll RingFirst
+  activity_state: active
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1777008 # fixture: AutomationEnrollRingSecond
+  revision: 1
+  name: Enroll RingSecond
+  activity_state: active
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Published a date Trigger after EnrollSourceDated's live version named it: the Enroll step of that older
+# version meets a target that takes no entry but its occurrences (ADR 0126, ADR 0125).
+- id: 1777009 # fixture: AutomationEnrollTargetDated
+  revision: 1
+  name: Enroll TargetDated
+  activity_state: active
+  activated_at: '{{daysAgo 12}}'
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+- id: 1777010 # fixture: AutomationEnrollSourceDated
+  revision: 1
+  name: Enroll SourceDated
+  activity_state: active
+  workspace_id: 1777000
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# Definitions: an Automation whose only version is a draft with a Set field step that clears a Custom field
+# (removalcheck's Set field step test).
+- id: 930121 # fixture: AutomationDefinitionsSetsField
+  revision: 1
+  name: Sets the field
+  activity_state: inactive
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

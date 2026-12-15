@@ -194,6 +194,7 @@ import (
 // goverter:extend removeTagStepType
 // goverter:extend httpStepType
 // goverter:extend endStepType
+// goverter:extend enrollStepType
 // goverter:extend branchStepType
 // goverter:extend splitStepType
 // goverter:extend waitForEventStepType
@@ -705,6 +706,7 @@ type Converter interface {
 	// goverter:map Secret | blank
 	HttpStepToResource(source automations.HTTPView) siteapi.HttpStep
 	EndStepToResource(source automations.EndView) siteapi.EndStep
+	EnrollStepToResource(source automations.EnrollView) siteapi.EnrollStep
 	BranchStepToResource(source automations.BranchView) (siteapi.BranchStep, error)
 	BranchPathToResource(source automations.BranchPathView) (siteapi.BranchPath, error)
 	// A Step of the root's union as a Step of a fork's path: the two unions have the same arms, so
@@ -1840,6 +1842,12 @@ func stepSum(c Converter, v automations.StepView) (siteapi.AutomationStepSum, er
 		return siteapi.NewHttpStepAutomationStepSum(c.HttpStepToResource(v)), nil
 	case automations.EndView:
 		return siteapi.NewEndStepAutomationStepSum(c.EndStepToResource(v)), nil
+	case automations.EnrollView:
+		return siteapi.NewEnrollStepAutomationStepSum(c.EnrollStepToResource(v)), nil
+	case automations.SetFieldView:
+		return setFieldStepSum(v), nil
+	case automations.NotifyView:
+		return notifyStepSum(v), nil
 	case automations.BranchView:
 		b, err := c.BranchStepToResource(v)
 		if err != nil {
@@ -1915,7 +1923,10 @@ func removeTagStepType(automationstep.Kind) siteapi.RemoveTagStepType {
 	return siteapi.RemoveTagStepTypeRemoveTag
 }
 func httpStepType(automationstep.Kind) siteapi.HttpStepType { return siteapi.HttpStepTypeHTTP }
-func endStepType(automationstep.Kind) siteapi.EndStepType   { return siteapi.EndStepTypeEnd }
+func enrollStepType(automationstep.Kind) siteapi.EnrollStepType {
+	return siteapi.EnrollStepTypeEnroll
+}
+func endStepType(automationstep.Kind) siteapi.EndStepType { return siteapi.EndStepTypeEnd }
 func branchStepType(automationstep.Kind) siteapi.BranchStepType {
 	return siteapi.BranchStepTypeBranch
 }
@@ -2358,6 +2369,15 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 			Tag:          a.Tag,
 			AutomationId: siteapi.NilEntityId{Null: true},
 			Headers:      []siteapi.SiteRuleHttpHeader{},
+			// A Member who left is still listed: the console shows them as a Member who left.
+			MembershipIds: []siteapi.EntityId{},
+			ValueKind:     siteapi.SetFieldValueKindLiteral,
+		}
+		if a.Type == ruleaction.SetField {
+			out.Field, out.ValueKind, out.Literal, out.PropertyKey = a.Field, siteSetValueKind(a.Value.Kind), convert.RawOf(a.Value.Literal), a.Value.Key
+		}
+		if a.Type == ruleaction.Notify {
+			out.MembershipIds, out.Text = convert.IDs[siteapi.EntityId](a.MembershipIDs), a.Text
 		}
 		if a.Type == ruleaction.Enroll {
 			out.AutomationId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](a.AutomationID))
@@ -2370,6 +2390,18 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 		}
 		return out
 	})
+}
+
+// siteSetValueKind is the kind of what a Set field writes as the console's flat Action names it.
+func siteSetValueKind(k ruleaction.ValueKind) siteapi.SetFieldValueKind {
+	switch k {
+	case ruleaction.Clear:
+		return siteapi.SetFieldValueKindClear
+	case ruleaction.Property:
+		return siteapi.SetFieldValueKindProperty
+	case ruleaction.Literal:
+	}
+	return siteapi.SetFieldValueKindLiteral
 }
 
 func nilOptOutVia(c Converter, v *unsubscribe.Via) siteapi.NilOptOutVia {

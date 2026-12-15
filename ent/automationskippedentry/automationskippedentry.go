@@ -29,6 +29,10 @@ const (
 	FieldSourceID = "source_id"
 	// FieldFiringID holds the string denoting the firing_id field in the database.
 	FieldFiringID = "firing_id"
+	// FieldEnrollingRunID holds the string denoting the enrolling_run_id field in the database.
+	FieldEnrollingRunID = "enrolling_run_id"
+	// FieldEnrollingStepID holds the string denoting the enrolling_step_id field in the database.
+	FieldEnrollingStepID = "enrolling_step_id"
 	// FieldOccurrence holds the string denoting the occurrence field in the database.
 	FieldOccurrence = "occurrence"
 	// FieldReason holds the string denoting the reason field in the database.
@@ -85,6 +89,8 @@ var Columns = []string{
 	FieldContactID,
 	FieldSourceID,
 	FieldFiringID,
+	FieldEnrollingRunID,
+	FieldEnrollingStepID,
 	FieldOccurrence,
 	FieldReason,
 	FieldOccurredAt,
@@ -179,6 +185,16 @@ func BySourceID(opts ...sql.OrderTermOption) OrderOption {
 // ByFiringID orders the results by the firing_id field.
 func ByFiringID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFiringID, opts...).ToFunc()
+}
+
+// ByEnrollingRunID orders the results by the enrolling_run_id field.
+func ByEnrollingRunID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEnrollingRunID, opts...).ToFunc()
+}
+
+// ByEnrollingStepID orders the results by the enrolling_step_id field.
+func ByEnrollingStepID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEnrollingStepID, opts...).ToFunc()
 }
 
 // ByOccurrence orders the results by the occurrence field.

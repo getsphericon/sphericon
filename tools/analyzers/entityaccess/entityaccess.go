@@ -73,6 +73,9 @@ const ordersPath = "internal/domain/contacts/orders"
 // rulesPath is the package of the rules module, which owns several tables.
 const rulesPath = "internal/domain/orchestration/rules"
 
+// notifiesPath is the package of the notifies module, which owns the Notify table.
+const notifiesPath = "internal/domain/orchestration/notifies"
+
 // webhookEndpointsPath owns webhook subscriptions, delivery and attention observations.
 const webhookEndpointsPath = "internal/domain/orchestration/webhookendpoints"
 
@@ -159,6 +162,7 @@ var owners = map[string]string{
 	"Rule":                          rulesPath,
 	"RuleAuthor":                    rulesPath,
 	"RuleFiring":                    rulesPath,
+	"Notify":                        notifiesPath,
 	"RuleVersion":                   rulesPath,
 	"RuleVersionTrigger":            rulesPath,
 	"SchemaState":                   "internal/infra/db",

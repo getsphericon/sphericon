@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // Mutation represents an operation that mutates the AutomationStepRecord nodes in the graph.
@@ -25,7 +24,7 @@ type Mutation struct {
 	reached_at               *time.Time
 	left_at                  *time.Time
 	outcome                  *Outcome
-	skip_reason              *skipreason.Reason
+	skip_reason              *automationstep.SkipReason
 	path_id                  *automationstep.ID
 	path_outcomes            *map[automationstep.ID]conditiontree.Truth
 	due_at                   *time.Time
@@ -242,12 +241,12 @@ func (m *Mutation) ResetOutcome() {
 }
 
 // SetSkipReason sets the "skip_reason" field.
-func (m *Mutation) SetSkipReason(s skipreason.Reason) {
-	m.skip_reason = &s
+func (m *Mutation) SetSkipReason(ar automationstep.SkipReason) {
+	m.skip_reason = &ar
 }
 
 // SkipReason returns the value of the "skip_reason" field in the mutation.
-func (m *Mutation) SkipReason() (r skipreason.Reason, exists bool) {
+func (m *Mutation) SkipReason() (r automationstep.SkipReason, exists bool) {
 	v := m.skip_reason
 	if v == nil {
 		return
@@ -990,7 +989,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		m.SetOutcome(v)
 		return nil
 	case FieldSkipReason:
-		v, ok := value.(skipreason.Reason)
+		v, ok := value.(automationstep.SkipReason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

@@ -156,8 +156,8 @@ func TestASkippedEmailStepRecordsWhy(t *testing.T) {
 			records := stepRecordsOf(t, env, enrolled.runID)
 			assert.Equal(t, []automationsteprecord.Outcome{automationsteprecord.OutcomeSkipped, automationsteprecord.OutcomeDone, automationsteprecord.OutcomeSkipped, automationsteprecord.OutcomeDone},
 				lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationsteprecord.Outcome { return lo.FromPtr(r.Outcome) }))
-			assert.Equal(t, []skipreason.Reason{enrolled.why, "", enrolled.why, ""},
-				lo.Map(records, func(r *ent.AutomationStepRecord, _ int) skipreason.Reason { return lo.FromPtr(r.SkipReason) }))
+			assert.Equal(t, []string{string(enrolled.why), "", string(enrolled.why), ""},
+				lo.Map(records, func(r *ent.AutomationStepRecord, _ int) string { return string(lo.FromPtr(r.SkipReason)) }))
 		})
 	}
 }
@@ -187,8 +187,8 @@ func TestAnEnrollmentInTheControlGroupSkipsItsSendsAndGoesOn(t *testing.T) {
 	tags := tagNames(t, env, fixtures.ContactControlledMemberID)
 	assert.Contains(t, tags, "walked-past", "the step after the emails ran")
 	records := stepRecordsOf(t, env, runID)
-	assert.Equal(t, []skipreason.Reason{skipreason.ControlGroup, "", skipreason.ControlGroup, ""},
-		lo.Map(records, func(r *ent.AutomationStepRecord, _ int) skipreason.Reason { return lo.FromPtr(r.SkipReason) }))
+	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipControlGroup, "", automationstep.SkipControlGroup, ""},
+		lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationstep.SkipReason { return lo.FromPtr(r.SkipReason) }))
 }
 
 // Each email step sends through the Integration it names: the first through the Workspace default,

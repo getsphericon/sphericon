@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies/notifiesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
@@ -206,6 +207,7 @@ type UseCase struct {
 	// automationsRead names the Automation an opt-out of one is of, archived or not.
 	automationsRead *automations.Module
 	rules           *rulesunchecked.Module
+	notifies        *notifiesunchecked.Module
 	// unsubs reads the opt-outs whose stops an Erasure keeps.
 	unsubs *unsubscribes.Module
 	// The Erasure steps of the owners' unchecked subpackages, which New builds (ADR 0110: only a
@@ -241,7 +243,7 @@ type UseCase struct {
 func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module) *UseCase {
 	return &UseCase{
 		bus: bus, broadcasts: broadcastsunchecked.New(catalogue, bus), unsubs: unsubs,
-		automations: automationsunchecked.New(bus), automationsRead: automationsModule, rules: rulesunchecked.New(bus),
+		automations: automationsunchecked.New(bus), automationsRead: automationsModule, rules: rulesunchecked.New(bus), notifies: notifiesunchecked.New(bus),
 		locks:         contactlock.New(),
 		contacts:      contactsunchecked.New(people),
 		visitors:      visitorsunchecked.New(),
@@ -374,6 +376,11 @@ func (u *UseCase) steps() []step {
 		// The Rule module cancels the queued evaluations that name the Contact.
 		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
 			return u.rules.CancelPending(ctx, s, t.ContactID)
+		},
+		// The Notify module cancels the Notices of Notifies about the Contact that are not sent yet;
+		// their rows go with the Contact row.
+		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+			return u.notifies.CancelPending(ctx, s, t.ContactID)
 		},
 		// The queued event consumer jobs whose envelope names the subject: the bus inserted them,
 		// and the purge shares Erasure's transaction.

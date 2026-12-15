@@ -8,8 +8,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
@@ -63,10 +61,11 @@ func (AutomationStepRecord) Fields() []ent.Field {
 			Annotations(Latch()).
 			Optional().
 			Nillable(),
-		// Why a skipped Step was skipped; the reasons are skipreason's, the one closed list (ADR
-		// 0178).
+		// Why a skipped Step was skipped, the one column of every Step's skip: a send's reason, an
+		// Enroll step's entry reason, the reason a Set field or a Notify step did nothing (ADR 0125);
+		// the reasons are automationstep.SkipReason's, the send's the same as skipreason's (ADR 0178).
 		field.Enum("skip_reason").
-			GoType(skipreason.Reason("")).
+			GoType(automationstep.SkipReason("")).
 			Optional().
 			Nillable(),
 		// The path of its fork the Enrollment was sent down, by the path's id (ADR 0124): decided

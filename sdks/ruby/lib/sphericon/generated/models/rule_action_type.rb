@@ -7,8 +7,10 @@ module Sphericon
       RuleActionType = {
         Apply_tag: "apply_tag",
         Remove_tag: "remove_tag",
-        Enroll_automation: "enroll_automation",
-        Http: "http"
+        Enroll: "enroll",
+        Http: "http",
+        Notify: "notify",
+        Set_field: "set_field"
       }.freeze
     end
   end

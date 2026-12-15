@@ -86,7 +86,7 @@ func ruleActions(r Rule) []siteapi.SiteRuleActionInput {
 	actions := []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString(r.Tag)}}
 	if r.EnrollIn != "" {
 		actions = append(actions, siteapi.SiteRuleActionInput{
-			Type:         siteapi.RuleActionTypeEnrollAutomation,
+			Type:         siteapi.RuleActionTypeEnroll,
 			AutomationId: siteapi.NewOptNilEntityId(siteapi.EntityId(r.EnrollIn)),
 		})
 	}

@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -129,6 +130,8 @@ type Module struct {
 	client webhook.Doer
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
+	// notify does a notify Action and checks its Members and text.
+	notify *notifies.Module
 	// now is the Instance clock a condition's relative date counts back from, a Firing completes
 	// by and an http Action's call is signed and retried by.
 	now func() time.Time
@@ -139,10 +142,10 @@ type Module struct {
 // (internal/domain/orchestration/versioneddefinition); tags is the Contacts module a tag Action changes a
 // Contact's Tags through; hosts is the Known hosts a Publish confirms and a review reads (ADR
 // 0132); client is the protected HTTP client an http Action calls through (ADR 0039). now is the
-// Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *knownhosts.Module, client webhook.Doer, now func() time.Time) *Module {
+// Instance clock; notify is the Notify module a notify Action is checked and run by.
+func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *knownhosts.Module, notify *notifies.Module, client webhook.Doer, now func() time.Time) *Module {
 	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
-		hosts: hosts}
+		hosts: hosts, notify: notify}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		NothingToPublish: ErrNothingToPublish,
@@ -275,6 +278,12 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		if err := requireAutomations(ctx, l, *in.Actions); err != nil {
 			return definition{}, err
 		}
+		if err := m.checkNotifies(ctx, s, actions, false); err != nil {
+			return definition{}, err
+		}
+		if err := m.checkSetFields(ctx, s, actions); err != nil {
+			return definition{}, err
+		}
 		def.actions = actions
 	}
 	return def, nil
@@ -376,11 +385,14 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 
 // Publishable refuses a version that cannot run: one with no Actions, or with an enroll Action
 // whose Automation is gone.
-func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent.RuleVersion) error {
-	if len(v.Actions) == 0 {
+func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, ver *ent.RuleVersion) error {
+	if len(ver.Actions) == 0 {
 		return ErrInvalid.Reason("actions", "a rule needs at least one action to be published", "")
 	}
-	return requireAutomations(ctx, l, v.Actions)
+	if err := requireAutomations(ctx, l, ver.Actions); err != nil {
+		return err
+	}
+	return v.m.checkNotifies(ctx, l.Scope(), ver.Actions, true)
 }
 
 // Revert drops the Rule's draft: its live version is again the latest (ADR 0065). It is
@@ -519,7 +531,16 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 			if a.AutomationID <= 0 {
 				return nil, ErrActionAutomationRequired.On(actionField(i, "automationId"))
 			}
-			out = append(out, ruleaction.Action{Type: a.Type, AutomationID: a.AutomationID})
+			out = append(out, ruleaction.Action{Type: a.Type, EnrollMember: a.EnrollMember})
+		case ruleaction.Notify:
+			// Its Members and text are checked against the Workspace (checkNotifies).
+			out = append(out, ruleaction.Action{Type: a.Type, MembershipIDs: slices.Clone(a.MembershipIDs), Text: a.Text})
+		case ruleaction.SetField:
+			if err := checkSetFieldValue(i, a.Value); err != nil {
+				return nil, err
+			}
+			// Its field and literal are checked against the Workspace's catalogue (checkSetFields).
+			out = append(out, ruleaction.Action{Type: a.Type, SetFieldMember: a.Stored()})
 		case ruleaction.HTTP:
 			if len(seen) >= MaxHTTPActionsPerRule {
 				return nil, ErrInvalid.With(fmt.Sprintf("a Rule has at most %d http Actions", MaxHTTPActionsPerRule))
@@ -541,6 +562,47 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		}
 	}
 	return out, nil
+}
+
+// checkSetFieldValue refuses what a Set field of the Action at index i writes when a Rule cannot run
+// it. A property is read from the Event the Rule fired on only: another subject (an Enrollment's
+// `awaited` Event, an HTTP step's body) is no place of a Rule.
+func checkSetFieldValue(i int, v ruleaction.Value) error {
+	switch v.Kind {
+	case ruleaction.Literal, ruleaction.Clear:
+		return nil
+	case ruleaction.Property:
+		if !slices.Contains(conditiontree.RuleSources, v.Source) {
+			return ErrInvalid.On(actionField(i, "value.subject")).With(fmt.Sprintf("action %d: a Rule copies a property of the Event it fired on only", i+1))
+		}
+		if strings.TrimSpace(v.Key) == "" {
+			return ErrInvalid.On(actionField(i, "value.key")).With(fmt.Sprintf("action %d: a set field action needs the property's key", i+1))
+		}
+		return nil
+	}
+	return ErrInvalid.On(actionField(i, "value.kind")).With(fmt.Sprintf("action %d: unknown set field value %q", i+1, v.Kind))
+}
+
+// checkSetFields refuses a Set field the Workspace's catalogue cannot take (contacts.CheckFieldWrite,
+// the one check of it), naming the Action's field.
+func (m *Module) checkSetFields(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
+	keys := lo.FilterMap(actions, func(a ruleaction.Action, _ int) (string, bool) { return a.Field, a.Type == ruleaction.SetField })
+	fields, err := m.tags.CustomFieldsByKey(ctx, s, lo.Uniq(keys))
+	if err != nil {
+		return err
+	}
+	for i := range actions {
+		a := &actions[i]
+		if a.Type != ruleaction.SetField {
+			continue
+		}
+		if err := contacts.CheckFieldWrite(fields[a.Field], a.SetFieldMember); err != nil {
+			// Named by the field: a literal is a different member of the contract on each surface,
+			// while the Custom field the value does not fit is the same on both.
+			return ErrInvalid.On(actionField(i, "field")).With(fmt.Sprintf("action %d: %s", i+1, validation.Message(err)))
+		}
+	}
+	return nil
 }
 
 // refuseAction is ErrInvalid of field of the Action at index i for reason: under the field it says
@@ -821,6 +883,11 @@ func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring
 	case ruleaction.RemoveTag:
 		res, err = actionResult(m.tags.RemoveTag(ctx, m.asSystem(s), f.ContactID, a.Tag))
 		return res, nil, err
+	case ruleaction.Notify:
+		return r.notify(ctx, s, f, index, a)
+	case ruleaction.SetField:
+		res, err = r.setField(ctx, s, f, a)
+		return res, nil, err
 	case ruleaction.Enroll:
 		made, err := r.enroller.Enroll(ctx, s, EnrollInput{
 			AutomationID: a.AutomationID, ContactID: f.ContactID, FiringID: f.ID, SourceID: f.SourceID,
@@ -892,6 +959,32 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, firingID int64, inde
 		return update.Exec(ctx)
 	})
 	return results, err
+}
+
+// checkNotifies refuses a notify Action whose Members or text the Notify refuses, naming the
+// Action's field; at Publish (publish true) it refuses one on an Instance with no System sender.
+func (m *Module) checkNotifies(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action, publish bool) error {
+	for i := range actions {
+		a := &actions[i]
+		if a.Type != ruleaction.Notify {
+			continue
+		}
+		err := m.notify.Check(ctx, s, a.MembershipIDs, a.Text)
+		if err == nil && publish {
+			err = m.notify.CheckSender()
+		}
+		if validation.IsRefusal(err) {
+			field := "type"
+			if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Field() != "" {
+				field = refused.Field()
+			}
+			return ErrInvalid.On(actionField(i, field)).With(fmt.Sprintf("action %d: %s", i+1, validation.Message(err)))
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // requireAutomations refuses an enroll Action whose Automation is not a kept Automation of the
@@ -971,4 +1064,43 @@ func (m *Module) pendingHTTP(ctx context.Context, s *ent.Scoped, f *ent.RuleFiri
 	results := f.Results
 	pending := index >= 0 && index < len(actions) && index < len(results) && results[index].Status == ruleaction.Pending && actions[index].Type == ruleaction.HTTP
 	return actions, pending, nil
+}
+
+// notify does a notify Action: the Notify module writes its row and the Notice's event in one
+// transaction, once per Firing and Action position, and the Action is Succeeded when the Notice is
+// queued and Skipped, naming why, when it is not. It does not wait for the Notice, which is
+// delivered off the Firing and never fails it.
+func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, index int, a ruleaction.Action) (ruleaction.Result, river.JobArgs, error) {
+	m := r.m
+	rl, err := s.Rule().Query().Where(rule.ID(f.RuleID)).Only(ctx)
+	if err != nil {
+		return ruleaction.Result{}, nil, err
+	}
+	out, err := m.notify.ForRule(ctx, s, notifies.RuleNotify{
+		FiringID: f.ID, ActionIndex: index, ContactID: f.ContactID, RuleName: rl.Name,
+		EventAction: f.Action, EventProperties: f.Properties, MembershipIDs: a.MembershipIDs, Text: a.Text,
+	})
+	if err != nil {
+		return ruleaction.Result{}, nil, err
+	}
+	if !out.Queued() {
+		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(out.StepReason())}, nil, nil
+	}
+	return ruleaction.Result{Status: ruleaction.Succeeded}, nil, nil
+}
+
+// setField does a set_field Action as the `system` actor, as a tag Action does, in its own
+// transaction under the Contact's lock (contacts.Module.WriteField, which an Automation's Set field
+// step writes through too): a literal is written as saved and a property is read from the Event the
+// Rule fired on. It is Skipped, naming why with the Step's reasons (contacts.FieldWriteSkip), when
+// the Event lacks the property, the field's type does not read the value or the field is gone from
+// the catalogue: no data arrived, nothing broke. What it records carries the Firing's cause (Run),
+// so it fires no Rule.
+func (r *Runner) setField(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
+	m := r.m
+	err := m.tags.WriteField(ctx, m.asSystem(s), f.ContactID, contacts.FieldWrite{Set: a.SetFieldMember, Source: f.Properties})
+	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(reason)}, nil
+	}
+	return actionResult(err)
 }

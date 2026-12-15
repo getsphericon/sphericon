@@ -262,3 +262,10 @@
   workspace_id: 938200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Definitions: the Trigger of RuleDefinitionsSetsField.
+- id: 930100
+  version_id: 930100
+  action: x
+  workspace_id: 930100
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

@@ -192,7 +192,10 @@ function stepDetail(step: FlowStep): string {
       return step.draft.tag
     case 'telegram':
     case 'sms':
+    case 'notify':
       return step.draft.text
+    case 'set_field':
+      return step.draft.field
     case 'split':
       return step.paths.map((path) => `${path.weight ?? '?'}%`).join(' / ')
     case 'wait_until':
@@ -200,6 +203,7 @@ function stepDetail(step: FlowStep): string {
     case 'wait_for_event':
       return step.draft.name
     case 'http':
+    case 'enroll':
     case 'wait':
     case 'branch':
     case 'end':

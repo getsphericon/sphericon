@@ -1,42 +1,38 @@
 from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from kiota_abstractions.serialization import Parsable, ParseNode, SerializationWriter
+from kiota_abstractions.serialization import ComposedTypeWrapper, Parsable, ParseNode, SerializationWriter
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .automation_http_header_input import AutomationHttpHeaderInput
-    from .rule_action_type import RuleActionType
+    from .apply_tag_action_input import ApplyTagActionInput
+    from .enroll_action_input import EnrollActionInput
+    from .http_action_input import HttpActionInput
+    from .notify_action_input import NotifyActionInput
+    from .remove_tag_action_input import RemoveTagActionInput
+    from .set_field_action_input import SetFieldActionInput
 
 @dataclass
-class RuleActionInput(BackedModel, Parsable):
+class RuleActionInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+    Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput, SetFieldActionInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
-    # Automation to enroll the Contact in, once ever (enroll_automation)
-    automation_id: Optional[str] = None
-    # Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-    body: Optional[str] = None
-    # Remove the signing secret on save (http actions)
-    clear_secret: Optional[bool] = None
-    # Whether a signing secret is stored (http actions, read only)
-    has_secret: Optional[bool] = None
-    # Up to 5 request headers (http actions). On read, only the names are returned.
-    headers: Optional[list[AutomationHttpHeaderInput]] = None
-    # Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-    id: Optional[str] = None
-    # Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-    secret: Optional[str] = None
-    # Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-    tag: Optional[str] = None
-    # Action kind
-    type: Optional[RuleActionType] = None
-    # URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-    url: Optional[str] = None
+    # Composed type representation for type ApplyTagActionInput
+    apply_tag_action_input: Optional[ApplyTagActionInput] = None
+    # Composed type representation for type EnrollActionInput
+    enroll_action_input: Optional[EnrollActionInput] = None
+    # Composed type representation for type HttpActionInput
+    http_action_input: Optional[HttpActionInput] = None
+    # Composed type representation for type NotifyActionInput
+    notify_action_input: Optional[NotifyActionInput] = None
+    # Composed type representation for type RemoveTagActionInput
+    remove_tag_action_input: Optional[RemoveTagActionInput] = None
+    # Composed type representation for type SetFieldActionInput
+    set_field_action_input: Optional[SetFieldActionInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> RuleActionInput:
@@ -47,32 +43,63 @@ class RuleActionInput(BackedModel, Parsable):
         """
         if parse_node is None:
             raise TypeError("parse_node cannot be null.")
-        return RuleActionInput()
+        try:
+            child_node = parse_node.get_child_node("type")
+            mapping_value = child_node.get_str_value() if child_node else None
+        except AttributeError:
+            mapping_value = None
+        result = RuleActionInput()
+        if mapping_value and mapping_value.casefold() == "apply_tag".casefold():
+            from .apply_tag_action_input import ApplyTagActionInput
+
+            result.apply_tag_action_input = ApplyTagActionInput()
+        elif mapping_value and mapping_value.casefold() == "enroll".casefold():
+            from .enroll_action_input import EnrollActionInput
+
+            result.enroll_action_input = EnrollActionInput()
+        elif mapping_value and mapping_value.casefold() == "http".casefold():
+            from .http_action_input import HttpActionInput
+
+            result.http_action_input = HttpActionInput()
+        elif mapping_value and mapping_value.casefold() == "notify".casefold():
+            from .notify_action_input import NotifyActionInput
+
+            result.notify_action_input = NotifyActionInput()
+        elif mapping_value and mapping_value.casefold() == "remove_tag".casefold():
+            from .remove_tag_action_input import RemoveTagActionInput
+
+            result.remove_tag_action_input = RemoveTagActionInput()
+        elif mapping_value and mapping_value.casefold() == "set_field".casefold():
+            from .set_field_action_input import SetFieldActionInput
+
+            result.set_field_action_input = SetFieldActionInput()
+        return result
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
         """
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .automation_http_header_input import AutomationHttpHeaderInput
-        from .rule_action_type import RuleActionType
+        from .apply_tag_action_input import ApplyTagActionInput
+        from .enroll_action_input import EnrollActionInput
+        from .http_action_input import HttpActionInput
+        from .notify_action_input import NotifyActionInput
+        from .remove_tag_action_input import RemoveTagActionInput
+        from .set_field_action_input import SetFieldActionInput
 
-        from .automation_http_header_input import AutomationHttpHeaderInput
-        from .rule_action_type import RuleActionType
-
-        fields: dict[str, Callable[[Any], None]] = {
-            "automationId": lambda n : setattr(self, 'automation_id', n.get_str_value()),
-            "body": lambda n : setattr(self, 'body', n.get_str_value()),
-            "clearSecret": lambda n : setattr(self, 'clear_secret', n.get_bool_value()),
-            "hasSecret": lambda n : setattr(self, 'has_secret', n.get_bool_value()),
-            "headers": lambda n : setattr(self, 'headers', n.get_collection_of_object_values(AutomationHttpHeaderInput)),
-            "id": lambda n : setattr(self, 'id', n.get_str_value()),
-            "secret": lambda n : setattr(self, 'secret', n.get_str_value()),
-            "tag": lambda n : setattr(self, 'tag', n.get_str_value()),
-            "type": lambda n : setattr(self, 'type', n.get_enum_value(RuleActionType)),
-            "url": lambda n : setattr(self, 'url', n.get_str_value()),
-        }
-        return fields
+        if self.apply_tag_action_input:
+            return self.apply_tag_action_input.get_field_deserializers()
+        if self.enroll_action_input:
+            return self.enroll_action_input.get_field_deserializers()
+        if self.http_action_input:
+            return self.http_action_input.get_field_deserializers()
+        if self.notify_action_input:
+            return self.notify_action_input.get_field_deserializers()
+        if self.remove_tag_action_input:
+            return self.remove_tag_action_input.get_field_deserializers()
+        if self.set_field_action_input:
+            return self.set_field_action_input.get_field_deserializers()
+        return {}
     
     def serialize(self,writer: SerializationWriter) -> None:
         """
@@ -82,15 +109,17 @@ class RuleActionInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_str_value("automationId", self.automation_id)
-        writer.write_str_value("body", self.body)
-        writer.write_bool_value("clearSecret", self.clear_secret)
-        writer.write_bool_value("hasSecret", self.has_secret)
-        writer.write_collection_of_object_values("headers", self.headers)
-        writer.write_str_value("id", self.id)
-        writer.write_str_value("secret", self.secret)
-        writer.write_str_value("tag", self.tag)
-        writer.write_enum_value("type", self.type)
-        writer.write_str_value("url", self.url)
+        if self.apply_tag_action_input is not None:
+            writer.write_object_value(None, self.apply_tag_action_input)
+        elif self.enroll_action_input is not None:
+            writer.write_object_value(None, self.enroll_action_input)
+        elif self.http_action_input is not None:
+            writer.write_object_value(None, self.http_action_input)
+        elif self.notify_action_input is not None:
+            writer.write_object_value(None, self.notify_action_input)
+        elif self.remove_tag_action_input is not None:
+            writer.write_object_value(None, self.remove_tag_action_input)
+        elif self.set_field_action_input is not None:
+            writer.write_object_value(None, self.set_field_action_input)
     
 
