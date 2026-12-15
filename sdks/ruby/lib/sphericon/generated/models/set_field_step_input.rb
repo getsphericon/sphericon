@@ -40,7 +40,7 @@ module Sphericon
           @backing_store.set("type", value)
         end
 
-        # What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of the body of an earlier HTTP step's response (`http`)
+        # What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's response (`http`)
         def value
           @backing_store.get("value")
         end

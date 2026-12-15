@@ -40972,10 +40972,10 @@ func (s *SetFieldLiteralKind) UnmarshalText(data []byte) error {
 // to its next Step (ADR 0125). It is a Rule's Set field Action with the Step's id beside it. It never
 // creates a Custom field and never writes a core attribute. The write is the `system` actor's and
 // records `contact.field_changed` only when the value changes. Where the source (the `event` the
-// Enrollment began with, or the body an earlier HTTP step kept) lacks the property, the Step is
-// skipped with `no_property`; where the field's type does not read the value, with `type_mismatch`;
-// where the field is gone from the catalogue or changed type since the version was published, with
-// `no_field`. The Enrollment goes on in every case.
+// Enrollment began with, the Event a Wait for event arrived on, or the body an earlier HTTP step kept)
+// lacks the property, the Step is skipped with `no_property`; where the field's type does not read the
+// value, with `type_mismatch`; where the field is gone from the catalogue or changed type since the
+// version was published, with `no_field`. The Enrollment goes on in every case.
 // Ref: #/components/schemas/SetFieldStep
 type SetFieldStep struct {
 	// The Step's id.
@@ -41036,8 +41036,9 @@ type SetFieldStepInput struct {
 	Type SetFieldStepInputType `json:"type"`
 	// The Custom field's key, one of the Workspace's catalogue.
 	Field string `json:"field"`
-	// What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, or of
-	// the body of an earlier HTTP step's response (`http`).
+	// What it writes: a Step copies a property of `trigger`, the Event the Enrollment began with, of
+	// `awaited`, the Event an earlier Wait for event arrived on, or of the body of an earlier HTTP step's
+	// response (`http`).
 	Value SetFieldStepValueInput `json:"value"`
 }
 
@@ -41116,9 +41117,9 @@ func (s *SetFieldStepInputType) UnmarshalText(data []byte) error {
 }
 
 // A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so
-// a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, or
-// of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with
-// `no_property`.
+// a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, of
+// the Event an earlier Wait for event arrived on, or of the body an earlier HTTP step kept; where the
+// source lacks the property the Step is skipped with `no_property`.
 // Ref: #/components/schemas/SetFieldStepProperty
 type SetFieldStepProperty struct {
 	Kind SetFieldStepPropertyKind `json:"kind"`
@@ -41162,8 +41163,8 @@ func (s *SetFieldStepProperty) SetKey(val string) {
 // Ref: #/components/schemas/SetFieldStepPropertyInput
 type SetFieldStepPropertyInput struct {
 	Kind SetFieldStepPropertyInputKind `json:"kind"`
-	// Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the
-	// Step (refused on save otherwise).
+	// Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the
+	// name of an HTTP step, that can come before the Step (refused on save otherwise).
 	Subject StepPropertySourceInput `json:"subject"`
 	// The property's key.
 	Key string `json:"key"`
@@ -73589,8 +73590,8 @@ func (s *StepMessageLeafKind) UnmarshalText(data []byte) error {
 
 type StepName string
 
-// Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the body
-// an earlier HTTP step answered with.
+// Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one an
+// earlier Wait for event arrived on, or the body an earlier HTTP step answered with.
 // Ref: #/components/schemas/StepPropertySource
 type StepPropertySource struct {
 	OneOf StepPropertySourceSum
@@ -73606,8 +73607,8 @@ func (s *StepPropertySource) SetOneOf(val StepPropertySourceSum) {
 	s.OneOf = val
 }
 
-// Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, or the body
-// an earlier HTTP step answered with.
+// Whose property a Set field Step copies, by `kind`: the Event the Enrollment began with, the one an
+// earlier Wait for event arrived on, or the body an earlier HTTP step answered with.
 // Ref: #/components/schemas/StepPropertySourceInput
 type StepPropertySourceInput struct {
 	OneOf StepPropertySourceInputSum
@@ -73628,6 +73629,7 @@ type StepPropertySourceInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type               StepPropertySourceInputSumType
 	TriggerSourceInput TriggerSourceInput
+	AwaitedSourceInput AwaitedSourceInput
 	HttpSourceInput    HttpSourceInput
 }
 
@@ -73637,12 +73639,18 @@ type StepPropertySourceInputSumType string
 // Possible values for StepPropertySourceInputSumType.
 const (
 	TriggerSourceInputStepPropertySourceInputSum StepPropertySourceInputSumType = "trigger"
+	AwaitedSourceInputStepPropertySourceInputSum StepPropertySourceInputSumType = "awaited"
 	HttpSourceInputStepPropertySourceInputSum    StepPropertySourceInputSumType = "http"
 )
 
 // IsTriggerSourceInput reports whether StepPropertySourceInputSum is TriggerSourceInput.
 func (s StepPropertySourceInputSum) IsTriggerSourceInput() bool {
 	return s.Type == TriggerSourceInputStepPropertySourceInputSum
+}
+
+// IsAwaitedSourceInput reports whether StepPropertySourceInputSum is AwaitedSourceInput.
+func (s StepPropertySourceInputSum) IsAwaitedSourceInput() bool {
+	return s.Type == AwaitedSourceInputStepPropertySourceInputSum
 }
 
 // IsHttpSourceInput reports whether StepPropertySourceInputSum is HttpSourceInput.
@@ -73668,6 +73676,27 @@ func (s StepPropertySourceInputSum) GetTriggerSourceInput() (v TriggerSourceInpu
 func NewTriggerSourceInputStepPropertySourceInputSum(v TriggerSourceInput) StepPropertySourceInputSum {
 	var s StepPropertySourceInputSum
 	s.SetTriggerSourceInput(v)
+	return s
+}
+
+// SetAwaitedSourceInput sets StepPropertySourceInputSum to AwaitedSourceInput.
+func (s *StepPropertySourceInputSum) SetAwaitedSourceInput(v AwaitedSourceInput) {
+	s.Type = AwaitedSourceInputStepPropertySourceInputSum
+	s.AwaitedSourceInput = v
+}
+
+// GetAwaitedSourceInput returns AwaitedSourceInput and true boolean if StepPropertySourceInputSum is AwaitedSourceInput.
+func (s StepPropertySourceInputSum) GetAwaitedSourceInput() (v AwaitedSourceInput, ok bool) {
+	if !s.IsAwaitedSourceInput() {
+		return v, false
+	}
+	return s.AwaitedSourceInput, true
+}
+
+// NewAwaitedSourceInputStepPropertySourceInputSum returns new StepPropertySourceInputSum from AwaitedSourceInput.
+func NewAwaitedSourceInputStepPropertySourceInputSum(v AwaitedSourceInput) StepPropertySourceInputSum {
+	var s StepPropertySourceInputSum
+	s.SetAwaitedSourceInput(v)
 	return s
 }
 
@@ -73697,6 +73726,7 @@ type StepPropertySourceSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type          StepPropertySourceSumType
 	TriggerSource TriggerSource
+	AwaitedSource AwaitedSource
 	HttpSource    HttpSource
 }
 
@@ -73706,12 +73736,18 @@ type StepPropertySourceSumType string
 // Possible values for StepPropertySourceSumType.
 const (
 	TriggerSourceStepPropertySourceSum StepPropertySourceSumType = "trigger"
+	AwaitedSourceStepPropertySourceSum StepPropertySourceSumType = "awaited"
 	HttpSourceStepPropertySourceSum    StepPropertySourceSumType = "http"
 )
 
 // IsTriggerSource reports whether StepPropertySourceSum is TriggerSource.
 func (s StepPropertySourceSum) IsTriggerSource() bool {
 	return s.Type == TriggerSourceStepPropertySourceSum
+}
+
+// IsAwaitedSource reports whether StepPropertySourceSum is AwaitedSource.
+func (s StepPropertySourceSum) IsAwaitedSource() bool {
+	return s.Type == AwaitedSourceStepPropertySourceSum
 }
 
 // IsHttpSource reports whether StepPropertySourceSum is HttpSource.
@@ -73735,6 +73771,27 @@ func (s StepPropertySourceSum) GetTriggerSource() (v TriggerSource, ok bool) {
 func NewTriggerSourceStepPropertySourceSum(v TriggerSource) StepPropertySourceSum {
 	var s StepPropertySourceSum
 	s.SetTriggerSource(v)
+	return s
+}
+
+// SetAwaitedSource sets StepPropertySourceSum to AwaitedSource.
+func (s *StepPropertySourceSum) SetAwaitedSource(v AwaitedSource) {
+	s.Type = AwaitedSourceStepPropertySourceSum
+	s.AwaitedSource = v
+}
+
+// GetAwaitedSource returns AwaitedSource and true boolean if StepPropertySourceSum is AwaitedSource.
+func (s StepPropertySourceSum) GetAwaitedSource() (v AwaitedSource, ok bool) {
+	if !s.IsAwaitedSource() {
+		return v, false
+	}
+	return s.AwaitedSource, true
+}
+
+// NewAwaitedSourceStepPropertySourceSum returns new StepPropertySourceSum from AwaitedSource.
+func NewAwaitedSourceStepPropertySourceSum(v AwaitedSource) StepPropertySourceSum {
+	var s StepPropertySourceSum
+	s.SetAwaitedSource(v)
 	return s
 }
 

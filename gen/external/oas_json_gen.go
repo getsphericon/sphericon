@@ -83308,6 +83308,16 @@ func (s StepPropertySourceInputSum) encodeFields(e *jx.Encoder) {
 	case TriggerSourceInputStepPropertySourceInputSum:
 		e.FieldStart("kind")
 		e.Str("trigger")
+	case AwaitedSourceInputStepPropertySourceInputSum:
+		e.FieldStart("kind")
+		e.Str("awaited")
+		{
+			s := s.AwaitedSourceInput
+			{
+				e.FieldStart("name")
+				s.Name.Encode(e)
+			}
+		}
 	case HttpSourceInputStepPropertySourceInputSum:
 		e.FieldStart("kind")
 		e.Str("http")
@@ -83347,6 +83357,9 @@ func (s *StepPropertySourceInputSum) Decode(d *jx.Decoder) error {
 				case "trigger":
 					s.Type = TriggerSourceInputStepPropertySourceInputSum
 					found = true
+				case "awaited":
+					s.Type = AwaitedSourceInputStepPropertySourceInputSum
+					found = true
 				case "http":
 					s.Type = HttpSourceInputStepPropertySourceInputSum
 					found = true
@@ -83366,6 +83379,10 @@ func (s *StepPropertySourceInputSum) Decode(d *jx.Decoder) error {
 	switch s.Type {
 	case TriggerSourceInputStepPropertySourceInputSum:
 		if err := s.TriggerSourceInput.Decode(d); err != nil {
+			return err
+		}
+	case AwaitedSourceInputStepPropertySourceInputSum:
+		if err := s.AwaitedSourceInput.Decode(d); err != nil {
 			return err
 		}
 	case HttpSourceInputStepPropertySourceInputSum:
@@ -83403,6 +83420,16 @@ func (s StepPropertySourceSum) encodeFields(e *jx.Encoder) {
 	case TriggerSourceStepPropertySourceSum:
 		e.FieldStart("kind")
 		e.Str("trigger")
+	case AwaitedSourceStepPropertySourceSum:
+		e.FieldStart("kind")
+		e.Str("awaited")
+		{
+			s := s.AwaitedSource
+			{
+				e.FieldStart("name")
+				s.Name.Encode(e)
+			}
+		}
 	case HttpSourceStepPropertySourceSum:
 		e.FieldStart("kind")
 		e.Str("http")
@@ -83442,6 +83469,9 @@ func (s *StepPropertySourceSum) Decode(d *jx.Decoder) error {
 				case "trigger":
 					s.Type = TriggerSourceStepPropertySourceSum
 					found = true
+				case "awaited":
+					s.Type = AwaitedSourceStepPropertySourceSum
+					found = true
 				case "http":
 					s.Type = HttpSourceStepPropertySourceSum
 					found = true
@@ -83461,6 +83491,10 @@ func (s *StepPropertySourceSum) Decode(d *jx.Decoder) error {
 	switch s.Type {
 	case TriggerSourceStepPropertySourceSum:
 		if err := s.TriggerSource.Decode(d); err != nil {
+			return err
+		}
+	case AwaitedSourceStepPropertySourceSum:
+		if err := s.AwaitedSource.Decode(d); err != nil {
 			return err
 		}
 	case HttpSourceStepPropertySourceSum:

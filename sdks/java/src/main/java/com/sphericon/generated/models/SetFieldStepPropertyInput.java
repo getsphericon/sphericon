@@ -72,7 +72,7 @@ public class SetFieldStepPropertyInput implements BackedModel, Parsable {
         return this.backingStore.get("kind");
     }
     /**
-     * Gets the subject property value. Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the Step (refused on save otherwise)
+     * Gets the subject property value. Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
      * @return a {@link StepPropertySourceInput}
      */
     @jakarta.annotation.Nullable
@@ -112,7 +112,7 @@ public class SetFieldStepPropertyInput implements BackedModel, Parsable {
         this.backingStore.set("kind", value);
     }
     /**
-     * Sets the subject property value. Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the Step (refused on save otherwise)
+     * Sets the subject property value. Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
      * @param value Value to set for the subject property.
      */
     public void setSubject(@jakarta.annotation.Nullable final StepPropertySourceInput value) {

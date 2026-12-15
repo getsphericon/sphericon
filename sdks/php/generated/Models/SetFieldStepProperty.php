@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`.
+ * A Set field Step's copy of one property: whose it is in `subject`, its key in a field of its own, so a key holding a dot is one key. A Step copies a property of the Event the Enrollment began with, of the Event an earlier Wait for event arrived on, or of the body an earlier HTTP step kept; where the source lacks the property the Step is skipped with `no_property`.
 */
 class SetFieldStepProperty implements AdditionalDataHolder, BackedModel, Parsable 
 {

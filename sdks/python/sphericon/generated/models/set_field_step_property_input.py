@@ -21,7 +21,7 @@ class SetFieldStepPropertyInput(BackedModel, Parsable):
     key: Optional[str] = None
     # The kind property
     kind: Optional[SetFieldStepPropertyInput_kind] = None
-    # Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the Step (refused on save otherwise)
+    # Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
     subject: Optional[StepPropertySourceInput] = None
     
     @staticmethod

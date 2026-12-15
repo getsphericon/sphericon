@@ -31,7 +31,7 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
-        # Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the Step (refused on save otherwise)
+        # Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
         def subject
           @backing_store.get("subject")
         end

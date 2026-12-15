@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes HttpSource, TriggerSource
+ * Composed type wrapper for classes AwaitedSource, HttpSource, TriggerSource
 */
 class StepPropertySource implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -37,13 +37,27 @@ class StepPropertySource implements BackedModel, ComposedTypeWrapper, Parsable
         $mappingValueNode = $parseNode->getChildNode("kind");
         if ($mappingValueNode !== null) {
             $mappingValue = $mappingValueNode->getStringValue();
-            if ('http' === $mappingValue) {
+            if ('awaited' === $mappingValue) {
+                $result->setAwaitedSource(new AwaitedSource());
+            } else if ('http' === $mappingValue) {
                 $result->setHttpSource(new HttpSource());
             } else if ('trigger' === $mappingValue) {
                 $result->setTriggerSource(new TriggerSource());
             }
         }
         return $result;
+    }
+
+    /**
+     * Gets the AwaitedSource property value. Composed type representation for type AwaitedSource
+     * @return AwaitedSource|null
+    */
+    public function getAwaitedSource(): ?AwaitedSource {
+        $val = $this->getBackingStore()->get('awaitedSource');
+        if (is_null($val) || $val instanceof AwaitedSource) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'awaitedSource'");
     }
 
     /**
@@ -59,7 +73,9 @@ class StepPropertySource implements BackedModel, ComposedTypeWrapper, Parsable
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
-        if ($this->getHttpSource() !== null) {
+        if ($this->getAwaitedSource() !== null) {
+            return $this->getAwaitedSource()->getFieldDeserializers();
+        } else if ($this->getHttpSource() !== null) {
             return $this->getHttpSource()->getFieldDeserializers();
         } else if ($this->getTriggerSource() !== null) {
             return $this->getTriggerSource()->getFieldDeserializers();
@@ -96,11 +112,21 @@ class StepPropertySource implements BackedModel, ComposedTypeWrapper, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        if ($this->getHttpSource() !== null) {
+        if ($this->getAwaitedSource() !== null) {
+            $writer->writeObjectValue(null, $this->getAwaitedSource());
+        } else if ($this->getHttpSource() !== null) {
             $writer->writeObjectValue(null, $this->getHttpSource());
         } else if ($this->getTriggerSource() !== null) {
             $writer->writeObjectValue(null, $this->getTriggerSource());
         }
+    }
+
+    /**
+     * Sets the AwaitedSource property value. Composed type representation for type AwaitedSource
+     * @param AwaitedSource|null $value Value to set for the AwaitedSource property.
+    */
+    public function setAwaitedSource(?AwaitedSource $value): void {
+        $this->getBackingStore()->set('awaitedSource', $value);
     }
 
     /**

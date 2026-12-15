@@ -81,7 +81,7 @@ class SetFieldStepPropertyInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the subject property value. Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the Step (refused on save otherwise)
+     * Gets the subject property value. Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
      * @return StepPropertySourceInput|null
     */
     public function getSubject(): ?StepPropertySourceInput {
@@ -127,7 +127,7 @@ class SetFieldStepPropertyInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the subject property value. Whose property it is: `trigger`, or `http` with the name of an HTTP step that can come before the Step (refused on save otherwise)
+     * Sets the subject property value. Whose property it is: `trigger`, `awaited` with the name of a Wait for event, or `http` with the name of an HTTP step, that can come before the Step (refused on save otherwise)
      * @param StepPropertySourceInput|null $value Value to set for the subject property.
     */
     public function setSubject(?StepPropertySourceInput $value): void {

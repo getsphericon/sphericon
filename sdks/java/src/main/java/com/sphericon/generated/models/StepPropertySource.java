@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link HttpSource}, {@link TriggerSource}
+ * Composed type wrapper for classes {@link AwaitedSource}, {@link HttpSource}, {@link TriggerSource}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class StepPropertySource implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -38,13 +38,23 @@ public class StepPropertySource implements BackedModel, ComposedTypeWrapper, Par
         final ParseNode mappingValueNode = parseNode.getChildNode("kind");
         if (mappingValueNode != null) {
             final String mappingValue = mappingValueNode.getStringValue();
-            if ("http".equalsIgnoreCase(mappingValue)) {
+            if ("awaited".equalsIgnoreCase(mappingValue)) {
+                result.setAwaitedSource(new AwaitedSource());
+            } else if ("http".equalsIgnoreCase(mappingValue)) {
                 result.setHttpSource(new HttpSource());
             } else if ("trigger".equalsIgnoreCase(mappingValue)) {
                 result.setTriggerSource(new TriggerSource());
             }
         }
         return result;
+    }
+    /**
+     * Gets the AwaitedSource property value. Composed type representation for type {@link AwaitedSource}
+     * @return a {@link AwaitedSource}
+     */
+    @jakarta.annotation.Nullable
+    public AwaitedSource getAwaitedSource() {
+        return this.backingStore.get("awaitedSource");
     }
     /**
      * Gets the backingStore property value. Stores model information.
@@ -60,7 +70,9 @@ public class StepPropertySource implements BackedModel, ComposedTypeWrapper, Par
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        if (this.getHttpSource() != null) {
+        if (this.getAwaitedSource() != null) {
+            return this.getAwaitedSource().getFieldDeserializers();
+        } else if (this.getHttpSource() != null) {
             return this.getHttpSource().getFieldDeserializers();
         } else if (this.getTriggerSource() != null) {
             return this.getTriggerSource().getFieldDeserializers();
@@ -89,11 +101,20 @@ public class StepPropertySource implements BackedModel, ComposedTypeWrapper, Par
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        if (this.getHttpSource() != null) {
+        if (this.getAwaitedSource() != null) {
+            writer.writeObjectValue(null, this.getAwaitedSource());
+        } else if (this.getHttpSource() != null) {
             writer.writeObjectValue(null, this.getHttpSource());
         } else if (this.getTriggerSource() != null) {
             writer.writeObjectValue(null, this.getTriggerSource());
         }
+    }
+    /**
+     * Sets the AwaitedSource property value. Composed type representation for type {@link AwaitedSource}
+     * @param value Value to set for the AwaitedSource property.
+     */
+    public void setAwaitedSource(@jakarta.annotation.Nullable final AwaitedSource value) {
+        this.backingStore.set("awaitedSource", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.
