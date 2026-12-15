@@ -49,14 +49,14 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 		},
 		{
-			name: "invalid rule", want: "invalid rule: ", head: len("invalid rule: "),
+			name: "a tag action without a tag", want: "tag is required",
 			site: func(c *siteapi.Client) error {
-				// test writes: the site create of a rule with a blank tag action is refused with "invalid rule: "
+				// test writes: the site create of a rule with a blank tag action is refused with "tag is required"
 				return refusalOf(c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptName("x"), TriggerEvents: []string{"signup"},
 					Actions: []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("  ")}}}, siteapi.SiteRulesCreateParams{WorkspaceId: ws}))
 			},
 			ext: func(c *externalapi.Client) error {
-				// test writes: the API create of a rule with a blank tag action is refused with "invalid rule: "
+				// test writes: the API create of a rule with a blank tag action is refused with "tag is required"
 				return refusalOf(c.RulesCreate(t.Context(), &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"signup"},
 					Actions: []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag, Tag: externalapi.NewOptString("  ")}}}, externalapi.RulesCreateParams{}))
 			},

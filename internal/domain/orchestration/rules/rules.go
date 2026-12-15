@@ -378,7 +378,7 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 // whose Automation is gone.
 func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent.RuleVersion) error {
 	if len(v.Actions) == 0 {
-		return ErrInvalid.On("actions").With("a Rule needs at least one Action to be published")
+		return ErrInvalid.Reason("actions", "a rule needs at least one action to be published", "")
 	}
 	return requireAutomations(ctx, l, v.Actions)
 }
@@ -526,7 +526,7 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 			}
 			sealed, err := m.sealHTTP(*a, prev)
 			if bad, ok := errors.AsType[httpcall.InvalidError](err); ok {
-				return nil, ErrInvalid.On(actionField(i, bad.Field)).With(bad.Reason)
+				return nil, refuseAction(i, bad.Field, bad.Reason)
 			}
 			if err != nil {
 				return nil, err
@@ -541,6 +541,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		}
 	}
 	return out, nil
+}
+
+// refuseAction is ErrInvalid of field of the Action at index i for reason: under the field it says
+// reason alone, and as a whole it names the Action by its place.
+func refuseAction(i int, field, reason string) error {
+	return ErrInvalid.Reason(actionField(i, field), reason, validation.Message(ErrInvalid.With(fmt.Sprintf("action %d: %s", i+1, reason))))
 }
 
 // actionField is the request field of the Action at index i that a refusal is about: field is the
@@ -912,10 +918,10 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 		}
 		target, ok := kept[a.AutomationID]
 		if !ok {
-			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("automation %d not found", a.AutomationID))
+			return refuseAction(i, "automationId", fmt.Sprintf("automation %d not found", a.AutomationID))
 		}
 		if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
-			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("automation %q starts on a date, and a rule cannot enroll into it", target.Name))
+			return refuseAction(i, "automationId", fmt.Sprintf("automation %q starts on a date, and a rule cannot enroll into it", target.Name))
 		}
 	}
 	return nil
