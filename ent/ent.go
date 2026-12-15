@@ -69,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/legaldocumentdraft"
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
@@ -239,6 +240,7 @@ func checkColumn(t, c string) error {
 			legaldocumentdraft.Table:            legaldocumentdraft.ValidColumn,
 			legaldocumentversion.Table:          legaldocumentversion.ValidColumn,
 			membership.Table:                    membership.ValidColumn,
+			notify.Table:                        notify.ValidColumn,
 			oauthclient.Table:                   oauthclient.ValidColumn,
 			oauthcode.Table:                     oauthcode.ValidColumn,
 			oauthrefreshtoken.Table:             oauthrefreshtoken.ValidColumn,

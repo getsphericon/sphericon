@@ -1,0 +1,277 @@
+package jobs_test
+
+import (
+	"strconv"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/notify"
+	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+)
+
+// notifyMembers are the two Acme Members a Notify names: John, the Owner, and Alice, an admin.
+var notifyMembers = []int64{fixtures.AcmeOwnerMembershipID, fixtures.AcmeAdminMembershipID}
+
+const (
+	ownerAddress = "info@getsphericon.com"
+	adminAddress = "alice@acme.test"
+)
+
+// notifyRule publishes a Rule on "notify_demo" whose one Action is a Notify, and returns it.
+func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text string) int64 {
+	t.Helper()
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*rules.Module](env)
+	// test writes: the Rule under test is made and published through the module that owns it
+	r, err := m.Create(ctx, s, rules.CreateInput{
+		Name: "Demo request", TriggerEvents: []string{"notify_demo"},
+		Actions: []ruleaction.Action{{Type: ruleaction.Notify, MembershipIDs: members, Text: text}},
+	})
+	require.NoError(t, err)
+	// test writes: the Publish under test of a Rule with a Notify
+	_, err = m.Publish(ctx, s, r.ID, env.RuleRevision(ctx, t, r.ID))
+	require.NoError(t, err)
+	return r.ID
+}
+
+// notifyContact is a Contact of Acme with the first name and a city.
+func notifyContact(t *testing.T, env *testhelper.TestEnv, email, name string) int64 {
+	t.Helper()
+	// test writes: the Contact a Rule's Notice is about
+	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contact.SourceAPI,
+		contacts.CreateInput{Attributes: contacts.Attributes{Email: &email, FirstName: &name}})
+	require.NoError(t, err)
+	return c.ID
+}
+
+// fireNotify hands an Event to the Rule module and runs the Actions of the Firing it wrote.
+func fireNotify(t *testing.T, env *testhelper.TestEnv, contactID int64, sourceID string, properties map[string]any) *ent.RuleFiring {
+	t.Helper()
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*rules.Module](env)
+	// test writes: evaluating the Event and running the Actions, as the two jobs do, is the step under test
+	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: "notify_demo", SourceID: sourceID, RecordedAt: time.Now().Add(time.Minute), Properties: properties})
+	require.NoError(t, err)
+	if len(fired) == 0 {
+		return env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyX(ctx)
+	}
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fired[0]))
+	return env.Unscoped.RuleFiring.GetX(ctx, fired[0])
+}
+
+func TestARulesNotifyMailsEachChosenMemberOneNotice(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, notifyMembers, "Wants a demo: {{ first_name }} from {{ event.properties.page }}")
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+
+	f := fireNotify(t, env, contactID, "evt-1", map[string]any{"page": "pricing"})
+
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Notify, Status: ruleaction.Succeeded}}, f.Results)
+	assert.ElementsMatch(t, []string{ownerAddress, adminAddress}, recipients(env), "one Notice each")
+	admin := env.SystemMail.To(adminAddress)
+	require.NotEmpty(t, admin)
+	n := admin[0]
+	assert.True(t, n.Unsigned, "from the System sender")
+	assert.Contains(t, n.Subject, "Acme")
+	assert.Contains(t, n.Subject, "Demo request")
+	assert.NotContains(t, n.Subject, "Lena", "a subject holds no Contact value")
+	assert.Contains(t, n.Text, "Lena")
+	assert.Contains(t, n.Text, "Wants a demo: Lena from pricing")
+	assert.Contains(t, n.Text, "/contacts/"+strconv.FormatInt(contactID, 10))
+}
+
+func TestWhatAContactSuppliedIsInertInTheNotice(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, notifyMembers[:1], "{{ first_name }} / {{ event.properties.note }}")
+	contactID := notifyContact(t, env, "lead@example.org", "https://evil.example <b>x</b>")
+
+	fireNotify(t, env, contactID, "evt-1", map[string]any{"note": strings.Repeat("a", 500) + "\nforged: line"})
+
+	got := env.SystemMail.To(ownerAddress)
+	require.NotEmpty(t, got)
+	text := got[0].Text
+	assert.NotContains(t, text, "https://evil", "no scheme a mail client would follow")
+	assert.NotContains(t, text, "evil.example", "no host name a mail client would follow")
+	assert.Contains(t, text, "https[:]//evil[.]example")
+	assert.NotContains(t, text, strings.Repeat("a", 201), "cut at 200 characters")
+	assert.NotContains(t, text, "\nforged", "no line of the frame can be forged")
+}
+
+func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.NotifyCapPerHour = 2 }))
+	ruleID := notifyRule(t, env, notifyMembers[:1], "hello")
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+
+	var results []ruleaction.Result
+	for _, source := range []string{"a", "b", "c"} {
+		results = append(results, fireNotify(t, env, contactID, source, nil).Results...)
+	}
+
+	assert.Equal(t, []ruleaction.Outcome{ruleaction.Succeeded, ruleaction.Succeeded, ruleaction.Skipped},
+		lo.Map(results, func(r ruleaction.Result, _ int) ruleaction.Outcome { return r.Status }))
+	assert.Equal(t, string(notify.SkipReasonNotifyCap), results[2].Detail)
+	assert.Equal(t, []string{ownerAddress, ownerAddress}, recipients(env), "the skipped one sent nothing")
+	_ = ruleID
+}
+
+func TestANotifyWhoseMembersAllLeftIsSkipped(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID}, "hello")
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: membership.RoleOwner}}
+	// test writes: the Member leaves the Workspace after the Rule was saved; removing a Membership a Notify names works
+	require.NoError(t, testhelper.Module[*memberships.Module](env).Remove(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID))
+
+	f := fireNotify(t, env, contactID, "evt-1", nil)
+
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.Notify, Status: ruleaction.Skipped, Detail: string(notify.SkipReasonNoMembers)}}, f.Results)
+	assert.Empty(t, env.SystemMail.Messages())
+}
+
+func TestAMemberWhoLeavesBeforeTheNoticeIsHandledGetsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, []int64{fixtures.AcmeMemberMembershipID, fixtures.AcmeOwnerMembershipID}, "hello")
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+	fireNotify(t, env, contactID, "evt-1", nil)
+	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: membership.RoleOwner}}
+	// test writes: the Member leaves between the Firing and the Notice's delivery
+	require.NoError(t, testhelper.Module[*memberships.Module](env).Remove(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID))
+
+	assert.Empty(t, env.SystemMail.To("mary@acme.test"))
+	assert.Equal(t, []string{ownerAddress}, recipients(env))
+}
+
+func TestARunAgainOfTheSameFiringNotifiesOnce(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, notifyMembers[:1], "hello")
+	contactID := notifyContact(t, env, "lead@example.org", "Lena")
+	ctx := t.Context()
+	f := fireNotify(t, env, contactID, "evt-1", nil)
+	m := testhelper.Module[*rules.Module](env)
+
+	// test writes: a redelivered Event and a Firing run again are the operations under test
+	fired, err := m.Evaluate(ctx, env.DB.Scoped(fixtures.AcmeID), rules.Event{ContactID: contactID, Action: "notify_demo", SourceID: "evt-1", RecordedAt: time.Now().Add(time.Minute)})
+	require.NoError(t, err)
+	assert.Empty(t, fired)
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), f.ID))
+
+	assert.Equal(t, []string{ownerAddress}, recipients(env))
+	outcomes := notifyOutcomes(t, env)
+	assert.Equal(t, []string{"queued"}, outcomes)
+}
+
+func TestANotifyRunsForAContactWhoRefusedTheWorkspacesMail(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, notifyMembers[:1], "hello")
+
+	// Dora unsubscribed from the Workspace's mail in the fixtures; the Notice is not the Workspace's mail.
+	f := fireNotify(t, env, fixtures.ContactAliceID, "evt-1", nil)
+
+	assert.Equal(t, ruleaction.Succeeded, f.Results[0].Status)
+	assert.Equal(t, []string{ownerAddress}, recipients(env))
+}
+
+func TestAnErasureLeavesNoNotifyNoticeToSend(t *testing.T) {
+	erase := func(env *testhelper.TestEnv, contactID int64) {
+		// test writes: the Erasure under test
+		require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+			contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
+	}
+	for name, handled := range map[string]bool{"before the event is handled": false, "after its send job is queued": true} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			notifyRule(t, env, notifyMembers[:1], "hello")
+			contactID := notifyContact(t, env, "lead@example.org", "Lena")
+			fireNotify(t, env, contactID, "evt-1", nil)
+			queued := notifyOutcomes(t, env)
+			require.Equal(t, []string{"queued"}, queued)
+			handleTheEvent(t, env, handled)
+
+			erase(env, contactID)
+
+			left := notifyOutcomes(t, env)
+			assert.Empty(t, left, "the rows go with the Contact")
+			assert.Empty(t, env.SystemMail.Messages(), "no Notice is left to send")
+		})
+	}
+}
+
+func TestPublishingANotifyWithNoSystemSenderIsRefused(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*rules.Module](env)
+	// test writes: the Rule is saved as a draft; the Publish under test is the refusal
+	r, err := m.Create(ctx, s, rules.CreateInput{Name: "No mail", TriggerEvents: []string{"x"},
+		Actions: []ruleaction.Action{{Type: ruleaction.Notify, MembershipIDs: notifyMembers[:1], Text: "hi"}}})
+	require.NoError(t, err)
+
+	_, err = m.Publish(ctx, s, r.ID, env.RuleRevision(ctx, t, r.ID))
+
+	require.ErrorIs(t, err, rules.ErrInvalid)
+}
+
+func TestANotifyIsRefusedAtSaveForItsMembersAndText(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	m := testhelper.Module[*rules.Module](env)
+	save := func(a ruleaction.Action) error {
+		// test writes: the Create under test
+		_, err := m.Create(t.Context(), s, rules.CreateInput{Name: "N", TriggerEvents: []string{"x"}, Actions: []ruleaction.Action{a}})
+		return err
+	}
+	notifyOf := func(ids []int64, text string) ruleaction.Action {
+		return ruleaction.Action{Type: ruleaction.Notify, MembershipIDs: ids, Text: text}
+	}
+	eleven := lo.Times(11, func(i int) int64 { return int64(i + 1) })
+
+	require.NoError(t, save(notifyOf(notifyMembers, "ok")))
+	assert.ErrorIs(t, save(notifyOf(nil, "ok")), rules.ErrInvalid, "no Member")
+	assert.ErrorIs(t, save(notifyOf(eleven, "ok")), rules.ErrInvalid, "eleven Members")
+	assert.ErrorIs(t, save(notifyOf([]int64{fixtures.GlobexOwnerMembershipID}, "ok")), rules.ErrInvalid, "a Membership of another Workspace")
+	assert.ErrorIs(t, save(notifyOf(notifyMembers, "{% if %}")), rules.ErrInvalid, "a text that does not parse")
+	assert.ErrorIs(t, save(notifyOf(notifyMembers, strings.Repeat("x", 1001))), rules.ErrInvalid, "a text over 1,000 characters")
+}
+
+// mailedTo are the addresses the System sender mailed, in the order it sent.
+func mailedTo(env *testhelper.TestEnv) []string {
+	return lo.Map(env.SystemMail.Messages(), func(m messaging.EmailMessage, _ int) string { return m.To })
+}
+
+// notifyOutcomes are the outcomes of the Notify rows, one each.
+func notifyOutcomes(t *testing.T, env *testhelper.TestEnv) []string {
+	t.Helper()
+	outcomes, err := env.Unscoped.Notify.Query().Select(notify.FieldOutcome).Strings(t.Context())
+	require.NoError(t, err)
+	return outcomes
+}
+
+// handleTheEvent works the queued Workspace event consumer when handled is set, which queues the
+// Notice's send jobs, and leaves it queued otherwise.
+func handleTheEvent(t *testing.T, env *testhelper.TestEnv, handled bool) {
+	t.Helper()
+	if handled {
+		env.PerformEnqueuedJobs(t, jobs.NoticeEventArgs{})
+	}
+}

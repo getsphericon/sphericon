@@ -66,6 +66,22 @@ export const zApiTokenScope = z.enum([
 ]);
 
 /**
+ * An Action that applies a Tag to the Contact
+ */
+export const zApplyTagAction = z.object({
+  type: z.enum(['apply_tag']),
+  tag: z.string()
+});
+
+/**
+ * An Action that applies a Tag, as a request writes it
+ */
+export const zApplyTagActionInput = z.object({
+  type: z.enum(['apply_tag']),
+  tag: z.string()
+});
+
+/**
  * What a Needs attention item is about
  */
 export const zAttentionKind = z.enum([
@@ -86,7 +102,8 @@ export const zAttentionKind = z.enum([
   'webhookDisabled',
   'sendingDomainNotBulkReady',
   'integrationNoPreset',
-  'postalAddressMissing'
+  'postalAddressMissing',
+  'notifyCapReached'
 ]);
 
 /**
@@ -1261,6 +1278,22 @@ export const zDryRunRuleInput = z.strictObject({
 });
 
 /**
+ * An Action that enrolls the Contact in an Automation's live version, once ever
+ */
+export const zEnrollAction = z.object({
+  type: z.enum(['enroll']),
+  automationId: zEntityId
+});
+
+/**
+ * An Action that enrolls the Contact in an Automation, as a request writes it
+ */
+export const zEnrollActionInput = z.object({
+  type: z.enum(['enroll']),
+  automationId: zEntityId
+});
+
+/**
  * The least time, in whole hours, from the beginning of a contact's previous enrollment in an
  * automation to the beginning of the next, under the `again` entry policy: at least one hour
  */
@@ -1402,6 +1435,18 @@ export const zHostUse = z.enum([
   'image',
   'http'
 ]);
+
+/**
+ * An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret
+ * are secrets: never read back.
+ */
+export const zHttpAction = z.object({
+  type: z.enum(['http']),
+  id: z.string(),
+  body: z.string(),
+  headers: z.array(zAutomationHttpHeader),
+  hasSecret: z.boolean()
+});
 
 /**
  * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
@@ -1919,6 +1964,26 @@ export const zCreateTwilioAuthTokenConfigInput = z.object({
 });
 
 /**
+ * An Action that mails chosen Members of the Workspace a Notice about the Contact, from the
+ * System sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The
+ * recipients are Memberships, never addresses: a Member who left the Workspace stops getting it.
+ */
+export const zNotifyAction = z.object({
+  type: z.enum(['notify']),
+  membershipIds: z.array(zEntityId),
+  text: z.string()
+});
+
+/**
+ * An Action that notifies Members, as a request writes it
+ */
+export const zNotifyActionInput = z.object({
+  type: z.enum(['notify']),
+  membershipIds: z.array(zEntityId).min(1).max(10),
+  text: z.string().max(1000)
+});
+
+/**
  * How a number test compares the value with its own: greater than, greater than or equal, less
  * than, or less than or equal
  */
@@ -2347,6 +2412,22 @@ export const zMailboxProviderFigures = z.object({
 export const zRegionalFormat = z.string().max(35);
 
 /**
+ * An Action that removes a Tag from the Contact
+ */
+export const zRemoveTagAction = z.object({
+  type: z.enum(['remove_tag']),
+  tag: z.string()
+});
+
+/**
+ * An Action that removes a Tag, as a request writes it
+ */
+export const zRemoveTagActionInput = z.object({
+  type: z.enum(['remove_tag']),
+  tag: z.string()
+});
+
+/**
  * A number of days an Audit log is kept: 1 to 3650
  */
 export const zRetentionDays = z.int().gte(1).lte(3650);
@@ -2379,6 +2460,17 @@ export const zRevisionInput = z.strictObject({
 });
 
 /**
+ * One Action of a Rule, run in order when the Rule fires, by `type`
+ */
+export const zRuleAction = z.discriminatedUnion('type', [
+  zApplyTagAction.extend({ type: z.literal('apply_tag') }),
+  zRemoveTagAction.extend({ type: z.literal('remove_tag') }),
+  zEnrollAction.extend({ type: z.literal('enroll') }),
+  zHttpAction.extend({ type: z.literal('http') }),
+  zNotifyAction.extend({ type: z.literal('notify') })
+]);
+
+/**
  * How one Action of a Firing ended
  */
 export const zRuleActionStatus = z.enum([
@@ -2394,8 +2486,9 @@ export const zRuleActionStatus = z.enum([
 export const zRuleActionType = z.enum([
   'apply_tag',
   'remove_tag',
-  'enroll_automation',
-  'http'
+  'enroll',
+  'http',
+  'notify'
 ]);
 
 /**
@@ -2724,36 +2817,28 @@ export const zSetupScope = z.enum([
 export const zSigningSecret = z.string().regex(/^(?:whsec_)?(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{2}==|[A-Za-z0-9+\/]{3}=|[A-Za-z0-9+\/]{4})$/);
 
 /**
- * One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+ * An Action that POSTs a JSON body to a URL, as a request writes it
  */
-export const zRuleAction = z.object({
-  type: zRuleActionType,
-  tag: z.string().exactOptional(),
-  automationId: zEntityId.exactOptional(),
-  id: z.string().exactOptional(),
-  url: z.string().exactOptional(),
-  headers: z.array(zAutomationHttpHeader).max(5).exactOptional(),
-  body: z.string().exactOptional(),
-  secret: zSigningSecret.exactOptional(),
-  clearSecret: z.boolean().exactOptional(),
-  hasSecret: z.boolean().exactOptional()
-});
-
-/**
- * One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
- */
-export const zRuleActionInput = z.object({
-  type: zRuleActionType,
-  tag: z.string().exactOptional(),
-  automationId: zEntityId.exactOptional(),
+export const zHttpActionInput = z.object({
+  type: z.enum(['http']),
   id: z.string().exactOptional(),
   url: z.string().exactOptional(),
   headers: z.array(zAutomationHttpHeaderInput).max(5).exactOptional(),
   body: z.string().exactOptional(),
   secret: zSigningSecret.exactOptional(),
-  clearSecret: z.boolean().exactOptional(),
-  hasSecret: z.boolean().exactOptional()
+  clearSecret: z.boolean().exactOptional()
 });
+
+/**
+ * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
+ */
+export const zRuleActionInput = z.discriminatedUnion('type', [
+  zApplyTagActionInput.extend({ type: z.literal('apply_tag') }),
+  zRemoveTagActionInput.extend({ type: z.literal('remove_tag') }),
+  zEnrollActionInput.extend({ type: z.literal('enroll') }),
+  zHttpActionInput.extend({ type: z.literal('http') }),
+  zNotifyActionInput.extend({ type: z.literal('notify') })
+]);
 
 /**
  * How many people work at the User's organization (second question)
@@ -4182,6 +4267,8 @@ export const zSiteRuleAction = z.object({
   type: zRuleActionType,
   tag: z.string(),
   automationId: zEntityId.nullable(),
+  membershipIds: z.array(zEntityId),
+  text: z.string().max(1000),
   id: z.string(),
   url: z.string(),
   body: z.string(),
@@ -4206,6 +4293,8 @@ export const zSiteRuleActionEdit = z.strictObject({
   type: zRuleActionType,
   tag: z.string(),
   automationId: zEntityId.nullable(),
+  membershipIds: z.array(zEntityId),
+  text: z.string().max(1000),
   id: z.string(),
   url: z.string(),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5),
@@ -4227,6 +4316,8 @@ export const zSiteRuleActionFields = z.object({
   type: zRuleActionType,
   tag: z.string().default(''),
   automationId: zEntityId.nullable().default(null),
+  membershipIds: z.array(zEntityId).default([]),
+  text: z.string().max(1000).default(''),
   id: z.string().default(''),
   url: z.string().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).default([]),
@@ -4243,6 +4334,8 @@ export const zSiteRuleActionInput = z.strictObject({
   type: zRuleActionType,
   tag: z.string().optional().default(''),
   automationId: zEntityId.nullish().default(null),
+  membershipIds: z.array(zEntityId).optional().default([]),
+  text: z.string().max(1000).optional().default(''),
   id: z.string().optional().default(''),
   url: z.string().optional().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).optional().default([]),

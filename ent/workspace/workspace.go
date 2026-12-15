@@ -179,6 +179,8 @@ const (
 	EdgeBroadcastRecipients = "broadcast_recipients"
 	// EdgeAutomationSkippedEntries holds the string denoting the automation_skipped_entries edge name in mutations.
 	EdgeAutomationSkippedEntries = "automation_skipped_entries"
+	// EdgeNotifies holds the string denoting the notifies edge name in mutations.
+	EdgeNotifies = "notifies"
 	// EdgeAutomationOccurrenceCursors holds the string denoting the automation_occurrence_cursors edge name in mutations.
 	EdgeAutomationOccurrenceCursors = "automation_occurrence_cursors"
 	// EdgeEmailTemplates holds the string denoting the email_templates edge name in mutations.
@@ -571,6 +573,13 @@ const (
 	AutomationSkippedEntriesInverseTable = "automation_skipped_entries"
 	// AutomationSkippedEntriesColumn is the table column denoting the automation_skipped_entries relation/edge.
 	AutomationSkippedEntriesColumn = "workspace_id"
+	// NotifiesTable is the table that holds the notifies relation/edge.
+	NotifiesTable = "notifies"
+	// NotifiesInverseTable is the table name for the Notify entity.
+	// It exists in this package in order to avoid circular dependency with the "notify" package.
+	NotifiesInverseTable = "notifies"
+	// NotifiesColumn is the table column denoting the notifies relation/edge.
+	NotifiesColumn = "workspace_id"
 	// AutomationOccurrenceCursorsTable is the table that holds the automation_occurrence_cursors relation/edge.
 	AutomationOccurrenceCursorsTable = "automation_occurrence_cursors"
 	// AutomationOccurrenceCursorsInverseTable is the table name for the AutomationOccurrenceCursor entity.
@@ -1795,6 +1804,20 @@ func ByAutomationSkippedEntries(term sql.OrderTerm, terms ...sql.OrderTerm) Orde
 	}
 }
 
+// ByNotifiesCount orders the results by notifies count.
+func ByNotifiesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newNotifiesStep(), opts...)
+	}
+}
+
+// ByNotifies orders the results by notifies terms.
+func ByNotifies(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newNotifiesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByAutomationOccurrenceCursorsCount orders the results by automation_occurrence_cursors count.
 func ByAutomationOccurrenceCursorsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2585,6 +2608,13 @@ func newAutomationSkippedEntriesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AutomationSkippedEntriesTable, AutomationSkippedEntriesColumn),
 	)
 }
+func newNotifiesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(NotifiesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, NotifiesTable, NotifiesColumn),
+	)
+}
 func newAutomationOccurrenceCursorsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3011,6 +3041,10 @@ const (
 	ReadsOf_HasAutomationSkippedEntriesWith       = "AutomationSkippedEntry"
 	ReadsOf_ByAutomationSkippedEntriesCount       = "AutomationSkippedEntry"
 	ReadsOf_ByAutomationSkippedEntries            = "AutomationSkippedEntry"
+	ReadsOf_HasNotifies                           = "Notify"
+	ReadsOf_HasNotifiesWith                       = "Notify"
+	ReadsOf_ByNotifiesCount                       = "Notify"
+	ReadsOf_ByNotifies                            = "Notify"
 	ReadsOf_HasAutomationOccurrenceCursors        = "AutomationOccurrenceCursor"
 	ReadsOf_HasAutomationOccurrenceCursorsWith    = "AutomationOccurrenceCursor"
 	ReadsOf_ByAutomationOccurrenceCursorsCount    = "AutomationOccurrenceCursor"

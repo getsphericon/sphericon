@@ -624,6 +624,7 @@ const (
 	AttentionKindSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoPreset           AttentionKind = "integrationNoPreset"
 	AttentionKindPostalAddressMissing          AttentionKind = "postalAddressMissing"
+	AttentionKindNotifyCapReached              AttentionKind = "notifyCapReached"
 )
 
 // AllValues returns all AttentionKind values.
@@ -647,6 +648,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoPreset,
 		AttentionKindPostalAddressMissing,
+		AttentionKindNotifyCapReached,
 	}
 }
 
@@ -688,6 +690,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindIntegrationNoPreset:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
+		return []byte(s), nil
+	case AttentionKindNotifyCapReached:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -750,6 +754,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
+		return nil
+	case AttentionKindNotifyCapReached:
+		*s = AttentionKindNotifyCapReached
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -35866,10 +35873,11 @@ func (s *RuleActionStatus) UnmarshalText(data []byte) error {
 type RuleActionType string
 
 const (
-	RuleActionTypeApplyTag         RuleActionType = "apply_tag"
-	RuleActionTypeRemoveTag        RuleActionType = "remove_tag"
-	RuleActionTypeEnrollAutomation RuleActionType = "enroll_automation"
-	RuleActionTypeHTTP             RuleActionType = "http"
+	RuleActionTypeApplyTag  RuleActionType = "apply_tag"
+	RuleActionTypeRemoveTag RuleActionType = "remove_tag"
+	RuleActionTypeEnroll    RuleActionType = "enroll"
+	RuleActionTypeHTTP      RuleActionType = "http"
+	RuleActionTypeNotify    RuleActionType = "notify"
 )
 
 // AllValues returns all RuleActionType values.
@@ -35877,8 +35885,9 @@ func (RuleActionType) AllValues() []RuleActionType {
 	return []RuleActionType{
 		RuleActionTypeApplyTag,
 		RuleActionTypeRemoveTag,
-		RuleActionTypeEnrollAutomation,
+		RuleActionTypeEnroll,
 		RuleActionTypeHTTP,
+		RuleActionTypeNotify,
 	}
 }
 
@@ -35889,9 +35898,11 @@ func (s RuleActionType) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case RuleActionTypeRemoveTag:
 		return []byte(s), nil
-	case RuleActionTypeEnrollAutomation:
+	case RuleActionTypeEnroll:
 		return []byte(s), nil
 	case RuleActionTypeHTTP:
+		return []byte(s), nil
+	case RuleActionTypeNotify:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -35907,11 +35918,14 @@ func (s *RuleActionType) UnmarshalText(data []byte) error {
 	case RuleActionTypeRemoveTag:
 		*s = RuleActionTypeRemoveTag
 		return nil
-	case RuleActionTypeEnrollAutomation:
-		*s = RuleActionTypeEnrollAutomation
+	case RuleActionTypeEnroll:
+		*s = RuleActionTypeEnroll
 		return nil
 	case RuleActionTypeHTTP:
 		*s = RuleActionTypeHTTP
+		return nil
+	case RuleActionTypeNotify:
+		*s = RuleActionTypeNotify
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -54395,8 +54409,14 @@ type SiteRuleAction struct {
 	Type RuleActionType `json:"type"`
 	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
 	Tag string `json:"tag"`
-	// Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen.
+	// Automation to enroll the Contact in, once ever (enroll); null while none is chosen.
 	AutomationId NilEntityId `json:"automationId"`
+	// The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the
+	// Workspace's is refused on save, so a draft naming a Member who left must drop them first.
+	MembershipIds []EntityId `json:"membershipIds"`
+	// The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's
+	// fields and `event`. A text that does not parse is refused.
+	Text string `json:"text"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -54430,6 +54450,16 @@ func (s *SiteRuleAction) GetTag() string {
 // GetAutomationId returns the value of AutomationId.
 func (s *SiteRuleAction) GetAutomationId() NilEntityId {
 	return s.AutomationId
+}
+
+// GetMembershipIds returns the value of MembershipIds.
+func (s *SiteRuleAction) GetMembershipIds() []EntityId {
+	return s.MembershipIds
+}
+
+// GetText returns the value of Text.
+func (s *SiteRuleAction) GetText() string {
+	return s.Text
 }
 
 // GetID returns the value of ID.
@@ -54482,6 +54512,16 @@ func (s *SiteRuleAction) SetAutomationId(val NilEntityId) {
 	s.AutomationId = val
 }
 
+// SetMembershipIds sets the value of MembershipIds.
+func (s *SiteRuleAction) SetMembershipIds(val []EntityId) {
+	s.MembershipIds = val
+}
+
+// SetText sets the value of Text.
+func (s *SiteRuleAction) SetText(val string) {
+	s.Text = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteRuleAction) SetID(val string) {
 	s.ID = val
@@ -54524,8 +54564,14 @@ type SiteRuleActionEdit struct {
 	Type RuleActionType `json:"type"`
 	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
 	Tag string `json:"tag"`
-	// Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen.
+	// Automation to enroll the Contact in, once ever (enroll); null while none is chosen.
 	AutomationId NilEntityId `json:"automationId"`
+	// The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the
+	// Workspace's is refused on save, so a draft naming a Member who left must drop them first.
+	MembershipIds []EntityId `json:"membershipIds"`
+	// The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's
+	// fields and `event`. A text that does not parse is refused.
+	Text string `json:"text"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -54559,6 +54605,16 @@ func (s *SiteRuleActionEdit) GetTag() string {
 // GetAutomationId returns the value of AutomationId.
 func (s *SiteRuleActionEdit) GetAutomationId() NilEntityId {
 	return s.AutomationId
+}
+
+// GetMembershipIds returns the value of MembershipIds.
+func (s *SiteRuleActionEdit) GetMembershipIds() []EntityId {
+	return s.MembershipIds
+}
+
+// GetText returns the value of Text.
+func (s *SiteRuleActionEdit) GetText() string {
+	return s.Text
 }
 
 // GetID returns the value of ID.
@@ -54611,6 +54667,16 @@ func (s *SiteRuleActionEdit) SetAutomationId(val NilEntityId) {
 	s.AutomationId = val
 }
 
+// SetMembershipIds sets the value of MembershipIds.
+func (s *SiteRuleActionEdit) SetMembershipIds(val []EntityId) {
+	s.MembershipIds = val
+}
+
+// SetText sets the value of Text.
+func (s *SiteRuleActionEdit) SetText(val string) {
+	s.Text = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteRuleActionEdit) SetID(val string) {
 	s.ID = val
@@ -54654,8 +54720,14 @@ type SiteRuleActionInput struct {
 	Type RuleActionType `json:"type"`
 	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
 	Tag OptString `json:"tag"`
-	// Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen.
+	// Automation to enroll the Contact in, once ever (enroll); null while none is chosen.
 	AutomationId OptNilEntityId `json:"automationId"`
+	// The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the
+	// Workspace's is refused on save, so a draft naming a Member who left must drop them first.
+	MembershipIds []EntityId `json:"membershipIds"`
+	// The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's
+	// fields and `event`. A text that does not parse is refused.
+	Text OptString `json:"text"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID OptString `json:"id"`
@@ -54689,6 +54761,16 @@ func (s *SiteRuleActionInput) GetTag() OptString {
 // GetAutomationId returns the value of AutomationId.
 func (s *SiteRuleActionInput) GetAutomationId() OptNilEntityId {
 	return s.AutomationId
+}
+
+// GetMembershipIds returns the value of MembershipIds.
+func (s *SiteRuleActionInput) GetMembershipIds() []EntityId {
+	return s.MembershipIds
+}
+
+// GetText returns the value of Text.
+func (s *SiteRuleActionInput) GetText() OptString {
+	return s.Text
 }
 
 // GetID returns the value of ID.
@@ -54739,6 +54821,16 @@ func (s *SiteRuleActionInput) SetTag(val OptString) {
 // SetAutomationId sets the value of AutomationId.
 func (s *SiteRuleActionInput) SetAutomationId(val OptNilEntityId) {
 	s.AutomationId = val
+}
+
+// SetMembershipIds sets the value of MembershipIds.
+func (s *SiteRuleActionInput) SetMembershipIds(val []EntityId) {
+	s.MembershipIds = val
+}
+
+// SetText sets the value of Text.
+func (s *SiteRuleActionInput) SetText(val OptString) {
+	s.Text = val
 }
 
 // SetID sets the value of ID.

@@ -70,6 +70,9 @@ var (
 	SendConfirmation = Key{Kind: "send_confirmation", Arg: "contact_id"}
 	// RuleEvaluate carries the Event's properties, so it is matched by its Contact.
 	RuleEvaluate = Key{Kind: "rule_evaluate_event", Arg: "contact_id"}
+	// SendNotifyNotice is a Notify's Notice to one Member (ADR 0125): it holds the Contact's values,
+	// rendered, so it is matched by its Contact.
+	SendNotifyNotice = Key{Kind: "send_notify_notice", Arg: "contact_id"}
 )
 
 // DestinationKey is a job kind with the string argument that names a Destination (an address, a
@@ -88,4 +91,4 @@ const DeliverWebhookBodyArg = "body"
 
 // Purged lists every kind Erasure purges by an integer argument; a kind it purges by a Destination
 // is a DestinationKey (TrackingWithdrawal).
-var Purged = []Key{DeliverWebhook, EvaluateTrigger, RunStep, HTTPStep, SendRecipient, SendConfirmation, RuleEvaluate}
+var Purged = []Key{DeliverWebhook, EvaluateTrigger, RunStep, HTTPStep, SendRecipient, SendConfirmation, RuleEvaluate, SendNotifyNotice}

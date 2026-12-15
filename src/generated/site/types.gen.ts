@@ -87,6 +87,28 @@ export const ApiTokenScope = {
 export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
 
 /**
+ * An Action that applies a Tag to the Contact
+ */
+export type ApplyTagAction = {
+  type: 'apply_tag';
+  /**
+   * The Tag's name
+   */
+  tag: string;
+};
+
+/**
+ * An Action that applies a Tag, as a request writes it
+ */
+export type ApplyTagActionInput = {
+  type: 'apply_tag';
+  /**
+   * The Tag's name, trimmed: a name blank once trimmed is refused
+   */
+  tag: string;
+};
+
+/**
  * Request body for applying a tag to a contact
  */
 export type ApplyTagInput = {
@@ -147,7 +169,8 @@ export const AttentionKind = {
   WEBHOOK_DISABLED: 'webhookDisabled',
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_PRESET: 'integrationNoPreset',
-  POSTAL_ADDRESS_MISSING: 'postalAddressMissing'
+  POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  NOTIFY_CAP_REACHED: 'notifyCapReached'
 } as const;
 
 /**
@@ -4808,6 +4831,28 @@ export type EngagementTrackingTestInput = ({
 } & PresenceTestInput);
 
 /**
+ * An Action that enrolls the Contact in an Automation's live version, once ever
+ */
+export type EnrollAction = {
+  type: 'enroll';
+  /**
+   * The Automation to enroll the Contact in
+   */
+  automationId: EntityId;
+};
+
+/**
+ * An Action that enrolls the Contact in an Automation, as a request writes it
+ */
+export type EnrollActionInput = {
+  type: 'enroll';
+  /**
+   * The Automation to enroll the Contact in
+   */
+  automationId: EntityId;
+};
+
+/**
  * What an HTTP step recorded when it failed an Enrollment; absent on any other Enrollment.
  */
 export type EnrollmentFailure = {
@@ -5484,6 +5529,61 @@ export const HostUse = {
  * What uses a host: a message's link or image, or an HTTP call
  */
 export type HostUse = typeof HostUse[keyof typeof HostUse];
+
+/**
+ * An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret
+ * are secrets: never read back.
+ */
+export type HttpAction = {
+  type: 'http';
+  /**
+   * Action id. Send it back on edit so the Action keeps its secrets.
+   */
+  id: string;
+  /**
+   * Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped
+   */
+  body: string;
+  /**
+   * The request headers, only the names are returned
+   */
+  headers: Array<AutomationHttpHeader>;
+  /**
+   * Whether a signing secret is stored
+   */
+  hasSecret: boolean;
+};
+
+/**
+ * An Action that POSTs a JSON body to a URL, as a request writes it
+ */
+export type HttpActionInput = {
+  type: 'http';
+  /**
+   * Action id. Assigned on save; send it back on edit so the Action keeps its secrets.
+   */
+  id?: string;
+  /**
+   * URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
+   */
+  url?: string;
+  /**
+   * Up to 5 request headers
+   */
+  headers?: Array<AutomationHttpHeaderInput>;
+  /**
+   * Liquid JSON request body: Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
+   */
+  body?: string;
+  /**
+   * Signing secret: when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
+   */
+  secret?: SigningSecret;
+  /**
+   * Remove the signing secret on save
+   */
+  clearSecret?: boolean;
+};
 
 /**
  * Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
@@ -6296,6 +6396,43 @@ export type Name = string;
  * A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)
  */
 export type NewSecret = string;
+
+/**
+ * An Action that mails chosen Members of the Workspace a Notice about the Contact, from the
+ * System sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The
+ * recipients are Memberships, never addresses: a Member who left the Workspace stops getting it.
+ */
+export type NotifyAction = {
+  type: 'notify';
+  /**
+   * The Memberships to mail, one to ten, as saved: one of a Member who left is still listed
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text, Liquid in plain text that names the Contact's fields and `event`
+   */
+  text: string;
+};
+
+/**
+ * An Action that notifies Members, as a request writes it
+ */
+export type NotifyActionInput = {
+  type: 'notify';
+  /**
+   * The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A
+   * Membership that is not the Workspace's is refused, so a draft naming a Member who left must
+   * drop them before it is saved again.
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's
+   * fields and `event` (`event.action`, `event.properties.<key>`). A text that does not parse is
+   * refused. Whatever a Contact or an Event supplied is cut to 200 characters in the mail and never
+   * a link.
+   */
+  text: string;
+};
 
 /**
  * How a number test compares the value with its own: greater than, greater than or equal, less
@@ -7239,6 +7376,28 @@ export type RateTriple = {
 export type RegionalFormat = string;
 
 /**
+ * An Action that removes a Tag from the Contact
+ */
+export type RemoveTagAction = {
+  type: 'remove_tag';
+  /**
+   * The Tag's name
+   */
+  tag: string;
+};
+
+/**
+ * An Action that removes a Tag, as a request writes it
+ */
+export type RemoveTagActionInput = {
+  type: 'remove_tag';
+  /**
+   * The Tag's name, trimmed: a name blank once trimmed is refused
+   */
+  tag: string;
+};
+
+/**
  * A Step that removes a Tag from the enrolled Contact
  */
 export type RemoveTagStep = {
@@ -7348,96 +7507,34 @@ export type RevisionInput = {
 };
 
 /**
- * One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+ * One Action of a Rule, run in order when the Rule fires, by `type`
  */
-export type RuleAction = {
-  /**
-   * Action kind
-   */
-  type: RuleActionType;
-  /**
-   * Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-   */
-  tag?: string;
-  /**
-   * Automation to enroll the Contact in, once ever (enroll_automation)
-   */
-  automationId?: EntityId;
-  /**
-   * Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-   */
-  id?: string;
-  /**
-   * URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-   */
-  url?: string;
-  /**
-   * Up to 5 request headers (http actions). On read, only the names are returned.
-   */
-  headers?: Array<AutomationHttpHeader>;
-  /**
-   * Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-   */
-  body?: string;
-  /**
-   * Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-   */
-  secret?: SigningSecret;
-  /**
-   * Remove the signing secret on save (http actions)
-   */
-  clearSecret?: boolean;
-  /**
-   * Whether a signing secret is stored (http actions, read only)
-   */
-  hasSecret?: boolean;
-};
+export type RuleAction = ({
+  type: 'apply_tag';
+} & ApplyTagAction) | ({
+  type: 'remove_tag';
+} & RemoveTagAction) | ({
+  type: 'enroll';
+} & EnrollAction) | ({
+  type: 'http';
+} & HttpAction) | ({
+  type: 'notify';
+} & NotifyAction);
 
 /**
- * One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
+ * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
  */
-export type RuleActionInput = {
-  /**
-   * Action kind
-   */
-  type: RuleActionType;
-  /**
-   * Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
-   */
-  tag?: string;
-  /**
-   * Automation to enroll the Contact in, once ever (enroll_automation)
-   */
-  automationId?: EntityId;
-  /**
-   * Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-   */
-  id?: string;
-  /**
-   * URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
-   */
-  url?: string;
-  /**
-   * Up to 5 request headers (http actions). On read, only the names are returned.
-   */
-  headers?: Array<AutomationHttpHeaderInput>;
-  /**
-   * Liquid JSON request body (http actions): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
-   */
-  body?: string;
-  /**
-   * Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never returned. Omit it when editing to keep the stored secret.
-   */
-  secret?: SigningSecret;
-  /**
-   * Remove the signing secret on save (http actions)
-   */
-  clearSecret?: boolean;
-  /**
-   * Whether a signing secret is stored (http actions, read only)
-   */
-  hasSecret?: boolean;
-};
+export type RuleActionInput = ({
+  type: 'apply_tag';
+} & ApplyTagActionInput) | ({
+  type: 'remove_tag';
+} & RemoveTagActionInput) | ({
+  type: 'enroll';
+} & EnrollActionInput) | ({
+  type: 'http';
+} & HttpActionInput) | ({
+  type: 'notify';
+} & NotifyActionInput);
 
 /**
  * What one Action did when a Rule fired
@@ -7478,8 +7575,9 @@ export type RuleActionStatus = typeof RuleActionStatus[keyof typeof RuleActionSt
 export const RuleActionType = {
   APPLY_TAG: 'apply_tag',
   REMOVE_TAG: 'remove_tag',
-  ENROLL_AUTOMATION: 'enroll_automation',
-  HTTP: 'http'
+  ENROLL: 'enroll',
+  HTTP: 'http',
+  NOTIFY: 'notify'
 } as const;
 
 /**
@@ -13518,9 +13616,17 @@ export type SiteRuleAction = {
    */
   tag: string;
   /**
-   * Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen
+   * Automation to enroll the Contact in, once ever (enroll); null while none is chosen
    */
   automationId: EntityId | null;
+  /**
+   * The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first.
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
+   */
+  text: string;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
@@ -13564,9 +13670,17 @@ export type SiteRuleActionEdit = {
    */
   tag: string;
   /**
-   * Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen
+   * Automation to enroll the Contact in, once ever (enroll); null while none is chosen
    */
   automationId: EntityId | null;
+  /**
+   * The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first.
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
+   */
+  text: string;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
@@ -13615,9 +13729,17 @@ export type SiteRuleActionFields = {
    */
   tag: string;
   /**
-   * Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen
+   * Automation to enroll the Contact in, once ever (enroll); null while none is chosen
    */
   automationId: EntityId | null;
+  /**
+   * The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first.
+   */
+  membershipIds: Array<EntityId>;
+  /**
+   * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
+   */
+  text: string;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
@@ -13661,9 +13783,17 @@ export type SiteRuleActionInput = {
    */
   tag?: string;
   /**
-   * Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen
+   * Automation to enroll the Contact in, once ever (enroll); null while none is chosen
    */
   automationId?: EntityId | null;
+  /**
+   * The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first.
+   */
+  membershipIds?: Array<EntityId>;
+  /**
+   * The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused.
+   */
+  text?: string;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */

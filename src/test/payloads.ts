@@ -184,6 +184,8 @@ export function ruleAction(
   return {
     tag: '',
     automationId: null,
+    membershipIds: [],
+    text: '',
     id: '',
     url: '',
     headers: [],
@@ -661,6 +663,7 @@ const ATTENTION_SUBJECT_TYPE = {
   automationCannotSend: 'automation',
   deliverabilityWarning: null,
   sendCapSpent: null,
+  notifyCapReached: null,
   providerLimitSpent: 'integration',
   scheduledBroadcastOverSendCap: 'broadcast',
   integrationProviderProbation: 'integration',

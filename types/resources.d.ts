@@ -297,6 +297,10 @@ export default interface Resources {
           "detail": "Nothing sends through it until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.",
           "title": "Your provider has stopped the account behind {{name}}" | "Your providers have stopped the accounts behind {{count, number}} integrations"
         },
+        "notifyCapReached": {
+          "detail": "A rule's notify action skipped some Notices in the last hour. The cap is an Instance setting.",
+          "title": "This workspace has reached its hourly limit of notices to members"
+        },
         "postalAddressMissing": {
           "detail": "Its marketing email cannot be scheduled, sent or published until you add one",
           "title": "This workspace has no postal address"
@@ -2695,8 +2699,9 @@ export default interface Resources {
       "actionTagLabel": "Tag",
       "actionType": {
         "apply_tag": "Apply tag",
-        "enroll_automation": "Enroll in automation",
+        "enroll": "Enroll in automation",
         "http": "Call a URL",
+        "notify": "Notify members",
         "remove_tag": "Remove tag"
       },
       "actionTypeLabel": "Action",
@@ -2750,6 +2755,13 @@ export default interface Resources {
       "nameLabel": "Name",
       "noFirings": "This rule has not fired yet",
       "noRecords": "No rules yet",
+      "notify": {
+        "departed": "A Member who left",
+        "membersHint": "Each one gets the Notice by mail each time the rule fires",
+        "membersLabel": "Members to notify",
+        "textHint": "Added to the Notice, below the rule and the contact. Merge tags are filled in from the contact and the event.",
+        "textLabel": "Text"
+      },
       "publish": "Publish",
       "publishReview": {
         "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on",

@@ -192,6 +192,7 @@ const (
 	MaxPerSecond                       = "maxPerSecond"
 	McpURL                             = "mcpUrl"
 	Measure                            = "measure"
+	MembershipIDs                      = "membershipIds"
 	Message                            = "message"
 	Monday                             = "monday"
 	Name                               = "name"

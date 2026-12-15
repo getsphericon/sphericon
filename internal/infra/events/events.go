@@ -400,6 +400,7 @@ var registry = map[string]func() DomainEvent{
 	NameTrackingDomainReplaced:            func() DomainEvent { return &TrackingDomainReplaced{} },
 	NameTrackingDomainRemoved:             func() DomainEvent { return &TrackingDomainRemoved{} },
 	NameWebhookEndpointDisabled:           func() DomainEvent { return &WebhookEndpointDisabled{} },
+	NameNotifyQueued:                      func() DomainEvent { return &NotifyQueued{} },
 }
 
 // Names are the bus types of every event Decode knows, sorted.

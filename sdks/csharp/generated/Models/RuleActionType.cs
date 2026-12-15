@@ -15,13 +15,17 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Remove_tag,
         #pragma warning restore CS1591
-        [EnumMember(Value = "enroll_automation")]
+        [EnumMember(Value = "enroll")]
         #pragma warning disable CS1591
-        Enroll_automation,
+        Enroll,
         #pragma warning restore CS1591
         [EnumMember(Value = "http")]
         #pragma warning disable CS1591
         Http,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "notify")]
+        #pragma warning disable CS1591
+        Notify,
         #pragma warning restore CS1591
     }
 }

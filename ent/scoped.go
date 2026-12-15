@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/knownhost"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/migrate"
+	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -454,6 +455,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"images", "membership_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"images", "membership_id"}]["Membership"] = edgeRef{edge: "images", entity: "Image"}
+	if serves[column{"notifies", "contact_id"}] == nil {
+		serves[column{"notifies", "contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"notifies", "contact_id"}]["Notify"] = edgeRef{edge: "contact", entity: "Contact"}
+	if serves[column{"notifies", "firing_id"}] == nil {
+		serves[column{"notifies", "firing_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"notifies", "firing_id"}]["Notify"] = edgeRef{edge: "firing", entity: "RuleFiring"}
 	if serves[column{"oauth_codes", "membership_id"}] == nil {
 		serves[column{"oauth_codes", "membership_id"}] = map[string]edgeRef{}
 	}
@@ -53413,6 +53422,726 @@ const (
 	RoleOf_MembershipScopedUpdate_Modify = RoleStep
 	RoleOf_MembershipScopedUpdate_Save   = RoleStep
 	RoleOf_MembershipScopedUpdate_Exec   = RoleStep
+)
+
+// NotifyScoped reaches Notify entities of one Workspace.
+type NotifyScoped struct{ s *Scoped }
+
+// Notify returns the Notify entities of the Workspace.
+func (s *Scoped) Notify() *NotifyScoped { return &NotifyScoped{s: s} }
+
+const (
+	TypeOf_NotifyScoped             = TypeWrapper
+	EntityOf_NotifyScoped           = "Notify"
+	RoleOf_Scoped_Notify            = RoleNone
+	RoleOf_NotifyScoped_Query       = RoleRead
+	RoleOf_NotifyScoped_Get         = RoleRead
+	RoleOf_NotifyScoped_DeleteOneID = RoleStart
+	RoleOf_NotifyScoped_UpdateOneID = RoleStart
+	RoleOf_NotifyScoped_Delete      = RoleStart
+	RoleOf_NotifyScoped_Create      = RoleStart
+	RoleOf_NotifyScoped_CreateBulk  = RoleStart
+	RoleOf_NotifyScoped_Update      = RoleStart
+)
+
+// inNotify confines predicates of Notify rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inNotify(ps ...predicate.Notify) []predicate.Notify {
+	return append([]predicate.Notify{notify.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a Notify query already confined to the Workspace.
+func (t *NotifyScoped) Query() *NotifyQuery {
+	return t.s.c.Notify.Query().Where(t.s.inNotify()...)
+}
+
+// Get returns the Notify with the id; a row of another Workspace is not found.
+func (t *NotifyScoped) Get(ctx context.Context, id int64) (*Notify, error) {
+	return t.Query().Where(notify.ID(id)).Only(ctx)
+}
+
+// writeNotify runs a write of Notify rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeNotify(ctx context.Context, verb string, where []predicate.Notify, unchanged unchangedRows, run func(s *Scoped) (wrote[Notify], error)) error {
+	return refusedReference(s.unrefusedWriteNotify(ctx, verb, where, unchanged, run), "Notify")
+}
+
+// refusedParentsNotify is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// Notify rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsNotify(ctx context.Context, err error, ms ...*NotifyMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteNotify is writeNotify before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteNotify(ctx context.Context, verb string, where []predicate.Notify, unchanged unchangedRows, run func(s *Scoped) (wrote[Notify], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// NotifyScopedDeleteOne deletes one Notify: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type NotifyScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.Notify
+}
+
+// DeleteOneID deletes the Notify with the id; a row of another Workspace is not found.
+func (t *NotifyScoped) DeleteOneID(id int64) *NotifyScopedDeleteOne {
+	return &NotifyScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *NotifyScopedDeleteOne) Where(ps ...predicate.Notify) *NotifyScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_NotifyScopedDeleteOne       = TypeScopedDelete
+	EntityOf_NotifyScopedDeleteOne     = "Notify"
+	RoleOf_NotifyScopedDeleteOne_Where = RoleStep
+	RoleOf_NotifyScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *NotifyScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inNotify(x.where...)
+	return x.s.writeNotify(ctx, "delete", append([]predicate.Notify{notify.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Notify], error) {
+		return wrote[Notify]{gone: true}, s.c.Notify.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// NotifyScopedDelete deletes the Notify rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type NotifyScopedDelete struct {
+	s     *Scoped
+	where []predicate.Notify
+}
+
+// Delete deletes the Notify entities of the Workspace that match the predicates.
+func (t *NotifyScoped) Delete() *NotifyScopedDelete {
+	return &NotifyScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *NotifyScopedDelete) Where(ps ...predicate.Notify) *NotifyScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_NotifyScopedDelete       = TypeScopedDelete
+	EntityOf_NotifyScopedDelete     = "Notify"
+	RoleOf_NotifyScopedDelete_Where = RoleStep
+	RoleOf_NotifyScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *NotifyScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inNotify(x.where...)
+	var n int
+	err := x.s.writeNotify(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Notify], error) {
+		var err error
+		n, err = s.c.Notify.Delete().Where(where...).Exec(ctx)
+		return wrote[Notify]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// NotifyScopedCreate creates a Notify of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type NotifyScopedCreate struct {
+	s   *Scoped
+	set []func(*NotifyCreate)
+}
+
+// Create starts a Notify in the Workspace.
+func (t *NotifyScoped) Create() *NotifyScopedCreate {
+	return &NotifyScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *NotifyScopedCreate) raw(s *Scoped) *NotifyCreate {
+	b := s.c.Notify.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *NotifyScopedCreate) build(s *Scoped) *NotifyCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *NotifyScopedCreate) SetCreatedAt(v time.Time) *NotifyScopedCreate {
+	x.set = append(x.set, func(b *NotifyCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *NotifyScopedCreate) SetNillableCreatedAt(v *time.Time) *NotifyScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *NotifyScopedCreate) SetUpdatedAt(v time.Time) *NotifyScopedCreate {
+	x.set = append(x.set, func(b *NotifyCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *NotifyScopedCreate) SetNillableUpdatedAt(v *time.Time) *NotifyScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *NotifyScopedCreate) SetContactID(v int64) *NotifyScopedCreate {
+	x.set = append(x.set, func(b *NotifyCreate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetContactID = RoleStep
+
+// SetFiringID sets the "firing_id" field.
+func (x *NotifyScopedCreate) SetFiringID(v int64) *NotifyScopedCreate {
+	x.set = append(x.set, func(b *NotifyCreate) { b.SetFiringID(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetFiringID = RoleStep
+
+// SetNillableFiringID sets the "firing_id" field if the given value is not nil.
+func (x *NotifyScopedCreate) SetNillableFiringID(v *int64) *NotifyScopedCreate {
+	if v != nil {
+		x.SetFiringID(*v)
+	}
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetNillableFiringID = RoleStep
+
+// SetActionIndex sets the "action_index" field.
+func (x *NotifyScopedCreate) SetActionIndex(v int) *NotifyScopedCreate {
+	x.set = append(x.set, func(b *NotifyCreate) { b.SetActionIndex(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetActionIndex = RoleStep
+
+// SetNillableActionIndex sets the "action_index" field if the given value is not nil.
+func (x *NotifyScopedCreate) SetNillableActionIndex(v *int) *NotifyScopedCreate {
+	if v != nil {
+		x.SetActionIndex(*v)
+	}
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetNillableActionIndex = RoleStep
+
+// SetOutcome sets the "outcome" field.
+func (x *NotifyScopedCreate) SetOutcome(v notify.Outcome) *NotifyScopedCreate {
+	x.set = append(x.set, func(b *NotifyCreate) { b.SetOutcome(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetOutcome = RoleStep
+
+// SetSkipReason sets the "skip_reason" field.
+func (x *NotifyScopedCreate) SetSkipReason(v notify.SkipReason) *NotifyScopedCreate {
+	x.set = append(x.set, func(b *NotifyCreate) { b.SetSkipReason(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetSkipReason = RoleStep
+
+// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
+func (x *NotifyScopedCreate) SetNillableSkipReason(v *notify.SkipReason) *NotifyScopedCreate {
+	if v != nil {
+		x.SetSkipReason(*v)
+	}
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetNillableSkipReason = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *NotifyScopedCreate) SetContact(v *Contact) *NotifyScopedCreate {
+	x.set = append(x.set, func(b *NotifyCreate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetContact = RoleStep
+
+// SetFiring sets the "firing" edge to the RuleFiring entity.
+func (x *NotifyScopedCreate) SetFiring(v *RuleFiring) *NotifyScopedCreate {
+	x.set = append(x.set, func(b *NotifyCreate) { b.SetFiring(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedCreate_SetFiring = RoleStep
+
+const (
+	TypeOf_NotifyScopedCreate                        = TypeScopedCreate
+	EntityOf_NotifyScopedCreate                      = "Notify"
+	RoleOf_NotifyScopedCreate_Save                   = RoleStep
+	RoleOf_NotifyScopedCreate_Exec                   = RoleStep
+	RoleOf_NotifyScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_NotifyScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the Notify.
+func (x *NotifyScopedCreate) Save(ctx context.Context) (*Notify, error) {
+	var created *Notify
+	err := x.s.writeNotify(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Notify], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsNotify(ctx, err, b.Mutation())
+			return wrote[Notify]{}, err
+		}
+		return wrote[Notify]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *NotifyScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// NotifyScopedCreateBulk creates several Notify entities of one Workspace at once.
+type NotifyScopedCreateBulk struct {
+	s  *Scoped
+	xs []*NotifyScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *NotifyScoped) CreateBulk(xs ...*NotifyScopedCreate) *NotifyScopedCreateBulk {
+	return &NotifyScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *NotifyScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("Notify: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *NotifyScopedCreateBulk) build(s *Scoped) *NotifyCreateBulk {
+	builders := make([]*NotifyCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.Notify.CreateBulk(builders...)
+}
+
+// Save creates the Notify entities.
+func (b *NotifyScopedCreateBulk) Save(ctx context.Context) ([]*Notify, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*Notify
+	err := b.s.writeNotify(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Notify], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsNotify(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[Notify]{}, err
+		}
+		return wrote[Notify]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *NotifyScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_NotifyScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_NotifyScopedCreateBulk                 = "Notify"
+	RoleOf_NotifyScopedCreateBulk_Save              = RoleStep
+	RoleOf_NotifyScopedCreateBulk_Exec              = RoleStep
+	RoleOf_NotifyScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// NotifyScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type NotifyScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_NotifyScopedUpsert   = TypeScopedUpsert
+	EntityOf_NotifyScopedUpsert = "Notify"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *NotifyScopedUpsert) SetUpdatedAt(v time.Time) *NotifyScopedUpsert {
+	u.u.Set(notify.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_NotifyScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *NotifyScopedUpsert) UpdateUpdatedAt() *NotifyScopedUpsert {
+	u.u.SetExcluded(notify.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_NotifyScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// NotifyScopedUpsertOne is the "upsert" of one Notify: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type NotifyScopedUpsertOne struct {
+	x        *NotifyScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*NotifyUpsertOne)
+}
+
+const (
+	TypeOf_NotifyScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_NotifyScopedUpsertOne               = "Notify"
+	RoleOf_NotifyScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_NotifyScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_NotifyScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_NotifyScopedUpsertOne_Update          = RoleStep
+	RoleOf_NotifyScopedUpsertOne_Exec            = RoleStep
+	RoleOf_NotifyScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *NotifyScopedCreate) OnConflictColumns(columns ...string) *NotifyScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *NotifyScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *NotifyScopedUpsertOne {
+	return &NotifyScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *NotifyScopedUpsertOne) UpdateNewValues() *NotifyScopedUpsertOne {
+	u.set = append(u.set, func(r *NotifyUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *NotifyScopedUpsertOne) Ignore() *NotifyScopedUpsertOne {
+	u.set = append(u.set, func(r *NotifyUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *NotifyScopedUpsertOne) DoNothing() *NotifyScopedUpsertOne {
+	u.set = append(u.set, func(r *NotifyUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *NotifyScopedUpsertOne) Update(set func(*NotifyScopedUpsert)) *NotifyScopedUpsertOne {
+	u.set = append(u.set, func(r *NotifyUpsertOne) {
+		r.Update(func(s *NotifyUpsert) { set(&NotifyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *NotifyScopedUpsertOne) build(s *Scoped) (*NotifyUpsertOne, *NotifyMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *NotifyScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *NotifyScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeNotify(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Notify], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsNotify(ctx, err, m)
+			return wrote[Notify]{}, err
+		}
+		return wrote[Notify]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// NotifyScopedUpsertBulk is the "upsert" of several Notify entities.
+type NotifyScopedUpsertBulk struct {
+	b        *NotifyScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*NotifyUpsertBulk)
+}
+
+const (
+	TypeOf_NotifyScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_NotifyScopedUpsertBulk               = "Notify"
+	RoleOf_NotifyScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_NotifyScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_NotifyScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_NotifyScopedUpsertBulk_Update          = RoleStep
+	RoleOf_NotifyScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *NotifyScopedCreateBulk) OnConflictColumns(columns ...string) *NotifyScopedUpsertBulk {
+	return &NotifyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *NotifyScopedUpsertBulk) UpdateNewValues() *NotifyScopedUpsertBulk {
+	u.set = append(u.set, func(r *NotifyUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *NotifyScopedUpsertBulk) Ignore() *NotifyScopedUpsertBulk {
+	u.set = append(u.set, func(r *NotifyUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *NotifyScopedUpsertBulk) DoNothing() *NotifyScopedUpsertBulk {
+	u.set = append(u.set, func(r *NotifyUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *NotifyScopedUpsertBulk) Update(set func(*NotifyScopedUpsert)) *NotifyScopedUpsertBulk {
+	u.set = append(u.set, func(r *NotifyUpsertBulk) {
+		r.Update(func(s *NotifyUpsert) { set(&NotifyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *NotifyScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeNotify(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Notify], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[Notify]{}, s.refusedParentsNotify(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// NotifyScopedUpdateOne updates one Notify. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type NotifyScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.Notify
+	set   []func(*NotifyUpdateOne)
+}
+
+// UpdateOneID updates the Notify with the id; a row of another Workspace is not found.
+func (t *NotifyScoped) UpdateOneID(id int64) *NotifyScopedUpdateOne {
+	return &NotifyScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *NotifyScopedUpdateOne) Where(ps ...predicate.Notify) *NotifyScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *NotifyScopedUpdateOne) SetUpdatedAt(v time.Time) *NotifyScopedUpdateOne {
+	x.set = append(x.set, func(b *NotifyUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save updates the Notify.
+func (x *NotifyScopedUpdateOne) Save(ctx context.Context) (*Notify, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *NotifyScopedUpdateOne) build(s *Scoped) *NotifyUpdateOne {
+	b := s.c.Notify.UpdateOneID(x.id).Where(s.inNotify(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *NotifyScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Notify, error) {
+	where := x.s.inNotify(x.where...)
+	var updated *Notify
+	err := x.s.writeNotify(ctx, verb, append([]predicate.Notify{notify.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Notify], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsNotify(ctx, err, b.Mutation())
+		return wrote[Notify]{rows: []*Notify{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *NotifyScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_NotifyScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_NotifyScopedUpdateOne     = "Notify"
+	RoleOf_NotifyScopedUpdateOne_Where = RoleStep
+	RoleOf_NotifyScopedUpdateOne_Save  = RoleStep
+	RoleOf_NotifyScopedUpdateOne_Exec  = RoleStep
+)
+
+// NotifyScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type NotifyScopedUpdate struct {
+	s     *Scoped
+	where []predicate.Notify
+	set   []func(*NotifyUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the Notify entities of the Workspace that match the predicates.
+func (t *NotifyScoped) Update() *NotifyScopedUpdate {
+	return &NotifyScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *NotifyScopedUpdate) Where(ps ...predicate.Notify) *NotifyScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *NotifyScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *NotifyScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(notify.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *NotifyUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *NotifyScopedUpdate) SetUpdatedAt(v time.Time) *NotifyScopedUpdate {
+	x.set = append(x.set, func(b *NotifyUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *NotifyScopedUpdate) build(s *Scoped) *NotifyUpdate {
+	b := s.c.Notify.Update().Where(s.inNotify(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *NotifyScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inNotify(x.where...)
+	var n int
+	err := x.s.writeNotify(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Notify], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsNotify(ctx, err, b.Mutation())
+		return wrote[Notify]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *NotifyScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_NotifyScopedUpdate        = TypeScopedUpdate
+	EntityOf_NotifyScopedUpdate      = "Notify"
+	RoleOf_NotifyScopedUpdate_Where  = RoleStep
+	RoleOf_NotifyScopedUpdate_Modify = RoleStep
+	RoleOf_NotifyScopedUpdate_Save   = RoleStep
+	RoleOf_NotifyScopedUpdate_Exec   = RoleStep
 )
 
 // OAuthCodeScoped reaches OAuthCode entities of one Workspace.

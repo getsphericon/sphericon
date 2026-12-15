@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -122,6 +123,7 @@ import (
 // goverter:extend automationStepsIn
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
+// goverter:extend ruleActionsIn
 // goverter:extend objectIn
 // goverter:extend objectPatch
 // goverter:extend nilObjectIn
@@ -369,9 +371,8 @@ type Inputs interface {
 	// goverter:context ifMatch
 	AutomationUpdate(source *externalapi.UpdateAutomationInput, ifMatch string) (automations.UpdateInput, error)
 
-	RuleActions(source []externalapi.RuleActionInput) []ruleaction.Action
-	// goverter:map . Call
-	RuleAction(source externalapi.RuleActionInput) ruleaction.Action
+	// The call of an http Action: its URL, headers, body and signing secret.
+	HttpActionCall(source externalapi.HttpActionInput) httpspec.Call
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *externalapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn
@@ -399,8 +400,6 @@ type Inputs interface {
 	// goverter:enum:map AutomationReportPeriod30d ReportPeriod30Days
 	// goverter:enum:map AutomationReportPeriod90d ReportPeriod90Days
 	AutomationReportPeriod(source externalapi.AutomationReportPeriod) automations.ReportPeriod
-	// goverter:enum:transform value
-	RuleActionType(source externalapi.RuleActionType) ruleaction.Type
 	// goverter:enum:transform value
 	BroadcastChannel(source externalapi.BroadcastChannel) channels.Channel
 	// goverter:enum:transform value
@@ -828,8 +827,38 @@ func ruleActionsPtrIn(c Inputs, actions []externalapi.RuleActionInput) *[]ruleac
 	if actions == nil {
 		return nil
 	}
-	out := c.RuleActions(actions)
+	out := ruleActionsIn(c, actions)
 	return &out
+}
+
+// ruleActionsIn maps a Rule's Actions, each by the member of the union its `type` selects.
+func ruleActionsIn(c Inputs, in []externalapi.RuleActionInput) []ruleaction.Action {
+	if in == nil {
+		return nil
+	}
+	out := make([]ruleaction.Action, len(in))
+	for i := range in {
+		out[i] = ruleActionIn(c, in[i].OneOf)
+	}
+	return out
+}
+
+func ruleActionIn(c Inputs, a externalapi.RuleActionInputSum) ruleaction.Action {
+	switch a.Type {
+	case externalapi.ApplyTagActionInputRuleActionInputSum:
+		return ruleaction.Action{Type: ruleaction.ApplyTag, Tag: a.ApplyTagActionInput.Tag}
+	case externalapi.RemoveTagActionInputRuleActionInputSum:
+		return ruleaction.Action{Type: ruleaction.RemoveTag, Tag: a.RemoveTagActionInput.Tag}
+	case externalapi.EnrollActionInputRuleActionInputSum:
+		return ruleaction.Action{Type: ruleaction.Enroll, AutomationID: convert.Key(a.EnrollActionInput.AutomationId)}
+	case externalapi.HttpActionInputRuleActionInputSum:
+		h := a.HttpActionInput
+		return ruleaction.Action{Type: ruleaction.HTTP, ID: stringIn(h.ID), Call: c.HttpActionCall(h)}
+	case externalapi.NotifyActionInputRuleActionInputSum:
+		n := a.NotifyActionInput
+		return ruleaction.Action{Type: ruleaction.Notify, MembershipIDs: convert.Keys(n.MembershipIds), Text: n.Text}
+	}
+	panic(fmt.Sprintf("unexpected rule action type: %v", a.Type))
 }
 
 // segmentConditionIn is a Segment's Condition the request may leave out; nil when it is absent.

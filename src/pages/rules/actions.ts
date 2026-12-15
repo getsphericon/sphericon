@@ -10,9 +10,13 @@ export function takesTag(type: RuleActionType): boolean {
 }
 
 export function takesAutomation(type: RuleActionType): boolean {
-  return type === RuleActionType.ENROLL_AUTOMATION
+  return type === RuleActionType.ENROLL
 }
 
 export function takesCall(type: RuleActionType): boolean {
   return type === RuleActionType.HTTP
+}
+
+export function takesNotify(type: RuleActionType): boolean {
+  return type === RuleActionType.NOTIFY
 }

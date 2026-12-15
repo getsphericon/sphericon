@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -123,6 +124,9 @@ type Module struct {
 	client webhook.Doer
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
+	// notify does a notify Action and checks its Members and text (nil where nothing saves or runs
+	// one: a notify Action is then refused).
+	notify *notifies.Module
 	// now is the Instance clock a condition's relative date counts back from, a Firing completes
 	// by and an http Action's call is signed and retried by.
 	now func() time.Time
@@ -134,9 +138,12 @@ type Module struct {
 // Contact's Tags through; hosts is the Known hosts a Publish confirms and a review reads (ADR
 // 0132); client is the protected HTTP client an http Action calls through (ADR 0039). now is the
 // Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *knownhosts.Module, client webhook.Doer, now func() time.Time) *Module {
+func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *knownhosts.Module, client webhook.Doer, now func() time.Time, opts ...Option) *Module {
 	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: hosts}
+	for _, o := range opts {
+		o(m)
+	}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		NothingToPublish: ErrNothingToPublish,
@@ -145,6 +152,12 @@ func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *
 	}, now)
 	return m
 }
+
+// Option is a seam of the module the container fills and a test may leave out.
+type Option func(*Module)
+
+// WithNotify gives the module the Notify its notify Actions are checked and run by.
+func WithNotify(n *notifies.Module) Option { return func(m *Module) { m.notify = n } }
 
 // CreateInput is a new Rule, always inactive: its definition is the draft, version 1.
 type CreateInput struct {
@@ -269,6 +282,9 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		if err := requireAutomations(ctx, l, *in.Actions); err != nil {
 			return definition{}, err
 		}
+		if err := m.checkNotifies(ctx, s, actions, false); err != nil {
+			return definition{}, err
+		}
 		def.actions = actions
 	}
 	return def, nil
@@ -370,11 +386,14 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 
 // Publishable refuses a version that cannot run: one with no Actions, or with an enroll Action
 // whose Automation is gone.
-func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent.RuleVersion) error {
+func (vs versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent.RuleVersion) error {
 	if len(v.Actions) == 0 {
 		return ErrInvalid.On("actions").With("a Rule needs at least one Action to be published")
 	}
-	return requireAutomations(ctx, l, v.Actions)
+	if err := requireAutomations(ctx, l, v.Actions); err != nil {
+		return err
+	}
+	return vs.m.checkNotifies(ctx, l.Scope(), v.Actions, true)
 }
 
 // Revert drops the Rule's draft: its live version is again the latest (ADR 0065). It is
@@ -514,6 +533,9 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 				return nil, ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: an enroll action needs an automation", i+1))
 			}
 			out = append(out, ruleaction.Action{Type: a.Type, AutomationID: a.AutomationID})
+		case ruleaction.Notify:
+			// Its Members and text are checked against the Workspace (checkNotifies).
+			out = append(out, ruleaction.Action{Type: a.Type, MembershipIDs: slices.Clone(a.MembershipIDs), Text: a.Text})
 		case ruleaction.HTTP:
 			if len(seen) >= MaxHTTPActionsPerRule {
 				return nil, ErrInvalid.With(fmt.Sprintf("a Rule has at most %d http Actions", MaxHTTPActionsPerRule))
@@ -809,6 +831,8 @@ func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring
 	case ruleaction.RemoveTag:
 		res, err = actionResult(m.tags.RemoveTag(ctx, m.asSystem(s), f.ContactID, a.Tag))
 		return res, nil, err
+	case ruleaction.Notify:
+		return r.notify(ctx, s, f, index, a)
 	case ruleaction.Enroll:
 		made, err := r.enroller.Enroll(ctx, s, EnrollInput{
 			AutomationID: a.AutomationID, ContactID: f.ContactID, FiringID: f.ID, SourceID: f.SourceID,
@@ -880,6 +904,31 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, firingID int64, inde
 		return update.Exec(ctx)
 	})
 	return results, err
+}
+
+// checkNotifies refuses a notify Action whose Members or text the Notify refuses, naming the
+// Action's field; at Publish (publish true) it refuses one on an Instance with no System sender.
+func (m *Module) checkNotifies(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action, publish bool) error {
+	for i := range actions {
+		a := &actions[i]
+		if a.Type != ruleaction.Notify {
+			continue
+		}
+		if m.notify == nil {
+			return ErrInvalid.On(actionField(i, "type")).With(fmt.Sprintf("action %d: this module cannot notify", i+1))
+		}
+		err := m.notify.Check(ctx, s, a.MembershipIDs, a.Text)
+		if err == nil && publish {
+			err = m.notify.CheckSender()
+		}
+		if bad, ok := errors.AsType[*notifies.InvalidError](err); ok {
+			return ErrInvalid.On(actionField(i, bad.Field)).With(fmt.Sprintf("action %d: %s", i+1, bad.Detail))
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // requireAutomations refuses an enroll Action whose Automation is not a kept Automation of the
@@ -959,4 +1008,30 @@ func (m *Module) pendingHTTP(ctx context.Context, s *ent.Scoped, f *ent.RuleFiri
 	results := f.Results
 	pending := index >= 0 && index < len(actions) && index < len(results) && results[index].Status == ruleaction.Pending && actions[index].Type == ruleaction.HTTP
 	return actions, pending, nil
+}
+
+// notify does a notify Action: the Notify module writes its row and the Notice's event in one
+// transaction, once per Firing and Action position, and the Action is Succeeded when the Notice is
+// queued and Skipped, naming why, when it is not. It does not wait for the Notice, which is
+// delivered off the Firing and never fails it.
+func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, index int, a ruleaction.Action) (ruleaction.Result, river.JobArgs, error) {
+	m := r.m
+	rl, err := s.Rule().Query().Where(rule.ID(f.RuleID)).Only(ctx)
+	if err != nil {
+		return ruleaction.Result{}, nil, err
+	}
+	out, err := m.notify.ForRule(ctx, s, notifies.RuleNotify{
+		FiringID: f.ID, ActionIndex: index, ContactID: f.ContactID, RuleName: rl.Name,
+		EventAction: f.Action, EventProperties: f.Properties, MembershipIDs: a.MembershipIDs, Text: a.Text,
+	})
+	if errors.Is(err, notifies.ErrRender) {
+		return ruleaction.Result{Status: ruleaction.Failed, Detail: "the text cannot be rendered"}, nil, nil
+	}
+	if err != nil {
+		return ruleaction.Result{}, nil, err
+	}
+	if !out.Queued() {
+		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(out.Skipped)}, nil, nil
+	}
+	return ruleaction.Result{Status: ruleaction.Succeeded}, nil, nil
 }

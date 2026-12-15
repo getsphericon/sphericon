@@ -36,7 +36,6 @@ import (
 	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	httpspec "github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
-	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -629,6 +628,20 @@ func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.
 	// rulesFiringsFilter.Search: ignore
 	return rulesFiringsFilter
 }
+func (c *InputsImpl) HttpActionCall(source external.HttpActionInput) httpspec.Call {
+	var httpspecCall httpspec.Call
+	httpspecCall.URL = stringIn(source.URL)
+	if source.Headers != nil {
+		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
+		for i := 0; i < len(source.Headers); i++ {
+			httpspecCall.Headers[i] = c.externalapiAutomationHttpHeaderInputToHttpspecHeader(source.Headers[i])
+		}
+	}
+	httpspecCall.Body = stringIn(source.Body)
+	httpspecCall.Secret = signingSecretIn(source.Secret)
+	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
+	return httpspecCall
+}
 func (c *InputsImpl) HttpStepIn(source external.HttpStepInput) automationstep.HTTP {
 	var automationstepHTTP automationstep.HTTP
 	automationstepHTTP.Call = c.externalapiHttpStepInputToHttpspecCall(source)
@@ -767,41 +780,6 @@ func (c *InputsImpl) RemoveTagStepIn(source external.RemoveTagStepInput) automat
 	automationstepRemoveTag.Tag = source.Tag
 	return automationstepRemoveTag
 }
-func (c *InputsImpl) RuleAction(source external.RuleActionInput) ruleaction.Action {
-	var ruleactionAction ruleaction.Action
-	ruleactionAction.Call = c.externalapiRuleActionInputToHttpspecCall(source)
-	ruleactionAction.Type = c.RuleActionType(source.Type)
-	ruleactionAction.Tag = stringIn(source.Tag)
-	ruleactionAction.AutomationID = entityIDIn(source.AutomationId)
-	ruleactionAction.ID = stringIn(source.ID)
-	return ruleactionAction
-}
-func (c *InputsImpl) RuleActionType(source external.RuleActionType) ruleaction.Type {
-	var ruleactionType ruleaction.Type
-	switch source {
-	case external.RuleActionTypeApplyTag:
-		ruleactionType = ruleaction.ApplyTag
-	case external.RuleActionTypeEnrollAutomation:
-		ruleactionType = ruleaction.Enroll
-	case external.RuleActionTypeHTTP:
-		ruleactionType = ruleaction.HTTP
-	case external.RuleActionTypeRemoveTag:
-		ruleactionType = ruleaction.RemoveTag
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return ruleactionType
-}
-func (c *InputsImpl) RuleActions(source []external.RuleActionInput) []ruleaction.Action {
-	var ruleactionActionList []ruleaction.Action
-	if source != nil {
-		ruleactionActionList = make([]ruleaction.Action, len(source))
-		for i := 0; i < len(source); i++ {
-			ruleactionActionList[i] = c.RuleAction(source[i])
-		}
-	}
-	return ruleactionActionList
-}
 func (c *InputsImpl) RuleCreate(source *external.CreateRuleInput) (rules.CreateInput, error) {
 	var rulesCreateInput rules.CreateInput
 	if source != nil {
@@ -817,7 +795,7 @@ func (c *InputsImpl) RuleCreate(source *external.CreateRuleInput) (rules.CreateI
 			return rulesCreateInput, err
 		}
 		rulesCreateInput.Condition = pConditiontreeRule
-		rulesCreateInput.Actions = c.RuleActions((*source).Actions)
+		rulesCreateInput.Actions = ruleActionsIn(c, (*source).Actions)
 	}
 	return rulesCreateInput, nil
 }
@@ -1354,20 +1332,6 @@ func (c *InputsImpl) externalapiNameToString(source external.Name) string {
 }
 func (c *InputsImpl) externalapiNewSecretToString(source external.NewSecret) string {
 	return string(source)
-}
-func (c *InputsImpl) externalapiRuleActionInputToHttpspecCall(source external.RuleActionInput) httpspec.Call {
-	var httpspecCall httpspec.Call
-	httpspecCall.URL = stringIn(source.URL)
-	if source.Headers != nil {
-		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
-		for i := 0; i < len(source.Headers); i++ {
-			httpspecCall.Headers[i] = c.externalapiAutomationHttpHeaderInputToHttpspecHeader(source.Headers[i])
-		}
-	}
-	httpspecCall.Body = stringIn(source.Body)
-	httpspecCall.Secret = signingSecretIn(source.Secret)
-	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
-	return httpspecCall
 }
 func (c *InputsImpl) externalapiUpdateContactInputToContactsCore(source external.UpdateContactInput) contacts.Core {
 	var contactsCore contacts.Core

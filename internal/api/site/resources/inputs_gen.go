@@ -1298,6 +1298,8 @@ func (c *InputsImpl) RuleAction(source site.SiteRuleActionInput) ruleaction.Acti
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = stringIn(source.Tag)
 	ruleactionAction.AutomationID = ruleAutomationIn(source.AutomationId)
+	ruleactionAction.MembershipIDs = ruleMembershipsIn(source.MembershipIds)
+	ruleactionAction.Text = stringIn(source.Text)
 	ruleactionAction.ID = stringIn(source.ID)
 	return ruleactionAction
 }
@@ -1306,10 +1308,12 @@ func (c *InputsImpl) RuleActionType(source site.RuleActionType) ruleaction.Type 
 	switch source {
 	case site.RuleActionTypeApplyTag:
 		ruleactionType = ruleaction.ApplyTag
-	case site.RuleActionTypeEnrollAutomation:
+	case site.RuleActionTypeEnroll:
 		ruleactionType = ruleaction.Enroll
 	case site.RuleActionTypeHTTP:
 		ruleactionType = ruleaction.HTTP
+	case site.RuleActionTypeNotify:
+		ruleactionType = ruleaction.Notify
 	case site.RuleActionTypeRemoveTag:
 		ruleactionType = ruleaction.RemoveTag
 	default:
@@ -1352,6 +1356,8 @@ func (c *InputsImpl) RuleEditAction(source site.SiteRuleActionEdit) ruleaction.A
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = source.Tag
 	ruleactionAction.AutomationID = ruleAutomationEditIn(source.AutomationId)
+	ruleactionAction.MembershipIDs = ruleMembershipsIn(source.MembershipIds)
+	ruleactionAction.Text = source.Text
 	ruleactionAction.ID = source.ID
 	return ruleactionAction
 }

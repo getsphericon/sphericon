@@ -78,6 +78,10 @@ var (
 	EmailIdentityLinkedSubject                            = ID{key: "email.identity_linked.subject"}
 	EmailJoinDomainUnverifiedBody                         = ID{key: "email.join_domain_unverified.body"}
 	EmailJoinDomainUnverifiedSubject                      = ID{key: "email.join_domain_unverified.subject"}
+	EmailNotifyAutomationBody                             = ID{key: "email.notify_automation.body"}
+	EmailNotifyAutomationSubject                          = ID{key: "email.notify_automation.subject"}
+	EmailNotifyRuleBody                                   = ID{key: "email.notify_rule.body"}
+	EmailNotifyRuleSubject                                = ID{key: "email.notify_rule.subject"}
 	EmailPasskeyAddedIntro                                = ID{key: "email.passkey_added.intro"}
 	EmailPasskeyAddedSubject                              = ID{key: "email.passkey_added.subject"}
 	EmailPasskeyChangedNotMe                              = ID{key: "email.passkey_changed.not_me"}

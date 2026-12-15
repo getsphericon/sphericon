@@ -41,8 +41,15 @@ model SiteRuleActionFields {
   /** Tag name to apply to or remove from the Contact (apply_tag and remove_tag) */
   tag: string = "";
 
-  /** Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen */
+  /** Automation to enroll the Contact in, once ever (enroll); null while none is chosen */
   automationId: EntityId | null = null;
+
+  /** The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the Workspace's is refused on save, so a draft naming a Member who left must drop them first. */
+  membershipIds: EntityId[] = #[];
+
+  /** The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's fields and `event`. A text that does not parse is refused. */
+  @maxLength(1000)
+  text: string = "";
 
   /** Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank. */
   id: string = "";

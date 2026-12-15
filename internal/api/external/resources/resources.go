@@ -1871,25 +1871,29 @@ func optNonEmpty(s string) externalapi.OptString {
 	return convert.OptNonZero[externalapi.OptString](s)
 }
 
-// ruleActions decodes a Rule's stored Actions into the typed DTO. Stored text the module cannot
-// decode (only ever written by the module itself) yields none, and is logged: a converter has
-// no way to fail a response, and no caller can act on it.
-func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAction {
+// ruleActions maps a Rule's stored Actions into the union, each by its type. Stored text the module
+// cannot decode is only ever written by the module itself.
+func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAction {
 	return lo.Map(actions, func(a ruleaction.Action, _ int) externalapi.RuleAction {
-		out := externalapi.RuleAction{Type: c.RuleActionTypeToResource(a.Type), Tag: optNonEmpty(a.Tag)}
-		if a.Type == ruleaction.Enroll {
-			out.AutomationId = externalapi.NewOptEntityId(convert.ID[externalapi.EntityId](a.AutomationID))
+		switch a.Type {
+		case ruleaction.ApplyTag:
+			return externalapi.RuleAction{OneOf: externalapi.NewApplyTagActionRuleActionSum(externalapi.ApplyTagAction{Type: externalapi.ApplyTagActionTypeApplyTag, Tag: a.Tag})}
+		case ruleaction.RemoveTag:
+			return externalapi.RuleAction{OneOf: externalapi.NewRemoveTagActionRuleActionSum(externalapi.RemoveTagAction{Type: externalapi.RemoveTagActionTypeRemoveTag, Tag: a.Tag})}
+		case ruleaction.Enroll:
+			return externalapi.RuleAction{OneOf: externalapi.NewEnrollActionRuleActionSum(externalapi.EnrollAction{
+				Type: externalapi.EnrollActionTypeEnroll, AutomationId: convert.ID[externalapi.EntityId](a.AutomationID)})}
+		case ruleaction.Notify:
+			return externalapi.RuleAction{OneOf: externalapi.NewNotifyActionRuleActionSum(externalapi.NotifyAction{
+				Type: externalapi.NotifyActionTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](a.MembershipIDs), Text: a.Text})}
 		}
-		if a.Type == ruleaction.HTTP {
-			// Masked: the URL, header values and signing secret never leave the server.
-			out.ID = optNonEmpty(a.ID)
-			out.Body = optNonEmpty(a.Body)
-			out.HasSecret = externalapi.NewOptBool(a.Secret != "")
-			out.Headers = lo.Map(a.Headers, func(h httpspec.Header, _ int) externalapi.AutomationHttpHeader {
+		// Masked: the URL, header values and signing secret never leave the server.
+		return externalapi.RuleAction{OneOf: externalapi.NewHttpActionRuleActionSum(externalapi.HttpAction{
+			Type: externalapi.HttpActionTypeHTTP, ID: a.ID, Body: a.Body, HasSecret: a.Secret != "",
+			Headers: lo.Map(a.Headers, func(h httpspec.Header, _ int) externalapi.AutomationHttpHeader {
 				return externalapi.AutomationHttpHeader{Name: h.Name}
-			})
-		}
-		return out
+			}),
+		})}
 	})
 }
 

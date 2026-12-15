@@ -2342,6 +2342,11 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 			Tag:          a.Tag,
 			AutomationId: siteapi.NilEntityId{Null: true},
 			Headers:      []siteapi.SiteRuleHttpHeader{},
+			// A Member who left is still listed: the console shows them as a Member who left.
+			MembershipIds: []siteapi.EntityId{},
+		}
+		if a.Type == ruleaction.Notify {
+			out.MembershipIds, out.Text = convert.IDs[siteapi.EntityId](a.MembershipIDs), a.Text
 		}
 		if a.Type == ruleaction.Enroll {
 			out.AutomationId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](a.AutomationID))
