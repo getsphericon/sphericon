@@ -344,6 +344,7 @@ model SiteMomentScheduleInput {
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union SiteBroadcastScheduleInput {
   moment: SiteMomentScheduleInput,
+  localTime: LocalTimeScheduleInput,
 }
 
 /** How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134) */

@@ -11329,7 +11329,11 @@ export type SiteBroadcastRevenue = {
 /**
  * What the console schedules a Broadcast by, by `kind` (ADR 0157)
  */
-export type SiteBroadcastScheduleInput = SiteMomentScheduleInput;
+export type SiteBroadcastScheduleInput = ({
+  kind: 'moment';
+} & SiteMomentScheduleInput) | ({
+  kind: 'localTime';
+} & LocalTimeScheduleInput);
 
 /**
  * What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)

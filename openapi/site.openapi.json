@@ -29636,7 +29636,8 @@
             "description": "The local time of day, in whole minutes"
           }
         },
-        "description": "The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take"
+        "description": "The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take",
+        "additionalProperties": false
       },
       "LocalTimeWindowInput": {
         "type": "object",
@@ -35807,12 +35808,16 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/SiteMomentScheduleInput"
+          },
+          {
+            "$ref": "#/components/schemas/LocalTimeScheduleInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "moment": "#/components/schemas/SiteMomentScheduleInput"
+            "moment": "#/components/schemas/SiteMomentScheduleInput",
+            "localTime": "#/components/schemas/LocalTimeScheduleInput"
           }
         },
         "description": "What the console schedules a Broadcast by, by `kind` (ADR 0157)"

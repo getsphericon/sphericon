@@ -12350,6 +12350,49 @@ func (s *LocalTimeSchedule) Validate() error {
 	return nil
 }
 
+func (s *LocalTimeScheduleInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Time.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "time",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s LocalTimeScheduleInputKind) Validate() error {
+	switch s {
+	case "localTime":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s LocalTimeScheduleKind) Validate() error {
 	switch s {
 	case "localTime":
@@ -20455,6 +20498,11 @@ func (s SiteBroadcastScheduleInputSum) Validate() error {
 	switch s.Type {
 	case SiteMomentScheduleInputSiteBroadcastScheduleInputSum:
 		if err := s.SiteMomentScheduleInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case LocalTimeScheduleInputSiteBroadcastScheduleInputSum:
+		if err := s.LocalTimeScheduleInput.Validate(); err != nil {
 			return err
 		}
 		return nil

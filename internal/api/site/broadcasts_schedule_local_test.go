@@ -33,6 +33,25 @@ func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	assert.WithinDuration(t, time.Date(2027, time.January, 15, 14, 30, 0, 0, time.UTC), time.Time(scheduled.Schedule.Value.OneOf.MomentSchedule.At), 0)
 }
 
+// The console schedules a draft for a local time in each Recipient's zone (ADR 0157): the draft reads
+// back the union with the span, 10:00 at UTC+14 to 10:00 at UTC-12.
+func TestSiteScheduleTakesALocalTimeAndReadsItsSpanBack(t *testing.T) {
+	now := time.Date(2026, time.November, 10, 12, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	ctx := t.Context()
+	// test writes: the local-time schedule is the operation under test, and its answer is what is asserted
+	scheduled, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
+		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
+		Schedule: siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(
+			siteapi.LocalTimeScheduleInput{Kind: siteapi.LocalTimeScheduleInputKindLocalTime, Date: time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC), Time: "10:00"})},
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: idStr(fixtures.BroadcastDraftID)})
+
+	require.NoError(t, err)
+	local := scheduled.Schedule.Value.OneOf.LocalTimeSchedule
+	assert.WithinDuration(t, time.Date(2026, time.November, 20, 20, 0, 0, 0, time.UTC), time.Time(local.StartsAt), 0)
+	assert.WithinDuration(t, time.Date(2026, time.November, 21, 22, 0, 0, 0, time.UTC), time.Time(local.EndsAt), 0)
+}
+
 // A Workspace that has set no time zone keeps its clock in UTC (ADR 0057).
 func TestSiteScheduleReadsTheTimeInUTCWhileTheWorkspaceHasNoTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)

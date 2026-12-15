@@ -1458,6 +1458,11 @@ func scheduleLocalIn(s siteapi.SiteBroadcastScheduleInput) string {
 	return string(s.OneOf.SiteMomentScheduleInput.At)
 }
 
+// LocalTimeScheduleIn is the Local-time schedule a console schedule names (ADR 0157), as the module takes it.
+func LocalTimeScheduleIn(l siteapi.LocalTimeScheduleInput) broadcasts.LocalTime {
+	return broadcasts.LocalTime{Date: localcalendar.DateOf(l.Date), Time: string(l.Time)}
+}
+
 // localDateTimeIn is the moment a Sending window is asked about: a local date and time as Schedule
 // takes it, or none for now, which the module reads as empty.
 // localTimeWindowIn is the Local-time schedule a window question is asked for: nil for a moment.

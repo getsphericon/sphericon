@@ -22746,6 +22746,82 @@ func (s *LocalTimeSchedule) SetEndsAt(val Timestamp) {
 	s.EndsAt = val
 }
 
+// The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each
+// Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming
+// the earliest date the time of day can still take.
+// Ref: #/components/schemas/LocalTimeScheduleInput
+type LocalTimeScheduleInput struct {
+	Kind LocalTimeScheduleInputKind `json:"kind"`
+	// The date the local time is on.
+	Date time.Time `json:"date"`
+	// The local time of day, in whole minutes.
+	Time LocalTime `json:"time"`
+}
+
+// GetKind returns the value of Kind.
+func (s *LocalTimeScheduleInput) GetKind() LocalTimeScheduleInputKind {
+	return s.Kind
+}
+
+// GetDate returns the value of Date.
+func (s *LocalTimeScheduleInput) GetDate() time.Time {
+	return s.Date
+}
+
+// GetTime returns the value of Time.
+func (s *LocalTimeScheduleInput) GetTime() LocalTime {
+	return s.Time
+}
+
+// SetKind sets the value of Kind.
+func (s *LocalTimeScheduleInput) SetKind(val LocalTimeScheduleInputKind) {
+	s.Kind = val
+}
+
+// SetDate sets the value of Date.
+func (s *LocalTimeScheduleInput) SetDate(val time.Time) {
+	s.Date = val
+}
+
+// SetTime sets the value of Time.
+func (s *LocalTimeScheduleInput) SetTime(val LocalTime) {
+	s.Time = val
+}
+
+type LocalTimeScheduleInputKind string
+
+const (
+	LocalTimeScheduleInputKindLocalTime LocalTimeScheduleInputKind = "localTime"
+)
+
+// AllValues returns all LocalTimeScheduleInputKind values.
+func (LocalTimeScheduleInputKind) AllValues() []LocalTimeScheduleInputKind {
+	return []LocalTimeScheduleInputKind{
+		LocalTimeScheduleInputKindLocalTime,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s LocalTimeScheduleInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case LocalTimeScheduleInputKindLocalTime:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *LocalTimeScheduleInputKind) UnmarshalText(data []byte) error {
+	switch LocalTimeScheduleInputKind(data) {
+	case LocalTimeScheduleInputKindLocalTime:
+		*s = LocalTimeScheduleInputKindLocalTime
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type LocalTimeScheduleKind string
 
 const (
@@ -47224,6 +47300,7 @@ type SiteBroadcastScheduleInputSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                    SiteBroadcastScheduleInputSumType
 	SiteMomentScheduleInput SiteMomentScheduleInput
+	LocalTimeScheduleInput  LocalTimeScheduleInput
 }
 
 // SiteBroadcastScheduleInputSumType is oneOf type of SiteBroadcastScheduleInputSum.
@@ -47232,11 +47309,17 @@ type SiteBroadcastScheduleInputSumType string
 // Possible values for SiteBroadcastScheduleInputSumType.
 const (
 	SiteMomentScheduleInputSiteBroadcastScheduleInputSum SiteBroadcastScheduleInputSumType = "moment"
+	LocalTimeScheduleInputSiteBroadcastScheduleInputSum  SiteBroadcastScheduleInputSumType = "localTime"
 )
 
 // IsSiteMomentScheduleInput reports whether SiteBroadcastScheduleInputSum is SiteMomentScheduleInput.
 func (s SiteBroadcastScheduleInputSum) IsSiteMomentScheduleInput() bool {
 	return s.Type == SiteMomentScheduleInputSiteBroadcastScheduleInputSum
+}
+
+// IsLocalTimeScheduleInput reports whether SiteBroadcastScheduleInputSum is LocalTimeScheduleInput.
+func (s SiteBroadcastScheduleInputSum) IsLocalTimeScheduleInput() bool {
+	return s.Type == LocalTimeScheduleInputSiteBroadcastScheduleInputSum
 }
 
 // SetSiteMomentScheduleInput sets SiteBroadcastScheduleInputSum to SiteMomentScheduleInput.
@@ -47257,6 +47340,27 @@ func (s SiteBroadcastScheduleInputSum) GetSiteMomentScheduleInput() (v SiteMomen
 func NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum(v SiteMomentScheduleInput) SiteBroadcastScheduleInputSum {
 	var s SiteBroadcastScheduleInputSum
 	s.SetSiteMomentScheduleInput(v)
+	return s
+}
+
+// SetLocalTimeScheduleInput sets SiteBroadcastScheduleInputSum to LocalTimeScheduleInput.
+func (s *SiteBroadcastScheduleInputSum) SetLocalTimeScheduleInput(v LocalTimeScheduleInput) {
+	s.Type = LocalTimeScheduleInputSiteBroadcastScheduleInputSum
+	s.LocalTimeScheduleInput = v
+}
+
+// GetLocalTimeScheduleInput returns LocalTimeScheduleInput and true boolean if SiteBroadcastScheduleInputSum is LocalTimeScheduleInput.
+func (s SiteBroadcastScheduleInputSum) GetLocalTimeScheduleInput() (v LocalTimeScheduleInput, ok bool) {
+	if !s.IsLocalTimeScheduleInput() {
+		return v, false
+	}
+	return s.LocalTimeScheduleInput, true
+}
+
+// NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum returns new SiteBroadcastScheduleInputSum from LocalTimeScheduleInput.
+func NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(v LocalTimeScheduleInput) SiteBroadcastScheduleInputSum {
+	var s SiteBroadcastScheduleInputSum
+	s.SetLocalTimeScheduleInput(v)
 	return s
 }
 

@@ -1831,7 +1831,7 @@ export const zDateTriggerInput = z.strictObject({
 /**
  * The local-time form of a request's schedule (ADR 0157): a date and a time of day reached in each Recipient's time zone. A time that has already come in UTC+14 is a 409 `local_time_passed` naming the earliest date the time of day can still take
  */
-export const zLocalTimeScheduleInput = z.object({
+export const zLocalTimeScheduleInput = z.strictObject({
   kind: z.enum(['localTime']),
   date: z.iso.date(),
   time: zLocalTime
@@ -4133,7 +4133,10 @@ export const zSiteMomentScheduleInput = z.strictObject({
 /**
  * What the console schedules a Broadcast by, by `kind` (ADR 0157)
  */
-export const zSiteBroadcastScheduleInput = zSiteMomentScheduleInput;
+export const zSiteBroadcastScheduleInput = z.discriminatedUnion('kind', [
+  zSiteMomentScheduleInput.extend({ kind: z.literal('moment') }),
+  zLocalTimeScheduleInput.extend({ kind: z.literal('localTime') })
+]);
 
 /**
  * One Report day of the New people report: the Contacts created that day by the door they
