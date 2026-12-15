@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/validationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -150,7 +150,7 @@ func FuzzDisplayName(f *testing.F) {
 	f.Fuzz(func(t *testing.T, s string) {
 		ok := validation.IsDisplayName(s)
 		require.Truef(t, !ok || utf8.ValidString(s), "%q: accepted invalid UTF-8", s)
-		require.Truef(t, !ok || utf8.RuneCountInString(s) <= bounds.UserNameMaxLength, "%q: accepted past the limit", s)
+		require.Truef(t, !ok || utf8.RuneCountInString(s) <= validationbounds.UserNameMaxLength, "%q: accepted past the limit", s)
 		require.Truef(t, !ok || !strings.ContainsFunc(s, unicode.IsControl), "%q: accepted a control character", s)
 		require.Truef(t, !ok || !strings.ContainsFunc(s, func(r rune) bool { return unicode.Is(unicode.Bidi_Control, r) }), "%q: accepted a bidirectional control", s)
 		require.Truef(t, !ok || !strings.ContainsFunc(s, func(r rune) bool { return unicode.In(r, unicode.Zl, unicode.Zp) }), "%q: accepted a line or paragraph separator", s)

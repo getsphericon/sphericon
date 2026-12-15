@@ -19,7 +19,6 @@ package events
 import (
 	"encoding/json"
 	"fmt"
-	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -260,7 +259,7 @@ func setAutomationStep(props map[string]any, sent *automationstep.Sent) *automat
 // IsUnprojected reports whether name is the bus type of events that are not Projected (an Audit
 // entry): a name that is no bus type (a customer's action, a System event's action) is not.
 func IsUnprojected(name string) bool {
-	newEvent, ok := registry[name]
+	newEvent, ok := current().lookup(name)
 	if !ok {
 		return false
 	}
@@ -268,31 +267,20 @@ func IsUnprojected(name string) bool {
 	return !projected
 }
 
-// namesContact is an optional DomainEvent capability of an event without an Event row that names a
+// ContactNamer is an optional DomainEvent capability of an event without an Event row that names a
 // Contact's data: its id or one of its destinations (an SMS or a Telegram observation). A Projected
 // event names its Contact through its projection. Erasure purges the queued jobs of these events
 // alone (PurgeEventJobs): an event that names no Contact (an Invitation, a change of a User's
 // account) keeps its jobs, even when an address in it is a Contact's as well.
-type namesContact interface {
-	namesContact()
+type ContactNamer interface {
+	NamesContact()
 }
-
-// contactEventNames are the names of the events that name a Contact (Projected or namesContact),
-// sorted.
-var contactEventNames = slices.Sorted(func(yield func(string) bool) {
-	for name, newEvent := range registry {
-		ev := newEvent()
-		_, projected := ev.(Projected)
-		_, names := ev.(namesContact)
-		if (projected || names) && !yield(name) {
-			return
-		}
-	}
-})
 
 // NamesContact reports whether the events called name are a Contact's, so Erasure purges their jobs.
 func NamesContact(name string) bool {
-	_, found := slices.BinarySearch(contactEventNames, name)
+	r := current()
+	r.derive()
+	_, found := slices.BinarySearch(r.contacts, name)
 	return found
 }
 
@@ -310,118 +298,6 @@ type observed interface {
 // stays a fresh ULID, independent of that upstream identity.
 type identifiable interface {
 	EventID() string
-}
-
-// registry maps a bus event name to a constructor for its concrete type, so a
-// serialized envelope can be decoded back into the right Go type. All variants
-// are ours and finite — there is no catch-all.
-var registry = map[string]func() DomainEvent{
-	NameWorkspaceCreated:                          func() DomainEvent { return &WorkspaceCreated{} },
-	NameSendingDomainVerified:                     func() DomainEvent { return &SendingDomainVerified{} },
-	NameAutomationCreated:                         func() DomainEvent { return &AutomationCreated{} },
-	NameAutomationPublished:                       func() DomainEvent { return &AutomationPublished{} },
-	NameBroadcastCreated:                          func() DomainEvent { return &BroadcastCreated{} },
-	NameBroadcastSendingStarted:                   func() DomainEvent { return &BroadcastSendingStarted{} },
-	NameTelegramResumeObserved:                    func() DomainEvent { return &TelegramResumeObserved{} },
-	NameTelegramStopObserved:                      func() DomainEvent { return &TelegramStopObserved{} },
-	NameSmsStopObserved:                           func() DomainEvent { return &SmsStopObserved{} },
-	NameSmsStartObserved:                          func() DomainEvent { return &SmsStartObserved{} },
-	NameSmsDestinationUnreachable:                 func() DomainEvent { return &SmsDestinationUnreachable{} },
-	NameSmsOptOutRecorded:                         func() DomainEvent { return &SmsOptOutRecorded{} },
-	NameEmailSuppressionRecorded:                  func() DomainEvent { return &EmailSuppressionRecorded{} },
-	NameSmsSuppressionRecorded:                    func() DomainEvent { return &SmsSuppressionRecorded{} },
-	NameMessageUnsubscribed:                       func() DomainEvent { return &MessageUnsubscribed{} },
-	systemevent.ContactCreated:                    func() DomainEvent { return &ContactCreated{} },
-	systemevent.ContactErased:                     func() DomainEvent { return &ContactErased{} },
-	systemevent.EmailSent:                         func() DomainEvent { return &EmailEngagement{} },
-	systemevent.EmailOpened:                       func() DomainEvent { return &EmailEngagement{} },
-	systemevent.EmailClicked:                      func() DomainEvent { return &EmailEngagement{} },
-	systemevent.EmailUnsubscribed:                 func() DomainEvent { return &EmailEngagement{} },
-	systemevent.EmailDelivered:                    func() DomainEvent { return &EmailDelivery{} },
-	systemevent.EmailDelayed:                      func() DomainEvent { return &EmailDelivery{} },
-	systemevent.EmailDropped:                      func() DomainEvent { return &EmailDelivery{} },
-	systemevent.EmailBounced:                      func() DomainEvent { return &EmailDelivery{} },
-	systemevent.EmailComplained:                   func() DomainEvent { return &EmailDelivery{} },
-	systemevent.MarketingConfirmed:                func() DomainEvent { return &MarketingConfirmed{} },
-	systemevent.SmsConfirmed:                      func() DomainEvent { return &SmsConfirmed{} },
-	NameCollected:                                 func() DomainEvent { return &CollectedEvent{} },
-	systemevent.ContactTagged:                     func() DomainEvent { return &ContactTagChange{} },
-	systemevent.ContactUntagged:                   func() DomainEvent { return &ContactTagChange{} },
-	systemevent.ContactFieldChanged:               func() DomainEvent { return &ContactFieldChanged{} },
-	systemevent.AutomationEnrolled:                func() DomainEvent { return &EnrollmentChange{} },
-	systemevent.AutomationCompleted:               func() DomainEvent { return &EnrollmentChange{} },
-	systemevent.AutomationGoalReached:             func() DomainEvent { return &EnrollmentChange{} },
-	systemevent.AutomationExited:                  func() DomainEvent { return &EnrollmentChange{} },
-	systemevent.TelegramBound:                     func() DomainEvent { return &BindingChange{} },
-	systemevent.TelegramUnbound:                   func() DomainEvent { return &BindingChange{} },
-	systemevent.TelegramReceived:                  func() DomainEvent { return &TelegramReceived{} },
-	systemevent.TelegramSent:                      func() DomainEvent { return &TelegramSent{} },
-	systemevent.TelegramClicked:                   func() DomainEvent { return &TelegramClicked{} },
-	systemevent.TelegramUnsubscribed:              func() DomainEvent { return &TelegramUnsubscribed{} },
-	systemevent.TelegramResubscribed:              func() DomainEvent { return &TelegramResubscribed{} },
-	systemevent.SmsReceived:                       func() DomainEvent { return &SmsReceived{} },
-	systemevent.SmsSent:                           func() DomainEvent { return &SmsSent{} },
-	systemevent.SmsDelivered:                      func() DomainEvent { return &SmsDelivery{} },
-	systemevent.SmsUndelivered:                    func() DomainEvent { return &SmsDelivery{} },
-	systemevent.SmsClicked:                        func() DomainEvent { return &SmsClicked{} },
-	systemevent.SmsUnsubscribed:                   func() DomainEvent { return &SmsUnsubscribed{} },
-	systemevent.EmailResubscribed:                 func() DomainEvent { return &EmailResubscribed{} },
-	systemevent.ContactConsentSuperseded:          func() DomainEvent { return &ConsentSuperseded{} },
-	systemevent.EmailEngagementTrackingGranted:    func() DomainEvent { return &EngagementTrackingGranted{} },
-	systemevent.EmailEngagementTrackingDenied:     func() DomainEvent { return &EngagementTrackingDenied{} },
-	systemevent.SmsEngagementTrackingGranted:      func() DomainEvent { return &EngagementTrackingGranted{} },
-	systemevent.SmsEngagementTrackingDenied:       func() DomainEvent { return &EngagementTrackingDenied{} },
-	systemevent.TelegramEngagementTrackingGranted: func() DomainEvent { return &EngagementTrackingGranted{} },
-	systemevent.TelegramEngagementTrackingDenied:  func() DomainEvent { return &EngagementTrackingDenied{} },
-	NameAttentionOpened:                           func() DomainEvent { return &AttentionChange{} },
-	NameAttentionResolved:                         func() DomainEvent { return &AttentionChange{} },
-	NameAuditEntry:                                func() DomainEvent { return &AuditEntry{} },
-	NameTrackingDomainChanged:                     func() DomainEvent { return &TrackingDomainChanged{} },
-
-	NameUserVerificationRequested:  func() DomainEvent { return &LinkRequested{} },
-	NameUserPasswordResetRequested: func() DomainEvent { return &LinkRequested{} },
-	NameUserEmailChangeRequested:   func() DomainEvent { return &LinkRequested{} },
-	NameUserDeletionRequested:      func() DomainEvent { return &LinkRequested{} },
-	NameUserAddressClaimed:         func() DomainEvent { return &AddressClaimed{} },
-	NameUserSignUpStarted:          func() DomainEvent { return &UserSignUpStarted{} },
-	NameUserSignedUp:               func() DomainEvent { return &UserSignedUp{} },
-	NameUserEmailConfirmed:         func() DomainEvent { return &UserEmailConfirmed{} },
-	NameUserEmailChanged:           func() DomainEvent { return &EmailChanged{} },
-	NameUserPasswordChanged:        func() DomainEvent { return &PasswordChanged{} },
-	NameUserIdentityLinked:         func() DomainEvent { return &IdentityLinked{} },
-	NameUserDeleted:                func() DomainEvent { return &UserDeleted{} },
-	NameUserPasskeyAdded:           func() DomainEvent { return &PasskeyChange{} },
-	NameUserPasskeyRemoved:         func() DomainEvent { return &PasskeyChange{} },
-	NameUserSecondFactorReset:      func() DomainEvent { return &SecondFactorReset{} },
-
-	NameInvitationCreated:                 func() DomainEvent { return &InvitationCreated{} },
-	NameWorkspaceSecondFactorRequired:     func() DomainEvent { return &SecondFactorRequired{} },
-	NameMembershipSecondFactorReminderDue: func() DomainEvent { return &SecondFactorReminderDue{} },
-	NameWorkspaceSuspended:                func() DomainEvent { return &WorkspaceSuspended{} },
-	NameWorkspaceAbuseWarned:              func() DomainEvent { return &AbuseWarned{} },
-	NameJoinDomainLost:                    func() DomainEvent { return &JoinDomainLost{} },
-	NameSendingDomainVerificationLost:     func() DomainEvent { return &SendingDomainVerificationLost{} },
-	NameTrackingDomainReplaced:            func() DomainEvent { return &TrackingDomainReplaced{} },
-	NameTrackingDomainRemoved:             func() DomainEvent { return &TrackingDomainRemoved{} },
-	NameWebhookEndpointDisabled:           func() DomainEvent { return &WebhookEndpointDisabled{} },
-}
-
-// Names are the bus types of every event Decode knows, sorted.
-func Names() []string {
-	return slices.Sorted(maps.Keys(registry))
-}
-
-// Decode reconstructs the typed event from an envelope.
-func Decode(env Envelope) (DomainEvent, error) {
-	newEvent, ok := registry[env.Name]
-	if !ok {
-		return nil, fmt.Errorf("events: unknown event %q", env.Name)
-	}
-	ev := newEvent()
-	if err := json.Unmarshal(env.Data, ev); err != nil {
-		return nil, fmt.Errorf("events: decode %q: %w", env.Name, err)
-	}
-	return ev, nil
 }
 
 // ContactCreated is emitted when a contact is created in a workspace.

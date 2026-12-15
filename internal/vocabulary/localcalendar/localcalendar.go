@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/localcalendarbounds"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -155,8 +155,8 @@ type hhmm struct {
 }
 
 var (
-	localTimePattern     = regexp.MustCompile(bounds.LocalTimePattern)
-	localDateTimePattern = regexp.MustCompile(bounds.LocalDateTimePattern)
+	localTimePattern     = regexp.MustCompile(localcalendarbounds.LocalTimePattern)
+	localDateTimePattern = regexp.MustCompile(localcalendarbounds.LocalDateTimePattern)
 )
 
 // parseLocalTime reads a local time of the contract's shape (LocalTime: HH:MM from 00:00 to
@@ -242,7 +242,7 @@ func NewSchedule(recurrence Recurrence, offsetDays int, localTime string) (Sched
 	if !slices.Contains(Recurrences, recurrence) {
 		errs = append(errs, fmt.Errorf("%w: %q", ErrRecurrence, recurrence))
 	}
-	if offsetDays < bounds.DateOffsetDaysMin || offsetDays > bounds.DateOffsetDaysMax {
+	if offsetDays < localcalendarbounds.DateOffsetDaysMin || offsetDays > localcalendarbounds.DateOffsetDaysMax {
 		errs = append(errs, fmt.Errorf("%w: %d", ErrOffsetDays, offsetDays))
 	}
 	at, err := parseLocalTime(localTime)

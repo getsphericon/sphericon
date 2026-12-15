@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/suspensionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -87,7 +87,7 @@ func (s *Suspender) suspend(ctx context.Context, workspaceID int64, in SuspendIn
 	if err := by.validate(); err != nil {
 		return false, err
 	}
-	if utf8.RuneCountInString(reason) < bounds.SuspensionReasonMinLength {
+	if utf8.RuneCountInString(reason) < suspensionbounds.ReasonMinLength {
 		return false, ErrReasonRequired
 	}
 	changed := false

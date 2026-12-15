@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -119,8 +119,8 @@ func Inspect(data []byte) (File, error) {
 	if err != nil {
 		return File{}, unparsable(err)
 	}
-	if len(header) > bounds.ContactImportColumnsMaxItems {
-		return File{}, ErrTooManyColumns.Args(map[string]any{"Max": bounds.ContactImportColumnsMaxItems})
+	if len(header) > contactimportbounds.ColumnsMaxItems {
+		return File{}, ErrTooManyColumns.Args(map[string]any{"Max": contactimportbounds.ColumnsMaxItems})
 	}
 	f.Header = header
 	for {

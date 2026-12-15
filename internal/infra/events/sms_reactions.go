@@ -81,8 +81,8 @@ func (*SmsSuppressionRecorded) EventVersion() int            { return 1 }
 func (e *SmsSuppressionRecorded) Workspace() int64           { return e.WorkspaceID }
 func (e *SmsSuppressionRecorded) ObservationTime() time.Time { return e.ObservedAt }
 
-func (*SmsStopObserved) namesContact()           {}
-func (*SmsStartObserved) namesContact()          {}
-func (*SmsDestinationUnreachable) namesContact() {}
-func (*SmsOptOutRecorded) namesContact()         {}
-func (*SmsSuppressionRecorded) namesContact()    {}
+func (*SmsStopObserved) NamesContact()           {}
+func (*SmsStartObserved) NamesContact()          {}
+func (*SmsDestinationUnreachable) NamesContact() {}
+func (*SmsOptOutRecorded) NamesContact()         {}
+func (*SmsSuppressionRecorded) NamesContact()    {}

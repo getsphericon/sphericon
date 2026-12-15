@@ -1,6 +1,6 @@
 package events
 
-// keptOnErasure is an optional capability of a Projected event whose Event row a Contact's Erasure
+// ErasureKept is an optional capability of a Projected event whose Event row a Contact's Erasure
 // keeps as an anonymous row (ADR 0021), without the Contact, its destination and its personal
 // properties: email's and the other Channels' delivery facts, which the deliverability and
 // engagement figures count. Every other Event is deleted: a customer's own (tracked, not ours to
@@ -12,36 +12,28 @@ package events
 // ones are kept like their email twins, and contact.consent_superseded like an unsubscribe. An
 // Engagement tracking refusal is kept like an unsubscribe and its grant deleted like a
 // Confirmation's proof (ADR 0120).
-type keptOnErasure interface {
-	keptOnErasure()
+type ErasureKept interface {
+	KeptOnErasure()
 }
 
-func (*ContactCreated) keptOnErasure()           {}
-func (*EmailEngagement) keptOnErasure()          {}
-func (*EmailDelivery) keptOnErasure()            {}
-func (*BindingChange) keptOnErasure()            {}
-func (*TelegramSent) keptOnErasure()             {}
-func (*TelegramClicked) keptOnErasure()          {}
-func (*TelegramUnsubscribed) keptOnErasure()     {}
-func (*SmsSent) keptOnErasure()                  {}
-func (*SmsDelivery) keptOnErasure()              {}
-func (*SmsClicked) keptOnErasure()               {}
-func (*SmsUnsubscribed) keptOnErasure()          {}
-func (*ConsentSuperseded) keptOnErasure()        {}
-func (*EngagementTrackingDenied) keptOnErasure() {}
-
-// keptOnErasureActions are the actions whose Events a Contact's Erasure keeps (keptOnErasure).
-var keptOnErasureActions = func() map[string]bool {
-	kept := map[string]bool{}
-	for name, newEvent := range registry {
-		_, ok := newEvent().(keptOnErasure)
-		kept[name] = ok
-	}
-	return kept
-}()
+func (*ContactCreated) KeptOnErasure()           {}
+func (*EmailEngagement) KeptOnErasure()          {}
+func (*EmailDelivery) KeptOnErasure()            {}
+func (*BindingChange) KeptOnErasure()            {}
+func (*TelegramSent) KeptOnErasure()             {}
+func (*TelegramClicked) KeptOnErasure()          {}
+func (*TelegramUnsubscribed) KeptOnErasure()     {}
+func (*SmsSent) KeptOnErasure()                  {}
+func (*SmsDelivery) KeptOnErasure()              {}
+func (*SmsClicked) KeptOnErasure()               {}
+func (*SmsUnsubscribed) KeptOnErasure()          {}
+func (*ConsentSuperseded) KeptOnErasure()        {}
+func (*EngagementTrackingDenied) KeptOnErasure() {}
 
 // KeptOnErasure reports whether a Contact's Erasure keeps an Event of action as an anonymous row
-// (keptOnErasure) rather than deleting it; a customer's own action is never kept.
+// (ErasureKept) rather than deleting it; a customer's own action is never kept.
 func KeptOnErasure(action string) bool {
-	return keptOnErasureActions[action]
+	r := current()
+	r.derive()
+	return r.kept[action]
 }

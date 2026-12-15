@@ -10,7 +10,7 @@ import (
 	enthold "github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/holdbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
@@ -61,20 +61,20 @@ var (
 // credentials, and an expiry that is not ahead of now or further than maxExpiry from it.
 func (in Input) check(now time.Time, maxExpiry time.Duration) error {
 	if err := validation.Length(fieldname.ReasonCode, in.ReasonCode,
-		bounds.HoldReasonCodeMinLength, bounds.HoldReasonCodeMaxLength); err != nil {
+		holdbounds.ReasonCodeMinLength, holdbounds.ReasonCodeMaxLength); err != nil {
 		return err
 	}
-	if err := validation.Pattern(fieldname.ReasonCode, in.ReasonCode, bounds.HoldReasonCodePattern); err != nil {
+	if err := validation.Pattern(fieldname.ReasonCode, in.ReasonCode, holdbounds.ReasonCodePattern); err != nil {
 		return err
 	}
-	if err := validation.Length(fieldname.Message, in.Message, bounds.HoldMessageMinLength, bounds.HoldMessageMaxLength); err != nil {
+	if err := validation.Length(fieldname.Message, in.Message, holdbounds.MessageMinLength, holdbounds.MessageMaxLength); err != nil {
 		return err
 	}
 	if in.ActionURL != nil {
-		if err := validation.MaxLength(fieldname.ActionURL, *in.ActionURL, bounds.HoldActionURLMaxLength); err != nil {
+		if err := validation.MaxLength(fieldname.ActionURL, *in.ActionURL, holdbounds.ActionURLMaxLength); err != nil {
 			return err
 		}
-		if err := validation.Pattern(fieldname.ActionURL, *in.ActionURL, bounds.HoldActionURLPattern); err != nil {
+		if err := validation.Pattern(fieldname.ActionURL, *in.ActionURL, holdbounds.ActionURLPattern); err != nil {
 			return err
 		}
 		if u, err := url.Parse(*in.ActionURL); err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {

@@ -64,5 +64,5 @@ func (e *TelegramResumeObserved) Workspace() int64           { return e.Workspac
 func (e *TelegramResumeObserved) EventID() string            { return e.DedupID }
 func (e *TelegramResumeObserved) ObservationTime() time.Time { return e.ObservedAt }
 
-func (*TelegramStopObserved) namesContact()   {}
-func (*TelegramResumeObserved) namesContact() {}
+func (*TelegramStopObserved) NamesContact()   {}
+func (*TelegramResumeObserved) NamesContact() {}

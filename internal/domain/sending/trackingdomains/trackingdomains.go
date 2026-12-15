@@ -40,7 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/trackingdomainbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -327,7 +327,7 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 		return nil, ErrOff
 	}
 	raw = strings.TrimSpace(raw)
-	if err := validation.MinLength("host", raw, bounds.TrackingDomainHostMinLength); err != nil {
+	if err := validation.MinLength("host", raw, trackingdomainbounds.HostMinLength); err != nil {
 		return nil, err
 	}
 	host, ok := CanonicalHost(raw)

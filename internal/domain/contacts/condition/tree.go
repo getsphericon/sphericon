@@ -13,7 +13,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/conditionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -460,7 +460,7 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 		if t.Days == nil {
 			return nil, errors.New("withinLast test days is required")
 		}
-		if err := validation.Min(fieldname.Days, *t.Days, bounds.ConditionWithinDaysMin); err != nil {
+		if err := validation.Min(fieldname.Days, *t.Days, conditionbounds.WithinDaysMin); err != nil {
 			return nil, boundError{err}
 		}
 		return withinLastTest{days: *t.Days}, nil
@@ -484,14 +484,14 @@ func decodeEvent(l entry) (node, error) {
 		return nil, errors.New("event leaf times is required")
 	}
 	times := *l.Times
-	if err := validation.Min(fieldname.Times, times, bounds.ConditionEventTimesMin); err != nil {
+	if err := validation.Min(fieldname.Times, times, conditionbounds.EventTimesMin); err != nil {
 		return nil, boundError{err}
 	}
 	if times < count.least {
 		return nil, fmt.Errorf("%s takes times of %d or more, got %d", l.Operator, count.least, times)
 	}
 	if l.WithinDays != nil {
-		if err := validation.Min(fieldname.WithinDays, *l.WithinDays, bounds.ConditionWithinDaysMin); err != nil {
+		if err := validation.Min(fieldname.WithinDays, *l.WithinDays, conditionbounds.WithinDaysMin); err != nil {
 			return nil, boundError{err}
 		}
 	}

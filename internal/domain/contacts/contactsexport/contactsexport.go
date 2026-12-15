@@ -22,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactsexportbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -122,7 +122,7 @@ func normalise(cols []Column) ([]Column, error) {
 		seen[c] = true
 		out = append(out, c)
 	}
-	if len(out) < bounds.ContactCsvExportColumnsMinItems {
+	if len(out) < contactsexportbounds.ContactCsvExportColumnsMinItems {
 		return nil, ErrNoColumns
 	}
 	return out, nil

@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -267,7 +267,7 @@ func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd,
 			return tryEnded, fmt.Errorf("read the file of import %d: %w", imp.ID, err)
 		}
 		pending = append(pending, rec)
-		if len(pending) < bounds.ContactBatchMaxItems {
+		if len(pending) < contactbounds.BatchMaxItems {
 			continue
 		}
 		if stop, err := flush(); err != nil || stop {
