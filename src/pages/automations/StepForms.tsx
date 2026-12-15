@@ -1,5 +1,6 @@
 import {
   ActionIcon,
+  Box,
   Button,
   Fieldset,
   Group,
@@ -190,27 +191,39 @@ export function HttpForm({
                   m={0}
                   aria-label={t(($) => $.httpHeaders.rowNumbered, { number: row + 1 })}
                 >
-                  <Group align="flex-end" wrap="nowrap">
+                  {/* Top-aligned, so a description or an error under one field moves no other;
+                      Remove stands beside the input it ends the row with (Mantine's
+                      inputContainer), under the label and over its error. */}
+                  <Group align="flex-start" wrap="nowrap">
                     <form.AppField name={`headers[${row}].name`}>
-                      {(field) => <field.TextField label={t(($) => $.httpHeaders.nameLabel)} />}
+                      {(field) => (
+                        <field.TextField flex={1} label={t(($) => $.httpHeaders.nameLabel)} />
+                      )}
                     </form.AppField>
                     <form.AppField name={`headers[${row}].value`}>
                       {(field) => (
                         <field.PasswordField
+                          flex={1}
                           label={t(($) => $.httpHeaders.valueLabel)}
                           description={
                             stored && value === '' ? t(($) => $.httpHeaders.keepHint) : undefined
                           }
+                          inputContainer={(input) => (
+                            <Group gap="xs" wrap="nowrap">
+                              <Box flex={1}>{input}</Box>
+                              <ActionIcon
+                                size="input-sm"
+                                variant="subtle"
+                                aria-label={t(($) => $.httpHeaders.remove)}
+                                onClick={() => headers.removeValue(row)}
+                              >
+                                <IconTrash size={16} />
+                              </ActionIcon>
+                            </Group>
+                          )}
                         />
                       )}
                     </form.AppField>
-                    <ActionIcon
-                      variant="subtle"
-                      aria-label={t(($) => $.httpHeaders.remove)}
-                      onClick={() => headers.removeValue(row)}
-                    >
-                      <IconTrash size={16} />
-                    </ActionIcon>
                   </Group>
                 </Fieldset>
               ))}
@@ -325,7 +338,7 @@ function WaitUntilForm({ step, onEdit }: StepFormProps<'wait_until'>) {
 
   return (
     <Stack>
-      <Input.Wrapper label={t(($) => $.automations.waitUntilFormLabel)}>
+      <Input.Wrapper withBlockChildren label={t(($) => $.automations.waitUntilFormLabel)}>
         <SegmentedControl
           display="flex"
           data={WAIT_UNTIL_FORMS.map((form) => ({ value: form, label: forms[form] }))}

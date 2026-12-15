@@ -3,12 +3,18 @@ package analyticsreport
 import (
 	"context"
 
+	"time"
+
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -54,12 +60,14 @@ type OverviewChannel struct {
 }
 
 // ChannelFigures is what every Channel has of a period: Sent, every message sent through a
-// surface; Tracked and Clicked, its send cohort (ADR 0120) with ClickRate clicked over tracked; and
-// Unsubscribed, the Channel's <channel>.unsubscribed Events.
+// surface; Tracked and Clicked, its send cohort (ADR 0120) with ClickRate clicked over tracked;
+// Unsubscribed, the Channel's <channel>.unsubscribed Events; and RevenuePerRecipient, what the send
+// cohort earned over its tracked messages (ADR 0262).
 type ChannelFigures struct {
 	Sent, Tracked, Clicked int
 	ClickRate              float32
 	Unsubscribed           int
+	RevenuePerRecipient    orders.PerRecipient
 }
 
 // ChannelPoint is one Report day of a Channel's row: every message sent on it and the cohort's
@@ -103,7 +111,7 @@ func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, w Window) (*Overv
 	if err != nil {
 		return nil, err
 	}
-	rows, err := channelRows(ctx, s, days)
+	rows, err := m.channelRows(ctx, s, days)
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +133,7 @@ func periodOf(ctx context.Context, s *ent.Scoped, w reportday.Window) (Period, e
 // in the period just before it. A Channel with none of them has no row, so the table is not padded
 // with zeros; one that stopped sending, or whose Integrations are gone, keeps its row while what it
 // sent is in either period, so the previous totals count its sends.
-func channelRows(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]OverviewChannel, error) {
+func (m *UseCase) channelRows(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]OverviewChannel, error) {
 	var live []channels.Channel
 	err := s.Integration().Query().Where(integrations.Live()).Select(integration.FieldChannel).Scan(ctx, &live)
 	if err != nil {
@@ -153,20 +161,54 @@ func channelRows(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]O
 		if now.sent == 0 && then.sent == 0 && !lo.Contains(live, ch) {
 			continue
 		}
+		earnedNow, err := m.cohortPerRecipient(ctx, s, ch, days)
+		if err != nil {
+			return nil, err
+		}
+		earnedThen, err := m.cohortPerRecipient(ctx, s, ch, days.Previous())
+		if err != nil {
+			return nil, err
+		}
 		rows = append(rows, OverviewChannel{
 			Channel:  ch,
-			Current:  figuresOf(now, left.Current[unsubscribes[i]]),
-			Previous: figuresOf(then, left.Previous[unsubscribes[i]]),
+			Current:  figuresOf(now, left.Current[unsubscribes[i]], earnedNow),
+			Previous: figuresOf(then, left.Previous[unsubscribes[i]], earnedThen),
 			Series:   dailySeries(days, split.Current, channelPoint),
 		})
 	}
 	return rows, nil
 }
 
-func figuresOf(shared sends, unsubscribed int) ChannelFigures {
+// cohortPerRecipient is the Revenue per recipient of the Channel ch's send cohort of the window w
+// (ADR 0262): the revenue credited to clicks of its tracked Broadcast and Automation messages sent
+// in w, whenever its Movements are dated, over the same messages, both sides selected by the one
+// list of predicates, as an Automation's period is (ADR 0191). The tracked messages are the row's
+// Tracked; their last send time closes the credit.
+func (m *UseCase) cohortPerRecipient(ctx context.Context, s *ent.Scoped, ch channels.Channel, w reportday.Window) (orders.PerRecipient, error) {
+	cohort := []predicate.OutboundMessage{marketingOn(ch), outboundmessage.SentAtGTE(w.Since), outboundmessage.SentAtLT(w.Until)}
+	var rows []struct {
+		Count  int        `json:"count"`
+		SentAt *time.Time `json:"sent_at"`
+	}
+	err := s.OutboundMessage().Query().
+		Where(outboundmessages.SentTracked()).
+		Where(cohort...).
+		Aggregate(ent.Count(), ent.As(ent.Max(outboundmessage.FieldSentAt), "sent_at")).
+		Scan(ctx, &rows)
+	if err != nil {
+		return orders.PerRecipient{}, err
+	}
+	var tracked orders.Tracked
+	if len(rows) > 0 {
+		tracked = orders.Tracked{Messages: rows[0].Count, LastSentAt: rows[0].SentAt}
+	}
+	return m.revenues.CohortPerRecipient(ctx, s, outboundmessages.CreditedToSentTracked(cohort...), tracked)
+}
+
+func figuresOf(shared sends, unsubscribed int, earned orders.PerRecipient) ChannelFigures {
 	return ChannelFigures{
 		Sent: shared.sent, Tracked: shared.cohort.Tracked, Clicked: shared.cohort.Clicked,
-		ClickRate: shared.cohort.ClickRate, Unsubscribed: unsubscribed,
+		ClickRate: shared.cohort.ClickRate, Unsubscribed: unsubscribed, RevenuePerRecipient: earned,
 	}
 }
 
@@ -178,9 +220,9 @@ func channelPoint(day string, rows []ChannelRow) ChannelPoint {
 // totalsOf sums the rows' counts, so the totals row adds up to the rows the table shows.
 func totalsOf(rows []OverviewChannel) Totals {
 	var out Totals
-	for _, r := range rows {
-		out.Current = out.Current.plus(r.Current)
-		out.Previous = out.Previous.plus(r.Previous)
+	for i := range rows {
+		out.Current = out.Current.plus(rows[i].Current)
+		out.Previous = out.Previous.plus(rows[i].Previous)
 	}
 	return out
 }

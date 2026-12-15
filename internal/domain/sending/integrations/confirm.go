@@ -11,14 +11,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
-// ConfirmSubscription performs a Preset's confirm action: it fetches the URL the
-// provider asked to be fetched, through the module's Confirmer. The engine has already
+// ConfirmSubscription performs an adapter's confirm action: it fetches the URL the
+// provider asked to be fetched, through the module's Confirmer. The adapter has already
 // refused a URL the provider's own rules do not allow (SNS: an https SNS host only).
 func (m *Module) ConfirmSubscription(ctx context.Context, url string) error {
 	return m.confirm.Confirm(ctx, url)
 }
 
-// Confirmer performs a Preset's confirm action on a URL the engine has already checked.
+// Confirmer performs an adapter's confirm action on a URL the adapter has already checked.
 type Confirmer interface {
 	Confirm(ctx context.Context, url string) error
 }

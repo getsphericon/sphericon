@@ -15,10 +15,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// readInto decodes the Integration as read into a write's input: what the console sends back.
+// readInto decodes the Integration as read into a write's input: what the console sends back. The
+// inbound adapter is left out: the console rebuilds it from its settings, since a read says which
+// secrets are set and a write takes their values (or a blank, which keeps the stored one).
 func readInto(t *testing.T, row *siteapi.SiteIntegrationResource, in json.Unmarshaler) {
 	t.Helper()
 	data, err := row.MarshalJSON()
+	require.NoError(t, err)
+	var fields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(data, &fields))
+	delete(fields, "inbound")
+	data, err = json.Marshal(fields)
 	require.NoError(t, err)
 	require.NoError(t, in.UnmarshalJSON(data))
 }
@@ -61,8 +68,9 @@ func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.False(t, updated.Enabled)
-		assert.Equal(t, []string{"auth_token"}, updated.SecretsSet)
-		assert.Empty(t, updated.SecretsRetiring, "nothing rotated")
+		inbound := twilioInboundOf(t, updated)
+		assert.Equal(t, []siteapi.TwilioSecret{siteapi.TwilioSecretAuthToken}, inbound.SecretsSet)
+		assert.Empty(t, inbound.SecretsRetiring, "nothing rotated")
 	})
 }
 
@@ -125,7 +133,8 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 	assert.True(t, sms.IsDefault, "the first SMS Integration is the default")
 
 	t.Run("an account sending with its Auth Token signs its callbacks with it", func(t *testing.T) {
-		assert.Equal(t, []string{"auth_token"}, sms.SecretsSet)
+		inbound := twilioInboundOf(t, sms)
+		assert.Equal(t, []siteapi.TwilioSecret{siteapi.TwilioSecretAuthToken}, inbound.SecretsSet)
 		status := url.Values{
 			"MessageSid": {"SM0123"}, "MessageStatus": {"delivered"}, "To": {"+14155552671"},
 			"From": {testhelper.TwilioNumber}, "AccountSid": {account.SID},

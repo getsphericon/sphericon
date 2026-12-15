@@ -36,6 +36,7 @@ import type {
   SiteRuleResource,
   SiteWorkspaceResource,
 } from '../generated/site/types.gen.ts'
+import { InboundAdapterName } from '../generated/site/types.gen.ts'
 import { StaffPermission } from '../generated/staff/types.gen.ts'
 import type { StaffLicense, StaffMeResource } from '../generated/staff/types.gen.ts'
 
@@ -367,10 +368,13 @@ export function emailIntegration(
       password: '',
       fromName: '',
     },
-    preset: null,
-    params: {},
-    secretsSet: [],
-    secretsRetiring: [],
+    inbound: null,
+    inboundAdapters: [
+      InboundAdapterName.SES,
+      InboundAdapterName.POSTMARK,
+      InboundAdapterName.MAILGUN,
+      InboundAdapterName.GENERIC,
+    ],
     revision: 1,
     hookUrl: `https://app.test/hooks/omik_${id}`,
     discardedAt: null,
@@ -672,7 +676,7 @@ const ATTENTION_SUBJECT_TYPE = {
   scheduledBroadcastOverSendCap: 'broadcast',
   integrationProviderProbation: 'integration',
   integrationProviderSandbox: 'integration',
-  integrationNoPreset: 'integration',
+  integrationNoInboundAdapter: 'integration',
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhookEndpoint',

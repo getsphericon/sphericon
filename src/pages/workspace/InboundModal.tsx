@@ -1,12 +1,6 @@
-import { Alert, Button, Group, Input, Modal, Stack, Text } from '@mantine/core'
-import type CoreForm from '@rjsf/core'
-import { Form } from '@rjsf/mantine'
-import { customizeValidator } from '@rjsf/validator-ajv8'
+import { Alert, Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import ajvFormats from 'ajv-formats'
-import { Ajv2020 } from 'ajv/dist/2020.js'
-import { useRef } from 'react'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -15,7 +9,7 @@ import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { refusalsOf, refusedBy } from '../../forms/refusals.ts'
+import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -23,35 +17,78 @@ import {
   siteIntegrationsGetOptions,
   siteIntegrationsRegenerateKeyMutation,
   siteIntegrationsUpdateMutation,
-  sitePresetsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import { GenericReport } from '../../generated/site/types.gen.ts'
+import type {
+  InboundAdapterName,
+  SiteInbound,
+  SiteInboundInput,
+  SiteIntegrationResource,
+} from '../../generated/site/types.gen.ts'
 import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useIntegrationGone } from './integrationGone.ts'
-import { formSchema, formUi, paramErrors } from './presetParams.ts'
-import type { PresetParams } from './presetParams.ts'
 
-// A Preset's params are full JSON Schema 2020-12 (a custom Preset may use any of it), so the form
-// validates by an Ajv of that draft, set up as rjsf sets up its own, `format`s included
-// (ajv-formats, called by `.default`: under nodenext its default import is the CommonJS module).
-// The server stays the authority: its refusal lands on the fields too.
-const validator = customizeValidator<PresetParams>({
-  extenderFn: () =>
-    ajvFormats.default(
-      new Ajv2020({ allErrors: true, multipleOfPrecision: 8, strict: false, verbose: true }),
-    ),
-})
-
-// The Integration as the form holds it: the update's input, which the read is (ADR 0206). Its
-// params are read without their secrets, and a secret left blank keeps the stored one.
+// The Integration as the form holds it: the update's input, which the read is (ADR 0206). The
+// adapter's secrets are read blank, and a secret left blank keeps the stored one.
 type InboundValues = z.input<typeof zSiteUpdateIntegrationInput>
 
-// The inbound side of the Integration as read (ADR 0037): its hook URL with the operations on it,
-// and the Preset its provider callbacks are read with, with that Preset's params in a form
-// generated from the Preset's schema (ADR 0066). A Telegram bot's and a Twilio account's Preset is
-// fixed; a Twilio Auth Token is a param to rotate here. A Save the server accepts closes the modal.
+type Adapter = SiteInboundInput['adapter']
+type SesForm = Extract<SiteInboundInput, { adapter: 'ses' }>['form']['form']
+
+// What a form of SES's callbacks newly chosen starts from, as blank as an adapter's.
+const BLANK_SES_FORM = {
+  sns: () => ({ form: 'sns', topic: '' }),
+  eventPublishing: () => ({ form: 'eventPublishing', user: '', secret: '' }),
+} satisfies Record<SesForm, () => Extract<SiteInboundInput, { adapter: 'ses' }>['form']>
+
+// What an adapter newly chosen starts from: its settings blank. No setting of another adapter
+// carries over, and a secret is required. A table keyed by every adapter the contract names, so
+// one it adds fails to compile until it has its blank.
+const BLANK = {
+  ses: () => ({ adapter: 'ses', form: BLANK_SES_FORM.sns() }),
+  postmark: () => ({ adapter: 'postmark', user: '', secret: '' }),
+  mailgun: () => ({ adapter: 'mailgun', signingKey: '' }),
+  twilio: () => ({ adapter: 'twilio', authToken: '' }),
+  generic: () => ({ adapter: 'generic', secret: '', reports: [] }),
+  telegram: () => ({ adapter: 'telegram' }),
+} satisfies Record<Adapter, () => SiteInboundInput>
+
+// The secrets the saved adapter reads as rotating, which the form's alert names.
+function retiringOf(saved: SiteInbound | null): readonly string[] {
+  switch (saved?.adapter) {
+    case 'ses':
+      return saved.form.form === 'eventPublishing' ? saved.form.secretsRetiring : []
+    case 'postmark':
+    case 'mailgun':
+    case 'twilio':
+    case 'generic':
+      return saved.secretsRetiring
+    case 'telegram':
+    case undefined:
+      break
+  }
+  return []
+}
+
+// The words of the modal that a Telegram bot's differ in.
+function useInboundTexts(telegram: boolean) {
+  const { t } = useTranslation()
+  return {
+    description: telegram
+      ? t(($) => $.settings.integrations.inbound.telegramDescription)
+      : t(($) => $.settings.integrations.inbound.description),
+    regenerateConfirm: telegram
+      ? t(($) => $.settings.integrations.inbound.telegramRegenerateConfirm)
+      : t(($) => $.settings.integrations.inbound.regenerateConfirm),
+  }
+}
+
+// The inbound side of the Integration as read (ADR 0254): its hook URL with the operations on it,
+// and the Inbound adapter its provider callbacks are read with. A Telegram bot's and a Twilio
+// account's adapter are fixed; a Twilio Auth Token is a setting of its adapter to rotate here. A
+// Save the server accepts closes the modal.
 function InboundForm({
   workspaceId,
   id,
@@ -66,10 +103,8 @@ function InboundForm({
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
   const telegram = data.provider === 'telegram'
-  const fixed = telegram || data.provider === 'twilio'
-  const presetsQuery = useQuery({ ...sitePresetsListOptions(), enabled: !telegram })
-  // The generated params form, which validates its own fields when the Save is tried.
-  const paramsForm = useRef<CoreForm<PresetParams>>(null)
+  // The read is the write's shape: its secrets are blank and its secretsSet and secretsRetiring
+  // are taken and ignored by a write.
   const values: InboundValues = data
   const form = useAppForm({
     defaultValues: values,
@@ -111,19 +146,203 @@ function InboundForm({
   })
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const preset = useSelector(form.store, (state) => state.values.preset ?? null)
+  const held = useSelector(form.store, (state) => state.values.inbound ?? null)
+  const adapters = data.inboundAdapters
   const busy = changed || mutation.isPending || retire.isPending || regenerate.isPending
-  const presets = presetsQuery.data ?? []
-  const selected = presets.find((p) => p.name === preset)
-  // Only the stored Preset's secrets have a stored value to keep; no secret carries over.
-  const saved = new Set(selected?.name === data.preset ? data.secretsSet : [])
+  const saved = data.inbound
+  const retiring = retiringOf(saved)
+  const texts = useInboundTexts(telegram)
+
+  // A secret the saved adapter holds says a blank keeps it and a new one starts a rotation; one of
+  // another adapter (or form) is not stored, and is required.
+  const secretProps = (stored: boolean) =>
+    stored
+      ? {
+          placeholder: t(($) => $.settings.integrations.inbound.secretKeep),
+          description: t(($) => $.settings.integrations.inbound.secretRotates),
+        }
+      : { required: true }
+  const adapterLabels = {
+    ses: t(($) => $.settings.integrations.inbound.adapterSes),
+    postmark: t(($) => $.settings.integrations.inbound.adapterPostmark),
+    mailgun: t(($) => $.settings.integrations.inbound.adapterMailgun),
+    twilio: t(($) => $.settings.integrations.inbound.adapterTwilio),
+    generic: t(($) => $.settings.integrations.inbound.adapterGeneric),
+    telegram: t(($) => $.settings.integrations.inbound.adapterTelegram),
+  } satisfies Record<InboundAdapterName, string>
+  const sesFormLabels = {
+    sns: t(($) => $.settings.integrations.inbound.sesFormSns),
+    eventPublishing: t(($) => $.settings.integrations.inbound.sesFormEventPublishing),
+  } satisfies Record<SesForm, string>
+  const reportLabels = {
+    complaint: t(($) => $.settings.integrations.inbound.genericReportComplaint),
+    delivery: t(($) => $.settings.integrations.inbound.genericReportDelivery),
+  } satisfies Record<GenericReport, string>
+
+  // The fields of SES's form the form holds.
+  const sesFields = (ses: Extract<SiteInboundInput, { adapter: 'ses' }>) => {
+    switch (ses.form.form) {
+      case 'sns':
+        return (
+          <form.AppField name="inbound.form.topic">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.settings.integrations.inbound.sesTopic)}
+                description={t(($) => $.settings.integrations.inbound.sesTopicHint)}
+                placeholder="arn:aws:sns:eu-west-1:123456789012:ses-events"
+                required
+              />
+            )}
+          </form.AppField>
+        )
+      case 'eventPublishing':
+        return (
+          <>
+            <form.AppField name="inbound.form.user">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.inbound.sesUser)}
+                  description={t(($) => $.settings.integrations.inbound.sesUserHint)}
+                  required
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="inbound.form.secret">
+              {(field) => (
+                <field.PasswordField
+                  label={t(($) => $.settings.integrations.inbound.sesSecret)}
+                  description={t(($) => $.settings.integrations.inbound.sesSecretHint)}
+                  {...secretProps(
+                    saved?.adapter === 'ses' &&
+                      saved.form.form === 'eventPublishing' &&
+                      saved.form.secretsSet.includes('secret'),
+                  )}
+                />
+              )}
+            </form.AppField>
+          </>
+        )
+    }
+    return null
+  }
+
+  // The fields of the adapter the form holds.
+  const adapterFields = () => {
+    switch (held?.adapter) {
+      case 'ses':
+        return (
+          <>
+            <form.AppField name="inbound.form">
+              {(field) => (
+                <field.SelectOfField<typeof held.form>
+                  label={t(($) => $.settings.integrations.inbound.sesForm)}
+                  data={Object.entries(sesFormLabels).map(([value, label]) => ({ value, label }))}
+                  toOption={(value) => value.form}
+                  // A newly chosen form starts blank: nothing of the other carries over.
+                  fromOption={(option) =>
+                    option === 'eventPublishing'
+                      ? BLANK_SES_FORM.eventPublishing()
+                      : BLANK_SES_FORM.sns()
+                  }
+                  allowDeselect={false}
+                />
+              )}
+            </form.AppField>
+            {sesFields(held)}
+          </>
+        )
+      case 'postmark':
+        return (
+          <>
+            <form.AppField name="inbound.user">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.inbound.postmarkUser)}
+                  description={t(($) => $.settings.integrations.inbound.postmarkUserHint)}
+                  required
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="inbound.secret">
+              {(field) => (
+                <field.PasswordField
+                  label={t(($) => $.settings.integrations.inbound.postmarkSecret)}
+                  {...secretProps(
+                    saved?.adapter === 'postmark' && saved.secretsSet.includes('secret'),
+                  )}
+                />
+              )}
+            </form.AppField>
+          </>
+        )
+      case 'mailgun':
+        return (
+          <form.AppField name="inbound.signingKey">
+            {(field) => (
+              <field.PasswordField
+                label={t(($) => $.settings.integrations.inbound.mailgunSigningKey)}
+                description={t(($) => $.settings.integrations.inbound.mailgunSigningKeyHint)}
+                {...secretProps(
+                  saved?.adapter === 'mailgun' && saved.secretsSet.includes('signingKey'),
+                )}
+              />
+            )}
+          </form.AppField>
+        )
+      case 'twilio':
+        return (
+          <form.AppField name="inbound.authToken">
+            {(field) => (
+              <field.PasswordField
+                label={t(($) => $.settings.integrations.fields.authToken)}
+                description={t(($) => $.settings.integrations.fields.authTokenHint)}
+                {...secretProps(
+                  saved?.adapter === 'twilio' && saved.secretsSet.includes('authToken'),
+                )}
+              />
+            )}
+          </form.AppField>
+        )
+      case 'generic':
+        return (
+          <>
+            <form.AppField name="inbound.secret">
+              {(field) => (
+                <field.PasswordField
+                  label={t(($) => $.settings.integrations.inbound.genericSecret)}
+                  description={t(($) => $.settings.integrations.inbound.genericSecretHint)}
+                  placeholder="whsec_…"
+                  {...secretProps(
+                    saved?.adapter === 'generic' && saved.secretsSet.includes('secret'),
+                  )}
+                />
+              )}
+            </form.AppField>
+            <form.AppField name="inbound.reports">
+              {(field) => (
+                <field.MultiSelectField
+                  label={t(($) => $.settings.integrations.inbound.genericReports)}
+                  description={t(($) => $.settings.integrations.inbound.genericReportsHint)}
+                  data={Object.values(GenericReport).map((kind) => ({
+                    value: kind,
+                    label: reportLabels[kind],
+                  }))}
+                />
+              )}
+            </form.AppField>
+          </>
+        )
+      case 'telegram':
+      case undefined:
+        break
+    }
+    return null
+  }
 
   const onRegenerate = () => {
     confirm({
       title: t(($) => $.settings.integrations.inbound.regenerateConfirmTitle),
-      description: telegram
-        ? t(($) => $.settings.integrations.inbound.telegramRegenerateConfirm)
-        : t(($) => $.settings.integrations.inbound.regenerateConfirm),
+      description: texts.regenerateConfirm,
       confirmLabel: t(($) => $.settings.integrations.inbound.regenerate),
       onConfirm: () => regenerate.mutate({ path }),
     })
@@ -133,9 +352,7 @@ function InboundForm({
     <>
       <Stack>
         <Text c="dimmed" size="sm">
-          {telegram
-            ? t(($) => $.settings.integrations.inbound.telegramDescription)
-            : t(($) => $.settings.integrations.inbound.description)}
+          {texts.description}
         </Text>
         <Stack gap={4}>
           <Text size="sm" fw={500}>
@@ -155,7 +372,7 @@ function InboundForm({
             </Button>
           </Group>
         </Stack>
-        {data.secretsRetiring.length > 0 ? (
+        {retiring.length > 0 ? (
           <Alert
             color="yellow"
             variant="light"
@@ -164,7 +381,7 @@ function InboundForm({
             <Stack gap="xs" align="flex-start">
               <Text size="sm">
                 {t(($) => $.settings.integrations.inbound.rotatingDescription, {
-                  names: data.secretsRetiring.join(', '),
+                  names: retiring.join(', '),
                 })}
               </Text>
               <Button
@@ -182,71 +399,25 @@ function InboundForm({
         {telegram ? null : (
           <SaveForm form={form} pending={mutation.isPending}>
             <Stack>
-              {fixed ? null : (
-                <form.AppField
-                  name="preset"
-                  // The stored params belong to the stored Preset: a change of Preset starts from
-                  // none.
-                  listeners={{
-                    onChange: ({ value }) =>
-                      form.setFieldValue('params', value === data.preset ? data.params : {}),
-                  }}
-                >
+              {adapters.length === 0 ? null : (
+                <form.AppField name="inbound">
                   {(field) => (
-                    <field.SelectField
-                      label={t(($) => $.settings.integrations.inbound.preset)}
-                      placeholder={t(($) => $.settings.integrations.inbound.noPreset)}
-                      data={presets.map((p) => ({ value: p.name, label: p.name }))}
-                      description={selected?.description}
+                    <field.SelectOfField<SiteInboundInput | null | undefined>
+                      label={t(($) => $.settings.integrations.inbound.adapter)}
+                      placeholder={t(($) => $.settings.integrations.inbound.noAdapter)}
+                      data={adapters.map((a) => ({ value: a, label: adapterLabels[a] }))}
+                      toOption={(value) => value?.adapter ?? null}
+                      // A newly chosen adapter starts blank: nothing of another carries over.
+                      fromOption={(option) => {
+                        const chosen = adapters.find((a) => a === option)
+                        return chosen === undefined ? null : BLANK[chosen]()
+                      }}
                       clearable
                     />
                   )}
                 </form.AppField>
               )}
-              {selected ? (
-                <form.Field
-                  name="params"
-                  validators={{
-                    // The generated form shows its own errors; this only holds the Save back.
-                    onSubmit: () =>
-                      paramsForm.current?.validateForm() === false ? 'params' : undefined,
-                  }}
-                >
-                  {(field) => {
-                    // The last Save's refusal of the params (refusedBy), which their next
-                    // change takes away, as the Preset's does, which starts them anew.
-                    const refusals = refusalsOf(field.state.meta.errorMap.onSubmit)
-                    return (
-                      <>
-                        <Form
-                          key={selected.name}
-                          ref={paramsForm}
-                          // Inside the Save's form: a `<form>` may not hold another.
-                          tagName="div"
-                          schema={formSchema(selected, saved)}
-                          uiSchema={formUi(selected, saved, {
-                            keep: t(($) => $.settings.integrations.inbound.secretKeep),
-                            rotates: t(($) => $.settings.integrations.inbound.secretRotates),
-                          })}
-                          formData={field.state.value}
-                          validator={validator}
-                          showErrorList={false}
-                          extraErrors={paramErrors(refusals)}
-                          onChange={({ formData }) => field.handleChange(formData ?? {})}
-                        />
-                        {/* The Mantine theme shows a param's error on its input and hides the
-                            rest (its FieldErrorTemplate): a refusal of the params as a whole
-                            shows here. */}
-                        {refusals
-                          .filter((refusal) => refusal.path === '')
-                          .map(({ message }) => (
-                            <Input.Error key={message}>{message}</Input.Error>
-                          ))}
-                      </>
-                    )
-                  }}
-                </form.Field>
-              ) : null}
+              {adapterFields()}
               <Group justify="flex-end">
                 <Button type="submit" loading={mutation.isPending}>
                   {t(($) => $.settings.integrations.inbound.save)}
@@ -268,7 +439,7 @@ interface InboundModalProps {
   onClose: () => void
 }
 
-// The inbound side of an Integration (ADR 0037) in a modal.
+// The inbound side of an Integration (ADR 0254) in a modal.
 export function InboundModal({ workspaceId, integration, onClose }: InboundModalProps) {
   const { t } = useTranslation()
   return (

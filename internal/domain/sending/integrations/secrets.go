@@ -11,7 +11,7 @@ import (
 )
 
 // SecretSweeps are the stored secrets of the Integrations of every Workspace, the discarded ones
-// included: the provider config and the inbound params, as the Secret re-encryption sweeps them
+// included: the provider config and the inbound settings, as the Secret re-encryption sweeps them
 // (secrets.Cipher.Reencrypt). They read and swap on the raw client, and use it for nothing else
 // (docs/architecture/workspace-scoping.md, Workspace scoping).
 func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
@@ -31,10 +31,10 @@ func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 			},
 		},
 		{
-			Column: integration.Table + "." + integration.FieldParamsEncrypted,
-			Page:   page(func(e *ent.Integration) string { return e.ParamsEncrypted }),
+			Column: integration.Table + "." + integration.FieldInboundSettingsEncrypted,
+			Page:   page(func(e *ent.Integration) string { return e.InboundSettingsEncrypted }),
 			Swap: func(ctx context.Context, id int64, prev, next string) (bool, error) {
-				n, err := c.Integration.Update().Where(integration.ID(id), integration.ParamsEncrypted(prev)).SetParamsEncrypted(next).Save(ctx)
+				n, err := c.Integration.Update().Where(integration.ID(id), integration.InboundSettingsEncrypted(prev)).SetInboundSettingsEncrypted(next).Save(ctx)
 				return n > 0, err
 			},
 		},

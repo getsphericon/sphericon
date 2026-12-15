@@ -508,7 +508,7 @@ components:
   domain-content: { in: 'internal/domain/content/**' }
 
   # Sending, above content: the Outbound send with its Holds and send limits (providerlimit), the
-  # Integrations and the Presets that read their callbacks, the Sending domains with their DKIM and
+  # Integrations and the Inbound adapters that read their callbacks, the Sending domains with their DKIM and
   # DMARC primitives, the Tracking domains and their host changes, the Bindings of Telegram
   # chats, the Message tokens (messagetoken), the Link clicks (linkclick), reputation, the Private
   # relay ranges of Machine engagement, the Captured messages and the Callback interpretation

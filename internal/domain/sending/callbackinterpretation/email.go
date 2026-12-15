@@ -10,8 +10,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -30,7 +30,7 @@ type email struct {
 // message's delivery result. A redelivery of the same provider event dedupes downstream on its
 // DedupID (the provider's event id plus the Destination), and a stamp is set only while it is
 // empty, so it never changes. The Suppressions subscriber decides whether the notice suppresses.
-func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotice) error {
+func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice) error {
 	parsed, err := emailaddress.Parse(n.Destination)
 	if err != nil {
 		return nil //nolint:nilerr // a notice for what is no address has no Contact and nothing to suppress
@@ -52,17 +52,17 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 		WorkspaceID:       tx.Scoped.WorkspaceID(),
 		ContactID:         contactID,
 		Email:             address,
-		Provider:          tx.Preset,
+		Provider:          string(tx.Adapter),
 		SendingDomain:     n.SendingDomain,
 		Reason:            n.Reason,
 		ProviderMessageID: n.MessageID,
 		DedupID:           tx.DedupKey(n.ID) + "/" + address,
 	}
-	if n.Kind == preset.Delivery || n.Kind == preset.Complaint {
-		// Kept on the Event, so a later change of the Preset changes no past figure (ADR 0232).
+	if n.Kind == inbound.Delivery || n.Kind == inbound.Complaint {
+		// Kept on the Event, so a later change of the Inbound adapter changes no past figure (ADR 0232).
 		ev.InComplaintRate = tx.reporting.InComplaintRate()
 	}
-	if n.Kind == preset.Bounce {
+	if n.Kind == inbound.Bounce {
 		ev.StatusCode = n.BounceStatusCode()
 		ev.BounceKind = systemevent.BounceKindSoft
 		if n.Hard {
@@ -108,8 +108,8 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n preset.DeliveryNotic
 	}
 	// A delivery wins a timestamp tie with a bounce. A notice without a linked sent
 	// timestamp is ordered by the hook's clock.
-	if runEligible && (n.Kind == preset.Delivery ||
-		(n.Kind == preset.Bounce && !n.Hard && tx.reporting.Deliveries && recipientStatus(ev.StatusCode))) {
+	if runEligible && (n.Kind == inbound.Delivery ||
+		(n.Kind == inbound.Bounce && !n.Hard && tx.reporting.Deliveries && recipientStatus(ev.StatusCode))) {
 		ev.EmailRunAt = tx.Now
 		if msg != nil && msg.SentAt != nil {
 			ev.EmailRunAt = *msg.SentAt
@@ -126,15 +126,15 @@ func recipientStatus(code string) bool {
 }
 
 // actionOf is the Event action a Delivery notice kind becomes.
-func actionOf(k preset.Kind) string {
+func actionOf(k inbound.Kind) string {
 	switch k {
-	case preset.Delivery:
+	case inbound.Delivery:
 		return systemevent.EmailDelivered
-	case preset.Delay:
+	case inbound.Delay:
 		return systemevent.EmailDelayed
-	case preset.Drop:
+	case inbound.Drop:
 		return systemevent.EmailDropped
-	case preset.Complaint:
+	case inbound.Complaint:
 		return systemevent.EmailComplained
 	default:
 		return systemevent.EmailBounced

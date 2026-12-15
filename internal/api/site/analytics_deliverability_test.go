@@ -34,7 +34,7 @@ func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, r
 
 // Without any license, the report carries each domain's rates as the triples they are made of:
 // launch.acme.com, whose traffic is all of the last 24 hours, has 1 complaint on the 5 counted of
-// its 6 deliveries (one came through a Preset that declares no complaint) and 2 hard bounces on 7
+// its 6 deliveries (one came through an adapter that declares no complaint) and 2 hard bounces on 7
 // sent. The Complaint rate's floor is lowered to one delivery here.
 func TestTheReportCarriesEachSendingDomainsRatesAsTheirTriples(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithComplaintRateFloor(1))

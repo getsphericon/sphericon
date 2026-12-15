@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * How many entries an Enroll step skipped, by reason. They are the entry checks&apos; reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target.
+ * How many entries an Enroll step skipped, by reason. They are the entry checks&apos; reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target&apos;s live version having a date Trigger: no check is made then, and nothing is recorded in the target.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class AutomationEnrollSkippedCounts implements AdditionalDataHolder, BackedModel, Parsable {
@@ -83,6 +83,14 @@ public class AutomationEnrollSkippedCounts implements AdditionalDataHolder, Back
         return this.backingStore.get("cycle");
     }
     /**
+     * Gets the dateTrigger property value. The target&apos;s live version has a date Trigger, which only its occurrences enroll into, so no entry check was made
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getDateTrigger() {
+        return this.backingStore.get("dateTrigger");
+    }
+    /**
      * Gets the enrollmentCeiling property value. The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day
      * @return a {@link Integer}
      */
@@ -96,10 +104,11 @@ public class AutomationEnrollSkippedCounts implements AdditionalDataHolder, Back
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
         deserializerMap.put("activeEnrollment", (n) -> { this.setActiveEnrollment(n.getIntegerValue()); });
         deserializerMap.put("cooldown", (n) -> { this.setCooldown(n.getIntegerValue()); });
         deserializerMap.put("cycle", (n) -> { this.setCycle(n.getIntegerValue()); });
+        deserializerMap.put("dateTrigger", (n) -> { this.setDateTrigger(n.getIntegerValue()); });
         deserializerMap.put("enrollmentCeiling", (n) -> { this.setEnrollmentCeiling(n.getIntegerValue()); });
         deserializerMap.put("inactiveTarget", (n) -> { this.setInactiveTarget(n.getIntegerValue()); });
         deserializerMap.put("noEnrollmentKey", (n) -> { this.setNoEnrollmentKey(n.getIntegerValue()); });
@@ -139,6 +148,7 @@ public class AutomationEnrollSkippedCounts implements AdditionalDataHolder, Back
         writer.writeIntegerValue("activeEnrollment", this.getActiveEnrollment());
         writer.writeIntegerValue("cooldown", this.getCooldown());
         writer.writeIntegerValue("cycle", this.getCycle());
+        writer.writeIntegerValue("dateTrigger", this.getDateTrigger());
         writer.writeIntegerValue("enrollmentCeiling", this.getEnrollmentCeiling());
         writer.writeIntegerValue("inactiveTarget", this.getInactiveTarget());
         writer.writeIntegerValue("noEnrollmentKey", this.getNoEnrollmentKey());
@@ -180,6 +190,13 @@ public class AutomationEnrollSkippedCounts implements AdditionalDataHolder, Back
      */
     public void setCycle(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("cycle", value);
+    }
+    /**
+     * Sets the dateTrigger property value. The target&apos;s live version has a date Trigger, which only its occurrences enroll into, so no entry check was made
+     * @param value Value to set for the dateTrigger property.
+     */
+    public void setDateTrigger(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("dateTrigger", value);
     }
     /**
      * Sets the enrollmentCeiling property value. The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day

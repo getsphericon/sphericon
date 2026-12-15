@@ -79,9 +79,10 @@ export function CreateIntegrationForm({
     maxPerSecond: null,
     maxPerDay: null,
     config: BLANK_CONFIG[tile],
-    // A Twilio account signs its callbacks with its Auth Token: the one it sends with, or this
-    // param beside an API key.
-    ...(tile === 'twilio' ? { params: { auth_token: '' } } : {}),
+    // A Twilio account signs its callbacks with its Auth Token: the one it sends with, which the
+    // server fills in when this is left blank, or this setting of its twilio adapter beside an API
+    // key.
+    ...(tile === 'twilio' ? { inbound: { adapter: 'twilio' as const, authToken: '' } } : {}),
   }
   const form = useAppForm({
     defaultValues: values,
@@ -131,7 +132,7 @@ export function CreateIntegrationForm({
           stored={false}
           accessKeyIdLast4=""
           authToken={
-            <form.AppField name="params.auth_token">
+            <form.AppField name="inbound.authToken">
               {(field) => (
                 <field.TextField
                   label={t(($) => $.settings.integrations.fields.authToken)}

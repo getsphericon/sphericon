@@ -71,9 +71,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         SendingDomainNotBulkReady,
         #pragma warning restore CS1591
-        [EnumMember(Value = "integrationNoPreset")]
+        [EnumMember(Value = "integrationNoInboundAdapter")]
         #pragma warning disable CS1591
-        IntegrationNoPreset,
+        IntegrationNoInboundAdapter,
         #pragma warning restore CS1591
         [EnumMember(Value = "postalAddressMissing")]
         #pragma warning disable CS1591

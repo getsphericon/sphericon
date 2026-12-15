@@ -231,6 +231,7 @@ function WeekdaysControl() {
   const { field, error } = useBoundField<Weekday[]>()
   return (
     <Input.Wrapper
+      withBlockChildren
       onBlur={field.handleBlur}
       label={t(($) => $.automations.weekdaysLabel)}
       description={t(($) => $.automations.weekdaysHint)}

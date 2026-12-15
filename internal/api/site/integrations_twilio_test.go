@@ -17,10 +17,18 @@ func createTwilio(t *testing.T, c *siteapi.Client, cfg *siteapi.SiteCreateIntegr
 	t.Helper()
 	in := &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Acme SMS"), Config: *cfg}
 	if authToken != "" {
-		in.Params = siteapi.NewOptJsonObject(testhelper.TwilioAuthToken(authToken))
+		in.Inbound = testhelper.TwilioCreateInbound(authToken)
 	}
 	// test writes: connecting a Twilio account is the operation under test: every caller asserts the address to copy or the refusal it relays
 	return c.SiteIntegrationsCreate(t.Context(), in, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+}
+
+func twilioInboundOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteTwilioInbound {
+	t.Helper()
+	require.False(t, row.Inbound.Null, "the Integration names an inbound adapter")
+	in, ok := row.Inbound.Value.OneOf.GetSiteTwilioInbound()
+	require.True(t, ok)
+	return in
 }
 
 func twilioConfigOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.SiteTwilioApiKeyConfig {
@@ -46,9 +54,9 @@ func connectTwilio(t *testing.T, env *testhelper.TestEnv) testhelper.TwilioAccou
 	number := env.Twilio.AddNumber(account, testhelper.TwilioNumber)
 	// test writes: connecting the account is the operation under test.
 	row, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name:   siteapi.NewOptName("Acme SMS"),
-		Config: testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber),
-		Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken(account.AuthToken)),
+		Name:    siteapi.NewOptName("Acme SMS"),
+		Config:  testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber),
+		Inbound: testhelper.TwilioCreateInbound(account.AuthToken),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return testhelper.TwilioAccount{Integration: row, Account: account, Key: key, NumberSID: number}
@@ -76,15 +84,16 @@ func TestSiteTwilioConnectsANumberWithAnAPIKey(t *testing.T) {
 	row := sms.Integration
 	assert.Equal(t, siteapi.IntegrationChannelSMS, row.Channel)
 	assert.Equal(t, siteapi.IntegrationProviderTwilio, row.Provider)
-	assert.Equal(t, "twilio", row.Preset.Or(""))
+	_, isTwilio := row.Inbound.Value.OneOf.GetSiteTwilioInbound()
+	assert.True(t, isTwilio, "it reads its callbacks with the twilio adapter")
 	cfg := twilioConfigOf(t, row)
 	assert.Equal(t, sms.Account.SID, cfg.AccountSid)
 	assert.Equal(t, sms.Key.SID, cfg.ApiKeySid)
 	assert.Equal(t, testhelper.TwilioNumber, cfg.From)
 	assert.Equal(t, siteapi.SmsFromKindNumber, cfg.FromKind)
 	assert.True(t, cfg.CallbacksSet)
-	assert.NotContains(t, row.Params, "auth_token", "the webhook secret is never read back")
-	assert.Equal(t, []string{"auth_token"}, row.SecretsSet, "the read says the webhook secret is set")
+	inbound := twilioInboundOf(t, row)
+	assert.Equal(t, []siteapi.TwilioSecret{siteapi.TwilioSecretAuthToken}, inbound.SecretsSet, "the read says the webhook secret is set, and never its value")
 	assert.True(t, row.ProviderLimit.PerSecond.Limit.Null, "no Provider limit is read from Twilio")
 	hooks := env.Twilio.Webhooks(sms.NumberSID)
 	assert.Equal(t, row.HookUrl, hooks.Inbound, "the number's inbound messages reach the hook")
@@ -162,7 +171,7 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 		{"a Messaging Service the account does not have", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, "MG00000000000000000000000000000000"), account.AuthToken, "/config/from"},
 		{"an Account SID of the wrong shape", testhelper.SiteTwilio("AC123", key.SID, key.Secret, testhelper.TwilioNumber), account.AuthToken, "/config/accountSid"},
 		{"a sender that is none", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, "not a sender!"), account.AuthToken, "/config/from"},
-		{"no Auth Token for the callbacks", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber), "", "/params/auth_token"},
+		{"no Auth Token for the callbacks", testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber), "", "/inbound/authToken"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -171,15 +180,6 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 			assert.Contains(t, errs, tc.field)
 		})
 	}
-
-	t.Run("another Preset", func(t *testing.T) {
-		_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-			Name: siteapi.NewOptName("Acme SMS"), Config: testhelper.SiteTwilio(account.SID, key.SID, key.Secret, testhelper.TwilioNumber),
-			Preset: siteapi.NewOptNilString("generic"),
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-		problem := problemOf(t, err)
-		assert.Contains(t, problem, "/preset")
-	})
 
 	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 	require.NoError(t, err)
@@ -190,29 +190,18 @@ func TestSiteTwilioRefusesWhatTwilioRefuses(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeSmsID}, accountIDs, "a refused connect saved nothing: only the fixture account is there")
 }
 
-func TestSiteTwilioTheTwilioPresetIsNoOtherIntegrationsChoice(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("relay"), Config: smtpInput("smtp.example.com", "pw"),
-		Preset: siteapi.NewOptNilString("twilio"), Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken("token")),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
-	problem := problemOf(t, err)
-	assert.Contains(t, problem, "/preset")
-}
-
 func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.SqOwnerEmail)
 	sms := env.SqTwilio(t)
 
 	row, err := updateSqTwilio(t, c, sms.Integration.ID, &siteapi.SiteUpdateIntegrationInput{
-		Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken("rotatedauthtoken")),
+		Inbound: testhelper.TwilioInbound("rotatedauthtoken"),
 	})
 	require.NoError(t, err)
 
-	assert.Equal(t, []string{"auth_token"}, row.SecretsRetiring, "the old Auth Token stays accepted until retired")
+	rotating := twilioInboundOf(t, row)
+	assert.Equal(t, []siteapi.TwilioSecret{siteapi.TwilioSecretAuthToken}, rotating.SecretsRetiring, "the old Auth Token stays accepted until retired")
 	before := twilioConfigOf(t, sms.Integration)
 	after := twilioConfigOf(t, row)
 	assert.Equal(t, before, after, "the send credential is untouched")
@@ -308,4 +297,21 @@ func TestSiteTwilioASaveThatSwitchesTheKindRefusesABlankSecret(t *testing.T) {
 
 	problem := problemOf(t, err)
 	assert.ElementsMatch(t, []string{"/config/secret"}, lo.Keys(problem))
+}
+
+func TestSiteTwilioAdapterBelongsToTwilioIntegrationsAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	_, other := createSES(t, c, testhelper.TwilioCreateInbound("token"))
+	sms := env.AcmeTwilio(t)
+	_, ses := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: snsInboundUpdate(acmeTopic)},
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: sms.Integration.ID})
+	_, cleared := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Inbound: siteapi.OptNilSiteInboundInput{Set: true, Null: true}},
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: sms.Integration.ID})
+
+	otherProblem, sesProblem := problemOf(t, other), problemOf(t, ses)
+	assert.Contains(t, otherProblem, "/inbound/adapter", "an SES Integration refuses the twilio adapter")
+	assert.Contains(t, sesProblem, "/inbound/adapter", "a Twilio Integration refuses another adapter")
+	assert.Error(t, cleared, "a Twilio Integration keeps its adapter")
 }

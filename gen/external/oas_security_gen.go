@@ -106,7 +106,6 @@ var operationRolesBearerAuth = map[string][]string{
 	IntegrationsRegenerateKeyOperation:   []string{},
 	IntegrationsUpdateOperation:          []string{},
 	MessagesGetOperation:                 []string{},
-	PresetsListOperation:                 []string{},
 	RuleFiringsListOperation:             []string{},
 	RulesCreateOperation:                 []string{},
 	RulesDeactivateOperation:             []string{},

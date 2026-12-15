@@ -1,6 +1,7 @@
 package rules_test
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
@@ -26,7 +28,23 @@ func TestAnEnrollActionNeedsAnAutomationOfTheWorkspace(t *testing.T) {
 	}
 
 	require.NoError(t, create(ruleaction.Action{Type: ruleaction.Enroll, AutomationID: fixtures.AutomationJobsGreetingID}))
-	require.ErrorIs(t, create(ruleaction.Action{Type: ruleaction.Enroll}), rules.ErrInvalid, "no automation")
+	require.ErrorIs(t, create(ruleaction.Action{Type: ruleaction.Enroll}), rules.ErrActionAutomationRequired, "no automation")
 	require.ErrorIs(t, create(ruleaction.Action{Type: ruleaction.Enroll, AutomationID: fixtures.AutomationGlobexID}), rules.ErrInvalid, "another workspace's")
 	assert.ErrorIs(t, create(ruleaction.Action{Type: ruleaction.Enroll, AutomationID: fixtures.AutomationArchivedID}), rules.ErrInvalid, "an archived one")
+}
+
+func TestATagActionNeedsATag(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now, nil)
+
+	// test writes: the Create under test: a tag Action with a blank tag is refused under its tag
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{Name: "Tagger", TriggerEvents: []string{"x"}, Actions: []ruleaction.Action{
+		{Type: ruleaction.Enroll, AutomationID: fixtures.AutomationJobsGreetingID},
+		{Type: ruleaction.ApplyTag, Tag: "  "},
+	}})
+
+	require.ErrorIs(t, err, rules.ErrActionTagRequired)
+	refusal, ok := errors.AsType[*validation.RefusalError](err)
+	require.True(t, ok)
+	assert.Equal(t, "actions[1].tag", refusal.Field())
 }

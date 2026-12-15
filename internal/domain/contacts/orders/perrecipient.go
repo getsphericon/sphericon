@@ -353,3 +353,16 @@ func (r *Revenues) CreditedToAutomation(ctx context.Context, s *ent.Scoped, id i
 func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64, cohort predicate.Order) (Amounts[int64], error) {
 	return amounts(ctx, s, order.And(order.AutomationID(id), cohort), byColumn(order.FieldAutomationID))
 }
+
+// CohortPerRecipient is the Revenue per recipient of a send cohort that is no Broadcast's or
+// Automation's, a Channel's on the overview (ADR 0262): what a Revenue per recipient counts of the
+// credits earned by clicks of the cohort (cohort, selected by the owner of the messages), whenever
+// their Movements are dated, over its tracked messages t. The cohort's credits are summed as one
+// group: every Order a Scoped read selects is its Workspace's.
+func (r *Revenues) CohortPerRecipient(ctx context.Context, s *ent.Scoped, cohort predicate.Order, t Tracked) (PerRecipient, error) {
+	a, err := amounts(ctx, s, cohort, byColumn(order.FieldWorkspaceID))
+	if err != nil {
+		return PerRecipient{}, err
+	}
+	return a.PerRecipient(t, s.WorkspaceID()), nil
+}

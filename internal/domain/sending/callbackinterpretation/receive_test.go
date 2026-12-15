@@ -13,9 +13,9 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -31,10 +31,10 @@ var secretGenericA = testhelper.SigningSecret("secret-A0123456789")
 
 func receiver(env *testhelper.TestEnv) *callbackinterpretation.Module {
 	clock := func() time.Time { return receiveClock }
-	return callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), preset.New(preset.NewTestCertificates(), clock), bindings.NewChats(env.Bus, clock), clock)
+	return callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Module](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, clock), clock)
 }
 
-// bounce is a callback of the generic Preset reporting a hard bounce of dest, signed with secret.
+// bounce is a callback of the generic adapter reporting a hard bounce of dest, signed with secret.
 func bounce(t *testing.T, key, secret, dest string) callbackinterpretation.Callback {
 	t.Helper()
 	body := []byte(`{"id":"evt_1","destination":"` + dest + `","kind":"bounce","hard":true,"sending_domain":"Codebasics.dev"}`)
@@ -79,13 +79,13 @@ func TestACallbackToADeletedWorkspacesKeyHasNoHook(t *testing.T) {
 	assert.Empty(t, bounces)
 }
 
-// An Integration accepts only its own secret: the Preset's refusal comes back as it is.
+// An Integration accepts only its own secret: the adapter's refusal comes back as it is.
 func TestACallbackSignedForAnotherIntegrationIsNotAuthentic(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationAcmeGenericBIngestKey, secretGenericA, fixtures.ContactAliceEmail))
 
-	require.ErrorIs(t, err, preset.ErrUnauthentic)
+	require.ErrorIs(t, err, inbound.ErrUnauthentic)
 	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)
 	assert.Empty(t, bounces)
 }

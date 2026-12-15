@@ -103,7 +103,7 @@ var (
 	// Enrollment is made, so it enrolls nobody (StepExecution.EnrollOnRule).
 	ErrInactive = validation.Conflict("automations: automation is not active", i18n.ErrorsAutomationInactive)
 	// ErrDateTriggerEnrolledInto: a version with a date Trigger cannot go live while an active Rule
-	// enrolls into the Automation (ADR 0126). The message names the Rules.
+	// or Automation enrolls into the Automation (ADR 0126). The message names them.
 	ErrDateTriggerEnrolledInto = validation.Conflict("automations: a rule enrolls into the automation", i18n.ErrorsAutomationDateTriggerEnrolledInto)
 	// ErrUnverifiedFrom: a send step sends from a From on no verified Sending domain, its
 	// Integration's (ADR 0233). A Publish is refused with it; the message names the Integration and
@@ -123,9 +123,9 @@ func StoredSteps(p automationstep.Path) automationstep.Path {
 }
 
 // refuse is ErrInvalidStep naming the Step by its id and kind (ADR 0122), and why. The save places
-// it at the Step's location in the request (placeStep).
+// it at the Step's location in the request (placeStep), where it says why alone.
 func refuse(st *automationstep.Step, why string) error {
-	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why)}
+	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why), why: why}
 }
 
 // stepRefusalError is ErrInvalidStep of one Step, which its detail names by its id and kind, reported
@@ -133,9 +133,12 @@ func refuse(st *automationstep.Step, why string) error {
 // the contract a part of the Step breaks is the kernel's refusal instead (bound, refuseStep), in its
 // one form, reported against the part's field within the Step's (boundAt).
 type stepRefusalError struct {
-	step    automationstep.ID
-	field   string
-	detail  string
+	step   automationstep.ID
+	field  string
+	detail string
+	// why is the detail without the Step's name: what a refusal placed at the Step says, beside the
+	// Step it is shown with.
+	why     string
 	bound   *validation.RefusalError
 	boundAt string
 	// content is the refusal of an email step's content (refuseContent): every reason under its
@@ -143,7 +146,13 @@ type stepRefusalError struct {
 	content *validation.FieldsError
 }
 
-func (e *stepRefusalError) Error() string { return e.refusal().Error() }
+// Error names the Step by its id and kind wherever the refusal is placed, for the logs.
+func (e *stepRefusalError) Error() string {
+	if e.content == nil && e.bound == nil {
+		return ErrInvalidStep.With(e.detail).Error()
+	}
+	return e.refusal().Error()
+}
 
 // Unwrap is the refusal, and ErrInvalidStep for the refusal of a step's content, which is the
 // fields the content refused.
@@ -165,21 +174,23 @@ func (e *stepRefusalError) refusal() error {
 	case e.field == "":
 		return ErrInvalidStep.With(e.detail)
 	}
-	return ErrInvalidStep.On(e.field).With(e.detail)
+	return ErrInvalidStep.Reason(e.field, e.why, validation.Message(ErrInvalidStep.With(e.detail)))
 }
 
 // contentRefusal is the refusal of the step's content, each field at its path within the Step's
-// location in the request, each reason after the Step's name.
+// location in the request, where it says its reason alone; unplaced, each reason after the Step's
+// name.
 func (e *stepRefusalError) contentRefusal() *validation.FieldsError {
-	placed := e.content
-	if e.field != "" {
-		placed = placed.Under(e.field)
+	named := &validation.FieldsError{}
+	for _, f := range e.content.Fields {
+		named.Add(f.Name, f.Label, lo.Map(f.Messages, func(reason string, _ int) string { return e.detail + ": " + reason })...)
 	}
-	refused := &validation.FieldsError{}
-	for _, f := range placed.Fields {
-		refused.Add(f.Name, f.Label, lo.Map(f.Messages, func(reason string, _ int) string { return e.detail + ": " + reason })...)
+	if e.field == "" {
+		return named
 	}
-	return refused
+	placed := e.content.Under(e.field)
+	placed.Summary = named.Detail()
+	return placed
 }
 
 // refuseContent is the refusal of an email step's content (emailrender.Build): every field it
@@ -1247,24 +1258,39 @@ func (v versioned) mergeTree(ctx context.Context, ts *ent.Scoped, base *ent.Auto
 }
 
 // checkEnrollTargets refuses an Enroll step (ADR 0125) that names the Automation self, the one being
-// saved (0 for a new one), or an Automation the Workspace does not have; an archived one is the
-// Workspace's own and is Publish's to refuse (checkEnrollTargetsKept).
+// saved (0 for a new one), an Automation the Workspace does not have, or one whose live version has a
+// date Trigger (ADR 0126: only its occurrences enroll into it; its draft is not read). An archived
+// one is the Workspace's own and is Publish's to refuse (checkEnrollTargetsKept).
 func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps automationstep.Path) error {
 	named := enrollTargets(steps)
 	if len(named) == 0 {
 		return nil
 	}
-	held, err := ts.Automation().QueryWithArchived().Where(automation.IDIn(lo.Keys(named)...)).IDs(ctx)
+	found, err := ts.Automation().QueryWithArchived().Where(automation.IDIn(lo.Keys(named)...)).WithLiveVersion().All(ctx)
 	if err != nil {
 		return err
 	}
+	held := lo.SliceToMap(found, func(a *ent.Automation) (int64, *ent.Automation) { return a.ID, a })
 	for id, st := range named {
 		if id == self {
 			return refuse(st, "an enroll step cannot enroll the Contact in its own automation")
 		}
-		if !slices.Contains(held, id) {
+		target, ok := held[id]
+		if !ok {
 			return refuse(st, fmt.Sprintf("automation %d not found", id))
 		}
+		if err := refuseDated(st, target); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// refuseDated refuses the Enroll step st when the target's live version has a date Trigger, naming
+// the target.
+func refuseDated(st *automationstep.Step, target *ent.Automation) error {
+	if live := target.LiveVersion(); live != nil && live.TriggerDate != nil {
+		return refuse(st, fmt.Sprintf("automation %q starts on a date, and an enroll step cannot enroll the Contact in it", target.Name))
 	}
 	return nil
 }
@@ -1560,39 +1586,57 @@ func (v versioned) requireVerifiedFrom(ctx context.Context, ts *ent.Scoped, st *
 
 // checkEnrollTargetsKept refuses to publish a version whose Enroll step names an archived
 // Automation (ADR 0125): an archived Automation enrolls nobody, and Archive and Publish read it under
-// the Workspace lock, so neither slips past the other.
+// the Workspace lock, so neither slips past the other. It refuses a target whose live version has a
+// date Trigger too (ADR 0126), which the target may have published since the save; the target's own
+// Publish of a date Trigger reads the Enroll steps under the same lock (refuseEnrollers), so the two
+// directions cannot both miss.
 func (v versioned) checkEnrollTargetsKept(ctx context.Context, ts *ent.Scoped, steps automationstep.Path) error {
 	named := enrollTargets(steps)
 	if len(named) == 0 {
 		return nil
 	}
-	kept, err := ts.Automation().Query().Where(automation.IDIn(lo.Keys(named)...)).IDs(ctx)
+	found, err := ts.Automation().Query().Where(automation.IDIn(lo.Keys(named)...)).WithLiveVersion().All(ctx)
 	if err != nil {
 		return err
 	}
+	kept := lo.SliceToMap(found, func(a *ent.Automation) (int64, *ent.Automation) { return a.ID, a })
 	for id, st := range named {
-		if !slices.Contains(kept, id) {
+		target, ok := kept[id]
+		if !ok {
 			return refuse(st, fmt.Sprintf("automation %d is archived", id))
+		}
+		if err := refuseDated(st, target); err != nil {
+			return err
 		}
 	}
 	return nil
 }
 
-// refuseEnrollers refuses to publish a date Trigger on the Automation while an active Rule enrolls
-// into it through its live version (decision 4 of #1613): an Enrollment no occurrence made would
-// count against no occurrence. The Rules are read as the Archive refusal reads them, under the
-// Workspace lock, so a Rule's Publish, which refuses a date-triggered Automation under the same
-// lock, cannot slip past it.
+// refuseEnrollers refuses to publish a date Trigger on the Automation while an active Rule or an
+// active Automation enrolls into it through its live version (decision 4 of #1613, decision 8 of
+// #1773): an Enrollment no occurrence made would count against no occurrence. They are read as the
+// Archive refusal reads them, under the Workspace lock, so a Rule's or an Enroll step's Publish,
+// which refuses a date-triggered Automation under the same lock, cannot slip past it.
 func (m *Module) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) error {
-	enrolling, err := m.rules.ActiveEnrollingInto(ctx, l, automationID)
+	enrollingRules, err := m.rules.ActiveEnrollingInto(ctx, l, automationID)
 	if err != nil {
 		return err
 	}
-	if len(enrolling) == 0 {
+	enrollingAutomations, err := m.automationsEnrollingInto(ctx, l, automationID)
+	if err != nil {
+		return err
+	}
+	var named []string
+	if len(enrollingRules) > 0 {
+		named = append(named, "the active rules "+strings.Join(lo.Map(enrollingRules, func(r *ent.Rule, _ int) string { return fmt.Sprintf("%q", r.Name) }), ", "))
+	}
+	if len(enrollingAutomations) > 0 {
+		named = append(named, "the active automations "+strings.Join(lo.Map(enrollingAutomations, func(a *ent.Automation, _ int) string { return fmt.Sprintf("%q", a.Name) }), ", "))
+	}
+	if len(named) == 0 {
 		return nil
 	}
-	names := lo.Map(enrolling, func(r *ent.Rule, _ int) string { return fmt.Sprintf("%q", r.Name) })
-	return ErrDateTriggerEnrolledInto.With("enrolled into by the active rules " + strings.Join(names, ", "))
+	return ErrDateTriggerEnrolledInto.With("enrolled into by " + strings.Join(named, " and "))
 }
 
 // Published publishes the successful Publish (events.AutomationPublished). For a date Trigger,

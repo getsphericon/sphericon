@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
@@ -27,7 +26,7 @@ import (
 )
 
 // The hook over HTTP, on the committed Integrations of Acme that read their callbacks with
-// the generic Preset (ADR 0037). Every case posts a signed request to a hook URL and asserts
+// the generic adapter (ADR 0254). Every case posts a signed request to a hook URL and asserts
 // what it left behind: the response, the published events, Suppression.
 
 // hookClock is the instant the hook believes it is, and the one requests are signed at.
@@ -127,7 +126,7 @@ func TestTwoIntegrationsOfAWorkspaceEachAcceptOnlyTheirOwnSecret(t *testing.T) {
 		assert.Equal(t, systemevent.EmailBounced, f.Action)
 		assert.Equal(t, systemevent.BounceKindHard, f.BounceKind)
 		assert.EqualValues(t, fixtures.ContactAliceID, f.ContactID)
-		assert.Equal(t, "generic", f.Provider, "the Preset's name is the provider")
+		assert.Equal(t, "generic", f.Provider, "the adapter's name is the provider")
 		assert.Equal(t, "codebasics.dev", f.SendingDomain)
 	}
 }
@@ -148,7 +147,7 @@ func TestHookRefusesAnUnsignedOrUnreadableRequest(t *testing.T) {
 	assert.Empty(t, failures)
 }
 
-// A valid request with nothing the Preset handles is accepted, so the provider does not
+// A valid request with nothing the adapter handles is accepted, so the provider does not
 // disable the endpoint, and publishes nothing.
 func TestHookAcceptsAValidRequestWithNothingToHandle(t *testing.T) {
 	env := setupHooks(t)
@@ -160,23 +159,7 @@ func TestHookAcceptsAValidRequestWithNothingToHandle(t *testing.T) {
 	assert.Empty(t, queued)
 }
 
-// The generic Preset passes its body through, so it carries facts of every kind. An email
-// Integration reads Delivery notices only: an Inbound message and a Reachability change are
-// accepted and record nothing, and so is a message its Preset says came in on another Channel.
-func TestAnEmailIntegrationAcceptsInboundMessagesAndReachabilityChangesAndRecordsNothing(t *testing.T) {
-	env := setupHooks(t)
-	body := `[{"kind":"inbound_message","id":"evt_1","channel":"email","destination":"` + fixtures.ContactAliceEmail + `","text":"STOP"},` +
-		`{"kind":"inbound_message","id":"evt_2","channel":"telegram","destination":"42","chat_id":"42","text":"/start abc"},` +
-		`{"kind":"reachability_change","id":"evt_3","destination":"` + fixtures.ContactAliceEmail + `","reachable":false,"reason":"blocked"}]`
-
-	rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_1", body)
-
-	assert.Equal(t, http.StatusOK, rec.Code)
-	queued := env.QueuedEvents(t)
-	assert.Empty(t, queued)
-}
-
-// A Delivery notice its Preset says is about a message of another Channel is the Preset's mistake
+// A Delivery notice its adapter says is about a message of another Channel is the adapter's mistake
 // on an email Integration: it is accepted and records nothing, while the email notice beside it
 // still counts.
 func TestAnEmailIntegrationRecordsNothingOfADeliveryNoticeOnAnotherChannel(t *testing.T) {
@@ -193,16 +176,14 @@ func TestAnEmailIntegrationRecordsNothingOfADeliveryNoticeOnAnotherChannel(t *te
 	assert.Equal(t, systemevent.EmailBounced, deliveries[0].Action)
 }
 
-// A malformed fact of a new kind fails the transform as a malformed Delivery notice does: the
-// request is verified, so the fault is the Preset's, and nothing of it is recorded.
-func TestAMalformedFactIsRefusedLikeAMalformedDeliveryNotice(t *testing.T) {
+// A malformed Delivery notice fails the adapter: the request is verified, so the fault is the
+// adapter's, and nothing of it is recorded.
+func TestAMalformedDeliveryNoticeIsRefusedAndRecordsNothing(t *testing.T) {
 	env := setupHooks(t)
 	bodies := map[string]string{
-		"an invalid enhanced status code":              `[{"id":"evt_1","destination":"a@example.com","kind":"bounce","status_code":"452"}]`,
-		"a Delivery notice that names no address":      `[{"id":"evt_1","destination":"not an address","kind":"bounce"}]`,
-		"an Inbound message without a destination":     `[{"kind":"inbound_message","id":"evt_2","channel":"email","text":"STOP"}]`,
-		"a Reachability change with an unknown reason": `[{"kind":"reachability_change","id":"evt_3","destination":"42","reachable":false,"reason":"moved"}]`,
-		"a valid notice beside a malformed fact":       `[{"id":"evt_4","destination":"a@example.com","kind":"bounce"},{"kind":"reachability_change","id":"evt_4","destination":""}]`,
+		"an invalid enhanced status code":         `[{"id":"evt_1","destination":"a@example.com","kind":"bounce","status_code":"452"}]`,
+		"a Delivery notice that names no address": `[{"id":"evt_1","destination":"not an address","kind":"bounce"}]`,
+		"a valid notice beside a malformed one":   `[{"id":"evt_4","destination":"a@example.com","kind":"bounce"},{"id":"evt_5","destination":"","kind":"bounce"}]`,
 	}
 	for name, body := range bodies {
 		rec := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "msg_"+name, body)
@@ -235,7 +216,7 @@ func TestHookSuppressesAHardBounceAndOnlyRecordsASoftOne(t *testing.T) {
 	assert.False(t, softSuppressed)
 }
 
-func TestGenericBounceUsesFirstEnhancedStatusCodeUnlessPresetSuppliesOne(t *testing.T) {
+func TestGenericBounceUsesFirstEnhancedStatusCodeUnlessTheAdapterSuppliesOne(t *testing.T) {
 	env := setupHooks(t)
 	body := `[
         {"id":"first","kind":"bounce","destination":"first@example.com","reason":"host [4.2.2.1]: 452 4.7.10 then 4.2.2"},
@@ -290,7 +271,7 @@ func TestHookRedeliveryHasTheEffectOfOnce(t *testing.T) {
 	assert.InDelta(t, 1, bounces, 0)
 }
 
-func updateParams(t *testing.T, c *externalapi.Client, id int64, update *externalapi.UpdateIntegrationInput) *externalapi.IntegrationResource {
+func updateIntegration(t *testing.T, c *externalapi.Client, id int64, update *externalapi.UpdateIntegrationInput) *externalapi.IntegrationResource {
 	t.Helper()
 	// An edit names the ETag of the read it was made on (ADR 0222), so the client reads the Integration first.
 	read, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](id)})
@@ -301,10 +282,19 @@ func updateParams(t *testing.T, c *externalapi.Client, id int64, update *externa
 	return &out.Response
 }
 
-func secretParam(secret string) externalapi.OptJsonObject {
-	return externalapi.NewOptJsonObject(externalapi.JsonObject{
-		"secret": jx.Raw(strconv.Quote(secret)),
-	})
+// genericInput is the generic adapter with this signing secret, declaring no extra kind of notice.
+func genericInput(secret string) externalapi.OptNilInboundInput {
+	return externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewGenericInboundInputInboundInputSum(externalapi.GenericInboundInput{
+		Adapter: externalapi.GenericInboundInputAdapterGeneric, Secret: externalapi.KeptSecret(secret), Reports: []externalapi.GenericReport{},
+	})})
+}
+
+// retiringOf is the secrets of the Integration's generic adapter that are rotating.
+func retiringOf(t *testing.T, r *externalapi.IntegrationResource) []externalapi.GenericSecret {
+	t.Helper()
+	generic, ok := r.Inbound.Value.OneOf.GetGenericInboundResource()
+	require.True(t, ok, "the Integration reads with the generic adapter")
+	return generic.SecretsRetiring
 }
 
 // Rotating a secret keeps the old value valid until it is retired, then refuses it; no read
@@ -316,19 +306,22 @@ func TestRotatingASecretKeepsTheOldOneValidUntilItIsRetired(t *testing.T) {
 	key := fixtures.IntegrationAcmeGenericAIngestKey
 	rotated := testhelper.SigningSecret("rotated-0123456789")
 
-	read := updateParams(t, c, id, &externalapi.UpdateIntegrationInput{Params: secretParam(rotated)})
-	assert.Equal(t, []string{"secret"}, read.SecretsRetiring)
-	shown := string(read.Params["secret"])
-	assert.NotContains(t, shown, rotated)
-	assert.NotContains(t, shown, secretA)
+	read := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: genericInput(rotated)})
+	retiring := retiringOf(t, read)
+	assert.Equal(t, []externalapi.GenericSecret{externalapi.GenericSecretSecret}, retiring)
+	raw, err := json.Marshal(read)
+	require.NoError(t, err)
+	assert.NotContains(t, string(raw), rotated)
+	assert.NotContains(t, string(raw), secretA)
 
 	newSecret := signedPost(t, env, key, rotated, "msg_1", failureBody("evt_new", "new@example.com", true))
 	assert.Equal(t, http.StatusOK, newSecret.Code)
 	oldSecret := signedPost(t, env, key, secretA, "msg_2", failureBody("evt_old", "old@example.com", true))
 	assert.Equal(t, http.StatusOK, oldSecret.Code)
 
-	retired := updateParams(t, c, id, &externalapi.UpdateIntegrationInput{RetireSecrets: externalapi.NewOptBool(true)})
-	assert.Empty(t, retired.SecretsRetiring)
+	retired := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{RetireSecrets: externalapi.NewOptBool(true)})
+	retiringAfter := retiringOf(t, retired)
+	assert.Empty(t, retiringAfter)
 	current := signedPost(t, env, key, rotated, "msg_3", failureBody("evt_new2", "new2@example.com", true))
 	assert.Equal(t, http.StatusOK, current.Code)
 	expired := signedPost(t, env, key, secretA, "msg_4", failureBody("evt_old2", "old2@example.com", true))
@@ -358,87 +351,73 @@ func TestRegeneratingTheKeyInvalidatesTheOldURL(t *testing.T) {
 	assert.Equal(t, http.StatusOK, newURL.Code)
 }
 
-// Params that violate the Preset's schema are refused, and an unknown Preset too.
-func TestIntegrationParamsAreValidatedAgainstThePresetSchema(t *testing.T) {
+// Settings the adapter does not accept are refused, and so is an adapter the provider does not take.
+func TestIntegrationInboundSettingsAreValidatedByTheAdapter(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	id := testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)
 
 	for name, in := range map[string]externalapi.UpdateIntegrationInput{
-		"a secret of the wrong type": {Params: externalapi.NewOptJsonObject(externalapi.JsonObject{"secret": jx.Raw(`42`)})},
-		"a param the schema does not know": {Params: externalapi.NewOptJsonObject(externalapi.JsonObject{
-			"secret": jx.Raw(strconv.Quote(testhelper.SigningSecret("x-0123456789"))), "extra": jx.Raw(`true`),
-		})},
-		"a Preset that does not exist": {Preset: externalapi.NewOptNilString("nope")},
+		"a secret that is not a signing secret": {Inbound: genericInput("not-a-signing-secret")},
+		"an adapter the provider does not take": {Inbound: externalapi.NewOptNilInboundInput(externalapi.InboundInput{OneOf: externalapi.NewTwilioInboundInputInboundInputSum(externalapi.TwilioInboundInput{
+			Adapter: externalapi.TwilioInboundInputAdapterTwilio, AuthToken: externalapi.KeptSecret("mine"),
+		})})},
 	} {
-		// test writes: the update with params that violate the Preset's schema is the operation whose refusal is asserted
+		// test writes: the update the adapter refuses is the operation whose refusal is asserted
 		_, err := c.IntegrationsUpdate(t.Context(), &in, externalapi.IntegrationsUpdateParams{ID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(id)))})
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
 }
 
-// Choosing a Preset carries nothing over from the last one: after the Preset is removed,
-// choosing it again needs its params in full, secret included, and the old URL goes quiet.
-func TestChoosingAPresetAgainNeedsItsParamsInFull(t *testing.T) {
+// Choosing an adapter carries nothing over from the last one: after the adapter is removed,
+// choosing it again needs its settings in full, secret included, and the old URL goes quiet.
+func TestChoosingAnAdapterAgainNeedsItsSettingsInFull(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
 	key := fixtures.IntegrationAcmeGenericAIngestKey
 
-	removed := updateParams(t, c, id, &externalapi.UpdateIntegrationInput{Preset: externalapi.OptNilString{Set: true, Null: true}})
-	assert.True(t, removed.Preset.Null)
-	withoutPreset := signedPost(t, env, key, secretA, "msg_1", failureBody("evt_1", "a@example.com", true))
-	assert.Equal(t, http.StatusNotFound, withoutPreset.Code,
-		"an SMTP Integration with no Preset receives nothing")
+	removed := updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: externalapi.OptNilInboundInput{Set: true, Null: true}})
+	assert.True(t, removed.Inbound.Null)
+	withoutAdapter := signedPost(t, env, key, secretA, "msg_1", failureBody("evt_1", "a@example.com", true))
+	assert.Equal(t, http.StatusNotFound, withoutAdapter.Code,
+		"an SMTP Integration with no Inbound adapter receives nothing")
 
-	// test writes: choosing the removed Preset again without its params is refused with 400
-	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Preset: externalapi.NewOptNilString("generic")},
+	// test writes: choosing the removed adapter again without its secret is refused with 400
+	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Inbound: genericInput("")},
 		externalapi.IntegrationsUpdateParams{ID: testhelper.EID[externalapi.EntityId](id), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, id))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	updateParams(t, c, id, &externalapi.UpdateIntegrationInput{Preset: externalapi.NewOptNilString("generic"), Params: secretParam(secretA)})
-	withPreset := signedPost(t, env, key, secretA, "msg_2", failureBody("evt_1", "a@example.com", true))
-	assert.Equal(t, http.StatusOK, withPreset.Code)
+	updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: genericInput(secretA)})
+	withAdapter := signedPost(t, env, key, secretA, "msg_2", failureBody("evt_1", "a@example.com", true))
+	assert.Equal(t, http.StatusOK, withAdapter.Code)
 
-	// Both changes of the Preset are in the Audit log, the secret in neither.
+	// Both changes of the adapter are in the Audit log, the secret in neither.
 	audit := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) *events.AuditEntry {
 		raw, err := json.Marshal(e)
 		require.NoError(t, err)
 		assert.NotContains(t, string(raw), secretA)
 		return e
 	})
-	presetChanges := lo.Filter(audit, func(e *events.AuditEntry, _ int) bool { return e.Diff["preset"] != nil })
-	diffs := lo.Map(presetChanges, func(e *events.AuditEntry, _ int) any { return e.Diff["preset"] })
+	adapterChanges := lo.Filter(audit, func(e *events.AuditEntry, _ int) bool { return e.Diff["inbound_adapter"] != nil })
+	diffs := lo.Map(adapterChanges, func(e *events.AuditEntry, _ int) any { return e.Diff["inbound_adapter"] })
 	assert.Equal(t, []any{map[string]any{"from": "generic", "to": nil}, map[string]any{"from": nil, "to": "generic"}}, diffs)
 }
 
-// An agent learns what an Integration's params take from presets_list.
-func TestPresetsListCarriesTheParamsSchemaOfEachPreset(t *testing.T) {
-	env := setupHooks(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
-
-	list, err := c.PresetsList(t.Context())
-	require.NoError(t, err)
-	generic, found := lo.Find(list.Items, func(p externalapi.PresetResource) bool { return p.Name == "generic" })
-	require.True(t, found)
-	assert.Contains(t, string(generic.ParamsSchema["properties"]), "writeOnly")
-}
-
-// Choosing a Preset and rotating a secret are audited, and the secret never reaches the log.
-func TestChoosingAPresetAndRotatingASecretAreAuditedWithoutTheSecret(t *testing.T) {
+// Rotating a secret is audited, and the secret never reaches the log.
+func TestRotatingASecretIsAuditedWithoutTheSecret(t *testing.T) {
 	env := setupHooks(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
 	rotated := testhelper.SigningSecret("audited-0123456789")
 
-	updateParams(t, c, id, &externalapi.UpdateIntegrationInput{Params: secretParam(rotated)})
-	updateParams(t, c, id, &externalapi.UpdateIntegrationInput{Preset: externalapi.NewOptNilString("generic"), Params: secretParam(testhelper.SigningSecret("again-0123456789"))})
+	updateIntegration(t, c, id, &externalapi.UpdateIntegrationInput{Inbound: genericInput(rotated)})
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	require.NotEmpty(t, entries)
 	for _, e := range entries {
 		assert.Equal(t, "integration.update", e.Action)
-		assert.Equal(t, "changed", e.Diff["params_encrypted"], "the entry says only that the params changed")
+		assert.Equal(t, "changed", e.Diff["inbound_settings_encrypted"], "the entry says only that the settings changed")
 		raw, err := json.Marshal(e)
 		require.NoError(t, err)
 		assert.NotContains(t, string(raw), rotated)
@@ -454,8 +433,8 @@ func TestEveryReadOfAnIntegrationCarriesItsHookURL(t *testing.T) {
 	got, err := c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{ID: testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	assert.True(t, strings.HasSuffix(got.Response.HookUrl, "/hooks/"+fixtures.IntegrationAcmeGenericAIngestKey), got.Response.HookUrl)
-	preset, _ := got.Response.Preset.Get()
-	assert.Equal(t, "generic", preset)
+	_, generic := got.Response.Inbound.Value.OneOf.GetGenericInboundResource()
+	assert.True(t, generic, "the Integration reads with the generic adapter")
 
 	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{})
 	require.NoError(t, err)

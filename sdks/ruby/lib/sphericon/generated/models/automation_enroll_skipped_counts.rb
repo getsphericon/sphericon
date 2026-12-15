@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target.
+      # How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target.
       class AutomationEnrollSkippedCounts
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -48,6 +48,15 @@ module Sphericon
 
         def cycle=(value)
           @backing_store.set("cycle", value)
+        end
+
+        # The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made
+        def date_trigger
+          @backing_store.get("dateTrigger")
+        end
+
+        def date_trigger=(value)
+          @backing_store.set("dateTrigger", value)
         end
 
         # The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day
@@ -109,6 +118,7 @@ module Sphericon
             "activeEnrollment" => ->(n) { @backing_store.set("activeEnrollment", n.get_number_value) },
             "cooldown" => ->(n) { @backing_store.set("cooldown", n.get_number_value) },
             "cycle" => ->(n) { @backing_store.set("cycle", n.get_number_value) },
+            "dateTrigger" => ->(n) { @backing_store.set("dateTrigger", n.get_number_value) },
             "enrollmentCeiling" => ->(n) { @backing_store.set("enrollmentCeiling", n.get_number_value) },
             "inactiveTarget" => ->(n) { @backing_store.set("inactiveTarget", n.get_number_value) },
             "noEnrollmentKey" => ->(n) { @backing_store.set("noEnrollmentKey", n.get_number_value) },
@@ -125,6 +135,7 @@ module Sphericon
           writer.write_number_value("activeEnrollment", @backing_store.get("activeEnrollment"))
           writer.write_number_value("cooldown", @backing_store.get("cooldown"))
           writer.write_number_value("cycle", @backing_store.get("cycle"))
+          writer.write_number_value("dateTrigger", @backing_store.get("dateTrigger"))
           writer.write_number_value("enrollmentCeiling", @backing_store.get("enrollmentCeiling"))
           writer.write_number_value("inactiveTarget", @backing_store.get("inactiveTarget"))
           writer.write_number_value("noEnrollmentKey", @backing_store.get("noEnrollmentKey"))

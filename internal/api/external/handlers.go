@@ -30,8 +30,6 @@ var inputs = &resources.InputsImpl{}
 type Handlers struct {
 	Deps
 
-	// presets is the list of Presets the Instance offers, built on its first read.
-	presets  func() externalapi.PresetList
 	brandKit *brandkits.Module
 }
 
@@ -59,7 +57,7 @@ type Deps struct {
 }
 
 func NewHandlers(d Deps) *Handlers {
-	return &Handlers{Deps: d, presets: presetList(d.Integrations), brandKit: brandkits.New()}
+	return &Handlers{Deps: d, brandKit: brandkits.New()}
 }
 
 var _ externalapi.Handler = (*Handlers)(nil)

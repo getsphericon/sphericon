@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target.
+ * How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target.
 */
 class AutomationEnrollSkippedCounts implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -95,6 +95,18 @@ class AutomationEnrollSkippedCounts implements AdditionalDataHolder, BackedModel
     }
 
     /**
+     * Gets the dateTrigger property value. The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made
+     * @return int|null
+    */
+    public function getDateTrigger(): ?int {
+        $val = $this->getBackingStore()->get('dateTrigger');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'dateTrigger'");
+    }
+
+    /**
      * Gets the enrollmentCeiling property value. The Contact had 10 active Enrollments in the keyed target, or 10 begun in a day
      * @return int|null
     */
@@ -116,6 +128,7 @@ class AutomationEnrollSkippedCounts implements AdditionalDataHolder, BackedModel
             'activeEnrollment' => fn(ParseNode $n) => $o->setActiveEnrollment($n->getIntegerValue()),
             'cooldown' => fn(ParseNode $n) => $o->setCooldown($n->getIntegerValue()),
             'cycle' => fn(ParseNode $n) => $o->setCycle($n->getIntegerValue()),
+            'dateTrigger' => fn(ParseNode $n) => $o->setDateTrigger($n->getIntegerValue()),
             'enrollmentCeiling' => fn(ParseNode $n) => $o->setEnrollmentCeiling($n->getIntegerValue()),
             'inactiveTarget' => fn(ParseNode $n) => $o->setInactiveTarget($n->getIntegerValue()),
             'noEnrollmentKey' => fn(ParseNode $n) => $o->setNoEnrollmentKey($n->getIntegerValue()),
@@ -167,6 +180,7 @@ class AutomationEnrollSkippedCounts implements AdditionalDataHolder, BackedModel
         $writer->writeIntegerValue('activeEnrollment', $this->getActiveEnrollment());
         $writer->writeIntegerValue('cooldown', $this->getCooldown());
         $writer->writeIntegerValue('cycle', $this->getCycle());
+        $writer->writeIntegerValue('dateTrigger', $this->getDateTrigger());
         $writer->writeIntegerValue('enrollmentCeiling', $this->getEnrollmentCeiling());
         $writer->writeIntegerValue('inactiveTarget', $this->getInactiveTarget());
         $writer->writeIntegerValue('noEnrollmentKey', $this->getNoEnrollmentKey());
@@ -212,6 +226,14 @@ class AutomationEnrollSkippedCounts implements AdditionalDataHolder, BackedModel
     */
     public function setCycle(?int $value): void {
         $this->getBackingStore()->set('cycle', $value);
+    }
+
+    /**
+     * Sets the dateTrigger property value. The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made
+     * @param int|null $value Value to set for the dateTrigger property.
+    */
+    public function setDateTrigger(?int $value): void {
+        $this->getBackingStore()->set('dateTrigger', $value);
     }
 
     /**

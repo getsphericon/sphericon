@@ -37,9 +37,6 @@
       "name": "Sending domains"
     },
     {
-      "name": "Integrations"
-    },
-    {
       "name": "Tracking domains"
     },
     {
@@ -68,6 +65,9 @@
     },
     {
       "name": "Messages"
+    },
+    {
+      "name": "Integrations"
     },
     {
       "name": "Captured Messages"
@@ -8707,101 +8707,6 @@
         "x-required-scopes": ["messages:read"]
       }
     },
-    "/presets": {
-      "get": {
-        "operationId": "Presets_list",
-        "description": "List the Presets the Instance offers, with the params schema of each",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PresetList"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Integrations"],
-        "x-required-scopes": ["integrations:read"],
-        "x-mcp": {
-          "name": "presets_list"
-        }
-      }
-    },
     "/rules": {
       "get": {
         "operationId": "Rules_list",
@@ -15117,7 +15022,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "sendingDomainNotBulkReady",
-          "integrationNoPreset",
+          "integrationNoInboundAdapter",
           "postalAddressMissing",
           "notifyCapReached"
         ],
@@ -15401,7 +15306,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "sendingDomainNotBulkReady",
-          "integrationNoPreset",
+          "integrationNoInboundAdapter",
           "postalAddressMissing",
           "notifyCapReached",
           "workspaceSuspended",
@@ -16243,7 +16148,8 @@
           "once",
           "cooldown",
           "enrollmentCeiling",
-          "inactiveTarget"
+          "inactiveTarget",
+          "dateTrigger"
         ],
         "properties": {
           "noEnrollmentKey": {
@@ -16280,9 +16186,14 @@
             "type": "integer",
             "format": "int32",
             "description": "The target was inactive or archived, so no entry check was made"
+          },
+          "dateTrigger": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The target's live version has a date Trigger, which only its occurrences enroll into, so no entry check was made"
           }
         },
-        "description": "How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and nothing is recorded in the target."
+        "description": "How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target."
       },
       "AutomationEnrolledWebhookEvent": {
         "type": "object",
@@ -17668,6 +17579,11 @@
         },
         "description": "The Event a Wait for event of the Automation arrived on, kept by the Enrollment under the Wait\nfor event's name (ADR 0136), whose properties a property test reads. The Wait for event must be\none that can come before the Step holding the test. Where the Enrollment keeps no copy of it\n(the Wait for event timed out, or its path never passed it), the test fails.",
         "additionalProperties": false
+      },
+      "BasicAuthUser": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The user name an HTTP basic auth callback is posted with"
       },
       "BirthdayDateField": {
         "type": "object",
@@ -22708,6 +22624,64 @@
         ],
         "additionalProperties": false
       },
+      "CreateGenericInboundInput": {
+        "type": "object",
+        "required": ["adapter", "secret", "reports"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "secret": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericReport"
+            },
+            "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
+          }
+        },
+        "description": "The `generic` Inbound adapter as a create writes it",
+        "additionalProperties": false
+      },
+      "CreateInboundInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CreateSesInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreatePostmarkInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateMailgunInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateTwilioInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateGenericInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramInboundInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "adapter",
+          "mapping": {
+            "ses": "#/components/schemas/CreateSesInboundInput",
+            "postmark": "#/components/schemas/CreatePostmarkInboundInput",
+            "mailgun": "#/components/schemas/CreateMailgunInboundInput",
+            "twilio": "#/components/schemas/CreateTwilioInboundInput",
+            "generic": "#/components/schemas/CreateGenericInboundInput",
+            "telegram": "#/components/schemas/TelegramInboundInput"
+          }
+        },
+        "description": "The Inbound adapter of a create, discriminated by `adapter`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)"
+      },
       "CreateIntegrationConfigInput": {
         "type": "object",
         "oneOf": [
@@ -22787,20 +22761,16 @@
           "config": {
             "$ref": "#/components/schemas/CreateIntegrationConfigInput"
           },
-          "preset": {
+          "inbound": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/CreateInboundInput"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes"
-          },
-          "params": {
-            "$ref": "#/components/schemas/JsonObject",
-            "description": "The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required beside an API key; one that sends with its Auth Token has its callbacks signed with that token when it is left out"
+            "description": "The Inbound adapter to read provider callbacks with, and its settings."
           }
         },
         "description": "Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400",
@@ -22821,6 +22791,42 @@
             }
           }
         ],
+        "additionalProperties": false
+      },
+      "CreateMailgunInboundInput": {
+        "type": "object",
+        "required": ["adapter", "signingKey"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["mailgun"]
+          },
+          "signingKey": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does"
+          }
+        },
+        "description": "Mailgun's Inbound adapter as a create writes it",
+        "additionalProperties": false
+      },
+      "CreatePostmarkInboundInput": {
+        "type": "object",
+        "required": ["adapter", "user", "secret"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["postmark"]
+          },
+          "user": {
+            "$ref": "#/components/schemas/BasicAuthUser",
+            "description": "The basic auth user name set in the webhook URL"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does"
+          }
+        },
+        "description": "Postmark's Inbound adapter as a create writes it",
         "additionalProperties": false
       },
       "CreateRuleInput": {
@@ -23029,6 +23035,60 @@
           }
         },
         "description": "Amazon SES credentials as a create writes them: its secrets are required",
+        "additionalProperties": false
+      },
+      "CreateSesEventPublishingFormInput": {
+        "type": "object",
+        "required": ["form", "user", "secret"],
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": ["eventPublishing"]
+          },
+          "user": {
+            "$ref": "#/components/schemas/BasicAuthUser",
+            "description": "The HTTP basic auth user name the sender posts with"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it"
+          }
+        },
+        "description": "SES's event-publishing form as a create writes it",
+        "additionalProperties": false
+      },
+      "CreateSesFormInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SesSnsFormInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateSesEventPublishingFormInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "form",
+          "mapping": {
+            "sns": "#/components/schemas/SesSnsFormInput",
+            "eventPublishing": "#/components/schemas/CreateSesEventPublishingFormInput"
+          }
+        },
+        "description": "The form SES's callbacks are read in, as a create writes it"
+      },
+      "CreateSesInboundInput": {
+        "type": "object",
+        "required": ["adapter", "form"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["ses"]
+          },
+          "form": {
+            "$ref": "#/components/schemas/CreateSesFormInput"
+          }
+        },
+        "description": "Amazon SES's Inbound adapter as a create writes it",
         "additionalProperties": false
       },
       "CreateSmsBroadcastInput": {
@@ -23263,6 +23323,22 @@
           }
         },
         "description": "A Twilio account sending with its Auth Token as a create writes it: its secret is required",
+        "additionalProperties": false
+      },
+      "CreateTwilioInboundInput": {
+        "type": "object",
+        "required": ["adapter", "authToken"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["twilio"]
+          },
+          "authToken": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out"
+          }
+        },
+        "description": "Twilio's Inbound adapter as a create writes it. Its Auth Token may be left blank only for an account that sends with its Auth Token, which then signs the callbacks too: the server fills it in. With an API key it is required, since a create has no stored one to keep",
         "additionalProperties": false
       },
       "CreateUnsubscribeInput": {
@@ -26932,6 +27008,71 @@
         "maximum": 10080,
         "description": "A Frequency cap's rolling period in minutes: one minute to seven days"
       },
+      "GenericInboundInput": {
+        "type": "object",
+        "required": ["adapter", "secret", "reports"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "secret": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does"
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericReport"
+            },
+            "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
+          }
+        },
+        "description": "The `generic` Inbound adapter as an update writes it",
+        "additionalProperties": false
+      },
+      "GenericInboundResource": {
+        "type": "object",
+        "required": ["adapter", "reports", "secretsSet", "secretsRetiring"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericReport"
+            },
+            "description": "What the sender reports besides bounces, delays and drops"
+          },
+          "secretsSet": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericSecret"
+            },
+            "description": "The secret settings that have a stored value, which no read shows"
+          },
+          "secretsRetiring": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GenericSecret"
+            },
+            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
+          }
+        },
+        "description": "The `generic` Inbound adapter as saved"
+      },
+      "GenericReport": {
+        "type": "string",
+        "enum": ["complaint", "delivery"],
+        "description": "A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it always may send"
+      },
+      "GenericSecret": {
+        "type": "string",
+        "enum": ["secret"],
+        "description": "The name of a secret setting of the `generic` adapter"
+      },
       "GrantableScope": {
         "type": "string",
         "enum": [
@@ -27313,6 +27454,81 @@
         "description": "The evidence of consent collected outside sphericon (ADR 0077), with when the person gave it (ADR 0154)",
         "additionalProperties": false
       },
+      "InboundAdapterName": {
+        "type": "string",
+        "enum": ["ses", "postmark", "mailgun", "twilio", "generic", "telegram"],
+        "description": "The Inbound adapter names, as an Integration's provider lists the ones it takes"
+      },
+      "InboundInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SesInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/PostmarkInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/MailgunInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/TwilioInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/GenericInboundInput"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramInboundInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "adapter",
+          "mapping": {
+            "ses": "#/components/schemas/SesInboundInput",
+            "postmark": "#/components/schemas/PostmarkInboundInput",
+            "mailgun": "#/components/schemas/MailgunInboundInput",
+            "twilio": "#/components/schemas/TwilioInboundInput",
+            "generic": "#/components/schemas/GenericInboundInput",
+            "telegram": "#/components/schemas/TelegramInboundInput"
+          }
+        },
+        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes"
+      },
+      "InboundResource": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SesInboundResource"
+          },
+          {
+            "$ref": "#/components/schemas/PostmarkInboundResource"
+          },
+          {
+            "$ref": "#/components/schemas/MailgunInboundResource"
+          },
+          {
+            "$ref": "#/components/schemas/TwilioInboundResource"
+          },
+          {
+            "$ref": "#/components/schemas/GenericInboundResource"
+          },
+          {
+            "$ref": "#/components/schemas/TelegramInboundResource"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "adapter",
+          "mapping": {
+            "ses": "#/components/schemas/SesInboundResource",
+            "postmark": "#/components/schemas/PostmarkInboundResource",
+            "mailgun": "#/components/schemas/MailgunInboundResource",
+            "twilio": "#/components/schemas/TwilioInboundResource",
+            "generic": "#/components/schemas/GenericInboundResource",
+            "telegram": "#/components/schemas/TelegramInboundResource"
+          }
+        },
+        "description": "The Inbound adapter an Integration reads its callbacks with, as saved"
+      },
       "InboxConfig": {
         "type": "object",
         "required": ["kind"],
@@ -27488,9 +27704,8 @@
                   "from": "hello@example.com",
                   "fromName": "Example"
                 },
-                "preset": null,
-                "params": {},
-                "secretsRetiring": [],
+                "inbound": null,
+                "inboundAdapters": ["ses", "postmark", "mailgun", "generic"],
                 "hookUrl": "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
                 "discardedAt": null,
                 "revision": 1,
@@ -27520,9 +27735,8 @@
           "maxPerDay",
           "providerLimit",
           "config",
-          "preset",
-          "params",
-          "secretsRetiring",
+          "inbound",
+          "inboundAdapters",
           "hookUrl",
           "discardedAt",
           "revision",
@@ -27587,31 +27801,27 @@
             "$ref": "#/components/schemas/IntegrationConfig",
             "description": "Provider config (secrets redacted)"
           },
-          "preset": {
+          "inbound": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/InboundResource"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The Preset this Integration's provider callbacks are read with; null when it receives none"
+            "description": "The Inbound adapter this Integration's provider callbacks are read with, with its settings (secrets are never returned); null when it names none"
           },
-          "params": {
-            "$ref": "#/components/schemas/JsonObject",
-            "description": "The Preset's params as saved. A secret param (`writeOnly` in the Preset's schema) is shown as `********`, never its value"
-          },
-          "secretsRetiring": {
+          "inboundAdapters": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/InboundAdapterName"
             },
-            "description": "Names of the secret params that are rotating: a retiring value is still accepted beside the current one"
+            "description": "The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox)"
           },
           "hookUrl": {
             "type": "string",
-            "description": "Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the Preset's signature or secret is)"
+            "description": "Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is)"
           },
           "discardedAt": {
             "anyOf": [
@@ -27668,9 +27878,8 @@
               "from": "hello@example.com",
               "fromName": "Example"
             },
-            "preset": null,
-            "params": {},
-            "secretsRetiring": [],
+            "inbound": null,
+            "inboundAdapters": ["ses", "postmark", "mailgun", "generic"],
             "hookUrl": "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
             "discardedAt": null,
             "revision": 1,
@@ -28249,6 +28458,52 @@
           }
         },
         "description": "The figures of the email messages sent to one Mailbox provider's domains (ADR 0185), each rate\nbeside its denominator as a (numerator, denominator, rate) triple, with no volume floor: a small\nrow reads as small. Display only: no limit reads a row. The provider is read when the figures\nare read, from where the recipient domain's mail goes, so a domain not yet looked up is in the\nrow of its own until it is."
+      },
+      "MailgunInboundInput": {
+        "type": "object",
+        "required": ["adapter", "signingKey"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["mailgun"]
+          },
+          "signingKey": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key). Rotates as `secret` of SES's event-publishing form does"
+          }
+        },
+        "description": "Mailgun's Inbound adapter as an update writes it",
+        "additionalProperties": false
+      },
+      "MailgunInboundResource": {
+        "type": "object",
+        "required": ["adapter", "secretsSet", "secretsRetiring"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["mailgun"]
+          },
+          "secretsSet": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailgunSecret"
+            },
+            "description": "The secret settings that have a stored value, which no read shows"
+          },
+          "secretsRetiring": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailgunSecret"
+            },
+            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
+          }
+        },
+        "description": "Mailgun's Inbound adapter as saved"
+      },
+      "MailgunSecret": {
+        "type": "string",
+        "enum": ["signingKey"],
+        "description": "The name of a secret setting of the Mailgun adapter"
       },
       "MarketingConfirmedWebhookData": {
         "type": "object",
@@ -29461,6 +29716,60 @@
         },
         "description": "A Workspace’s physical mailing address in the layout of its country (ADR 0183)."
       },
+      "PostmarkInboundInput": {
+        "type": "object",
+        "required": ["adapter", "user", "secret"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["postmark"]
+          },
+          "user": {
+            "$ref": "#/components/schemas/BasicAuthUser",
+            "description": "The basic auth user name set in the webhook URL"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does"
+          }
+        },
+        "description": "Postmark's Inbound adapter as an update writes it",
+        "additionalProperties": false
+      },
+      "PostmarkInboundResource": {
+        "type": "object",
+        "required": ["adapter", "user", "secretsSet", "secretsRetiring"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["postmark"]
+          },
+          "user": {
+            "type": "string",
+            "description": "The basic auth user name the webhook is verified with"
+          },
+          "secretsSet": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostmarkSecret"
+            },
+            "description": "The secret settings that have a stored value, which no read shows"
+          },
+          "secretsRetiring": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostmarkSecret"
+            },
+            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
+          }
+        },
+        "description": "Postmark's Inbound adapter as saved"
+      },
+      "PostmarkSecret": {
+        "type": "string",
+        "enum": ["secret"],
+        "description": "The name of a secret setting of the Postmark adapter"
+      },
       "PresenceOperator": {
         "type": "string",
         "enum": ["set", "notSet"],
@@ -29496,53 +29805,6 @@
         },
         "description": "A test of whether a value is set at all",
         "additionalProperties": false
-      },
-      "PresetList": {
-        "type": "object",
-        "required": ["items"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PresetResource"
-            },
-            "description": "Every item of the set"
-          }
-        },
-        "description": "The Instance's Presets: a fixed catalog, every Preset in one response (ADR 0222).",
-        "examples": [
-          {
-            "items": [
-              {
-                "name": "postmark",
-                "description": "Reads the bounce and complaint callbacks of Postmark",
-                "paramsSchema": {
-                  "type": "object",
-                  "properties": {}
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "PresetResource": {
-        "type": "object",
-        "required": ["name", "description", "paramsSchema"],
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "The name an Integration's `preset` refers to"
-          },
-          "description": {
-            "type": "string",
-            "description": "What the Preset is for"
-          },
-          "paramsSchema": {
-            "$ref": "#/components/schemas/JsonObject",
-            "description": "JSON Schema (draft 2020-12) of the `params` an Integration of this Preset takes. A string marked `writeOnly` is a secret: it is never returned by a read."
-          }
-        },
-        "description": "A Preset: how an Instance verifies and reads one provider's bounce and complaint callbacks"
       },
       "PreviewSegmentInput": {
         "type": "object",
@@ -32282,6 +32544,158 @@
         "pattern": "^https://\\S+$",
         "description": "The https URL of an SES-compatible service's API (e.g. a self-hosted gateway)"
       },
+      "SesEventPublishingFormInput": {
+        "type": "object",
+        "required": ["form", "user", "secret"],
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": ["eventPublishing"]
+          },
+          "user": {
+            "$ref": "#/components/schemas/BasicAuthUser",
+            "description": "The HTTP basic auth user name the sender posts with"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the old one stays accepted until it is retired. A create requires it"
+          }
+        },
+        "description": "SES's event-publishing form as an update writes it",
+        "additionalProperties": false
+      },
+      "SesEventPublishingFormResource": {
+        "type": "object",
+        "required": ["form", "user", "secretsSet", "secretsRetiring"],
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": ["eventPublishing"]
+          },
+          "user": {
+            "type": "string",
+            "description": "The HTTP basic auth user name"
+          },
+          "secretsSet": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SesEventPublishingSecret"
+            },
+            "description": "The secret settings that have a stored value, which no read shows"
+          },
+          "secretsRetiring": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SesEventPublishingSecret"
+            },
+            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
+          }
+        },
+        "description": "SES's event-publishing form as saved"
+      },
+      "SesEventPublishingSecret": {
+        "type": "string",
+        "enum": ["secret"],
+        "description": "The name of a secret setting of the SES adapter's event-publishing form"
+      },
+      "SesFormInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SesSnsFormInput"
+          },
+          {
+            "$ref": "#/components/schemas/SesEventPublishingFormInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "form",
+          "mapping": {
+            "sns": "#/components/schemas/SesSnsFormInput",
+            "eventPublishing": "#/components/schemas/SesEventPublishingFormInput"
+          }
+        },
+        "description": "The form SES's callbacks are read in, with its settings, as an update writes it. Changing the form requires the new form's settings in full: no secret carries over"
+      },
+      "SesFormResource": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SesSnsFormResource"
+          },
+          {
+            "$ref": "#/components/schemas/SesEventPublishingFormResource"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "form",
+          "mapping": {
+            "sns": "#/components/schemas/SesSnsFormResource",
+            "eventPublishing": "#/components/schemas/SesEventPublishingFormResource"
+          }
+        },
+        "description": "The form SES's callbacks are read in, as saved"
+      },
+      "SesInboundInput": {
+        "type": "object",
+        "required": ["adapter", "form"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["ses"]
+          },
+          "form": {
+            "$ref": "#/components/schemas/SesFormInput"
+          }
+        },
+        "description": "Amazon SES's Inbound adapter, as an update writes it: its events arrive in an SNS notification or posted as they are, the `form`",
+        "additionalProperties": false
+      },
+      "SesInboundResource": {
+        "type": "object",
+        "required": ["adapter", "form"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["ses"]
+          },
+          "form": {
+            "$ref": "#/components/schemas/SesFormResource"
+          }
+        },
+        "description": "Amazon SES's Inbound adapter as saved"
+      },
+      "SesSnsFormInput": {
+        "type": "object",
+        "required": ["form", "topic"],
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": ["sns"]
+          },
+          "topic": {
+            "$ref": "#/components/schemas/SnsTopicArn",
+            "description": "The SNS topic your SES events are published to"
+          }
+        },
+        "description": "SES's SNS form (`sns`): signed notifications of the one topic your SES events are published to. A signed notification from any other topic is refused",
+        "additionalProperties": false
+      },
+      "SesSnsFormResource": {
+        "type": "object",
+        "required": ["form", "topic"],
+        "properties": {
+          "form": {
+            "type": "string",
+            "enum": ["sns"]
+          },
+          "topic": {
+            "type": "string",
+            "description": "The topic the notifications are read from"
+          }
+        },
+        "description": "SES's SNS form as saved"
+      },
       "SetBroadcastSegmentInput": {
         "type": "object",
         "required": ["segmentId"],
@@ -33679,6 +34093,11 @@
         "description": "SMTP credentials",
         "additionalProperties": false
       },
+      "SnsTopicArn": {
+        "type": "string",
+        "pattern": "^arn:aws[a-z-]*:sns:[a-z0-9-]+:\\d+:[A-Za-z0-9_-]+$",
+        "description": "The ARN of an Amazon SNS topic, `arn:aws:sns:<region>:<account>:<name>`"
+      },
       "SoleOwnedWorkspace": {
         "type": "object",
         "required": ["id", "name"],
@@ -34761,6 +35180,29 @@
           }
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
+      "TelegramInboundInput": {
+        "type": "object",
+        "required": ["adapter"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["telegram"]
+          }
+        },
+        "description": "Telegram's Inbound adapter: it has no setting, since the app generates the webhook's secret token and registers it with the bot. A Telegram integration always reads with it: a write may name it, as read, to leave it as it is, and cannot remove it",
+        "additionalProperties": false
+      },
+      "TelegramInboundResource": {
+        "type": "object",
+        "required": ["adapter"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["telegram"]
+          }
+        },
+        "description": "Telegram's Inbound adapter as saved: the webhook's secret token is generated by the app and never shown"
       },
       "TelegramReceivedWebhookData": {
         "type": "object",
@@ -35939,6 +36381,52 @@
         "description": "A Twilio account sending with its Auth Token as an update writes it: a blank secret keeps the stored one",
         "additionalProperties": false
       },
+      "TwilioInboundInput": {
+        "type": "object",
+        "required": ["adapter", "authToken"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["twilio"]
+          },
+          "authToken": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "The Auth Token of the Twilio account, which signs every callback even when messages are sent with an API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with its Auth Token has its callbacks signed with that token when a create leaves the adapter out"
+          }
+        },
+        "description": "Twilio's Inbound adapter as an update writes it",
+        "additionalProperties": false
+      },
+      "TwilioInboundResource": {
+        "type": "object",
+        "required": ["adapter", "secretsSet", "secretsRetiring"],
+        "properties": {
+          "adapter": {
+            "type": "string",
+            "enum": ["twilio"]
+          },
+          "secretsSet": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TwilioSecret"
+            },
+            "description": "The secret settings that have a stored value, which no read shows"
+          },
+          "secretsRetiring": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TwilioSecret"
+            },
+            "description": "The secret settings that are rotating: a retiring value is still accepted beside the current one"
+          }
+        },
+        "description": "Twilio's Inbound adapter as saved"
+      },
+      "TwilioSecret": {
+        "type": "string",
+        "enum": ["authToken"],
+        "description": "The name of a secret setting of the Twilio adapter"
+      },
       "UnsubscribeList": {
         "type": "object",
         "required": ["items", "nextCursor"],
@@ -36355,20 +36843,16 @@
           "config": {
             "$ref": "#/components/schemas/IntegrationConfigInput"
           },
-          "preset": {
+          "inbound": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/InboundInput"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset"
-          },
-          "params": {
-            "$ref": "#/components/schemas/JsonObject",
-            "description": "The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none"
+            "description": "The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it"
           },
           "retireSecrets": {
             "type": "boolean",

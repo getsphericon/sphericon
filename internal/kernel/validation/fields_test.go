@@ -174,3 +174,24 @@ func namesOf(form *validation.FieldsError) []string {
 	}
 	return names
 }
+
+func TestAReasonIsWordedUnderItsFieldByItselfAndAsAWholeWithItsSentinel(t *testing.T) {
+	err := errTooLong.Reason("actions[1].url", "url must be an http(s) url", "")
+
+	require.ErrorIs(t, err, errTooLong)
+	form, ok := errors.AsType[*validation.FieldsError](err)
+	require.True(t, ok)
+	assert.Equal(t, map[string][]string{"actions[1].url": {"url must be an http(s) url"}}, form.Messages())
+	shown, ok := validation.Shown(err)
+	require.True(t, ok)
+	assert.Equal(t, i18n.T(i18n.ErrorsNameRequired, nil)+": url must be an http(s) url", shown)
+}
+
+func TestAReasonSaysAsAWholeWhatItIsGiven(t *testing.T) {
+	err := errTooLong.Reason("steps.steps[0]", "a tag step needs a tag name", "invalid step: step s1 (apply_tag): a tag step needs a tag name")
+
+	form, ok := errors.AsType[*validation.FieldsError](err)
+	require.True(t, ok)
+	assert.Equal(t, "invalid step: step s1 (apply_tag): a tag step needs a tag name", form.Detail())
+	assert.Equal(t, map[string][]string{"steps.steps[0]": {"a tag step needs a tag name"}}, form.Messages())
+}

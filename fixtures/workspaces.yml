@@ -1420,7 +1420,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # Needs attention scenarios (the needsattentionreport tests), one Workspace each so a test's items are its own.
-# Retired: an active Automation sends through a relay Integration that was archived; an SMS Integration names no Preset.
+# Retired: an active Automation sends through a relay Integration that was archived; an SMS Integration names no Inbound adapter.
 - id: 980030 # fixture: Retired
   revision: 1
   name: Retired
@@ -1523,11 +1523,11 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# Presetless (the no-Preset item of Needs attention): its enabled default email Integration names no Preset.
-- id: 980100 # fixture: Presetless
+# NoAdapter (the no-adapter item of Needs attention): its enabled default email Integration names no Inbound adapter.
+- id: 980100 # fixture: NoAdapter
   revision: 1
-  name: Presetless
-  collect_key: omck_test_presetless_collect_key
+  name: NoAdapter
+  collect_key: omck_test_noadapter_collect_key
   postal_country: US
   postal_line1: 100 Market Street
   postal_locality: Springfield
@@ -4642,8 +4642,8 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   attribution_window_days: 5
-# Declared: a Workspace whose five generic-Preset Integrations each declare the report kinds of their source as a
-# member sets them on the Preset form (callbackinterpretation declared_reports_test.go).
+# Declared: a Workspace whose five generic-adapter Integrations each declare the report kinds of their source as a
+# member sets them on the adapter form (callbackinterpretation declared_reports_test.go).
 - id: 1070010 # fixture: Declared
   revision: 1
   name: Declared

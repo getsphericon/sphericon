@@ -31,6 +31,15 @@ module Sphericon
           @backing_store.set("enabled", value)
         end
 
+        # The Inbound adapter to read provider callbacks with, and its settings.
+        def inbound
+          @backing_store.get("inbound")
+        end
+
+        def inbound=(value)
+          @backing_store.set("inbound", value)
+        end
+
         # Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
         def is_default
           @backing_store.get("isDefault")
@@ -67,24 +76,6 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
-        # The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required beside an API key; one that sends with its Auth Token has its callbacks signed with that token when it is left out
-        def params
-          @backing_store.get("params")
-        end
-
-        def params=(value)
-          @backing_store.set("params", value)
-        end
-
-        # Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
-        def preset
-          @backing_store.get("preset")
-        end
-
-        def preset=(value)
-          @backing_store.set("preset", value)
-        end
-
         # Instantiates a new CreateIntegrationInput and sets the default values.
         # @return a void
         def initialize
@@ -106,12 +97,11 @@ module Sphericon
           {
             "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateIntegrationConfigInput.create_from_discriminator_value(pn) })) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
+            "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateInboundInput.create_from_discriminator_value(pn) })) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
             "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerDay.create_from_discriminator_value(pn) })) },
             "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerSecond.create_from_discriminator_value(pn) })) },
-            "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "params" => ->(n) { @backing_store.set("params", n.get_object_value(->(pn) { Sphericon::Generated::Models::JsonObject.create_from_discriminator_value(pn) })) },
-            "preset" => ->(n) { @backing_store.set("preset", n.get_object_value(->(pn) { Sphericon::Generated::Models::CreateIntegrationInputPreset.create_from_discriminator_value(pn) })) }
+            "name" => ->(n) { @backing_store.set("name", n.get_string_value) }
           }
         end
 
@@ -123,12 +113,11 @@ module Sphericon
 
           writer.write_object_value("config", @backing_store.get("config"))
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
+          writer.write_object_value("inbound", @backing_store.get("inbound"))
           writer.write_boolean_value("isDefault", @backing_store.get("isDefault"))
           writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
           writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
-          writer.write_object_value("params", @backing_store.get("params"))
-          writer.write_object_value("preset", @backing_store.get("preset"))
         end
       end
     end

@@ -622,7 +622,7 @@ const (
 	AttentionKindBroadcastFailed               AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled               AttentionKind = "webhookDisabled"
 	AttentionKindSendingDomainNotBulkReady     AttentionKind = "sendingDomainNotBulkReady"
-	AttentionKindIntegrationNoPreset           AttentionKind = "integrationNoPreset"
+	AttentionKindIntegrationNoInboundAdapter   AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindPostalAddressMissing          AttentionKind = "postalAddressMissing"
 	AttentionKindNotifyCapReached              AttentionKind = "notifyCapReached"
 )
@@ -646,7 +646,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
 		AttentionKindSendingDomainNotBulkReady,
-		AttentionKindIntegrationNoPreset,
+		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindPostalAddressMissing,
 		AttentionKindNotifyCapReached,
 	}
@@ -687,7 +687,7 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
-	case AttentionKindIntegrationNoPreset:
+	case AttentionKindIntegrationNoInboundAdapter:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
@@ -749,8 +749,8 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
 		return nil
-	case AttentionKindIntegrationNoPreset:
-		*s = AttentionKindIntegrationNoPreset
+	case AttentionKindIntegrationNoInboundAdapter:
+		*s = AttentionKindIntegrationNoInboundAdapter
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
@@ -2647,8 +2647,8 @@ func (s *AutomationEnrollFigures) SetSkipped(val AutomationEnrollSkippedCounts) 
 }
 
 // How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their
-// order, and `inactiveTarget`, the target being inactive or archived: no check is made then, and
-// nothing is recorded in the target.
+// order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live
+// version having a date Trigger: no check is made then, and nothing is recorded in the target.
 // Ref: #/components/schemas/AutomationEnrollSkippedCounts
 type AutomationEnrollSkippedCounts struct {
 	// The entry was refused as no key: the Event copied lacks the property the target's Enrollment key
@@ -2666,6 +2666,9 @@ type AutomationEnrollSkippedCounts struct {
 	EnrollmentCeiling int32 `json:"enrollmentCeiling"`
 	// The target was inactive or archived, so no entry check was made.
 	InactiveTarget int32 `json:"inactiveTarget"`
+	// The target's live version has a date Trigger, which only its occurrences enroll into, so no entry
+	// check was made.
+	DateTrigger int32 `json:"dateTrigger"`
 }
 
 // GetNoEnrollmentKey returns the value of NoEnrollmentKey.
@@ -2703,6 +2706,11 @@ func (s *AutomationEnrollSkippedCounts) GetInactiveTarget() int32 {
 	return s.InactiveTarget
 }
 
+// GetDateTrigger returns the value of DateTrigger.
+func (s *AutomationEnrollSkippedCounts) GetDateTrigger() int32 {
+	return s.DateTrigger
+}
+
 // SetNoEnrollmentKey sets the value of NoEnrollmentKey.
 func (s *AutomationEnrollSkippedCounts) SetNoEnrollmentKey(val int32) {
 	s.NoEnrollmentKey = val
@@ -2736,6 +2744,11 @@ func (s *AutomationEnrollSkippedCounts) SetEnrollmentCeiling(val int32) {
 // SetInactiveTarget sets the value of InactiveTarget.
 func (s *AutomationEnrollSkippedCounts) SetInactiveTarget(val int32) {
 	s.InactiveTarget = val
+}
+
+// SetDateTrigger sets the value of DateTrigger.
+func (s *AutomationEnrollSkippedCounts) SetDateTrigger(val int32) {
+	s.DateTrigger = val
 }
 
 // Closed error kind of an HTTP step's body.
@@ -5411,6 +5424,8 @@ func (s *AwaitedSourceKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type BasicAuthUser string
 
 // The Contact's date of birth, a date field every Contact has.
 // Ref: #/components/schemas/BirthdayDateField
@@ -19637,6 +19652,86 @@ type FrequencyCapMaxMessages int32
 
 type FrequencyCapPeriodMinutes int32
 
+// A kind of Delivery notice a `generic` sender reports besides bounces, delays and drops, which it
+// always may send.
+// Ref: #/components/schemas/GenericReport
+type GenericReport string
+
+const (
+	GenericReportComplaint GenericReport = "complaint"
+	GenericReportDelivery  GenericReport = "delivery"
+)
+
+// AllValues returns all GenericReport values.
+func (GenericReport) AllValues() []GenericReport {
+	return []GenericReport{
+		GenericReportComplaint,
+		GenericReportDelivery,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GenericReport) MarshalText() ([]byte, error) {
+	switch s {
+	case GenericReportComplaint:
+		return []byte(s), nil
+	case GenericReportDelivery:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GenericReport) UnmarshalText(data []byte) error {
+	switch GenericReport(data) {
+	case GenericReportComplaint:
+		*s = GenericReportComplaint
+		return nil
+	case GenericReportDelivery:
+		*s = GenericReportDelivery
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The name of a secret setting of the `generic` adapter.
+// Ref: #/components/schemas/GenericSecret
+type GenericSecret string
+
+const (
+	GenericSecretSecret GenericSecret = "secret"
+)
+
+// AllValues returns all GenericSecret values.
+func (GenericSecret) AllValues() []GenericSecret {
+	return []GenericSecret{
+		GenericSecretSecret,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s GenericSecret) MarshalText() ([]byte, error) {
+	switch s {
+	case GenericSecretSecret:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *GenericSecret) UnmarshalText(data []byte) error {
+	switch GenericSecret(data) {
+	case GenericSecretSecret:
+		*s = GenericSecretSecret
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Scopes an OAuth client may be granted without any extra opt-in: the external API's read/write
 // vocabulary. Token management scopes are deliberately absent, so a connector can never mint further
 // credentials.
@@ -20520,6 +20615,77 @@ func (s *ImageType) UnmarshalText(data []byte) error {
 		return nil
 	case ImageTypeGIF:
 		*s = ImageTypeGIF
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The Inbound adapter names, as an Integration's provider lists the ones it takes.
+// Ref: #/components/schemas/InboundAdapterName
+type InboundAdapterName string
+
+const (
+	InboundAdapterNameSes      InboundAdapterName = "ses"
+	InboundAdapterNamePostmark InboundAdapterName = "postmark"
+	InboundAdapterNameMailgun  InboundAdapterName = "mailgun"
+	InboundAdapterNameTwilio   InboundAdapterName = "twilio"
+	InboundAdapterNameGeneric  InboundAdapterName = "generic"
+	InboundAdapterNameTelegram InboundAdapterName = "telegram"
+)
+
+// AllValues returns all InboundAdapterName values.
+func (InboundAdapterName) AllValues() []InboundAdapterName {
+	return []InboundAdapterName{
+		InboundAdapterNameSes,
+		InboundAdapterNamePostmark,
+		InboundAdapterNameMailgun,
+		InboundAdapterNameTwilio,
+		InboundAdapterNameGeneric,
+		InboundAdapterNameTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s InboundAdapterName) MarshalText() ([]byte, error) {
+	switch s {
+	case InboundAdapterNameSes:
+		return []byte(s), nil
+	case InboundAdapterNamePostmark:
+		return []byte(s), nil
+	case InboundAdapterNameMailgun:
+		return []byte(s), nil
+	case InboundAdapterNameTwilio:
+		return []byte(s), nil
+	case InboundAdapterNameGeneric:
+		return []byte(s), nil
+	case InboundAdapterNameTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *InboundAdapterName) UnmarshalText(data []byte) error {
+	switch InboundAdapterName(data) {
+	case InboundAdapterNameSes:
+		*s = InboundAdapterNameSes
+		return nil
+	case InboundAdapterNamePostmark:
+		*s = InboundAdapterNamePostmark
+		return nil
+	case InboundAdapterNameMailgun:
+		*s = InboundAdapterNameMailgun
+		return nil
+	case InboundAdapterNameTwilio:
+		*s = InboundAdapterNameTwilio
+		return nil
+	case InboundAdapterNameGeneric:
+		*s = InboundAdapterNameGeneric
+		return nil
+	case InboundAdapterNameTelegram:
+		*s = InboundAdapterNameTelegram
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -21977,6 +22143,42 @@ func (s *MailboxProviderFigures) SetUnconfirmedCount(val int32) {
 // SetComplaintRate sets the value of ComplaintRate.
 func (s *MailboxProviderFigures) SetComplaintRate(val NilRateTriple) {
 	s.ComplaintRate = val
+}
+
+// The name of a secret setting of the Mailgun adapter.
+// Ref: #/components/schemas/MailgunSecret
+type MailgunSecret string
+
+const (
+	MailgunSecretSigningKey MailgunSecret = "signingKey"
+)
+
+// AllValues returns all MailgunSecret values.
+func (MailgunSecret) AllValues() []MailgunSecret {
+	return []MailgunSecret{
+		MailgunSecretSigningKey,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MailgunSecret) MarshalText() ([]byte, error) {
+	switch s {
+	case MailgunSecretSigningKey:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MailgunSecret) UnmarshalText(data []byte) error {
+	switch MailgunSecret(data) {
+	case MailgunSecretSigningKey:
+		*s = MailgunSecretSigningKey
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 type MaxPerDay int32
@@ -25039,6 +25241,72 @@ func NewNilSiteEventReferenceFromPtr(v *SiteEventReference) NilSiteEventReferenc
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSiteEventReference) Ptr() *SiteEventReference {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteInbound returns new NilSiteInbound with value set to v.
+func NewNilSiteInbound(v SiteInbound) NilSiteInbound {
+	return NilSiteInbound{
+		Value: v,
+	}
+}
+
+// NilSiteInbound is nullable SiteInbound.
+type NilSiteInbound struct {
+	Value SiteInbound
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteInbound) SetTo(v SiteInbound) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteInbound) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteInbound) SetToNull() {
+	o.Null = true
+	var v SiteInbound
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteInbound) Get() (v SiteInbound, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteInbound) Or(d SiteInbound) SiteInbound {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteInboundFromPtr returns new NilSiteInbound with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteInboundFromPtr(v *SiteInbound) NilSiteInbound {
+	if v == nil {
+		return NilSiteInbound{
+			Null: true,
+		}
+	}
+	return NewNilSiteInbound(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteInbound) Ptr() *SiteInbound {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -29601,6 +29869,188 @@ func NewOptNilSignupSourceFromPtr(v *SignupSource) OptNilSignupSource {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilSignupSource) Ptr() *SignupSource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilSiteCreateInboundInput returns new OptNilSiteCreateInboundInput with value set to v.
+func NewOptNilSiteCreateInboundInput(v SiteCreateInboundInput) OptNilSiteCreateInboundInput {
+	return OptNilSiteCreateInboundInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilSiteCreateInboundInput is optional nullable SiteCreateInboundInput.
+type OptNilSiteCreateInboundInput struct {
+	Value SiteCreateInboundInput
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilSiteCreateInboundInput was set.
+func (o OptNilSiteCreateInboundInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilSiteCreateInboundInput) Reset() {
+	var v SiteCreateInboundInput
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilSiteCreateInboundInput) SetTo(v SiteCreateInboundInput) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilSiteCreateInboundInput) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilSiteCreateInboundInput) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v SiteCreateInboundInput
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilSiteCreateInboundInput) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilSiteCreateInboundInput) Get() (v SiteCreateInboundInput, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilSiteCreateInboundInput) Or(d SiteCreateInboundInput) SiteCreateInboundInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilSiteCreateInboundInputFromPtr returns new OptNilSiteCreateInboundInput with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilSiteCreateInboundInput for a value omitted from the payload.
+func NewOptNilSiteCreateInboundInputFromPtr(v *SiteCreateInboundInput) OptNilSiteCreateInboundInput {
+	if v == nil {
+		return OptNilSiteCreateInboundInput{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilSiteCreateInboundInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilSiteCreateInboundInput) Ptr() *SiteCreateInboundInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilSiteInboundInput returns new OptNilSiteInboundInput with value set to v.
+func NewOptNilSiteInboundInput(v SiteInboundInput) OptNilSiteInboundInput {
+	return OptNilSiteInboundInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilSiteInboundInput is optional nullable SiteInboundInput.
+type OptNilSiteInboundInput struct {
+	Value SiteInboundInput
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilSiteInboundInput was set.
+func (o OptNilSiteInboundInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilSiteInboundInput) Reset() {
+	var v SiteInboundInput
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilSiteInboundInput) SetTo(v SiteInboundInput) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilSiteInboundInput) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilSiteInboundInput) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v SiteInboundInput
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilSiteInboundInput) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilSiteInboundInput) Get() (v SiteInboundInput, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilSiteInboundInput) Or(d SiteInboundInput) SiteInboundInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilSiteInboundInputFromPtr returns new OptNilSiteInboundInput with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilSiteInboundInput for a value omitted from the payload.
+func NewOptNilSiteInboundInputFromPtr(v *SiteInboundInput) OptNilSiteInboundInput {
+	if v == nil {
+		return OptNilSiteInboundInput{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilSiteInboundInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilSiteInboundInput) Ptr() *SiteInboundInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -34714,6 +35164,42 @@ func (s *PostalAddressRegion) SetName(val string) {
 	s.Name = val
 }
 
+// The name of a secret setting of the Postmark adapter.
+// Ref: #/components/schemas/PostmarkSecret
+type PostmarkSecret string
+
+const (
+	PostmarkSecretSecret PostmarkSecret = "secret"
+)
+
+// AllValues returns all PostmarkSecret values.
+func (PostmarkSecret) AllValues() []PostmarkSecret {
+	return []PostmarkSecret{
+		PostmarkSecretSecret,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PostmarkSecret) MarshalText() ([]byte, error) {
+	switch s {
+	case PostmarkSecretSecret:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PostmarkSecret) UnmarshalText(data []byte) error {
+	switch PostmarkSecret(data) {
+	case PostmarkSecretSecret:
+		*s = PostmarkSecretSecret
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Whether a value is set.
 // Ref: #/components/schemas/PresenceOperator
 type PresenceOperator string
@@ -34879,48 +35365,6 @@ func (s *PresenceTestKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// A Preset: how an Instance verifies and reads one provider's bounce and complaint callbacks.
-// Ref: #/components/schemas/PresetResource
-type PresetResource struct {
-	// The name an Integration's `preset` refers to.
-	Name string `json:"name"`
-	// What the Preset is for.
-	Description string `json:"description"`
-	// JSON Schema (draft 2020-12) of the `params` an Integration of this Preset takes. A string marked
-	// `writeOnly` is a secret: it is never returned by a read.
-	ParamsSchema JsonObject `json:"paramsSchema"`
-}
-
-// GetName returns the value of Name.
-func (s *PresetResource) GetName() string {
-	return s.Name
-}
-
-// GetDescription returns the value of Description.
-func (s *PresetResource) GetDescription() string {
-	return s.Description
-}
-
-// GetParamsSchema returns the value of ParamsSchema.
-func (s *PresetResource) GetParamsSchema() JsonObject {
-	return s.ParamsSchema
-}
-
-// SetName sets the value of Name.
-func (s *PresetResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetDescription sets the value of Description.
-func (s *PresetResource) SetDescription(val string) {
-	s.Description = val
-}
-
-// SetParamsSchema sets the value of ParamsSchema.
-func (s *PresetResource) SetParamsSchema(val JsonObject) {
-	s.ParamsSchema = val
 }
 
 type PreviewText string
@@ -39648,6 +40092,42 @@ func (s *SentByLeafKind) UnmarshalText(data []byte) error {
 
 type SesEndpoint string
 
+// The name of a secret setting of the SES adapter's event-publishing form.
+// Ref: #/components/schemas/SesEventPublishingSecret
+type SesEventPublishingSecret string
+
+const (
+	SesEventPublishingSecretSecret SesEventPublishingSecret = "secret"
+)
+
+// AllValues returns all SesEventPublishingSecret values.
+func (SesEventPublishingSecret) AllValues() []SesEventPublishingSecret {
+	return []SesEventPublishingSecret{
+		SesEventPublishingSecretSecret,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SesEventPublishingSecret) MarshalText() ([]byte, error) {
+	switch s {
+	case SesEventPublishingSecretSecret:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SesEventPublishingSecret) UnmarshalText(data []byte) error {
+	switch SesEventPublishingSecret(data) {
+	case SesEventPublishingSecretSecret:
+		*s = SesEventPublishingSecretSecret
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated.
 // Ref: #/components/schemas/SetFieldValueKind
 type SetFieldValueKind string
@@ -40656,6 +41136,9 @@ type SiteAnalyticsChannelFigures struct {
 	ClickRate float32 `json:"clickRate"`
 	// People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`).
 	Unsubscribed int32 `json:"unsubscribed"`
+	// What the send cohort earned (ADR 0262): the revenue credited to clicks of the tracked messages sent
+	// in the period, whenever it was paid, over the same messages.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
 // GetSent returns the value of Sent.
@@ -40683,6 +41166,11 @@ func (s *SiteAnalyticsChannelFigures) GetUnsubscribed() int32 {
 	return s.Unsubscribed
 }
 
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *SiteAnalyticsChannelFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
 // SetSent sets the value of Sent.
 func (s *SiteAnalyticsChannelFigures) SetSent(val int32) {
 	s.Sent = val
@@ -40706,6 +41194,11 @@ func (s *SiteAnalyticsChannelFigures) SetClickRate(val float32) {
 // SetUnsubscribed sets the value of Unsubscribed.
 func (s *SiteAnalyticsChannelFigures) SetUnsubscribed(val int32) {
 	s.Unsubscribed = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *SiteAnalyticsChannelFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // One Report day of a Channel's row, zero-filled across the range.
@@ -46578,6 +47071,301 @@ func (s *SiteCreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentI
 	s.Content = val
 }
 
+// The `generic` Inbound adapter as a create writes it: its secret is required.
+// Ref: #/components/schemas/SiteCreateGenericInboundInput
+type SiteCreateGenericInboundInput struct {
+	Adapter SiteCreateGenericInboundInputAdapter `json:"adapter"`
+	// The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does.
+	Secret NewSecret `json:"secret"`
+	// The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is
+	// stored but counts in no rate and no run of soft bounces. May be empty.
+	Reports         []GenericReport `json:"reports"`
+	SecretsSet      jx.Raw          `json:"secretsSet"`
+	SecretsRetiring jx.Raw          `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteCreateGenericInboundInput) GetAdapter() SiteCreateGenericInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteCreateGenericInboundInput) GetSecret() NewSecret {
+	return s.Secret
+}
+
+// GetReports returns the value of Reports.
+func (s *SiteCreateGenericInboundInput) GetReports() []GenericReport {
+	return s.Reports
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteCreateGenericInboundInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteCreateGenericInboundInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteCreateGenericInboundInput) SetAdapter(val SiteCreateGenericInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteCreateGenericInboundInput) SetSecret(val NewSecret) {
+	s.Secret = val
+}
+
+// SetReports sets the value of Reports.
+func (s *SiteCreateGenericInboundInput) SetReports(val []GenericReport) {
+	s.Reports = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteCreateGenericInboundInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteCreateGenericInboundInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SiteCreateGenericInboundInputAdapter string
+
+const (
+	SiteCreateGenericInboundInputAdapterGeneric SiteCreateGenericInboundInputAdapter = "generic"
+)
+
+// AllValues returns all SiteCreateGenericInboundInputAdapter values.
+func (SiteCreateGenericInboundInputAdapter) AllValues() []SiteCreateGenericInboundInputAdapter {
+	return []SiteCreateGenericInboundInputAdapter{
+		SiteCreateGenericInboundInputAdapterGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateGenericInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateGenericInboundInputAdapterGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateGenericInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteCreateGenericInboundInputAdapter(data) {
+	case SiteCreateGenericInboundInputAdapterGeneric:
+		*s = SiteCreateGenericInboundInputAdapterGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An Integration's Inbound adapter as a create writes it: what an update takes, with the secrets a
+// create has no stored one of required (ADR 0234).
+// Ref: #/components/schemas/SiteCreateInboundInput
+type SiteCreateInboundInput struct {
+	OneOf SiteCreateInboundInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteCreateInboundInput) GetOneOf() SiteCreateInboundInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteCreateInboundInput) SetOneOf(val SiteCreateInboundInputSum) {
+	s.OneOf = val
+}
+
+// SiteCreateInboundInputSum represents sum type.
+type SiteCreateInboundInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                           SiteCreateInboundInputSumType
+	SiteCreateSesInboundInput      SiteCreateSesInboundInput
+	SiteCreatePostmarkInboundInput SiteCreatePostmarkInboundInput
+	SiteCreateMailgunInboundInput  SiteCreateMailgunInboundInput
+	SiteCreateTwilioInboundInput   SiteCreateTwilioInboundInput
+	SiteCreateGenericInboundInput  SiteCreateGenericInboundInput
+	SiteTelegramInboundInput       SiteTelegramInboundInput
+}
+
+// SiteCreateInboundInputSumType is oneOf type of SiteCreateInboundInputSum.
+type SiteCreateInboundInputSumType string
+
+// Possible values for SiteCreateInboundInputSumType.
+const (
+	SiteCreateSesInboundInputSiteCreateInboundInputSum      SiteCreateInboundInputSumType = "ses"
+	SiteCreatePostmarkInboundInputSiteCreateInboundInputSum SiteCreateInboundInputSumType = "postmark"
+	SiteCreateMailgunInboundInputSiteCreateInboundInputSum  SiteCreateInboundInputSumType = "mailgun"
+	SiteCreateTwilioInboundInputSiteCreateInboundInputSum   SiteCreateInboundInputSumType = "twilio"
+	SiteCreateGenericInboundInputSiteCreateInboundInputSum  SiteCreateInboundInputSumType = "generic"
+	SiteTelegramInboundInputSiteCreateInboundInputSum       SiteCreateInboundInputSumType = "telegram"
+)
+
+// IsSiteCreateSesInboundInput reports whether SiteCreateInboundInputSum is SiteCreateSesInboundInput.
+func (s SiteCreateInboundInputSum) IsSiteCreateSesInboundInput() bool {
+	return s.Type == SiteCreateSesInboundInputSiteCreateInboundInputSum
+}
+
+// IsSiteCreatePostmarkInboundInput reports whether SiteCreateInboundInputSum is SiteCreatePostmarkInboundInput.
+func (s SiteCreateInboundInputSum) IsSiteCreatePostmarkInboundInput() bool {
+	return s.Type == SiteCreatePostmarkInboundInputSiteCreateInboundInputSum
+}
+
+// IsSiteCreateMailgunInboundInput reports whether SiteCreateInboundInputSum is SiteCreateMailgunInboundInput.
+func (s SiteCreateInboundInputSum) IsSiteCreateMailgunInboundInput() bool {
+	return s.Type == SiteCreateMailgunInboundInputSiteCreateInboundInputSum
+}
+
+// IsSiteCreateTwilioInboundInput reports whether SiteCreateInboundInputSum is SiteCreateTwilioInboundInput.
+func (s SiteCreateInboundInputSum) IsSiteCreateTwilioInboundInput() bool {
+	return s.Type == SiteCreateTwilioInboundInputSiteCreateInboundInputSum
+}
+
+// IsSiteCreateGenericInboundInput reports whether SiteCreateInboundInputSum is SiteCreateGenericInboundInput.
+func (s SiteCreateInboundInputSum) IsSiteCreateGenericInboundInput() bool {
+	return s.Type == SiteCreateGenericInboundInputSiteCreateInboundInputSum
+}
+
+// IsSiteTelegramInboundInput reports whether SiteCreateInboundInputSum is SiteTelegramInboundInput.
+func (s SiteCreateInboundInputSum) IsSiteTelegramInboundInput() bool {
+	return s.Type == SiteTelegramInboundInputSiteCreateInboundInputSum
+}
+
+// SetSiteCreateSesInboundInput sets SiteCreateInboundInputSum to SiteCreateSesInboundInput.
+func (s *SiteCreateInboundInputSum) SetSiteCreateSesInboundInput(v SiteCreateSesInboundInput) {
+	s.Type = SiteCreateSesInboundInputSiteCreateInboundInputSum
+	s.SiteCreateSesInboundInput = v
+}
+
+// GetSiteCreateSesInboundInput returns SiteCreateSesInboundInput and true boolean if SiteCreateInboundInputSum is SiteCreateSesInboundInput.
+func (s SiteCreateInboundInputSum) GetSiteCreateSesInboundInput() (v SiteCreateSesInboundInput, ok bool) {
+	if !s.IsSiteCreateSesInboundInput() {
+		return v, false
+	}
+	return s.SiteCreateSesInboundInput, true
+}
+
+// NewSiteCreateSesInboundInputSiteCreateInboundInputSum returns new SiteCreateInboundInputSum from SiteCreateSesInboundInput.
+func NewSiteCreateSesInboundInputSiteCreateInboundInputSum(v SiteCreateSesInboundInput) SiteCreateInboundInputSum {
+	var s SiteCreateInboundInputSum
+	s.SetSiteCreateSesInboundInput(v)
+	return s
+}
+
+// SetSiteCreatePostmarkInboundInput sets SiteCreateInboundInputSum to SiteCreatePostmarkInboundInput.
+func (s *SiteCreateInboundInputSum) SetSiteCreatePostmarkInboundInput(v SiteCreatePostmarkInboundInput) {
+	s.Type = SiteCreatePostmarkInboundInputSiteCreateInboundInputSum
+	s.SiteCreatePostmarkInboundInput = v
+}
+
+// GetSiteCreatePostmarkInboundInput returns SiteCreatePostmarkInboundInput and true boolean if SiteCreateInboundInputSum is SiteCreatePostmarkInboundInput.
+func (s SiteCreateInboundInputSum) GetSiteCreatePostmarkInboundInput() (v SiteCreatePostmarkInboundInput, ok bool) {
+	if !s.IsSiteCreatePostmarkInboundInput() {
+		return v, false
+	}
+	return s.SiteCreatePostmarkInboundInput, true
+}
+
+// NewSiteCreatePostmarkInboundInputSiteCreateInboundInputSum returns new SiteCreateInboundInputSum from SiteCreatePostmarkInboundInput.
+func NewSiteCreatePostmarkInboundInputSiteCreateInboundInputSum(v SiteCreatePostmarkInboundInput) SiteCreateInboundInputSum {
+	var s SiteCreateInboundInputSum
+	s.SetSiteCreatePostmarkInboundInput(v)
+	return s
+}
+
+// SetSiteCreateMailgunInboundInput sets SiteCreateInboundInputSum to SiteCreateMailgunInboundInput.
+func (s *SiteCreateInboundInputSum) SetSiteCreateMailgunInboundInput(v SiteCreateMailgunInboundInput) {
+	s.Type = SiteCreateMailgunInboundInputSiteCreateInboundInputSum
+	s.SiteCreateMailgunInboundInput = v
+}
+
+// GetSiteCreateMailgunInboundInput returns SiteCreateMailgunInboundInput and true boolean if SiteCreateInboundInputSum is SiteCreateMailgunInboundInput.
+func (s SiteCreateInboundInputSum) GetSiteCreateMailgunInboundInput() (v SiteCreateMailgunInboundInput, ok bool) {
+	if !s.IsSiteCreateMailgunInboundInput() {
+		return v, false
+	}
+	return s.SiteCreateMailgunInboundInput, true
+}
+
+// NewSiteCreateMailgunInboundInputSiteCreateInboundInputSum returns new SiteCreateInboundInputSum from SiteCreateMailgunInboundInput.
+func NewSiteCreateMailgunInboundInputSiteCreateInboundInputSum(v SiteCreateMailgunInboundInput) SiteCreateInboundInputSum {
+	var s SiteCreateInboundInputSum
+	s.SetSiteCreateMailgunInboundInput(v)
+	return s
+}
+
+// SetSiteCreateTwilioInboundInput sets SiteCreateInboundInputSum to SiteCreateTwilioInboundInput.
+func (s *SiteCreateInboundInputSum) SetSiteCreateTwilioInboundInput(v SiteCreateTwilioInboundInput) {
+	s.Type = SiteCreateTwilioInboundInputSiteCreateInboundInputSum
+	s.SiteCreateTwilioInboundInput = v
+}
+
+// GetSiteCreateTwilioInboundInput returns SiteCreateTwilioInboundInput and true boolean if SiteCreateInboundInputSum is SiteCreateTwilioInboundInput.
+func (s SiteCreateInboundInputSum) GetSiteCreateTwilioInboundInput() (v SiteCreateTwilioInboundInput, ok bool) {
+	if !s.IsSiteCreateTwilioInboundInput() {
+		return v, false
+	}
+	return s.SiteCreateTwilioInboundInput, true
+}
+
+// NewSiteCreateTwilioInboundInputSiteCreateInboundInputSum returns new SiteCreateInboundInputSum from SiteCreateTwilioInboundInput.
+func NewSiteCreateTwilioInboundInputSiteCreateInboundInputSum(v SiteCreateTwilioInboundInput) SiteCreateInboundInputSum {
+	var s SiteCreateInboundInputSum
+	s.SetSiteCreateTwilioInboundInput(v)
+	return s
+}
+
+// SetSiteCreateGenericInboundInput sets SiteCreateInboundInputSum to SiteCreateGenericInboundInput.
+func (s *SiteCreateInboundInputSum) SetSiteCreateGenericInboundInput(v SiteCreateGenericInboundInput) {
+	s.Type = SiteCreateGenericInboundInputSiteCreateInboundInputSum
+	s.SiteCreateGenericInboundInput = v
+}
+
+// GetSiteCreateGenericInboundInput returns SiteCreateGenericInboundInput and true boolean if SiteCreateInboundInputSum is SiteCreateGenericInboundInput.
+func (s SiteCreateInboundInputSum) GetSiteCreateGenericInboundInput() (v SiteCreateGenericInboundInput, ok bool) {
+	if !s.IsSiteCreateGenericInboundInput() {
+		return v, false
+	}
+	return s.SiteCreateGenericInboundInput, true
+}
+
+// NewSiteCreateGenericInboundInputSiteCreateInboundInputSum returns new SiteCreateInboundInputSum from SiteCreateGenericInboundInput.
+func NewSiteCreateGenericInboundInputSiteCreateInboundInputSum(v SiteCreateGenericInboundInput) SiteCreateInboundInputSum {
+	var s SiteCreateInboundInputSum
+	s.SetSiteCreateGenericInboundInput(v)
+	return s
+}
+
+// SetSiteTelegramInboundInput sets SiteCreateInboundInputSum to SiteTelegramInboundInput.
+func (s *SiteCreateInboundInputSum) SetSiteTelegramInboundInput(v SiteTelegramInboundInput) {
+	s.Type = SiteTelegramInboundInputSiteCreateInboundInputSum
+	s.SiteTelegramInboundInput = v
+}
+
+// GetSiteTelegramInboundInput returns SiteTelegramInboundInput and true boolean if SiteCreateInboundInputSum is SiteTelegramInboundInput.
+func (s SiteCreateInboundInputSum) GetSiteTelegramInboundInput() (v SiteTelegramInboundInput, ok bool) {
+	if !s.IsSiteTelegramInboundInput() {
+		return v, false
+	}
+	return s.SiteTelegramInboundInput, true
+}
+
+// NewSiteTelegramInboundInputSiteCreateInboundInputSum returns new SiteCreateInboundInputSum from SiteTelegramInboundInput.
+func NewSiteTelegramInboundInputSiteCreateInboundInputSum(v SiteTelegramInboundInput) SiteCreateInboundInputSum {
+	var s SiteCreateInboundInputSum
+	s.SetSiteTelegramInboundInput(v)
+	return s
+}
+
 // An Integration's config as a create writes it, discriminated by `kind`: what a save of the
 // credentials takes, with the secrets a create has no stored one of required (ADR 0234).
 // Ref: #/components/schemas/SiteCreateIntegrationConfigInput
@@ -46825,15 +47613,8 @@ type SiteCreateIntegrationInput struct {
 	// except on an SES-compatible service (`sesCompatible`), which requires it.
 	MaxPerDay OptNilMaxPerDay                  `json:"maxPerDay"`
 	Config    SiteCreateIntegrationConfigInput `json:"config"`
-	// Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A
-	// Telegram integration takes none: it always reads its bot's updates with the built-in `telegram`
-	// Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no
-	// other integration takes.
-	Preset OptNilString `json:"preset"`
-	// The Preset's params, validated against its `paramsSchema`. A Telegram integration takes none; a
-	// Twilio integration takes the `twilio` Preset's `auth_token`, which a Twilio account that sends with
-	// its Auth Token takes from its secret when blank or absent.
-	Params OptJsonObject `json:"params"`
+	// The Inbound adapter to read provider callbacks with, and its settings.
+	Inbound OptNilSiteCreateInboundInput `json:"inbound"`
 }
 
 // GetName returns the value of Name.
@@ -46866,14 +47647,9 @@ func (s *SiteCreateIntegrationInput) GetConfig() SiteCreateIntegrationConfigInpu
 	return s.Config
 }
 
-// GetPreset returns the value of Preset.
-func (s *SiteCreateIntegrationInput) GetPreset() OptNilString {
-	return s.Preset
-}
-
-// GetParams returns the value of Params.
-func (s *SiteCreateIntegrationInput) GetParams() OptJsonObject {
-	return s.Params
+// GetInbound returns the value of Inbound.
+func (s *SiteCreateIntegrationInput) GetInbound() OptNilSiteCreateInboundInput {
+	return s.Inbound
 }
 
 // SetName sets the value of Name.
@@ -46906,14 +47682,9 @@ func (s *SiteCreateIntegrationInput) SetConfig(val SiteCreateIntegrationConfigIn
 	s.Config = val
 }
 
-// SetPreset sets the value of Preset.
-func (s *SiteCreateIntegrationInput) SetPreset(val OptNilString) {
-	s.Preset = val
-}
-
-// SetParams sets the value of Params.
-func (s *SiteCreateIntegrationInput) SetParams(val OptJsonObject) {
-	s.Params = val
+// SetInbound sets the value of Inbound.
+func (s *SiteCreateIntegrationInput) SetInbound(val OptNilSiteCreateInboundInput) {
+	s.Inbound = val
 }
 
 // Invite an email address to the workspace.
@@ -46971,6 +47742,91 @@ func (s *SiteCreateInvitationResponse) SetInviteUrl(val string) {
 // SetResource sets the value of Resource.
 func (s *SiteCreateInvitationResponse) SetResource(val SiteInvitationResource) {
 	s.Resource = val
+}
+
+// Mailgun's Inbound adapter as a create writes it: its signing key is required.
+// Ref: #/components/schemas/SiteCreateMailgunInboundInput
+type SiteCreateMailgunInboundInput struct {
+	Adapter SiteCreateMailgunInboundInputAdapter `json:"adapter"`
+	// The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key).
+	// Rotates as `secret` of SES's event-publishing form does.
+	SigningKey      NewSecret `json:"signingKey"`
+	SecretsSet      jx.Raw    `json:"secretsSet"`
+	SecretsRetiring jx.Raw    `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteCreateMailgunInboundInput) GetAdapter() SiteCreateMailgunInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetSigningKey returns the value of SigningKey.
+func (s *SiteCreateMailgunInboundInput) GetSigningKey() NewSecret {
+	return s.SigningKey
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteCreateMailgunInboundInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteCreateMailgunInboundInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteCreateMailgunInboundInput) SetAdapter(val SiteCreateMailgunInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetSigningKey sets the value of SigningKey.
+func (s *SiteCreateMailgunInboundInput) SetSigningKey(val NewSecret) {
+	s.SigningKey = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteCreateMailgunInboundInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteCreateMailgunInboundInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SiteCreateMailgunInboundInputAdapter string
+
+const (
+	SiteCreateMailgunInboundInputAdapterMailgun SiteCreateMailgunInboundInputAdapter = "mailgun"
+)
+
+// AllValues returns all SiteCreateMailgunInboundInputAdapter values.
+func (SiteCreateMailgunInboundInputAdapter) AllValues() []SiteCreateMailgunInboundInputAdapter {
+	return []SiteCreateMailgunInboundInputAdapter{
+		SiteCreateMailgunInboundInputAdapterMailgun,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateMailgunInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateMailgunInboundInputAdapterMailgun:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateMailgunInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteCreateMailgunInboundInputAdapter(data) {
+	case SiteCreateMailgunInboundInputAdapterMailgun:
+		*s = SiteCreateMailgunInboundInputAdapterMailgun
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Mint a Personal token of the caller's own.
@@ -47038,6 +47894,103 @@ func (s *SiteCreatePersonalTokenResponse) SetToken(val string) {
 // SetResource sets the value of Resource.
 func (s *SiteCreatePersonalTokenResponse) SetResource(val SitePersonalTokenResource) {
 	s.Resource = val
+}
+
+// Postmark's Inbound adapter as a create writes it: its secret is required.
+// Ref: #/components/schemas/SiteCreatePostmarkInboundInput
+type SiteCreatePostmarkInboundInput struct {
+	Adapter SiteCreatePostmarkInboundInputAdapter `json:"adapter"`
+	// The basic auth user name set in the webhook URL.
+	User BasicAuthUser `json:"user"`
+	// The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form
+	// does.
+	Secret          NewSecret `json:"secret"`
+	SecretsSet      jx.Raw    `json:"secretsSet"`
+	SecretsRetiring jx.Raw    `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteCreatePostmarkInboundInput) GetAdapter() SiteCreatePostmarkInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetUser returns the value of User.
+func (s *SiteCreatePostmarkInboundInput) GetUser() BasicAuthUser {
+	return s.User
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteCreatePostmarkInboundInput) GetSecret() NewSecret {
+	return s.Secret
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteCreatePostmarkInboundInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteCreatePostmarkInboundInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteCreatePostmarkInboundInput) SetAdapter(val SiteCreatePostmarkInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetUser sets the value of User.
+func (s *SiteCreatePostmarkInboundInput) SetUser(val BasicAuthUser) {
+	s.User = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteCreatePostmarkInboundInput) SetSecret(val NewSecret) {
+	s.Secret = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteCreatePostmarkInboundInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteCreatePostmarkInboundInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SiteCreatePostmarkInboundInputAdapter string
+
+const (
+	SiteCreatePostmarkInboundInputAdapterPostmark SiteCreatePostmarkInboundInputAdapter = "postmark"
+)
+
+// AllValues returns all SiteCreatePostmarkInboundInputAdapter values.
+func (SiteCreatePostmarkInboundInputAdapter) AllValues() []SiteCreatePostmarkInboundInputAdapter {
+	return []SiteCreatePostmarkInboundInputAdapter{
+		SiteCreatePostmarkInboundInputAdapterPostmark,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreatePostmarkInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreatePostmarkInboundInputAdapterPostmark:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreatePostmarkInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteCreatePostmarkInboundInputAdapter(data) {
+	case SiteCreatePostmarkInboundInputAdapterPostmark:
+		*s = SiteCreatePostmarkInboundInputAdapterPostmark
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request body for creating a rule from the console: the fields it edits, each from its default. It is
@@ -47396,6 +48349,250 @@ func (s *SiteCreateSesConfigInputKind) UnmarshalText(data []byte) error {
 	switch SiteCreateSesConfigInputKind(data) {
 	case SiteCreateSesConfigInputKindSes:
 		*s = SiteCreateSesConfigInputKindSes
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// SES's event-publishing form as a create writes it: its secret is required.
+// Ref: #/components/schemas/SiteCreateSesEventPublishingFormInput
+type SiteCreateSesEventPublishingFormInput struct {
+	Form SiteCreateSesEventPublishingFormInputForm `json:"form"`
+	// The HTTP basic auth user name the sender posts with.
+	User BasicAuthUser `json:"user"`
+	// The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update
+	// blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the
+	// old one stays accepted until it is retired. A create requires it.
+	Secret          NewSecret `json:"secret"`
+	SecretsSet      jx.Raw    `json:"secretsSet"`
+	SecretsRetiring jx.Raw    `json:"secretsRetiring"`
+}
+
+// GetForm returns the value of Form.
+func (s *SiteCreateSesEventPublishingFormInput) GetForm() SiteCreateSesEventPublishingFormInputForm {
+	return s.Form
+}
+
+// GetUser returns the value of User.
+func (s *SiteCreateSesEventPublishingFormInput) GetUser() BasicAuthUser {
+	return s.User
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteCreateSesEventPublishingFormInput) GetSecret() NewSecret {
+	return s.Secret
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteCreateSesEventPublishingFormInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteCreateSesEventPublishingFormInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetForm sets the value of Form.
+func (s *SiteCreateSesEventPublishingFormInput) SetForm(val SiteCreateSesEventPublishingFormInputForm) {
+	s.Form = val
+}
+
+// SetUser sets the value of User.
+func (s *SiteCreateSesEventPublishingFormInput) SetUser(val BasicAuthUser) {
+	s.User = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteCreateSesEventPublishingFormInput) SetSecret(val NewSecret) {
+	s.Secret = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteCreateSesEventPublishingFormInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteCreateSesEventPublishingFormInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SiteCreateSesEventPublishingFormInputForm string
+
+const (
+	SiteCreateSesEventPublishingFormInputFormEventPublishing SiteCreateSesEventPublishingFormInputForm = "eventPublishing"
+)
+
+// AllValues returns all SiteCreateSesEventPublishingFormInputForm values.
+func (SiteCreateSesEventPublishingFormInputForm) AllValues() []SiteCreateSesEventPublishingFormInputForm {
+	return []SiteCreateSesEventPublishingFormInputForm{
+		SiteCreateSesEventPublishingFormInputFormEventPublishing,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateSesEventPublishingFormInputForm) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateSesEventPublishingFormInputFormEventPublishing:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateSesEventPublishingFormInputForm) UnmarshalText(data []byte) error {
+	switch SiteCreateSesEventPublishingFormInputForm(data) {
+	case SiteCreateSesEventPublishingFormInputFormEventPublishing:
+		*s = SiteCreateSesEventPublishingFormInputFormEventPublishing
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The form SES's callbacks are read in, as a create writes it.
+// Ref: #/components/schemas/SiteCreateSesFormInput
+type SiteCreateSesFormInput struct {
+	OneOf SiteCreateSesFormInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteCreateSesFormInput) GetOneOf() SiteCreateSesFormInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteCreateSesFormInput) SetOneOf(val SiteCreateSesFormInputSum) {
+	s.OneOf = val
+}
+
+// SiteCreateSesFormInputSum represents sum type.
+type SiteCreateSesFormInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                  SiteCreateSesFormInputSumType
+	SiteSesSnsFormInput                   SiteSesSnsFormInput
+	SiteCreateSesEventPublishingFormInput SiteCreateSesEventPublishingFormInput
+}
+
+// SiteCreateSesFormInputSumType is oneOf type of SiteCreateSesFormInputSum.
+type SiteCreateSesFormInputSumType string
+
+// Possible values for SiteCreateSesFormInputSumType.
+const (
+	SiteSesSnsFormInputSiteCreateSesFormInputSum                   SiteCreateSesFormInputSumType = "sns"
+	SiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum SiteCreateSesFormInputSumType = "eventPublishing"
+)
+
+// IsSiteSesSnsFormInput reports whether SiteCreateSesFormInputSum is SiteSesSnsFormInput.
+func (s SiteCreateSesFormInputSum) IsSiteSesSnsFormInput() bool {
+	return s.Type == SiteSesSnsFormInputSiteCreateSesFormInputSum
+}
+
+// IsSiteCreateSesEventPublishingFormInput reports whether SiteCreateSesFormInputSum is SiteCreateSesEventPublishingFormInput.
+func (s SiteCreateSesFormInputSum) IsSiteCreateSesEventPublishingFormInput() bool {
+	return s.Type == SiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum
+}
+
+// SetSiteSesSnsFormInput sets SiteCreateSesFormInputSum to SiteSesSnsFormInput.
+func (s *SiteCreateSesFormInputSum) SetSiteSesSnsFormInput(v SiteSesSnsFormInput) {
+	s.Type = SiteSesSnsFormInputSiteCreateSesFormInputSum
+	s.SiteSesSnsFormInput = v
+}
+
+// GetSiteSesSnsFormInput returns SiteSesSnsFormInput and true boolean if SiteCreateSesFormInputSum is SiteSesSnsFormInput.
+func (s SiteCreateSesFormInputSum) GetSiteSesSnsFormInput() (v SiteSesSnsFormInput, ok bool) {
+	if !s.IsSiteSesSnsFormInput() {
+		return v, false
+	}
+	return s.SiteSesSnsFormInput, true
+}
+
+// NewSiteSesSnsFormInputSiteCreateSesFormInputSum returns new SiteCreateSesFormInputSum from SiteSesSnsFormInput.
+func NewSiteSesSnsFormInputSiteCreateSesFormInputSum(v SiteSesSnsFormInput) SiteCreateSesFormInputSum {
+	var s SiteCreateSesFormInputSum
+	s.SetSiteSesSnsFormInput(v)
+	return s
+}
+
+// SetSiteCreateSesEventPublishingFormInput sets SiteCreateSesFormInputSum to SiteCreateSesEventPublishingFormInput.
+func (s *SiteCreateSesFormInputSum) SetSiteCreateSesEventPublishingFormInput(v SiteCreateSesEventPublishingFormInput) {
+	s.Type = SiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum
+	s.SiteCreateSesEventPublishingFormInput = v
+}
+
+// GetSiteCreateSesEventPublishingFormInput returns SiteCreateSesEventPublishingFormInput and true boolean if SiteCreateSesFormInputSum is SiteCreateSesEventPublishingFormInput.
+func (s SiteCreateSesFormInputSum) GetSiteCreateSesEventPublishingFormInput() (v SiteCreateSesEventPublishingFormInput, ok bool) {
+	if !s.IsSiteCreateSesEventPublishingFormInput() {
+		return v, false
+	}
+	return s.SiteCreateSesEventPublishingFormInput, true
+}
+
+// NewSiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum returns new SiteCreateSesFormInputSum from SiteCreateSesEventPublishingFormInput.
+func NewSiteCreateSesEventPublishingFormInputSiteCreateSesFormInputSum(v SiteCreateSesEventPublishingFormInput) SiteCreateSesFormInputSum {
+	var s SiteCreateSesFormInputSum
+	s.SetSiteCreateSesEventPublishingFormInput(v)
+	return s
+}
+
+// Amazon SES's Inbound adapter as a create writes it.
+// Ref: #/components/schemas/SiteCreateSesInboundInput
+type SiteCreateSesInboundInput struct {
+	Adapter SiteCreateSesInboundInputAdapter `json:"adapter"`
+	Form    SiteCreateSesFormInput           `json:"form"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteCreateSesInboundInput) GetAdapter() SiteCreateSesInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetForm returns the value of Form.
+func (s *SiteCreateSesInboundInput) GetForm() SiteCreateSesFormInput {
+	return s.Form
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteCreateSesInboundInput) SetAdapter(val SiteCreateSesInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetForm sets the value of Form.
+func (s *SiteCreateSesInboundInput) SetForm(val SiteCreateSesFormInput) {
+	s.Form = val
+}
+
+type SiteCreateSesInboundInputAdapter string
+
+const (
+	SiteCreateSesInboundInputAdapterSes SiteCreateSesInboundInputAdapter = "ses"
+)
+
+// AllValues returns all SiteCreateSesInboundInputAdapter values.
+func (SiteCreateSesInboundInputAdapter) AllValues() []SiteCreateSesInboundInputAdapter {
+	return []SiteCreateSesInboundInputAdapter{
+		SiteCreateSesInboundInputAdapterSes,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateSesInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateSesInboundInputAdapterSes:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateSesInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteCreateSesInboundInputAdapter(data) {
+	case SiteCreateSesInboundInputAdapterSes:
+		*s = SiteCreateSesInboundInputAdapterSes
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -47907,8 +49104,8 @@ type SiteCreateTwilioAuthTokenConfigInput struct {
 	// The Account SID (`AC…`).
 	AccountSid string `json:"accountSid"`
 	// The account's Auth Token. A save takes blank as keeping the stored one while a create requires it,
-	// and the Account SID stays. It also signs the callbacks: it becomes the `twilio` Preset's
-	// `auth_token`.
+	// and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's
+	// `authToken` setting.
 	Secret NewSecret `json:"secret"`
 	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
 	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
@@ -48005,6 +49202,93 @@ func (s *SiteCreateTwilioAuthTokenConfigInputKind) UnmarshalText(data []byte) er
 	switch SiteCreateTwilioAuthTokenConfigInputKind(data) {
 	case SiteCreateTwilioAuthTokenConfigInputKindTwilioAuthToken:
 		*s = SiteCreateTwilioAuthTokenConfigInputKindTwilioAuthToken
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Twilio's Inbound adapter as a create writes it: its Auth Token may be blank for an account that
+// sends with its Auth Token, which signs the callbacks too.
+// Ref: #/components/schemas/SiteCreateTwilioInboundInput
+type SiteCreateTwilioInboundInput struct {
+	Adapter SiteCreateTwilioInboundInputAdapter `json:"adapter"`
+	// The Auth Token of the Twilio account, which signs every callback even when messages are sent with an
+	// API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with
+	// its Auth Token has its callbacks signed with that token when a create leaves the adapter out.
+	AuthToken       KeptSecret `json:"authToken"`
+	SecretsSet      jx.Raw     `json:"secretsSet"`
+	SecretsRetiring jx.Raw     `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteCreateTwilioInboundInput) GetAdapter() SiteCreateTwilioInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetAuthToken returns the value of AuthToken.
+func (s *SiteCreateTwilioInboundInput) GetAuthToken() KeptSecret {
+	return s.AuthToken
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteCreateTwilioInboundInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteCreateTwilioInboundInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteCreateTwilioInboundInput) SetAdapter(val SiteCreateTwilioInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetAuthToken sets the value of AuthToken.
+func (s *SiteCreateTwilioInboundInput) SetAuthToken(val KeptSecret) {
+	s.AuthToken = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteCreateTwilioInboundInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteCreateTwilioInboundInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SiteCreateTwilioInboundInputAdapter string
+
+const (
+	SiteCreateTwilioInboundInputAdapterTwilio SiteCreateTwilioInboundInputAdapter = "twilio"
+)
+
+// AllValues returns all SiteCreateTwilioInboundInputAdapter values.
+func (SiteCreateTwilioInboundInputAdapter) AllValues() []SiteCreateTwilioInboundInputAdapter {
+	return []SiteCreateTwilioInboundInputAdapter{
+		SiteCreateTwilioInboundInputAdapterTwilio,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateTwilioInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateTwilioInboundInputAdapterTwilio:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateTwilioInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteCreateTwilioInboundInputAdapter(data) {
+	case SiteCreateTwilioInboundInputAdapterTwilio:
+		*s = SiteCreateTwilioInboundInputAdapterTwilio
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -49975,6 +51259,201 @@ func (s *SiteForgotPasswordInput) SetTurnstileToken(val OptString) {
 	s.TurnstileToken = val
 }
 
+// The `generic` Inbound adapter as the console reads it.
+// Ref: #/components/schemas/SiteGenericInbound
+type SiteGenericInbound struct {
+	Adapter SiteGenericInboundAdapter `json:"adapter"`
+	// Never read back: always `''`.
+	Secret string `json:"secret"`
+	// What the sender reports besides bounces, delays and drops.
+	Reports []GenericReport `json:"reports"`
+	// The secret settings that have a stored value.
+	SecretsSet []GenericSecret `json:"secretsSet"`
+	// The secret settings that are rotating: a retiring value is still accepted beside the current one.
+	SecretsRetiring []GenericSecret `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteGenericInbound) GetAdapter() SiteGenericInboundAdapter {
+	return s.Adapter
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteGenericInbound) GetSecret() string {
+	return s.Secret
+}
+
+// GetReports returns the value of Reports.
+func (s *SiteGenericInbound) GetReports() []GenericReport {
+	return s.Reports
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteGenericInbound) GetSecretsSet() []GenericSecret {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteGenericInbound) GetSecretsRetiring() []GenericSecret {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteGenericInbound) SetAdapter(val SiteGenericInboundAdapter) {
+	s.Adapter = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteGenericInbound) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SetReports sets the value of Reports.
+func (s *SiteGenericInbound) SetReports(val []GenericReport) {
+	s.Reports = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteGenericInbound) SetSecretsSet(val []GenericSecret) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteGenericInbound) SetSecretsRetiring(val []GenericSecret) {
+	s.SecretsRetiring = val
+}
+
+type SiteGenericInboundAdapter string
+
+const (
+	SiteGenericInboundAdapterGeneric SiteGenericInboundAdapter = "generic"
+)
+
+// AllValues returns all SiteGenericInboundAdapter values.
+func (SiteGenericInboundAdapter) AllValues() []SiteGenericInboundAdapter {
+	return []SiteGenericInboundAdapter{
+		SiteGenericInboundAdapterGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteGenericInboundAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteGenericInboundAdapterGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteGenericInboundAdapter) UnmarshalText(data []byte) error {
+	switch SiteGenericInboundAdapter(data) {
+	case SiteGenericInboundAdapterGeneric:
+		*s = SiteGenericInboundAdapterGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The `generic` Inbound adapter as an update writes it: a blank secret keeps the saved one.
+// Ref: #/components/schemas/SiteGenericInboundInput
+type SiteGenericInboundInput struct {
+	Adapter SiteGenericInboundInputAdapter `json:"adapter"`
+	// The `whsec_` secret the sender signs with. Rotates as `secret` of SES's event-publishing form does.
+	Secret KeptSecret `json:"secret"`
+	// The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is
+	// stored but counts in no rate and no run of soft bounces. May be empty.
+	Reports         []GenericReport `json:"reports"`
+	SecretsSet      jx.Raw          `json:"secretsSet"`
+	SecretsRetiring jx.Raw          `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteGenericInboundInput) GetAdapter() SiteGenericInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteGenericInboundInput) GetSecret() KeptSecret {
+	return s.Secret
+}
+
+// GetReports returns the value of Reports.
+func (s *SiteGenericInboundInput) GetReports() []GenericReport {
+	return s.Reports
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteGenericInboundInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteGenericInboundInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteGenericInboundInput) SetAdapter(val SiteGenericInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteGenericInboundInput) SetSecret(val KeptSecret) {
+	s.Secret = val
+}
+
+// SetReports sets the value of Reports.
+func (s *SiteGenericInboundInput) SetReports(val []GenericReport) {
+	s.Reports = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteGenericInboundInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteGenericInboundInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SiteGenericInboundInputAdapter string
+
+const (
+	SiteGenericInboundInputAdapterGeneric SiteGenericInboundInputAdapter = "generic"
+)
+
+// AllValues returns all SiteGenericInboundInputAdapter values.
+func (SiteGenericInboundInputAdapter) AllValues() []SiteGenericInboundInputAdapter {
+	return []SiteGenericInboundInputAdapter{
+		SiteGenericInboundInputAdapterGeneric,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteGenericInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteGenericInboundInputAdapterGeneric:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteGenericInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteGenericInboundInputAdapter(data) {
+	case SiteGenericInboundInputAdapterGeneric:
+		*s = SiteGenericInboundInputAdapterGeneric
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // An opt-out that stands for a looked-up address or number: what it is of, how and when the person
 // stopped.
 // Ref: #/components/schemas/SiteHeldOptOut
@@ -50403,6 +51882,397 @@ func (s SiteImagesUploadReq) Read(p []byte) (n int, err error) {
 		return 0, io.EOF
 	}
 	return s.Data.Read(p)
+}
+
+// An Integration's Inbound adapter as the console reads it, discriminated by `adapter`.
+// Ref: #/components/schemas/SiteInbound
+type SiteInbound struct {
+	OneOf SiteInboundSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteInbound) GetOneOf() SiteInboundSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteInbound) SetOneOf(val SiteInboundSum) {
+	s.OneOf = val
+}
+
+// An Integration's Inbound adapter as an update writes it, discriminated by `adapter`. Changing the
+// adapter requires its settings in full: no secret carries over.
+// Ref: #/components/schemas/SiteInboundInput
+type SiteInboundInput struct {
+	OneOf SiteInboundInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteInboundInput) GetOneOf() SiteInboundInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteInboundInput) SetOneOf(val SiteInboundInputSum) {
+	s.OneOf = val
+}
+
+// SiteInboundInputSum represents sum type.
+type SiteInboundInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                     SiteInboundInputSumType
+	SiteSesInboundInput      SiteSesInboundInput
+	SitePostmarkInboundInput SitePostmarkInboundInput
+	SiteMailgunInboundInput  SiteMailgunInboundInput
+	SiteTwilioInboundInput   SiteTwilioInboundInput
+	SiteGenericInboundInput  SiteGenericInboundInput
+	SiteTelegramInboundInput SiteTelegramInboundInput
+}
+
+// SiteInboundInputSumType is oneOf type of SiteInboundInputSum.
+type SiteInboundInputSumType string
+
+// Possible values for SiteInboundInputSumType.
+const (
+	SiteSesInboundInputSiteInboundInputSum      SiteInboundInputSumType = "ses"
+	SitePostmarkInboundInputSiteInboundInputSum SiteInboundInputSumType = "postmark"
+	SiteMailgunInboundInputSiteInboundInputSum  SiteInboundInputSumType = "mailgun"
+	SiteTwilioInboundInputSiteInboundInputSum   SiteInboundInputSumType = "twilio"
+	SiteGenericInboundInputSiteInboundInputSum  SiteInboundInputSumType = "generic"
+	SiteTelegramInboundInputSiteInboundInputSum SiteInboundInputSumType = "telegram"
+)
+
+// IsSiteSesInboundInput reports whether SiteInboundInputSum is SiteSesInboundInput.
+func (s SiteInboundInputSum) IsSiteSesInboundInput() bool {
+	return s.Type == SiteSesInboundInputSiteInboundInputSum
+}
+
+// IsSitePostmarkInboundInput reports whether SiteInboundInputSum is SitePostmarkInboundInput.
+func (s SiteInboundInputSum) IsSitePostmarkInboundInput() bool {
+	return s.Type == SitePostmarkInboundInputSiteInboundInputSum
+}
+
+// IsSiteMailgunInboundInput reports whether SiteInboundInputSum is SiteMailgunInboundInput.
+func (s SiteInboundInputSum) IsSiteMailgunInboundInput() bool {
+	return s.Type == SiteMailgunInboundInputSiteInboundInputSum
+}
+
+// IsSiteTwilioInboundInput reports whether SiteInboundInputSum is SiteTwilioInboundInput.
+func (s SiteInboundInputSum) IsSiteTwilioInboundInput() bool {
+	return s.Type == SiteTwilioInboundInputSiteInboundInputSum
+}
+
+// IsSiteGenericInboundInput reports whether SiteInboundInputSum is SiteGenericInboundInput.
+func (s SiteInboundInputSum) IsSiteGenericInboundInput() bool {
+	return s.Type == SiteGenericInboundInputSiteInboundInputSum
+}
+
+// IsSiteTelegramInboundInput reports whether SiteInboundInputSum is SiteTelegramInboundInput.
+func (s SiteInboundInputSum) IsSiteTelegramInboundInput() bool {
+	return s.Type == SiteTelegramInboundInputSiteInboundInputSum
+}
+
+// SetSiteSesInboundInput sets SiteInboundInputSum to SiteSesInboundInput.
+func (s *SiteInboundInputSum) SetSiteSesInboundInput(v SiteSesInboundInput) {
+	s.Type = SiteSesInboundInputSiteInboundInputSum
+	s.SiteSesInboundInput = v
+}
+
+// GetSiteSesInboundInput returns SiteSesInboundInput and true boolean if SiteInboundInputSum is SiteSesInboundInput.
+func (s SiteInboundInputSum) GetSiteSesInboundInput() (v SiteSesInboundInput, ok bool) {
+	if !s.IsSiteSesInboundInput() {
+		return v, false
+	}
+	return s.SiteSesInboundInput, true
+}
+
+// NewSiteSesInboundInputSiteInboundInputSum returns new SiteInboundInputSum from SiteSesInboundInput.
+func NewSiteSesInboundInputSiteInboundInputSum(v SiteSesInboundInput) SiteInboundInputSum {
+	var s SiteInboundInputSum
+	s.SetSiteSesInboundInput(v)
+	return s
+}
+
+// SetSitePostmarkInboundInput sets SiteInboundInputSum to SitePostmarkInboundInput.
+func (s *SiteInboundInputSum) SetSitePostmarkInboundInput(v SitePostmarkInboundInput) {
+	s.Type = SitePostmarkInboundInputSiteInboundInputSum
+	s.SitePostmarkInboundInput = v
+}
+
+// GetSitePostmarkInboundInput returns SitePostmarkInboundInput and true boolean if SiteInboundInputSum is SitePostmarkInboundInput.
+func (s SiteInboundInputSum) GetSitePostmarkInboundInput() (v SitePostmarkInboundInput, ok bool) {
+	if !s.IsSitePostmarkInboundInput() {
+		return v, false
+	}
+	return s.SitePostmarkInboundInput, true
+}
+
+// NewSitePostmarkInboundInputSiteInboundInputSum returns new SiteInboundInputSum from SitePostmarkInboundInput.
+func NewSitePostmarkInboundInputSiteInboundInputSum(v SitePostmarkInboundInput) SiteInboundInputSum {
+	var s SiteInboundInputSum
+	s.SetSitePostmarkInboundInput(v)
+	return s
+}
+
+// SetSiteMailgunInboundInput sets SiteInboundInputSum to SiteMailgunInboundInput.
+func (s *SiteInboundInputSum) SetSiteMailgunInboundInput(v SiteMailgunInboundInput) {
+	s.Type = SiteMailgunInboundInputSiteInboundInputSum
+	s.SiteMailgunInboundInput = v
+}
+
+// GetSiteMailgunInboundInput returns SiteMailgunInboundInput and true boolean if SiteInboundInputSum is SiteMailgunInboundInput.
+func (s SiteInboundInputSum) GetSiteMailgunInboundInput() (v SiteMailgunInboundInput, ok bool) {
+	if !s.IsSiteMailgunInboundInput() {
+		return v, false
+	}
+	return s.SiteMailgunInboundInput, true
+}
+
+// NewSiteMailgunInboundInputSiteInboundInputSum returns new SiteInboundInputSum from SiteMailgunInboundInput.
+func NewSiteMailgunInboundInputSiteInboundInputSum(v SiteMailgunInboundInput) SiteInboundInputSum {
+	var s SiteInboundInputSum
+	s.SetSiteMailgunInboundInput(v)
+	return s
+}
+
+// SetSiteTwilioInboundInput sets SiteInboundInputSum to SiteTwilioInboundInput.
+func (s *SiteInboundInputSum) SetSiteTwilioInboundInput(v SiteTwilioInboundInput) {
+	s.Type = SiteTwilioInboundInputSiteInboundInputSum
+	s.SiteTwilioInboundInput = v
+}
+
+// GetSiteTwilioInboundInput returns SiteTwilioInboundInput and true boolean if SiteInboundInputSum is SiteTwilioInboundInput.
+func (s SiteInboundInputSum) GetSiteTwilioInboundInput() (v SiteTwilioInboundInput, ok bool) {
+	if !s.IsSiteTwilioInboundInput() {
+		return v, false
+	}
+	return s.SiteTwilioInboundInput, true
+}
+
+// NewSiteTwilioInboundInputSiteInboundInputSum returns new SiteInboundInputSum from SiteTwilioInboundInput.
+func NewSiteTwilioInboundInputSiteInboundInputSum(v SiteTwilioInboundInput) SiteInboundInputSum {
+	var s SiteInboundInputSum
+	s.SetSiteTwilioInboundInput(v)
+	return s
+}
+
+// SetSiteGenericInboundInput sets SiteInboundInputSum to SiteGenericInboundInput.
+func (s *SiteInboundInputSum) SetSiteGenericInboundInput(v SiteGenericInboundInput) {
+	s.Type = SiteGenericInboundInputSiteInboundInputSum
+	s.SiteGenericInboundInput = v
+}
+
+// GetSiteGenericInboundInput returns SiteGenericInboundInput and true boolean if SiteInboundInputSum is SiteGenericInboundInput.
+func (s SiteInboundInputSum) GetSiteGenericInboundInput() (v SiteGenericInboundInput, ok bool) {
+	if !s.IsSiteGenericInboundInput() {
+		return v, false
+	}
+	return s.SiteGenericInboundInput, true
+}
+
+// NewSiteGenericInboundInputSiteInboundInputSum returns new SiteInboundInputSum from SiteGenericInboundInput.
+func NewSiteGenericInboundInputSiteInboundInputSum(v SiteGenericInboundInput) SiteInboundInputSum {
+	var s SiteInboundInputSum
+	s.SetSiteGenericInboundInput(v)
+	return s
+}
+
+// SetSiteTelegramInboundInput sets SiteInboundInputSum to SiteTelegramInboundInput.
+func (s *SiteInboundInputSum) SetSiteTelegramInboundInput(v SiteTelegramInboundInput) {
+	s.Type = SiteTelegramInboundInputSiteInboundInputSum
+	s.SiteTelegramInboundInput = v
+}
+
+// GetSiteTelegramInboundInput returns SiteTelegramInboundInput and true boolean if SiteInboundInputSum is SiteTelegramInboundInput.
+func (s SiteInboundInputSum) GetSiteTelegramInboundInput() (v SiteTelegramInboundInput, ok bool) {
+	if !s.IsSiteTelegramInboundInput() {
+		return v, false
+	}
+	return s.SiteTelegramInboundInput, true
+}
+
+// NewSiteTelegramInboundInputSiteInboundInputSum returns new SiteInboundInputSum from SiteTelegramInboundInput.
+func NewSiteTelegramInboundInputSiteInboundInputSum(v SiteTelegramInboundInput) SiteInboundInputSum {
+	var s SiteInboundInputSum
+	s.SetSiteTelegramInboundInput(v)
+	return s
+}
+
+// SiteInboundSum represents sum type.
+type SiteInboundSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                SiteInboundSumType
+	SiteSesInbound      SiteSesInbound
+	SitePostmarkInbound SitePostmarkInbound
+	SiteMailgunInbound  SiteMailgunInbound
+	SiteTwilioInbound   SiteTwilioInbound
+	SiteGenericInbound  SiteGenericInbound
+	SiteTelegramInbound SiteTelegramInbound
+}
+
+// SiteInboundSumType is oneOf type of SiteInboundSum.
+type SiteInboundSumType string
+
+// Possible values for SiteInboundSumType.
+const (
+	SiteSesInboundSiteInboundSum      SiteInboundSumType = "ses"
+	SitePostmarkInboundSiteInboundSum SiteInboundSumType = "postmark"
+	SiteMailgunInboundSiteInboundSum  SiteInboundSumType = "mailgun"
+	SiteTwilioInboundSiteInboundSum   SiteInboundSumType = "twilio"
+	SiteGenericInboundSiteInboundSum  SiteInboundSumType = "generic"
+	SiteTelegramInboundSiteInboundSum SiteInboundSumType = "telegram"
+)
+
+// IsSiteSesInbound reports whether SiteInboundSum is SiteSesInbound.
+func (s SiteInboundSum) IsSiteSesInbound() bool { return s.Type == SiteSesInboundSiteInboundSum }
+
+// IsSitePostmarkInbound reports whether SiteInboundSum is SitePostmarkInbound.
+func (s SiteInboundSum) IsSitePostmarkInbound() bool {
+	return s.Type == SitePostmarkInboundSiteInboundSum
+}
+
+// IsSiteMailgunInbound reports whether SiteInboundSum is SiteMailgunInbound.
+func (s SiteInboundSum) IsSiteMailgunInbound() bool {
+	return s.Type == SiteMailgunInboundSiteInboundSum
+}
+
+// IsSiteTwilioInbound reports whether SiteInboundSum is SiteTwilioInbound.
+func (s SiteInboundSum) IsSiteTwilioInbound() bool { return s.Type == SiteTwilioInboundSiteInboundSum }
+
+// IsSiteGenericInbound reports whether SiteInboundSum is SiteGenericInbound.
+func (s SiteInboundSum) IsSiteGenericInbound() bool {
+	return s.Type == SiteGenericInboundSiteInboundSum
+}
+
+// IsSiteTelegramInbound reports whether SiteInboundSum is SiteTelegramInbound.
+func (s SiteInboundSum) IsSiteTelegramInbound() bool {
+	return s.Type == SiteTelegramInboundSiteInboundSum
+}
+
+// SetSiteSesInbound sets SiteInboundSum to SiteSesInbound.
+func (s *SiteInboundSum) SetSiteSesInbound(v SiteSesInbound) {
+	s.Type = SiteSesInboundSiteInboundSum
+	s.SiteSesInbound = v
+}
+
+// GetSiteSesInbound returns SiteSesInbound and true boolean if SiteInboundSum is SiteSesInbound.
+func (s SiteInboundSum) GetSiteSesInbound() (v SiteSesInbound, ok bool) {
+	if !s.IsSiteSesInbound() {
+		return v, false
+	}
+	return s.SiteSesInbound, true
+}
+
+// NewSiteSesInboundSiteInboundSum returns new SiteInboundSum from SiteSesInbound.
+func NewSiteSesInboundSiteInboundSum(v SiteSesInbound) SiteInboundSum {
+	var s SiteInboundSum
+	s.SetSiteSesInbound(v)
+	return s
+}
+
+// SetSitePostmarkInbound sets SiteInboundSum to SitePostmarkInbound.
+func (s *SiteInboundSum) SetSitePostmarkInbound(v SitePostmarkInbound) {
+	s.Type = SitePostmarkInboundSiteInboundSum
+	s.SitePostmarkInbound = v
+}
+
+// GetSitePostmarkInbound returns SitePostmarkInbound and true boolean if SiteInboundSum is SitePostmarkInbound.
+func (s SiteInboundSum) GetSitePostmarkInbound() (v SitePostmarkInbound, ok bool) {
+	if !s.IsSitePostmarkInbound() {
+		return v, false
+	}
+	return s.SitePostmarkInbound, true
+}
+
+// NewSitePostmarkInboundSiteInboundSum returns new SiteInboundSum from SitePostmarkInbound.
+func NewSitePostmarkInboundSiteInboundSum(v SitePostmarkInbound) SiteInboundSum {
+	var s SiteInboundSum
+	s.SetSitePostmarkInbound(v)
+	return s
+}
+
+// SetSiteMailgunInbound sets SiteInboundSum to SiteMailgunInbound.
+func (s *SiteInboundSum) SetSiteMailgunInbound(v SiteMailgunInbound) {
+	s.Type = SiteMailgunInboundSiteInboundSum
+	s.SiteMailgunInbound = v
+}
+
+// GetSiteMailgunInbound returns SiteMailgunInbound and true boolean if SiteInboundSum is SiteMailgunInbound.
+func (s SiteInboundSum) GetSiteMailgunInbound() (v SiteMailgunInbound, ok bool) {
+	if !s.IsSiteMailgunInbound() {
+		return v, false
+	}
+	return s.SiteMailgunInbound, true
+}
+
+// NewSiteMailgunInboundSiteInboundSum returns new SiteInboundSum from SiteMailgunInbound.
+func NewSiteMailgunInboundSiteInboundSum(v SiteMailgunInbound) SiteInboundSum {
+	var s SiteInboundSum
+	s.SetSiteMailgunInbound(v)
+	return s
+}
+
+// SetSiteTwilioInbound sets SiteInboundSum to SiteTwilioInbound.
+func (s *SiteInboundSum) SetSiteTwilioInbound(v SiteTwilioInbound) {
+	s.Type = SiteTwilioInboundSiteInboundSum
+	s.SiteTwilioInbound = v
+}
+
+// GetSiteTwilioInbound returns SiteTwilioInbound and true boolean if SiteInboundSum is SiteTwilioInbound.
+func (s SiteInboundSum) GetSiteTwilioInbound() (v SiteTwilioInbound, ok bool) {
+	if !s.IsSiteTwilioInbound() {
+		return v, false
+	}
+	return s.SiteTwilioInbound, true
+}
+
+// NewSiteTwilioInboundSiteInboundSum returns new SiteInboundSum from SiteTwilioInbound.
+func NewSiteTwilioInboundSiteInboundSum(v SiteTwilioInbound) SiteInboundSum {
+	var s SiteInboundSum
+	s.SetSiteTwilioInbound(v)
+	return s
+}
+
+// SetSiteGenericInbound sets SiteInboundSum to SiteGenericInbound.
+func (s *SiteInboundSum) SetSiteGenericInbound(v SiteGenericInbound) {
+	s.Type = SiteGenericInboundSiteInboundSum
+	s.SiteGenericInbound = v
+}
+
+// GetSiteGenericInbound returns SiteGenericInbound and true boolean if SiteInboundSum is SiteGenericInbound.
+func (s SiteInboundSum) GetSiteGenericInbound() (v SiteGenericInbound, ok bool) {
+	if !s.IsSiteGenericInbound() {
+		return v, false
+	}
+	return s.SiteGenericInbound, true
+}
+
+// NewSiteGenericInboundSiteInboundSum returns new SiteInboundSum from SiteGenericInbound.
+func NewSiteGenericInboundSiteInboundSum(v SiteGenericInbound) SiteInboundSum {
+	var s SiteInboundSum
+	s.SetSiteGenericInbound(v)
+	return s
+}
+
+// SetSiteTelegramInbound sets SiteInboundSum to SiteTelegramInbound.
+func (s *SiteInboundSum) SetSiteTelegramInbound(v SiteTelegramInbound) {
+	s.Type = SiteTelegramInboundSiteInboundSum
+	s.SiteTelegramInbound = v
+}
+
+// GetSiteTelegramInbound returns SiteTelegramInbound and true boolean if SiteInboundSum is SiteTelegramInbound.
+func (s SiteInboundSum) GetSiteTelegramInbound() (v SiteTelegramInbound, ok bool) {
+	if !s.IsSiteTelegramInbound() {
+		return v, false
+	}
+	return s.SiteTelegramInbound, true
+}
+
+// NewSiteTelegramInboundSiteInboundSum returns new SiteInboundSum from SiteTelegramInbound.
+func NewSiteTelegramInboundSiteInboundSum(v SiteTelegramInbound) SiteInboundSum {
+	var s SiteInboundSum
+	s.SetSiteTelegramInbound(v)
+	return s
 }
 
 // What the Release check found (ADR 0032): the one part of the Instance's state a Workspace Owner
@@ -50898,18 +52768,14 @@ type SiteIntegrationResource struct {
 	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
 	// Provider config, its secrets blank.
 	Config SiteIntegrationConfig `json:"config"`
-	// The Preset this Integration's provider callbacks are read with; null when it receives none.
-	Preset NilString `json:"preset"`
-	// The Preset's params as saved, without its secrets (`writeOnly` in the Preset's schema), which are
-	// never read back: an update that leaves one out keeps it.
-	Params JsonObject `json:"params"`
-	// Names of the secret params that have a stored value.
-	SecretsSet []string `json:"secretsSet"`
-	// Names of the secret params that are rotating: a retiring value is still accepted beside the current
-	// one.
-	SecretsRetiring []string `json:"secretsRetiring"`
+	// The Inbound adapter this Integration's provider callbacks are read with, with its settings; null
+	// when it names none.
+	Inbound NilSiteInbound `json:"inbound"`
+	// The Inbound adapters this Integration's provider lets a caller choose among: empty where its adapter
+	// is fixed (a Telegram bot's, a Twilio account's) or it takes none (the Test inbox).
+	InboundAdapters []InboundAdapterName `json:"inboundAdapters"`
 	// Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is
-	// an address, not the authentication (the Preset's signature or secret is).
+	// an address, not the authentication (the adapter's signature or secret is).
 	HookUrl string `json:"hookUrl"`
 	// When the integration was deleted (discarded); null while it is kept. A deleted integration is no
 	// longer listed, is read-only and cannot be restored, but stays readable by id for the history that
@@ -50976,24 +52842,14 @@ func (s *SiteIntegrationResource) GetConfig() SiteIntegrationConfig {
 	return s.Config
 }
 
-// GetPreset returns the value of Preset.
-func (s *SiteIntegrationResource) GetPreset() NilString {
-	return s.Preset
+// GetInbound returns the value of Inbound.
+func (s *SiteIntegrationResource) GetInbound() NilSiteInbound {
+	return s.Inbound
 }
 
-// GetParams returns the value of Params.
-func (s *SiteIntegrationResource) GetParams() JsonObject {
-	return s.Params
-}
-
-// GetSecretsSet returns the value of SecretsSet.
-func (s *SiteIntegrationResource) GetSecretsSet() []string {
-	return s.SecretsSet
-}
-
-// GetSecretsRetiring returns the value of SecretsRetiring.
-func (s *SiteIntegrationResource) GetSecretsRetiring() []string {
-	return s.SecretsRetiring
+// GetInboundAdapters returns the value of InboundAdapters.
+func (s *SiteIntegrationResource) GetInboundAdapters() []InboundAdapterName {
+	return s.InboundAdapters
 }
 
 // GetHookUrl returns the value of HookUrl.
@@ -51071,24 +52927,14 @@ func (s *SiteIntegrationResource) SetConfig(val SiteIntegrationConfig) {
 	s.Config = val
 }
 
-// SetPreset sets the value of Preset.
-func (s *SiteIntegrationResource) SetPreset(val NilString) {
-	s.Preset = val
+// SetInbound sets the value of Inbound.
+func (s *SiteIntegrationResource) SetInbound(val NilSiteInbound) {
+	s.Inbound = val
 }
 
-// SetParams sets the value of Params.
-func (s *SiteIntegrationResource) SetParams(val JsonObject) {
-	s.Params = val
-}
-
-// SetSecretsSet sets the value of SecretsSet.
-func (s *SiteIntegrationResource) SetSecretsSet(val []string) {
-	s.SecretsSet = val
-}
-
-// SetSecretsRetiring sets the value of SecretsRetiring.
-func (s *SiteIntegrationResource) SetSecretsRetiring(val []string) {
-	s.SecretsRetiring = val
+// SetInboundAdapters sets the value of InboundAdapters.
+func (s *SiteIntegrationResource) SetInboundAdapters(val []InboundAdapterName) {
+	s.InboundAdapters = val
 }
 
 // SetHookUrl sets the value of HookUrl.
@@ -51755,6 +53601,177 @@ func (s *SiteLoginSecondFactorInput) SetChallenge(val string) {
 // SetCode sets the value of Code.
 func (s *SiteLoginSecondFactorInput) SetCode(val string) {
 	s.Code = val
+}
+
+// Mailgun's Inbound adapter as the console reads it.
+// Ref: #/components/schemas/SiteMailgunInbound
+type SiteMailgunInbound struct {
+	Adapter SiteMailgunInboundAdapter `json:"adapter"`
+	// Never read back: always `''`.
+	SigningKey string `json:"signingKey"`
+	// The secret settings that have a stored value.
+	SecretsSet []MailgunSecret `json:"secretsSet"`
+	// The secret settings that are rotating: a retiring value is still accepted beside the current one.
+	SecretsRetiring []MailgunSecret `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteMailgunInbound) GetAdapter() SiteMailgunInboundAdapter {
+	return s.Adapter
+}
+
+// GetSigningKey returns the value of SigningKey.
+func (s *SiteMailgunInbound) GetSigningKey() string {
+	return s.SigningKey
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteMailgunInbound) GetSecretsSet() []MailgunSecret {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteMailgunInbound) GetSecretsRetiring() []MailgunSecret {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteMailgunInbound) SetAdapter(val SiteMailgunInboundAdapter) {
+	s.Adapter = val
+}
+
+// SetSigningKey sets the value of SigningKey.
+func (s *SiteMailgunInbound) SetSigningKey(val string) {
+	s.SigningKey = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteMailgunInbound) SetSecretsSet(val []MailgunSecret) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteMailgunInbound) SetSecretsRetiring(val []MailgunSecret) {
+	s.SecretsRetiring = val
+}
+
+type SiteMailgunInboundAdapter string
+
+const (
+	SiteMailgunInboundAdapterMailgun SiteMailgunInboundAdapter = "mailgun"
+)
+
+// AllValues returns all SiteMailgunInboundAdapter values.
+func (SiteMailgunInboundAdapter) AllValues() []SiteMailgunInboundAdapter {
+	return []SiteMailgunInboundAdapter{
+		SiteMailgunInboundAdapterMailgun,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteMailgunInboundAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteMailgunInboundAdapterMailgun:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteMailgunInboundAdapter) UnmarshalText(data []byte) error {
+	switch SiteMailgunInboundAdapter(data) {
+	case SiteMailgunInboundAdapterMailgun:
+		*s = SiteMailgunInboundAdapterMailgun
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Mailgun's Inbound adapter as an update writes it: a blank signing key keeps the saved one.
+// Ref: #/components/schemas/SiteMailgunInboundInput
+type SiteMailgunInboundInput struct {
+	Adapter SiteMailgunInboundInputAdapter `json:"adapter"`
+	// The account-wide HTTP webhook signing key (Mailgun's Settings, API Security; not an API key).
+	// Rotates as `secret` of SES's event-publishing form does.
+	SigningKey      KeptSecret `json:"signingKey"`
+	SecretsSet      jx.Raw     `json:"secretsSet"`
+	SecretsRetiring jx.Raw     `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteMailgunInboundInput) GetAdapter() SiteMailgunInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetSigningKey returns the value of SigningKey.
+func (s *SiteMailgunInboundInput) GetSigningKey() KeptSecret {
+	return s.SigningKey
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteMailgunInboundInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteMailgunInboundInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteMailgunInboundInput) SetAdapter(val SiteMailgunInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetSigningKey sets the value of SigningKey.
+func (s *SiteMailgunInboundInput) SetSigningKey(val KeptSecret) {
+	s.SigningKey = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteMailgunInboundInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteMailgunInboundInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SiteMailgunInboundInputAdapter string
+
+const (
+	SiteMailgunInboundInputAdapterMailgun SiteMailgunInboundInputAdapter = "mailgun"
+)
+
+// AllValues returns all SiteMailgunInboundInputAdapter values.
+func (SiteMailgunInboundInputAdapter) AllValues() []SiteMailgunInboundInputAdapter {
+	return []SiteMailgunInboundInputAdapter{
+		SiteMailgunInboundInputAdapterMailgun,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteMailgunInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteMailgunInboundInputAdapterMailgun:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteMailgunInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteMailgunInboundInputAdapter(data) {
+	case SiteMailgunInboundInputAdapterMailgun:
+		*s = SiteMailgunInboundInputAdapterMailgun
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A Membership — the join granting a User access to the workspace with a Role.
@@ -53881,6 +55898,201 @@ func (s *SitePostalAddress) SetRegion(val string) {
 // SetPostalCode sets the value of PostalCode.
 func (s *SitePostalAddress) SetPostalCode(val string) {
 	s.PostalCode = val
+}
+
+// Postmark's Inbound adapter as the console reads it.
+// Ref: #/components/schemas/SitePostmarkInbound
+type SitePostmarkInbound struct {
+	Adapter SitePostmarkInboundAdapter `json:"adapter"`
+	// The basic auth user name the webhook is verified with.
+	User string `json:"user"`
+	// Never read back: always `''`.
+	Secret string `json:"secret"`
+	// The secret settings that have a stored value.
+	SecretsSet []PostmarkSecret `json:"secretsSet"`
+	// The secret settings that are rotating: a retiring value is still accepted beside the current one.
+	SecretsRetiring []PostmarkSecret `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SitePostmarkInbound) GetAdapter() SitePostmarkInboundAdapter {
+	return s.Adapter
+}
+
+// GetUser returns the value of User.
+func (s *SitePostmarkInbound) GetUser() string {
+	return s.User
+}
+
+// GetSecret returns the value of Secret.
+func (s *SitePostmarkInbound) GetSecret() string {
+	return s.Secret
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SitePostmarkInbound) GetSecretsSet() []PostmarkSecret {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SitePostmarkInbound) GetSecretsRetiring() []PostmarkSecret {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SitePostmarkInbound) SetAdapter(val SitePostmarkInboundAdapter) {
+	s.Adapter = val
+}
+
+// SetUser sets the value of User.
+func (s *SitePostmarkInbound) SetUser(val string) {
+	s.User = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SitePostmarkInbound) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SitePostmarkInbound) SetSecretsSet(val []PostmarkSecret) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SitePostmarkInbound) SetSecretsRetiring(val []PostmarkSecret) {
+	s.SecretsRetiring = val
+}
+
+type SitePostmarkInboundAdapter string
+
+const (
+	SitePostmarkInboundAdapterPostmark SitePostmarkInboundAdapter = "postmark"
+)
+
+// AllValues returns all SitePostmarkInboundAdapter values.
+func (SitePostmarkInboundAdapter) AllValues() []SitePostmarkInboundAdapter {
+	return []SitePostmarkInboundAdapter{
+		SitePostmarkInboundAdapterPostmark,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePostmarkInboundAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePostmarkInboundAdapterPostmark:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePostmarkInboundAdapter) UnmarshalText(data []byte) error {
+	switch SitePostmarkInboundAdapter(data) {
+	case SitePostmarkInboundAdapterPostmark:
+		*s = SitePostmarkInboundAdapterPostmark
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Postmark's Inbound adapter as an update writes it: a blank secret keeps the saved one.
+// Ref: #/components/schemas/SitePostmarkInboundInput
+type SitePostmarkInboundInput struct {
+	Adapter SitePostmarkInboundInputAdapter `json:"adapter"`
+	// The basic auth user name set in the webhook URL.
+	User BasicAuthUser `json:"user"`
+	// The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form
+	// does.
+	Secret          KeptSecret `json:"secret"`
+	SecretsSet      jx.Raw     `json:"secretsSet"`
+	SecretsRetiring jx.Raw     `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SitePostmarkInboundInput) GetAdapter() SitePostmarkInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetUser returns the value of User.
+func (s *SitePostmarkInboundInput) GetUser() BasicAuthUser {
+	return s.User
+}
+
+// GetSecret returns the value of Secret.
+func (s *SitePostmarkInboundInput) GetSecret() KeptSecret {
+	return s.Secret
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SitePostmarkInboundInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SitePostmarkInboundInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SitePostmarkInboundInput) SetAdapter(val SitePostmarkInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetUser sets the value of User.
+func (s *SitePostmarkInboundInput) SetUser(val BasicAuthUser) {
+	s.User = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SitePostmarkInboundInput) SetSecret(val KeptSecret) {
+	s.Secret = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SitePostmarkInboundInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SitePostmarkInboundInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SitePostmarkInboundInputAdapter string
+
+const (
+	SitePostmarkInboundInputAdapterPostmark SitePostmarkInboundInputAdapter = "postmark"
+)
+
+// AllValues returns all SitePostmarkInboundInputAdapter values.
+func (SitePostmarkInboundInputAdapter) AllValues() []SitePostmarkInboundInputAdapter {
+	return []SitePostmarkInboundInputAdapter{
+		SitePostmarkInboundInputAdapterPostmark,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePostmarkInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePostmarkInboundInputAdapterPostmark:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePostmarkInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SitePostmarkInboundInputAdapter(data) {
+	case SitePostmarkInboundInputAdapterPostmark:
+		*s = SitePostmarkInboundInputAdapterPostmark
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request body for a preview: a message's content on email as its editor holds it, unsaved (ADR 0218).
@@ -56181,14 +58393,10 @@ type SiteSaveIntegrationCredentialsInput struct {
 	MaxPerDay jx.Raw `json:"maxPerDay"`
 	// The resource's `providerLimit` as read: taken and ignored.
 	ProviderLimit jx.Raw `json:"providerLimit"`
-	// The resource's `preset` as read: taken and ignored.
-	Preset jx.Raw `json:"preset"`
-	// The resource's `params` as read: taken and ignored.
-	Params jx.Raw `json:"params"`
-	// The resource's `secretsSet` as read: taken and ignored.
-	SecretsSet jx.Raw `json:"secretsSet"`
-	// The resource's `secretsRetiring` as read: taken and ignored.
-	SecretsRetiring jx.Raw `json:"secretsRetiring"`
+	// The resource's `inbound` as read: taken and ignored.
+	Inbound jx.Raw `json:"inbound"`
+	// The resource's `inboundAdapters` as read: taken and ignored.
+	InboundAdapters jx.Raw `json:"inboundAdapters"`
 	// The resource's `hookUrl` as read: taken and ignored.
 	HookUrl jx.Raw `json:"hookUrl"`
 	// The resource's `discardedAt` as read: taken and ignored.
@@ -56251,24 +58459,14 @@ func (s *SiteSaveIntegrationCredentialsInput) GetProviderLimit() jx.Raw {
 	return s.ProviderLimit
 }
 
-// GetPreset returns the value of Preset.
-func (s *SiteSaveIntegrationCredentialsInput) GetPreset() jx.Raw {
-	return s.Preset
+// GetInbound returns the value of Inbound.
+func (s *SiteSaveIntegrationCredentialsInput) GetInbound() jx.Raw {
+	return s.Inbound
 }
 
-// GetParams returns the value of Params.
-func (s *SiteSaveIntegrationCredentialsInput) GetParams() jx.Raw {
-	return s.Params
-}
-
-// GetSecretsSet returns the value of SecretsSet.
-func (s *SiteSaveIntegrationCredentialsInput) GetSecretsSet() jx.Raw {
-	return s.SecretsSet
-}
-
-// GetSecretsRetiring returns the value of SecretsRetiring.
-func (s *SiteSaveIntegrationCredentialsInput) GetSecretsRetiring() jx.Raw {
-	return s.SecretsRetiring
+// GetInboundAdapters returns the value of InboundAdapters.
+func (s *SiteSaveIntegrationCredentialsInput) GetInboundAdapters() jx.Raw {
+	return s.InboundAdapters
 }
 
 // GetHookUrl returns the value of HookUrl.
@@ -56346,24 +58544,14 @@ func (s *SiteSaveIntegrationCredentialsInput) SetProviderLimit(val jx.Raw) {
 	s.ProviderLimit = val
 }
 
-// SetPreset sets the value of Preset.
-func (s *SiteSaveIntegrationCredentialsInput) SetPreset(val jx.Raw) {
-	s.Preset = val
+// SetInbound sets the value of Inbound.
+func (s *SiteSaveIntegrationCredentialsInput) SetInbound(val jx.Raw) {
+	s.Inbound = val
 }
 
-// SetParams sets the value of Params.
-func (s *SiteSaveIntegrationCredentialsInput) SetParams(val jx.Raw) {
-	s.Params = val
-}
-
-// SetSecretsSet sets the value of SecretsSet.
-func (s *SiteSaveIntegrationCredentialsInput) SetSecretsSet(val jx.Raw) {
-	s.SecretsSet = val
-}
-
-// SetSecretsRetiring sets the value of SecretsRetiring.
-func (s *SiteSaveIntegrationCredentialsInput) SetSecretsRetiring(val jx.Raw) {
-	s.SecretsRetiring = val
+// SetInboundAdapters sets the value of InboundAdapters.
+func (s *SiteSaveIntegrationCredentialsInput) SetInboundAdapters(val jx.Raw) {
+	s.InboundAdapters = val
 }
 
 // SetHookUrl sets the value of HookUrl.
@@ -57677,6 +59865,616 @@ func (s *SiteSesConfigKind) UnmarshalText(data []byte) error {
 }
 
 type SiteSesConfigurationSet string
+
+// SES's event-publishing form as the console reads it.
+// Ref: #/components/schemas/SiteSesEventPublishingForm
+type SiteSesEventPublishingForm struct {
+	Form SiteSesEventPublishingFormForm `json:"form"`
+	// The HTTP basic auth user name.
+	User string `json:"user"`
+	// Never read back: always `''`.
+	Secret string `json:"secret"`
+	// The secret settings that have a stored value.
+	SecretsSet []SesEventPublishingSecret `json:"secretsSet"`
+	// The secret settings that are rotating: a retiring value is still accepted beside the current one.
+	SecretsRetiring []SesEventPublishingSecret `json:"secretsRetiring"`
+}
+
+// GetForm returns the value of Form.
+func (s *SiteSesEventPublishingForm) GetForm() SiteSesEventPublishingFormForm {
+	return s.Form
+}
+
+// GetUser returns the value of User.
+func (s *SiteSesEventPublishingForm) GetUser() string {
+	return s.User
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteSesEventPublishingForm) GetSecret() string {
+	return s.Secret
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteSesEventPublishingForm) GetSecretsSet() []SesEventPublishingSecret {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteSesEventPublishingForm) GetSecretsRetiring() []SesEventPublishingSecret {
+	return s.SecretsRetiring
+}
+
+// SetForm sets the value of Form.
+func (s *SiteSesEventPublishingForm) SetForm(val SiteSesEventPublishingFormForm) {
+	s.Form = val
+}
+
+// SetUser sets the value of User.
+func (s *SiteSesEventPublishingForm) SetUser(val string) {
+	s.User = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteSesEventPublishingForm) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteSesEventPublishingForm) SetSecretsSet(val []SesEventPublishingSecret) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteSesEventPublishingForm) SetSecretsRetiring(val []SesEventPublishingSecret) {
+	s.SecretsRetiring = val
+}
+
+type SiteSesEventPublishingFormForm string
+
+const (
+	SiteSesEventPublishingFormFormEventPublishing SiteSesEventPublishingFormForm = "eventPublishing"
+)
+
+// AllValues returns all SiteSesEventPublishingFormForm values.
+func (SiteSesEventPublishingFormForm) AllValues() []SiteSesEventPublishingFormForm {
+	return []SiteSesEventPublishingFormForm{
+		SiteSesEventPublishingFormFormEventPublishing,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSesEventPublishingFormForm) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSesEventPublishingFormFormEventPublishing:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSesEventPublishingFormForm) UnmarshalText(data []byte) error {
+	switch SiteSesEventPublishingFormForm(data) {
+	case SiteSesEventPublishingFormFormEventPublishing:
+		*s = SiteSesEventPublishingFormFormEventPublishing
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// SES's event-publishing form as an update writes it: a blank secret keeps the saved one.
+// Ref: #/components/schemas/SiteSesEventPublishingFormInput
+type SiteSesEventPublishingFormInput struct {
+	Form SiteSesEventPublishingFormInputForm `json:"form"`
+	// The HTTP basic auth user name the sender posts with.
+	User BasicAuthUser `json:"user"`
+	// The HTTP basic auth password the sender posts with. Stored encrypted, never returned. On an update
+	// blank keeps the saved one while the adapter and form stay the same, and a new one rotates it: the
+	// old one stays accepted until it is retired. A create requires it.
+	Secret          KeptSecret `json:"secret"`
+	SecretsSet      jx.Raw     `json:"secretsSet"`
+	SecretsRetiring jx.Raw     `json:"secretsRetiring"`
+}
+
+// GetForm returns the value of Form.
+func (s *SiteSesEventPublishingFormInput) GetForm() SiteSesEventPublishingFormInputForm {
+	return s.Form
+}
+
+// GetUser returns the value of User.
+func (s *SiteSesEventPublishingFormInput) GetUser() BasicAuthUser {
+	return s.User
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteSesEventPublishingFormInput) GetSecret() KeptSecret {
+	return s.Secret
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteSesEventPublishingFormInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteSesEventPublishingFormInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetForm sets the value of Form.
+func (s *SiteSesEventPublishingFormInput) SetForm(val SiteSesEventPublishingFormInputForm) {
+	s.Form = val
+}
+
+// SetUser sets the value of User.
+func (s *SiteSesEventPublishingFormInput) SetUser(val BasicAuthUser) {
+	s.User = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteSesEventPublishingFormInput) SetSecret(val KeptSecret) {
+	s.Secret = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteSesEventPublishingFormInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteSesEventPublishingFormInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SiteSesEventPublishingFormInputForm string
+
+const (
+	SiteSesEventPublishingFormInputFormEventPublishing SiteSesEventPublishingFormInputForm = "eventPublishing"
+)
+
+// AllValues returns all SiteSesEventPublishingFormInputForm values.
+func (SiteSesEventPublishingFormInputForm) AllValues() []SiteSesEventPublishingFormInputForm {
+	return []SiteSesEventPublishingFormInputForm{
+		SiteSesEventPublishingFormInputFormEventPublishing,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSesEventPublishingFormInputForm) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSesEventPublishingFormInputFormEventPublishing:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSesEventPublishingFormInputForm) UnmarshalText(data []byte) error {
+	switch SiteSesEventPublishingFormInputForm(data) {
+	case SiteSesEventPublishingFormInputFormEventPublishing:
+		*s = SiteSesEventPublishingFormInputFormEventPublishing
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The form SES's callbacks are read in, as the console reads it.
+// Ref: #/components/schemas/SiteSesForm
+type SiteSesForm struct {
+	OneOf SiteSesFormSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteSesForm) GetOneOf() SiteSesFormSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteSesForm) SetOneOf(val SiteSesFormSum) {
+	s.OneOf = val
+}
+
+// The form SES's callbacks are read in, as an update writes it.
+// Ref: #/components/schemas/SiteSesFormInput
+type SiteSesFormInput struct {
+	OneOf SiteSesFormInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteSesFormInput) GetOneOf() SiteSesFormInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteSesFormInput) SetOneOf(val SiteSesFormInputSum) {
+	s.OneOf = val
+}
+
+// SiteSesFormInputSum represents sum type.
+type SiteSesFormInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                            SiteSesFormInputSumType
+	SiteSesSnsFormInput             SiteSesSnsFormInput
+	SiteSesEventPublishingFormInput SiteSesEventPublishingFormInput
+}
+
+// SiteSesFormInputSumType is oneOf type of SiteSesFormInputSum.
+type SiteSesFormInputSumType string
+
+// Possible values for SiteSesFormInputSumType.
+const (
+	SiteSesSnsFormInputSiteSesFormInputSum             SiteSesFormInputSumType = "sns"
+	SiteSesEventPublishingFormInputSiteSesFormInputSum SiteSesFormInputSumType = "eventPublishing"
+)
+
+// IsSiteSesSnsFormInput reports whether SiteSesFormInputSum is SiteSesSnsFormInput.
+func (s SiteSesFormInputSum) IsSiteSesSnsFormInput() bool {
+	return s.Type == SiteSesSnsFormInputSiteSesFormInputSum
+}
+
+// IsSiteSesEventPublishingFormInput reports whether SiteSesFormInputSum is SiteSesEventPublishingFormInput.
+func (s SiteSesFormInputSum) IsSiteSesEventPublishingFormInput() bool {
+	return s.Type == SiteSesEventPublishingFormInputSiteSesFormInputSum
+}
+
+// SetSiteSesSnsFormInput sets SiteSesFormInputSum to SiteSesSnsFormInput.
+func (s *SiteSesFormInputSum) SetSiteSesSnsFormInput(v SiteSesSnsFormInput) {
+	s.Type = SiteSesSnsFormInputSiteSesFormInputSum
+	s.SiteSesSnsFormInput = v
+}
+
+// GetSiteSesSnsFormInput returns SiteSesSnsFormInput and true boolean if SiteSesFormInputSum is SiteSesSnsFormInput.
+func (s SiteSesFormInputSum) GetSiteSesSnsFormInput() (v SiteSesSnsFormInput, ok bool) {
+	if !s.IsSiteSesSnsFormInput() {
+		return v, false
+	}
+	return s.SiteSesSnsFormInput, true
+}
+
+// NewSiteSesSnsFormInputSiteSesFormInputSum returns new SiteSesFormInputSum from SiteSesSnsFormInput.
+func NewSiteSesSnsFormInputSiteSesFormInputSum(v SiteSesSnsFormInput) SiteSesFormInputSum {
+	var s SiteSesFormInputSum
+	s.SetSiteSesSnsFormInput(v)
+	return s
+}
+
+// SetSiteSesEventPublishingFormInput sets SiteSesFormInputSum to SiteSesEventPublishingFormInput.
+func (s *SiteSesFormInputSum) SetSiteSesEventPublishingFormInput(v SiteSesEventPublishingFormInput) {
+	s.Type = SiteSesEventPublishingFormInputSiteSesFormInputSum
+	s.SiteSesEventPublishingFormInput = v
+}
+
+// GetSiteSesEventPublishingFormInput returns SiteSesEventPublishingFormInput and true boolean if SiteSesFormInputSum is SiteSesEventPublishingFormInput.
+func (s SiteSesFormInputSum) GetSiteSesEventPublishingFormInput() (v SiteSesEventPublishingFormInput, ok bool) {
+	if !s.IsSiteSesEventPublishingFormInput() {
+		return v, false
+	}
+	return s.SiteSesEventPublishingFormInput, true
+}
+
+// NewSiteSesEventPublishingFormInputSiteSesFormInputSum returns new SiteSesFormInputSum from SiteSesEventPublishingFormInput.
+func NewSiteSesEventPublishingFormInputSiteSesFormInputSum(v SiteSesEventPublishingFormInput) SiteSesFormInputSum {
+	var s SiteSesFormInputSum
+	s.SetSiteSesEventPublishingFormInput(v)
+	return s
+}
+
+// SiteSesFormSum represents sum type.
+type SiteSesFormSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                       SiteSesFormSumType
+	SiteSesSnsForm             SiteSesSnsForm
+	SiteSesEventPublishingForm SiteSesEventPublishingForm
+}
+
+// SiteSesFormSumType is oneOf type of SiteSesFormSum.
+type SiteSesFormSumType string
+
+// Possible values for SiteSesFormSumType.
+const (
+	SiteSesSnsFormSiteSesFormSum             SiteSesFormSumType = "sns"
+	SiteSesEventPublishingFormSiteSesFormSum SiteSesFormSumType = "eventPublishing"
+)
+
+// IsSiteSesSnsForm reports whether SiteSesFormSum is SiteSesSnsForm.
+func (s SiteSesFormSum) IsSiteSesSnsForm() bool { return s.Type == SiteSesSnsFormSiteSesFormSum }
+
+// IsSiteSesEventPublishingForm reports whether SiteSesFormSum is SiteSesEventPublishingForm.
+func (s SiteSesFormSum) IsSiteSesEventPublishingForm() bool {
+	return s.Type == SiteSesEventPublishingFormSiteSesFormSum
+}
+
+// SetSiteSesSnsForm sets SiteSesFormSum to SiteSesSnsForm.
+func (s *SiteSesFormSum) SetSiteSesSnsForm(v SiteSesSnsForm) {
+	s.Type = SiteSesSnsFormSiteSesFormSum
+	s.SiteSesSnsForm = v
+}
+
+// GetSiteSesSnsForm returns SiteSesSnsForm and true boolean if SiteSesFormSum is SiteSesSnsForm.
+func (s SiteSesFormSum) GetSiteSesSnsForm() (v SiteSesSnsForm, ok bool) {
+	if !s.IsSiteSesSnsForm() {
+		return v, false
+	}
+	return s.SiteSesSnsForm, true
+}
+
+// NewSiteSesSnsFormSiteSesFormSum returns new SiteSesFormSum from SiteSesSnsForm.
+func NewSiteSesSnsFormSiteSesFormSum(v SiteSesSnsForm) SiteSesFormSum {
+	var s SiteSesFormSum
+	s.SetSiteSesSnsForm(v)
+	return s
+}
+
+// SetSiteSesEventPublishingForm sets SiteSesFormSum to SiteSesEventPublishingForm.
+func (s *SiteSesFormSum) SetSiteSesEventPublishingForm(v SiteSesEventPublishingForm) {
+	s.Type = SiteSesEventPublishingFormSiteSesFormSum
+	s.SiteSesEventPublishingForm = v
+}
+
+// GetSiteSesEventPublishingForm returns SiteSesEventPublishingForm and true boolean if SiteSesFormSum is SiteSesEventPublishingForm.
+func (s SiteSesFormSum) GetSiteSesEventPublishingForm() (v SiteSesEventPublishingForm, ok bool) {
+	if !s.IsSiteSesEventPublishingForm() {
+		return v, false
+	}
+	return s.SiteSesEventPublishingForm, true
+}
+
+// NewSiteSesEventPublishingFormSiteSesFormSum returns new SiteSesFormSum from SiteSesEventPublishingForm.
+func NewSiteSesEventPublishingFormSiteSesFormSum(v SiteSesEventPublishingForm) SiteSesFormSum {
+	var s SiteSesFormSum
+	s.SetSiteSesEventPublishingForm(v)
+	return s
+}
+
+// Amazon SES's Inbound adapter as the console reads it.
+// Ref: #/components/schemas/SiteSesInbound
+type SiteSesInbound struct {
+	Adapter SiteSesInboundAdapter `json:"adapter"`
+	Form    SiteSesForm           `json:"form"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteSesInbound) GetAdapter() SiteSesInboundAdapter {
+	return s.Adapter
+}
+
+// GetForm returns the value of Form.
+func (s *SiteSesInbound) GetForm() SiteSesForm {
+	return s.Form
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteSesInbound) SetAdapter(val SiteSesInboundAdapter) {
+	s.Adapter = val
+}
+
+// SetForm sets the value of Form.
+func (s *SiteSesInbound) SetForm(val SiteSesForm) {
+	s.Form = val
+}
+
+type SiteSesInboundAdapter string
+
+const (
+	SiteSesInboundAdapterSes SiteSesInboundAdapter = "ses"
+)
+
+// AllValues returns all SiteSesInboundAdapter values.
+func (SiteSesInboundAdapter) AllValues() []SiteSesInboundAdapter {
+	return []SiteSesInboundAdapter{
+		SiteSesInboundAdapterSes,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSesInboundAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSesInboundAdapterSes:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSesInboundAdapter) UnmarshalText(data []byte) error {
+	switch SiteSesInboundAdapter(data) {
+	case SiteSesInboundAdapterSes:
+		*s = SiteSesInboundAdapterSes
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Amazon SES's Inbound adapter as the console writes it.
+// Ref: #/components/schemas/SiteSesInboundInput
+type SiteSesInboundInput struct {
+	Adapter SiteSesInboundInputAdapter `json:"adapter"`
+	Form    SiteSesFormInput           `json:"form"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteSesInboundInput) GetAdapter() SiteSesInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetForm returns the value of Form.
+func (s *SiteSesInboundInput) GetForm() SiteSesFormInput {
+	return s.Form
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteSesInboundInput) SetAdapter(val SiteSesInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetForm sets the value of Form.
+func (s *SiteSesInboundInput) SetForm(val SiteSesFormInput) {
+	s.Form = val
+}
+
+type SiteSesInboundInputAdapter string
+
+const (
+	SiteSesInboundInputAdapterSes SiteSesInboundInputAdapter = "ses"
+)
+
+// AllValues returns all SiteSesInboundInputAdapter values.
+func (SiteSesInboundInputAdapter) AllValues() []SiteSesInboundInputAdapter {
+	return []SiteSesInboundInputAdapter{
+		SiteSesInboundInputAdapterSes,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSesInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSesInboundInputAdapterSes:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSesInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteSesInboundInputAdapter(data) {
+	case SiteSesInboundInputAdapterSes:
+		*s = SiteSesInboundInputAdapterSes
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// SES's SNS form as the console reads it.
+// Ref: #/components/schemas/SiteSesSnsForm
+type SiteSesSnsForm struct {
+	Form SiteSesSnsFormForm `json:"form"`
+	// The topic the notifications are read from.
+	Topic string `json:"topic"`
+}
+
+// GetForm returns the value of Form.
+func (s *SiteSesSnsForm) GetForm() SiteSesSnsFormForm {
+	return s.Form
+}
+
+// GetTopic returns the value of Topic.
+func (s *SiteSesSnsForm) GetTopic() string {
+	return s.Topic
+}
+
+// SetForm sets the value of Form.
+func (s *SiteSesSnsForm) SetForm(val SiteSesSnsFormForm) {
+	s.Form = val
+}
+
+// SetTopic sets the value of Topic.
+func (s *SiteSesSnsForm) SetTopic(val string) {
+	s.Topic = val
+}
+
+type SiteSesSnsFormForm string
+
+const (
+	SiteSesSnsFormFormSns SiteSesSnsFormForm = "sns"
+)
+
+// AllValues returns all SiteSesSnsFormForm values.
+func (SiteSesSnsFormForm) AllValues() []SiteSesSnsFormForm {
+	return []SiteSesSnsFormForm{
+		SiteSesSnsFormFormSns,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSesSnsFormForm) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSesSnsFormFormSns:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSesSnsFormForm) UnmarshalText(data []byte) error {
+	switch SiteSesSnsFormForm(data) {
+	case SiteSesSnsFormFormSns:
+		*s = SiteSesSnsFormFormSns
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// SES's SNS form as the console writes it.
+// Ref: #/components/schemas/SiteSesSnsFormInput
+type SiteSesSnsFormInput struct {
+	Form SiteSesSnsFormInputForm `json:"form"`
+	// The SNS topic your SES events are published to.
+	Topic SnsTopicArn `json:"topic"`
+}
+
+// GetForm returns the value of Form.
+func (s *SiteSesSnsFormInput) GetForm() SiteSesSnsFormInputForm {
+	return s.Form
+}
+
+// GetTopic returns the value of Topic.
+func (s *SiteSesSnsFormInput) GetTopic() SnsTopicArn {
+	return s.Topic
+}
+
+// SetForm sets the value of Form.
+func (s *SiteSesSnsFormInput) SetForm(val SiteSesSnsFormInputForm) {
+	s.Form = val
+}
+
+// SetTopic sets the value of Topic.
+func (s *SiteSesSnsFormInput) SetTopic(val SnsTopicArn) {
+	s.Topic = val
+}
+
+type SiteSesSnsFormInputForm string
+
+const (
+	SiteSesSnsFormInputFormSns SiteSesSnsFormInputForm = "sns"
+)
+
+// AllValues returns all SiteSesSnsFormInputForm values.
+func (SiteSesSnsFormInputForm) AllValues() []SiteSesSnsFormInputForm {
+	return []SiteSesSnsFormInputForm{
+		SiteSesSnsFormInputFormSns,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSesSnsFormInputForm) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSesSnsFormInputFormSns:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSesSnsFormInputForm) UnmarshalText(data []byte) error {
+	switch SiteSesSnsFormInputForm(data) {
+	case SiteSesSnsFormInputFormSns:
+		*s = SiteSesSnsFormInputFormSns
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // Turn confirmed opt-in on or off (ADR 0013).
 // Ref: #/components/schemas/SiteSetConfirmedOptInInput
@@ -61444,6 +64242,106 @@ func (s *SiteTelegramConfigKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// Telegram's Inbound adapter as the console reads it: it has no setting.
+// Ref: #/components/schemas/SiteTelegramInbound
+type SiteTelegramInbound struct {
+	Adapter SiteTelegramInboundAdapter `json:"adapter"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteTelegramInbound) GetAdapter() SiteTelegramInboundAdapter {
+	return s.Adapter
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteTelegramInbound) SetAdapter(val SiteTelegramInboundAdapter) {
+	s.Adapter = val
+}
+
+type SiteTelegramInboundAdapter string
+
+const (
+	SiteTelegramInboundAdapterTelegram SiteTelegramInboundAdapter = "telegram"
+)
+
+// AllValues returns all SiteTelegramInboundAdapter values.
+func (SiteTelegramInboundAdapter) AllValues() []SiteTelegramInboundAdapter {
+	return []SiteTelegramInboundAdapter{
+		SiteTelegramInboundAdapterTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTelegramInboundAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTelegramInboundAdapterTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTelegramInboundAdapter) UnmarshalText(data []byte) error {
+	switch SiteTelegramInboundAdapter(data) {
+	case SiteTelegramInboundAdapterTelegram:
+		*s = SiteTelegramInboundAdapterTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Telegram's Inbound adapter as the console writes it.
+// Ref: #/components/schemas/SiteTelegramInboundInput
+type SiteTelegramInboundInput struct {
+	Adapter SiteTelegramInboundInputAdapter `json:"adapter"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteTelegramInboundInput) GetAdapter() SiteTelegramInboundInputAdapter {
+	return s.Adapter
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteTelegramInboundInput) SetAdapter(val SiteTelegramInboundInputAdapter) {
+	s.Adapter = val
+}
+
+type SiteTelegramInboundInputAdapter string
+
+const (
+	SiteTelegramInboundInputAdapterTelegram SiteTelegramInboundInputAdapter = "telegram"
+)
+
+// AllValues returns all SiteTelegramInboundInputAdapter values.
+func (SiteTelegramInboundInputAdapter) AllValues() []SiteTelegramInboundInputAdapter {
+	return []SiteTelegramInboundInputAdapter{
+		SiteTelegramInboundInputAdapterTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTelegramInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTelegramInboundInputAdapterTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTelegramInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteTelegramInboundInputAdapter(data) {
+	case SiteTelegramInboundInputAdapterTelegram:
+		*s = SiteTelegramInboundInputAdapterTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // SiteTemplatesDeleteNoContent is response for SiteTemplatesDelete operation.
 type SiteTemplatesDeleteNoContent struct{}
 
@@ -62475,8 +65373,8 @@ type SiteTwilioAuthTokenConfigInput struct {
 	// The Account SID (`AC…`).
 	AccountSid string `json:"accountSid"`
 	// The account's Auth Token. A save takes blank as keeping the stored one while a create requires it,
-	// and the Account SID stays. It also signs the callbacks: it becomes the `twilio` Preset's
-	// `auth_token`.
+	// and the Account SID stays. It also signs the callbacks: it becomes the `twilio` adapter's
+	// `authToken` setting.
 	Secret KeptSecret `json:"secret"`
 	// What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric
 	// sender ID of up to 11 characters, or a Messaging Service SID (`MG…`).
@@ -62607,6 +65505,178 @@ func (s *SiteTwilioAuthTokenConfigKind) UnmarshalText(data []byte) error {
 	switch SiteTwilioAuthTokenConfigKind(data) {
 	case SiteTwilioAuthTokenConfigKindTwilioAuthToken:
 		*s = SiteTwilioAuthTokenConfigKindTwilioAuthToken
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Twilio's Inbound adapter as the console reads it.
+// Ref: #/components/schemas/SiteTwilioInbound
+type SiteTwilioInbound struct {
+	Adapter SiteTwilioInboundAdapter `json:"adapter"`
+	// Never read back: always `''`.
+	AuthToken string `json:"authToken"`
+	// The secret settings that have a stored value.
+	SecretsSet []TwilioSecret `json:"secretsSet"`
+	// The secret settings that are rotating: a retiring value is still accepted beside the current one.
+	SecretsRetiring []TwilioSecret `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteTwilioInbound) GetAdapter() SiteTwilioInboundAdapter {
+	return s.Adapter
+}
+
+// GetAuthToken returns the value of AuthToken.
+func (s *SiteTwilioInbound) GetAuthToken() string {
+	return s.AuthToken
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteTwilioInbound) GetSecretsSet() []TwilioSecret {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteTwilioInbound) GetSecretsRetiring() []TwilioSecret {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteTwilioInbound) SetAdapter(val SiteTwilioInboundAdapter) {
+	s.Adapter = val
+}
+
+// SetAuthToken sets the value of AuthToken.
+func (s *SiteTwilioInbound) SetAuthToken(val string) {
+	s.AuthToken = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteTwilioInbound) SetSecretsSet(val []TwilioSecret) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteTwilioInbound) SetSecretsRetiring(val []TwilioSecret) {
+	s.SecretsRetiring = val
+}
+
+type SiteTwilioInboundAdapter string
+
+const (
+	SiteTwilioInboundAdapterTwilio SiteTwilioInboundAdapter = "twilio"
+)
+
+// AllValues returns all SiteTwilioInboundAdapter values.
+func (SiteTwilioInboundAdapter) AllValues() []SiteTwilioInboundAdapter {
+	return []SiteTwilioInboundAdapter{
+		SiteTwilioInboundAdapterTwilio,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTwilioInboundAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTwilioInboundAdapterTwilio:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTwilioInboundAdapter) UnmarshalText(data []byte) error {
+	switch SiteTwilioInboundAdapter(data) {
+	case SiteTwilioInboundAdapterTwilio:
+		*s = SiteTwilioInboundAdapterTwilio
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Twilio's Inbound adapter as an update writes it: a blank Auth Token keeps the saved one.
+// Ref: #/components/schemas/SiteTwilioInboundInput
+type SiteTwilioInboundInput struct {
+	Adapter SiteTwilioInboundInputAdapter `json:"adapter"`
+	// The Auth Token of the Twilio account, which signs every callback even when messages are sent with an
+	// API key. Rotates as `secret` of SES's event-publishing form does. A Twilio account that sends with
+	// its Auth Token has its callbacks signed with that token when a create leaves the adapter out.
+	AuthToken       KeptSecret `json:"authToken"`
+	SecretsSet      jx.Raw     `json:"secretsSet"`
+	SecretsRetiring jx.Raw     `json:"secretsRetiring"`
+}
+
+// GetAdapter returns the value of Adapter.
+func (s *SiteTwilioInboundInput) GetAdapter() SiteTwilioInboundInputAdapter {
+	return s.Adapter
+}
+
+// GetAuthToken returns the value of AuthToken.
+func (s *SiteTwilioInboundInput) GetAuthToken() KeptSecret {
+	return s.AuthToken
+}
+
+// GetSecretsSet returns the value of SecretsSet.
+func (s *SiteTwilioInboundInput) GetSecretsSet() jx.Raw {
+	return s.SecretsSet
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteTwilioInboundInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// SetAdapter sets the value of Adapter.
+func (s *SiteTwilioInboundInput) SetAdapter(val SiteTwilioInboundInputAdapter) {
+	s.Adapter = val
+}
+
+// SetAuthToken sets the value of AuthToken.
+func (s *SiteTwilioInboundInput) SetAuthToken(val KeptSecret) {
+	s.AuthToken = val
+}
+
+// SetSecretsSet sets the value of SecretsSet.
+func (s *SiteTwilioInboundInput) SetSecretsSet(val jx.Raw) {
+	s.SecretsSet = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteTwilioInboundInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+type SiteTwilioInboundInputAdapter string
+
+const (
+	SiteTwilioInboundInputAdapterTwilio SiteTwilioInboundInputAdapter = "twilio"
+)
+
+// AllValues returns all SiteTwilioInboundInputAdapter values.
+func (SiteTwilioInboundInputAdapter) AllValues() []SiteTwilioInboundInputAdapter {
+	return []SiteTwilioInboundInputAdapter{
+		SiteTwilioInboundInputAdapterTwilio,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteTwilioInboundInputAdapter) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteTwilioInboundInputAdapterTwilio:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteTwilioInboundInputAdapter) UnmarshalText(data []byte) error {
+	switch SiteTwilioInboundInputAdapter(data) {
+	case SiteTwilioInboundInputAdapterTwilio:
+		*s = SiteTwilioInboundInputAdapterTwilio
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -63516,8 +66586,8 @@ func (s *SiteUpdateEventSourceInput) SetServerOnly(val bool) {
 }
 
 // Request body for updating an integration from the console: the /api body without its `revision`,
-// which a console write never names (ADR 0205), and without its `config`, which the credentials are
-// saved with (`saveCredentials`).
+// which a console write never names (ADR 0205), without its `config`, which the credentials are saved
+// with (`saveCredentials`), and with its own `inbound`.
 // Ref: #/components/schemas/SiteUpdateIntegrationInput
 type SiteUpdateIntegrationInput struct {
 	Name      OptName `json:"name"`
@@ -63529,16 +66599,12 @@ type SiteUpdateIntegrationInput struct {
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit
 	// to keep. An SES-compatible service (`sesCompatible`) cannot be left without it.
 	MaxPerDay OptNilMaxPerDay `json:"maxPerDay"`
-	// Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no
-	// secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration
-	// takes the `telegram` or the `twilio` Preset.
-	Preset OptNilString `json:"preset"`
-	// The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value
-	// rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this
-	// way, leaving its send credentials as they are. A Telegram integration takes none.
-	Params OptJsonObject `json:"params"`
 	// Stop accepting the retiring value of every rotating secret.
 	RetireSecrets OptBool `json:"retireSecrets"`
+	// The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the
+	// adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new
+	// value rotates it.
+	Inbound OptNilSiteInboundInput `json:"inbound"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `channel` as read: taken and ignored.
@@ -63549,10 +66615,8 @@ type SiteUpdateIntegrationInput struct {
 	ProviderLimit jx.Raw `json:"providerLimit"`
 	// The resource's `config` as read: taken and ignored.
 	Config jx.Raw `json:"config"`
-	// The resource's `secretsSet` as read: taken and ignored.
-	SecretsSet jx.Raw `json:"secretsSet"`
-	// The resource's `secretsRetiring` as read: taken and ignored.
-	SecretsRetiring jx.Raw `json:"secretsRetiring"`
+	// The resource's `inboundAdapters` as read: taken and ignored.
+	InboundAdapters jx.Raw `json:"inboundAdapters"`
 	// The resource's `hookUrl` as read: taken and ignored.
 	HookUrl jx.Raw `json:"hookUrl"`
 	// The resource's `discardedAt` as read: taken and ignored.
@@ -63590,19 +66654,14 @@ func (s *SiteUpdateIntegrationInput) GetMaxPerDay() OptNilMaxPerDay {
 	return s.MaxPerDay
 }
 
-// GetPreset returns the value of Preset.
-func (s *SiteUpdateIntegrationInput) GetPreset() OptNilString {
-	return s.Preset
-}
-
-// GetParams returns the value of Params.
-func (s *SiteUpdateIntegrationInput) GetParams() OptJsonObject {
-	return s.Params
-}
-
 // GetRetireSecrets returns the value of RetireSecrets.
 func (s *SiteUpdateIntegrationInput) GetRetireSecrets() OptBool {
 	return s.RetireSecrets
+}
+
+// GetInbound returns the value of Inbound.
+func (s *SiteUpdateIntegrationInput) GetInbound() OptNilSiteInboundInput {
+	return s.Inbound
 }
 
 // GetID returns the value of ID.
@@ -63630,14 +66689,9 @@ func (s *SiteUpdateIntegrationInput) GetConfig() jx.Raw {
 	return s.Config
 }
 
-// GetSecretsSet returns the value of SecretsSet.
-func (s *SiteUpdateIntegrationInput) GetSecretsSet() jx.Raw {
-	return s.SecretsSet
-}
-
-// GetSecretsRetiring returns the value of SecretsRetiring.
-func (s *SiteUpdateIntegrationInput) GetSecretsRetiring() jx.Raw {
-	return s.SecretsRetiring
+// GetInboundAdapters returns the value of InboundAdapters.
+func (s *SiteUpdateIntegrationInput) GetInboundAdapters() jx.Raw {
+	return s.InboundAdapters
 }
 
 // GetHookUrl returns the value of HookUrl.
@@ -63690,19 +66744,14 @@ func (s *SiteUpdateIntegrationInput) SetMaxPerDay(val OptNilMaxPerDay) {
 	s.MaxPerDay = val
 }
 
-// SetPreset sets the value of Preset.
-func (s *SiteUpdateIntegrationInput) SetPreset(val OptNilString) {
-	s.Preset = val
-}
-
-// SetParams sets the value of Params.
-func (s *SiteUpdateIntegrationInput) SetParams(val OptJsonObject) {
-	s.Params = val
-}
-
 // SetRetireSecrets sets the value of RetireSecrets.
 func (s *SiteUpdateIntegrationInput) SetRetireSecrets(val OptBool) {
 	s.RetireSecrets = val
+}
+
+// SetInbound sets the value of Inbound.
+func (s *SiteUpdateIntegrationInput) SetInbound(val OptNilSiteInboundInput) {
+	s.Inbound = val
 }
 
 // SetID sets the value of ID.
@@ -63730,14 +66779,9 @@ func (s *SiteUpdateIntegrationInput) SetConfig(val jx.Raw) {
 	s.Config = val
 }
 
-// SetSecretsSet sets the value of SecretsSet.
-func (s *SiteUpdateIntegrationInput) SetSecretsSet(val jx.Raw) {
-	s.SecretsSet = val
-}
-
-// SetSecretsRetiring sets the value of SecretsRetiring.
-func (s *SiteUpdateIntegrationInput) SetSecretsRetiring(val jx.Raw) {
-	s.SecretsRetiring = val
+// SetInboundAdapters sets the value of InboundAdapters.
+func (s *SiteUpdateIntegrationInput) SetInboundAdapters(val jx.Raw) {
+	s.InboundAdapters = val
 }
 
 // SetHookUrl sets the value of HookUrl.
@@ -67701,6 +70745,8 @@ func (s *SmsStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+type SnsTopicArn string
+
 // A Workspace the User is the only Owner of, which blocks User deletion.
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
@@ -70520,6 +73566,42 @@ func (s *TriggerSourceKind) UnmarshalText(data []byte) error {
 	switch TriggerSourceKind(data) {
 	case TriggerSourceKindTrigger:
 		*s = TriggerSourceKindTrigger
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The name of a secret setting of the Twilio adapter.
+// Ref: #/components/schemas/TwilioSecret
+type TwilioSecret string
+
+const (
+	TwilioSecretAuthToken TwilioSecret = "authToken"
+)
+
+// AllValues returns all TwilioSecret values.
+func (TwilioSecret) AllValues() []TwilioSecret {
+	return []TwilioSecret{
+		TwilioSecretAuthToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TwilioSecret) MarshalText() ([]byte, error) {
+	switch s {
+	case TwilioSecretAuthToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TwilioSecret) UnmarshalText(data []byte) error {
+	switch TwilioSecret(data) {
+	case TwilioSecretAuthToken:
+		*s = TwilioSecretAuthToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

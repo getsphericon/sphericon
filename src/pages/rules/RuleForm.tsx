@@ -1,4 +1,4 @@
-import { ActionIcon, Button, Group, Input, Stack } from '@mantine/core'
+import { ActionIcon, Button, Fieldset, Group, Input, SimpleGrid, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
@@ -32,9 +32,6 @@ import { HttpActionFields } from './HttpActionFields.tsx'
 import { NotifyActionFields } from './NotifyActionFields.tsx'
 import { blankRule, newAction } from './ruleValues.ts'
 import { SetFieldActionFields } from './SetFieldActionFields.tsx'
-
-// Mantine's Input adds half of xs below a description. These two groups render custom controls.
-const groupDescriptionProps = { mb: 'calc(var(--mantine-spacing-xs) / 2)' }
 
 // The fields of a Rule, which its create page and its edit page both render in a form of their
 // own: its name, its Trigger events, its Condition and its Actions. Each Action holds the fields of
@@ -83,9 +80,9 @@ export const RuleFields = withForm({
           )}
         </form.AppField>
         <Input.Wrapper
+          withBlockChildren
           label={t(($) => $.rules.conditionLabel)}
           description={t(($) => $.rules.conditionHint)}
-          descriptionProps={groupDescriptionProps}
         >
           <form.AppField name="condition">
             {() => (
@@ -98,61 +95,79 @@ export const RuleFields = withForm({
           </form.AppField>
         </Input.Wrapper>
         <Input.Wrapper
+          withBlockChildren
           label={t(($) => $.rules.actionsLabel)}
           description={t(($) => $.rules.actionsHint)}
-          descriptionProps={groupDescriptionProps}
+          // The hint is about the whole list, so it stands under the label, over the Actions and
+          // their Add, as Mantine places a description by default; the theme's order puts it under
+          // an input, which here is the end of the list.
+          inputWrapperOrder={['label', 'description', 'input', 'error']}
         >
           <form.AppField name="actions" mode="array">
             {(actions) => (
               <Stack gap="xs">
                 {actions.state.value.map(({ type }, index) => (
-                  // oxlint-disable-next-line react/no-array-index-key -- an Action's fields are named by its place in the form (`actions[0].tag`), as the library's array fields are
-                  <Stack key={index} gap="xs">
-                    <Group align="flex-end" wrap="nowrap">
-                      <form.AppField name={`actions[${index}].type`}>
-                        {(field) => (
-                          <field.SelectField
-                            label={t(($) => $.rules.actionTypeLabel)}
-                            allowDeselect={false}
-                            data={ruleActionKinds.map((kind) => ({
-                              value: kind,
-                              label: t(($) => $.rules.actionType[kind]),
-                            }))}
-                          />
-                        )}
-                      </form.AppField>
-                      {takesTag(type) ? (
-                        <form.AppField name={`actions[${index}].tag`}>
-                          {(field) => <field.TextField label={t(($) => $.rules.actionTagLabel)} />}
-                        </form.AppField>
-                      ) : null}
-                      {takesAutomation(type) ? (
-                        <form.AppField name={`actions[${index}].automationId`}>
+                  // Each Action is a fieldset named by its place, the number a refusal of it
+                  // speaks of; its Remove is in that name, since it removes the whole Action.
+                  <Fieldset
+                    // oxlint-disable-next-line react/no-array-index-key -- an Action's fields are named by its place in the form (`actions[0].tag`), as the library's array fields are
+                    key={index}
+                    m={0}
+                    legend={
+                      <Group gap="xs" wrap="nowrap">
+                        {t(($) => $.rules.actionNumbered, { number: index + 1 })}
+                        <ActionIcon
+                          variant="subtle"
+                          size="sm"
+                          aria-label={t(($) => $.rules.actionRemove)}
+                          onClick={() => actions.removeValue(index)}
+                        >
+                          <IconTrash size={16} />
+                        </ActionIcon>
+                      </Group>
+                    }
+                  >
+                    <Stack gap="xs">
+                      <SimpleGrid cols={{ base: 1, sm: 2 }}>
+                        <form.AppField name={`actions[${index}].type`}>
                           {(field) => (
                             <field.SelectField
-                              label={t(($) => $.rules.actionAutomationLabel)}
-                              searchable
+                              label={t(($) => $.rules.actionTypeLabel)}
                               allowDeselect={false}
-                              data={automationOptions}
+                              data={ruleActionKinds.map((kind) => ({
+                                value: kind,
+                                label: t(($) => $.rules.actionType[kind]),
+                              }))}
                             />
                           )}
                         </form.AppField>
+                        {takesTag(type) ? (
+                          <form.AppField name={`actions[${index}].tag`}>
+                            {(field) => (
+                              <field.TextField label={t(($) => $.rules.actionTagLabel)} />
+                            )}
+                          </form.AppField>
+                        ) : null}
+                        {takesAutomation(type) ? (
+                          <form.AppField name={`actions[${index}].automationId`}>
+                            {(field) => (
+                              <field.SelectField
+                                label={t(($) => $.rules.actionAutomationLabel)}
+                                searchable
+                                allowDeselect={false}
+                                data={automationOptions}
+                              />
+                            )}
+                          </form.AppField>
+                        ) : null}
+                      </SimpleGrid>
+                      {takesCall(type) ? <HttpActionFields form={form} index={index} /> : null}
+                      {takesNotify(type) ? <NotifyActionFields form={form} index={index} /> : null}
+                      {takesSetField(type) ? (
+                        <SetFieldActionFields form={form} index={index} />
                       ) : null}
-                      <ActionIcon
-                        size="input-sm"
-                        variant="subtle"
-                        aria-label={t(($) => $.rules.actionRemove)}
-                        onClick={() => actions.removeValue(index)}
-                      >
-                        <IconTrash size={16} />
-                      </ActionIcon>
-                    </Group>
-                    {takesCall(type) ? <HttpActionFields form={form} index={index} /> : null}
-                    {takesNotify(type) ? <NotifyActionFields form={form} index={index} /> : null}
-                    {takesSetField(type) ? (
-                      <SetFieldActionFields form={form} index={index} />
-                    ) : null}
-                  </Stack>
+                    </Stack>
+                  </Fieldset>
                 ))}
                 <Group>
                   <Button

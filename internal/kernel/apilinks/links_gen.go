@@ -172,11 +172,6 @@ func MessagesGet(id string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/messages/{id}").Link(id)
 }
 
-// PresetsList is the link of GET /api/presets (Presets_list).
-func PresetsList() applink.Link {
-	return applink.NewEndpoint(paths.API + "/presets").Link()
-}
-
 // RuleFiringsList is the link of GET /api/rules/{ruleId}/firings (RuleFirings_list).
 func RuleFiringsList(ruleId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/rules/{ruleId}/firings").Link(ruleId)
