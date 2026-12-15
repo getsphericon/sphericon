@@ -419,6 +419,10 @@ func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Win
 			notifies = append(notifies, NotifyFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: notifySkipped(o.skipped)})
 		case automationstep.KindSetField:
 			setFields = append(setFields, SetFieldFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: setFieldSkipped(o.skipped)})
+		case automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWait, automationstep.KindWaitUntil,
+			automationstep.KindApplyTag, automationstep.KindRemoveTag, automationstep.KindHTTP, automationstep.KindEnd, automationstep.KindBranch,
+			automationstep.KindSplit, automationstep.KindWaitForEvent, automationstep.KindEnroll:
+			// Only a Set field and a Notify are asked for (stepsOfKinds).
 		}
 	}
 	slices.SortFunc(setFields, func(a, b SetFieldFigures) int { return a.StepID.Compare(b.StepID) })

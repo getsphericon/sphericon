@@ -550,7 +550,7 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 		}
 	}
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
-		err := m.contacts.WriteFieldIn(ctx, m.out.AsSystem(ts), run.ContactID, ruleaction.SetFieldMember(p), properties)
+		err := m.contacts.WriteFieldIn(ctx, m.out.AsSystem(ts), run.ContactID, contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: properties})
 		if reason, skipped := contacts.FieldWriteSkip(err); skipped {
 			return leaving{skipped: reason}, nil
 		}
@@ -662,7 +662,7 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.Automa
 		// No Destination on the step's Channel, an opt-out from the Channel or from this
 		// Automation, or a Suppression: the sequence goes on with its next step, so one Channel's
 		// absence never ends it, and the step's record says why it was skipped.
-		return m.advance(ctx, s, run.ID, at, stepMove{leaving: leaving{skipped: sendSkip(res.SkippedReason)}})
+		return m.advance(ctx, s, run.ID, at, stepMove{skipped: sendSkip(res.SkippedReason)})
 	default: // outboundmessages.Failed
 		if res.MessageOnly() {
 			// The provider refused this one message (an invalid number, an answer that concerns no

@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -30,7 +29,7 @@ func TestTheEffectStepsMigrationRenamesAStoredEnrollActionAndNothingElse(t *test
 	assert.Equal(t, []ruleaction.Action{
 		{Type: ruleaction.ApplyTag, Tag: "vip"},
 		{Type: ruleaction.Enroll, AutomationID: 42},
-		{Type: ruleaction.HTTP, ID: "a", Call: httpspec.Call{URL: "u", Body: `{"type":"enroll_automation"}`}},
+		{Type: ruleaction.HTTP, ID: "a", URL: "u", Body: `{"type":"enroll_automation"}`},
 	}, holding.Actions, "in order, the http body untouched")
 	other, err := s.RuleVersion().Get(ctx, 2)
 	require.NoError(t, err)

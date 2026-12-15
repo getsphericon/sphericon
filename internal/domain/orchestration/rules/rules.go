@@ -534,13 +534,13 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 			out = append(out, ruleaction.Action{Type: a.Type, EnrollMember: a.EnrollMember})
 		case ruleaction.Notify:
 			// Its Members and text are checked against the Workspace (checkNotifies).
-			out = append(out, ruleaction.Action{Type: a.Type, NotifyMember: ruleaction.NotifyMember{MembershipIDs: slices.Clone(a.MembershipIDs), Text: a.Text}})
+			out = append(out, ruleaction.Action{Type: a.Type, MembershipIDs: slices.Clone(a.MembershipIDs), Text: a.Text})
 		case ruleaction.SetField:
 			if err := checkSetFieldValue(i, a.Value); err != nil {
 				return nil, err
 			}
 			// Its field and literal are checked against the Workspace's catalogue (checkSetFields).
-			out = append(out, ruleaction.Action{Type: a.Type, SetFieldMember: a.SetFieldMember.Stored()})
+			out = append(out, ruleaction.Action{Type: a.Type, SetFieldMember: a.Stored()})
 		case ruleaction.HTTP:
 			if len(seen) >= MaxHTTPActionsPerRule {
 				return nil, ErrInvalid.With(fmt.Sprintf("a Rule has at most %d http Actions", MaxHTTPActionsPerRule))
@@ -591,7 +591,8 @@ func (m *Module) checkSetFields(ctx context.Context, s *ent.Scoped, actions []ru
 	if err != nil {
 		return err
 	}
-	for i, a := range actions {
+	for i := range actions {
+		a := &actions[i]
 		if a.Type != ruleaction.SetField {
 			continue
 		}
@@ -1097,7 +1098,7 @@ func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, i
 // so it fires no Rule.
 func (r *Runner) setField(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
 	m := r.m
-	err := m.tags.WriteField(ctx, m.asSystem(s), f.ContactID, a.SetFieldMember, f.Properties)
+	err := m.tags.WriteField(ctx, m.asSystem(s), f.ContactID, contacts.FieldWrite{Set: a.SetFieldMember, Source: f.Properties})
 	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
 		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(reason)}, nil
 	}

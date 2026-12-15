@@ -108,10 +108,10 @@ func TestAFieldWriteThatCannotBeDoneIsSkippedForTheReasonOfItsKind(t *testing.T)
 	literal := ruleaction.SetFieldMember{Field: "courses_completed", Value: ruleaction.Value{Kind: ruleaction.Literal, Literal: "42"}}
 	gone := ruleaction.SetFieldMember{Field: "no_such_field", Value: ruleaction.Value{Kind: ruleaction.Clear}}
 
-	noProperty, noPropertySkip := contacts.FieldWriteSkip(m.WriteField(ctx, acme, fixtures.ContactBobID, property, map[string]any{"other": 1}))
-	mismatch, mismatchSkip := contacts.FieldWriteSkip(m.WriteField(ctx, acme, fixtures.ContactBobID, literal, nil))
-	noField, noFieldSkip := contacts.FieldWriteSkip(m.WriteField(ctx, acme, fixtures.ContactBobID, gone, nil))
-	_, failure := contacts.FieldWriteSkip(m.WriteField(ctx, acme, 999999, property, map[string]any{"plan": "pro"}))
+	noProperty, noPropertySkip := contacts.FieldWriteSkip(m.WriteField(ctx, acme, fixtures.ContactBobID, contacts.FieldWrite{Set: property, Source: map[string]any{"other": 1}}))
+	mismatch, mismatchSkip := contacts.FieldWriteSkip(m.WriteField(ctx, acme, fixtures.ContactBobID, contacts.FieldWrite{Set: literal, Source: nil}))
+	noField, noFieldSkip := contacts.FieldWriteSkip(m.WriteField(ctx, acme, fixtures.ContactBobID, contacts.FieldWrite{Set: gone, Source: nil}))
+	_, failure := contacts.FieldWriteSkip(m.WriteField(ctx, acme, 999999, contacts.FieldWrite{Set: property, Source: map[string]any{"plan": "pro"}}))
 
 	assert.True(t, noPropertySkip && mismatchSkip && noFieldSkip)
 	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipNoProperty, automationstep.SkipTypeMismatch, automationstep.SkipNoField},

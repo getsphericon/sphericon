@@ -112,15 +112,16 @@ type Action struct {
 	// Contact and the `event`; the zero Call for any other type.
 	httpspec.Call
 
-	Type Type `json:"type"`
-	// Tag is the Tag name of apply_tag and remove_tag.
-	Tag string `json:"tag,omitempty"`
 	// EnrollMember is what an enroll Action does.
 	EnrollMember
 	// NotifyMember is what a notify Action does.
 	NotifyMember
 	// SetFieldMember is what a set_field Action does.
 	SetFieldMember
+
+	Type Type `json:"type"`
+	// Tag is the Tag name of apply_tag and remove_tag.
+	Tag string `json:"tag,omitempty"`
 
 	// ID names an http Action across the Rule's versions: an Action being saved that names a
 	// stored one keeps the stored values of the call it does not resend.

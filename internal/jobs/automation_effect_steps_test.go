@@ -428,6 +428,7 @@ func TestASetFieldStepOnADateFieldLetsTheDateTriggerEnrollAtTheNextOccurrence(t 
 		Steps: new(automationstep.Root(automationstep.New(automationstep.End{}))),
 	})
 	require.NoError(t, err)
+	// test writes: the Publish arms the date Automation so that the scheduler reaches it
 	_, err = m.Publish(t.Context(), s, dated.ID, testhelper.AutomationRevisionIn(t.Context(), t, s, dated.ID))
 	require.NoError(t, err)
 

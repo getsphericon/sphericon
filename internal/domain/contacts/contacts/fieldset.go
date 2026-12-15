@@ -54,10 +54,19 @@ type FieldValue struct {
 // write is skipped, never failed.
 var ErrNoSuchProperty = errors.New("contacts: the source of a field write lacks the property")
 
-// WriteField does what the Set field w says in a transaction of its own (WriteFieldIn).
-func (m *Module) WriteField(ctx context.Context, s *ent.Scoped, contactID int64, w ruleaction.SetFieldMember, source map[string]any) error {
+// FieldWrite is a Set field to do and the properties its property value copies from.
+type FieldWrite struct {
+	// Set is what to write.
+	Set ruleaction.SetFieldMember
+	// Source is the Event the Rule fired on, the Event the Enrollment began with, or an earlier
+	// step's kept copy; nil when the write copies nothing.
+	Source map[string]any
+}
+
+// WriteField does what the Set field says in a transaction of its own (WriteFieldIn).
+func (m *Module) WriteField(ctx context.Context, s *ent.Scoped, contactID int64, w FieldWrite) error {
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return m.WriteFieldIn(ctx, ts, contactID, w, source)
+		return m.WriteFieldIn(ctx, ts, contactID, w)
 	})
 }
 
@@ -66,7 +75,8 @@ func (m *Module) WriteField(ctx context.Context, s *ent.Scoped, contactID int64,
 // value, and a property is the value of w's key in source (the Event the Rule fired on, the Event
 // the Enrollment began with, an earlier step's kept copy). A source with no such key is
 // ErrNoSuchProperty, and the writes refuse as SetFieldIn does.
-func (m *Module) WriteFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, w ruleaction.SetFieldMember, source map[string]any) error {
+func (m *Module) WriteFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, write FieldWrite) error {
+	w, source := write.Set, write.Source
 	switch w.Value.Kind {
 	case ruleaction.Clear:
 		return m.ClearFieldIn(ctx, s, contactID, w.Field)
