@@ -16,7 +16,7 @@ import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 // inside the block, named apart from the buttons of the other blocks. CodeHighlight keeps each
 // line on one line and scrolls sideways, but a DKIM key has no spaces and the agent prompt is
 // prose, so its code wraps instead, anywhere if it must: the one style it takes no prop for.
-function ReadOnlyValue({ value, copyLabel }: { value: string; copyLabel: string }) {
+export function ReadOnlyValue({ value, copyLabel }: { value: string; copyLabel: string }) {
   return (
     <HighlightedCode
       code={value}
