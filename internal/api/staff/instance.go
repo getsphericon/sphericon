@@ -9,6 +9,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // StaffInstanceSetDefaultSendCap sets the Send cap of new Workspaces as the signed-in Staff member
@@ -100,6 +101,16 @@ func (h *Handlers) StaffInstancePreviewTelemetryReport(ctx context.Context) (sta
 		return nil, err
 	}
 	return fields, nil
+}
+
+// StaffInstanceGetEmailFigures is the exact count of email messages of the last 30 days that a
+// provider accepted, and of those that ended Unconfirmed.
+func (h *Handlers) StaffInstanceGetEmailFigures(ctx context.Context) (*staffapi.StaffInstanceEmailFigures, error) {
+	got, err := h.instance.EmailFigures(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &staffapi.StaffInstanceEmailFigures{Accepted: narrow.Int32(got.Accepted), Unconfirmed: narrow.Int32(got.Unconfirmed)}, nil
 }
 
 // StaffInstanceGetActivityDestination reads the Workspace receiving new Instance activity.

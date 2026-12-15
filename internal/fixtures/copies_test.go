@@ -54,6 +54,23 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 		})
 	})
 
+	// The send stamps the version's number on the message, beside its id, so a read gives it without
+	// loading the version: a message that names a version carries its number, and the number is the
+	// version's.
+	t.Run("a message's Automation version number is its version's", func(t *testing.T) {
+		messages, err := env.Unscoped.OutboundMessage.Query().
+			Where(outboundmessage.Or(
+				outboundmessage.AutomationVersionIDNotNil(),
+				outboundmessage.AutomationVersionNumberNotNil(),
+			)).
+			WithAutomationVersion().
+			All(ctx)
+		require.NoError(t, err)
+		assertCopiesAgree(t, "outbound message", messages, func(m *ent.OutboundMessage) (int64, int64, int64) {
+			return m.ID, int64(lo.FromPtr(m.AutomationVersionNumber)), versionNumber(m.Edges.AutomationVersion)
+		})
+	})
+
 	t.Run("a message's Contact is its Enrollment's", func(t *testing.T) {
 		messages, err := env.Unscoped.OutboundMessage.Query().
 			Where(outboundmessage.AutomationRunIDNotNil()).
@@ -175,4 +192,12 @@ func versionAutomation(v *ent.AutomationVersion) int64 {
 		return 0
 	}
 	return v.AutomationID
+}
+
+// versionNumber is the number of a version, or 0 for a row that names none.
+func versionNumber(v *ent.AutomationVersion) int64 {
+	if v == nil {
+		return 0
+	}
+	return int64(v.Version)
 }

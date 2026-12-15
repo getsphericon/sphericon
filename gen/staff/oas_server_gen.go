@@ -83,6 +83,13 @@ type Handler interface {
 	//
 	// GET /instance/activity-destination
 	StaffInstanceGetActivityDestination(ctx context.Context) (*StaffActivityDestination, error)
+	// StaffInstanceGetEmailFigures implements StaffInstance_getEmailFigures operation.
+	//
+	// How many email messages of the last 30 days a provider accepted and how many ended Unconfirmed:
+	// exact counts for the Instance, read-only.
+	//
+	// GET /instance/email-figures
+	StaffInstanceGetEmailFigures(ctx context.Context) (*StaffInstanceEmailFigures, error)
 	// StaffInstanceGetLicense implements StaffInstance_getLicense operation.
 	//
 	// The Instance's License: the features in effect and when the key lapsed. Open to every signed-in

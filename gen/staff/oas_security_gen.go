@@ -40,6 +40,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	StaffInstanceClearActivityDestinationOperation: []string{},
 	StaffInstanceClearDefaultSendCapOperation:      []string{},
 	StaffInstanceGetActivityDestinationOperation:   []string{},
+	StaffInstanceGetEmailFiguresOperation:          []string{},
 	StaffInstanceGetLicenseOperation:               []string{},
 	StaffInstanceGetStateOperation:                 []string{},
 	StaffInstanceGetWriteOptionsOperation:          []string{},

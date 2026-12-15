@@ -182,6 +182,21 @@ func TestThePreviewIsTheValidReportAndWorksWithSendingOff(t *testing.T) {
 	assert.JSONEq(t, `"`+row.InstanceID+`"`, string(preview["instanceId"]))
 }
 
+// The email figures are the exact counts of the 30 days before the Instance clock: on a clock in
+// Meter's month 21 (fixtures/outbound_messages.yml), the two emails a provider accepted and the
+// one that ended Unconfirmed.
+func TestTheEmailFiguresAreExactAndKeepUnconfirmedApartFromAccepted(t *testing.T) {
+	h := newHarness(t)
+	c := h.console(t)
+	fixturesNow := h.env.FixturesNow()
+	h.clock.Set(time.Date(fixturesNow.Year(), fixturesNow.Month()-21, 5, 11, 0, 0, 0, time.UTC))
+
+	got, err := c.StaffInstanceGetEmailFigures(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, staffapi.StaffInstanceEmailFigures{Accepted: 2, Unconfirmed: 1}, *got)
+}
+
 func TestTheConsoleShowsANewerRelease(t *testing.T) {
 	// The console shows a stored release only on an Instance that checks releases.
 	h := newHarness(t, testhelper.WithRunningVersion("0.1.0"), testhelper.WithStoredRelease("0.2.0"), testhelper.WithConfig(func(c *config.Config) {

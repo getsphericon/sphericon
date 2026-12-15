@@ -2338,6 +2338,38 @@ func (s *StaffInstanceAuditEntryResource) SetDiff(val JsonObject) {
 // StaffInstanceClearActivityDestinationNoContent is response for StaffInstanceClearActivityDestination operation.
 type StaffInstanceClearActivityDestinationNoContent struct{}
 
+// The email messages of the last 30 days, counted exactly, whatever their Workspace: the window of the
+// Telemetry report's `emails_sent_30d`, which carries no Unconfirmed count (ADR 0032). Both counts
+// leave out Captured messages and those of another Channel, and select by the time the message ended.
+// Ref: #/components/schemas/StaffInstanceEmailFigures
+type StaffInstanceEmailFigures struct {
+	// Email messages a provider accepted (ADR 0248).
+	Accepted int32 `json:"accepted"`
+	// Email messages that ended Unconfirmed (ADR 0245): handed to the provider with no answer whether it
+	// took them. Never counted as accepted.
+	Unconfirmed int32 `json:"unconfirmed"`
+}
+
+// GetAccepted returns the value of Accepted.
+func (s *StaffInstanceEmailFigures) GetAccepted() int32 {
+	return s.Accepted
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *StaffInstanceEmailFigures) GetUnconfirmed() int32 {
+	return s.Unconfirmed
+}
+
+// SetAccepted sets the value of Accepted.
+func (s *StaffInstanceEmailFigures) SetAccepted(val int32) {
+	s.Accepted = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *StaffInstanceEmailFigures) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
+}
+
 // StaffInstanceSetActivityDestinationNoContent is response for StaffInstanceSetActivityDestination operation.
 type StaffInstanceSetActivityDestinationNoContent struct{}
 
