@@ -2,7 +2,6 @@
 
 namespace Sphericon\Generated\Models;
 
-use DateTime;
 use Microsoft\Kiota\Abstractions\Serialization\Parsable;
 use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
 use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
@@ -51,20 +50,20 @@ class ScheduleBroadcastInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'scheduledAt' => fn(ParseNode $n) => $o->setScheduledAt($n->getDateTimeValue()),
+            'schedule' => fn(ParseNode $n) => $o->setSchedule($n->getObjectValue([BroadcastScheduleInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
-     * Gets the scheduledAt property value. When the broadcast should be sent
-     * @return DateTime|null
+     * Gets the schedule property value. When the broadcast should be sent
+     * @return BroadcastScheduleInput|null
     */
-    public function getScheduledAt(): ?DateTime {
-        $val = $this->getBackingStore()->get('scheduledAt');
-        if (is_null($val) || $val instanceof DateTime) {
+    public function getSchedule(): ?BroadcastScheduleInput {
+        $val = $this->getBackingStore()->get('schedule');
+        if (is_null($val) || $val instanceof BroadcastScheduleInput) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'scheduledAt'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'schedule'");
     }
 
     /**
@@ -72,7 +71,7 @@ class ScheduleBroadcastInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeDateTimeValue('scheduledAt', $this->getScheduledAt());
+        $writer->writeObjectValue('schedule', $this->getSchedule());
     }
 
     /**
@@ -84,11 +83,11 @@ class ScheduleBroadcastInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the scheduledAt property value. When the broadcast should be sent
-     * @param DateTime|null $value Value to set for the scheduledAt property.
+     * Sets the schedule property value. When the broadcast should be sent
+     * @param BroadcastScheduleInput|null $value Value to set for the schedule property.
     */
-    public function setScheduledAt(?DateTime $value): void {
-        $this->getBackingStore()->set('scheduledAt', $value);
+    public function setSchedule(?BroadcastScheduleInput $value): void {
+        $this->getBackingStore()->set('schedule', $value);
     }
 
 }

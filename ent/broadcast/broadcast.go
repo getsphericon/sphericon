@@ -67,6 +67,10 @@ const (
 	FieldSendState = "send_state"
 	// FieldScheduledAt holds the string denoting the scheduled_at field in the database.
 	FieldScheduledAt = "scheduled_at"
+	// FieldLocalDate holds the string denoting the local_date field in the database.
+	FieldLocalDate = "local_date"
+	// FieldLocalTime holds the string denoting the local_time field in the database.
+	FieldLocalTime = "local_time"
 	// FieldSendingStartedAt holds the string denoting the sending_started_at field in the database.
 	FieldSendingStartedAt = "sending_started_at"
 	// FieldSentAt holds the string denoting the sent_at field in the database.
@@ -79,6 +83,10 @@ const (
 	FieldHoldReason = "hold_reason"
 	// FieldLastScheduledAt holds the string denoting the last_scheduled_at field in the database.
 	FieldLastScheduledAt = "last_scheduled_at"
+	// FieldFirstDueAt holds the string denoting the first_due_at field in the database.
+	FieldFirstDueAt = "first_due_at"
+	// FieldLastDueAt holds the string denoting the last_due_at field in the database.
+	FieldLastDueAt = "last_due_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeRecipients holds the string denoting the recipients edge name in mutations.
@@ -147,12 +155,16 @@ var Columns = []string{
 	FieldIntegrationID,
 	FieldSendState,
 	FieldScheduledAt,
+	FieldLocalDate,
+	FieldLocalTime,
 	FieldSendingStartedAt,
 	FieldSentAt,
 	FieldFailedAt,
 	FieldCancelledAt,
 	FieldHoldReason,
 	FieldLastScheduledAt,
+	FieldFirstDueAt,
+	FieldLastDueAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -178,6 +190,8 @@ var (
 	RevisionValidator func(int64) error
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
+	// LocalTimeValidator is a validator for the "local_time" field. It is called by the builders before save.
+	LocalTimeValidator func(string) error
 )
 
 // ChannelValidator is a validator for the "channel" field enum values. It is called by the builders before save.
@@ -340,6 +354,16 @@ func ByScheduledAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldScheduledAt, opts...).ToFunc()
 }
 
+// ByLocalDate orders the results by the local_date field.
+func ByLocalDate(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLocalDate, opts...).ToFunc()
+}
+
+// ByLocalTime orders the results by the local_time field.
+func ByLocalTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLocalTime, opts...).ToFunc()
+}
+
 // BySendingStartedAt orders the results by the sending_started_at field.
 func BySendingStartedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSendingStartedAt, opts...).ToFunc()
@@ -368,6 +392,16 @@ func ByHoldReason(opts ...sql.OrderTermOption) OrderOption {
 // ByLastScheduledAt orders the results by the last_scheduled_at field.
 func ByLastScheduledAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastScheduledAt, opts...).ToFunc()
+}
+
+// ByFirstDueAt orders the results by the first_due_at field.
+func ByFirstDueAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFirstDueAt, opts...).ToFunc()
+}
+
+// ByLastDueAt orders the results by the last_due_at field.
+func ByLastDueAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastDueAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

@@ -5928,8 +5928,12 @@ func (s *Server) handleBroadcastsReviewRequest(args [1]string, argsEscaped bool,
 // draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
 // postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). An email
 // broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
-// naming `content.fromEmail` (ADR 0233). Send-class: needs the broadcasts:send scope, and mcp:send
-// over MCP.
+// naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local
+// time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send
+// starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at
+// the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has
+// already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still
+// take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/schedule
 func (s *Server) handleBroadcastsScheduleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

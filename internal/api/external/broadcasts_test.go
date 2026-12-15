@@ -234,7 +234,7 @@ func TestExternalBroadcastScheduleNeedsTheSendScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	when := time.Now().Add(48 * time.Hour).UTC().Truncate(time.Second)
-	body := &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(when)}
+	body := &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(when)}
 
 	// Authoring scopes are not enough to send, in either direction.
 	author := env.ExternalScoped(t, authorScopes...)
@@ -255,9 +255,9 @@ func TestExternalBroadcastScheduleNeedsTheSendScope(t *testing.T) {
 	b, err := sender.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))), ID: draftBroadcast})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastSendStateScheduled, b.Response.SendState)
-	sched, ok := b.Response.ScheduledAt.Get()
+	sched, ok := b.Response.Schedule.Get()
 	require.True(t, ok)
-	assert.True(t, when.Equal(time.Time(sched)))
+	assert.True(t, when.Equal(time.Time(sched.OneOf.MomentSchedule.At)))
 
 	b, err = sender.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: draftBroadcast})
 	require.NoError(t, err)
@@ -269,7 +269,7 @@ func TestExternalBroadcastScheduleRefusesWhatCannotBeScheduled(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend)
-	body := &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))}
+	body := &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))}
 
 	_, err := c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(sentBroadcast))))), ID: sentBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict, "a sent broadcast is history")

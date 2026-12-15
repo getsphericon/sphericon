@@ -29,22 +29,28 @@ function remainingText(t: TFunction, completionAt: string): string {
 }
 
 // The cause line: the Send cap (the platform's) and the Provider limit (the Integration's) are
-// told apart, so nobody looks for a Send cap slowdown in their provider.
+// told apart, so nobody looks for a Send cap slowdown in their provider; a Local-time schedule
+// (ADR 0157) is the Recipients' own time, which no limit slows.
 function limitText(t: TFunction, limitedBy: SiteBroadcastLimit): string {
-  return limitedBy === 'sendCap'
-    ? t(($) => $.broadcasts.progress.limitedBySendCap)
-    : t(($) => $.broadcasts.progress.limitedByProviderLimit)
+  const text: Record<SiteBroadcastLimit, string> = {
+    sendCap: t(($) => $.broadcasts.progress.limitedBySendCap),
+    providerLimit: t(($) => $.broadcasts.progress.limitedByProviderLimit),
+    localTime: t(($) => $.broadcasts.progress.limitedByLocalTime),
+  }
+  return text[limitedBy]
 }
 
 interface BroadcastProgressProps {
   progress: SiteBroadcastProgress
+  // The pending Recipients whose due moment is still ahead, under a Local-time schedule (ADR 0157).
+  notYetDueCount?: number
 }
 
 /**
  * "Sent X of N, about H remaining" for a sending broadcast, and what slows it. A spent Provider
  * limit or Send cap is not a blocked state: the bar just advances at the limit's pace.
  */
-export function BroadcastProgress({ progress }: BroadcastProgressProps) {
+export function BroadcastProgress({ progress, notYetDueCount = 0 }: BroadcastProgressProps) {
   const { t } = useTranslation()
   const total = progress.processedCount + progress.remainingCount
   const percent = total === 0 ? 0 : (progress.processedCount / total) * 100
@@ -69,6 +75,11 @@ export function BroadcastProgress({ progress }: BroadcastProgressProps) {
         animated={progress.remainingCount > 0}
         aria-label={t(($) => $.broadcasts.progress.label)}
       />
+      {notYetDueCount > 0 ? (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.broadcasts.progress.notYetDue, { count: notYetDueCount })}
+        </Text>
+      ) : null}
       {progress.limitedBy ? (
         <Text size="sm" c="dimmed">
           {limitText(t, progress.limitedBy)}

@@ -30,7 +30,7 @@ func TestExternalSchedulingAnEmailBroadcastWithoutAPostalAddressIsRefused(t *tes
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeBroadcastsSend))
 
 	_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{
-		ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour)),
+		Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour)),
 	}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))))), ID: testhelper.EID[externalapi.EntityId](fixtures.BroadcastPostlessDraftID)})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)

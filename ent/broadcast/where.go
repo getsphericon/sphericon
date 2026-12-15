@@ -154,6 +154,16 @@ func ScheduledAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldScheduledAt, v))
 }
 
+// LocalDate applies equality check predicate on the "local_date" field. It's identical to LocalDateEQ.
+func LocalDate(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldLocalDate, v))
+}
+
+// LocalTime applies equality check predicate on the "local_time" field. It's identical to LocalTimeEQ.
+func LocalTime(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldLocalTime, v))
+}
+
 // SendingStartedAt applies equality check predicate on the "sending_started_at" field. It's identical to SendingStartedAtEQ.
 func SendingStartedAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldSendingStartedAt, v))
@@ -177,6 +187,16 @@ func CancelledAt(v time.Time) predicate.Broadcast {
 // LastScheduledAt applies equality check predicate on the "last_scheduled_at" field. It's identical to LastScheduledAtEQ.
 func LastScheduledAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldLastScheduledAt, v))
+}
+
+// FirstDueAt applies equality check predicate on the "first_due_at" field. It's identical to FirstDueAtEQ.
+func FirstDueAt(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldFirstDueAt, v))
+}
+
+// LastDueAt applies equality check predicate on the "last_due_at" field. It's identical to LastDueAtEQ.
+func LastDueAt(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldLastDueAt, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -1273,6 +1293,131 @@ func ScheduledAtNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldScheduledAt))
 }
 
+// LocalDateEQ applies the EQ predicate on the "local_date" field.
+func LocalDateEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldLocalDate, v))
+}
+
+// LocalDateNEQ applies the NEQ predicate on the "local_date" field.
+func LocalDateNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldLocalDate, v))
+}
+
+// LocalDateIn applies the In predicate on the "local_date" field.
+func LocalDateIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldLocalDate, vs...))
+}
+
+// LocalDateNotIn applies the NotIn predicate on the "local_date" field.
+func LocalDateNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldLocalDate, vs...))
+}
+
+// LocalDateGT applies the GT predicate on the "local_date" field.
+func LocalDateGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldLocalDate, v))
+}
+
+// LocalDateGTE applies the GTE predicate on the "local_date" field.
+func LocalDateGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldLocalDate, v))
+}
+
+// LocalDateLT applies the LT predicate on the "local_date" field.
+func LocalDateLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldLocalDate, v))
+}
+
+// LocalDateLTE applies the LTE predicate on the "local_date" field.
+func LocalDateLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldLocalDate, v))
+}
+
+// LocalDateIsNil applies the IsNil predicate on the "local_date" field.
+func LocalDateIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldLocalDate))
+}
+
+// LocalDateNotNil applies the NotNil predicate on the "local_date" field.
+func LocalDateNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldLocalDate))
+}
+
+// LocalTimeEQ applies the EQ predicate on the "local_time" field.
+func LocalTimeEQ(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldLocalTime, v))
+}
+
+// LocalTimeNEQ applies the NEQ predicate on the "local_time" field.
+func LocalTimeNEQ(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldLocalTime, v))
+}
+
+// LocalTimeIn applies the In predicate on the "local_time" field.
+func LocalTimeIn(vs ...string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldLocalTime, vs...))
+}
+
+// LocalTimeNotIn applies the NotIn predicate on the "local_time" field.
+func LocalTimeNotIn(vs ...string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldLocalTime, vs...))
+}
+
+// LocalTimeGT applies the GT predicate on the "local_time" field.
+func LocalTimeGT(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldLocalTime, v))
+}
+
+// LocalTimeGTE applies the GTE predicate on the "local_time" field.
+func LocalTimeGTE(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldLocalTime, v))
+}
+
+// LocalTimeLT applies the LT predicate on the "local_time" field.
+func LocalTimeLT(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldLocalTime, v))
+}
+
+// LocalTimeLTE applies the LTE predicate on the "local_time" field.
+func LocalTimeLTE(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldLocalTime, v))
+}
+
+// LocalTimeContains applies the Contains predicate on the "local_time" field.
+func LocalTimeContains(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldContains(FieldLocalTime, v))
+}
+
+// LocalTimeHasPrefix applies the HasPrefix predicate on the "local_time" field.
+func LocalTimeHasPrefix(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldHasPrefix(FieldLocalTime, v))
+}
+
+// LocalTimeHasSuffix applies the HasSuffix predicate on the "local_time" field.
+func LocalTimeHasSuffix(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldHasSuffix(FieldLocalTime, v))
+}
+
+// LocalTimeIsNil applies the IsNil predicate on the "local_time" field.
+func LocalTimeIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldLocalTime))
+}
+
+// LocalTimeNotNil applies the NotNil predicate on the "local_time" field.
+func LocalTimeNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldLocalTime))
+}
+
+// LocalTimeEqualFold applies the EqualFold predicate on the "local_time" field.
+func LocalTimeEqualFold(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEqualFold(FieldLocalTime, v))
+}
+
+// LocalTimeContainsFold applies the ContainsFold predicate on the "local_time" field.
+func LocalTimeContainsFold(v string) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldContainsFold(FieldLocalTime, v))
+}
+
 // SendingStartedAtEQ applies the EQ predicate on the "sending_started_at" field.
 func SendingStartedAtEQ(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldSendingStartedAt, v))
@@ -1561,6 +1706,106 @@ func LastScheduledAtIsNil() predicate.Broadcast {
 // LastScheduledAtNotNil applies the NotNil predicate on the "last_scheduled_at" field.
 func LastScheduledAtNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldLastScheduledAt))
+}
+
+// FirstDueAtEQ applies the EQ predicate on the "first_due_at" field.
+func FirstDueAtEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldFirstDueAt, v))
+}
+
+// FirstDueAtNEQ applies the NEQ predicate on the "first_due_at" field.
+func FirstDueAtNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldFirstDueAt, v))
+}
+
+// FirstDueAtIn applies the In predicate on the "first_due_at" field.
+func FirstDueAtIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldFirstDueAt, vs...))
+}
+
+// FirstDueAtNotIn applies the NotIn predicate on the "first_due_at" field.
+func FirstDueAtNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldFirstDueAt, vs...))
+}
+
+// FirstDueAtGT applies the GT predicate on the "first_due_at" field.
+func FirstDueAtGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldFirstDueAt, v))
+}
+
+// FirstDueAtGTE applies the GTE predicate on the "first_due_at" field.
+func FirstDueAtGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldFirstDueAt, v))
+}
+
+// FirstDueAtLT applies the LT predicate on the "first_due_at" field.
+func FirstDueAtLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldFirstDueAt, v))
+}
+
+// FirstDueAtLTE applies the LTE predicate on the "first_due_at" field.
+func FirstDueAtLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldFirstDueAt, v))
+}
+
+// FirstDueAtIsNil applies the IsNil predicate on the "first_due_at" field.
+func FirstDueAtIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldFirstDueAt))
+}
+
+// FirstDueAtNotNil applies the NotNil predicate on the "first_due_at" field.
+func FirstDueAtNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldFirstDueAt))
+}
+
+// LastDueAtEQ applies the EQ predicate on the "last_due_at" field.
+func LastDueAtEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldLastDueAt, v))
+}
+
+// LastDueAtNEQ applies the NEQ predicate on the "last_due_at" field.
+func LastDueAtNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldLastDueAt, v))
+}
+
+// LastDueAtIn applies the In predicate on the "last_due_at" field.
+func LastDueAtIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldLastDueAt, vs...))
+}
+
+// LastDueAtNotIn applies the NotIn predicate on the "last_due_at" field.
+func LastDueAtNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldLastDueAt, vs...))
+}
+
+// LastDueAtGT applies the GT predicate on the "last_due_at" field.
+func LastDueAtGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldLastDueAt, v))
+}
+
+// LastDueAtGTE applies the GTE predicate on the "last_due_at" field.
+func LastDueAtGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldLastDueAt, v))
+}
+
+// LastDueAtLT applies the LT predicate on the "last_due_at" field.
+func LastDueAtLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldLastDueAt, v))
+}
+
+// LastDueAtLTE applies the LTE predicate on the "last_due_at" field.
+func LastDueAtLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldLastDueAt, v))
+}
+
+// LastDueAtIsNil applies the IsNil predicate on the "last_due_at" field.
+func LastDueAtIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldLastDueAt))
+}
+
+// LastDueAtNotNil applies the NotNil predicate on the "last_due_at" field.
+func LastDueAtNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldLastDueAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

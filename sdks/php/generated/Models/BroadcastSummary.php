@@ -123,7 +123,7 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'recipients' => fn(ParseNode $n) => $o->setRecipients($n->getIntegerValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
-            'scheduledAt' => fn(ParseNode $n) => $o->setScheduledAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'schedule' => fn(ParseNode $n) => $o->setSchedule($n->getObjectValue([BroadcastSchedule::class, 'createFromDiscriminatorValue'])),
             'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'sendState' => fn(ParseNode $n) => $o->setSendState($n->getEnumValue(BroadcastSendState::class)),
             'sentAt' => fn(ParseNode $n) => $o->setSentAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
@@ -194,15 +194,15 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the scheduledAt property value. When the broadcast is scheduled to send
-     * @return Timestamp|null
+     * Gets the schedule property value. When the broadcast is scheduled to send, or null while it is not scheduled
+     * @return BroadcastSchedule|null
     */
-    public function getScheduledAt(): ?Timestamp {
-        $val = $this->getBackingStore()->get('scheduledAt');
-        if (is_null($val) || $val instanceof Timestamp) {
+    public function getSchedule(): ?BroadcastSchedule {
+        $val = $this->getBackingStore()->get('schedule');
+        if (is_null($val) || $val instanceof BroadcastSchedule) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'scheduledAt'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'schedule'");
     }
 
     /**
@@ -291,7 +291,7 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('name', $this->getName());
         $writer->writeIntegerValue('recipients', $this->getRecipients());
         $writer->writeIntegerValue('revision', $this->getRevision());
-        $writer->writeObjectValue('scheduledAt', $this->getScheduledAt());
+        $writer->writeObjectValue('schedule', $this->getSchedule());
         $writer->writeObjectValue('segmentId', $this->getSegmentId());
         $writer->writeEnumValue('sendState', $this->getSendState());
         $writer->writeObjectValue('sentAt', $this->getSentAt());
@@ -390,11 +390,11 @@ class BroadcastSummary implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the scheduledAt property value. When the broadcast is scheduled to send
-     * @param Timestamp|null $value Value to set for the scheduledAt property.
+     * Sets the schedule property value. When the broadcast is scheduled to send, or null while it is not scheduled
+     * @param BroadcastSchedule|null $value Value to set for the schedule property.
     */
-    public function setScheduledAt(?Timestamp $value): void {
-        $this->getBackingStore()->set('scheduledAt', $value);
+    public function setSchedule(?BroadcastSchedule $value): void {
+        $this->getBackingStore()->set('schedule', $value);
     }
 
     /**

@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
 // The progress tests read sending Broadcasts whose three recipients (Alice, Bob and Carol, or Alice,
@@ -87,7 +86,7 @@ func TestProgressNamesTheSendCapAndEstimatesTheRecipientsBeyondItsTokens(t *test
 
 			p := detailOf(t, env, c.workspaceID, c.broadcastID).Progress
 
-			assert.Equal(t, deferralcause.SendCap, p.LimitedBy)
+			assert.Equal(t, broadcasts.LimitSendCap, p.LimitedBy)
 			require.NotNil(t, p.EstimatedCompletion)
 			assert.WithinDuration(t, env.FixturesNow().Add(c.want), *p.EstimatedCompletion, time.Second)
 		})
@@ -104,12 +103,12 @@ func TestProgressReportsTheLaterOfTheProviderLimitAndTheSendCap(t *testing.T) {
 		workspaceID int64
 		broadcastID int64
 		want        time.Duration // for 3 pending, a full bucket
-		wantLimit   deferralcause.Cause
+		wantLimit   broadcasts.Limit
 	}{
-		{"the Send cap outlasts the rate (cap 2, 1 per second, scheduled an hour ago)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2Slow1PastID, 12 * time.Hour, deferralcause.SendCap},
-		{"the bucket holds every recipient (cap 100, 1 per second, scheduled an hour ago)", fixtures.BcCap100ID, fixtures.BroadcastBcCap100Slow1PastID, 3 * time.Second, deferralcause.ProviderLimit},
-		{"the Send cap outlasts the schedule (cap 2, scheduled an hour ahead)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2FutureID, 12 * time.Hour, deferralcause.SendCap},
-		{"the schedule outlasts a Send cap with room (cap 3, scheduled an hour ahead)", fixtures.BcCap3ID, fixtures.BroadcastBcCap3FutureID, time.Hour, deferralcause.ProviderLimit},
+		{"the Send cap outlasts the rate (cap 2, 1 per second, scheduled an hour ago)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2Slow1PastID, 12 * time.Hour, broadcasts.LimitSendCap},
+		{"the bucket holds every recipient (cap 100, 1 per second, scheduled an hour ago)", fixtures.BcCap100ID, fixtures.BroadcastBcCap100Slow1PastID, 3 * time.Second, broadcasts.LimitProviderLimit},
+		{"the Send cap outlasts the schedule (cap 2, scheduled an hour ahead)", fixtures.BcCap2ID, fixtures.BroadcastBcCap2FutureID, 12 * time.Hour, broadcasts.LimitSendCap},
+		{"the schedule outlasts a Send cap with room (cap 3, scheduled an hour ahead)", fixtures.BcCap3ID, fixtures.BroadcastBcCap3FutureID, time.Hour, broadcasts.LimitProviderLimit},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -132,7 +131,7 @@ func TestProgressCountsTheSendCapAlreadySpent(t *testing.T) {
 
 	p := detailOf(t, env, fixtures.BcCap2SpentID, fixtures.BroadcastBcCap2SpentPending3ID).Progress
 
-	assert.Equal(t, deferralcause.SendCap, p.LimitedBy)
+	assert.Equal(t, broadcasts.LimitSendCap, p.LimitedBy)
 	require.NotNil(t, p.EstimatedCompletion)
 	assert.WithinDuration(t, env.FixturesNow().Add(36*time.Hour), *p.EstimatedCompletion, time.Minute)
 }

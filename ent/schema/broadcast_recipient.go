@@ -56,6 +56,13 @@ func (BroadcastRecipient) Fields() []ent.Field {
 		field.Time("deferred_since").
 			Optional().
 			Nillable(),
+		// The moment the recipient is due under a Local-time schedule (ADR 0157): its Contact's time
+		// zone's reading of the schedule's date and time, frozen with the row; unset under a moment.
+		// A re-planned job reads it and never computes it again.
+		field.Time("due_at").
+			Annotations(Attribute("frozen with the row by the plan, read by the pace")).
+			Optional().
+			Nillable(),
 		// When this recipient unsubscribed from the Broadcast's email: set once, so the
 		// Broadcast's unsubscribes are a count of these. Its opens and clicks are the
 		// Outbound message's stamps (ADR 0053).

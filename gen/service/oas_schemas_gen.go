@@ -893,6 +893,7 @@ const (
 	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -935,6 +936,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodeUnknownAPIVersion,
 		ProblemCodePostalAddressRequired,
+		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
@@ -1011,6 +1013,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeUnknownAPIVersion:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
+		return []byte(s), nil
+	case ProblemCodeLocalTimePassed:
 		return []byte(s), nil
 	case ProblemCodeUnverifiedFrom:
 		return []byte(s), nil
@@ -1127,6 +1131,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
+		return nil
+	case ProblemCodeLocalTimePassed:
+		*s = ProblemCodeLocalTimePassed
 		return nil
 	case ProblemCodeUnverifiedFrom:
 		*s = ProblemCodeUnverifiedFrom

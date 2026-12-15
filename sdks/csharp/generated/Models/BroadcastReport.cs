@@ -110,12 +110,44 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("failedCount"); }
             set { BackingStore?.Set("failedCount", value); }
         }
+        /// <summary>When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.Timestamp? FirstDueAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("firstDueAt"); }
+            set { BackingStore?.Set("firstDueAt", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.Timestamp FirstDueAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("firstDueAt"); }
+            set { BackingStore?.Set("firstDueAt", value); }
+        }
+#endif
         /// <summary>Why sending is currently held, when it is</summary>
         public global::Sphericon.Generated.Models.HoldReason? HoldReason
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.HoldReason?>("holdReason"); }
             set { BackingStore?.Set("holdReason", value); }
         }
+        /// <summary>When the last recipient is due; null unless a local-time broadcast has been frozen</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.Timestamp? LastDueAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("lastDueAt"); }
+            set { BackingStore?.Set("lastDueAt", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.Timestamp LastDueAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("lastDueAt"); }
+            set { BackingStore?.Set("lastDueAt", value); }
+        }
+#endif
         /// <summary>Distinct tracked messages opened by a machine; null only on a Channel that does not report opens</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -148,6 +180,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("mailboxProviders", value); }
         }
 #endif
+        /// <summary>The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule</summary>
+        public int? NotYetDueCount
+        {
+            get { return BackingStore?.Get<int?>("notYetDueCount"); }
+            set { BackingStore?.Set("notYetDueCount", value); }
+        }
         /// <summary>Tracked messages that were opened; null on a Channel that cannot tell</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -358,9 +396,12 @@ namespace Sphericon.Generated.Models
                 { "complainedCount", n => { ComplainedCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount.CreateFromDiscriminatorValue); } },
                 { "deliveredCount", n => { DeliveredCount = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount>(global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount.CreateFromDiscriminatorValue); } },
                 { "failedCount", n => { FailedCount = n.GetIntValue(); } },
+                { "firstDueAt", n => { FirstDueAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "holdReason", n => { HoldReason = n.GetEnumValue<global::Sphericon.Generated.Models.HoldReason>(); } },
+                { "lastDueAt", n => { LastDueAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "machineOpenedCount", n => { MachineOpenedCount = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
                 { "mailboxProviders", n => { MailboxProviders = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.MailboxProviderFigures>(global::Sphericon.Generated.Models.MailboxProviderFigures.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "notYetDueCount", n => { NotYetDueCount = n.GetIntValue(); } },
                 { "openRate", n => { OpenRate = n.GetObjectValue<global::Sphericon.Generated.Models.OpenRate>(global::Sphericon.Generated.Models.OpenRate.CreateFromDiscriminatorValue); } },
                 { "openedCount", n => { OpenedCount = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
                 { "pendingCount", n => { PendingCount = n.GetIntValue(); } },
@@ -394,9 +435,12 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_complainedCount>("complainedCount", ComplainedCount);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastReport.BroadcastReport_deliveredCount>("deliveredCount", DeliveredCount);
             writer.WriteIntValue("failedCount", FailedCount);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("firstDueAt", FirstDueAt);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.HoldReason>("holdReason", HoldReason);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("lastDueAt", LastDueAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("machineOpenedCount", MachineOpenedCount);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.MailboxProviderFigures>("mailboxProviders", MailboxProviders);
+            writer.WriteIntValue("notYetDueCount", NotYetDueCount);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("openedCount", OpenedCount);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenRate>("openRate", OpenRate);
             writer.WriteIntValue("pendingCount", PendingCount);

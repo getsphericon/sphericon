@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from .open_rate import OpenRate
     from .revenue_per_recipient import RevenuePerRecipient
     from .skipped_reason_count import SkippedReasonCount
+    from .timestamp import Timestamp
 
 @dataclass
 class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
@@ -48,12 +49,18 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
     delivered_count: Optional[BroadcastReport_deliveredCount] = None
     # Messages that failed to send
     failed_count: Optional[int] = None
+    # When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen
+    first_due_at: Optional[Timestamp] = None
     # Why sending is currently held, when it is
     hold_reason: Optional[HoldReason] = None
+    # When the last recipient is due; null unless a local-time broadcast has been frozen
+    last_due_at: Optional[Timestamp] = None
     # Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
     machine_opened_count: Optional[OpenCount] = None
     # The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email.
     mailbox_providers: Optional[list[MailboxProviderFigures]] = None
+    # The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule
+    not_yet_due_count: Optional[int] = None
     # Unique opens ÷ tracked messages sent (0-1); null on a Channel that reports no opens
     open_rate: Optional[OpenRate] = None
     # Tracked messages that were opened; null on a Channel that cannot tell
@@ -118,6 +125,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         from .open_rate import OpenRate
         from .revenue_per_recipient import RevenuePerRecipient
         from .skipped_reason_count import SkippedReasonCount
+        from .timestamp import Timestamp
 
         from .broadcast_report_bounced_count import BroadcastReport_bouncedCount
         from .broadcast_report_captured_count import BroadcastReport_capturedCount
@@ -134,6 +142,7 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         from .open_rate import OpenRate
         from .revenue_per_recipient import RevenuePerRecipient
         from .skipped_reason_count import SkippedReasonCount
+        from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "bouncedCount": lambda n : setattr(self, 'bounced_count', n.get_object_value(BroadcastReport_bouncedCount)),
@@ -144,9 +153,12 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
             "complainedCount": lambda n : setattr(self, 'complained_count', n.get_object_value(BroadcastReport_complainedCount)),
             "deliveredCount": lambda n : setattr(self, 'delivered_count', n.get_object_value(BroadcastReport_deliveredCount)),
             "failedCount": lambda n : setattr(self, 'failed_count', n.get_int_value()),
+            "firstDueAt": lambda n : setattr(self, 'first_due_at', n.get_object_value(Timestamp)),
             "holdReason": lambda n : setattr(self, 'hold_reason', n.get_enum_value(HoldReason)),
+            "lastDueAt": lambda n : setattr(self, 'last_due_at', n.get_object_value(Timestamp)),
             "machineOpenedCount": lambda n : setattr(self, 'machine_opened_count', n.get_object_value(OpenCount)),
             "mailboxProviders": lambda n : setattr(self, 'mailbox_providers', n.get_collection_of_object_values(MailboxProviderFigures)),
+            "notYetDueCount": lambda n : setattr(self, 'not_yet_due_count', n.get_int_value()),
             "openRate": lambda n : setattr(self, 'open_rate', n.get_object_value(OpenRate)),
             "openedCount": lambda n : setattr(self, 'opened_count', n.get_object_value(OpenCount)),
             "pendingCount": lambda n : setattr(self, 'pending_count', n.get_int_value()),
@@ -182,9 +194,12 @@ class BroadcastReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("complainedCount", self.complained_count)
         writer.write_object_value("deliveredCount", self.delivered_count)
         writer.write_int_value("failedCount", self.failed_count)
+        writer.write_object_value("firstDueAt", self.first_due_at)
         writer.write_enum_value("holdReason", self.hold_reason)
+        writer.write_object_value("lastDueAt", self.last_due_at)
         writer.write_object_value("machineOpenedCount", self.machine_opened_count)
         writer.write_collection_of_object_values("mailboxProviders", self.mailbox_providers)
+        writer.write_int_value("notYetDueCount", self.not_yet_due_count)
         writer.write_object_value("openRate", self.open_rate)
         writer.write_object_value("openedCount", self.opened_count)
         writer.write_int_value("pendingCount", self.pending_count)

@@ -1558,3 +1558,12 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# BcZoned: its Owner, who reads the Local-time Broadcasts it sends.
+- id: 920700 # fixture: BcZonedOwner
+  name: BcZoned owner
+  email: owner@bczoned.example.com
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

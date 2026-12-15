@@ -135,7 +135,7 @@ func TestSiteAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
-	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 

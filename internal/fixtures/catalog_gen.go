@@ -2671,6 +2671,36 @@ const (
 	BcWindowLAID = 920600
 	// BcWindowLAName is from fixtures/workspaces.
 	BcWindowLAName = "BcWindowLA"
+	// BcZonedCapCollectKey is from fixtures/workspaces.
+	BcZonedCapCollectKey = "omck_test_bczonedcap_collect_key"
+	// BcZonedCapID is from fixtures/workspaces.
+	BcZonedCapID = 920730
+	// BcZonedCapName is from fixtures/workspaces.
+	BcZonedCapName = "BcZonedCap"
+	// BcZonedCollectKey is from fixtures/workspaces.
+	BcZonedCollectKey = "omck_test_bczoned_collect_key"
+	// BcZonedID is from fixtures/workspaces.
+	BcZonedID = 920700
+	// BcZonedName is from fixtures/workspaces.
+	BcZonedName = "BcZoned"
+	// BcZonedOwnerEmail is from fixtures/users.
+	BcZonedOwnerEmail = "owner@bczoned.example.com"
+	// BcZonedOwnerID is from fixtures/users.
+	BcZonedOwnerID = 920700
+	// BcZonedOwnerMembershipID is from fixtures/memberships.
+	BcZonedOwnerMembershipID = 920700
+	// BcZonedOwnerName is from fixtures/users.
+	BcZonedOwnerName = "BcZoned owner"
+	// BcZonedOwnerPassword is from fixtures/users.
+	BcZonedOwnerPassword = "password"
+	// BcZonedReaderID is from fixtures/api_tokens.
+	BcZonedReaderID = 920700
+	// BcZonedReaderName is from fixtures/api_tokens.
+	BcZonedReaderName = "BcZoned reader"
+	// BcZonedReaderPrefix is from fixtures/api_tokens.
+	BcZonedReaderPrefix = "bczonedrd001"
+	// BcZonedReaderSecret is from fixtures/api_tokens.
+	BcZonedReaderSecret = "bczoned-reader-secret-000000000000000000"
 	// BenchedCollectKey is from fixtures/workspaces.
 	BenchedCollectKey = "omck_test_benched_collect_key"
 	// BenchedID is from fixtures/workspaces.
@@ -3269,6 +3299,42 @@ const (
 	BroadcastBcThrottleSpentName = "BcThrottle spent"
 	// BroadcastBcThrottleSpentSubject is from fixtures/broadcasts.
 	BroadcastBcThrottleSpentSubject = "Hello from BcThrottle"
+	// BroadcastBcZonedBacklogID is from fixtures/broadcasts.
+	BroadcastBcZonedBacklogID = 920704
+	// BroadcastBcZonedBacklogName is from fixtures/broadcasts.
+	BroadcastBcZonedBacklogName = "BcZoned Backlog"
+	// BroadcastBcZonedBacklogSubject is from fixtures/broadcasts.
+	BroadcastBcZonedBacklogSubject = "Hello from BcZoned"
+	// BroadcastBcZonedCapBacklogID is from fixtures/broadcasts.
+	BroadcastBcZonedCapBacklogID = 920730
+	// BroadcastBcZonedCapBacklogName is from fixtures/broadcasts.
+	BroadcastBcZonedCapBacklogName = "BcZonedCap Backlog"
+	// BroadcastBcZonedCapBacklogSubject is from fixtures/broadcasts.
+	BroadcastBcZonedCapBacklogSubject = "Hello from BcZonedCap"
+	// BroadcastBcZonedFallID is from fixtures/broadcasts.
+	BroadcastBcZonedFallID = 920702
+	// BroadcastBcZonedFallName is from fixtures/broadcasts.
+	BroadcastBcZonedFallName = "BcZoned Fall"
+	// BroadcastBcZonedFallSubject is from fixtures/broadcasts.
+	BroadcastBcZonedFallSubject = "Hello from BcZoned"
+	// BroadcastBcZonedLocalID is from fixtures/broadcasts.
+	BroadcastBcZonedLocalID = 920700
+	// BroadcastBcZonedLocalName is from fixtures/broadcasts.
+	BroadcastBcZonedLocalName = "BcZoned Local"
+	// BroadcastBcZonedLocalSubject is from fixtures/broadcasts.
+	BroadcastBcZonedLocalSubject = "Hello from BcZoned"
+	// BroadcastBcZonedPacedID is from fixtures/broadcasts.
+	BroadcastBcZonedPacedID = 920703
+	// BroadcastBcZonedPacedName is from fixtures/broadcasts.
+	BroadcastBcZonedPacedName = "BcZoned Paced"
+	// BroadcastBcZonedPacedSubject is from fixtures/broadcasts.
+	BroadcastBcZonedPacedSubject = "Hello from BcZoned"
+	// BroadcastBcZonedSpringID is from fixtures/broadcasts.
+	BroadcastBcZonedSpringID = 920701
+	// BroadcastBcZonedSpringName is from fixtures/broadcasts.
+	BroadcastBcZonedSpringName = "BcZoned Spring"
+	// BroadcastBcZonedSpringSubject is from fixtures/broadcasts.
+	BroadcastBcZonedSpringSubject = "Hello from BcZoned"
 	// BroadcastCancelledID is from fixtures/broadcasts.
 	BroadcastCancelledID = 113
 	// BroadcastCancelledName is from fixtures/broadcasts.
@@ -4163,6 +4229,18 @@ const (
 	BroadcastRecentSendsSubject = "This week"
 	// BroadcastRecipientBcRelayUnsubscribedID is from fixtures/broadcast_recipients.
 	BroadcastRecipientBcRelayUnsubscribedID = 920900
+	// BroadcastRecipientBcZonedBacklogBeaID is from fixtures/broadcast_recipients.
+	BroadcastRecipientBcZonedBacklogBeaID = 920711
+	// BroadcastRecipientBcZonedBacklogNiaID is from fixtures/broadcast_recipients.
+	BroadcastRecipientBcZonedBacklogNiaID = 920713
+	// BroadcastRecipientBcZonedBacklogTomoID is from fixtures/broadcast_recipients.
+	BroadcastRecipientBcZonedBacklogTomoID = 920712
+	// BroadcastRecipientBcZonedCapBacklogBeaID is from fixtures/broadcast_recipients.
+	BroadcastRecipientBcZonedCapBacklogBeaID = 920731
+	// BroadcastRecipientBcZonedCapBacklogNiaID is from fixtures/broadcast_recipients.
+	BroadcastRecipientBcZonedCapBacklogNiaID = 920732
+	// BroadcastRecipientBcZonedCapBacklogTomoID is from fixtures/broadcast_recipients.
+	BroadcastRecipientBcZonedCapBacklogTomoID = 920730
 	// BroadcastRecipientBystanderID is from fixtures/broadcast_recipients.
 	BroadcastRecipientBystanderID = 3001
 	// BroadcastRecipientBystanderPendingID is from fixtures/broadcast_recipients.
@@ -5085,6 +5163,46 @@ const (
 	ContactBcWindowLADotID = 920604
 	// ContactBcWindowLADotPhone is from fixtures/contacts.
 	ContactBcWindowLADotPhone = "+16175559604"
+	// ContactBcZonedBerlinEmail is from fixtures/contacts.
+	ContactBcZonedBerlinEmail = "bea@bczoned.example.com"
+	// ContactBcZonedBerlinID is from fixtures/contacts.
+	ContactBcZonedBerlinID = 920700
+	// ContactBcZonedCapBeaEmail is from fixtures/contacts.
+	ContactBcZonedCapBeaEmail = "bea@bczonedcap.example.com"
+	// ContactBcZonedCapBeaID is from fixtures/contacts.
+	ContactBcZonedCapBeaID = 920731
+	// ContactBcZonedCapNiaEmail is from fixtures/contacts.
+	ContactBcZonedCapNiaEmail = "nia@bczonedcap.example.com"
+	// ContactBcZonedCapNiaID is from fixtures/contacts.
+	ContactBcZonedCapNiaID = 920732
+	// ContactBcZonedCapTomoEmail is from fixtures/contacts.
+	ContactBcZonedCapTomoEmail = "tomo@bczonedcap.example.com"
+	// ContactBcZonedCapTomoID is from fixtures/contacts.
+	ContactBcZonedCapTomoID = 920730
+	// ContactBcZonedKiritimatiEmail is from fixtures/contacts.
+	ContactBcZonedKiritimatiEmail = "kai@bczoned.example.com"
+	// ContactBcZonedKiritimatiID is from fixtures/contacts.
+	ContactBcZonedKiritimatiID = 920703
+	// ContactBcZonedKolkataEmail is from fixtures/contacts.
+	ContactBcZonedKolkataEmail = "kala@bczoned.example.com"
+	// ContactBcZonedKolkataID is from fixtures/contacts.
+	ContactBcZonedKolkataID = 920706
+	// ContactBcZonedNewYorkEmail is from fixtures/contacts.
+	ContactBcZonedNewYorkEmail = "nia@bczoned.example.com"
+	// ContactBcZonedNewYorkID is from fixtures/contacts.
+	ContactBcZonedNewYorkID = 920701
+	// ContactBcZonedNoZoneEmail is from fixtures/contacts.
+	ContactBcZonedNoZoneEmail = "zed@bczoned.example.com"
+	// ContactBcZonedNoZoneID is from fixtures/contacts.
+	ContactBcZonedNoZoneID = 920705
+	// ContactBcZonedTokyoEmail is from fixtures/contacts.
+	ContactBcZonedTokyoEmail = "tomo@bczoned.example.com"
+	// ContactBcZonedTokyoID is from fixtures/contacts.
+	ContactBcZonedTokyoID = 920702
+	// ContactBcZonedUnknownZoneEmail is from fixtures/contacts.
+	ContactBcZonedUnknownZoneEmail = "ula@bczoned.example.com"
+	// ContactBcZonedUnknownZoneID is from fixtures/contacts.
+	ContactBcZonedUnknownZoneID = 920704
 	// ContactBenchedBellaID is from fixtures/contacts.
 	ContactBenchedBellaID = 980080
 	// ContactBenchedCalID is from fixtures/contacts.
@@ -9997,6 +10115,30 @@ const (
 	IntegrationBcThrottleSpentName = "BcThrottle spent SMTP"
 	// IntegrationBcThrottleSpentProvider is from fixtures/integrations.
 	IntegrationBcThrottleSpentProvider = "smtp"
+	// IntegrationBcZonedCapDefaultID is from fixtures/integrations.
+	IntegrationBcZonedCapDefaultID = 920730
+	// IntegrationBcZonedCapDefaultIngestKey is from fixtures/integrations.
+	IntegrationBcZonedCapDefaultIngestKey = "omik_test_integrationbczonedcapdefault"
+	// IntegrationBcZonedCapDefaultName is from fixtures/integrations.
+	IntegrationBcZonedCapDefaultName = "BcZonedCap SMTP Default"
+	// IntegrationBcZonedCapDefaultProvider is from fixtures/integrations.
+	IntegrationBcZonedCapDefaultProvider = "smtp"
+	// IntegrationBcZonedDefaultID is from fixtures/integrations.
+	IntegrationBcZonedDefaultID = 920700
+	// IntegrationBcZonedDefaultIngestKey is from fixtures/integrations.
+	IntegrationBcZonedDefaultIngestKey = "omik_test_integrationbczoneddefault"
+	// IntegrationBcZonedDefaultName is from fixtures/integrations.
+	IntegrationBcZonedDefaultName = "BcZoned SMTP Default"
+	// IntegrationBcZonedDefaultProvider is from fixtures/integrations.
+	IntegrationBcZonedDefaultProvider = "smtp"
+	// IntegrationBcZonedSlowID is from fixtures/integrations.
+	IntegrationBcZonedSlowID = 920701
+	// IntegrationBcZonedSlowIngestKey is from fixtures/integrations.
+	IntegrationBcZonedSlowIngestKey = "omik_test_integrationbczonedslow"
+	// IntegrationBcZonedSlowName is from fixtures/integrations.
+	IntegrationBcZonedSlowName = "BcZoned SMTP Slow"
+	// IntegrationBcZonedSlowProvider is from fixtures/integrations.
+	IntegrationBcZonedSlowProvider = "smtp"
 	// IntegrationBenchedBotID is from fixtures/integrations.
 	IntegrationBenchedBotID = 980081
 	// IntegrationBenchedBotIngestKey is from fixtures/integrations.
@@ -14621,6 +14763,14 @@ const (
 	SegmentBcThrottleAllID = 920200
 	// SegmentBcThrottleAllName is from fixtures/segments.
 	SegmentBcThrottleAllName = "All contacts"
+	// SegmentBcZonedAllID is from fixtures/segments.
+	SegmentBcZonedAllID = 920700
+	// SegmentBcZonedAllName is from fixtures/segments.
+	SegmentBcZonedAllName = "All"
+	// SegmentBcZonedCapAllID is from fixtures/segments.
+	SegmentBcZonedCapAllID = 920730
+	// SegmentBcZonedCapAllName is from fixtures/segments.
+	SegmentBcZonedCapAllName = "All"
 	// SegmentBlackFridayID is from fixtures/segments.
 	SegmentBlackFridayID = 102
 	// SegmentBlackFridayName is from fixtures/segments.
@@ -15013,6 +15163,14 @@ const (
 	SendingDomainBcThrottleDomain = "mail.bcthrottle.test"
 	// SendingDomainBcThrottleID is from fixtures/sending_domains.
 	SendingDomainBcThrottleID = 920200
+	// SendingDomainBcZonedCapDomain is from fixtures/sending_domains.
+	SendingDomainBcZonedCapDomain = "bczonedcap.example.com"
+	// SendingDomainBcZonedCapID is from fixtures/sending_domains.
+	SendingDomainBcZonedCapID = 920730
+	// SendingDomainBcZonedDomain is from fixtures/sending_domains.
+	SendingDomainBcZonedDomain = "codebasics.dev"
+	// SendingDomainBcZonedID is from fixtures/sending_domains.
+	SendingDomainBcZonedID = 920700
 	// SendingDomainBluthDomain is from fixtures/sending_domains.
 	SendingDomainBluthDomain = "mail.bluth.test"
 	// SendingDomainBluthID is from fixtures/sending_domains.

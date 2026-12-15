@@ -37,6 +37,8 @@ type BroadcastRecipient struct {
 	DeferralCause *deferralcause.Cause `json:"deferral_cause,omitempty"`
 	// DeferredSince holds the value of the "deferred_since" field.
 	DeferredSince *time.Time `json:"deferred_since,omitempty"`
+	// DueAt holds the value of the "due_at" field.
+	DueAt *time.Time `json:"due_at,omitempty"`
 	// UnsubscribedAt holds the value of the "unsubscribed_at" field.
 	UnsubscribedAt *time.Time `json:"unsubscribed_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -100,7 +102,7 @@ func (*BroadcastRecipient) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case broadcastrecipient.FieldDeferralCause:
 			values[i] = new(sql.NullString)
-		case broadcastrecipient.FieldCreatedAt, broadcastrecipient.FieldUpdatedAt, broadcastrecipient.FieldDeferredUntil, broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldUnsubscribedAt:
+		case broadcastrecipient.FieldCreatedAt, broadcastrecipient.FieldUpdatedAt, broadcastrecipient.FieldDeferredUntil, broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldDueAt, broadcastrecipient.FieldUnsubscribedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -173,6 +175,13 @@ func (_m *BroadcastRecipient) assignValues(columns []string, values []any) error
 			} else if value.Valid {
 				_m.DeferredSince = new(time.Time)
 				*_m.DeferredSince = value.Time
+			}
+		case broadcastrecipient.FieldDueAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field due_at", values[i])
+			} else if value.Valid {
+				_m.DueAt = new(time.Time)
+				*_m.DueAt = value.Time
 			}
 		case broadcastrecipient.FieldUnsubscribedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -259,6 +268,11 @@ func (_m *BroadcastRecipient) String() string {
 	builder.WriteString(", ")
 	if v := _m.DeferredSince; v != nil {
 		builder.WriteString("deferred_since=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.DueAt; v != nil {
+		builder.WriteString("due_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

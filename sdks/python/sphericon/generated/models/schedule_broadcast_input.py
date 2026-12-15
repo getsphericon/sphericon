@@ -1,10 +1,12 @@
 from __future__ import annotations
-import datetime
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from kiota_abstractions.serialization import Parsable, ParseNode, SerializationWriter
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
+
+if TYPE_CHECKING:
+    from .broadcast_schedule_input import BroadcastScheduleInput
 
 @dataclass
 class ScheduleBroadcastInput(BackedModel, Parsable):
@@ -15,7 +17,7 @@ class ScheduleBroadcastInput(BackedModel, Parsable):
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # When the broadcast should be sent
-    scheduled_at: Optional[datetime.datetime] = None
+    schedule: Optional[BroadcastScheduleInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ScheduleBroadcastInput:
@@ -33,8 +35,12 @@ class ScheduleBroadcastInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .broadcast_schedule_input import BroadcastScheduleInput
+
+        from .broadcast_schedule_input import BroadcastScheduleInput
+
         fields: dict[str, Callable[[Any], None]] = {
-            "scheduledAt": lambda n : setattr(self, 'scheduled_at', n.get_datetime_value()),
+            "schedule": lambda n : setattr(self, 'schedule', n.get_object_value(BroadcastScheduleInput)),
         }
         return fields
     
@@ -46,6 +52,6 @@ class ScheduleBroadcastInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
-        writer.write_datetime_value("scheduledAt", self.scheduled_at)
+        writer.write_object_value("schedule", self.schedule)
     
 

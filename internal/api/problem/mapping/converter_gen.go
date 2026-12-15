@@ -61,6 +61,8 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeInvalidValue
 	case validation.CodeLicenseRequired:
 		siteapiProblemCode = site.ProblemCodeLicenseRequired
+	case validation.CodeLocalTimePassed:
+		siteapiProblemCode = site.ProblemCodeLocalTimePassed
 	case validation.CodeMigrationsPending:
 		siteapiProblemCode = site.ProblemCodeMigrationsPending
 	case validation.CodeNotFound:
@@ -176,6 +178,8 @@ func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode
 		collectapiProblemCode = collect.ProblemCodeInvalidValue
 	case site.ProblemCodeLicenseRequired:
 		collectapiProblemCode = collect.ProblemCodeLicenseRequired
+	case site.ProblemCodeLocalTimePassed:
+		collectapiProblemCode = collect.ProblemCodeLocalTimePassed
 	case site.ProblemCodeMigrationsPending:
 		collectapiProblemCode = collect.ProblemCodeMigrationsPending
 	case site.ProblemCodeNotFound:
@@ -309,6 +313,8 @@ func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCo
 		externalapiProblemCode = external.ProblemCodeInvalidValue
 	case site.ProblemCodeLicenseRequired:
 		externalapiProblemCode = external.ProblemCodeLicenseRequired
+	case site.ProblemCodeLocalTimePassed:
+		externalapiProblemCode = external.ProblemCodeLocalTimePassed
 	case site.ProblemCodeMigrationsPending:
 		externalapiProblemCode = external.ProblemCodeMigrationsPending
 	case site.ProblemCodeNotFound:
@@ -442,6 +448,8 @@ func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode
 		serviceapiProblemCode = service.ProblemCodeInvalidValue
 	case site.ProblemCodeLicenseRequired:
 		serviceapiProblemCode = service.ProblemCodeLicenseRequired
+	case site.ProblemCodeLocalTimePassed:
+		serviceapiProblemCode = service.ProblemCodeLocalTimePassed
 	case site.ProblemCodeMigrationsPending:
 		serviceapiProblemCode = service.ProblemCodeMigrationsPending
 	case site.ProblemCodeNotFound:
@@ -591,6 +599,8 @@ func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeInvalidValue
 	case site.ProblemCodeLicenseRequired:
 		staffapiProblemCode = staff.ProblemCodeLicenseRequired
+	case site.ProblemCodeLocalTimePassed:
+		staffapiProblemCode = staff.ProblemCodeLocalTimePassed
 	case site.ProblemCodeMigrationsPending:
 		staffapiProblemCode = staff.ProblemCodeMigrationsPending
 	case site.ProblemCodeNotFound:
@@ -724,6 +734,8 @@ func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode
 		staffeeapiProblemCode = staffee.ProblemCodeInvalidValue
 	case site.ProblemCodeLicenseRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeLicenseRequired
+	case site.ProblemCodeLocalTimePassed:
+		staffeeapiProblemCode = staffee.ProblemCodeLocalTimePassed
 	case site.ProblemCodeMigrationsPending:
 		staffeeapiProblemCode = staffee.ProblemCodeMigrationsPending
 	case site.ProblemCodeNotFound:

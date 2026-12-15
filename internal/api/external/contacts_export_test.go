@@ -172,7 +172,7 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		outboundmessage.FieldHandedOverAt)
 	covered(reflect.TypeFor[externalapi.ContactExportBroadcastRecipient](), broadcastrecipient.Columns,
 		"workspace_id", "contact_id", "updated_at", "outbound_message_id", "deferred_until", broadcastrecipient.FieldDeferralCause,
-		broadcastrecipient.FieldDeferredSince)
+		broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldDueAt)
 }
 
 // No tenant id and no rendered message content reach the document.

@@ -17,11 +17,21 @@ namespace Sphericon.Generated.Models
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>When the broadcast should be sent</summary>
-        public DateTimeOffset? ScheduledAt
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.BroadcastScheduleInput? Schedule
         {
-            get { return BackingStore?.Get<DateTimeOffset?>("scheduledAt"); }
-            set { BackingStore?.Set("scheduledAt", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastScheduleInput?>("schedule"); }
+            set { BackingStore?.Set("schedule", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.BroadcastScheduleInput Schedule
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastScheduleInput>("schedule"); }
+            set { BackingStore?.Set("schedule", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ScheduleBroadcastInput"/> and sets the default values.
         /// </summary>
@@ -47,7 +57,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "scheduledAt", n => { ScheduledAt = n.GetDateTimeOffsetValue(); } },
+                { "schedule", n => { Schedule = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastScheduleInput>(global::Sphericon.Generated.Models.BroadcastScheduleInput.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -57,7 +67,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteDateTimeOffsetValue("scheduledAt", ScheduledAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastScheduleInput>("schedule", Schedule);
         }
     }
 }

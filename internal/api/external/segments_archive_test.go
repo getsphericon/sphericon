@@ -59,7 +59,7 @@ func TestExternalSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *te
 
 	archived, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{ID: entityIDString(fixtures.SegmentProPlanID)})
 	require.NoError(t, err)
-	_, err = c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
+	_, err = c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)), ID: entityIDString(fixtures.BroadcastProSegmentID)})
 
 	assert.False(t, archived.Response.ArchivedAt.IsNull())

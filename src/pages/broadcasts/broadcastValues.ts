@@ -1,11 +1,12 @@
-import type * as z from 'zod'
+import * as z from 'zod'
 
+import type { SiteBroadcastScheduleInput } from '../../generated/site/types.gen.ts'
 import type {
   zSiteUpdateEmailBroadcastInput,
   zSiteUpdateSmsBroadcastInput,
   zSiteUpdateTelegramBroadcastInput,
 } from '../../generated/site/zod.gen.ts'
-import { zSiteScheduleBroadcastInput } from '../../generated/site/zod.gen.ts'
+import { zSiteBroadcastScheduleInput } from '../../generated/site/zod.gen.ts'
 
 // The edit form of every Channel holds its Broadcast as `/site` reads it (ADR 0203, ADR 0206, ADR
 // 0210): its name, its content in the shape of its Channel, its Segment (null while its audience is
@@ -17,11 +18,32 @@ export type BroadcastValues = z.input<
   | typeof zSiteUpdateTelegramBroadcastInput
 >
 
-// Schedule's own small form (ADR 0203): the local date and time it sends the draft at, as the
-// Workspace's clock reads it (ADR 0206). The revision is the one its review approved, which the page
-// adds when it schedules (ADR 0119).
-export const scheduleSchema = zSiteScheduleBroadcastInput.omit({ revision: true })
-export type ScheduleValues = z.input<typeof scheduleSchema>
+// Schedule's own small form (ADR 0203): the form it sends the draft by, then the local date and time
+// as the Workspace's clock reads it (ADR 0206), or the date and the time of day a local time is on
+// in each Recipient's zone (ADR 0157). The form holds the fields of both forms flat, so each one is
+// a field of its own as the person switches; what it sends is the contract's `schedule` of the form
+// chosen, and the contract's own schema checks it. The revision is the one its review approved,
+// which the page adds when it schedules (ADR 0119).
+export interface ScheduleValues {
+  kind: SiteBroadcastScheduleInput['kind']
+  at: string
+  date: string | null
+  time: string
+}
+
+// scheduleOf is the contract's schedule of the form chosen: the fields of the other form are left out.
+export function scheduleOf(values: ScheduleValues): SiteBroadcastScheduleInput {
+  return values.kind === 'moment'
+    ? { kind: 'moment', at: values.at }
+    : { kind: 'localTime', date: values.date ?? '', time: values.time }
+}
+
+// The contract's schema reads the schedule of the form chosen, so a refusal names its field: `at`,
+// `date` or `time`.
+export const scheduleSchema = z
+  .custom<ScheduleValues>()
+  .transform(scheduleOf)
+  .pipe(zSiteBroadcastScheduleInput)
 
 // When a draft goes out: right away, or at the time Schedule's form holds.
 export type SendMode = 'now' | 'at'

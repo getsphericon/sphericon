@@ -207,6 +207,11 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 					broadcastrecipient.DeferredUntilIsNil(),
 					broadcastrecipient.DeferredUntilLTE(now),
 				),
+				// Nor is one not yet due under a Local-time schedule (ADR 0157): its job has not run.
+				broadcastrecipient.Or(
+					broadcastrecipient.DueAtIsNil(),
+					broadcastrecipient.DueAtLTE(now),
+				),
 			).Limit(bound).IDs(ctx)
 		if cerr == nil { // the estimate only spreads retries; never fail the send over it
 			ahead = len(ids)

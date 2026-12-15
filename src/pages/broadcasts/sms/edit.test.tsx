@@ -20,6 +20,7 @@ import {
   openRow,
   REVIEWED,
   scheduleAt,
+  scheduleForLocalTime,
 } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -140,7 +141,9 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
   await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(schedules).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
+  expect(schedules).toEqual([
+    { schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED },
+  ])
 })
 
 // A number that is none is refused at the field the server names, as today.
@@ -168,7 +171,7 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
     handleSiteBroadcastsOutsideWindow(
-      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z' }),
+      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
@@ -185,8 +188,37 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
     )
     .toBeVisible()
   expect(asked).toEqual([
-    { condition: EVERYONE.condition, channel: 'sms', scheduledAt: '2030-05-06T21:00' },
+    {
+      condition: EVERYONE.condition,
+      channel: 'sms',
+      schedule: { kind: 'moment', at: '2030-05-06T21:00' },
+    },
   ])
+})
+
+// A local-time schedule asks the share at each Recipient's own due moment (ADR 0157): the date and
+// time of day go in place of the Workspace-local moment.
+test('scheduling an SMS broadcast for a local time asks the Sending window share by it', async () => {
+  const asked: unknown[] = []
+  serve()
+  worker.use(
+    handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
+    handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0, schedule: null })),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
+
+  await scheduleForLocalTime(screen, '2030-05-06', '21:00')
+
+  await expect.element(screen.getByText(/10 recipients/)).toBeVisible()
+  await expect
+    .poll(() => asked)
+    .toEqual([
+      {
+        condition: EVERYONE.condition,
+        channel: 'sms',
+        schedule: { kind: 'localTime', date: '2030-05-06', time: '21:00' },
+      },
+    ])
 })
 
 // On SMS, Send now's confirmation reads the Sending window at the moment it opened.
@@ -196,7 +228,7 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
     handleSiteBroadcastsOutsideWindow(
-      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z' }),
+      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)

@@ -14,6 +14,9 @@ enum SiteBroadcastLimit {
 
   /** The Provider limit of the Integration it sends through: recipients go out at an even interval */
   providerLimit,
+
+  /** The Local-time schedule: recipients are sent at their local time, and the last of them is due then (ADR 0157) */
+  localTime,
 }
 
 /**
@@ -193,8 +196,8 @@ model SiteBroadcastLifecycle {
   /** Why sending is currently held, when it is */
   holdReason: HoldReason | null;
 
-  /** When the broadcast is scheduled to send */
-  scheduledAt: Timestamp | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
 
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
@@ -219,6 +222,7 @@ model SiteBroadcastLifecycle {
 model SiteBroadcastFigures {
   ...BroadcastFigures;
   ...SiteBroadcastRevenue;
+  ...BroadcastDue;
 }
 
 /** What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210) */
@@ -297,8 +301,8 @@ model SiteBroadcastOutsideWindowInput {
   /** The Integration the broadcast routes through; null or absent is the Channel's default */
   integrationId?: EntityId | null;
 
-  /** The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now */
-  scheduledAt?: LocalDateTime;
+  /** What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own due moment. Absent is now */
+  schedule?: SiteBroadcastScheduleInput;
 }
 
 /** A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
@@ -312,11 +316,26 @@ model SiteScheduleBroadcastInput {
   /** The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled */
   revision: Revision;
 
-  /** The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two. */
-  scheduledAt: LocalDateTime;
+  /** What the broadcast is scheduled by */
+  schedule: SiteBroadcastScheduleInput;
 }
 
-/** How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134) */
+/** The moment form of the console's schedule (ADR 0157): a local date and time on the Workspace's clock */
+model SiteMomentScheduleInput {
+  kind: "moment";
+
+  /** The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two. */
+  at: LocalDateTime;
+}
+
+/** What the console schedules a Broadcast by, by `kind` (ADR 0157) */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SiteBroadcastScheduleInput {
+  moment: SiteMomentScheduleInput,
+  localTime: LocalTimeScheduleInput,
+}
+
+/** How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134), and the schedule that moment is */
 model SiteBroadcastOutsideWindowResult {
   /**
    * How many of the recipients the broadcast would take would wait for their Sending window to
@@ -327,6 +346,9 @@ model SiteBroadcastOutsideWindowResult {
 
   /** When the last of them is reached: the latest moment their windows open. Absent when none is held. */
   reachedAt?: Timestamp;
+
+  /** The schedule the question named, as the broadcast would show it once scheduled (ADR 0157): for a local time, when the send starts and ends, read on any Channel and whoever is held; null for now */
+  schedule: BroadcastSchedule | null;
 }
 
 /** The order of the broadcast list */

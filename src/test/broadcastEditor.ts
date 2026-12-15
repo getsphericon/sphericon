@@ -7,7 +7,7 @@ import {
 } from '../generated/site/msw.gen.ts'
 import type { SiteSegmentResource } from '../generated/site/types.gen.ts'
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from './payloads.ts'
-import { pickBroadcastTime } from './pickBroadcastTime.ts'
+import { pickBroadcastLocalTime, pickBroadcastTime } from './pickBroadcastTime.ts'
 import type { Screen } from './renderWithProviders.tsx'
 
 // The tests of the Broadcast editors (email, SMS, Telegram): the Segment of all contacts, the
@@ -36,7 +36,7 @@ export function broadcastReads() {
     handleSiteSegmentsList({ body: page([EVERYONE]) }),
     handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow({ body: { held: 0 } }),
+    handleSiteBroadcastsOutsideWindow({ body: { held: 0, schedule: null } }),
     handleSiteBroadcastsReview({ body: { revision: REVIEWED, authors: [], hosts: [] } }),
   ]
 }
@@ -53,5 +53,12 @@ export async function openRow(screen: Screen, label: string) {
 export async function scheduleAt(screen: Screen, at: string) {
   await openRow(screen, 'Send')
   await pickBroadcastTime(screen, at)
+  await screen.getByRole('button', { name: 'Schedule…' }).click()
+}
+
+// Schedule for a local time in each Recipient's zone (ADR 0157), then the button it turns into.
+export async function scheduleForLocalTime(screen: Screen, date: string, time: string) {
+  await openRow(screen, 'Send')
+  await pickBroadcastLocalTime(screen, date, time)
   await screen.getByRole('button', { name: 'Schedule…' }).click()
 }

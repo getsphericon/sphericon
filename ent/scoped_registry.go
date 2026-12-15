@@ -1322,6 +1322,12 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ScheduledAt != nil {
 					b.SetScheduledAt(*src.ScheduledAt)
 				}
+				if src.LocalDate != nil {
+					b.SetLocalDate(*src.LocalDate)
+				}
+				if src.LocalTime != nil {
+					b.SetLocalTime(*src.LocalTime)
+				}
 				if src.SendingStartedAt != nil {
 					b.SetSendingStartedAt(*src.SendingStartedAt)
 				}
@@ -1339,6 +1345,12 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.LastScheduledAt != nil {
 					b.SetLastScheduledAt(*src.LastScheduledAt)
+				}
+				if src.FirstDueAt != nil {
+					b.SetFirstDueAt(*src.FirstDueAt)
+				}
+				if src.LastDueAt != nil {
+					b.SetLastDueAt(*src.LastDueAt)
 				}
 				switch via {
 				case ReplantBulk:
@@ -1517,6 +1529,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.DeferredSince != nil {
 					b.SetDeferredSince(*src.DeferredSince)
+				}
+				if src.DueAt != nil {
+					b.SetDueAt(*src.DueAt)
 				}
 				if src.UnsubscribedAt != nil {
 					b.SetUnsubscribedAt(*src.UnsubscribedAt)

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
@@ -146,6 +147,19 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Attribute("the planned send time, written with its send state by its machine")).
 			Optional().
 			Nillable(),
+		// The Local-time schedule's date and time of day (ADR 0157), written with scheduled_at (the
+		// start of its span) and cleared with it: both set or both unset, which the Schedule type
+		// writes (broadcasts.LocalTime). The time is `HH:MM`.
+		field.Time("local_date").
+			SchemaType(map[string]string{dialect.Postgres: "date"}).
+			Annotations(Attribute("the Local-time schedule's date, written with the send state by its machine")).
+			Optional().
+			Nillable(),
+		field.String("local_time").
+			SchemaType(varchar(5)).
+			MaxLen(5).
+			Optional().
+			Nillable(),
 		// When the Broadcast began sending, set in the write that moves it to sending: one without it
 		// has no machine open yet (ADR 0189).
 		field.Time("sending_started_at").
@@ -186,6 +200,16 @@ func (Broadcast) Fields() []ent.Field {
 		// paced (no Provider limit).
 		field.Time("last_scheduled_at").
 			Annotations(Attribute("the planner's bookkeeping of the last occurrence it scheduled")).
+			Optional().
+			Nillable(),
+		// The first and the last due moment of the Recipients of a Broadcast under a Local-time
+		// schedule (ADR 0157), written once by the plan that freezes them; unset otherwise.
+		field.Time("first_due_at").
+			Annotations(Attribute("the planner's bookkeeping, written once with the Recipients it froze")).
+			Optional().
+			Nillable(),
+		field.Time("last_due_at").
+			Annotations(Attribute("the planner's bookkeeping, written once with the Recipients it froze")).
 			Optional().
 			Nillable(),
 	}

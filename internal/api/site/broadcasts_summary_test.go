@@ -64,7 +64,7 @@ func TestSiteSharedOperationsWorkOnEveryChannel(t *testing.T) {
 		require.NoError(t, err, "review %d", id)
 
 		scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-			Revision: review.Revision, ScheduledAt: testhelper.SiteLocal(time.Now().Add(24 * time.Hour)),
+			Revision: review.Revision, Schedule: testhelper.SiteMoment(time.Now().Add(24 * time.Hour)),
 		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: path})
 		require.NoError(t, err, "schedule %d", id)
 		assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState, "broadcast %d", id)

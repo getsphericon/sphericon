@@ -6474,6 +6474,96 @@
   workspace_id: 1555
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# BcZoned: the Contacts, one for each zone a Local-time schedule meets, Kolkata's half an hour off the hour.
+- id: 920700 # fixture: ContactBcZonedBerlin
+  source: manual
+  revision: 1
+  email: bea@bczoned.example.com
+  first_name: Bea
+  time_zone: Europe/Berlin
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920701 # fixture: ContactBcZonedNewYork
+  source: manual
+  revision: 1
+  email: nia@bczoned.example.com
+  first_name: Nia
+  time_zone: America/New_York
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920702 # fixture: ContactBcZonedTokyo
+  source: manual
+  revision: 1
+  email: tomo@bczoned.example.com
+  first_name: Tomo
+  time_zone: Asia/Tokyo
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920703 # fixture: ContactBcZonedKiritimati
+  source: manual
+  revision: 1
+  email: kai@bczoned.example.com
+  first_name: Kai
+  time_zone: Pacific/Kiritimati
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920704 # fixture: ContactBcZonedUnknownZone
+  source: manual
+  revision: 1
+  email: ula@bczoned.example.com
+  first_name: Ula
+  time_zone: Mars/Olympus_Mons
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920705 # fixture: ContactBcZonedNoZone
+  source: manual
+  revision: 1
+  email: zed@bczoned.example.com
+  first_name: Zed
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920706 # fixture: ContactBcZonedKolkata
+  source: manual
+  revision: 1
+  email: kala@bczoned.example.com
+  first_name: Kala
+  time_zone: Asia/Kolkata
+  workspace_id: 920700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920730 # fixture: ContactBcZonedCapTomo
+  source: manual
+  revision: 1
+  email: tomo@bczonedcap.example.com
+  first_name: Tomo
+  time_zone: Europe/Berlin
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920731 # fixture: ContactBcZonedCapBea
+  source: manual
+  revision: 1
+  email: bea@bczonedcap.example.com
+  first_name: Bea
+  time_zone: Europe/Berlin
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920732 # fixture: ContactBcZonedCapNia
+  source: manual
+  revision: 1
+  email: nia@bczonedcap.example.com
+  first_name: Nia
+  time_zone: Europe/Berlin
+  workspace_id: 920730
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Address change (ADR 0265), in Stark: Contacts whose email or phone a write replaces, and the Unsubscribes their old destination holds
 # (internal/domain/contacts/contacts followed_test.go and vouched_keys_test.go, the Identify and API tests of the same ADR).
 - id: 2785001 # fixture: ContactFollowedEmail

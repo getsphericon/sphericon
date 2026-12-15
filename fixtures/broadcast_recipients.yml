@@ -3053,3 +3053,112 @@
   workspace_id: 910300
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# BcZoned: the placed recipients. Paced: ten due together at 11:00:00 UTC on 4 March 2030 and one a second later. Backlog: Bea and Nia due now and Tomo due at 18:00 that day.
+- id: 920700
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920701
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920702
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920703
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920704
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920705
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920706
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920707
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920708
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920709
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920710
+  broadcast_id: 920703
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:01+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920711 # fixture: BroadcastRecipientBcZonedBacklogBea
+  broadcast_id: 920704
+  contact_id: 920700
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920712 # fixture: BroadcastRecipientBcZonedBacklogTomo
+  broadcast_id: 920704
+  contact_id: 920702
+  workspace_id: 920700
+  due_at: '2030-03-04 18:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920713 # fixture: BroadcastRecipientBcZonedBacklogNia
+  broadcast_id: 920704
+  contact_id: 920701
+  workspace_id: 920700
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920730 # fixture: BroadcastRecipientBcZonedCapBacklogTomo
+  broadcast_id: 920730
+  contact_id: 920730
+  workspace_id: 920730
+  due_at: '2030-03-04 18:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920731 # fixture: BroadcastRecipientBcZonedCapBacklogBea
+  broadcast_id: 920730
+  contact_id: 920731
+  workspace_id: 920730
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 920732 # fixture: BroadcastRecipientBcZonedCapBacklogNia
+  broadcast_id: 920730
+  contact_id: 920732
+  workspace_id: 920730
+  due_at: '2030-03-04 11:00:00+00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

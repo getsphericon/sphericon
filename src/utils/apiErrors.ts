@@ -168,6 +168,12 @@ export function isPostalAddressRequiredError(error: unknown) {
   return isProblem(error, 409, ProblemCode.POSTAL_ADDRESS_REQUIRED)
 }
 
+// A 409 problem with code local_time_passed: the local time of a Local-time schedule has already come
+// in the first time zone to reach it (ADR 0157); its detail names the earliest date it can still take.
+export function isLocalTimePassedError(error: unknown) {
+  return isProblem(error, 409, ProblemCode.LOCAL_TIME_PASSED)
+}
+
 // A 409 problem with code unverified_from: a send step sends from a From on no verified Sending
 // domain (ADR 0233); the refusal points the person to Domains.
 export function isUnverifiedFromError(error: unknown) {

@@ -3944,6 +3944,46 @@ func (s *BroadcastReview) Validate() error {
 	return nil
 }
 
+func (s *BroadcastSchedule) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s BroadcastScheduleSum) Validate() error {
+	switch s.Type {
+	case MomentScheduleBroadcastScheduleSum:
+		if err := s.MomentSchedule.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case LocalTimeScheduleBroadcastScheduleSum:
+		if err := s.LocalTimeSchedule.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
 func (s BroadcastSendState) Validate() error {
 	switch s {
 	case "draft":
@@ -12276,6 +12316,92 @@ func (s LocalTime) Validate() error {
 	return nil
 }
 
+func (s *LocalTimeSchedule) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Time.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "time",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *LocalTimeScheduleInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Time.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "time",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s LocalTimeScheduleInputKind) Validate() error {
+	switch s {
+	case "localTime":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s LocalTimeScheduleKind) Validate() error {
+	switch s {
+	case "localTime":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *MailFromRecord) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -12725,6 +12851,38 @@ func (s MomentOperator) Validate() error {
 	case "before":
 		return nil
 	case "after":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *MomentSchedule) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s MomentScheduleKind) Validate() error {
+	switch s {
+	case "moment":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -14983,6 +15141,8 @@ func (s ProblemCode) Validate() error {
 	case "unknown_api_version":
 		return nil
 	case "postal_address_required":
+		return nil
+	case "local_time_passed":
 		return nil
 	case "unverified_from":
 		return nil
@@ -20142,6 +20302,8 @@ func (s SiteBroadcastLimit) Validate() error {
 		return nil
 	case "providerLimit":
 		return nil
+	case "localTime":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -20217,7 +20379,7 @@ func (s *SiteBroadcastOutsideWindowInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.ScheduledAt.Get(); ok {
+		if value, ok := s.Schedule.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -20230,7 +20392,37 @@ func (s *SiteBroadcastOutsideWindowInput) Validate() error {
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "scheduledAt",
+			Name:  "schedule",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteBroadcastOutsideWindowResult) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Schedule.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "schedule",
 			Error: err,
 		})
 	}
@@ -20268,6 +20460,46 @@ func (s *SiteBroadcastProgress) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *SiteBroadcastScheduleInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteBroadcastScheduleInputSum) Validate() error {
+	switch s.Type {
+	case SiteMomentScheduleInputSiteBroadcastScheduleInputSum:
+		if err := s.SiteMomentScheduleInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case LocalTimeScheduleInputSiteBroadcastScheduleInputSum:
+		if err := s.LocalTimeScheduleInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
 }
 
 func (s *SiteBroadcastSummary) Validate() error {
@@ -20353,6 +20585,24 @@ func (s *SiteBroadcastSummary) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "holdReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Schedule.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "schedule",
 			Error: err,
 		})
 	}
@@ -23900,6 +24150,24 @@ func (s *SiteEmailBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.Schedule.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "schedule",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -25834,6 +26102,49 @@ func (s SiteMembershipSource) Validate() error {
 	case "invitation":
 		return nil
 	case "domain":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteMomentScheduleInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.At.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "at",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteMomentScheduleInputKind) Validate() error {
+	switch s {
+	case "moment":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -28344,13 +28655,13 @@ func (s *SiteScheduleBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.ScheduledAt.Validate(); err != nil {
+		if err := s.Schedule.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "scheduledAt",
+			Name:  "schedule",
 			Error: err,
 		})
 	}
@@ -30296,6 +30607,24 @@ func (s *SiteSmsBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.Schedule.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "schedule",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Revision.Validate(); err != nil {
 			return err
 		}
@@ -31028,6 +31357,24 @@ func (s *SiteTelegramBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "holdReason",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Schedule.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "schedule",
 			Error: err,
 		})
 	}

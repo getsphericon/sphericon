@@ -5830,6 +5830,40 @@ func (m *BroadcastMutation) OldScheduledAt(ctx context.Context) (v *time.Time, e
 	return oldValue.ScheduledAt, nil
 }
 
+// OldLocalDate returns the old "local_date" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldLocalDate(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLocalDate is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLocalDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLocalDate: %w", err)
+	}
+	return oldValue.LocalDate, nil
+}
+
+// OldLocalTime returns the old "local_time" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldLocalTime(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLocalTime is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLocalTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLocalTime: %w", err)
+	}
+	return oldValue.LocalTime, nil
+}
+
 // OldSendingStartedAt returns the old "sending_started_at" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -5932,6 +5966,40 @@ func (m *BroadcastMutation) OldLastScheduledAt(ctx context.Context) (v *time.Tim
 	return oldValue.LastScheduledAt, nil
 }
 
+// OldFirstDueAt returns the old "first_due_at" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldFirstDueAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFirstDueAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFirstDueAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFirstDueAt: %w", err)
+	}
+	return oldValue.FirstDueAt, nil
+}
+
+// OldLastDueAt returns the old "last_due_at" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldLastDueAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastDueAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastDueAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastDueAt: %w", err)
+	}
+	return oldValue.LastDueAt, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -5987,6 +6055,10 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldSendState(ctx)
 	case broadcast.FieldScheduledAt:
 		return m.OldScheduledAt(ctx)
+	case broadcast.FieldLocalDate:
+		return m.OldLocalDate(ctx)
+	case broadcast.FieldLocalTime:
+		return m.OldLocalTime(ctx)
 	case broadcast.FieldSendingStartedAt:
 		return m.OldSendingStartedAt(ctx)
 	case broadcast.FieldSentAt:
@@ -5999,6 +6071,10 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldHoldReason(ctx)
 	case broadcast.FieldLastScheduledAt:
 		return m.OldLastScheduledAt(ctx)
+	case broadcast.FieldFirstDueAt:
+		return m.OldFirstDueAt(ctx)
+	case broadcast.FieldLastDueAt:
+		return m.OldLastDueAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Broadcast field %s", name)
 }
@@ -6598,6 +6674,23 @@ func (m *BroadcastRecipientMutation) OldDeferredSince(ctx context.Context) (v *t
 	return oldValue.DeferredSince, nil
 }
 
+// OldDueAt returns the old "due_at" field's value of the BroadcastRecipient entity.
+// If the BroadcastRecipient object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastRecipientMutation) OldDueAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDueAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDueAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDueAt: %w", err)
+	}
+	return oldValue.DueAt, nil
+}
+
 // OldUnsubscribedAt returns the old "unsubscribed_at" field's value of the BroadcastRecipient entity.
 // If the BroadcastRecipient object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -6636,6 +6729,8 @@ func (m *BroadcastRecipientMutation) OldField(ctx context.Context, name string) 
 		return m.OldDeferralCause(ctx)
 	case broadcastrecipient.FieldDeferredSince:
 		return m.OldDeferredSince(ctx)
+	case broadcastrecipient.FieldDueAt:
+		return m.OldDueAt(ctx)
 	case broadcastrecipient.FieldUnsubscribedAt:
 		return m.OldUnsubscribedAt(ctx)
 	}

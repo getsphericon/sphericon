@@ -32,6 +32,7 @@ type View struct {
 	Broadcast        *ent.Broadcast
 	Stats            Stats
 	Progress         *Progress
+	Due              Due
 	Warnings         []emailrender.Finding
 	Recipients       *int
 	Unsent           *int
@@ -44,6 +45,8 @@ type DetailFigures struct {
 	Figures
 	MachineOpens
 	Earned
+	// Due is how a Local-time schedule spread the sending (ADR 0157).
+	Due
 
 	// MailboxProviders is the split of the messages by Mailbox provider (ADR 0185).
 	MailboxProviders []mailboxproviders.Figures
@@ -51,7 +54,7 @@ type DetailFigures struct {
 
 // DetailFigures are the View's figures as a Channel's own read answers them.
 func (v View) DetailFigures() DetailFigures {
-	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders}
+	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders, Due: v.Due}
 }
 
 // Views are the Module's operations answered with the View: the figures, the Progress and the lint
@@ -191,25 +194,24 @@ func (v *Views) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (Vi
 }
 
 // LocalScheduleInput is Schedule's input as the console writes it (ADR 0206): the revision of what
-// the person scheduling was shown (ADR 0119), and the local date and time (YYYY-MM-DDTHH:MM) it is
-// scheduled at on the Workspace's clock.
+// the person scheduling was shown (ADR 0119), and what it is scheduled by: a local date and time
+// (YYYY-MM-DDTHH:MM) on the Workspace's clock, or a local time in each Recipient's zone.
 type LocalScheduleInput struct {
-	Revision    int64
-	ScheduledAt string
+	Revision int64
+	Schedule LocalSchedule
 	// WorkspaceZone is the Workspace time zone (ADR 0057) as the caller already holds it with the
 	// Workspace, nil while none is set, so the schedule costs no read of the Workspace.
 	WorkspaceZone *string
 }
 
-// Schedule schedules a draft or scheduled Broadcast at the moment its local date and time names on
-// the Workspace's clock (Module.Schedule) and returns its view, with the Recipients it would take at
-// that moment.
+// Schedule schedules a draft or scheduled Broadcast by what the console names (Module.Schedule), read
+// on the Workspace's clock, and returns its view, with the Recipients it would take at that moment.
 func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in LocalScheduleInput) (View, error) {
-	at, err := onWorkspaceClock(in.ScheduledAt, in.WorkspaceZone)
+	schedule, err := in.Schedule.resolve(in.WorkspaceZone)
 	if err != nil {
 		return View{}, err
 	}
-	return v.ScheduleAt(ctx, s, id, ScheduleInput{Revision: in.Revision, ScheduledAt: at})
+	return v.ScheduleAt(ctx, s, id, ScheduleInput{Revision: in.Revision, Schedule: schedule})
 }
 
 // ScheduleAt schedules a draft or scheduled Broadcast at a moment (Module.Schedule) and returns its
@@ -295,7 +297,7 @@ func (v *Views) detailed(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (
 	if err != nil {
 		return View{}, err
 	}
-	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress}, nil
+	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress, Due: d.Due}, nil
 }
 
 // linted adds to a Broadcast's view the lint warnings of its content as it goes out (Outbound

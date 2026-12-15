@@ -468,6 +468,10 @@ func init() {
 	broadcastDescName := broadcastFields[1].Descriptor()
 	// broadcast.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	broadcast.NameValidator = broadcastDescName.Validators[0].(func(string) error)
+	// broadcastDescLocalTime is the schema descriptor for local_time field.
+	broadcastDescLocalTime := broadcastFields[22].Descriptor()
+	// broadcast.LocalTimeValidator is a validator for the "local_time" field. It is called by the builders before save.
+	broadcast.LocalTimeValidator = broadcastDescLocalTime.Validators[0].(func(string) error)
 	broadcastauthorMixin := schema.BroadcastAuthor{}.Mixin()
 	broadcastauthorMixinFields0 := broadcastauthorMixin[0].Fields()
 	_ = broadcastauthorMixinFields0

@@ -307,7 +307,7 @@ func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWin
 		broadcastsWindowInput.Condition = conditiontreeSegment
 		broadcastsWindowInput.Channel = c.BroadcastChannel((*source).Channel)
 		broadcastsWindowInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
-		broadcastsWindowInput.ScheduledAt = localDateTimeIn((*source).ScheduledAt)
+		broadcastsWindowInput.Schedule = optLocalScheduleIn((*source).Schedule)
 		// broadcastsWindowInput.WorkspaceZone: ignore
 	}
 	return broadcastsWindowInput, nil
@@ -316,7 +316,7 @@ func (c *InputsImpl) BroadcastSchedule(source *site.SiteScheduleBroadcastInput) 
 	var broadcastsLocalScheduleInput broadcasts.LocalScheduleInput
 	if source != nil {
 		broadcastsLocalScheduleInput.Revision = revisionIn((*source).Revision)
-		broadcastsLocalScheduleInput.ScheduledAt = string((*source).ScheduledAt)
+		broadcastsLocalScheduleInput.Schedule = localScheduleIn((*source).Schedule)
 		// broadcastsLocalScheduleInput.WorkspaceZone: ignore
 	}
 	return broadcastsLocalScheduleInput

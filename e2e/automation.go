@@ -15,6 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
+// kindKey is the key that names the type of a tagged JSON object (a condition, a schedule).
+const kindKey = "kind"
+
 // Automation is what a scenario chooses about an Automation: one email step, no waits.
 type Automation struct {
 	TriggerEvent string
@@ -324,9 +327,9 @@ type BranchAutomation struct {
 func (w *Workspace) PublishBranchAutomation(a BranchAutomation) {
 	w.t.Helper()
 	leaf, err := json.Marshal(map[string]any{
-		"kind": "group", "combinator": "and", "entries": []any{map[string]any{
-			"kind": "property", "of": map[string]any{"kind": "trigger"}, "key": a.Key,
-			"test": map[string]any{"kind": "text", "operator": "eq", "value": a.Value},
+		kindKey: "group", "combinator": "and", "entries": []any{map[string]any{
+			kindKey: "property", "of": map[string]any{kindKey: "trigger"}, "key": a.Key,
+			"test": map[string]any{kindKey: "text", "operator": "eq", "value": a.Value},
 		}},
 	})
 	require.NoError(w.t, err)

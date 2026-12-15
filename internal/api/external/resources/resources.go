@@ -368,6 +368,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilDateFromPtr
 // goverter:extend nilAttentionObject
 // goverter:extend nilTimestamp
+// goverter:extend nilSchedule
 // goverter:extend nilEntityID
 // goverter:extend optEntityID
 // goverter:extend optStepID
@@ -501,6 +502,7 @@ type Converter interface {
 	// 0210): the row by name, and beside it the View's figures, the Recipients counted by Schedule
 	// (ADR 0149) and the unsent counted by Cancel (ADR 0150).
 	// goverter:autoMap Broadcast
+	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
 	BroadcastToSummary(source broadcasts.View) externalapi.BroadcastSummary
 	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
@@ -529,10 +531,13 @@ type Converter interface {
 	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SmsBroadcastContent
 	// A Broadcast as `/broadcasts/{id}` answers it: its content is its Channel's.
 	// goverter:map . Content
+	// goverter:map . Schedule | nilSchedule
 	EmailBroadcastToResource(source *ent.Broadcast) externalapi.EmailBroadcastResource
 	// goverter:map . Content
+	// goverter:map . Schedule | nilSchedule
 	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SmsBroadcastResource
 	// goverter:map . Content
+	// goverter:map . Schedule | nilSchedule
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
 	// A Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
@@ -541,7 +546,7 @@ type Converter interface {
 	// A Broadcast summary a write answers: its Revision is the ETag a later write names (ADR 0222).
 	// goverter:map Revision ETag | revisionETag
 	// goverter:map . Response | keepSummary
-	BroadcastSummarized(source externalapi.BroadcastSummary) externalapi.BroadcastSummaryHeaders
+	BroadcastSummarized(source *externalapi.BroadcastSummary) externalapi.BroadcastSummaryHeaders
 	// A Broadcast a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | broadcastLocation
@@ -676,6 +681,9 @@ type Converter interface {
 	// goverter:map Figures.ClickRate ClickRate
 	// goverter:map Figures.SkippedByReason SkippedByReason
 	// goverter:map Figures.WaitingByCause WaitingByCause
+	// goverter:map Due.FirstDueAt FirstDueAt
+	// goverter:map Due.LastDueAt LastDueAt
+	// goverter:map Due.NotYetDueCount NotYetDueCount
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	BroadcastReportToResource(source broadcasts.Report) externalapi.BroadcastReport
@@ -1594,6 +1602,42 @@ func nilImageURL(v *string) externalapi.NilImageUrl {
 	return externalapi.NewNilImageUrlFromPtr((*externalapi.ImageUrl)(v))
 }
 
+// nilSchedule is a Broadcast's schedule as the contract shows it (ADR 0157): its moment, or its local
+// time with the span it runs over, or null while it is not scheduled.
+func nilSchedule(b *ent.Broadcast) externalapi.NilBroadcastSchedule {
+	switch s := broadcasts.ScheduleOf(b).(type) {
+	case broadcasts.Moment:
+		return externalapi.NewNilBroadcastSchedule(externalapi.BroadcastSchedule{OneOf: externalapi.NewMomentScheduleBroadcastScheduleSum(externalapi.MomentSchedule{
+			Kind: externalapi.MomentScheduleKindMoment,
+			At:   externalapi.Timestamp(s.At),
+		})})
+	case broadcasts.LocalTime:
+		span, err := s.Span()
+		if err != nil {
+			// A stored schedule was written whole by Schedule: a time of another shape is a fault.
+			panic(fmt.Sprintf("broadcast %d: stored local time: %v", b.ID, err))
+		}
+		return externalapi.NewNilBroadcastSchedule(externalapi.BroadcastSchedule{OneOf: externalapi.NewLocalTimeScheduleBroadcastScheduleSum(externalapi.LocalTimeSchedule{
+			Kind:     externalapi.LocalTimeScheduleKindLocalTime,
+			Date:     s.Date.Midnight(),
+			Time:     externalapi.LocalTime(s.Time),
+			StartsAt: externalapi.Timestamp(span.Start),
+			EndsAt:   externalapi.Timestamp(span.End),
+		})})
+	case nil:
+		return externalapi.NilBroadcastSchedule{Null: true}
+	}
+	panic(fmt.Sprintf("broadcast %d: unknown schedule", b.ID))
+}
+
+// scheduleIn is what a request schedules a Broadcast by, as the module takes it.
+func scheduleIn(in externalapi.BroadcastScheduleInput) broadcasts.Schedule {
+	if l, ok := in.OneOf.GetLocalTimeScheduleInput(); ok {
+		return broadcasts.LocalTime{Date: localcalendar.DateOf(l.Date), Time: string(l.Time)}
+	}
+	return broadcasts.Moment{At: time.Time(in.OneOf.MomentScheduleInput.At)}
+}
+
 // nilTimestamp is a required time that may be null (the end of the period that runs now).
 func nilTimestamp(v *time.Time) externalapi.NilTimestamp {
 	return externalapi.NewNilTimestampFromPtr((*externalapi.Timestamp)(v))
@@ -2036,7 +2080,7 @@ func trackingDomainLocation(id externalapi.EntityId) string {
 }
 
 // keepSummary hands the summary on as the answer: goverter would copy its time fields one by one.
-func keepSummary(s externalapi.BroadcastSummary) externalapi.BroadcastSummary { return s }
+func keepSummary(s *externalapi.BroadcastSummary) externalapi.BroadcastSummary { return *s }
 
 // revisionETag is the ETag of the Revision a contract resource carries.
 func revisionETag(r externalapi.Revision) string { return etag.Of(int64(r)) }

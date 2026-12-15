@@ -303,6 +303,34 @@ func (_c *BroadcastCreate) SetNillableScheduledAt(v *time.Time) *BroadcastCreate
 	return _c
 }
 
+// SetLocalDate sets the "local_date" field.
+func (_c *BroadcastCreate) SetLocalDate(v time.Time) *BroadcastCreate {
+	_c.mutation.SetLocalDate(v)
+	return _c
+}
+
+// SetNillableLocalDate sets the "local_date" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableLocalDate(v *time.Time) *BroadcastCreate {
+	if v != nil {
+		_c.SetLocalDate(*v)
+	}
+	return _c
+}
+
+// SetLocalTime sets the "local_time" field.
+func (_c *BroadcastCreate) SetLocalTime(v string) *BroadcastCreate {
+	_c.mutation.SetLocalTime(v)
+	return _c
+}
+
+// SetNillableLocalTime sets the "local_time" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableLocalTime(v *string) *BroadcastCreate {
+	if v != nil {
+		_c.SetLocalTime(*v)
+	}
+	return _c
+}
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (_c *BroadcastCreate) SetSendingStartedAt(v time.Time) *BroadcastCreate {
 	_c.mutation.SetSendingStartedAt(v)
@@ -383,6 +411,34 @@ func (_c *BroadcastCreate) SetLastScheduledAt(v time.Time) *BroadcastCreate {
 func (_c *BroadcastCreate) SetNillableLastScheduledAt(v *time.Time) *BroadcastCreate {
 	if v != nil {
 		_c.SetLastScheduledAt(*v)
+	}
+	return _c
+}
+
+// SetFirstDueAt sets the "first_due_at" field.
+func (_c *BroadcastCreate) SetFirstDueAt(v time.Time) *BroadcastCreate {
+	_c.mutation.SetFirstDueAt(v)
+	return _c
+}
+
+// SetNillableFirstDueAt sets the "first_due_at" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableFirstDueAt(v *time.Time) *BroadcastCreate {
+	if v != nil {
+		_c.SetFirstDueAt(*v)
+	}
+	return _c
+}
+
+// SetLastDueAt sets the "last_due_at" field.
+func (_c *BroadcastCreate) SetLastDueAt(v time.Time) *BroadcastCreate {
+	_c.mutation.SetLastDueAt(v)
+	return _c
+}
+
+// SetNillableLastDueAt sets the "last_due_at" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableLastDueAt(v *time.Time) *BroadcastCreate {
+	if v != nil {
+		_c.SetLastDueAt(*v)
 	}
 	return _c
 }
@@ -521,6 +577,11 @@ func (_c *BroadcastCreate) check() error {
 			return &ValidationError{Name: "send_state", err: fmt.Errorf(`ent: validator failed for field "Broadcast.send_state": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.LocalTime(); ok {
+		if err := broadcast.LocalTimeValidator(v); err != nil {
+			return &ValidationError{Name: "local_time", err: fmt.Errorf(`ent: validator failed for field "Broadcast.local_time": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.HoldReason(); ok {
 		if err := broadcast.HoldReasonValidator(v); err != nil {
 			return &ValidationError{Name: "hold_reason", err: fmt.Errorf(`ent: validator failed for field "Broadcast.hold_reason": %w`, err)}
@@ -650,6 +711,14 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 		_spec.SetField(broadcast.FieldScheduledAt, field.TypeTime, value)
 		_node.ScheduledAt = &value
 	}
+	if value, ok := _c.mutation.LocalDate(); ok {
+		_spec.SetField(broadcast.FieldLocalDate, field.TypeTime, value)
+		_node.LocalDate = &value
+	}
+	if value, ok := _c.mutation.LocalTime(); ok {
+		_spec.SetField(broadcast.FieldLocalTime, field.TypeString, value)
+		_node.LocalTime = &value
+	}
 	if value, ok := _c.mutation.SendingStartedAt(); ok {
 		_spec.SetField(broadcast.FieldSendingStartedAt, field.TypeTime, value)
 		_node.SendingStartedAt = &value
@@ -673,6 +742,14 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LastScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldLastScheduledAt, field.TypeTime, value)
 		_node.LastScheduledAt = &value
+	}
+	if value, ok := _c.mutation.FirstDueAt(); ok {
+		_spec.SetField(broadcast.FieldFirstDueAt, field.TypeTime, value)
+		_node.FirstDueAt = &value
+	}
+	if value, ok := _c.mutation.LastDueAt(); ok {
+		_spec.SetField(broadcast.FieldLastDueAt, field.TypeTime, value)
+		_node.LastDueAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -1159,6 +1236,42 @@ func (u *BroadcastUpsert) ClearScheduledAt() *BroadcastUpsert {
 	return u
 }
 
+// SetLocalDate sets the "local_date" field.
+func (u *BroadcastUpsert) SetLocalDate(v time.Time) *BroadcastUpsert {
+	u.Set(broadcast.FieldLocalDate, v)
+	return u
+}
+
+// UpdateLocalDate sets the "local_date" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateLocalDate() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldLocalDate)
+	return u
+}
+
+// ClearLocalDate clears the value of the "local_date" field.
+func (u *BroadcastUpsert) ClearLocalDate() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldLocalDate)
+	return u
+}
+
+// SetLocalTime sets the "local_time" field.
+func (u *BroadcastUpsert) SetLocalTime(v string) *BroadcastUpsert {
+	u.Set(broadcast.FieldLocalTime, v)
+	return u
+}
+
+// UpdateLocalTime sets the "local_time" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateLocalTime() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldLocalTime)
+	return u
+}
+
+// ClearLocalTime clears the value of the "local_time" field.
+func (u *BroadcastUpsert) ClearLocalTime() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldLocalTime)
+	return u
+}
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (u *BroadcastUpsert) SetSendingStartedAt(v time.Time) *BroadcastUpsert {
 	u.Set(broadcast.FieldSendingStartedAt, v)
@@ -1264,6 +1377,42 @@ func (u *BroadcastUpsert) UpdateLastScheduledAt() *BroadcastUpsert {
 // ClearLastScheduledAt clears the value of the "last_scheduled_at" field.
 func (u *BroadcastUpsert) ClearLastScheduledAt() *BroadcastUpsert {
 	u.SetNull(broadcast.FieldLastScheduledAt)
+	return u
+}
+
+// SetFirstDueAt sets the "first_due_at" field.
+func (u *BroadcastUpsert) SetFirstDueAt(v time.Time) *BroadcastUpsert {
+	u.Set(broadcast.FieldFirstDueAt, v)
+	return u
+}
+
+// UpdateFirstDueAt sets the "first_due_at" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateFirstDueAt() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldFirstDueAt)
+	return u
+}
+
+// ClearFirstDueAt clears the value of the "first_due_at" field.
+func (u *BroadcastUpsert) ClearFirstDueAt() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldFirstDueAt)
+	return u
+}
+
+// SetLastDueAt sets the "last_due_at" field.
+func (u *BroadcastUpsert) SetLastDueAt(v time.Time) *BroadcastUpsert {
+	u.Set(broadcast.FieldLastDueAt, v)
+	return u
+}
+
+// UpdateLastDueAt sets the "last_due_at" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateLastDueAt() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldLastDueAt)
+	return u
+}
+
+// ClearLastDueAt clears the value of the "last_due_at" field.
+func (u *BroadcastUpsert) ClearLastDueAt() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldLastDueAt)
 	return u
 }
 
@@ -1751,6 +1900,48 @@ func (u *BroadcastUpsertOne) ClearScheduledAt() *BroadcastUpsertOne {
 	})
 }
 
+// SetLocalDate sets the "local_date" field.
+func (u *BroadcastUpsertOne) SetLocalDate(v time.Time) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetLocalDate(v)
+	})
+}
+
+// UpdateLocalDate sets the "local_date" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateLocalDate() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateLocalDate()
+	})
+}
+
+// ClearLocalDate clears the value of the "local_date" field.
+func (u *BroadcastUpsertOne) ClearLocalDate() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearLocalDate()
+	})
+}
+
+// SetLocalTime sets the "local_time" field.
+func (u *BroadcastUpsertOne) SetLocalTime(v string) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetLocalTime(v)
+	})
+}
+
+// UpdateLocalTime sets the "local_time" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateLocalTime() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateLocalTime()
+	})
+}
+
+// ClearLocalTime clears the value of the "local_time" field.
+func (u *BroadcastUpsertOne) ClearLocalTime() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearLocalTime()
+	})
+}
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (u *BroadcastUpsertOne) SetSendingStartedAt(v time.Time) *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
@@ -1874,6 +2065,48 @@ func (u *BroadcastUpsertOne) UpdateLastScheduledAt() *BroadcastUpsertOne {
 func (u *BroadcastUpsertOne) ClearLastScheduledAt() *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearLastScheduledAt()
+	})
+}
+
+// SetFirstDueAt sets the "first_due_at" field.
+func (u *BroadcastUpsertOne) SetFirstDueAt(v time.Time) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetFirstDueAt(v)
+	})
+}
+
+// UpdateFirstDueAt sets the "first_due_at" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateFirstDueAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateFirstDueAt()
+	})
+}
+
+// ClearFirstDueAt clears the value of the "first_due_at" field.
+func (u *BroadcastUpsertOne) ClearFirstDueAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearFirstDueAt()
+	})
+}
+
+// SetLastDueAt sets the "last_due_at" field.
+func (u *BroadcastUpsertOne) SetLastDueAt(v time.Time) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetLastDueAt(v)
+	})
+}
+
+// UpdateLastDueAt sets the "last_due_at" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateLastDueAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateLastDueAt()
+	})
+}
+
+// ClearLastDueAt clears the value of the "last_due_at" field.
+func (u *BroadcastUpsertOne) ClearLastDueAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearLastDueAt()
 	})
 }
 
@@ -2527,6 +2760,48 @@ func (u *BroadcastUpsertBulk) ClearScheduledAt() *BroadcastUpsertBulk {
 	})
 }
 
+// SetLocalDate sets the "local_date" field.
+func (u *BroadcastUpsertBulk) SetLocalDate(v time.Time) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetLocalDate(v)
+	})
+}
+
+// UpdateLocalDate sets the "local_date" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateLocalDate() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateLocalDate()
+	})
+}
+
+// ClearLocalDate clears the value of the "local_date" field.
+func (u *BroadcastUpsertBulk) ClearLocalDate() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearLocalDate()
+	})
+}
+
+// SetLocalTime sets the "local_time" field.
+func (u *BroadcastUpsertBulk) SetLocalTime(v string) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetLocalTime(v)
+	})
+}
+
+// UpdateLocalTime sets the "local_time" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateLocalTime() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateLocalTime()
+	})
+}
+
+// ClearLocalTime clears the value of the "local_time" field.
+func (u *BroadcastUpsertBulk) ClearLocalTime() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearLocalTime()
+	})
+}
+
 // SetSendingStartedAt sets the "sending_started_at" field.
 func (u *BroadcastUpsertBulk) SetSendingStartedAt(v time.Time) *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
@@ -2650,6 +2925,48 @@ func (u *BroadcastUpsertBulk) UpdateLastScheduledAt() *BroadcastUpsertBulk {
 func (u *BroadcastUpsertBulk) ClearLastScheduledAt() *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearLastScheduledAt()
+	})
+}
+
+// SetFirstDueAt sets the "first_due_at" field.
+func (u *BroadcastUpsertBulk) SetFirstDueAt(v time.Time) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetFirstDueAt(v)
+	})
+}
+
+// UpdateFirstDueAt sets the "first_due_at" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateFirstDueAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateFirstDueAt()
+	})
+}
+
+// ClearFirstDueAt clears the value of the "first_due_at" field.
+func (u *BroadcastUpsertBulk) ClearFirstDueAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearFirstDueAt()
+	})
+}
+
+// SetLastDueAt sets the "last_due_at" field.
+func (u *BroadcastUpsertBulk) SetLastDueAt(v time.Time) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetLastDueAt(v)
+	})
+}
+
+// UpdateLastDueAt sets the "last_due_at" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateLastDueAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateLastDueAt()
+	})
+}
+
+// ClearLastDueAt clears the value of the "last_due_at" field.
+func (u *BroadcastUpsertBulk) ClearLastDueAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearLastDueAt()
 	})
 }
 
