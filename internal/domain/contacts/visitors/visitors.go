@@ -22,7 +22,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -58,7 +59,7 @@ type CollectEventInput struct {
 var ErrVisitorIDRequired = validation.RefuseField(fieldname.VisitorID, "visitors: visitorId is required", i18n.ErrorsVisitorIdRequired)
 
 // VisitorID is the Visitor id raw names, trimmed: blank is ErrVisitorIDRequired, and one outside
-// the contract's bounds (bounds.VisitorID) is refused on visitorId. Every operation of the module
+// the contract's bounds (visitorbounds.ID) is refused on visitorId. Every operation of the module
 // reads a Visitor id through it; a caller that must refuse a blank one before anything else (an
 // Identify, before its token is read) asks it first.
 func VisitorID(raw string) (string, error) {
@@ -66,7 +67,7 @@ func VisitorID(raw string) (string, error) {
 	if id == "" {
 		return "", ErrVisitorIDRequired
 	}
-	if err := validation.Length(fieldname.VisitorID, id, bounds.VisitorIDMinLength, bounds.VisitorIDMaxLength); err != nil {
+	if err := validation.Length(fieldname.VisitorID, id, visitorbounds.IDMinLength, visitorbounds.IDMaxLength); err != nil {
 		return "", err
 	}
 	return id, nil
@@ -280,18 +281,18 @@ func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time)
 }
 
 // checkEvent refuses a collected event outside the contract's bounds: its visitor id (VisitorID), its action
-// (bounds.CollectEventAction) and its client event id when it has one (bounds.ClientEventID).
+// (visitorsbounds.CollectEventAction) and its client event id when it has one (visitorsbounds.ClientEventID).
 func checkEvent(evt CollectEventInput) error {
 	if _, err := VisitorID(evt.VisitorID); err != nil {
 		return err
 	}
-	if err := validation.Length(fieldname.Action, evt.Action, bounds.CollectEventActionMinLength, bounds.CollectEventActionMaxLength); err != nil {
+	if err := validation.Length(fieldname.Action, evt.Action, visitorsbounds.CollectEventActionMinLength, visitorsbounds.CollectEventActionMaxLength); err != nil {
 		return err
 	}
 	if evt.ClientEventID == "" {
 		return nil
 	}
-	return validation.Length(fieldname.ClientEventID, evt.ClientEventID, bounds.ClientEventIDMinLength, bounds.ClientEventIDMaxLength)
+	return validation.Length(fieldname.ClientEventID, evt.ClientEventID, visitorsbounds.ClientEventIDMinLength, visitorsbounds.ClientEventIDMaxLength)
 }
 
 // findOrCreateVisitor creates the Visitor visitorID seen now, or marks the one there seen now: one

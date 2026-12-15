@@ -45,7 +45,7 @@ const (
 //
 //nolint:gocyclo // one case per event type a Webhook endpoint receives, flat on purpose
 func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
-	newEvent, known := registry[name]
+	newEvent, known := current().lookup(name)
 	if !known {
 		return &CollectedEvent{
 			WorkspaceID: ws, ContactID: sampleContactID, VisitorID: "visitor-1", SubjectID: "customer-1",

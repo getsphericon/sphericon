@@ -26,7 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitoridentificationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -204,13 +204,13 @@ func (u *UseCase) linkIdentityOf(token string) (id messagetoken.LinkIdentity, ok
 }
 
 // checkBounds refuses the keys and the browser's guesses of an Identify that are longer than the
-// contract allows (bounds.IdentifyPhone, IdentifySubjectID, IdentifyTimeZone, IdentifyLocale).
+// contract allows (visitoridentificationbounds.IdentifyPhone, IdentifySubjectID, IdentifyTimeZone, IdentifyLocale).
 func checkBounds(input Input) error {
 	return validation.Fields(
-		validation.MaxLength(fieldname.Phone, lo.FromPtr(input.Phone), bounds.IdentifyPhoneMaxLength),
-		validation.MaxLength(fieldname.SubjectID, lo.FromPtr(input.SubjectID), bounds.IdentifySubjectIDMaxLength),
-		validation.MaxLength(fieldname.TimeZone, lo.FromPtr(input.TimeZone), bounds.IdentifyTimeZoneMaxLength),
-		validation.MaxLength(fieldname.Locale, lo.FromPtr(input.Locale), bounds.IdentifyLocaleMaxLength),
+		validation.MaxLength(fieldname.Phone, lo.FromPtr(input.Phone), visitoridentificationbounds.IdentifyPhoneMaxLength),
+		validation.MaxLength(fieldname.SubjectID, lo.FromPtr(input.SubjectID), visitoridentificationbounds.IdentifySubjectIDMaxLength),
+		validation.MaxLength(fieldname.TimeZone, lo.FromPtr(input.TimeZone), visitoridentificationbounds.IdentifyTimeZoneMaxLength),
+		validation.MaxLength(fieldname.Locale, lo.FromPtr(input.Locale), visitoridentificationbounds.IdentifyLocaleMaxLength),
 	)
 }
 

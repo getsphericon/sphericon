@@ -13,7 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/conditionbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -94,7 +95,7 @@ func decodeOrder(l entry) (node, error) {
 		if t.Times == nil {
 			return nil, errors.New("order count times is required")
 		}
-		if err := validation.Min(fieldname.Times, *t.Times, bounds.ConditionEventTimesMin); err != nil {
+		if err := validation.Min(fieldname.Times, *t.Times, conditionbounds.EventTimesMin); err != nil {
 			return nil, boundError{err}
 		}
 		if err := checkWindow(t.WithinDays); err != nil {
@@ -131,13 +132,13 @@ func decodeOrderRevenue(t storedOrder) (node, error) {
 	if t.Amount == nil {
 		return nil, errors.New("order revenue amount is required")
 	}
-	if err := validation.Min(fieldname.Amount, int(*t.Amount), bounds.ConditionRevenueAmountMin); err != nil {
+	if err := validation.Min(fieldname.Amount, int(*t.Amount), conditionbounds.RevenueAmountMin); err != nil {
 		return nil, boundError{err}
 	}
 	if t.Currency == nil {
 		return nil, errors.New("order revenue currency is required")
 	}
-	if err := validation.Pattern(fieldname.Currency, *t.Currency, bounds.CurrencyCodePattern); err != nil {
+	if err := validation.Pattern(fieldname.Currency, *t.Currency, workspacebounds.CurrencyCodePattern); err != nil {
 		return nil, boundError{err}
 	}
 	if err := checkWindow(t.WithinDays); err != nil {
@@ -158,7 +159,7 @@ func checkWindow(withinDays *int) error {
 	if withinDays == nil {
 		return nil
 	}
-	if err := validation.Min(fieldname.WithinDays, *withinDays, bounds.ConditionWithinDaysMin); err != nil {
+	if err := validation.Min(fieldname.WithinDays, *withinDays, conditionbounds.WithinDaysMin); err != nil {
 		return boundError{err}
 	}
 	return nil

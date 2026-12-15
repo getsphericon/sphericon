@@ -30,7 +30,7 @@ func (IdempotencyKey) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
 		field.Int64("api_token_id").Immutable(),
-		// The value the client chose; its length is the contract's bound (bounds.IdempotencyKey).
+		// The value the client chose; its length is the contract's bound (idempotencykeysbounds.IdempotencyKey).
 		field.String("key").
 			NotEmpty().
 			Immutable(),

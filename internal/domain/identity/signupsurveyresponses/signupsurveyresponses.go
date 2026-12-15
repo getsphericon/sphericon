@@ -21,7 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/signupsurveyresponsebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -130,7 +130,7 @@ func (a Answers) kept() (Answers, error) {
 			*q.text = nil
 			continue
 		}
-		if err := validation.MaxLength(q.field, text, bounds.SignupSurveyOtherMaxLength); err != nil {
+		if err := validation.MaxLength(q.field, text, signupsurveyresponsebounds.SignupSurveyOtherMaxLength); err != nil {
 			return Answers{}, err
 		}
 		*q.text = &text

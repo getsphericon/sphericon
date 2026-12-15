@@ -41,5 +41,5 @@ func (e *AttentionChange) EventID() string {
 	return hex.EncodeToString(sum[:])
 }
 
-// webhookOptIn marks the change as an event an endpoint receives only when its filter names it.
-func (*AttentionChange) webhookOptIn() {}
+// WebhookOptIn marks the change as an event an endpoint receives only when its filter names it.
+func (*AttentionChange) WebhookOptIn() {}

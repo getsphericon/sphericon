@@ -7,7 +7,7 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/signupsurveyresponsebounds"
 )
 
 // SignupSurveyResponse is one User's answers to the Sign-up survey: one row per User, created
@@ -39,8 +39,8 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Values("founder", "marketer", "developer", "product", "other").
 			Immutable(),
 		field.String("role_other_text").
-			MaxLen(bounds.SignupSurveyOtherMaxLength).
-			SchemaType(varchar(bounds.SignupSurveyOtherMaxLength)).
+			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
 			Immutable(),
@@ -48,8 +48,8 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Values("1", "2_10", "11_50", "51_200", "201_1000", "1000_plus", "other").
 			Immutable(),
 		field.String("company_size_other_text").
-			MaxLen(bounds.SignupSurveyOtherMaxLength).
-			SchemaType(varchar(bounds.SignupSurveyOtherMaxLength)).
+			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
 			Immutable(),
@@ -57,8 +57,8 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Values("broadcasts", "automations", "tracking", "contacts", "exploring", "other").
 			Immutable(),
 		field.String("main_goal_other_text").
-			MaxLen(bounds.SignupSurveyOtherMaxLength).
-			SchemaType(varchar(bounds.SignupSurveyOtherMaxLength)).
+			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
 			Immutable(),
@@ -68,8 +68,8 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.String("heard_from_other_text").
-			MaxLen(bounds.SignupSurveyOtherMaxLength).
-			SchemaType(varchar(bounds.SignupSurveyOtherMaxLength)).
+			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().
 			Nillable().
 			Immutable(),
