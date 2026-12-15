@@ -1,0 +1,82 @@
+package events_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+)
+
+// The registry the application builds is sound: no name repeats (an alias included) and every type
+// has what the bus requires of it.
+func TestEventRegistryOfTheAppIsSound(t *testing.T) {
+	require.NoError(t, app.EventRegistry().Validate())
+}
+
+// plain is an event with no Event row, no webhook and no policy.
+type plain struct{}
+
+func (*plain) EventName() string { return "plain" }
+func (*plain) EventVersion() int { return 1 }
+
+func newPlain() events.DomainEvent { return &plain{} }
+
+// optedIn is received by a Webhook endpoint when it names it, without the shape of its data.
+type optedIn struct{ plain }
+
+func (*optedIn) WebhookOptIn() {}
+
+func TestRegistryRefusesWhatTheBusCannotServe(t *testing.T) {
+	t.Run("a name registered twice", func(t *testing.T) {
+		r := events.NewRegistry()
+		r.Register("plain", newPlain)
+		r.Register("plain", newPlain)
+		require.ErrorContains(t, r.Validate(), `"plain" is registered twice`)
+	})
+	t.Run("an alias that is a registered name", func(t *testing.T) {
+		r := events.NewRegistry()
+		r.Register("plain", newPlain)
+		r.Register("other", newPlain)
+		r.Alias("other", "plain")
+		require.ErrorContains(t, r.Validate(), `"other" is registered twice`)
+	})
+	t.Run("an alias given twice", func(t *testing.T) {
+		r := events.NewRegistry()
+		r.Register("plain", newPlain)
+		r.Alias("old", "plain")
+		r.Alias("old", "plain")
+		require.ErrorContains(t, r.Validate(), `alias "old" is registered twice`)
+	})
+	t.Run("an alias of a name that is not registered", func(t *testing.T) {
+		r := events.NewRegistry()
+		r.Alias("old", "missing")
+		require.ErrorContains(t, r.Validate(), `"missing", which is not registered`)
+	})
+	t.Run("a type a Webhook endpoint receives without a webhook shape", func(t *testing.T) {
+		r := events.NewRegistry()
+		r.Register("opted_in", func() events.DomainEvent { return &optedIn{} })
+		require.ErrorContains(t, r.Validate(), "no WebhookShape")
+	})
+	t.Run("a sound registry", func(t *testing.T) {
+		r := events.NewRegistry()
+		r.Register("plain", newPlain)
+		r.Alias("old", "plain")
+		require.NoError(t, r.Validate())
+	})
+}
+
+func TestRegistryDecodesARenamedEventUnderItsOldName(t *testing.T) {
+	r := events.NewRegistry()
+	r.Register("plain", newPlain)
+	r.Alias("old", "plain")
+
+	ev, err := r.Decode(events.Envelope{Name: "old", Data: []byte("{}")})
+	require.NoError(t, err)
+	require.IsType(t, &plain{}, ev)
+
+	_, err = r.Decode(events.Envelope{Name: "unknown", Data: []byte("{}")})
+	require.ErrorContains(t, err, `unknown event "unknown"`)
+	require.Equal(t, []string{"plain"}, r.Names(), "an alias is not a name of its own")
+}
