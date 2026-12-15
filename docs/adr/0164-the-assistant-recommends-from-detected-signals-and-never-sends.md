@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [1467, 2737, 2802, 2803]
+build: [2805]
 ---
 
 # The assistant recommends from detected signals and never sends
