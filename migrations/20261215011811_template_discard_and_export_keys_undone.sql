@@ -9,6 +9,8 @@ ALTER TABLE "outbound_messages" DROP CONSTRAINT "outbound_messages_automation_ru
 DELETE FROM "email_templates" WHERE "discarded_at" IS NOT NULL;
 -- modify "email_templates" table
 ALTER TABLE "email_templates" DROP COLUMN "discarded_at";
+-- the template.discard audit action is gone: what it recorded was the deletion of a Template
+UPDATE "audit_entries" SET "action" = 'template.delete' WHERE "action" = 'template.discard';
 
 -- +goose Down
 -- reverse: modify "outbound_messages" table

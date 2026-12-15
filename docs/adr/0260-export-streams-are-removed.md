@@ -30,7 +30,8 @@ The Export streams are removed, with everything that existed only for them:
   opened for an update outside one;
 - the exported-row rules of ADR 0246: the keys of `contact_tags` to Tags, of `events.contact_id`
   and of `outbound_messages.contact_id`, `automation_run_id` and `template_id` are back to
-  `CASCADE` and `SET NULL`, and a Tag and a Template are deleted again, not discarded.
+  `CASCADE` and `SET NULL`, a Tag is deleted without touching the Contacts that carried it, and a
+  Template is deleted again, not discarded.
 
 What is kept:
 
