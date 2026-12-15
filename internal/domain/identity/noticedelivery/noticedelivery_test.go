@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -253,9 +254,9 @@ func TestATrackingHostThatDidNotFallBackTellsNobody(t *testing.T) {
 func TestADisabledEndpointNoticeStatesTheFailuresAndTheWindowOfItsEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	publish(t, env, &events.WebhookEndpointDisabled{
+	publish(t, env, &orchestrationevents.WebhookEndpointDisabled{
 		WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, Origin: "https://hooks.example.com",
-		Reason: events.WebhookDisabledPersistentFailure, Failures: 7, Window: 45 * time.Minute,
+		Reason: orchestrationevents.WebhookDisabledPersistentFailure, Failures: 7, Window: 45 * time.Minute,
 	})
 
 	msgs := env.SystemMail.Messages()
@@ -270,9 +271,9 @@ func TestADisabledEndpointNoticeStatesTheFailuresAndTheWindowOfItsEvent(t *testi
 func TestADisabledEndpointNoticeOfAVersion1EventIsSentWithoutTheNumbers(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	publish(t, env, &events.WebhookEndpointDisabled{
+	publish(t, env, &orchestrationevents.WebhookEndpointDisabled{
 		WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, Origin: "https://hooks.example.com",
-		Reason: events.WebhookDisabledPersistentFailure,
+		Reason: orchestrationevents.WebhookDisabledPersistentFailure,
 	})
 
 	msgs := env.SystemMail.Messages()

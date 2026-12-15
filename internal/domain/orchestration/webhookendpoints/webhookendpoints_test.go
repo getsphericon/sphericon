@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -509,9 +510,9 @@ func newRecordingOf(t *testing.T, workspace, endpointID int64) *recording {
 
 // disabled are the endpoints the delivery turned off, as it published them: what the owners are
 // told of.
-func (r *recording) disabled() []*events.WebhookEndpointDisabled {
+func (r *recording) disabled() []*orchestrationevents.WebhookEndpointDisabled {
 	r.t.Helper()
-	return testhelper.Queued[*events.WebhookEndpointDisabled](r.t, r.env, events.NameWebhookEndpointDisabled)
+	return testhelper.Queued[*orchestrationevents.WebhookEndpointDisabled](r.t, r.env, orchestrationevents.NameWebhookEndpointDisabled)
 }
 
 func (r *recording) scope() *ent.Scoped { return r.env.DB.Scoped(r.workspace) }
@@ -600,11 +601,11 @@ func TestRecordDeliveryDisablesOnGoneAndTellsTheOwnersOnce(t *testing.T) {
 	assert.Equal(t, webhookendpoint.DisabledReasonGone, *e.DisabledReason)
 
 	published := r.disabled()
-	endpointIDs := lo.Map(published, func(event *events.WebhookEndpointDisabled, _ int) int64 { return event.EndpointID })
+	endpointIDs := lo.Map(published, func(event *orchestrationevents.WebhookEndpointDisabled, _ int) int64 { return event.EndpointID })
 	require.Equal(t, []int64{fixtures.WebhookHookedLeakyID}, endpointIDs)
 	assert.EqualValues(t, fixtures.HookedID, published[0].WorkspaceID)
 	assert.Equal(t, "https://hooked.example.com", published[0].Origin, "the path and the query may carry a secret")
-	assert.Equal(t, events.WebhookDisabledGone, published[0].Reason)
+	assert.Equal(t, orchestrationevents.WebhookDisabledGone, published[0].Reason)
 	sent := r.env.SystemMail.Messages()
 	recipients := lo.Map(sent, func(mail messaging.EmailMessage, _ int) string { return mail.To })
 	require.Equal(t, []string{fixtures.HookedOwnerEmail}, recipients)
@@ -666,9 +667,9 @@ func TestRecordDeliveryDisablesWhenTheRunReachedTheCountAndTheWindow(t *testing.
 	require.NotNil(t, e.DisabledReason)
 	assert.Equal(t, webhookendpoint.DisabledReasonPersistentFailure, *e.DisabledReason)
 	published := r.disabled()
-	endpointIDs := lo.Map(published, func(event *events.WebhookEndpointDisabled, _ int) int64 { return event.EndpointID })
+	endpointIDs := lo.Map(published, func(event *orchestrationevents.WebhookEndpointDisabled, _ int) int64 { return event.EndpointID })
 	require.Equal(t, []int64{fixtures.WebhookOrWebhooksAtTheWindowID}, endpointIDs)
-	assert.Equal(t, events.WebhookDisabledPersistentFailure, published[0].Reason)
+	assert.Equal(t, orchestrationevents.WebhookDisabledPersistentFailure, published[0].Reason)
 	assert.Equal(t, webhookendpoints.DisableFailures, published[0].Failures, "the run that disables, as it was then")
 	assert.Equal(t, webhookendpoints.DisableWindow, published[0].Window)
 }

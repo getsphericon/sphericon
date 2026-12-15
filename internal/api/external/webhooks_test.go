@@ -13,7 +13,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -26,7 +26,7 @@ func TestExternalWebhooksCRUD(t *testing.T) {
 	hook, err := c.WebhooksGet(ctx, externalapi.WebhooksGetParams{ID: entityIDString(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.Response.URL)
-	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.EmailClicked, events.NameAttentionResolved}, hook.Response.EventTypes)
+	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.EmailClicked, orchestrationevents.NameAttentionResolved}, hook.Response.EventTypes)
 
 	_, err = c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "not-a-url"}, externalapi.WebhooksCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

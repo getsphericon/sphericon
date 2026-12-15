@@ -8,7 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -38,7 +38,7 @@ func TestAMissingPostalAddressDeliversTheWorkspace(t *testing.T) {
 	firstObservation := clock.Now()
 
 	deliveries := tick()
-	opened := deliveryFor(t, deliveries, events.NameAttentionOpened, "postalAddressMissing", testhelper.ID(fixtures.JcPostlessObservedID))
+	opened := deliveryFor(t, deliveries, orchestrationevents.NameAttentionOpened, "postalAddressMissing", testhelper.ID(fixtures.JcPostlessObservedID))
 	require.Equal(t, "workspace", opened.Data.Object.Type)
 	require.Equal(t, firstObservation, opened.Data.StartedAt)
 	require.Nil(t, opened.Data.ResolvedAt)
@@ -48,7 +48,7 @@ func TestAMissingPostalAddressDeliversTheWorkspace(t *testing.T) {
 	savePostalAddress(t, env, postaladdress.Address{Country: "US", Line1: "100 Market Street", Locality: "Springfield", Region: "IL", PostalCode: "62701"})
 	clock.Advance(time.Minute)
 	deliveries = tick()
-	resolved := deliveryFor(t, deliveries, events.NameAttentionResolved, "postalAddressMissing", testhelper.ID(fixtures.JcPostlessObservedID))
+	resolved := deliveryFor(t, deliveries, orchestrationevents.NameAttentionResolved, "postalAddressMissing", testhelper.ID(fixtures.JcPostlessObservedID))
 	require.Equal(t, opened.Data.Object, resolved.Data.Object)
 	require.Equal(t, firstObservation, resolved.Data.StartedAt)
 	require.Equal(t, new(clock.Now()), resolved.Data.ResolvedAt)
@@ -62,7 +62,7 @@ func TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun(t *testing
 
 	deliveries := tick()
 
-	opened := deliveryFor(t, deliveries, events.NameAttentionOpened, "postalAddressMissing", testhelper.ID(fixtures.JcPostlessObservedID))
+	opened := deliveryFor(t, deliveries, orchestrationevents.NameAttentionOpened, "postalAddressMissing", testhelper.ID(fixtures.JcPostlessObservedID))
 	require.Equal(t, "workspace", opened.Data.Object.Type)
 	require.Empty(t, tick())
 }

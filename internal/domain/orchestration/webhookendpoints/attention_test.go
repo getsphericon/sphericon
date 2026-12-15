@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -56,7 +57,7 @@ func (r *recording) subscribeToAttention() {
 	id := int64(fixtures.WebhookAttentionLossSecondID)
 	// test writes: restoring the subscription is the operation under test: the callers assert no resolution is reported after the loss
 	_, err := r.mod.Update(ctx, r.scope(), id, webhookendpoints.UpdateInput{
-		Revision: new(testhelper.WebhookRevisionIn(ctx, r.t, r.scope(), id)), EventTypes: patch.Set([]string{events.NameAttentionResolved}),
+		Revision: new(testhelper.WebhookRevisionIn(ctx, r.t, r.scope(), id)), EventTypes: patch.Set([]string{orchestrationevents.NameAttentionResolved}),
 	})
 	require.NoError(r.t, err)
 }
@@ -103,7 +104,7 @@ func TestAttentionObservationAfterLosingAnEndpoint(t *testing.T) {
 			require.NoError(t, tc.lose(r))
 			r.subscribeToAttention()
 			r.observeAttention()
-			resolutions := testhelper.Queued[*events.AttentionChange](t, r.env, events.NameAttentionResolved)
+			resolutions := testhelper.Queued[*orchestrationevents.AttentionChange](t, r.env, orchestrationevents.NameAttentionResolved)
 			assert.Empty(t, resolutions)
 		})
 	}
@@ -114,7 +115,7 @@ func TestAnotherSubscriberKeepsTheObservedAttentionItems(t *testing.T) {
 	r.subscribeToAttention()
 	require.NoError(t, r.mod.Delete(t.Context(), r.scope(), r.endpoint().ID))
 	r.observeAttention()
-	changes := testhelper.Queued[*events.AttentionChange](t, r.env, events.NameAttentionResolved)
+	changes := testhelper.Queued[*orchestrationevents.AttentionChange](t, r.env, orchestrationevents.NameAttentionResolved)
 	resolvedIDs := make([]string, 0, len(changes))
 	for _, change := range changes {
 		resolvedIDs = append(resolvedIDs, change.ObjectID)

@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -193,9 +194,9 @@ func issuerOf(ev events.DomainEvent) issuer {
 			return u.toOwners(ctx, e.WorkspaceID, i18n.EmailTrackingDomainRetiredGoneSubject, i18n.EmailTrackingDomainRetiredGoneBody,
 				map[string]any{"Host": e.Host, "Target": u.cfg.TrackingTarget})
 		}
-	case *events.WebhookEndpointDisabled:
+	case *orchestrationevents.WebhookEndpointDisabled:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.webhookDisabled(ctx, e) }
-	case *events.NotifyQueued:
+	case *orchestrationevents.NotifyQueued:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.notify(ctx, e) }
 	}
 	return nil
@@ -518,9 +519,9 @@ func (u *Module) suspended(ctx context.Context, e *identityevents.WorkspaceSuspe
 
 // disabledReasons words why the delivery disabled a Webhook endpoint. An Owner disabling one is
 // told nothing.
-var disabledReasons = map[events.WebhookDisabledReason]i18n.ID{
-	events.WebhookDisabledGone:              i18n.EmailWebhookDisabledReasonGone,
-	events.WebhookDisabledPersistentFailure: i18n.EmailWebhookDisabledReasonPersistentFailure,
+var disabledReasons = map[orchestrationevents.WebhookDisabledReason]i18n.ID{
+	orchestrationevents.WebhookDisabledGone:              i18n.EmailWebhookDisabledReasonGone,
+	orchestrationevents.WebhookDisabledPersistentFailure: i18n.EmailWebhookDisabledReasonPersistentFailure,
 }
 
 // abuseWarning is the Abuse warning, an event of the Enterprise Edition's detector (ee/insightevents,
@@ -547,7 +548,7 @@ func (u *Module) abuseWarned(ctx context.Context, e abuseWarning) ([]Notice, err
 
 // webhookDisabled tells a Workspace's Owners that the delivery disabled one of its Webhook
 // endpoints, and why.
-func (u *Module) webhookDisabled(ctx context.Context, e *events.WebhookEndpointDisabled) ([]Notice, error) {
+func (u *Module) webhookDisabled(ctx context.Context, e *orchestrationevents.WebhookEndpointDisabled) ([]Notice, error) {
 	ws, err := u.workspace(ctx, e.WorkspaceID)
 	if err != nil {
 		return nil, err
@@ -559,7 +560,7 @@ func (u *Module) webhookDisabled(ctx context.Context, e *events.WebhookEndpointD
 		"Window":     e.Window.String(),
 	}
 	reason := disabledReasons[e.Reason]
-	if e.Reason == events.WebhookDisabledPersistentFailure && !e.Measured() {
+	if e.Reason == orchestrationevents.WebhookDisabledPersistentFailure && !e.Measured() {
 		reason = i18n.EmailWebhookDisabledReasonPersistentFailureUnmeasured
 	}
 	data["Reason"] = i18n.T(reason, data)
@@ -618,7 +619,7 @@ func (u *Module) emailChanged(ctx context.Context, e *identityevents.EmailChange
 // names the Workspace and the Rule or Automation and no Contact value; the body is the frame (the
 // source, the Contact as the Notify worded it, a link to the Contact) and the author's text, which
 // the Notify rendered with every Contact-supplied value inert.
-func (u *Module) notify(ctx context.Context, e *events.NotifyQueued) ([]Notice, error) {
+func (u *Module) notify(ctx context.Context, e *orchestrationevents.NotifyQueued) ([]Notice, error) {
 	ws, err := u.workspace(ctx, e.WorkspaceID)
 	if err != nil {
 		return nil, err
@@ -630,9 +631,9 @@ func (u *Module) notify(ctx context.Context, e *events.NotifyQueued) ([]Notice, 
 	}
 	var subject, body i18n.ID
 	switch e.Source {
-	case events.NotifySourceRule:
+	case orchestrationevents.NotifySourceRule:
 		subject, body = i18n.EmailNotifyRuleSubject, i18n.EmailNotifyRuleBody
-	case events.NotifySourceAutomation:
+	case orchestrationevents.NotifySourceAutomation:
 		subject, body = i18n.EmailNotifyAutomationSubject, i18n.EmailNotifyAutomationBody
 	default:
 		return nil, fmt.Errorf("notice: the notify in workspace %d has the source %q", e.WorkspaceID, e.Source)

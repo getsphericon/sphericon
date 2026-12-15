@@ -1,4 +1,4 @@
-package events
+package orchestrationevents
 
 // NameNotifyQueued names the event of a Notify that queued a Notice about a Contact to chosen Members (ADR 0125).
 const NameNotifyQueued = "notify.queued"

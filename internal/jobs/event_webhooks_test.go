@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -37,7 +38,7 @@ func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.
 		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: []byte(`{"action":"` + name + `"}`)}
 		ev, err := events.Decode(env)
 		require.NoError(t, err, name)
-		reachesEndpoints := !events.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, events.NameAttentionOpened, events.NameAttentionResolved}, name)
+		reachesEndpoints := !events.IsUnprojected(name) || slices.Contains([]string{events.NameAuditEntry, orchestrationevents.NameAttentionOpened, orchestrationevents.NameAttentionResolved}, name)
 		handed := webhooks.Wants(events.PublishedOf(env, ev))
 		assert.Equal(t, reachesEndpoints, handed, "%s: only live Events and opt-in changes leave through an endpoint", name)
 	}
@@ -180,7 +181,7 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	env := testhelper.Setup(t)
 	start := env.FixturesNow().UTC().Truncate(time.Second)
 	resolved := start.Add(time.Minute)
-	change := events.AttentionChange{
+	change := orchestrationevents.AttentionChange{
 		WorkspaceID: fixtures.PacedID, Kind: "workspaceSuspended", ObjectType: "workspace",
 		ObjectID: testhelper.ID(fixtures.PacedID), StartedAt: start,
 	}

@@ -133,7 +133,7 @@ refuses the opposite order.
 domain events (ADR 0101), as the Notices are, and a use case because it composes the Instance setting
 (`instancestates`, the top context), the User and the Internal Contact (`users`, `contacts`) and the Event
 intake (`eventrecording`), none of which owns it. The modules that own the facts publish them as ordinary
-events in the transaction of the change: `events.WorkspaceCreated` (`memberships`),
+events in the transaction of the change: `identityevents.WorkspaceCreated` (`memberships`),
 `events.SendingDomainVerified` (`sendingdomains`), `events.AutomationCreated` and
 `events.AutomationPublished` (`automations`), `events.BroadcastCreated` and
 `events.BroadcastSendingStarted` (`broadcasts`, from the entry action of the lifecycle table on `sending`),

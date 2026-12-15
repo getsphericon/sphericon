@@ -50,14 +50,12 @@ type Sample struct {
 
 // WebhookSampled is an optional capability of an event a Webhook endpoint receives: it fills itself
 // as the sample event of its type, with every field set (SampleWebhook), so a context's events
-// carry their own samples. An event without it is built by the cases of sampleEvent.
+// carry their own samples. An event without it is a customer's own.
 type WebhookSampled interface {
 	WebhookSample(s Sample) DomainEvent
 }
 
 // sampleEvent is an event of the type name with every field set, the way the type sets it.
-//
-//nolint:gocyclo // one case per event type a Webhook endpoint receives, flat on purpose
 func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 	newEvent, known := current().lookup(name)
 	if !known {
@@ -73,27 +71,18 @@ func sampleEvent(ws int64, name string, at time.Time) DomainEvent {
 	if own, ok := sampled.(WebhookSampled); ok {
 		return own.WebhookSample(Sample{WorkspaceID: ws, Name: name, At: at, Step: step})
 	}
-	switch ev := sampled.(type) {
-	case *AttentionChange:
-		*ev = AttentionChange{
-			WorkspaceID: ws, Kind: AttentionBroadcastHeld, ObjectType: AttentionObjectBroadcast,
-			ObjectID: "2001", StartedAt: at.Add(-time.Hour),
-		}
-		if name == NameAttentionResolved {
-			ev.ResolvedAt = &at
-		}
-		return ev
-	case *AuditEntry:
-		*ev = AuditEntry{
-			WorkspaceID: ws,
-			Actor: Actor{Kind: ActorUser, ID: "1", Name: "Ada", Credential: Credential{
-				Kind: CredentialPersonalToken, TokenID: "1", TokenName: "CI",
-			}},
-			Action: ActionWorkspaceUpdate, TargetType: workspace.Label, TargetID: strconv.FormatInt(ws, 10), TargetName: "Example",
-			Diff:      map[string]any{"name": map[string]any{DiffTo: "Example"}},
-			RequestID: "request-1", IP: "192.0.2.1", UserAgent: "example/1.0",
-		}
-		return ev
-	}
 	return &CollectedEvent{WorkspaceID: ws, ContactID: SampleContactID, Action: name, Properties: map[string]any{}, OccurredAt: at}
+}
+
+// WebhookSample is a sample Audit entry, a test delivery's (WebhookSampled).
+func (*AuditEntry) WebhookSample(s Sample) DomainEvent {
+	return &AuditEntry{
+		WorkspaceID: s.WorkspaceID,
+		Actor: Actor{Kind: ActorUser, ID: "1", Name: "Ada", Credential: Credential{
+			Kind: CredentialPersonalToken, TokenID: "1", TokenName: "CI",
+		}},
+		Action: ActionWorkspaceUpdate, TargetType: workspace.Label, TargetID: strconv.FormatInt(s.WorkspaceID, 10), TargetName: "Example",
+		Diff:      map[string]any{"name": map[string]any{DiffTo: "Example"}},
+		RequestID: "request-1", IP: "192.0.2.1", UserAgent: "example/1.0",
+	}
 }

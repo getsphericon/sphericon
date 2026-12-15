@@ -77,25 +77,6 @@ func (e *CollectedEvent) visitorNamespaceOrNull() *visitornamespace.Namespace {
 	return new(cmp.Or(e.VisitorNamespace, visitornamespace.Tracker))
 }
 
-type attentionObjectData struct {
-	Type AttentionObjectType `json:"type"`
-	ID   string              `json:"id"`
-}
-
-type attentionData struct {
-	Kind       AttentionKind       `json:"kind"`
-	Object     attentionObjectData `json:"object"`
-	StartedAt  time.Time           `json:"startedAt"`
-	ResolvedAt *time.Time          `json:"resolvedAt"`
-}
-
-func (e *AttentionChange) WebhookShape() any {
-	return attentionData{
-		Kind: e.Kind, Object: attentionObjectData{Type: e.ObjectType, ID: e.ObjectID},
-		StartedAt: e.StartedAt, ResolvedAt: e.ResolvedAt,
-	}
-}
-
 type auditActorData struct {
 	Kind string  `json:"kind"`
 	ID   *string `json:"id"`

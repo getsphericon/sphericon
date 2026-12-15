@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 )
 
 // Observe compares the current report with the prior observation under the same lock that
@@ -43,9 +44,9 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 	var blocked []webhookendpoints.BlockedItem
 	// aboutWorkspace adds a blocked item whose object is the Workspace itself: its standing, or a
 	// missing postal address (ADR 0209). A zero start is the first observation's.
-	aboutWorkspace := func(kind events.AttentionKind, start time.Time) {
+	aboutWorkspace := func(kind orchestrationevents.AttentionKind, start time.Time) {
 		blocked = append(blocked, webhookendpoints.BlockedItem{
-			Kind: kind, ObjectType: events.AttentionObjectWorkspace,
+			Kind: kind, ObjectType: orchestrationevents.AttentionObjectWorkspace,
 			ObjectID: strconv.FormatInt(s.WorkspaceID(), 10), StartedAt: start,
 		})
 	}
@@ -55,14 +56,14 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 		}
 		start := lo.FromPtr(item.Since)
 		if item.Kind == KindPostalAddressMissing {
-			aboutWorkspace(events.AttentionKind(item.Kind), start)
+			aboutWorkspace(orchestrationevents.AttentionKind(item.Kind), start)
 			continue
 		}
 		if item.Subject == nil {
 			return nil, fmt.Errorf("blocked attention item %s has no subject", item.Kind)
 		}
 		blocked = append(blocked, webhookendpoints.BlockedItem{
-			Kind: events.AttentionKind(item.Kind), ObjectType: events.AttentionObjectType(item.Subject.Type),
+			Kind: orchestrationevents.AttentionKind(item.Kind), ObjectType: orchestrationevents.AttentionObjectType(item.Subject.Type),
 			ObjectID: strconv.FormatInt(item.Subject.ID, 10), StartedAt: start,
 		})
 	}
@@ -71,10 +72,10 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 		return nil, err
 	}
 	if standing.SuspendedAt != nil {
-		aboutWorkspace(events.AttentionWorkspaceSuspended, *standing.SuspendedAt)
+		aboutWorkspace(orchestrationevents.AttentionWorkspaceSuspended, *standing.SuspendedAt)
 	}
 	if start := standing.StaffSince(); !start.IsZero() {
-		aboutWorkspace(events.AttentionStaffHold, start)
+		aboutWorkspace(orchestrationevents.AttentionStaffHold, start)
 	}
 	return blocked, nil
 }

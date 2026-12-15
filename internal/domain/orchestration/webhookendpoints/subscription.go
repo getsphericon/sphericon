@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 )
 
 // The rules of a delivery are the endpoint's (ADR 0107): which endpoints an event goes to, and
@@ -48,8 +49,8 @@ func receives(filter []string, name string) bool {
 func AttentionSubscriber() predicate.WebhookEndpoint {
 	return webhookendpoint.And(webhookendpoint.DisabledAtIsNil(), func(s *sql.Selector) {
 		s.Where(sql.Or(
-			sqljson.ValueContains(webhookendpoint.FieldEventTypes, events.NameAttentionOpened),
-			sqljson.ValueContains(webhookendpoint.FieldEventTypes, events.NameAttentionResolved),
+			sqljson.ValueContains(webhookendpoint.FieldEventTypes, orchestrationevents.NameAttentionOpened),
+			sqljson.ValueContains(webhookendpoint.FieldEventTypes, orchestrationevents.NameAttentionResolved),
 		))
 	})
 }

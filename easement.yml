@@ -659,6 +659,18 @@ components:
   # names no catalogue and a new message leaves it, and the 146 packages above it, as they were (ADR 0263).
   # The packages beside it (eventintake, and events/eventlogpage below it) wear the refusals and the pages the bus does not.
   bus: { in: internal/infra/events, except: [internal/infra/events/eventlogpage] }
+  # The domain event types of the contexts (ADR 0263): one package per context under the bus's
+  # directory (contactevents, identityevents, orchestrationevents, sendingevents), each holding the
+  # types its context publishes, their webhook shapes and samples. The bus imports none of them, they
+  # import the bus and the vocabulary, and none another (internal/infra/events's deps_test holds that, since a component of siblings needs a placeholder easement's `isolated` takes only for a whole segment); the packages that
+  # publish or read an event import the one of its context.
+  event-types:
+    in:
+      - internal/infra/events/contactevents
+      - internal/infra/events/identityevents
+      - internal/infra/events/orchestrationevents
+      - internal/infra/events/sendingevents
+    priority: 1
   # The generated ent client: a component so the kernel can name it (kernel: must_not_depend_on); to
   # everyone else it stays open (common).
   ent: { in: ent }
@@ -789,6 +801,8 @@ layers:
   - domain-identity-base
   # The Enterprise Edition's event types, which only an Enterprise domain module and the wiring import.
   - ee-events
+  # The core's event types, which the bus below them does not import.
+  - event-types
   # The infrastructure and the kernel.
   - infra-unchecked
   - infra
@@ -902,6 +916,8 @@ rules:
     must_not_depend_on:
       - name: catalogues
         because: the bus imports no catalogue (ADR 0263); `events.ErrRejected` is a plain error, and internal/infra/eventintake words it. A new message or error code must not rebuild the bus and the packages above it
+      - name: event-types
+        because: the bus names no event type but AuditEntry and CollectedEvent (ADR 0263); a context's events import the bus and register themselves through the registry the composition root builds, so a new event rebuilds its context's package and its readers, not the packages that use only the machinery
     because: the bus is infrastructure (ADR 0102) that imports no catalogue (ADR 0263)
   kernel-bounds:
     may_depend_on: []
@@ -948,6 +964,9 @@ rules:
     because: the Edition builds the Enterprise modules and their surfaces on the core, never on the open surfaces' handlers
   ee-runner:
     because: the Enterprise job runner receives a job and calls an Enterprise module or use case (review rule 5, ADR 0111), never a surface, the Edition or the core's runner
+  event-types:
+    may_depend_on: [bus, vocabulary]
+    because: a context's event types are plain structs over the bus's interfaces and the vocabulary (ADR 0263); they import no other context's events, no domain module and no catalogue, so a message or another context's event never rebuilds them
   ee-events:
     because: an Enterprise event type is a plain struct over the bus's registry; it imports the infrastructure and the kernel, and a Notice reads it through an interface the core declares, so no core module imports it
   ee-licensekey:
@@ -1058,6 +1077,14 @@ examples:
     to: internal/domain/contacts/contacts/bounds.go
     expect: rejected
     because: the bus imports no domain module
+  - from: internal/infra/events/bus.go
+    to: internal/infra/events/contactevents/contacts.go
+    expect: rejected
+    because: the bus names no event type but AuditEntry and CollectedEvent (ADR 0263); a context's events import the bus, never the other way round
+  - from: internal/domain/contacts/contacts/bounds.go
+    to: internal/infra/events/contactevents/contacts.go
+    expect: allowed
+    because: a module publishes and reads the events of its context through their package (ADR 0263)
   - from: internal/domain/contacts/contacts/bounds.go
     external: github.com/samber/do/v2
     expect: rejected

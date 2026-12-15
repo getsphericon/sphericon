@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -62,7 +62,7 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 	clock.Advance(time.Minute)
 	opened := tick()
 	objectID := testhelper.ID(fixtures.SendingDomainJtAttnDomainID)
-	d := deliveryFor(t, opened, events.NameAttentionOpened, "sendingDomainVerificationLost", objectID)
+	d := deliveryFor(t, opened, orchestrationevents.NameAttentionOpened, "sendingDomainVerificationLost", objectID)
 	require.Equal(t, "sendingDomain", d.Data.Object.Type)
 	require.Equal(t, sourceStart, d.Data.StartedAt)
 	require.Nil(t, d.Data.ResolvedAt)
@@ -71,7 +71,7 @@ func TestAttentionReceiverSeesDomainLossAndRecovery(t *testing.T) {
 	recheck()
 	clock.Advance(time.Minute)
 	resolved := tick()
-	resolution := deliveryFor(t, resolved, events.NameAttentionResolved, "sendingDomainVerificationLost", objectID)
+	resolution := deliveryFor(t, resolved, orchestrationevents.NameAttentionResolved, "sendingDomainVerificationLost", objectID)
 	require.NotEqual(t, d.ID, resolution.ID)
 	require.Equal(t, d.Data.Object, resolution.Data.Object)
 	require.Equal(t, sourceStart, resolution.Data.StartedAt)
@@ -103,7 +103,7 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 			require.Equal(t, at, d.Data.ResolvedAt)
 		}
 	}
-	check(events.NameAttentionOpened, nil)
+	check(orchestrationevents.NameAttentionOpened, nil)
 	require.Empty(t, tick())
 	id := int64(fixtures.IntegrationJtAttnHeldRelayID)
 	// test writes: enabling the relay Integration is the transition under test: the held Broadcast then goes out through it and both attention items resolve
@@ -113,7 +113,7 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	err = env.SendBroadcastThrough(t, newMod(env, resolvingTo(&fakeSender{})), fixtures.BroadcastJtAttnHeldID)
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
-	check(events.NameAttentionResolved, new(clock.Now()))
+	check(orchestrationevents.NameAttentionResolved, new(clock.Now()))
 }
 
 func TestSendCapSpendingAndFailedBroadcastAgingAreSilentAtReceiver(t *testing.T) {

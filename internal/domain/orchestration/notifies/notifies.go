@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/notifiesbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -182,7 +183,7 @@ type request struct {
 	source    source
 	contactID int64
 	// kind and name say what ran, for the Notice's frame.
-	kind events.NotifySource
+	kind orchestrationevents.NotifySource
 	name string
 	// variables are the merge tags bound besides the Contact's.
 	variables     map[string]any
@@ -216,7 +217,7 @@ func (m *Module) ForRule(ctx context.Context, s *ent.Scoped, in RuleNotify) (Out
 				conflict: []string{notify.FieldWorkspaceID, notify.FieldFiringID, notify.FieldActionIndex},
 				find:     []predicate.Notify{notify.FiringID(in.FiringID), notify.ActionIndex(in.ActionIndex)},
 			},
-			contactID: in.ContactID, kind: events.NotifySourceRule, name: in.RuleName,
+			contactID: in.ContactID, kind: orchestrationevents.NotifySourceRule, name: in.RuleName,
 			variables: outboundmessages.EventVariables(in.EventAction, in.EventProperties), membershipIDs: in.MembershipIDs, text: in.Text,
 		})
 		return err
@@ -237,7 +238,7 @@ func (m *Module) ForStep(ctx context.Context, ts *ent.Scoped, in StepNotify) (Ou
 			conflict: []string{notify.FieldWorkspaceID, notify.FieldRunID, notify.FieldStepID},
 			find:     []predicate.Notify{notify.RunID(in.RunID), notify.StepID(in.StepID)},
 		},
-		contactID: in.ContactID, kind: events.NotifySourceAutomation, name: in.AutomationName,
+		contactID: in.ContactID, kind: orchestrationevents.NotifySourceAutomation, name: in.AutomationName,
 		variables: in.Variables, membershipIDs: in.MembershipIDs, text: in.Text,
 	})
 }
@@ -325,7 +326,7 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcom
 	if raced != nil {
 		return outcomeOf(raced), nil
 	}
-	err = m.bus.PublishIn(ctx, ts, &events.NotifyQueued{
+	err = m.bus.PublishIn(ctx, ts, &orchestrationevents.NotifyQueued{
 		WorkspaceID: ts.WorkspaceID(), ContactID: contact.ID, Source: in.kind, SourceName: in.name,
 		ContactLabel: contactLabel(contact), MembershipIDs: members, Text: strings.TrimSpace(text),
 	})

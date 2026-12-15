@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -169,7 +170,7 @@ func (m *Module) deliveryWrites(ts *ent.Scoped, pub events.Publisher, before *en
 			if err != nil {
 				return false, err
 			}
-			err = pub.Publish(ctx, &events.WebhookEndpointDisabled{
+			err = pub.Publish(ctx, &orchestrationevents.WebhookEndpointDisabled{
 				WorkspaceID: before.WorkspaceID, EndpointID: before.ID,
 				Origin: originOf(before.URL), Reason: publishedReasons[change.Reason],
 				Failures: DisableFailures, Window: DisableWindow,
@@ -180,9 +181,9 @@ func (m *Module) deliveryWrites(ts *ent.Scoped, pub events.Publisher, before *en
 }
 
 // publishedReasons is the reason a disabled endpoint's event names for each the delivery sets.
-var publishedReasons = map[webhookendpoint.DisabledReason]events.WebhookDisabledReason{
-	webhookendpoint.DisabledReasonGone:              events.WebhookDisabledGone,
-	webhookendpoint.DisabledReasonPersistentFailure: events.WebhookDisabledPersistentFailure,
+var publishedReasons = map[webhookendpoint.DisabledReason]orchestrationevents.WebhookDisabledReason{
+	webhookendpoint.DisabledReasonGone:              orchestrationevents.WebhookDisabledGone,
+	webhookendpoint.DisabledReasonPersistentFailure: orchestrationevents.WebhookDisabledPersistentFailure,
 }
 
 // originOf keeps scheme and host of an endpoint URL for a mail: path and query may carry a secret.
