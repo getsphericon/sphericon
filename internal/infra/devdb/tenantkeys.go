@@ -7,7 +7,7 @@ import (
 	atlas "ariga.io/atlas/sql/schema"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/vocabulary/tablecolumn"
 )
 
 // idColumn is the primary key ent gives every table.
@@ -33,13 +33,13 @@ const idColumn = "id"
 // A table is Workspace-owned when the manifest of kinds says its entity is (ent.Kinds: it takes
 // WorkspaceMixin), so a table whose workspace_id is declared outside the mixin (the event journal,
 // the tracking host change log) keeps its keys as they are, and so do the keys to workspaces.
-func tenantKeys(s *atlas.Schema, owners []schema.OwnerKeyColumns) (map[string]atlas.ReferenceOption, error) {
+func tenantKeys(s *atlas.Schema, owners []tablecolumn.OwnerKey) (map[string]atlas.ReferenceOption, error) {
 	owned := workspaceOwnedTables()
 	workspaceOwned := func(t *atlas.Table) (*atlas.Column, bool) {
 		if t == nil || !owned[t.Name] {
 			return nil, false
 		}
-		return t.Column(schema.WorkspaceColumn)
+		return t.Column(tablecolumn.Workspace)
 	}
 	setNull := map[string]atlas.ReferenceOption{}
 	parents := map[*atlas.Table]bool{}
@@ -73,7 +73,7 @@ func tenantKeys(s *atlas.Schema, owners []schema.OwnerKeyColumns) (map[string]at
 		}
 	}
 	for p := range parents {
-		ws, _ := p.Column(schema.WorkspaceColumn)
+		ws, _ := p.Column(tablecolumn.Workspace)
 		id, _ := p.Column(idColumn)
 		p.AddIndexes(atlas.NewUniqueIndex(p.Name+"_workspace_id_id").AddColumns(ws, id))
 	}
@@ -94,14 +94,14 @@ const maxIdentifier = 63
 // (workspace_id, its owner, id), taking the delete action of the Workspace key, and the unique key
 // the child needs. An optional edge's Workspace key is SET NULL (child), and so is its owner key:
 // it clears only its own column.
-func ownerKey(s *atlas.Schema, o schema.OwnerKeyColumns, setNull map[string]atlas.ReferenceOption) error {
+func ownerKey(s *atlas.Schema, o tablecolumn.OwnerKey, setNull map[string]atlas.ReferenceOption) error {
 	table, ok := s.Table(o.Table)
 	if !ok {
 		return fmt.Errorf("owner key on %s.%s: the table is not in the schema", o.Table, o.Field)
 	}
 	var workspaceKey *atlas.ForeignKey
 	for _, fk := range table.ForeignKeys {
-		if len(fk.Columns) == 2 && fk.Columns[0].Name == schema.WorkspaceColumn && fk.Columns[1].Name == o.Field {
+		if len(fk.Columns) == 2 && fk.Columns[0].Name == tablecolumn.Workspace && fk.Columns[1].Name == o.Field {
 			workspaceKey = fk
 		}
 	}
@@ -109,12 +109,12 @@ func ownerKey(s *atlas.Schema, o schema.OwnerKeyColumns, setNull map[string]atla
 		return fmt.Errorf("owner key on %s.%s: the column has no composite Workspace key to sit beside", o.Table, o.Field)
 	}
 	child := workspaceKey.RefTable
-	ws, _ := table.Column(schema.WorkspaceColumn)
+	ws, _ := table.Column(tablecolumn.Workspace)
 	owner, ok := table.Column(o.Owner)
 	if !ok {
 		return fmt.Errorf("owner key on %s.%s: %s has no column %s", o.Table, o.Field, o.Table, o.Owner)
 	}
-	childWS, _ := child.Column(schema.WorkspaceColumn)
+	childWS, _ := child.Column(tablecolumn.Workspace)
 	childOwner, ok := child.Column(o.ChildOwner)
 	if !ok {
 		return fmt.Errorf("owner key on %s.%s: %s has no column %s", o.Table, o.Field, child.Name, o.ChildOwner)

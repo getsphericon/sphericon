@@ -2,7 +2,10 @@
 
 package ent
 
-import "github.com/getsphericon/sphericon/ent/schema"
+import (
+	"github.com/getsphericon/sphericon/ent/schema"
+	"github.com/getsphericon/sphericon/internal/vocabulary/tablecolumn"
+)
 
 // Kind is what ent/schema makes of an entity (schema.Kind, which internal/entgen classifies), and
 // its table.
@@ -135,7 +138,7 @@ var Kinds = map[string]Kind{
 
 // OwnerKeys are the owner keys of the schema: internal/infra/devdb writes them beside the Workspace
 // keys.
-var OwnerKeys = []schema.OwnerKeyColumns{
+var OwnerKeys = []tablecolumn.OwnerKey{
 	{Table: "automation_runs", Field: "version_id", Owner: "automation_id", Child: "automation_versions", ChildOwner: "automation_id"},
 	{Table: "outbound_messages", Field: "broadcast_recipient_id", Owner: "broadcast_id", Child: "broadcast_recipients", ChildOwner: "broadcast_id"},
 	{Table: "outbound_messages", Field: "automation_run_id", Owner: "automation_id", Child: "automation_runs", ChildOwner: "automation_id"},

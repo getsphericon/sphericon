@@ -7,9 +7,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 )
 
 // The date scheduler's cursor of an Automation (ADR 0126) is a machine (ADR 0109): its position is
@@ -85,7 +85,7 @@ func moveCursor(ctx context.Context, s *ent.Scoped, id int64, move string, from,
 
 // The unique constraint of the cursor (ADR 0106): no client can break it.
 var _ = db.Declare(
-	db.Fault(schema.OccurrenceCursorIndex,
+	db.Fault(automationindex.OccurrenceCursor,
 		"an Automation's cursor is created with ON CONFLICT DO NOTHING on this index, then moved by its machine"),
 	db.Fault("automation_occurrence_cursors_automation_id_key",
 		"the Automation's one cursor, the same key as the Workspace's index"),

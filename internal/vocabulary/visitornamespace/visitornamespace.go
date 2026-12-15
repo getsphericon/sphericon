@@ -17,6 +17,10 @@ const (
 	Rudderstack Namespace = "rudderstack"
 )
 
+// VisitorIndex is the unique index of a Visitor per Workspace, Event source (or none) and id,
+// which ent/schema declares and the Visitors module names as a fault (ADR 0106).
+const VisitorIndex = "visitors_workspace_event_source_visitor_id"
+
 // OfPlatform is the namespace of the Visitors of an Event source of platform, whose word it is.
 func OfPlatform(platform string) Namespace { return Namespace(platform) }
 

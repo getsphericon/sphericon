@@ -8,15 +8,10 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
-
-// CapturedHeader is one header line of a Captured message, in the order it was built.
-type CapturedHeader struct {
-	Name  string `json:"name"`
-	Value string `json:"value"`
-}
 
 // CapturedMessage is a message a Test inbox kept instead of sending it out (ADR 0058): the
 // one place the rendered content of a send lives, since an Outbound message holds none. It is
@@ -86,7 +81,7 @@ func (CapturedMessage) Fields() []ent.Field {
 		field.Text("text").
 			Immutable(),
 		// The header lines the message would carry on the wire, in order.
-		field.JSON("headers", []CapturedHeader{}).
+		field.JSON("headers", []capturedheader.Header{}).
 			Immutable(),
 		// The URLs of the links of the HTML part, in order, tracker links as the recipient would get them.
 		field.JSON("links", []string{}).

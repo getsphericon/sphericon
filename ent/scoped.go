@@ -76,7 +76,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
@@ -99,6 +98,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
@@ -21830,7 +21830,7 @@ func (x *CapturedMessageScopedCreate) SetText(v string) *CapturedMessageScopedCr
 const RoleOf_CapturedMessageScopedCreate_SetText = RoleStep
 
 // SetHeaders sets the "headers" field.
-func (x *CapturedMessageScopedCreate) SetHeaders(v []schema.CapturedHeader) *CapturedMessageScopedCreate {
+func (x *CapturedMessageScopedCreate) SetHeaders(v []capturedheader.Header) *CapturedMessageScopedCreate {
 	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetHeaders(v) })
 	return x
 }

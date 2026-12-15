@@ -6,7 +6,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -36,13 +35,13 @@ const (
 )
 
 // IsConsentFact selects the consent Events (systemevent.ConsentFactActions) by the text of
-// schema.ConsentFactEventPredicate, the one the partial indexes on their email and phone are
+// systemevent.ConsentFactPredicate, the one the partial indexes on their email and phone are
 // declared with, so a read of a Destination's consent Events can always use them.
 func IsConsentFact() predicate.Event {
 	return predicate.Event(func(s *sql.Selector) {
 		// raw sql: the text of the partial indexes' WHERE, so the planner can use them; an ent
 		// predicate binds the actions as parameters, which a cached generic plan cannot match to it.
-		s.Where(sql.P(func(b *sql.Builder) { b.WriteString(schema.ConsentFactEventPredicate) }))
+		s.Where(sql.P(func(b *sql.Builder) { b.WriteString(systemevent.ConsentFactPredicate) }))
 	})
 }
 

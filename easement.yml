@@ -644,6 +644,15 @@ components:
   # The generated ent client: a component so the kernel can name it (kernel: must_not_depend_on); to
   # everyone else it stays open (common).
   ent: { in: ent }
+  # The schema's description of the tables (ADR 0102): the generated client is built from it, and
+  # only ent, which is built from it, and the generator that reads it (internal/entgen, in `tools`)
+  # import it. A module reaches a table through the client, and a constant the schema and a module
+  # share (an index's name, a conflict predicate, a stored type) lives in the vocabulary, which both read.
+  ent-schema:
+    in: ent/schema
+    priority: 1
+    allow_importers: [ent, tools]
+    because: only ent imports ent/schema, the schema's description of the tables (ADR 0102); a module or an API resource reaches a table through the generated client and its own types, and a constant it shares with the schema (an index's name, a predicate, a stored type) lives in the vocabulary, which ent/schema reads from there
   # The generated ogen packages of the API surfaces, which only the drivers, the wiring and the
   # Enterprise Edition import, and the Telemetry contract's client, which the Telemetry report of
   # the Instance state (instancestates) uses. `layers` puts the surfaces' packages above the use
@@ -876,13 +885,17 @@ rules:
     # doc names, suppressed at its line.
     because: the kernel sits above only the vocabulary (ADR 0102, ADR 0253); it imports nothing of ours outside internal/kernel and internal/vocabulary, so every tier can use it
   ent:
-    may_depend_on: []
+    may_depend_on:
+      - name: ent-schema
+        because: the client is generated from the schema, and its runtime and manifest of kinds read it (ADR 0102); no other package imports it
     must_not_depend_on:
       - name: kernel
         because: ent stores the vocabulary's types and reads the bounds; a kernel package would rebuild it, and the 186 packages above it, with every new message, field name or error code (ADR 0253)
     because: the ent schema reads its Go types from the vocabulary and its bounds from the packages of internal/kernel/bounds of the columns it sizes, and the endpoint URL rule of a Webhook endpoint from internal/infra/webhook; it knows no domain module
   tools:
-    may_depend_on: []
+    may_depend_on:
+      - name: ent-schema
+        because: internal/entgen reads the schema's mixins and annotations to classify every entity and check the schema against the rules of generation, which only it does
     because: a tool package reads files and contracts, never the application's modules; what it needs from the application is the kernel
   testsupport:
     may_depend_on: []
@@ -958,6 +971,15 @@ examples:
     to: internal/usecase/contacterasure/contacterasure.go
     expect: allowed
     because: a driver calls a use case
+  # The schema (ADR 0102).
+  - from: internal/domain/contacts/visitors/visitors.go
+    to: ent/schema/visitor.go
+    expect: rejected
+    because: only ent imports ent/schema; a module reaches a table through the generated client
+  - from: ent/runtime.go
+    to: ent/schema/visitor.go
+    expect: allowed
+    because: the client is generated from the schema and its runtime reads it
   # Unchecked operations (ADR 0110).
   - from: internal/api/site/access.go
     to: internal/domain/contacts/contacts/contactsunchecked/contactsunchecked.go

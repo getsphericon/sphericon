@@ -4,11 +4,11 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
 // Review is what a Schedule or a Send of a Broadcast would approve (ADR 0132): every author of a
@@ -103,6 +103,6 @@ func (m *Module) approve(ctx context.Context, ts *ent.Scoped, id int64) error {
 
 // The unique constraint of the Broadcast's authors (ADR 0106): no client can break it.
 var _ = db.Declare(
-	db.Fault(schema.AuthorsUnapprovedIndex("Broadcast"),
-		schema.AuthorsUnapprovedFault),
+	db.Fault(authortable.UnapprovedIndex("Broadcast"),
+		authortable.UnapprovedFault),
 )

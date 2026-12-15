@@ -14,9 +14,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
 // Author is who wrote a change to an authored object (ADR 0132): a User in the app, an API token
@@ -365,8 +365,8 @@ func (s *Scoped) recordAuthorAutomation(ctx context.Context, a Author, id int64)
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
 		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
-		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
-		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
+		// is SQL; authortable.UnapprovedWhere is the index's own predicate, so the target is it.
+		OnConflictColumnsWhere(sql.ExprP(authortable.UnapprovedWhere),
 			automationauthor.FieldWorkspaceID, automationauthor.FieldAutomationID, automationauthor.FieldKind,
 			automationauthor.FieldUserID, automationauthor.FieldTokenID).
 		Update(func(u *AutomationAuthorScopedUpsert) {
@@ -456,8 +456,8 @@ func (s *Scoped) recordAuthorBroadcast(ctx context.Context, a Author, id int64) 
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
 		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
-		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
-		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
+		// is SQL; authortable.UnapprovedWhere is the index's own predicate, so the target is it.
+		OnConflictColumnsWhere(sql.ExprP(authortable.UnapprovedWhere),
 			broadcastauthor.FieldWorkspaceID, broadcastauthor.FieldBroadcastID, broadcastauthor.FieldKind,
 			broadcastauthor.FieldUserID, broadcastauthor.FieldTokenID).
 		Update(func(u *BroadcastAuthorScopedUpsert) {
@@ -547,8 +547,8 @@ func (s *Scoped) recordAuthorEmailTemplate(ctx context.Context, a Author, id int
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
 		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
-		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
-		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
+		// is SQL; authortable.UnapprovedWhere is the index's own predicate, so the target is it.
+		OnConflictColumnsWhere(sql.ExprP(authortable.UnapprovedWhere),
 			emailtemplateauthor.FieldWorkspaceID, emailtemplateauthor.FieldEmailTemplateID, emailtemplateauthor.FieldKind,
 			emailtemplateauthor.FieldUserID, emailtemplateauthor.FieldTokenID).
 		Update(func(u *EmailTemplateAuthorScopedUpsert) {
@@ -638,8 +638,8 @@ func (s *Scoped) recordAuthorRule(ctx context.Context, a Author, id int64) error
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
 		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
-		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
-		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
+		// is SQL; authortable.UnapprovedWhere is the index's own predicate, so the target is it.
+		OnConflictColumnsWhere(sql.ExprP(authortable.UnapprovedWhere),
 			ruleauthor.FieldWorkspaceID, ruleauthor.FieldRuleID, ruleauthor.FieldKind,
 			ruleauthor.FieldUserID, ruleauthor.FieldTokenID).
 		Update(func(u *RuleAuthorScopedUpsert) {
@@ -729,8 +729,8 @@ func (s *Scoped) recordAuthorSegment(ctx context.Context, a Author, id int64) er
 		SetNillableClientName(snapshot(a.ClientName)).
 		SetNillableClientHost(snapshot(a.ClientHost)).
 		// raw sql: ent names a conflict target by its columns only, and the partial index's WHERE
-		// is SQL; schema.AuthorsUnapprovedWhere is the index's own predicate, so the target is it.
-		OnConflictColumnsWhere(sql.ExprP(schema.AuthorsUnapprovedWhere),
+		// is SQL; authortable.UnapprovedWhere is the index's own predicate, so the target is it.
+		OnConflictColumnsWhere(sql.ExprP(authortable.UnapprovedWhere),
 			segmentauthor.FieldWorkspaceID, segmentauthor.FieldSegmentID, segmentauthor.FieldKind,
 			segmentauthor.FieldUserID, segmentauthor.FieldTokenID).
 		Update(func(u *SegmentAuthorScopedUpsert) {

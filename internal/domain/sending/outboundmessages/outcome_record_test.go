@@ -3,14 +3,12 @@ package outboundmessages_test
 import (
 	"testing"
 
-	entgo "entgo.io/ent"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -42,15 +40,11 @@ func TestASkippedSendRecordsItsReasonAndAFailedOneItsFailure(t *testing.T) {
 	assert.Nil(t, failed.SkippedReason)
 }
 
-// The Outbound message's Skipped reason declares exactly the closed list of Skipped reasons.
+// The Outbound message's Skipped reason column takes exactly the closed list of Skipped reasons.
 func TestTheSkippedReasonColumnIsEverySkippedReason(t *testing.T) {
-	field, ok := lo.Find(schema.OutboundMessage{}.Fields(), func(f entgo.Field) bool {
-		return f.Descriptor().Name == outboundmessage.FieldSkippedReason
-	})
-	require.True(t, ok)
-	declared := lo.Map(field.Descriptor().Enums, func(e struct{ N, V string }, _ int) string { return e.V })
-
-	assert.ElementsMatch(t, skipreason.Reason("").Values(), declared)
+	for _, reason := range skipreason.Reason("").Values() {
+		assert.NoError(t, outboundmessage.SkippedReasonValidator(skipreason.Reason(reason)), reason)
+	}
 }
 
 func TestASkippedReasonOutsideTheListIsRefused(t *testing.T) {

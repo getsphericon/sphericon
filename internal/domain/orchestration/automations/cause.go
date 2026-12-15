@@ -9,8 +9,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
@@ -41,7 +41,7 @@ type byEvent struct{ sourceID string }
 type byFiring struct{ firingID int64 }
 
 // byOccurrence is an occurrence of a date Trigger: it enrolls once per Automation and Contact, and
-// records one deciding skipped entry and one `send_locked` one (schema.OccurrenceSkipWhere).
+// records one deciding skipped entry and one `send_locked` one (automationindex.OccurrenceSkipWhere).
 type byOccurrence struct{ occurrence datetrigger.Occurrence }
 
 // byStep is an Enroll step (ADR 0125) of an Enrollment: it enrolls once per Automation, enrolling
@@ -180,9 +180,9 @@ func begunBy(ctx context.Context, s *ent.Scoped, firings *rules.Firings, run *en
 // occurrence for the reason is written on, as the schema declares it: the one of `send_locked`, or
 // the one of the reasons that decide the occurrence.
 func occurrenceSkipIndexOf(reason automationskippedentry.Reason) *sql.Predicate {
-	where := schema.OccurrenceSkipWhere
+	where := automationindex.OccurrenceSkipWhere
 	if reason == automationskippedentry.ReasonSendLocked {
-		where = schema.OccurrenceSendLockedWhere
+		where = automationindex.OccurrenceSendLockedWhere
 	}
 	// raw sql: Postgres infers a partial index from the ON CONFLICT predicate only when that
 	// predicate implies the index's, which a bound argument never does once the statement runs on a

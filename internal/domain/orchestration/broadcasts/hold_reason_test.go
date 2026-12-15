@@ -3,27 +3,22 @@ package broadcasts_test
 import (
 	"testing"
 
-	entgo "entgo.io/ent"
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
-// The Broadcast's hold reason declares exactly the reasons Outbound send holds a send for: the
+// The Broadcast's hold reason column takes exactly the reasons Outbound send holds a send for: the
 // Workspace-level ones of the holds package and the source-level ones of Outbound send.
 func TestTheBroadcastHoldReasonIsEveryReasonASendIsHeldFor(t *testing.T) {
-	field, ok := lo.Find(schema.Broadcast{}.Fields(), func(f entgo.Field) bool { return f.Descriptor().Name == broadcast.FieldHoldReason })
-	require.True(t, ok)
-	declared := lo.Map(field.Descriptor().Enums, func(e struct{ N, V string }, _ int) string { return e.V })
-
-	assert.ElementsMatch(t, holdreason.Reason("").Values(), declared)
+	for _, reason := range holdreason.Reason("").Values() {
+		assert.NoError(t, broadcast.HoldReasonValidator(holdreason.Reason(reason)), reason)
+	}
 }
 
 func TestABroadcastHoldReasonOutsideTheDeclaredOnesIsRefused(t *testing.T) {

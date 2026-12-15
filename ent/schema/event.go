@@ -1,7 +1,6 @@
 package schema
 
 import (
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -16,13 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
-
-// ConsentFactEventPredicate selects the consent Events (systemevent.ConsentFactActions) a
-// Destination's Consent history is read from (ADR 0141). It is the single source of truth for the
-// partial indexes on their email and phone below and for the history's read
-// (internal/infra/events.IsConsentFact), so the read can always use them.
-var ConsentFactEventPredicate = "action IN ('" +
-	strings.Join(systemevent.ConsentFactActions, "', '") + "')"
 
 type Event struct {
 	ent.Schema
@@ -218,9 +210,9 @@ func (Event) Indexes() []ent.Index {
 		// names one of its addresses or phones, whoever's it was, read on each load of its page.
 		// Partial: the consent Events are few beside the opens and clicks that carry an email too.
 		index.Fields("workspace_id", "email").
-			Annotations(entsql.IndexWhere(ConsentFactEventPredicate)),
+			Annotations(entsql.IndexWhere(systemevent.ConsentFactPredicate)),
 		index.Fields("workspace_id", "phone").
-			Annotations(entsql.IndexWhere(ConsentFactEventPredicate)),
+			Annotations(entsql.IndexWhere(systemevent.ConsentFactPredicate)),
 		// Backs stitching anonymous events onto a Contact at Identify time, by the Visitor's key
 		// (the Event source or none, the id), and the Event source's foreign key.
 		index.Fields("workspace_id", "event_source_id", "visitor_id"),

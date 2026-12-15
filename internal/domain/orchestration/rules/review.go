@@ -4,9 +4,9 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
 // Review is what a Publish of a Rule would approve (versioneddefinition.Review, ADR 0132): its
@@ -30,6 +30,6 @@ func approvalOf(m *Module) *versioneddefinition.Approval[ent.Rule, ent.RuleVersi
 
 // The unique constraint of the Rule's authors (ADR 0106): no client can break it.
 var _ = db.Declare(
-	db.Fault(schema.AuthorsUnapprovedIndex("Rule"),
-		schema.AuthorsUnapprovedFault),
+	db.Fault(authortable.UnapprovedIndex("Rule"),
+		authortable.UnapprovedFault),
 )
