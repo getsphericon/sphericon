@@ -742,51 +742,51 @@ url = "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.0/ag
 url_api = "https://api.github.com/repos/vercel-labs/agent-browser/releases/assets/793079885"
 
 [[tools.air]]
-version = "1.67.5"
+version = "1.67.6"
 backend = "aqua:air-verse/air"
 specifiers = ["latest"]
 
 [tools.air."platforms.linux-arm64"]
-checksum = "sha256:e1fb2e773bd6730e61b3d0c195d078ac85f9c5e48aebe05a2f4427e4c57846a2"
+checksum = "sha256:3108d992e90890d1cd1dc59a78162b4f03a7c0d0e3b2a01d48b53eeeabe1e87c"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841890223"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875179075"
 
 [tools.air."platforms.linux-arm64-musl"]
-checksum = "sha256:e1fb2e773bd6730e61b3d0c195d078ac85f9c5e48aebe05a2f4427e4c57846a2"
+checksum = "sha256:3108d992e90890d1cd1dc59a78162b4f03a7c0d0e3b2a01d48b53eeeabe1e87c"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841890223"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875179075"
 
 [tools.air."platforms.linux-x64"]
-checksum = "sha256:dff4e9803574ac4c2244ff813278e38479235878fdbcd67affa902f71ca747f9"
+checksum = "sha256:1f8e5c61929326e74b938828ea33ace87a78b30f00605e35f199c8755858cca3"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841889924"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875178843"
 
 [tools.air."platforms.linux-x64-musl"]
-checksum = "sha256:dff4e9803574ac4c2244ff813278e38479235878fdbcd67affa902f71ca747f9"
+checksum = "sha256:1f8e5c61929326e74b938828ea33ace87a78b30f00605e35f199c8755858cca3"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841889924"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875178843"
 
 [tools.air."platforms.macos-arm64"]
-checksum = "sha256:680df049afb883ea69675fa595e09171cc0f1882b0404fbcebe279757a2ec85b"
+checksum = "sha256:0618d8d3b803be5e1069903a572fa9752bfe82779fc562eadbb274d5a84ff3b3"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841889928"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875178837"
 
 [tools.air."platforms.macos-x64"]
-checksum = "sha256:41b70eb7eb8520f2bcbdb41637bb67dbfe2565156028752344a1d37ed48e7878"
+checksum = "sha256:7e1fac9d1e6aa4aaea400fd7768799aa02b113e3ce35f883380f1b5547f8ab7d"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841889920"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875179133"
 
 [tools.air."platforms.windows-x64"]
-checksum = "sha256:122b8e6180e18e07b2753c1f901d394630351eb90f75e67798ddefced8b1f1f6"
+checksum = "sha256:56f8d5ead00071bdcec0a98ff897f7aa98ece070d25d1881df1fd38333cb668c"
 checksum_source = "mise-versions"
-url = "https://github.com/air-verse/air/releases/download/v1.67.5/air_1.67.5_windows_amd64.tar.gz"
-url_api = "https://api.github.com/repos/air-verse/air/releases/assets/841890273"
+url = "https://github.com/air-verse/air/releases/download/v1.67.6/air_1.67.6_windows_amd64.tar.gz"
+url_api = "https://api.github.com/repos/air-verse/air/releases/assets/875178847"
 
 [[tools."aqua:boyter/scc"]]
 version = "4.1.0"
@@ -1818,49 +1818,49 @@ checksum = "sha256:56b351ee3ef3a6a545d36b5047afc862975eee3cf9d23f713ff1666570b92
 url = "https://github.com/trailofbits/skills/archive/c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5.tar.gz"
 
 [[tools.jactionlint]]
-version = "2.7.1"
+version = "2.7.2"
 backend = "packslip:github.com/jdx/jactionlint"
 specifiers = ["latest"]
 
 [tools.jactionlint."platforms.linux-arm64"]
-checksum = "sha256:a299fff0ccb1aafe4b34ad28912ba0325a45f712ead9cff7ed1a833f3ba78f74"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.1/jactionlint_2.7.1_linux_arm64.tar.gz"
+checksum = "sha256:f12a21e1cee09c399eb74be4f949c046efe8a4662af872e2ef95e432611eaf0f"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_linux_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/jactionlint/.github/workflows/release.yaml"
 repository_ids = { repository = "1404951382" }
 
 [tools.jactionlint."platforms.linux-arm64-musl"]
-checksum = "sha256:a299fff0ccb1aafe4b34ad28912ba0325a45f712ead9cff7ed1a833f3ba78f74"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.1/jactionlint_2.7.1_linux_arm64.tar.gz"
+checksum = "sha256:f12a21e1cee09c399eb74be4f949c046efe8a4662af872e2ef95e432611eaf0f"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_linux_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/jactionlint/.github/workflows/release.yaml"
 repository_ids = { repository = "1404951382" }
 
 [tools.jactionlint."platforms.linux-x64"]
-checksum = "sha256:4aea8bb6a67b0a08820d6990a9abcede410ceff0b357d51ae6c854840a53fdbb"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.1/jactionlint_2.7.1_linux_amd64.tar.gz"
+checksum = "sha256:6b5a37621126f35ff232f1f05fe1967e737e54365f1e76dd57a6016df1dd55fa"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_linux_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/jactionlint/.github/workflows/release.yaml"
 repository_ids = { repository = "1404951382" }
 
 [tools.jactionlint."platforms.linux-x64-musl"]
-checksum = "sha256:4aea8bb6a67b0a08820d6990a9abcede410ceff0b357d51ae6c854840a53fdbb"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.1/jactionlint_2.7.1_linux_amd64.tar.gz"
+checksum = "sha256:6b5a37621126f35ff232f1f05fe1967e737e54365f1e76dd57a6016df1dd55fa"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_linux_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/jactionlint/.github/workflows/release.yaml"
 repository_ids = { repository = "1404951382" }
 
 [tools.jactionlint."platforms.macos-arm64"]
-checksum = "sha256:963e891df3b04f4144ce1add18fcb3e7d54d2b56c9d8f2f4546eaadd29960bd7"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.1/jactionlint_2.7.1_darwin_arm64.tar.gz"
+checksum = "sha256:f7bc3de68558806d455a986b453a5c8a00181320199aff81e1888b2baddb6f08"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_darwin_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/jactionlint/.github/workflows/release.yaml"
 repository_ids = { repository = "1404951382" }
 
 [tools.jactionlint."platforms.macos-x64"]
-checksum = "sha256:4da430868f461f8bff338bf2abadbbae1b7efe2b69113df2cd8f2c01c3fbcdd8"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.1/jactionlint_2.7.1_darwin_amd64.tar.gz"
+checksum = "sha256:2e9052986882cdb738c82835ad55ae1f960099efc8c455d8bb659e6a53565742"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_darwin_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/jactionlint/.github/workflows/release.yaml"
 repository_ids = { repository = "1404951382" }
 
 [tools.jactionlint."platforms.windows-x64"]
-checksum = "sha256:acf967bc9d07d2094ceb5b7a66f437cc5621dd9d58e3f3b63834e682ef72c21d"
-url = "https://github.com/jdx/jactionlint/releases/download/v2.7.1/jactionlint_2.7.1_windows_amd64.zip"
+checksum = "sha256:157653fd89b3e00dd147bfe5bd668d9f9adf77106a71b66df41cddcbb10a13ec"
+url = "https://github.com/jdx/jactionlint/releases/download/v2.7.2/jactionlint_2.7.2_windows_amd64.zip"
 signer = "sigstore-oidc:https://github.com/jdx/jactionlint/.github/workflows/release.yaml"
 repository_ids = { repository = "1404951382" }
 
@@ -2031,50 +2031,50 @@ url = "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/ly
 url_api = "https://api.github.com/repos/lycheeverse/lychee/releases/assets/409959491"
 
 [[tools.mailpit]]
-version = "1.35.0"
+version = "1.35.1"
 backend = "aqua:axllent/mailpit"
 specifiers = ["latest"]
 
 [tools.mailpit."platforms.linux-arm64"]
-checksum = "sha256:506ae5fe69ccbc01b6c55fa346b9ee5da5b2c7a88d544619907c9133dcc37f6a"
+checksum = "sha256:50d1fbf5d9bb63c0eb283ec6061ae3bbe22ad37ec18115687303355514730874"
 checksum_source = "mise-versions"
-url = "https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/864720889"
+url = "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/873543738"
 
 [tools.mailpit."platforms.linux-arm64-musl"]
-checksum = "sha256:506ae5fe69ccbc01b6c55fa346b9ee5da5b2c7a88d544619907c9133dcc37f6a"
+checksum = "sha256:50d1fbf5d9bb63c0eb283ec6061ae3bbe22ad37ec18115687303355514730874"
 checksum_source = "mise-versions"
-url = "https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-linux-arm64.tar.gz"
-url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/864720889"
+url = "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-linux-arm64.tar.gz"
+url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/873543738"
 
 [tools.mailpit."platforms.linux-x64"]
-checksum = "sha256:5e1aa072d22fbd7a171a1cd55ae98ae6b9f237dee90ad9c9779c48e11674f130"
+checksum = "sha256:f4c0d62fcb32faa9747037990dc7667a255224055c9ed482511448fd85e94e20"
 checksum_source = "mise-versions"
-url = "https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/864721635"
+url = "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/873544178"
 
 [tools.mailpit."platforms.linux-x64-musl"]
-checksum = "sha256:5e1aa072d22fbd7a171a1cd55ae98ae6b9f237dee90ad9c9779c48e11674f130"
+checksum = "sha256:f4c0d62fcb32faa9747037990dc7667a255224055c9ed482511448fd85e94e20"
 checksum_source = "mise-versions"
-url = "https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/864721635"
+url = "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/873544178"
 
 [tools.mailpit."platforms.macos-arm64"]
-checksum = "sha256:fe06e41ba3d4d91687377236a05c3d11adc2736c7576d52fb0debcc9dedc1b76"
-url = "https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-darwin-arm64.tar.gz"
-url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/864722063"
+checksum = "sha256:b4a10f859ceaef30f19aa320571a4ea0c885d127e67dcede2bb4da66dd15443a"
+url = "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-darwin-arm64.tar.gz"
+url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/873544041"
 
 [tools.mailpit."platforms.macos-x64"]
-checksum = "sha256:a0d94ea13e8aefa3981dfd3a73fbdb49891d9b43e4e40b42b610b96a91ad8509"
+checksum = "sha256:53ef44158d9219f17f6373f7f5abee0febe65f1affecff3808b2390e7932484b"
 checksum_source = "mise-versions"
-url = "https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-darwin-amd64.tar.gz"
-url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/864721030"
+url = "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-darwin-amd64.tar.gz"
+url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/873545322"
 
 [tools.mailpit."platforms.windows-x64"]
-checksum = "sha256:ab7e1b51b8ba38d82ba8862ed8ca16bb2733b5490e311d741bbaf4156a3ef33b"
+checksum = "sha256:9d2c3cff5066130b4ec441a6d4e8bc53bc291ad9eaaab640ae120f912d708d27"
 checksum_source = "mise-versions"
-url = "https://github.com/axllent/mailpit/releases/download/v1.35.0/mailpit-windows-amd64.zip"
-url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/864722198"
+url = "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-windows-amd64.zip"
+url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/873544367"
 
 [[tools.maven]]
 version = "3.10.1"
