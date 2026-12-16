@@ -77,8 +77,9 @@ func (OutboundMessage) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// The kind of the unsubscribe Sending source; nil for transactional and confirmation (they
-		// carry none). An `automation` source's Automation is the message's own automation_id
-		// (sendingsource.Of).
+		// carry none). An `automation` source's Automation is the message's own automation_id, and
+		// a `topic` source's Topic is its topic_id, which its Automation or Broadcast, named beside
+		// it, does not replace (sendingsource.Of).
 		field.Enum("sending_source").
 			GoType(sendingsource.Kind("")).
 			Optional().
@@ -227,6 +228,9 @@ func (OutboundMessage) Fields() []ent.Field {
 		// a version never changes its Automation, so the copy cannot drift.
 		field.Int64("automation_id").Optional().Nillable().Immutable(),
 		field.Int64("automation_run_id").Optional().Nillable(),
+		// The Topic of a message whose Sending source is `topic` (ADR 0276), stamped at the send; nil
+		// on every other.
+		field.Int64("topic_id").Optional().Nillable().Immutable(),
 		// The Automation version and the Step of it that sent the message (ADR 0122): a Step keeps
 		// its id in every version, so a Step inserted above it in a later version moves neither its
 		// report nor its key. A copy of the Enrollment's version, written once at the send: an
@@ -271,6 +275,8 @@ func (OutboundMessage) Edges() []ent.Edge {
 		edge.To("automation", Automation.Type).Field("automation_id").Unique().Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("automation_version", AutomationVersion.Type).Field("automation_version_id").Unique().Immutable().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
+		edge.To("topic", Topic.Type).Field("topic_id").Unique().Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("integration", Integration.Type).Field("integration_id").Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
@@ -340,6 +346,8 @@ func (OutboundMessage) Indexes() []ent.Index {
 			StorageKey("outbound_messages_workspace_id_automation_version_id"),
 		index.Fields("workspace_id", "template_id").
 			StorageKey("outbound_messages_workspace_id_template_id"),
+		index.Fields("workspace_id", "topic_id").
+			StorageKey("outbound_messages_workspace_id_topic_id"),
 		// The workspace analytics dashboard's send cohort: Broadcast sends by send time.
 		index.Fields("workspace_id", "sent_at").
 			StorageKey("outbound_messages_workspace_id_sent_at_broadcast").

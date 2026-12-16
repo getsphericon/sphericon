@@ -25,17 +25,25 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
-import { siteContactsListQueryKey } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteContactsListQueryKey,
+  siteTopicsListOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ChannelState,
   ChannelStateChannel,
   SiteContactListItem,
 } from '../../generated/site/types.gen.ts'
-import { zChannelState, zChannelStateChannel } from '../../generated/site/zod.gen.ts'
+import {
+  zChannelState,
+  zChannelStateChannel,
+  zSiteTopicsListQuery,
+} from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { maxPageSize } from '../../utils/bounds.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
@@ -86,6 +94,33 @@ function channelStateColumn(
   header: string,
 ): DataGridColumnDef<SiteContactListItem> {
   return { accessorKey: `${channel}State`, header, filterFn: selectFilterFn }
+}
+
+// LeftTopicFilter filters the list by the Topics an email address has left (ADR 0276). The Topics are
+// read when the filter opens, and the ones already picked stay offered.
+function LeftTopicFilter({ workspaceId, picked }: { workspaceId: string; picked: string[] }) {
+  const [opened, setOpened] = useState(false)
+  const topics = useQuery({
+    ...siteTopicsListOptions({
+      path: { workspaceId },
+      query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
+    }),
+    enabled: opened || picked.length > 0,
+  })
+  return (
+    <DataGrid.SelectFilter
+      column="leftTopic"
+      searchable
+      data={(topics.data?.items ?? []).map((topic) => ({ value: topic.id, label: topic.name }))}
+      popoverProps={{
+        onChange: (next) => {
+          if (next) {
+            setOpened(true)
+          }
+        },
+      }}
+    />
+  )
 }
 
 // ChannelStates is a Contact's state on every Channel as a row of the Channels' icons, each in its
@@ -207,6 +242,7 @@ export function ContactsListPage() {
                   data={stateOptions}
                 />
               ))}
+              <LeftTopicFilter workspaceId={workspaceId} picked={search.leftTopic ?? []} />
             </>
           ),
         }}
@@ -220,7 +256,13 @@ export function ContactsListPage() {
         }}
         // The Tags and each Channel's state are filtered by, not shown as columns: a row stays one
         // line, and the Channels column shows every state.
-        columnVisibility={{ tags: false, emailState: false, smsState: false, telegramState: false }}
+        columnVisibility={{
+          tags: false,
+          emailState: false,
+          smsState: false,
+          telegramState: false,
+          leftTopic: false,
+        }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         columns={[
           {
@@ -233,6 +275,12 @@ export function ContactsListPage() {
           {
             accessorKey: 'tags',
             header: t(($) => $.table.tags),
+            filterFn: selectFilterFn,
+          },
+          {
+            id: 'leftTopic',
+            accessorFn: () => undefined,
+            header: t(($) => $.contacts.leftTopicFilter),
             filterFn: selectFilterFn,
           },
           {

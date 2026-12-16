@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -564,6 +565,20 @@ func (_c *OutboundMessageCreate) SetNillableAutomationRunID(v *int64) *OutboundM
 	return _c
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_c *OutboundMessageCreate) SetTopicID(v int64) *OutboundMessageCreate {
+	_c.mutation.SetTopicID(v)
+	return _c
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableTopicID(v *int64) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetTopicID(*v)
+	}
+	return _c
+}
+
 // SetAutomationVersionID sets the "automation_version_id" field.
 func (_c *OutboundMessageCreate) SetAutomationVersionID(v int64) *OutboundMessageCreate {
 	_c.mutation.SetAutomationVersionID(v)
@@ -716,6 +731,11 @@ func (_c *OutboundMessageCreate) SetAutomation(v *Automation) *OutboundMessageCr
 // SetAutomationVersion sets the "automation_version" edge to the AutomationVersion entity.
 func (_c *OutboundMessageCreate) SetAutomationVersion(v *AutomationVersion) *OutboundMessageCreate {
 	return _c.SetAutomationVersionID(v.ID)
+}
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_c *OutboundMessageCreate) SetTopic(v *Topic) *OutboundMessageCreate {
+	return _c.SetTopicID(v.ID)
 }
 
 // SetIntegration sets the "integration" edge to the Integration entity.
@@ -1181,6 +1201,23 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.AutomationVersionID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   outboundmessage.TopicTable,
+			Columns: []string{outboundmessage.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.TopicID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.IntegrationIDs(); len(nodes) > 0 {
@@ -2005,6 +2042,9 @@ func (u *OutboundMessageUpsertOne) UpdateNewValues() *OutboundMessageUpsertOne {
 		}
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(outboundmessage.FieldAutomationID)
+		}
+		if _, exists := u.create.mutation.TopicID(); exists {
+			s.SetIgnore(outboundmessage.FieldTopicID)
 		}
 		if _, exists := u.create.mutation.AutomationVersionID(); exists {
 			s.SetIgnore(outboundmessage.FieldAutomationVersionID)
@@ -3004,6 +3044,9 @@ func (u *OutboundMessageUpsertBulk) UpdateNewValues() *OutboundMessageUpsertBulk
 			}
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(outboundmessage.FieldAutomationID)
+			}
+			if _, exists := b.mutation.TopicID(); exists {
+				s.SetIgnore(outboundmessage.FieldTopicID)
 			}
 			if _, exists := b.mutation.AutomationVersionID(); exists {
 				s.SetIgnore(outboundmessage.FieldAutomationVersionID)

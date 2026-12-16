@@ -12854,6 +12854,35 @@ func (c *Client) sendSiteContactCsvExportsCreate(ctx context.Context, request *S
 			return res, errors.Wrap(err, "encode query")
 		}
 	}
+	{
+		// Encode "leftTopic" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "leftTopic",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.LeftTopic != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.LeftTopic {
+						if err := func() error {
+							if unwrapped := string(item); true {
+								return e.EncodeValue(conv.StringToString(unwrapped))
+							}
+							return nil
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
 	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
@@ -15563,6 +15592,35 @@ func (c *Client) sendSiteContactsList(ctx context.Context, params SiteContactsLi
 					for i, item := range params.TelegramState {
 						if err := func() error {
 							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "leftTopic" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "leftTopic",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.LeftTopic != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.LeftTopic {
+						if err := func() error {
+							if unwrapped := string(item); true {
+								return e.EncodeValue(conv.StringToString(unwrapped))
+							}
+							return nil
 						}(); err != nil {
 							return errors.Wrapf(err, "[%d]", i)
 						}

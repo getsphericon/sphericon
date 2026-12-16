@@ -80,6 +80,9 @@ model SiteRuleActionFields {
   /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
   optOutAutomationId: EntityId | null = null;
 
+  /** The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind */
+  optOutTopicId: EntityId | null = null;
+
   /** Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank. */
   id: string = "";
 

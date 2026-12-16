@@ -24,6 +24,9 @@ import (
 // ErrUnknownAutomation refuses an Automation's source that names no Automation of this Workspace.
 var ErrUnknownAutomation = validation.RefuseField(fieldname.SendingSource, "consent: unknown automation in sendingSource", i18n.ErrorsSendingSourceAutomationUnknown)
 
+// ErrUnknownTopic refuses a Topic's source that names no Topic of this Workspace.
+var ErrUnknownTopic = validation.RefuseField(fieldname.SendingSource, "consent: unknown topic in sendingSource", i18n.ErrorsSendingSourceTopicUnknown)
+
 // OptOutInput is an opt-out recorded by hand: the Channel, the destination that opted out and the
 // sending source it opted out of. The zero Source is `everything` on telegram and sms, the only
 // source they take, and a refusal on email, where the caller names what the person left (ADR 0277).
@@ -85,22 +88,31 @@ func (u *UseCase) unsubscribeVia(ctx context.Context, s *ent.Scoped, dest string
 }
 
 // checkSource holds an Automation's source to an Automation of the Workspace, archived or not
-// (ErrUnknownAutomation), and refuses the zero Source (validation.ErrSendingSourceInvalid): the Automations
-// are above the opt-outs' context, so the use case asks them.
+// (ErrUnknownAutomation), a Topic's to a Topic of the Workspace, archived or not (ErrUnknownTopic: an
+// opt-out of an archived Topic goes on stopping, ADR 0276), and refuses the zero Source
+// (validation.ErrSendingSourceInvalid): the Automations are above the opt-outs' context, so the use
+// case asks them.
 func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
 	if err := validation.RequireSendingSource(source); err != nil {
 		return err
 	}
-	automationID, isAutomation := source.AutomationID()
-	if !isAutomation {
-		return nil
+	if automationID, isAutomation := source.AutomationID(); isAutomation {
+		found, err := u.automations.ByIDs(ctx, s, []int64{automationID})
+		if err != nil {
+			return err
+		}
+		if _, ok := found[automationID]; !ok {
+			return ErrUnknownAutomation
+		}
 	}
-	found, err := u.automations.ByIDs(ctx, s, []int64{automationID})
-	if err != nil {
-		return err
-	}
-	if _, ok := found[automationID]; !ok {
-		return ErrUnknownAutomation
+	if topicID, isTopic := source.TopicID(); isTopic {
+		found, err := u.topics.ByIDs(ctx, s, []int64{topicID})
+		if err != nil {
+			return err
+		}
+		if _, ok := found[topicID]; !ok {
+			return ErrUnknownTopic
+		}
 	}
 	return nil
 }

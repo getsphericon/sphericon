@@ -452,6 +452,7 @@ var (
 	ErrorsSendingSourceInvalid                            = ID{key: "errors.sending_source_invalid"}
 	ErrorsSendingSourceSms                                = ID{key: "errors.sending_source_sms"}
 	ErrorsSendingSourceTelegram                           = ID{key: "errors.sending_source_telegram"}
+	ErrorsSendingSourceTopicUnknown                       = ID{key: "errors.sending_source_topic_unknown"}
 	ErrorsSendingWindowChannel                            = ID{key: "errors.sending_window_channel"}
 	ErrorsSendingWindowHours                              = ID{key: "errors.sending_window_hours"}
 	ErrorsSendingWindowNeverOpens                         = ID{key: "errors.sending_window_never_opens"}

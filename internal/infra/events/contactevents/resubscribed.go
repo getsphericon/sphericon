@@ -16,8 +16,10 @@ type EmailResubscribed struct {
 	ContactID   int64              `json:"contactId"`
 	Email       string             `json:"email"`
 	Source      sendingsource.Kind `json:"source"`
-	Via         string             `json:"via"`
-	ObservedAt  time.Time          `json:"observedAt"`
+	// TopicID is the Topic of a `topic` Source, 0 on any other kind.
+	TopicID    int64     `json:"topicId,omitempty"`
+	Via        string    `json:"via"`
+	ObservedAt time.Time `json:"observedAt"`
 }
 
 func (*EmailResubscribed) EventName() string            { return systemevent.EmailResubscribed }
@@ -25,9 +27,11 @@ func (*EmailResubscribed) EventVersion() int            { return 1 }
 func (e *EmailResubscribed) Workspace() int64           { return e.WorkspaceID }
 func (e *EmailResubscribed) ObservationTime() time.Time { return e.ObservedAt }
 func (e *EmailResubscribed) Project() events.Projection {
+	props := map[string]any{"source": e.Source, "via": e.Via}
+	events.SetNonZero(props, events.TopicIDProperty, e.TopicID)
 	return events.Projection{
 		Subject: e.Email, Action: systemevent.EmailResubscribed, Email: e.Email, ContactID: e.ContactID,
-		OccurredAt: e.ObservedAt, Properties: map[string]any{"source": e.Source, "via": e.Via},
+		OccurredAt: e.ObservedAt, Properties: props,
 	}
 }
 

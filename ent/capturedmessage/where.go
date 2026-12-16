@@ -87,6 +87,11 @@ func AutomationID(v int64) predicate.CapturedMessage {
 	return predicate.CapturedMessage(sql.FieldEQ(FieldAutomationID, v))
 }
 
+// TopicID applies equality check predicate on the "topic_id" field. It's identical to TopicIDEQ.
+func TopicID(v int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldEQ(FieldTopicID, v))
+}
+
 // Recipient applies equality check predicate on the "recipient" field. It's identical to RecipientEQ.
 func Recipient(v string) predicate.CapturedMessage {
 	return predicate.CapturedMessage(sql.FieldEQ(FieldRecipient, v))
@@ -361,6 +366,36 @@ func AutomationIDIsNil() predicate.CapturedMessage {
 // AutomationIDNotNil applies the NotNil predicate on the "automation_id" field.
 func AutomationIDNotNil() predicate.CapturedMessage {
 	return predicate.CapturedMessage(sql.FieldNotNull(FieldAutomationID))
+}
+
+// TopicIDEQ applies the EQ predicate on the "topic_id" field.
+func TopicIDEQ(v int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldEQ(FieldTopicID, v))
+}
+
+// TopicIDNEQ applies the NEQ predicate on the "topic_id" field.
+func TopicIDNEQ(v int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldNEQ(FieldTopicID, v))
+}
+
+// TopicIDIn applies the In predicate on the "topic_id" field.
+func TopicIDIn(vs ...int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldIn(FieldTopicID, vs...))
+}
+
+// TopicIDNotIn applies the NotIn predicate on the "topic_id" field.
+func TopicIDNotIn(vs ...int64) predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldNotIn(FieldTopicID, vs...))
+}
+
+// TopicIDIsNil applies the IsNil predicate on the "topic_id" field.
+func TopicIDIsNil() predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldIsNull(FieldTopicID))
+}
+
+// TopicIDNotNil applies the NotNil predicate on the "topic_id" field.
+func TopicIDNotNil() predicate.CapturedMessage {
+	return predicate.CapturedMessage(sql.FieldNotNull(FieldTopicID))
 }
 
 // RecipientEQ applies the EQ predicate on the "recipient" field.
@@ -876,6 +911,29 @@ func HasAutomation() predicate.CapturedMessage {
 func HasAutomationWith(preds ...predicate.Automation) predicate.CapturedMessage {
 	return predicate.CapturedMessage(func(s *sql.Selector) {
 		step := newAutomationStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTopic applies the HasEdge predicate on the "topic" edge.
+func HasTopic() predicate.CapturedMessage {
+	return predicate.CapturedMessage(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, TopicTable, TopicColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTopicWith applies the HasEdge predicate on the "topic" edge with a given conditions (other predicates).
+func HasTopicWith(preds ...predicate.Topic) predicate.CapturedMessage {
+	return predicate.CapturedMessage(func(s *sql.Selector) {
+		step := newTopicStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

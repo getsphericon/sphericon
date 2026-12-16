@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation&apos;s id
+    /// A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation&apos;s id, for `topic`, the Topic&apos;s id
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SendingSource : IAdditionalDataHolder, IBackedModel, IParsable
@@ -38,12 +38,28 @@ namespace Sphericon.Generated.Models
 #endif
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The kind property</summary>
+        /// <summary>What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)</summary>
         public global::Sphericon.Generated.Models.SendingSourceKind? Kind
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SendingSourceKind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
+        /// <summary>The Topic of a `topic` source; absent on every other kind</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? TopicId
+        {
+            get { return BackingStore?.Get<string?>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#nullable restore
+#else
+        public string TopicId
+        {
+            get { return BackingStore?.Get<string>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.SendingSource"/> and sets the default values.
         /// </summary>
@@ -72,6 +88,7 @@ namespace Sphericon.Generated.Models
             {
                 { "automationId", n => { AutomationId = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.SendingSourceKind>(); } },
+                { "topicId", n => { TopicId = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -83,6 +100,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("automationId", AutomationId);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SendingSourceKind>("kind", Kind);
+            writer.WriteStringValue("topicId", TopicId);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

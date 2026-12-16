@@ -241,7 +241,7 @@ function Unsubscribed(row: Row) {
 }
 
 // useUnsubscribeScope names what an unsubscribe left. An email opt-out left the Sending source the
-// Event's sendingSource gives, whose Automation is the one the Event names; an SMS or a Telegram
+// Event's sendingSource gives, whose Automation or Topic is the one the Event names; an SMS or a Telegram
 // opt-out is always of everything on its Channel. Undefined for a source it cannot name: an unknown
 // kind, or an Automation the Event no longer names.
 function useUnsubscribeScope({ workspaceId, event }: Row) {
@@ -259,7 +259,10 @@ function useUnsubscribeScope({ workspaceId, event }: Row) {
   if (kind === SendingSourceKind.BROADCASTS) {
     return t(($) => $.eventRows.allBroadcasts)
   }
-  const { automation } = event
+  const { automation, topic } = event
+  if (kind === SendingSourceKind.TOPIC && topic !== null) {
+    return topic.name
+  }
   if (kind === SendingSourceKind.AUTOMATION && automation !== null && automation.id !== null) {
     return <AutomationName workspaceId={workspaceId} id={automation.id} name={automation.name} />
   }

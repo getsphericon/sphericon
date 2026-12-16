@@ -1224,6 +1224,9 @@ const (
 	RoleOf_CapturedMessageClient_QueryAutomation      = RoleRead
 	RoleOf_CapturedMessage_QueryAutomation            = RoleRead
 	RoleOf_CapturedMessageQuery_QueryAutomation       = RoleRead
+	RoleOf_CapturedMessageClient_QueryTopic           = RoleRead
+	RoleOf_CapturedMessage_QueryTopic                 = RoleRead
+	RoleOf_CapturedMessageQuery_QueryTopic            = RoleRead
 	RoleOf_CapturedMessage_Update                     = RoleStart
 )
 
@@ -1405,6 +1408,9 @@ const (
 	RoleOf_ConsentStampClient_QueryAutomation       = RoleRead
 	RoleOf_ConsentStamp_QueryAutomation             = RoleRead
 	RoleOf_ConsentStampQuery_QueryAutomation        = RoleRead
+	RoleOf_ConsentStampClient_QueryTopic            = RoleRead
+	RoleOf_ConsentStamp_QueryTopic                  = RoleRead
+	RoleOf_ConsentStampQuery_QueryTopic             = RoleRead
 	RoleOf_ConsentStamp_Update                      = RoleStart
 	RoleOf_ConsentStampCreate_OnConflict            = RoleStart
 	RoleOf_ConsentStampCreate_OnConflictColumns     = RoleStart
@@ -4158,6 +4164,9 @@ const (
 	RoleOf_OutboundMessageClient_QueryAutomationVersion  = RoleRead
 	RoleOf_OutboundMessage_QueryAutomationVersion        = RoleRead
 	RoleOf_OutboundMessageQuery_QueryAutomationVersion   = RoleRead
+	RoleOf_OutboundMessageClient_QueryTopic              = RoleRead
+	RoleOf_OutboundMessage_QueryTopic                    = RoleRead
+	RoleOf_OutboundMessageQuery_QueryTopic               = RoleRead
 	RoleOf_OutboundMessageClient_QueryIntegration        = RoleRead
 	RoleOf_OutboundMessage_QueryIntegration              = RoleRead
 	RoleOf_OutboundMessageQuery_QueryIntegration         = RoleRead
@@ -6349,6 +6358,9 @@ const (
 	RoleOf_UnsubscribeClient_QueryAutomation       = RoleRead
 	RoleOf_Unsubscribe_QueryAutomation             = RoleRead
 	RoleOf_UnsubscribeQuery_QueryAutomation        = RoleRead
+	RoleOf_UnsubscribeClient_QueryTopic            = RoleRead
+	RoleOf_Unsubscribe_QueryTopic                  = RoleRead
+	RoleOf_UnsubscribeQuery_QueryTopic             = RoleRead
 	RoleOf_Unsubscribe_Update                      = RoleStart
 	RoleOf_UnsubscribeCreate_OnConflict            = RoleStart
 	RoleOf_UnsubscribeCreate_OnConflictColumns     = RoleStart

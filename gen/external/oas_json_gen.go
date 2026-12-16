@@ -23694,6 +23694,117 @@ func (s *ConsentHistoryKind) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode implements json.Marshaler.
+func (s *ConsentTopic) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ConsentTopic) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+}
+
+var jsonFieldsNameOfConsentTopic = [2]string{
+	0: "id",
+	1: "name",
+}
+
+// Decode decodes ConsentTopic from json.
+func (s *ConsentTopic) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConsentTopic to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "name":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ConsentTopic")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfConsentTopic) {
+					name = jsonFieldsNameOfConsentTopic[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ConsentTopic) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConsentTopic) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ContactAttribute as json.
 func (s ContactAttribute) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -24078,12 +24189,21 @@ func (s *ContactConsent) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("topics")
+		e.ArrStart()
+		for _, elem := range s.Topics {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
 }
 
-var jsonFieldsNameOfContactConsent = [3]string{
+var jsonFieldsNameOfContactConsent = [4]string{
 	0: "channels",
 	1: "automations",
 	2: "broadcasts",
+	3: "topics",
 }
 
 // Decode decodes ContactConsent from json.
@@ -24149,6 +24269,24 @@ func (s *ContactConsent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"broadcasts\"")
 			}
+		case "topics":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				s.Topics = make([]ConsentTopic, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ConsentTopic
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Topics = append(s.Topics, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topics\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -24159,7 +24297,7 @@ func (s *ContactConsent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -80369,11 +80507,18 @@ func (s *SendingSource) encodeFields(e *jx.Encoder) {
 			s.AutomationId.Encode(e)
 		}
 	}
+	{
+		if s.TopicId.Set {
+			e.FieldStart("topicId")
+			s.TopicId.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSendingSource = [2]string{
+var jsonFieldsNameOfSendingSource = [3]string{
 	0: "kind",
 	1: "automationId",
+	2: "topicId",
 }
 
 // Decode decodes SendingSource from json.
@@ -80404,6 +80549,16 @@ func (s *SendingSource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"automationId\"")
+			}
+		case "topicId":
+			if err := func() error {
+				s.TopicId.Reset()
+				if err := s.TopicId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
 			}
 		default:
 			return d.Skip()
@@ -80480,11 +80635,18 @@ func (s *SendingSourceInput) encodeFields(e *jx.Encoder) {
 			s.AutomationId.Encode(e)
 		}
 	}
+	{
+		if s.TopicId.Set {
+			e.FieldStart("topicId")
+			s.TopicId.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSendingSourceInput = [2]string{
+var jsonFieldsNameOfSendingSourceInput = [3]string{
 	0: "kind",
 	1: "automationId",
+	2: "topicId",
 }
 
 // Decode decodes SendingSourceInput from json.
@@ -80515,6 +80677,16 @@ func (s *SendingSourceInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"automationId\"")
+			}
+		case "topicId":
+			if err := func() error {
+				s.TopicId.Reset()
+				if err := s.TopicId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -80594,6 +80766,8 @@ func (s *SendingSourceKind) Decode(d *jx.Decoder) error {
 		*s = SendingSourceKindBroadcasts
 	case SendingSourceKindAutomation:
 		*s = SendingSourceKindAutomation
+	case SendingSourceKindTopic:
+		*s = SendingSourceKindTopic
 	default:
 		*s = SendingSourceKind(v)
 	}

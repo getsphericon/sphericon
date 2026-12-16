@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation&apos;s id
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation&apos;s id, for `topic`, the Topic&apos;s id
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SendingSource implements AdditionalDataHolder, BackedModel, Parsable {
@@ -72,18 +72,27 @@ public class SendingSource implements AdditionalDataHolder, BackedModel, Parsabl
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
         deserializerMap.put("automationId", (n) -> { this.setAutomationId(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(SendingSourceKind::forValue)); });
+        deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getStringValue()); });
         return deserializerMap;
     }
     /**
-     * Gets the kind property value. The kind property
+     * Gets the kind property value. What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
      * @return a {@link SendingSourceKind}
      */
     @jakarta.annotation.Nullable
     public SendingSourceKind getKind() {
         return this.backingStore.get("kind");
+    }
+    /**
+     * Gets the topicId property value. The Topic of a `topic` source; absent on every other kind
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getTopicId() {
+        return this.backingStore.get("topicId");
     }
     /**
      * Serializes information the current object
@@ -93,6 +102,7 @@ public class SendingSource implements AdditionalDataHolder, BackedModel, Parsabl
         Objects.requireNonNull(writer);
         writer.writeStringValue("automationId", this.getAutomationId());
         writer.writeEnumValue("kind", this.getKind());
+        writer.writeStringValue("topicId", this.getTopicId());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -118,10 +128,17 @@ public class SendingSource implements AdditionalDataHolder, BackedModel, Parsabl
         this.backingStore = value;
     }
     /**
-     * Sets the kind property value. The kind property
+     * Sets the kind property value. What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
      * @param value Value to set for the kind property.
      */
     public void setKind(@jakarta.annotation.Nullable final SendingSourceKind value) {
         this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the topicId property value. The Topic of a `topic` source; absent on every other kind
+     * @param value Value to set for the topicId property.
+     */
+    public void setTopicId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("topicId", value);
     }
 }

@@ -80,7 +80,7 @@ func (e *SmsUnsubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 func (e *EmailUnsubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = EmailUnsubscribed{
 		ObservedAt: s.At, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		BroadcastID: sampleBroadcastID, SendingSource: sendingsource.KindBroadcasts, AutomationID: sampleAutomation,
+		BroadcastID: sampleBroadcastID, SendingSource: sendingsource.KindTopic, AutomationID: sampleAutomation, TopicID: sampleTopic,
 		OutboundMessageID: sampleMessageID, Via: events.UnsubscribedByLink,
 	}
 	return e
@@ -112,7 +112,7 @@ func (e *ConsentSuperseded) WebhookSample(s events.Sample) events.DomainEvent {
 func (e *OptOutsCarried) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = OptOutsCarried{
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Channel: string(channels.Email), Email: events.SampleEmail,
-		Sources: []CarriedSource{{Kind: sendingsource.KindBroadcasts}, {Kind: sendingsource.KindAutomation, AutomationID: sampleAutomation}},
+		Sources: []CarriedSource{{Kind: sendingsource.KindBroadcasts}, {Kind: sendingsource.KindAutomation, AutomationID: sampleAutomation}, {Kind: sendingsource.KindTopic, TopicID: sampleTopic}},
 		Via:     CarriedByAddressChange, ObservedAt: s.At,
 	}
 	return e

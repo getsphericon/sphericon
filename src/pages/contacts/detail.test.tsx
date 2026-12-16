@@ -187,6 +187,7 @@ test("the contact's events say what an unsubscribe left and by which email", asy
           tag: null,
           customField: null,
           automation: { id: testId(7), name: 'Onboarding' },
+          topic: null,
           broadcast: null,
           occurredAt: NOW,
           createdAt: NOW,

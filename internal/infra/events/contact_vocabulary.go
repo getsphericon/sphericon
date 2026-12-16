@@ -28,6 +28,10 @@ const OutboundMessageIDProperty = "outboundMessageId"
 // send was made under, or an email opt-out left.
 const SendingSourceProperty = "sendingSource"
 
+// TopicIDProperty is the key of the Event property naming the Topic of a `topic` Sending source an
+// email opt-out left or returned to (ADR 0276).
+const TopicIDProperty = "topicId"
+
 // ReceivedText is a message's text as a received Event keeps it: cut at MaxReceivedText bytes,
 // never inside a character.
 func ReceivedText(s string) string {

@@ -2811,6 +2811,20 @@ export const ConsentHistoryKind = {
 export type ConsentHistoryKind = typeof ConsentHistoryKind[keyof typeof ConsentHistoryKind];
 
 /**
+ * A Topic the consent read names, archived or not
+ */
+export type ConsentTopic = {
+  /**
+   * The Topic
+   */
+  id: EntityId;
+  /**
+   * Its name
+   */
+  name: string;
+};
+
+/**
  * A text attribute of a Contact
  */
 export const ContactAttribute = {
@@ -2851,6 +2865,10 @@ export type ContactConsent = {
    * Every Broadcast a message of the read names, by id
    */
   broadcasts: Array<ConsentBroadcast>;
+  /**
+   * Every Topic a Sending source of the read names, by id, with the name it has now
+   */
+  topics: Array<ConsentTopic>;
 };
 
 /**
@@ -8622,7 +8640,7 @@ export type RecordOptOutAction = {
 };
 
 /**
- * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
  */
 export type RecordOptOutActionInput = {
   type: 'record_opt_out';
@@ -9560,7 +9578,7 @@ export type SendingRules = {
 };
 
 /**
- * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id
  */
 export type SendingSource = {
   kind: SendingSourceKind;
@@ -9568,6 +9586,10 @@ export type SendingSource = {
    * The Automation of an `automation` source; absent on every other kind
    */
   automationId?: EntityId;
+  /**
+   * The Topic of a `topic` source; absent on every other kind
+   */
+  topicId?: EntityId;
 };
 
 /**
@@ -9579,14 +9601,25 @@ export type SendingSourceInput = {
    * The Automation of an `automation` source; absent on every other kind
    */
   automationId?: EntityId;
+  /**
+   * The Topic of a `topic` source; absent on every other kind
+   */
+  topicId?: EntityId;
 };
 
+/**
+ * What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
+ */
 export const SendingSourceKind = {
   EVERYTHING: 'everything',
   BROADCASTS: 'broadcasts',
-  AUTOMATION: 'automation'
+  AUTOMATION: 'automation',
+  TOPIC: 'topic'
 } as const;
 
+/**
+ * What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
+ */
 export type SendingSourceKind = typeof SendingSourceKind[keyof typeof SendingSourceKind];
 
 /**
@@ -13971,6 +14004,11 @@ export type SiteEventResource = {
    */
   automation: SiteEventReference | null;
   /**
+   * The Topic an email opt-out or return is of, by the name the Workspace gives it now, archived or
+   * not (ADR 0276); null for any other event, and for a Topic the Workspace has no record of.
+   */
+  topic: SiteEventReference | null;
+  /**
    * The Broadcast whose message the event is about, while the Workspace has it, archived or not;
    * null otherwise.
    */
@@ -14104,6 +14142,10 @@ export type SiteHeldOptOut = {
    * The name of the Automation of an `automation` source, archived or not; null on every other kind
    */
   automationName: string | null;
+  /**
+   * The name of the Topic of a `topic` source, archived or not; null on every other kind
+   */
+  topicName: string | null;
   /**
    * How the person stopped; null on an opt-out recorded before every opt-out said how
    */
@@ -15757,6 +15799,10 @@ export type SiteRuleAction = {
    */
   optOutAutomationId: EntityId | null;
   /**
+   * The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind
+   */
+  optOutTopicId: EntityId | null;
+  /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
   id: string;
@@ -15838,6 +15884,10 @@ export type SiteRuleActionEdit = {
    * The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind
    */
   optOutAutomationId: EntityId | null;
+  /**
+   * The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind
+   */
+  optOutTopicId: EntityId | null;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
@@ -15926,6 +15976,10 @@ export type SiteRuleActionFields = {
    */
   optOutAutomationId: EntityId | null;
   /**
+   * The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind
+   */
+  optOutTopicId: EntityId | null;
+  /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
   id: string;
@@ -16007,6 +16061,10 @@ export type SiteRuleActionInput = {
    * The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind
    */
   optOutAutomationId?: EntityId | null;
+  /**
+   * The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind
+   */
+  optOutTopicId?: EntityId | null;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
@@ -22439,6 +22497,11 @@ export type SiteContactsListFilterCountry = Array<CountryCode>;
 export type SiteContactsListFilterEmailState = Array<ChannelState>;
 
 /**
+ * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
+ */
+export type SiteContactsListFilterLeftTopic = Array<EntityId>;
+
+/**
  * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
  */
 export type SiteContactsListFilterSearch = string;
@@ -27427,6 +27490,10 @@ export type SiteContactCsvExportsCreateData = {
      * Keeps the contacts whose `telegramState` is one of these; every state when absent
      */
     telegramState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
+     */
+    leftTopic?: Array<EntityId>;
   };
   url: '/workspaces/{workspaceId}/contact-exports';
 };
@@ -27796,6 +27863,10 @@ export type SiteContactsListData = {
      * Keeps the contacts whose `telegramState` is one of these; every state when absent
      */
     telegramState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
+     */
+    leftTopic?: Array<EntityId>;
   };
   url: '/workspaces/{workspaceId}/contacts';
 };

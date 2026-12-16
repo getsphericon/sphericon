@@ -14815,6 +14815,35 @@ func (s *ConsentHistoryKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// A Topic the consent read names, archived or not.
+// Ref: #/components/schemas/ConsentTopic
+type ConsentTopic struct {
+	// The Topic.
+	ID EntityId `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *ConsentTopic) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ConsentTopic) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *ConsentTopic) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConsentTopic) SetName(val string) {
+	s.Name = val
+}
+
 // A text attribute of a Contact.
 // Ref: #/components/schemas/ContactAttribute
 type ContactAttribute string
@@ -15097,6 +15126,8 @@ type ContactConsent struct {
 	Automations []ConsentAutomation `json:"automations"`
 	// Every Broadcast a message of the read names, by id.
 	Broadcasts []ConsentBroadcast `json:"broadcasts"`
+	// Every Topic a Sending source of the read names, by id, with the name it has now.
+	Topics []ConsentTopic `json:"topics"`
 }
 
 // GetChannels returns the value of Channels.
@@ -15114,6 +15145,11 @@ func (s *ContactConsent) GetBroadcasts() []ConsentBroadcast {
 	return s.Broadcasts
 }
 
+// GetTopics returns the value of Topics.
+func (s *ContactConsent) GetTopics() []ConsentTopic {
+	return s.Topics
+}
+
 // SetChannels sets the value of Channels.
 func (s *ContactConsent) SetChannels(val []ChannelConsent) {
 	s.Channels = val
@@ -15127,6 +15163,11 @@ func (s *ContactConsent) SetAutomations(val []ConsentAutomation) {
 // SetBroadcasts sets the value of Broadcasts.
 func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
 	s.Broadcasts = val
+}
+
+// SetTopics sets the value of Topics.
+func (s *ContactConsent) SetTopics(val []ConsentTopic) {
+	s.Topics = val
 }
 
 // ContactConsentHeaders wraps ContactConsent with response headers.
@@ -20350,12 +20391,13 @@ type CreateUnsubscribeInput struct {
 	// number with its country code on `sms` (stored in E.164). A Telegram opt-out covers every bot of the
 	// Workspace; an SMS opt-out covers every sender of the Workspace.
 	Destination string `json:"destination"`
-	// The sending source to opt out of: `broadcasts`, an Automation of the Workspace, archived or not, or
-	// `everything` (leave entirely). Required on `email`, with no default: a request without it is refused
-	// with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who
-	// left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram`
-	// and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace's
-	// messages on the Channel.
+	// The sending source to opt out of: `broadcasts`, an Automation or a Topic of the Workspace, archived
+	// or not, or `everything` (leave entirely). On a Topic, `sendingSource` is
+	// `{ "kind": "topic", "topicId": "…" }`. Required on `email`, with no default: a request without it
+	// is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a
+	// person who left all marketing and `everything` too much for one who left a newsletter. Optional on
+	// `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the
+	// Workspace's messages on the Channel.
 	SendingSource OptSendingSourceInput `json:"sendingSource"`
 }
 
@@ -47725,7 +47767,7 @@ func (s *RecordOptOutAction) SetSendingSource(val SendingSource) {
 
 // An Action that records an opt-out, as a request writes it. It is checked when saved as the API's
 // create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes
-// `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+// `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
 // Ref: #/components/schemas/RecordOptOutActionInput
 type RecordOptOutActionInput struct {
 	Type RecordOptOutActionInputType `json:"type"`
@@ -53546,12 +53588,14 @@ func (s *SendingRulesHeaders) SetResponse(val SendingRules) {
 }
 
 // A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
-// id.
+// id, for `topic`, the Topic's id.
 // Ref: #/components/schemas/SendingSource
 type SendingSource struct {
 	Kind SendingSourceKind `json:"kind"`
 	// The Automation of an `automation` source; absent on every other kind.
 	AutomationId OptEntityId `json:"automationId"`
+	// The Topic of a `topic` source; absent on every other kind.
+	TopicId OptEntityId `json:"topicId"`
 }
 
 // GetKind returns the value of Kind.
@@ -53564,6 +53608,11 @@ func (s *SendingSource) GetAutomationId() OptEntityId {
 	return s.AutomationId
 }
 
+// GetTopicId returns the value of TopicId.
+func (s *SendingSource) GetTopicId() OptEntityId {
+	return s.TopicId
+}
+
 // SetKind sets the value of Kind.
 func (s *SendingSource) SetKind(val SendingSourceKind) {
 	s.Kind = val
@@ -53574,12 +53623,19 @@ func (s *SendingSource) SetAutomationId(val OptEntityId) {
 	s.AutomationId = val
 }
 
+// SetTopicId sets the value of TopicId.
+func (s *SendingSource) SetTopicId(val OptEntityId) {
+	s.TopicId = val
+}
+
 // A Sending source a request names (ADR 0148).
 // Ref: #/components/schemas/SendingSourceInput
 type SendingSourceInput struct {
 	Kind SendingSourceKind `json:"kind"`
 	// The Automation of an `automation` source; absent on every other kind.
 	AutomationId OptEntityId `json:"automationId"`
+	// The Topic of a `topic` source; absent on every other kind.
+	TopicId OptEntityId `json:"topicId"`
 }
 
 // GetKind returns the value of Kind.
@@ -53592,6 +53648,11 @@ func (s *SendingSourceInput) GetAutomationId() OptEntityId {
 	return s.AutomationId
 }
 
+// GetTopicId returns the value of TopicId.
+func (s *SendingSourceInput) GetTopicId() OptEntityId {
+	return s.TopicId
+}
+
 // SetKind sets the value of Kind.
 func (s *SendingSourceInput) SetKind(val SendingSourceKind) {
 	s.Kind = val
@@ -53602,6 +53663,13 @@ func (s *SendingSourceInput) SetAutomationId(val OptEntityId) {
 	s.AutomationId = val
 }
 
+// SetTopicId sets the value of TopicId.
+func (s *SendingSourceInput) SetTopicId(val OptEntityId) {
+	s.TopicId = val
+}
+
+// What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts
+// (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276).
 // Ref: #/components/schemas/SendingSourceKind
 type SendingSourceKind string
 
@@ -53609,6 +53677,7 @@ const (
 	SendingSourceKindEverything SendingSourceKind = "everything"
 	SendingSourceKindBroadcasts SendingSourceKind = "broadcasts"
 	SendingSourceKindAutomation SendingSourceKind = "automation"
+	SendingSourceKindTopic      SendingSourceKind = "topic"
 )
 
 // AllValues returns all SendingSourceKind values.
@@ -53617,6 +53686,7 @@ func (SendingSourceKind) AllValues() []SendingSourceKind {
 		SendingSourceKindEverything,
 		SendingSourceKindBroadcasts,
 		SendingSourceKindAutomation,
+		SendingSourceKindTopic,
 	}
 }
 
@@ -53628,6 +53698,8 @@ func (s SendingSourceKind) MarshalText() ([]byte, error) {
 	case SendingSourceKindBroadcasts:
 		return []byte(s), nil
 	case SendingSourceKindAutomation:
+		return []byte(s), nil
+	case SendingSourceKindTopic:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -53645,6 +53717,9 @@ func (s *SendingSourceKind) UnmarshalText(data []byte) error {
 		return nil
 	case SendingSourceKindAutomation:
 		*s = SendingSourceKindAutomation
+		return nil
+	case SendingSourceKindTopic:
+		*s = SendingSourceKindTopic
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

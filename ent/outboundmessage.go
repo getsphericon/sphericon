@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -114,6 +115,8 @@ type OutboundMessage struct {
 	AutomationID *int64 `json:"automation_id,omitempty"`
 	// AutomationRunID holds the value of the "automation_run_id" field.
 	AutomationRunID *int64 `json:"automation_run_id,omitempty"`
+	// TopicID holds the value of the "topic_id" field.
+	TopicID *int64 `json:"topic_id,omitempty"`
 	// AutomationVersionID holds the value of the "automation_version_id" field.
 	AutomationVersionID *int64 `json:"automation_version_id,omitempty"`
 	// AutomationVersionNumber holds the value of the "automation_version_number" field.
@@ -148,6 +151,8 @@ type OutboundMessageEdges struct {
 	Automation *Automation `json:"automation,omitempty"`
 	// AutomationVersion holds the value of the automation_version edge.
 	AutomationVersion *AutomationVersion `json:"automation_version,omitempty"`
+	// Topic holds the value of the topic edge.
+	Topic *Topic `json:"topic,omitempty"`
 	// Integration holds the value of the integration edge.
 	Integration *Integration `json:"integration,omitempty"`
 	// BroadcastRecipient holds the value of the broadcast_recipient edge.
@@ -160,7 +165,7 @@ type OutboundMessageEdges struct {
 	Template *EmailTemplate `json:"template,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [11]bool
+	loadedTypes [12]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -225,12 +230,23 @@ func (e OutboundMessageEdges) AutomationVersionOrErr() (*AutomationVersion, erro
 	return nil, &NotLoadedError{edge: "automation_version"}
 }
 
+// TopicOrErr returns the Topic value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e OutboundMessageEdges) TopicOrErr() (*Topic, error) {
+	if e.Topic != nil {
+		return e.Topic, nil
+	} else if e.loadedTypes[6] {
+		return nil, &NotFoundError{label: topic.Label}
+	}
+	return nil, &NotLoadedError{edge: "topic"}
+}
+
 // IntegrationOrErr returns the Integration value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e OutboundMessageEdges) IntegrationOrErr() (*Integration, error) {
 	if e.Integration != nil {
 		return e.Integration, nil
-	} else if e.loadedTypes[6] {
+	} else if e.loadedTypes[7] {
 		return nil, &NotFoundError{label: integration.Label}
 	}
 	return nil, &NotLoadedError{edge: "integration"}
@@ -241,7 +257,7 @@ func (e OutboundMessageEdges) IntegrationOrErr() (*Integration, error) {
 func (e OutboundMessageEdges) BroadcastRecipientOrErr() (*BroadcastRecipient, error) {
 	if e.BroadcastRecipient != nil {
 		return e.BroadcastRecipient, nil
-	} else if e.loadedTypes[7] {
+	} else if e.loadedTypes[8] {
 		return nil, &NotFoundError{label: broadcastrecipient.Label}
 	}
 	return nil, &NotLoadedError{edge: "broadcast_recipient"}
@@ -252,7 +268,7 @@ func (e OutboundMessageEdges) BroadcastRecipientOrErr() (*BroadcastRecipient, er
 func (e OutboundMessageEdges) AutomationRunOrErr() (*AutomationRun, error) {
 	if e.AutomationRun != nil {
 		return e.AutomationRun, nil
-	} else if e.loadedTypes[8] {
+	} else if e.loadedTypes[9] {
 		return nil, &NotFoundError{label: automationrun.Label}
 	}
 	return nil, &NotLoadedError{edge: "automation_run"}
@@ -263,7 +279,7 @@ func (e OutboundMessageEdges) AutomationRunOrErr() (*AutomationRun, error) {
 func (e OutboundMessageEdges) ContactOrErr() (*Contact, error) {
 	if e.Contact != nil {
 		return e.Contact, nil
-	} else if e.loadedTypes[9] {
+	} else if e.loadedTypes[10] {
 		return nil, &NotFoundError{label: contact.Label}
 	}
 	return nil, &NotLoadedError{edge: "contact"}
@@ -274,7 +290,7 @@ func (e OutboundMessageEdges) ContactOrErr() (*Contact, error) {
 func (e OutboundMessageEdges) TemplateOrErr() (*EmailTemplate, error) {
 	if e.Template != nil {
 		return e.Template, nil
-	} else if e.loadedTypes[10] {
+	} else if e.loadedTypes[11] {
 		return nil, &NotFoundError{label: emailtemplate.Label}
 	}
 	return nil, &NotLoadedError{edge: "template"}
@@ -291,7 +307,7 @@ func (*OutboundMessage) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case outboundmessage.FieldCaptured, outboundmessage.FieldTracked:
 			values[i] = new(sql.NullBool)
-		case outboundmessage.FieldID, outboundmessage.FieldWorkspaceID, outboundmessage.FieldContactID, outboundmessage.FieldAttempt, outboundmessage.FieldBroadcastID, outboundmessage.FieldBroadcastRecipientID, outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationRunID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationVersionNumber, outboundmessage.FieldIntegrationID, outboundmessage.FieldTemplateID:
+		case outboundmessage.FieldID, outboundmessage.FieldWorkspaceID, outboundmessage.FieldContactID, outboundmessage.FieldAttempt, outboundmessage.FieldBroadcastID, outboundmessage.FieldBroadcastRecipientID, outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationRunID, outboundmessage.FieldTopicID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationVersionNumber, outboundmessage.FieldIntegrationID, outboundmessage.FieldTemplateID:
 			values[i] = new(sql.NullInt64)
 		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldSubject, outboundmessage.FieldAppOrigin:
 			values[i] = new(sql.NullString)
@@ -593,6 +609,13 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 				_m.AutomationRunID = new(int64)
 				*_m.AutomationRunID = value.Int64
 			}
+		case outboundmessage.FieldTopicID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field topic_id", values[i])
+			} else if value.Valid {
+				_m.TopicID = new(int64)
+				*_m.TopicID = value.Int64
+			}
 		case outboundmessage.FieldAutomationVersionID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field automation_version_id", values[i])
@@ -683,6 +706,11 @@ func (_m *OutboundMessage) QueryAutomation() *AutomationQuery {
 // QueryAutomationVersion queries the "automation_version" edge of the OutboundMessage entity.
 func (_m *OutboundMessage) QueryAutomationVersion() *AutomationVersionQuery {
 	return NewOutboundMessageClient(_m.config).QueryAutomationVersion(_m)
+}
+
+// QueryTopic queries the "topic" edge of the OutboundMessage entity.
+func (_m *OutboundMessage) QueryTopic() *TopicQuery {
+	return NewOutboundMessageClient(_m.config).QueryTopic(_m)
 }
 
 // QueryIntegration queries the "integration" edge of the OutboundMessage entity.
@@ -907,6 +935,11 @@ func (_m *OutboundMessage) String() string {
 	builder.WriteString(", ")
 	if v := _m.AutomationRunID; v != nil {
 		builder.WriteString("automation_run_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.TopicID; v != nil {
+		builder.WriteString("topic_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

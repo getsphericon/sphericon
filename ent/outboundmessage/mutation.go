@@ -78,6 +78,8 @@ type Mutation struct {
 	clearedautomation            bool
 	automation_version           *int64
 	clearedautomation_version    bool
+	topic                        *int64
+	clearedtopic                 bool
 	integration                  *int64
 	clearedintegration           bool
 	broadcast_recipient          *int64
@@ -1297,6 +1299,38 @@ func (m *Mutation) ResetAutomationRunID() {
 	delete(m.clearedFields, FieldAutomationRunID)
 }
 
+// SetTopicID sets the "topic_id" field.
+func (m *Mutation) SetTopicID(i int64) {
+	m.topic = &i
+}
+
+// TopicID returns the value of the "topic_id" field in the mutation.
+func (m *Mutation) TopicID() (r int64, exists bool) {
+	v := m.topic
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (m *Mutation) ClearTopicID() {
+	m.topic = nil
+	m.clearedFields[FieldTopicID] = struct{}{}
+}
+
+// TopicIDCleared returns if the "topic_id" field was cleared in this mutation.
+func (m *Mutation) TopicIDCleared() bool {
+	_, ok := m.clearedFields[FieldTopicID]
+	return ok
+}
+
+// ResetTopicID resets all changes to the "topic_id" field.
+func (m *Mutation) ResetTopicID() {
+	m.topic = nil
+	delete(m.clearedFields, FieldTopicID)
+}
+
 // SetAutomationVersionID sets the "automation_version_id" field.
 func (m *Mutation) SetAutomationVersionID(i int64) {
 	m.automation_version = &i
@@ -1758,6 +1792,33 @@ func (m *Mutation) ResetAutomationVersion() {
 	m.clearedautomation_version = false
 }
 
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (m *Mutation) ClearTopic() {
+	m.clearedtopic = true
+	m.clearedFields[FieldTopicID] = struct{}{}
+}
+
+// TopicCleared reports if the "topic" edge to the Topic entity was cleared.
+func (m *Mutation) TopicCleared() bool {
+	return m.TopicIDCleared() || m.clearedtopic
+}
+
+// TopicIDs returns the "topic" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TopicID instead. It exists only for internal usage by the builders.
+func (m *Mutation) TopicIDs() (ids []int64) {
+	if id := m.topic; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetTopic resets all changes to the "topic" edge.
+func (m *Mutation) ResetTopic() {
+	m.topic = nil
+	m.clearedtopic = false
+}
+
 // ClearIntegration clears the "integration" edge to the Integration entity.
 func (m *Mutation) ClearIntegration() {
 	m.clearedintegration = true
@@ -2051,6 +2112,9 @@ func (m *Mutation) Fields() []string {
 	if m.automation_run != nil {
 		fields = append(fields, FieldAutomationRunID)
 	}
+	if m.topic != nil {
+		fields = append(fields, FieldTopicID)
+	}
 	if m.automation_version != nil {
 		fields = append(fields, FieldAutomationVersionID)
 	}
@@ -2162,6 +2226,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.AutomationID()
 	case FieldAutomationRunID:
 		return m.AutomationRunID()
+	case FieldTopicID:
+		return m.TopicID()
 	case FieldAutomationVersionID:
 		return m.AutomationVersionID()
 	case FieldAutomationVersionNumber:
@@ -2479,6 +2545,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAutomationRunID(v)
 		return nil
+	case FieldTopicID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTopicID(v)
+		return nil
 	case FieldAutomationVersionID:
 		v, ok := value.(int64)
 		if !ok {
@@ -2672,6 +2745,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldAutomationRunID) {
 		fields = append(fields, FieldAutomationRunID)
 	}
+	if m.FieldCleared(FieldTopicID) {
+		fields = append(fields, FieldTopicID)
+	}
 	if m.FieldCleared(FieldAutomationVersionID) {
 		fields = append(fields, FieldAutomationVersionID)
 	}
@@ -2793,6 +2869,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldAutomationRunID:
 		m.ClearAutomationRunID()
+		return nil
+	case FieldTopicID:
+		m.ClearTopicID()
 		return nil
 	case FieldAutomationVersionID:
 		m.ClearAutomationVersionID()
@@ -2946,6 +3025,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldAutomationRunID:
 		m.ResetAutomationRunID()
 		return nil
+	case FieldTopicID:
+		m.ResetTopicID()
+		return nil
 	case FieldAutomationVersionID:
 		m.ResetAutomationVersionID()
 		return nil
@@ -2973,7 +3055,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 12)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -2991,6 +3073,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.automation_version != nil {
 		edges = append(edges, EdgeAutomationVersion)
+	}
+	if m.topic != nil {
+		edges = append(edges, EdgeTopic)
 	}
 	if m.integration != nil {
 		edges = append(edges, EdgeIntegration)
@@ -3042,6 +3127,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.automation_version; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeTopic:
+		if id := m.topic; id != nil {
+			return []ent.Value{*id}
+		}
 	case EdgeIntegration:
 		if id := m.integration; id != nil {
 			return []ent.Value{*id}
@@ -3068,7 +3157,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 12)
 	if m.removedtracked_links != nil {
 		edges = append(edges, EdgeTrackedLinks)
 	}
@@ -3100,7 +3189,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 12)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -3118,6 +3207,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation_version {
 		edges = append(edges, EdgeAutomationVersion)
+	}
+	if m.clearedtopic {
+		edges = append(edges, EdgeTopic)
 	}
 	if m.clearedintegration {
 		edges = append(edges, EdgeIntegration)
@@ -3153,6 +3245,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedautomation
 	case EdgeAutomationVersion:
 		return m.clearedautomation_version
+	case EdgeTopic:
+		return m.clearedtopic
 	case EdgeIntegration:
 		return m.clearedintegration
 	case EdgeBroadcastRecipient:
@@ -3182,6 +3276,9 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeAutomationVersion:
 		m.ClearAutomationVersion()
+		return nil
+	case EdgeTopic:
+		m.ClearTopic()
 		return nil
 	case EdgeIntegration:
 		m.ClearIntegration()
@@ -3223,6 +3320,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAutomationVersion:
 		m.ResetAutomationVersion()
+		return nil
+	case EdgeTopic:
+		m.ResetTopic()
 		return nil
 	case EdgeIntegration:
 		m.ResetIntegration()

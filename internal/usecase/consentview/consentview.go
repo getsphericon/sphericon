@@ -1,7 +1,7 @@
 // Package consentview is the use case that reads a Contact's consent as the Contact's page and the
 // API answer it (ADR 0141, ADR 0213): the Contacts' consent read (contactconsent) with the
-// Automations and Broadcasts it names, which sit above the contacts' context, so a reader names each
-// without reading it on its own.
+// Automations, Broadcasts and Topics it names, which sit above the contacts' context or beside it, so
+// a reader names each without reading it on its own.
 package consentview
 
 import (
@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -22,31 +23,33 @@ type UseCase struct {
 	consent     *contactconsent.Module
 	automations *automations.Module
 	broadcasts  *broadcasts.Module
+	topics      *topics.Module
 }
 
-// New builds the consent view over the consent read and the Automations and Broadcasts it names.
-func New(consent *contactconsent.Module, automationsModule *automations.Module, broadcastsModule *broadcasts.Module) *UseCase {
-	return &UseCase{consent: consent, automations: automationsModule, broadcasts: broadcastsModule}
+// New builds the consent view over the consent read and the Automations, Broadcasts and Topics it names.
+func New(consent *contactconsent.Module, automationsModule *automations.Module, broadcastsModule *broadcasts.Module, topicsModule *topics.Module) *UseCase {
+	return &UseCase{consent: consent, automations: automationsModule, broadcasts: broadcastsModule, topics: topicsModule}
 }
 
-// View is a Contact's consent with every Automation a Sending source or a message of it names and
-// every Broadcast a message names, archived or not, each by id with its name (a Broadcast with its
-// Channel), in the order of their ids.
+// View is a Contact's consent with every Automation a Sending source or a message of it names,
+// every Topic a Sending source names and every Broadcast a message names, archived or not, each by
+// id with its name (a Broadcast with its Channel), in the order of their ids.
 type View struct {
 	Consent     contactconsent.Consent
 	Automations []*ent.Automation
 	Broadcasts  []*ent.Broadcast
+	Topics      []*ent.Topic
 }
 
 // Read reads the consent of a Contact of the Workspace (contactconsent.Module.Read) and the
-// Automations and Broadcasts it names; contactconsent.ErrContactNotFound for a Contact the
-// Workspace does not have. An id whose Automation or Broadcast is gone names nothing.
+// Automations, Broadcasts and Topics it names; contactconsent.ErrContactNotFound for a Contact the
+// Workspace does not have. An id whose Automation, Broadcast or Topic is gone names nothing.
 func (u *UseCase) Read(ctx context.Context, s *ent.Scoped, contactID int64) (View, error) {
 	consent, err := u.consent.Read(ctx, s, contactID)
 	if err != nil {
 		return View{}, err
 	}
-	automationIDs, broadcastIDs := namedBy(consent)
+	automationIDs, broadcastIDs, topicIDs := namedBy(consent)
 	foundAutomations, err := u.automations.ByIDs(ctx, s, automationIDs)
 	if err != nil {
 		return View{}, err
@@ -55,23 +58,31 @@ func (u *UseCase) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Vie
 	if err != nil {
 		return View{}, err
 	}
+	foundTopics, err := u.topics.ByIDs(ctx, s, topicIDs)
+	if err != nil {
+		return View{}, err
+	}
 	return View{
 		Consent:     consent,
 		Automations: byID(foundAutomations, func(a *ent.Automation) int64 { return a.ID }),
 		Broadcasts:  byID(foundBroadcasts, func(b *ent.Broadcast) int64 { return b.ID }),
+		Topics:      byID(foundTopics, func(t *ent.Topic) int64 { return t.ID }),
 	}, nil
 }
 
-// namedBy is the ids of the Automations and the Broadcasts the consent's opt-outs and Consent
-// history name, once each.
-func namedBy(consent contactconsent.Consent) (automationIDs, broadcastIDs []int64) {
-	automationSet, broadcastSet := map[int64]bool{}, map[int64]bool{}
+// namedBy is the ids of the Automations, the Broadcasts and the Topics the consent's opt-outs and
+// Consent history name, once each.
+func namedBy(consent contactconsent.Consent) (automationIDs, broadcastIDs, topicIDs []int64) {
+	automationSet, broadcastSet, topicSet := map[int64]bool{}, map[int64]bool{}, map[int64]bool{}
 	source := func(src *sendingsource.Source) {
 		if src == nil {
 			return
 		}
 		if id, ok := src.AutomationID(); ok {
 			automationSet[id] = true
+		}
+		if id, ok := src.TopicID(); ok {
+			topicSet[id] = true
 		}
 	}
 	message := func(m *contactconsent.Message) {
@@ -98,7 +109,7 @@ func namedBy(consent contactconsent.Consent) (automationIDs, broadcastIDs []int6
 			}
 		}
 	}
-	return slices.Sorted(maps.Keys(automationSet)), slices.Sorted(maps.Keys(broadcastSet))
+	return slices.Sorted(maps.Keys(automationSet)), slices.Sorted(maps.Keys(broadcastSet)), slices.Sorted(maps.Keys(topicSet))
 }
 
 // byID is the values of found in the order of their ids.
