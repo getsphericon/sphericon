@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out.
+ * A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. Covered email sends are skipped and the Enrollment advances unless a configured exit matches. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out.
 */
 class RecordOptOutStep implements AdditionalDataHolder, BackedModel, Parsable 
 {

@@ -74,6 +74,7 @@ import (
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
@@ -568,6 +569,29 @@ func (c *ConverterImpl) AutomationEmailFiguresToResource(source automations.Chan
 	externalapiAutomationEmailFigures.Captured = count(source.Captured)
 	return externalapiAutomationEmailFigures
 }
+func (c *ConverterImpl) AutomationExitToResource(source eventmatcher.Matcher) (external.AutomationExitMatcher, error) {
+	var externalapiAutomationExitMatcher external.AutomationExitMatcher
+	externalapiAutomationExitMatcher.Action = source.Action
+	externalapiOptEventFilter, err := eventFilter(source.Filter)
+	if err != nil {
+		return externalapiAutomationExitMatcher, err
+	}
+	externalapiAutomationExitMatcher.Filter = externalapiOptEventFilter
+	externalapiAutomationExitMatcher.CoversAutomationEmail = optTrue(source.CoversAutomationEmail)
+	return externalapiAutomationExitMatcher, nil
+}
+func (c *ConverterImpl) AutomationExitsToResources(source []eventmatcher.Matcher) ([]external.AutomationExitMatcher, error) {
+	var externalapiAutomationExitMatcherList []external.AutomationExitMatcher
+	externalapiAutomationExitMatcherList = make([]external.AutomationExitMatcher, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiAutomationExitMatcher, err := c.AutomationExitToResource(source[i])
+		if err != nil {
+			return nil, err
+		}
+		externalapiAutomationExitMatcherList[i] = externalapiAutomationExitMatcher
+	}
+	return externalapiAutomationExitMatcherList, nil
+}
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
 	var externalapiAutomationHttpHeader external.AutomationHttpHeader
 	externalapiAutomationHttpHeader.Name = source.Name
@@ -811,11 +835,11 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 			return externalapiAutomationVersion, err
 		}
 		externalapiAutomationVersion.Trigger = externalapiAutomationTrigger
-		externalapiEventMatcherList, err := automationExits(source)
+		externalapiAutomationExitMatcherList, err := automationExits(c, source)
 		if err != nil {
 			return externalapiAutomationVersion, err
 		}
-		externalapiAutomationVersion.ExitEvents = externalapiEventMatcherList
+		externalapiAutomationVersion.ExitEvents = externalapiAutomationExitMatcherList
 		externalapiNilEventMatcher, err := automationGoal((*source).Goal)
 		if err != nil {
 			return externalapiAutomationVersion, err

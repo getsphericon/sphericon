@@ -60,10 +60,10 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
     }
     /**
      * Gets the exitEvents property value. The Event matchers that end an active enrollment early, as exited. Only an Event thatoccurred once the enrollment began counts; machine opens and clicks never do.
-     * @return a {@link java.util.List<EventMatcher>}
+     * @return a {@link java.util.List<AutomationExitMatcher>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<EventMatcher> getExitEvents() {
+    public java.util.List<AutomationExitMatcher> getExitEvents() {
         return this.backingStore.get("exitEvents");
     }
     /**
@@ -73,7 +73,7 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
-        deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcher::createFromDiscriminatorValue)); });
+        deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(AutomationExitMatcher::createFromDiscriminatorValue)); });
         deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcher::createFromDiscriminatorValue)); });
         deserializerMap.put("number", (n) -> { this.setNumber(n.getIntegerValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPath::createFromDiscriminatorValue)); });
@@ -154,7 +154,7 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
      * Sets the exitEvents property value. The Event matchers that end an active enrollment early, as exited. Only an Event thatoccurred once the enrollment began counts; machine opens and clicks never do.
      * @param value Value to set for the exitEvents property.
      */
-    public void setExitEvents(@jakarta.annotation.Nullable final java.util.List<EventMatcher> value) {
+    public void setExitEvents(@jakarta.annotation.Nullable final java.util.List<AutomationExitMatcher> value) {
         this.backingStore.set("exitEvents", value);
     }
     /**

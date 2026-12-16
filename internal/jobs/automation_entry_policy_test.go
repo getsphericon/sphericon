@@ -15,7 +15,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -28,8 +27,7 @@ import (
 )
 
 // The Entry policy `again` through the steps an Enrollment runs (ADR 0127, ADR 0081): an opt-out
-// from the Automation exits the Enrollment active when it arrives, and a later Enrollment of the
-// same Contact runs, its sends to the Destination that refused the Automation skipped.
+// from the Automation skips covered sends in both the active Enrollment and a later Enrollment.
 
 // byOrdinalOf is the Contact's Enrollments in the Automation, the first first.
 func byOrdinalOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) []*ent.AutomationRun {
@@ -49,10 +47,8 @@ func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID 
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws), in))
 }
 
-// Tess unsubscribed from Automation A by email while its Enrollment ran: that Enrollment exits. An
-// order two hours later enrolls her again under `again`, her second Enrollment: A's email to her is
-// Skipped with unsubscribed_source and the Enrollment moves on, its Tag step runs, its text to her
-// phone, which did not refuse A, goes, and it completes. An order a minute later is within the
+// Tess unsubscribes from Automation A by email while enrolled. Both her active Enrollment and
+// a later Enrollment under `again` skip email, run the Tag Step and send SMS. A third order is within the
 // cooldown of that Enrollment's beginning. Fixtures: JcSms holds Tess with an email and a confirmed phone.
 func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -63,23 +59,28 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	created := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationJbEntryAgainID)
 	orderAt(t, env, fixtures.JcSmsID, created.ID, fixtures.ContactJcSmsTessID, time.Now().Add(-2*time.Hour))
 	// test writes: the unsubscribe from the Automation's own sending source, made while the first Enrollment runs, is the change under
-	// test: it exits that Enrollment and is what the second one's email is skipped for.
+	// test: both Enrollments skip email and progress.
 	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JcSmsID, apitokens.ScopeContactsWrite)).UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
 		Destination: fixtures.ContactJcSmsTessEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Automation(created.ID)),
 	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
+	// Finish the first Enrollment before its next Trigger occurs.
+	env.RunQueuedSteps(t, env.Steps())
 	orderAt(t, env, fixtures.JcSmsID, created.ID, fixtures.ContactJcSmsTessID, time.Now())
-	// Its steps hold no wait: they run on the wall clock, so the Enrollment ends now.
-	env.RunQueuedSteps(t, stepperAt(env, testhelper.Module[*outboundmessages.Module](env), time.Now))
+	env.RunQueuedSteps(t, env.Steps())
 	orderAt(t, env, fixtures.JcSmsID, created.ID, fixtures.ContactJcSmsTessID, time.Now().Add(time.Minute))
 
 	runs := byOrdinalOf(t, env, created.ID, fixtures.ContactJcSmsTessID)
 	ordinals := lo.Map(runs, func(r *ent.AutomationRun, _ int) int { return r.Ordinal })
 	require.Equal(t, []int{1, 2}, ordinals)
-	assert.Equal(t, automationrun.ProgressStateExited, runs[0].ProgressState, "the unsubscribe exited the Enrollment active when it arrived")
+	assert.Equal(t, automationrun.ProgressStateCompleted, runs[0].ProgressState, "the active Enrollment completed")
+	records, err := m.StepRecords(ctx, s, created.ID, runs[0].ID)
+	require.NoError(t, err)
+	require.NotEmpty(t, records)
+	assert.Equal(t, new(automationstep.SkipUnsubscribedSource), records[0].SkipReason, "the active Enrollment skipped its email")
 	second := runs[1]
-	assert.Equal(t, automationrun.ProgressStateCompleted, second.ProgressState, "the opt-out does not exit an Enrollment that began after it")
+	assert.Equal(t, automationrun.ProgressStateCompleted, second.ProgressState, "the later Enrollment completed")
 	sends := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(second.ID)).AllX(ctx)
 	sentOn := lo.Map(sends, func(msg *ent.OutboundMessage, _ int) channels.Channel { return msg.Channel })
 	require.ElementsMatch(t, []channels.Channel{channels.Email, channels.SMS}, sentOn)
@@ -89,7 +90,7 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	assert.Equal(t, outboundmessage.DeliveryStateSent, byChannel[channels.SMS].DeliveryState)
 	texts := env.Twilio.Messages()
 	textedTo := recipientsOf(texts)
-	assert.Equal(t, []string{fixtures.ContactJcSmsTessPhone}, textedTo)
+	assert.Equal(t, []string{fixtures.ContactJcSmsTessPhone, fixtures.ContactJcSmsTessPhone}, textedTo)
 	tags := tagNames(t, env, fixtures.ContactJcSmsTessID)
 	assert.Contains(t, tags, "repeat-buyer")
 	page, err := m.SkippedEntries(ctx, s, pagination.Params{Page: 1, PageSize: 100}, automations.SkippedEntriesFilter{AutomationID: created.ID, ContactID: fixtures.ContactJcSmsTessID})

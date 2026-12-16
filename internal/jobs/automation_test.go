@@ -216,7 +216,7 @@ func TestAutomationUnaffectedByBroadcastUnsubscribe(t *testing.T) {
 }
 
 // An automation send carries an unsubscribe footer scoped to the automation, so
-// the recipient can opt out (which exits the enrollment: see the endpoint test).
+// the recipient can opt out of future email from the Automation.
 func TestAutomationSendIncludesUnsubscribeFooter(t *testing.T) {
 	env := testhelper.Setup(t)
 	queueStep(t, env, fixtures.AutomationRunJobsSingleEmailLiamID)

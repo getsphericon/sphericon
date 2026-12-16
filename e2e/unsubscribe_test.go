@@ -70,8 +70,8 @@ func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndSkipsOnlyItsSends(t *testing
 	w := env.NewWorkspace(t).Ready()
 	leaver, stayer := w.NewRecipient(), w.NewRecipient()
 	contactIDs := w.ImportContacts(leaver, stayer)
-	// Keyed by order (ADR 0165): a second order begins a new Enrollment though the opt-out ended
-	// the first one, so the Automation sends to the address again.
+	// Keyed by order (ADR 0165): the second order starts its own Enrollment. The refusal
+	// covers both Enrollments' email Steps.
 	automationID := w.PublishKeyedAutomation(KeyedAutomation{
 		TriggerEvent: "e2e.order_placed", Key: "order_id", ExitEvent: "e2e.order_cancelled",
 		Subject: "Order {{ event.properties.order_id }} confirmed",

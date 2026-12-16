@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .automation_exit_matcher_input import AutomationExitMatcherInput
     from .automation_path_input import AutomationPathInput
     from .automation_trigger_input import AutomationTriggerInput
     from .entity_id import EntityId
@@ -20,14 +21,14 @@ class CreateAutomationInput(BackedModel, Parsable):
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # The Event matchers that end an active enrollment early. They may share an action with thetrigger, with each other and with the goal.
-    exit_events: Optional[list[EventMatcherInput]] = None
+    exit_events: Optional[list[AutomationExitMatcherInput]] = None
     # The Event matcher that ends an active enrollment as goal_reached; it may share an action withthe trigger and the exits. Null or omitted is none.
     goal_event: Optional[EventMatcherInput] = None
     # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
     name: Optional[str] = None
     # The version's Steps: its root path
     steps: Optional[AutomationPathInput] = None
-    # The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+    # The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
     topic_id: Optional[EntityId] = None
     # What enrolls a contact
     trigger: Optional[AutomationTriggerInput] = None
@@ -48,18 +49,20 @@ class CreateAutomationInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .automation_exit_matcher_input import AutomationExitMatcherInput
         from .automation_path_input import AutomationPathInput
         from .automation_trigger_input import AutomationTriggerInput
         from .entity_id import EntityId
         from .event_matcher_input import EventMatcherInput
 
+        from .automation_exit_matcher_input import AutomationExitMatcherInput
         from .automation_path_input import AutomationPathInput
         from .automation_trigger_input import AutomationTriggerInput
         from .entity_id import EntityId
         from .event_matcher_input import EventMatcherInput
 
         fields: dict[str, Callable[[Any], None]] = {
-            "exitEvents": lambda n : setattr(self, 'exit_events', n.get_collection_of_object_values(EventMatcherInput)),
+            "exitEvents": lambda n : setattr(self, 'exit_events', n.get_collection_of_object_values(AutomationExitMatcherInput)),
             "goalEvent": lambda n : setattr(self, 'goal_event', n.get_object_value(EventMatcherInput)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "steps": lambda n : setattr(self, 'steps', n.get_object_value(AutomationPathInput)),

@@ -45,10 +45,10 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
     }
     /**
      * Gets the exitEvents property value. The Event matchers that end an active enrollment early; replaces the list, omitted keeps it
-     * @return a {@link java.util.List<EventMatcherInput>}
+     * @return a {@link java.util.List<AutomationExitMatcherInput>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<EventMatcherInput> getExitEvents() {
+    public java.util.List<AutomationExitMatcherInput> getExitEvents() {
         return this.backingStore.get("exitEvents");
     }
     /**
@@ -58,7 +58,7 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
-        deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcherInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(AutomationExitMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPathInput::createFromDiscriminatorValue)); });
@@ -131,7 +131,7 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
      * Sets the exitEvents property value. The Event matchers that end an active enrollment early; replaces the list, omitted keeps it
      * @param value Value to set for the exitEvents property.
      */
-    public void setExitEvents(@jakarta.annotation.Nullable final java.util.List<EventMatcherInput> value) {
+    public void setExitEvents(@jakarta.annotation.Nullable final java.util.List<AutomationExitMatcherInput> value) {
         this.backingStore.set("exitEvents", value);
     }
     /**

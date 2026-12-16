@@ -14,7 +14,7 @@ import (
 // matching is the predicate that a stored Event matches m (ADR 0133): it is of m's action and its
 // properties pass m's filter, compiled to one SQL/JSON path that Postgres runs on them (ADR 0180).
 // A filter that does not compile is an error: the save refuses one (validateTrigger).
-func matching(m eventmatcher.Matcher) (predicate.Event, error) {
+func matching(m eventmatcher.Matcher, extra ...predicate.Event) (predicate.Event, error) {
 	preds := []predicate.Event{event.Action(m.Action)}
 	if m.Filter != nil {
 		path, err := condition.CompileEventFilter(m.Action, *m.Filter)
@@ -23,23 +23,23 @@ func matching(m eventmatcher.Matcher) (predicate.Event, error) {
 		}
 		preds = append(preds, path.Holds(event.FieldProperties))
 	}
-	return event.And(preds...), nil
+	return event.And(append(preds, extra...)...), nil
 }
 
 // matchesEvent is whether a stored Event of the action, the one row names, matches m: the
 // entry-time filter check of a Trigger, the check of an exit or goal the Event a trigger job hands on
 // may end an Enrollment by (row by its source id), and the check of the row an ending query found
-// (row by its id). An Event of another action matches none. A matcher with no filter matches every
-// Event of its action without reading the row, which may be gone (an Erasure); one with a
-// filter runs it on the stored row's properties, and an Event no longer stored matches none.
-func matchesEvent(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, action string, row predicate.Event) (bool, error) {
+// (row by its id). An Event of another action matches none. A matcher with no filter or extra
+// predicate matches every Event of its action without reading the row, which may be gone (an
+// Erasure). A matcher with either requires the stored row to exist and pass its predicates.
+func matchesEvent(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, action string, row predicate.Event, extra ...predicate.Event) (bool, error) {
 	if m.Action != action {
 		return false, nil
 	}
-	if m.Filter == nil {
+	if m.Filter == nil && len(extra) == 0 {
 		return true, nil
 	}
-	p, err := matching(m)
+	p, err := matching(m, extra...)
 	if err != nil {
 		return false, err
 	}

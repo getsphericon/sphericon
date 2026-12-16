@@ -237,3 +237,15 @@ func SiteWaitForEvent(tb testing.TB, doc string) siteapi.WaitForEventStepInput {
 	tb.Helper()
 	return decodeInput[siteapi.WaitForEventStepInput](tb, doc)
 }
+
+// SiteExitMatcher builds an exit event for an Automation write.
+func SiteExitMatcher(action string, filter ...siteapi.EventFilterInput) siteapi.AutomationExitMatcherInput {
+	m := SiteMatcher(action, filter...)
+	return siteapi.AutomationExitMatcherInput{Action: m.Action, Filter: m.Filter}
+}
+
+// ExternalExitMatcher builds an exit event for an Automation write.
+func ExternalExitMatcher(action string, filter ...externalapi.EventFilterInput) externalapi.AutomationExitMatcherInput {
+	m := ExternalMatcher(action, filter...)
+	return externalapi.AutomationExitMatcherInput{Action: m.Action, Filter: m.Filter}
+}

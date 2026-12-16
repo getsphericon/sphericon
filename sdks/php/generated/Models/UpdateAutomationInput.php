@@ -46,13 +46,13 @@ class UpdateAutomationInput implements BackedModel, Parsable
 
     /**
      * Gets the exitEvents property value. The Event matchers that end an active enrollment early; replaces the list, omitted keeps it
-     * @return array<EventMatcherInput>|null
+     * @return array<AutomationExitMatcherInput>|null
     */
     public function getExitEvents(): ?array {
         $val = $this->getBackingStore()->get('exitEvents');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, EventMatcherInput::class);
-            /** @var array<EventMatcherInput>|null $val */
+            TypeUtils::validateCollectionValues($val, AutomationExitMatcherInput::class);
+            /** @var array<AutomationExitMatcherInput>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'exitEvents'");
@@ -65,7 +65,7 @@ class UpdateAutomationInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
+            'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([AutomationExitMatcherInput::class, 'createFromDiscriminatorValue'])),
             'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPathInput::class, 'createFromDiscriminatorValue'])),
@@ -157,7 +157,7 @@ class UpdateAutomationInput implements BackedModel, Parsable
 
     /**
      * Sets the exitEvents property value. The Event matchers that end an active enrollment early; replaces the list, omitted keeps it
-     * @param array<EventMatcherInput>|null $value Value to set for the exitEvents property.
+     * @param array<AutomationExitMatcherInput>|null $value Value to set for the exitEvents property.
     */
     public function setExitEvents(?array $value): void {
         $this->getBackingStore()->set('exitEvents', $value);

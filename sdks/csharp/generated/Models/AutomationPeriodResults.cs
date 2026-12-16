@@ -56,7 +56,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("entered"); }
             set { BackingStore?.Set("entered", value); }
         }
-        /// <summary>Enrollments that left early in it: an unsubscribe from the automation or an exit event. Askipped send (no address, an opt-out from the Channel, a suppression) moves on instead.</summary>
+        /// <summary>Enrollments that left early in it, for example after a matching exit event. Askipped send (no address, an opt-out from the Channel, a suppression) moves on instead.</summary>
         public int? Exited
         {
             get { return BackingStore?.Get<int?>("exited"); }

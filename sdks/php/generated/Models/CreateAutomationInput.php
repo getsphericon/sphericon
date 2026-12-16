@@ -46,13 +46,13 @@ class CreateAutomationInput implements BackedModel, Parsable
 
     /**
      * Gets the exitEvents property value. The Event matchers that end an active enrollment early. They may share an action with thetrigger, with each other and with the goal.
-     * @return array<EventMatcherInput>|null
+     * @return array<AutomationExitMatcherInput>|null
     */
     public function getExitEvents(): ?array {
         $val = $this->getBackingStore()->get('exitEvents');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, EventMatcherInput::class);
-            /** @var array<EventMatcherInput>|null $val */
+            TypeUtils::validateCollectionValues($val, AutomationExitMatcherInput::class);
+            /** @var array<AutomationExitMatcherInput>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'exitEvents'");
@@ -65,7 +65,7 @@ class CreateAutomationInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
+            'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([AutomationExitMatcherInput::class, 'createFromDiscriminatorValue'])),
             'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPathInput::class, 'createFromDiscriminatorValue'])),
@@ -111,7 +111,7 @@ class CreateAutomationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
      * @return EntityId|null
     */
     public function getTopicId(): ?EntityId {
@@ -157,7 +157,7 @@ class CreateAutomationInput implements BackedModel, Parsable
 
     /**
      * Sets the exitEvents property value. The Event matchers that end an active enrollment early. They may share an action with thetrigger, with each other and with the goal.
-     * @param array<EventMatcherInput>|null $value Value to set for the exitEvents property.
+     * @param array<AutomationExitMatcherInput>|null $value Value to set for the exitEvents property.
     */
     public function setExitEvents(?array $value): void {
         $this->getBackingStore()->set('exitEvents', $value);
@@ -188,7 +188,7 @@ class CreateAutomationInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
      * @param EntityId|null $value Value to set for the topicId property.
     */
     public function setTopicId(?EntityId $value): void {

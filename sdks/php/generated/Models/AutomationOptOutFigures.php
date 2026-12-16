@@ -59,7 +59,7 @@ class AutomationOptOutFigures implements AdditionalDataHolder, BackedModel, Pars
     }
 
     /**
-     * Gets the done property value. Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited
+     * Gets the done property value. Enrollments whose Contact the Step opted out or found opted out already
      * @return int|null
     */
     public function getDone(): ?int {
@@ -149,7 +149,7 @@ class AutomationOptOutFigures implements AdditionalDataHolder, BackedModel, Pars
     }
 
     /**
-     * Sets the done property value. Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited
+     * Sets the done property value. Enrollments whose Contact the Step opted out or found opted out already
      * @param int|null $value Value to set for the done property.
     */
     public function setDone(?int $value): void {

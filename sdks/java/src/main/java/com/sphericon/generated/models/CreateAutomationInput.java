@@ -45,10 +45,10 @@ public class CreateAutomationInput implements BackedModel, Parsable {
     }
     /**
      * Gets the exitEvents property value. The Event matchers that end an active enrollment early. They may share an action with thetrigger, with each other and with the goal.
-     * @return a {@link java.util.List<EventMatcherInput>}
+     * @return a {@link java.util.List<AutomationExitMatcherInput>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<EventMatcherInput> getExitEvents() {
+    public java.util.List<AutomationExitMatcherInput> getExitEvents() {
         return this.backingStore.get("exitEvents");
     }
     /**
@@ -58,7 +58,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
-        deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcherInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(AutomationExitMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPathInput::createFromDiscriminatorValue)); });
@@ -91,7 +91,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
         return this.backingStore.get("steps");
     }
     /**
-     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
      * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
@@ -131,7 +131,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
      * Sets the exitEvents property value. The Event matchers that end an active enrollment early. They may share an action with thetrigger, with each other and with the goal.
      * @param value Value to set for the exitEvents property.
      */
-    public void setExitEvents(@jakarta.annotation.Nullable final java.util.List<EventMatcherInput> value) {
+    public void setExitEvents(@jakarta.annotation.Nullable final java.util.List<AutomationExitMatcherInput> value) {
         this.backingStore.set("exitEvents", value);
     }
     /**
@@ -156,7 +156,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
         this.backingStore.set("steps", value);
     }
     /**
-     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
      * @param value Value to set for the topicId property.
      */
     public void setTopicId(@jakarta.annotation.Nullable final EntityId value) {

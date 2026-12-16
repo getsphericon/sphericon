@@ -89,9 +89,8 @@ func TestAMemberRecordsAnEmailOptOutOfEachScopeFromTheContactsPage(t *testing.T)
 	}
 }
 
-// An opt-out of an Automation recorded by hand ends the Contact's Enrollment in it, as the
-// person's own link does.
-func TestAnOptOutOfAnAutomationFromTheContactsPageEndsTheEnrollment(t *testing.T) {
+// Manual email opt-outs leave the Contact's Enrollment active by default.
+func TestAnOptOutOfAnAutomationFromTheContactsPageKeepsTheEnrollmentActive(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
@@ -109,7 +108,7 @@ func TestAnOptOutOfAnAutomationFromTheContactsPageEndsTheEnrollment(t *testing.T
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.EnrollmentProgressStateActive, before.ProgressState)
-	assert.Equal(t, siteapi.EnrollmentProgressStateExited, after.ProgressState)
+	assert.Equal(t, siteapi.EnrollmentProgressStateActive, after.ProgressState)
 }
 
 // The page offers only the Workspace's unarchived Automations that send email, and the operation

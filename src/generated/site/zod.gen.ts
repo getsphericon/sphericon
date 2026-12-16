@@ -2994,7 +2994,7 @@ export const zSendingSource = z.object({
 });
 
 /**
- * An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule.
+ * An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: covered email sends are skipped, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule.
  */
 export const zRecordOptOutAction = z.object({
   type: z.enum(['record_opt_out']),
@@ -6801,7 +6801,7 @@ export const zAutomationSplitFigures = z.object({
 });
 
 /**
- * A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out.
+ * A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. Covered email sends are skipped and the Enrollment advances unless a configured exit matches. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out.
  */
 export const zRecordOptOutStep = z.object({
   id: zStepId,
@@ -10358,6 +10358,24 @@ export const zEnrollmentResource = z.object({
 });
 
 /**
+ * An Event matcher that exits an Automation Enrollment.
+ */
+export const zAutomationExitMatcher = z.object({
+  action: z.string(),
+  filter: z.lazy((): any => zEventFilter).exactOptional(),
+  coversAutomationEmail: z.boolean().exactOptional()
+});
+
+/**
+ * An Automation exit matcher as a request writes it.
+ */
+export const zAutomationExitMatcherInput = z.strictObject({
+  action: z.string(),
+  filter: z.lazy((): any => zEventFilterInput).exactOptional(),
+  coversAutomationEmail: z.boolean().exactOptional()
+});
+
+/**
  * A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
  */
 export const zAutomationPath = z.object({
@@ -10511,7 +10529,7 @@ export const zAutomationTriggerInput = z.union([
 export const zAutomationVersion = z.object({
   number: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   trigger: zAutomationTrigger,
-  exitEvents: z.array(z.lazy((): any => zEventMatcher)),
+  exitEvents: z.array(zAutomationExitMatcher),
   goalEvent: z.lazy((): any => zEventMatcher).nullable(),
   steps: zAutomationPath,
   structuralWarnings: z.array(zAutomationStructuralWarning).exactOptional()
@@ -10722,7 +10740,7 @@ export const zCreateAutomationInput = z.strictObject({
   name: zName,
   topicId: zEntityId.nullable().exactOptional(),
   trigger: zAutomationTriggerInput,
-  exitEvents: z.array(z.lazy((): any => zEventMatcherInput)).exactOptional(),
+  exitEvents: z.array(zAutomationExitMatcherInput).exactOptional(),
   goalEvent: z.lazy((): any => zEventMatcherInput).nullable().exactOptional(),
   steps: zAutomationPathInput.exactOptional()
 });
@@ -11548,7 +11566,7 @@ export const zSiteUpdateAutomationInput = z.strictObject({
   name: zName.exactOptional(),
   topicId: zEntityId.nullable().exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
-  exitEvents: z.array(zEventMatcherInput).exactOptional(),
+  exitEvents: z.array(zAutomationExitMatcherInput).exactOptional(),
   goalEvent: zEventMatcherInput.nullable().exactOptional(),
   steps: zAutomationPathInput.exactOptional(),
   id: z.unknown().exactOptional(),
@@ -11755,7 +11773,7 @@ export const zUpdateAutomationInput = z.object({
   name: zName.exactOptional(),
   topicId: zEntityId.nullable().exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
-  exitEvents: z.array(zEventMatcherInput).exactOptional(),
+  exitEvents: z.array(zAutomationExitMatcherInput).exactOptional(),
   goalEvent: zEventMatcherInput.nullable().exactOptional(),
   steps: zAutomationPathInput.exactOptional()
 });

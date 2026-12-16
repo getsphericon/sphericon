@@ -1,5 +1,5 @@
 // Package unsubscriberecording records an Unsubscribe by a link or by hand together with what
-// needs a context above contacts: the Enrollment an opt-out of an Automation exits, and the message
+// needs a context above contacts: the Enrollment a Telegram Automation link exits, and the message
 // a link opt-out is attributed to. The opt-out's contacts effects are the Channel stops'
 // (channelstop). Attribution to a received Broadcast message follows through the internal event's
 // anonymous consumer (ADR 0115), independently of that safety transaction.
@@ -45,7 +45,7 @@ type UseCase struct {
 }
 
 // New builds the unsubscribe use case over the bus, Outbound send, which reads the Broadcast or
-// Automation a text came from, the Automations, whose Enrollment an unsubscribe from one exits,
+// Automation a text came from, the Automations, whose Enrollment an Automation-scoped Telegram link exits,
 // the opt-outs, which an opt-out by hand is read back from, the Channel stops, which record an
 // opt-out on email, telegram and sms with its contacts effects, the consent read, which a
 // Contact's opt-out from its page answers, the Topics, which a Topic's source is held to, and the
@@ -62,7 +62,7 @@ func New(bus *events.Bus, out *outboundmessages.Module, enrollments *automations
 // (ADR 0001) from a signed token — no contact-row lookup, so the opt-out records
 // even if the contact was deleted between send and click (the point of
 // destination-keying). The default in-email link is scoped to its sending source;
-// "everything" is the deliberate escalation. The opt-out, automation exit, published facts
+// "everything" is the deliberate escalation. The opt-out, any Telegram link exit, published facts
 // and durable work for anonymous attribution live in one
 // transaction gated on the existence check, so a repeated POST (mailbox retry or a
 // double click) is a complete no-op and concurrent POSTs are counted exactly once. s is the scope
@@ -137,9 +137,8 @@ func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.U
 	})
 }
 
-// stopEmail records an email opt-out with the Channel stops' email effects and adds the effects
-// above contacts (exitAndAttribute) before its email.unsubscribed, in the transaction sc is bound
-// to.
+// stopEmail records the Channel stop and publishes the attribution and email.unsubscribed
+// in the same transaction.
 func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, st stop) error {
 	var stopped channelstop.EmailStopped
 	var err error
@@ -160,8 +159,7 @@ func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publ
 	if err != nil || !stopped.Recorded() {
 		return err
 	}
-	target.ContactID = stopped.ContactID()
-	if err := u.exitAndAttribute(ctx, sc, pub, target, st.at); err != nil {
+	if err := publishAttribution(ctx, pub, target, st.at); err != nil {
 		return err
 	}
 	return u.stops.PublishEmailStop(ctx, sc, stopped)
@@ -169,7 +167,7 @@ func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publ
 
 // stopTelegram records the opt-out of a Telegram link with the Channel stops' Telegram effects (the
 // row and telegram.unsubscribed say `link`, and the Event names the bot the message went out
-// through) and adds the effects above contacts (exitAndAttribute) before the telegram.unsubscribed
+// through) and adds the exit and attribution before the telegram.unsubscribed
 // of every Contact the user is Bound to, in the transaction sc is bound to.
 func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, st stop) error {
 	var origin outboundmessages.Origin
@@ -186,24 +184,15 @@ func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.P
 	if err != nil || !stopped.Recorded() {
 		return err
 	}
-	target.ContactID = stopped.ContactID()
-	if err := u.exitAndAttribute(ctx, sc, pub, target, st.at); err != nil {
-		return err
-	}
-	return u.stops.PublishTelegramStop(ctx, sc, stopped)
-}
-
-// exitAndAttribute adds to a new opt-out by a link the effects above contacts: an opt-out of an
-// Automation exits its active Enrollment (two effects from one action), one of a Topic exits the
-// Contact's active Enrollments in every Automation of it (ADR 0276) through the bus subscriber
-// automations.TopicOptOutSubscriber, as for every route, and one by a link in a message is attributed to it, whatever source it left.
-func (u *UseCase) exitAndAttribute(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, at time.Time) error {
-	if automationID, isAutomation := target.Source.AutomationID(); isAutomation && target.ContactID != 0 {
-		if _, err := u.automations.Exit(ctx, sc, automationID, target.ContactID); err != nil {
+	if automationID, isAutomation := target.Source.AutomationID(); isAutomation && stopped.ContactID() != 0 {
+		if _, err := u.automations.Exit(ctx, sc, automationID, stopped.ContactID()); err != nil {
 			return err
 		}
 	}
-	return publishAttribution(ctx, pub, target, at)
+	if err := publishAttribution(ctx, pub, target, st.at); err != nil {
+		return err
+	}
+	return u.stops.PublishTelegramStop(ctx, sc, stopped)
 }
 
 // publishSMSStop reports the stop of the number whose text's link was followed; the opt-out and its

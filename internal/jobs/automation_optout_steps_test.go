@@ -74,9 +74,8 @@ func TestARecordOptOutStepOptsTheContactOutOfItsSourceAndTheStepsAfterItRun(t *t
 	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
 }
 
-// A step that opts out of its own Automation completes, and the Enrollment ends as exited with no later
-// step run.
-func TestARecordOptOutStepOfItsOwnAutomationCompletesAndExitsTheEnrollment(t *testing.T) {
+// A Step that opts out of its own Automation completes and the next Step runs.
+func TestARecordOptOutStepOfItsOwnAutomationCompletesAndAdvancesTheEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
 	auto := selfOptOutAutomation(t, env, setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("pro")))
 	contactID := notifyContact(t, env, "leaver@example.org", "Lena")
@@ -85,14 +84,15 @@ func TestARecordOptOutStepOfItsOwnAutomationCompletesAndExitsTheEnrollment(t *te
 
 	runID := enrollmentOf(t, env, auto, contactID)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
 	outcome := lo.FromPtr(recordOfStep(t, env, runID, 0).Outcome)
 	assert.Equal(t, automationsteprecord.OutcomeDone, outcome, "the step completes")
 	reached := recordStepIDs(stepRecordsOf(t, env, runID))
 	first := env.StepIDAt(t, runID, 0)
-	assert.Equal(t, []automationstep.ID{first}, reached, "no later step was reached")
+	second := env.StepIDAt(t, runID, 1)
+	assert.Equal(t, []automationstep.ID{first, second}, reached)
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
-	assert.Nil(t, plan, "no later step ran")
+	assert.Equal(t, "pro", plan, "the next Step ran")
 	recorded := actionOptOuts(t, env, contactID)
 	assert.Equal(t, []sendingsource.Source{sendingsource.Automation(auto)}, recorded)
 }
@@ -106,8 +106,8 @@ func optedOutByHand(t *testing.T, env *testhelper.TestEnv, address string, sourc
 	require.NoError(t, err)
 }
 
-// An opt-out of the Automation that already stood still ends the Enrollment the step runs in.
-func TestARecordOptOutStepOfItsOwnAutomationEndsTheEnrollmentWhenTheOptOutAlreadyStood(t *testing.T) {
+// A standing opt-out also leaves the Enrollment running.
+func TestARecordOptOutStepOfItsOwnAutomationAdvancesWhenTheOptOutAlreadyStood(t *testing.T) {
 	env := testhelper.Setup(t)
 	auto := selfOptOutAutomation(t, env, setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("pro")))
 	contactID := notifyContact(t, env, "leaver@example.org", "Lena")
@@ -117,11 +117,11 @@ func TestARecordOptOutStepOfItsOwnAutomationEndsTheEnrollmentWhenTheOptOutAlread
 
 	runID := enrollmentOf(t, env, auto, contactID)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
+	assert.Equal(t, automationrun.ProgressStateCompleted, run.ProgressState)
 	outcome := lo.FromPtr(recordOfStep(t, env, runID, 0).Outcome)
 	assert.Equal(t, automationsteprecord.OutcomeDone, outcome)
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
-	assert.Nil(t, plan, "no later step ran")
+	assert.Equal(t, "pro", plan, "the next Step ran")
 }
 
 // A Contact with no Destination on the Channel is recorded as skipped with its reason, and moves on.

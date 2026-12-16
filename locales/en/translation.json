@@ -641,6 +641,8 @@
     },
     "entryPolicyHint": "Whether a contact who enrolled before enrolls again once that enrollment ended",
     "entryPolicyLabel": "Enroll a contact",
+    "exitCoversAutomationEmail": "Only when this automation’s email is opted out",
+    "exitCoversAutomationEmailHint": "Matches an opt-out from this automation, its topic, or all marketing email.",
     "exitEventAdd": "Add exit event",
     "exitEventNumbered": "Exit event {{number}}",
     "exitEventsHint": "Any of these events ends a contact's enrollment early. Leave empty for none.",
@@ -739,7 +741,7 @@
     "recordOptOut": {
       "channelLabel": "Channel",
       "everythingOnly": "SMS and Telegram take everything only",
-      "sourceHint": "What the contact leaves. Choose this automation to end the contact's enrollment in it. Nothing an automation does lifts an opt-out: only the person does.",
+      "sourceHint": "What the contact leaves. Covered email steps are skipped. A matching exit event ends the enrollment.",
       "sourceLabel": "Leaves"
     },
     "recordOptOutNodeDescription": "Opt the contact out of a sending source, then go on to the next step",
@@ -2267,7 +2269,7 @@
     "moreWaysToAdd": "More ways to add contacts",
     "noRecords": "No contacts yet",
     "optOutAutomations": "Automations",
-    "optOutConfirmAutomation": "This address gets no more email from {{name}}, and the contact's enrollment in it ends. Only the person can undo an opt-out.",
+    "optOutConfirmAutomation": "This address gets no more email from {{name}}. A matching exit event ends the enrollment. Only the person can undo this opt-out.",
     "optOutConfirmBroadcasts": "This address gets no more broadcasts from this workspace. Only the person can undo an opt-out.",
     "optOutConfirmEverything": "This address gets no more marketing email from this workspace, from broadcasts or automations. Only the person can undo an opt-out.",
     "optOutConfirmSms": "The number gets no more texts from this workspace, from any sender. Only the person can undo an opt-out, by texting START.",

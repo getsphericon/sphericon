@@ -722,6 +722,24 @@ test('saving sends the exit events added on the canvas, less the one removed', a
   await expect.poll(() => bodies).toMatchObject([{ exitEvents: [{ action: 'order.refunded' }] }])
 })
 
+test('saving a scoped email opt-out exit keeps its scope', async () => {
+  const { screen, bodies } = await renderEditor(STORED)
+  await nodeButton(screen, 'Trigger').click()
+  await screen.getByRole('button', { name: 'Add exit event' }).click()
+  await screen.getByRole('combobox', { name: 'Event', exact: true }).fill('email.unsubscribed')
+  await screen
+    .getByRole('checkbox', { name: 'Only when this automation’s email is opted out' })
+    .click()
+  await expectAccessible()
+  await save(screen)
+
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
+      { exitEvents: [{ action: 'email.unsubscribed', coversAutomationEmail: true }] },
+    ])
+})
+
 // The Workspace the builder edits in, with no postal address yet (ADR 0156).
 const NO_ADDRESS = workspace({ postalAddress: null })
 

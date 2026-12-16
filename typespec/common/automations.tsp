@@ -559,7 +559,7 @@ model NotifyStepInput {
   text: string;
 }
 
-/** A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out. */
+/** A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. Covered email sends are skipped and the Enrollment advances unless a configured exit matches. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out. */
 model RecordOptOutStep {
   /** The Step's id */
   id: StepId;
@@ -1156,6 +1156,25 @@ model EventMatcherInput {
   filter?: EventFilterInput;
 }
 
+/** An Event matcher that exits an Automation Enrollment. */
+model AutomationExitMatcher {
+  ...EventMatcher;
+
+  /** For `email.unsubscribed`, require the source actually opted out of to be this Automation,
+   * its Topic, or all marketing email. The message that prompted the opt-out does not determine
+   * which source the Contact left. Omitted or false matches by action and filter alone. */
+  coversAutomationEmail?: boolean;
+}
+
+/** An Automation exit matcher as a request writes it. */
+model AutomationExitMatcherInput {
+  ...EventMatcherInput;
+
+  /** For `email.unsubscribed`, require the source actually opted out of to cover this Automation's
+   * marketing email. Use true to match this Automation, its Topic, or all marketing email. */
+  coversAutomationEmail?: boolean;
+}
+
 /** The structure that an Automation author may want to review before publishing (ADR 0285) */
 enum AutomationStructuralWarningCode {
   purchase_ending_missing,
@@ -1191,7 +1210,7 @@ model AutomationVersion {
 
   /** The Event matchers that end an active enrollment early, as exited. Only an Event that
    * occurred once the enrollment began counts; machine opens and clicks never do. */
-  exitEvents: EventMatcher[];
+  exitEvents: AutomationExitMatcher[];
 
   /** The Event matcher that ends an active enrollment as goal_reached; an Event that matches it and
    * an exit reaches the goal. Null when there is none. */
@@ -1218,7 +1237,7 @@ model AutomationVersion {
 model CreateAutomationInput {
   name: Name;
 
-  /** The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given. */
+  /** The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given. */
   topicId?: EntityId | null;
 
   /** What enrolls a contact */
@@ -1226,7 +1245,7 @@ model CreateAutomationInput {
 
   /** The Event matchers that end an active enrollment early. They may share an action with the
    * trigger, with each other and with the goal. */
-  exitEvents?: EventMatcherInput[];
+  exitEvents?: AutomationExitMatcherInput[];
 
   /** The Event matcher that ends an active enrollment as goal_reached; it may share an action with
    * the trigger and the exits. Null or omitted is none. */
@@ -1251,7 +1270,7 @@ model UpdateAutomationInput {
   trigger?: AutomationTriggerInput;
 
   /** The Event matchers that end an active enrollment early; replaces the list, omitted keeps it */
-  exitEvents?: EventMatcherInput[];
+  exitEvents?: AutomationExitMatcherInput[];
 
   /** The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted
    * keeps it */
@@ -1280,7 +1299,7 @@ model AutomationResultCounts {
   /** Enrollments that ended in it because their goal event was recorded */
   goalReached: int32;
 
-  /** Enrollments that left early in it: an unsubscribe from the automation or an exit event. A
+  /** Enrollments that left early in it, for example after a matching exit event. A
    * skipped send (no address, an opt-out from the Channel, a suppression) moves on instead. */
   exited: int32;
 
@@ -1612,7 +1631,7 @@ model AutomationOptOutFigures {
   /** The Record opt-out step's id, the same in every version */
   stepId: StepId;
 
-  /** Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited */
+  /** Enrollments whose Contact the Step opted out or found opted out already */
   done: int32;
 
   /** Enrollments the Step skipped, the sum of `skipped` */

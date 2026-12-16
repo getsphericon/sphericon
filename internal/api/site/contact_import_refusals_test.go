@@ -455,10 +455,8 @@ func TestAMappingRefusesATopicItDoesNotOffer(t *testing.T) {
 	refusedAt(topicRefusalColumn(siteapi.ContactImportRefusalChannelSMS, fixtures.TopicPromotionsID, "promo"), "columns[1].values[0].refusal", "SMS opt-outs are Channel-wide")
 }
 
-// An imported opt-out of a Topic ends the Contact's active Enrollments in the Automations of the
-// Topic (ADR 0276): the import records it past the opt-out's use case, and the reaction to its Event
-// is what every route shares.
-func TestAnImportedRefusalOfATopicExitsTheEnrollmentsInItsAutomations(t *testing.T) {
+// An imported Topic refusal also leaves the Enrollment active by default.
+func TestAnImportedRefusalOfATopicKeepsTheEnrollmentActive(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -480,5 +478,5 @@ func TestAnImportedRefusalOfATopicExitsTheEnrollmentsInItsAutomations(t *testing
 	runImport(t, env, owner, imp, in)
 
 	after := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState
-	assert.Equal(t, automationrun.ProgressStateExited, after, "the imported opt-out of the Topic ends the Enrollment")
+	assert.Equal(t, automationrun.ProgressStateActive, after, "the Enrollment stays active")
 }

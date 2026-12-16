@@ -124,8 +124,8 @@ func (m *Module) StopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop
 // EmailUnsubscribe records an email opt-out that reached the Workspace by another route than a
 // link in a message (StopEmailByHand), with the effects of the link's, in a transaction of its own
 // and as the ingest actor, never audited, as the link's are: an opt-out of `everything`,
-// `broadcasts` or a Topic. An Automation's source is the unsubscribe use case's, which exits its Enrollment. A
-// Workspace being erased records nothing. It returns the opt-out, not found when none stands: one
+// `broadcasts` or a Topic. The unsubscribe use case validates an Automation source before
+// recording it. A Workspace being erased records nothing. It returns the opt-out, not found when none stands: one
 // older than the address's return changes nothing (ADR 0154). Idempotent.
 func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop) (*ent.Unsubscribe, error) {
 	dest, err := unsubscribes.EmailDestination(in.Destination)

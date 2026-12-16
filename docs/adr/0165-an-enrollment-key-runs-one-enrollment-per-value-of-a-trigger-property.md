@@ -29,8 +29,10 @@ the Trigger, of the order's later Events and of its cancellation.
   with the property acts only on the Enrollment of the same value: `Order Cancelled` for X ends the
   series of X. An Event without it acts on every active Enrollment of the Contact in the Automation, as a
   general exit should.
-- **An unsubscribe ends every Enrollment of the Contact in the Automation**: an opt-out is from the
-  Sending source, not from one order.
+- **A configured email opt-out exit applies across Enrollment key values** when an
+  `email.unsubscribed` Event without the key matches it. By default the email opt-out skips covered
+  sends in every Enrollment. An Automation-scoped Telegram recipient link still exits all active
+  Enrollments for its Contact.
 - **Entry policy and cooldown count per value**: under `once` the same order never starts the series
   again, and the cooldown runs from the beginning of that value's previous Enrollment.
 - **A ceiling per Contact replaces the cooldown's floor as the loop guard.** One hour between Enrollments

@@ -3000,3 +3000,91 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   activity_state: inactive
+
+# Scoped email opt-out scenarios, with Triggers used only by their job tests.
+- id: 940101 # fixture: AutomationScopedExitDelayed
+  workspace_id: 1
+  name: Scoped email opt-out Delayed
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  topic_id: 940101
+- id: 940102 # fixture: AutomationScopedExitStopsQueued
+  workspace_id: 928020
+  name: Scoped email opt-out StopsQueued
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+- id: 940103 # fixture: AutomationScopedExitContinuesQueued
+  workspace_id: 928020
+  name: Scoped email opt-out ContinuesQueued
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+- id: 940104 # fixture: AutomationScopedExitContinuesFiltered
+  workspace_id: 928020
+  name: Scoped email opt-out ContinuesFiltered
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+- id: 940105 # fixture: AutomationScopedExitCovered
+  workspace_id: 1
+  name: Scoped email opt-out Covered
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  topic_id: 940101
+- id: 940106 # fixture: AutomationScopedExitSameTopic
+  workspace_id: 1
+  name: Scoped email opt-out SameTopic
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  topic_id: 940101
+- id: 940107 # fixture: AutomationScopedExitOtherTopic
+  workspace_id: 1
+  name: Scoped email opt-out OtherTopic
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  topic_id: 940102
+- id: 940108 # fixture: AutomationScopedExitNoTopic
+  workspace_id: 1
+  name: Scoped email opt-out NoTopic
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+- id: 940109 # fixture: AutomationScopedExitReturnExited
+  workspace_id: 1
+  name: Scoped email opt-out ReturnExited
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  topic_id: 940101
+- id: 940110 # fixture: AutomationScopedExitReturnContinuing
+  workspace_id: 1
+  name: Scoped email opt-out ReturnContinuing
+  revision: 1
+  activity_state: active
+  activated_at: '{{daysAgo 100}}'
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  topic_id: 940101

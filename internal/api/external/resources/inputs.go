@@ -848,7 +848,7 @@ func waitForEventAwaitsIn(c Inputs, in externalapi.WaitForEventAwaitsInput) (aut
 func awaitedEventIn(in externalapi.AwaitedEventInput) (automationstep.Awaits, error) {
 	matchers := make([]eventmatcher.Matcher, len(in.Matchers))
 	for i, m := range in.Matchers {
-		matcher, err := eventMatcherIn(m)
+		matcher, err := eventMatcherIn(m.Action, m.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1007,25 +1007,26 @@ func automationEntryPtrIn(c Inputs, o externalapi.OptAutomationTriggerInput) *au
 
 // eventMatcherIn is an exit or goal event a write gives: an Event matcher, its filter the stored
 // Condition of the Event filter's place (ADR 0133, ADR 0169).
-func eventMatcherIn(m externalapi.EventMatcherInput) (eventmatcher.Matcher, error) {
-	filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](m.Filter)
+func eventMatcherIn(action string, input externalapi.OptEventFilterInput) (eventmatcher.Matcher, error) {
+	filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](input)
 	if err != nil {
 		return eventmatcher.Matcher{}, err
 	}
-	return eventmatcher.Matcher{Action: m.Action, Filter: filter}, nil
+	return eventmatcher.Matcher{Action: action, Filter: filter}, nil
 }
 
 // automationExitsIn is the exit events a write gives; nil when it gives none.
-func automationExitsIn(exits []externalapi.EventMatcherInput) ([]eventmatcher.Matcher, error) {
+func automationExitsIn(exits []externalapi.AutomationExitMatcherInput) ([]eventmatcher.Matcher, error) {
 	if exits == nil {
 		return nil, nil
 	}
 	out := make([]eventmatcher.Matcher, len(exits))
 	for i, e := range exits {
-		m, err := eventMatcherIn(e)
+		m, err := eventMatcherIn(e.Action, e.Filter)
 		if err != nil {
 			return nil, err
 		}
+		m.CoversAutomationEmail = e.CoversAutomationEmail.Or(false)
 		out[i] = m
 	}
 	return out, nil
@@ -1033,7 +1034,7 @@ func automationExitsIn(exits []externalapi.EventMatcherInput) ([]eventmatcher.Ma
 
 // automationExitsPtrIn is the exit events an update replaces: an omitted list (nil) keeps the
 // stored ones, an empty list removes them.
-func automationExitsPtrIn(exits []externalapi.EventMatcherInput) (*[]eventmatcher.Matcher, error) {
+func automationExitsPtrIn(exits []externalapi.AutomationExitMatcherInput) (*[]eventmatcher.Matcher, error) {
 	out, err := automationExitsIn(exits)
 	if err != nil || out == nil {
 		return nil, err
@@ -1047,7 +1048,7 @@ func automationGoalIn(o externalapi.OptNilEventMatcherInput) (*eventmatcher.Matc
 	if !ok {
 		return nil, nil
 	}
-	m, err := eventMatcherIn(g)
+	m, err := eventMatcherIn(g.Action, g.Filter)
 	if err != nil {
 		return nil, err
 	}
