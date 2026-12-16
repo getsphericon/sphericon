@@ -414,6 +414,9 @@ const (
 	RoleOf_AutomationClient_QueryVersions         = RoleRead
 	RoleOf_Automation_QueryVersions               = RoleRead
 	RoleOf_AutomationQuery_QueryVersions          = RoleRead
+	RoleOf_AutomationClient_QueryTopic            = RoleRead
+	RoleOf_Automation_QueryTopic                  = RoleRead
+	RoleOf_AutomationQuery_QueryTopic             = RoleRead
 	RoleOf_AutomationClient_QueryRuns             = RoleRead
 	RoleOf_Automation_QueryRuns                   = RoleRead
 	RoleOf_AutomationQuery_QueryRuns              = RoleRead
@@ -1017,6 +1020,9 @@ const (
 	RoleOf_BroadcastClient_QueryIntegration      = RoleRead
 	RoleOf_Broadcast_QueryIntegration            = RoleRead
 	RoleOf_BroadcastQuery_QueryIntegration       = RoleRead
+	RoleOf_BroadcastClient_QueryTopic            = RoleRead
+	RoleOf_Broadcast_QueryTopic                  = RoleRead
+	RoleOf_BroadcastQuery_QueryTopic             = RoleRead
 	RoleOf_BroadcastClient_QueryBouncesAccepter  = RoleRead
 	RoleOf_Broadcast_QueryBouncesAccepter        = RoleRead
 	RoleOf_BroadcastQuery_QueryBouncesAccepter   = RoleRead
@@ -1224,6 +1230,9 @@ const (
 	RoleOf_CapturedMessageClient_QueryAutomation      = RoleRead
 	RoleOf_CapturedMessage_QueryAutomation            = RoleRead
 	RoleOf_CapturedMessageQuery_QueryAutomation       = RoleRead
+	RoleOf_CapturedMessageClient_QueryTopic           = RoleRead
+	RoleOf_CapturedMessage_QueryTopic                 = RoleRead
+	RoleOf_CapturedMessageQuery_QueryTopic            = RoleRead
 	RoleOf_CapturedMessage_Update                     = RoleStart
 )
 
@@ -1405,6 +1414,9 @@ const (
 	RoleOf_ConsentStampClient_QueryAutomation       = RoleRead
 	RoleOf_ConsentStamp_QueryAutomation             = RoleRead
 	RoleOf_ConsentStampQuery_QueryAutomation        = RoleRead
+	RoleOf_ConsentStampClient_QueryTopic            = RoleRead
+	RoleOf_ConsentStamp_QueryTopic                  = RoleRead
+	RoleOf_ConsentStampQuery_QueryTopic             = RoleRead
 	RoleOf_ConsentStamp_Update                      = RoleStart
 	RoleOf_ConsentStampCreate_OnConflict            = RoleStart
 	RoleOf_ConsentStampCreate_OnConflictColumns     = RoleStart
@@ -4158,6 +4170,9 @@ const (
 	RoleOf_OutboundMessageClient_QueryAutomationVersion  = RoleRead
 	RoleOf_OutboundMessage_QueryAutomationVersion        = RoleRead
 	RoleOf_OutboundMessageQuery_QueryAutomationVersion   = RoleRead
+	RoleOf_OutboundMessageClient_QueryTopic              = RoleRead
+	RoleOf_OutboundMessage_QueryTopic                    = RoleRead
+	RoleOf_OutboundMessageQuery_QueryTopic               = RoleRead
 	RoleOf_OutboundMessageClient_QueryIntegration        = RoleRead
 	RoleOf_OutboundMessage_QueryIntegration              = RoleRead
 	RoleOf_OutboundMessageQuery_QueryIntegration         = RoleRead
@@ -6014,6 +6029,58 @@ const (
 	RoleOf_TestSendReceipt_Update                 = RoleStart
 )
 
+// The types ent generates for Topic.
+const (
+	TypeOf_Topic             = TypeEntity
+	TypeOf_Topics            = TypeOther
+	TypeOf_TopicEdges        = TypeOther
+	EntityOf_TopicEdges      = "Topic"
+	TypeOf_TopicMutation     = TypeOther
+	TypeOf_TopicClient       = TypeClient
+	TypeOf_TopicQuery        = TypeQuery
+	TypeOf_TopicSelect       = TypeQuery
+	TypeOf_TopicGroupBy      = TypeQuery
+	TypeOf_TopicCreate       = TypeCreate
+	TypeOf_TopicCreateBulk   = TypeCreate
+	TypeOf_TopicUpdate       = TypeUpdate
+	TypeOf_TopicUpdateOne    = TypeUpdate
+	TypeOf_TopicDelete       = TypeDelete
+	TypeOf_TopicDeleteOne    = TypeDelete
+	EntityOf_Topics          = "Topic"
+	EntityOf_Topic           = "Topic"
+	EntityOf_TopicMutation   = "Topic"
+	EntityOf_TopicClient     = "Topic"
+	EntityOf_TopicQuery      = "Topic"
+	EntityOf_TopicSelect     = "Topic"
+	EntityOf_TopicGroupBy    = "Topic"
+	EntityOf_TopicCreate     = "Topic"
+	EntityOf_TopicCreateBulk = "Topic"
+	EntityOf_TopicUpdate     = "Topic"
+	EntityOf_TopicUpdateOne  = "Topic"
+	EntityOf_TopicDelete     = "Topic"
+	EntityOf_TopicDeleteOne  = "Topic"
+)
+
+// The reads and the writes ent's methods for Topic start.
+const (
+	RoleOf_TopicClient_Create         = RoleStart
+	RoleOf_TopicClient_CreateBulk     = RoleStart
+	RoleOf_TopicClient_MapCreateBulk  = RoleStart
+	RoleOf_TopicClient_Update         = RoleStart
+	RoleOf_TopicClient_UpdateOne      = RoleStart
+	RoleOf_TopicClient_Delete         = RoleStart
+	RoleOf_TopicClient_Query          = RoleRead
+	RoleOf_TopicClient_UpdateOneID    = RoleStart
+	RoleOf_TopicClient_DeleteOne      = RoleStart
+	RoleOf_TopicClient_DeleteOneID    = RoleStart
+	RoleOf_TopicClient_Get            = RoleRead
+	RoleOf_TopicClient_GetX           = RoleRead
+	RoleOf_TopicClient_QueryWorkspace = RoleRead
+	RoleOf_Topic_QueryWorkspace       = RoleRead
+	RoleOf_TopicQuery_QueryWorkspace  = RoleRead
+	RoleOf_Topic_Update               = RoleStart
+)
+
 // The types ent generates for TrackedLink.
 const (
 	TypeOf_TrackedLink             = TypeEntity
@@ -6297,6 +6364,9 @@ const (
 	RoleOf_UnsubscribeClient_QueryAutomation       = RoleRead
 	RoleOf_Unsubscribe_QueryAutomation             = RoleRead
 	RoleOf_UnsubscribeQuery_QueryAutomation        = RoleRead
+	RoleOf_UnsubscribeClient_QueryTopic            = RoleRead
+	RoleOf_Unsubscribe_QueryTopic                  = RoleRead
+	RoleOf_UnsubscribeQuery_QueryTopic             = RoleRead
 	RoleOf_Unsubscribe_Update                      = RoleStart
 	RoleOf_UnsubscribeCreate_OnConflict            = RoleStart
 	RoleOf_UnsubscribeCreate_OnConflictColumns     = RoleStart
@@ -6869,6 +6939,9 @@ const (
 	RoleOf_WorkspaceClient_QuerySegmentErasureCandidates       = RoleRead
 	RoleOf_Workspace_QuerySegmentErasureCandidates             = RoleRead
 	RoleOf_WorkspaceQuery_QuerySegmentErasureCandidates        = RoleRead
+	RoleOf_WorkspaceClient_QueryTopics                         = RoleRead
+	RoleOf_Workspace_QueryTopics                               = RoleRead
+	RoleOf_WorkspaceQuery_QueryTopics                          = RoleRead
 	RoleOf_WorkspaceClient_QueryEvents                         = RoleRead
 	RoleOf_Workspace_QueryEvents                               = RoleRead
 	RoleOf_WorkspaceQuery_QueryEvents                          = RoleRead

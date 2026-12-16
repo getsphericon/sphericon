@@ -39,12 +39,13 @@ func (f *Firings) SourceOf(ctx context.Context, s *ent.Scoped, firingID int64) (
 // results: any matching result includes the run once, with all its results.
 func resultActionContains(search string) predicate.RuleFiring {
 	names := map[ruleaction.Type]string{
-		ruleaction.ApplyTag:  "Apply tag",
-		ruleaction.RemoveTag: "Remove tag",
-		ruleaction.Enroll:    "Enroll in automation",
-		ruleaction.HTTP:      "Call a URL",
-		ruleaction.Notify:    "Notify members",
-		ruleaction.SetField:  "Set field",
+		ruleaction.ApplyTag:     "Apply tag",
+		ruleaction.RemoveTag:    "Remove tag",
+		ruleaction.Enroll:       "Enroll in automation",
+		ruleaction.HTTP:         "Call a URL",
+		ruleaction.Notify:       "Notify members",
+		ruleaction.SetField:     "Set field",
+		ruleaction.RecordOptOut: "Record opt-out",
 	}
 	needle := strings.ToLower(search)
 	return func(s *sql.Selector) {

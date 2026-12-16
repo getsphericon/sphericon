@@ -10,7 +10,8 @@ module Sphericon
         Enroll: "enroll",
         Http: "http",
         Notify: "notify",
-        Set_field: "set_field"
+        Set_field: "set_field",
+        Record_opt_out: "record_opt_out"
       }.freeze
     end
   end

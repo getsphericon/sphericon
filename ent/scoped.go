@@ -88,6 +88,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -174,6 +175,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"automation_versions", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"automation_versions", "automation_id"}]["Automation"] = edgeRef{edge: "versions", entity: "AutomationVersion"}
+	if serves[column{"automations", "topic_id"}] == nil {
+		serves[column{"automations", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"automations", "topic_id"}]["Automation"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"automation_runs", "automation_id"}] == nil {
 		serves[column{"automation_runs", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -262,6 +267,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcasts", "integration_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcasts", "integration_id"}]["Broadcast"] = edgeRef{edge: "integration", entity: "Integration"}
+	if serves[column{"broadcasts", "topic_id"}] == nil {
+		serves[column{"broadcasts", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcasts", "topic_id"}]["Broadcast"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"broadcast_authors", "broadcast_id"}] == nil {
 		serves[column{"broadcast_authors", "broadcast_id"}] = map[string]edgeRef{}
 	}
@@ -290,6 +299,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"captured_messages", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"captured_messages", "automation_id"}]["CapturedMessage"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"captured_messages", "topic_id"}] == nil {
+		serves[column{"captured_messages", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"captured_messages", "topic_id"}]["CapturedMessage"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"confirmations", "contact_id"}] == nil {
 		serves[column{"confirmations", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -298,6 +311,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"consent_stamps", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"consent_stamps", "automation_id"}]["ConsentStamp"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"consent_stamps", "topic_id"}] == nil {
+		serves[column{"consent_stamps", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"consent_stamps", "topic_id"}]["ConsentStamp"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"visitors", "contact_id"}] == nil {
 		serves[column{"visitors", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -514,6 +531,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"outbound_messages", "automation_version_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"outbound_messages", "automation_version_id"}]["OutboundMessage"] = edgeRef{edge: "automation_version", entity: "AutomationVersion"}
+	if serves[column{"outbound_messages", "topic_id"}] == nil {
+		serves[column{"outbound_messages", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"outbound_messages", "topic_id"}]["OutboundMessage"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"outbound_messages", "integration_id"}] == nil {
 		serves[column{"outbound_messages", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -654,6 +675,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"unsubscribes", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"unsubscribes", "automation_id"}]["Unsubscribe"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"unsubscribes", "topic_id"}] == nil {
+		serves[column{"unsubscribes", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"unsubscribes", "topic_id"}]["Unsubscribe"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"bindings", "visitor_id"}] == nil {
 		serves[column{"bindings", "visitor_id"}] = map[string]edgeRef{}
 	}
@@ -4588,6 +4613,24 @@ func (x *AutomationScopedCreate) SetName(v string) *AutomationScopedCreate {
 
 const RoleOf_AutomationScopedCreate_SetName = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *AutomationScopedCreate) SetTopicID(v int64) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *AutomationScopedCreate) SetNillableTopicID(v *int64) *AutomationScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_SetNillableTopicID = RoleStep
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (x *AutomationScopedCreate) AddVersionIDs(ids ...int64) *AutomationScopedCreate {
 	x.set = append(x.set, func(b *AutomationCreate) { b.AddVersionIDs(ids...) })
@@ -4603,6 +4646,14 @@ func (x *AutomationScopedCreate) AddVersions(v ...*AutomationVersion) *Automatio
 }
 
 const RoleOf_AutomationScopedCreate_AddVersions = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *AutomationScopedCreate) SetTopic(v *Topic) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_SetTopic = RoleStep
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
 func (x *AutomationScopedCreate) AddRunIDs(ids ...int64) *AutomationScopedCreate {
@@ -4870,6 +4921,32 @@ func (x *AutomationScopedUpdateOne) SetNillableName(v *string) *AutomationScoped
 
 const RoleOf_AutomationScopedUpdateOne_SetNillableName = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *AutomationScopedUpdateOne) SetTopicID(v int64) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *AutomationScopedUpdateOne) SetNillableTopicID(v *int64) *AutomationScopedUpdateOne {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *AutomationScopedUpdateOne) ClearTopicID() *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_ClearTopicID = RoleStep
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (x *AutomationScopedUpdateOne) AddVersionIDs(ids ...int64) *AutomationScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationUpdateOne) { b.AddVersionIDs(ids...) })
@@ -4909,6 +4986,22 @@ func (x *AutomationScopedUpdateOne) RemoveVersions(v ...*AutomationVersion) *Aut
 }
 
 const RoleOf_AutomationScopedUpdateOne_RemoveVersions = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *AutomationScopedUpdateOne) SetTopic(v *Topic) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *AutomationScopedUpdateOne) ClearTopic() *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_ClearTopic = RoleStep
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
 func (x *AutomationScopedUpdateOne) AddRunIDs(ids ...int64) *AutomationScopedUpdateOne {
@@ -5179,6 +5272,32 @@ func (x *AutomationScopedUpdate) SetNillableName(v *string) *AutomationScopedUpd
 
 const RoleOf_AutomationScopedUpdate_SetNillableName = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *AutomationScopedUpdate) SetTopicID(v int64) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *AutomationScopedUpdate) SetNillableTopicID(v *int64) *AutomationScopedUpdate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *AutomationScopedUpdate) ClearTopicID() *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_ClearTopicID = RoleStep
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (x *AutomationScopedUpdate) AddVersionIDs(ids ...int64) *AutomationScopedUpdate {
 	x.set = append(x.set, func(b *AutomationUpdate) { b.AddVersionIDs(ids...) })
@@ -5218,6 +5337,22 @@ func (x *AutomationScopedUpdate) RemoveVersions(v ...*AutomationVersion) *Automa
 }
 
 const RoleOf_AutomationScopedUpdate_RemoveVersions = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *AutomationScopedUpdate) SetTopic(v *Topic) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *AutomationScopedUpdate) ClearTopic() *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_ClearTopic = RoleStep
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
 func (x *AutomationScopedUpdate) AddRunIDs(ids ...int64) *AutomationScopedUpdate {
@@ -16108,6 +16243,24 @@ func (x *BroadcastScopedCreate) SetNillableSegmentID(v *int64) *BroadcastScopedC
 
 const RoleOf_BroadcastScopedCreate_SetNillableSegmentID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *BroadcastScopedCreate) SetTopicID(v int64) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableTopicID(v *int64) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableTopicID = RoleStep
+
 // SetCondition sets the "condition" field.
 func (x *BroadcastScopedCreate) SetCondition(v *conditiontree.Segment) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetCondition(v) })
@@ -16461,6 +16614,14 @@ func (x *BroadcastScopedCreate) SetIntegration(v *Integration) *BroadcastScopedC
 }
 
 const RoleOf_BroadcastScopedCreate_SetIntegration = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *BroadcastScopedCreate) SetTopic(v *Topic) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetTopic = RoleStep
 
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (x *BroadcastScopedCreate) SetBouncesAccepterID(id int64) *BroadcastScopedCreate {
@@ -16994,6 +17155,22 @@ func (u *BroadcastScopedUpsert) ClearSegmentID() *BroadcastScopedUpsert {
 }
 
 const RoleOf_BroadcastScopedUpsert_ClearSegmentID = RoleStep
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateTopicID() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldTopicID)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *BroadcastScopedUpsert) ClearTopicID() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldTopicID)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearTopicID = RoleStep
 
 // SetCondition sets the "condition" field.
 func (u *BroadcastScopedUpsert) SetCondition(v *conditiontree.Segment) *BroadcastScopedUpsert {
@@ -18138,6 +18315,32 @@ func (x *BroadcastScopedUpdateOne) ClearSegmentID() *BroadcastScopedUpdateOne {
 
 const RoleOf_BroadcastScopedUpdateOne_ClearSegmentID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *BroadcastScopedUpdateOne) SetTopicID(v int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableTopicID(v *int64) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *BroadcastScopedUpdateOne) ClearTopicID() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearTopicID = RoleStep
+
 // SetCondition sets the "condition" field.
 func (x *BroadcastScopedUpdateOne) SetCondition(v *conditiontree.Segment) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetCondition(v) })
@@ -18708,6 +18911,22 @@ func (x *BroadcastScopedUpdateOne) ClearIntegration() *BroadcastScopedUpdateOne 
 
 const RoleOf_BroadcastScopedUpdateOne_ClearIntegration = RoleStep
 
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *BroadcastScopedUpdateOne) SetTopic(v *Topic) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *BroadcastScopedUpdateOne) ClearTopic() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearTopic = RoleStep
+
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (x *BroadcastScopedUpdateOne) SetBouncesAccepterID(id int64) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetBouncesAccepterID(id) })
@@ -19224,6 +19443,32 @@ func (x *BroadcastScopedUpdate) ClearSegmentID() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearSegmentID = RoleStep
+
+// SetTopicID sets the "topic_id" field.
+func (x *BroadcastScopedUpdate) SetTopicID(v int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableTopicID(v *int64) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *BroadcastScopedUpdate) ClearTopicID() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearTopicID = RoleStep
 
 // SetCondition sets the "condition" field.
 func (x *BroadcastScopedUpdate) SetCondition(v *conditiontree.Segment) *BroadcastScopedUpdate {
@@ -19794,6 +20039,22 @@ func (x *BroadcastScopedUpdate) ClearIntegration() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearIntegration = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *BroadcastScopedUpdate) SetTopic(v *Topic) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *BroadcastScopedUpdate) ClearTopic() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearTopic = RoleStep
 
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (x *BroadcastScopedUpdate) SetBouncesAccepterID(id int64) *BroadcastScopedUpdate {
@@ -22869,6 +23130,24 @@ func (x *CapturedMessageScopedCreate) SetNillableAutomationID(v *int64) *Capture
 
 const RoleOf_CapturedMessageScopedCreate_SetNillableAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *CapturedMessageScopedCreate) SetTopicID(v int64) *CapturedMessageScopedCreate {
+	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_CapturedMessageScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *CapturedMessageScopedCreate) SetNillableTopicID(v *int64) *CapturedMessageScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_CapturedMessageScopedCreate_SetNillableTopicID = RoleStep
+
 // SetRecipient sets the "recipient" field.
 func (x *CapturedMessageScopedCreate) SetRecipient(v string) *CapturedMessageScopedCreate {
 	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetRecipient(v) })
@@ -22984,6 +23263,14 @@ func (x *CapturedMessageScopedCreate) SetAutomation(v *Automation) *CapturedMess
 }
 
 const RoleOf_CapturedMessageScopedCreate_SetAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *CapturedMessageScopedCreate) SetTopic(v *Topic) *CapturedMessageScopedCreate {
+	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_CapturedMessageScopedCreate_SetTopic = RoleStep
 
 const (
 	TypeOf_CapturedMessageScopedCreate      = TypeScopedCreate
@@ -24785,6 +25072,24 @@ func (x *ConsentStampScopedCreate) SetNillableAutomationID(v *int64) *ConsentSta
 
 const RoleOf_ConsentStampScopedCreate_SetNillableAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *ConsentStampScopedCreate) SetTopicID(v int64) *ConsentStampScopedCreate {
+	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *ConsentStampScopedCreate) SetNillableTopicID(v *int64) *ConsentStampScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetNillableTopicID = RoleStep
+
 // SetOptOutOccurredAt sets the "opt_out_occurred_at" field.
 func (x *ConsentStampScopedCreate) SetOptOutOccurredAt(v time.Time) *ConsentStampScopedCreate {
 	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetOptOutOccurredAt(v) })
@@ -24882,6 +25187,14 @@ func (x *ConsentStampScopedCreate) SetAutomation(v *Automation) *ConsentStampSco
 }
 
 const RoleOf_ConsentStampScopedCreate_SetAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *ConsentStampScopedCreate) SetTopic(v *Topic) *ConsentStampScopedCreate {
+	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetTopic = RoleStep
 
 const (
 	TypeOf_ConsentStampScopedCreate                        = TypeScopedCreate
@@ -60804,6 +61117,24 @@ func (x *OutboundMessageScopedCreate) SetNillableAutomationRunID(v *int64) *Outb
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableAutomationRunID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *OutboundMessageScopedCreate) SetTopicID(v int64) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableTopicID(v *int64) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableTopicID = RoleStep
+
 // SetAutomationVersionID sets the "automation_version_id" field.
 func (x *OutboundMessageScopedCreate) SetAutomationVersionID(v int64) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetAutomationVersionID(v) })
@@ -60985,6 +61316,14 @@ func (x *OutboundMessageScopedCreate) SetAutomationVersion(v *AutomationVersion)
 }
 
 const RoleOf_OutboundMessageScopedCreate_SetAutomationVersion = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *OutboundMessageScopedCreate) SetTopic(v *Topic) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetTopic = RoleStep
 
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (x *OutboundMessageScopedCreate) SetIntegration(v *Integration) *OutboundMessageScopedCreate {
@@ -82718,6 +83057,822 @@ const (
 	RoleOf_TestSendReceiptScopedUpdate_Exec   = RoleStep
 )
 
+// TopicScoped reaches Topic entities of one Workspace.
+type TopicScoped struct{ s *Scoped }
+
+// Topic returns the Topic entities of the Workspace.
+func (s *Scoped) Topic() *TopicScoped { return &TopicScoped{s: s} }
+
+const (
+	TypeOf_TopicScoped                   = TypeWrapper
+	EntityOf_TopicScoped                 = "Topic"
+	RoleOf_Scoped_Topic                  = RoleNone
+	RoleOf_TopicScoped_Query             = RoleRead
+	RoleOf_TopicScoped_QueryWithArchived = RoleRead
+	RoleOf_TopicScoped_QueryArchived     = RoleRead
+	RoleOf_TopicScoped_Archive           = RoleStart
+	RoleOf_TopicScoped_Unarchive         = RoleStart
+	RoleOf_TopicScoped_Get               = RoleRead
+	RoleOf_TopicScoped_PurgeOneID        = RoleStart
+	RoleOf_TopicScoped_UpdateOneID       = RoleStart
+	RoleOf_TopicScoped_EditAt            = RoleStart
+	RoleOf_TopicScoped_Purge             = RoleStart
+	RoleOf_TopicScoped_Create            = RoleStart
+	RoleOf_TopicScoped_CreateBulk        = RoleStart
+	RoleOf_TopicScoped_Update            = RoleStart
+)
+
+// inTopic confines predicates of Topic rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inTopic(ps ...predicate.Topic) []predicate.Topic {
+	return append([]predicate.Topic{topic.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a Topic query already confined to the Workspace, hiding archived rows
+// (a list query; QueryWithArchived sees them too).
+func (t *TopicScoped) Query() *TopicQuery {
+	return t.s.c.Topic.Query().Where(t.s.inTopic(topic.ArchivedAtIsNil())...)
+}
+
+// all returns a Topic query confined to the Workspace that also sees the rows put aside.
+func (t *TopicScoped) all() *TopicQuery {
+	return t.s.c.Topic.Query().Where(t.s.inTopic()...)
+}
+
+// QueryWithArchived returns a Topic query confined to the Workspace that also sees archived rows.
+func (t *TopicScoped) QueryWithArchived() *TopicQuery { return t.all() }
+
+// QueryArchived returns a Topic query confined to the Workspace that sees only archived rows
+// (the archived view).
+func (t *TopicScoped) QueryArchived() *TopicQuery {
+	return t.all().Where(topic.ArchivedAtNotNil())
+}
+
+// Get returns the Topic with the id, archived or not; a row of another Workspace is not found.
+func (t *TopicScoped) Get(ctx context.Context, id int64) (*Topic, error) {
+	return t.all().Where(topic.ID(id)).Only(ctx)
+}
+
+// writeTopic runs a write of Topic rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
+// that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
+// joins or opens: the rows where matches are read before the write, then the same rows and the ones
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+func (s *Scoped) writeTopic(ctx context.Context, verb string, where []predicate.Topic, unchanged unchangedRows, run func(s *Scoped) (wrote[Topic], error)) error {
+	return refusedReference(s.unrefusedWriteTopic(ctx, verb, where, unchanged, run), "Topic")
+}
+
+// refusedParentsTopic is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// Topic rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsTopic(ctx context.Context, err error, ms ...*TopicMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteTopic is writeTopic before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteTopic(ctx context.Context, verb string, where []predicate.Topic, unchanged unchangedRows, run func(s *Scoped) (wrote[Topic], error)) error {
+	if s.auditing() {
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*Topic
+			if where != nil {
+				var err error
+				if before, err = ts.c.Topic.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*Topic, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*Topic, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.Topic.Query().Where(topic.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if change, changed := auditChangeTopic(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
+					if err := ts.record(ctx, change); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	_, err := run(s)
+	return err
+}
+
+// Archive stamps archived_at, at `at`, on the kept Topic with the id (ps fence it further); a row of
+// another Workspace, an already archived row or one a predicate excludes is not found.
+func (t *TopicScoped) Archive(ctx context.Context, id int64, at time.Time, ps ...predicate.Topic) error {
+	where := append(t.s.inTopic(topic.ID(id), topic.ArchivedAtIsNil()), ps...)
+	return t.setArchived(ctx, id, where, "archive", func(u *TopicUpdateOne) { u.SetArchivedAt(at) })
+}
+
+// Unarchive clears archived_at on the Topic with the id. Unarchiving a kept row changes
+// nothing; only a row that does not exist in the Workspace is not found.
+func (t *TopicScoped) Unarchive(ctx context.Context, id int64) error {
+	where := t.s.inTopic(topic.ID(id), topic.ArchivedAtNotNil())
+	err := t.setArchived(ctx, id, where, "unarchive", func(u *TopicUpdateOne) { u.ClearArchivedAt() })
+	if !IsNotFound(err) {
+		return err
+	}
+	_, err = t.Get(ctx, id)
+	return err
+}
+
+func (t *TopicScoped) setArchived(ctx context.Context, id int64, where []predicate.Topic, verb string, set func(*TopicUpdateOne)) error {
+	return t.s.writeTopic(ctx, verb, where, skipUnchanged, func(s *Scoped) (wrote[Topic], error) {
+		u := s.c.Topic.UpdateOneID(id).Where(where...)
+		set(u)
+		row, err := u.Save(ctx)
+		return wrote[Topic]{rows: []*Topic{row}}, err
+	})
+}
+
+// TopicScopedDeleteOne deletes one Topic: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type TopicScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.Topic
+}
+
+// PurgeOneID physically removes the Topic with the id; a row of another Workspace is not found.
+func (t *TopicScoped) PurgeOneID(id int64) *TopicScopedDeleteOne {
+	return &TopicScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TopicScopedDeleteOne) Where(ps ...predicate.Topic) *TopicScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TopicScopedDeleteOne       = TypeScopedDelete
+	EntityOf_TopicScopedDeleteOne     = "Topic"
+	RoleOf_TopicScopedDeleteOne_Where = RoleStep
+	RoleOf_TopicScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *TopicScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inTopic(x.where...)
+	return x.s.writeTopic(ctx, "delete", append([]predicate.Topic{topic.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Topic], error) {
+		return wrote[Topic]{gone: true}, s.c.Topic.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// TopicScopedDelete deletes the Topic rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type TopicScopedDelete struct {
+	s     *Scoped
+	where []predicate.Topic
+}
+
+// Purge physically removes the Topic entities of the Workspace that match the predicates.
+func (t *TopicScoped) Purge() *TopicScopedDelete {
+	return &TopicScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TopicScopedDelete) Where(ps ...predicate.Topic) *TopicScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_TopicScopedDelete       = TypeScopedDelete
+	EntityOf_TopicScopedDelete     = "Topic"
+	RoleOf_TopicScopedDelete_Where = RoleStep
+	RoleOf_TopicScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *TopicScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inTopic(x.where...)
+	var n int
+	err := x.s.writeTopic(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Topic], error) {
+		var err error
+		n, err = s.c.Topic.Delete().Where(where...).Exec(ctx)
+		return wrote[Topic]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// TopicScopedCreate creates a Topic of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type TopicScopedCreate struct {
+	s   *Scoped
+	set []func(*TopicCreate)
+}
+
+// Create starts a Topic in the Workspace.
+func (t *TopicScoped) Create() *TopicScopedCreate {
+	return &TopicScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *TopicScopedCreate) raw(s *Scoped) *TopicCreate {
+	b := s.c.Topic.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *TopicScopedCreate) build(s *Scoped) *TopicCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *TopicScopedCreate) SetCreatedAt(v time.Time) *TopicScopedCreate {
+	x.set = append(x.set, func(b *TopicCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_TopicScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *TopicScopedCreate) SetNillableCreatedAt(v *time.Time) *TopicScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TopicScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TopicScopedCreate) SetUpdatedAt(v time.Time) *TopicScopedCreate {
+	x.set = append(x.set, func(b *TopicCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TopicScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *TopicScopedCreate) SetNillableUpdatedAt(v *time.Time) *TopicScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TopicScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetArchivedAt sets the "archived_at" field.
+func (x *TopicScopedCreate) SetArchivedAt(v time.Time) *TopicScopedCreate {
+	x.set = append(x.set, func(b *TopicCreate) { b.SetArchivedAt(v) })
+	return x
+}
+
+const RoleOf_TopicScopedCreate_SetArchivedAt = RoleStep
+
+// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
+func (x *TopicScopedCreate) SetNillableArchivedAt(v *time.Time) *TopicScopedCreate {
+	if v != nil {
+		x.SetArchivedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TopicScopedCreate_SetNillableArchivedAt = RoleStep
+
+// SetRevision sets the "revision" field.
+func (x *TopicScopedCreate) SetRevision(v int64) *TopicScopedCreate {
+	x.set = append(x.set, func(b *TopicCreate) { b.SetRevision(v) })
+	return x
+}
+
+const RoleOf_TopicScopedCreate_SetRevision = RoleStep
+
+// SetNillableRevision sets the "revision" field if the given value is not nil.
+func (x *TopicScopedCreate) SetNillableRevision(v *int64) *TopicScopedCreate {
+	if v != nil {
+		x.SetRevision(*v)
+	}
+	return x
+}
+
+const RoleOf_TopicScopedCreate_SetNillableRevision = RoleStep
+
+// SetName sets the "name" field.
+func (x *TopicScopedCreate) SetName(v string) *TopicScopedCreate {
+	x.set = append(x.set, func(b *TopicCreate) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_TopicScopedCreate_SetName = RoleStep
+
+const (
+	TypeOf_TopicScopedCreate      = TypeScopedCreate
+	EntityOf_TopicScopedCreate    = "Topic"
+	RoleOf_TopicScopedCreate_Save = RoleStep
+	RoleOf_TopicScopedCreate_Exec = RoleStep
+)
+
+// Save creates the Topic.
+func (x *TopicScopedCreate) Save(ctx context.Context) (*Topic, error) {
+	var created *Topic
+	err := x.s.writeTopic(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Topic], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsTopic(ctx, err, b.Mutation())
+			return wrote[Topic]{}, err
+		}
+		return wrote[Topic]{created: []int64{created.ID}}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TopicScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// TopicScopedCreateBulk creates several Topic entities of one Workspace at once.
+type TopicScopedCreateBulk struct {
+	s  *Scoped
+	xs []*TopicScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *TopicScoped) CreateBulk(xs ...*TopicScopedCreate) *TopicScopedCreateBulk {
+	return &TopicScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *TopicScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("Topic: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *TopicScopedCreateBulk) build(s *Scoped) *TopicCreateBulk {
+	builders := make([]*TopicCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.Topic.CreateBulk(builders...)
+}
+
+// Save creates the Topic entities.
+func (b *TopicScopedCreateBulk) Save(ctx context.Context) ([]*Topic, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*Topic
+	err := b.s.writeTopic(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Topic], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsTopic(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[Topic]{}, err
+		}
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[Topic]{created: ids}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *TopicScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TopicScopedCreateBulk      = TypeScopedCreate
+	EntityOf_TopicScopedCreateBulk    = "Topic"
+	RoleOf_TopicScopedCreateBulk_Save = RoleStep
+	RoleOf_TopicScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// TopicScopedUpdateOne updates one Topic. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type TopicScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.Topic
+	set   []func(*TopicUpdateOne)
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
+	at *int64
+	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
+	refuse func(*TopicMiss) error
+}
+
+// UpdateOneID updates the Topic with the id; a row of another Workspace is not found.
+func (t *TopicScoped) UpdateOneID(id int64) *TopicScopedUpdateOne {
+	return &TopicScopedUpdateOne{s: t.s, id: id}
+}
+
+// EditAt is the edit of the Topic with the id made on revision (ADR 0119): it writes only while
+// the row is at that revision and matches the predicates Where adds, and the write moves the
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *TopicMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *TopicScoped) EditAt(id int64, revision *int64) *TopicScopedUpdateOne {
+	return &TopicScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
+}
+
+// get reads the row of the edit as it is now on the scope s, archived or discarded alike.
+func (x *TopicScopedUpdateOne) get(ctx context.Context, s *Scoped) (*Topic, error) {
+	return s.Topic().Get(ctx, x.id)
+}
+
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
+func (x *TopicScopedUpdateOne) atRevision(s *Scoped) *TopicQuery {
+	q := s.c.Topic.Query().Where(s.inTopic(x.where...)...).Where(topic.ID(x.id))
+	if x.at != nil {
+		q.Where(topic.Revision(*x.at))
+	}
+	return q
+}
+
+// TopicMiss is an edit at a revision (EditAt) that matched no row. Row is the Topic as it is
+// now, read in the edit's transaction, archived or not; nil when it is gone. It is not a
+// NotFoundError: a miss is told at the write, never from what else a transaction failed to find.
+type TopicMiss struct {
+	Row *Topic
+}
+
+const (
+	TypeOf_TopicMiss        = TypeOther
+	EntityOf_TopicMiss      = "Topic"
+	RoleOf_TopicMiss_Error  = RoleNone
+	RoleOf_TopicMiss_Refuse = RoleNone
+)
+
+func (m *TopicMiss) Error() string {
+	if m.Row == nil {
+		return "ent: Topic not found"
+	}
+	return fmt.Sprintf("ent: Topic %d is at revision %d, or a predicate of the edit excludes it", m.Row.ID, m.Row.Revision)
+}
+
+// Refuse is the owner's refusal of the edit, in the order of ADR 0119: gone when the row is gone,
+// then the first of the owner's state guards (archived, not a draft, ...) that refuses the row as
+// it is now, then stale. The refusals are the owner's (ADR 0106).
+func (m *TopicMiss) Refuse(gone, stale error, guards ...func(*Topic) error) error {
+	if m.Row == nil {
+		return gone
+	}
+	for _, guard := range guards {
+		if err := guard(m.Row); err != nil {
+			return err
+		}
+	}
+	return stale
+}
+
+const RoleOf_TopicScopedUpdateOne_Refusing = RoleStep
+
+// Refusing names the owner's refusals of the edit's miss, which Save then returns in place of the
+// *TopicMiss: gone, the owner's state guards in order, stale (TopicMiss.Refuse).
+func (x *TopicScopedUpdateOne) Refusing(gone, stale error, guards ...func(*Topic) error) *TopicScopedUpdateOne {
+	x.refuse = func(m *TopicMiss) error { return m.Refuse(gone, stale, guards...) }
+	return x
+}
+
+// missed is the miss of an edit that matched no row, the row read again on s, the scope of the
+// edit's transaction: the owner's refusal when it named its refusals, the *TopicMiss otherwise.
+func (x *TopicScopedUpdateOne) missed(ctx context.Context, s *Scoped) error {
+	now, err := x.get(ctx, s)
+	if err != nil && !IsNotFound(err) {
+		return err
+	}
+	miss := &TopicMiss{Row: now}
+	if x.refuse != nil {
+		return x.refuse(miss)
+	}
+	return miss
+}
+
+// unwritten is an edit that sets nothing: it writes nothing, so neither the revision nor updated_at
+// moves (ADR 0119), and it misses as its write would when the row has moved past the revision or
+// one of its predicates excludes the row.
+func (x *TopicScopedUpdateOne) unwritten(ctx context.Context) (*Topic, error) {
+	row, err := x.atRevision(x.s).Only(ctx)
+	if IsNotFound(err) {
+		return nil, x.missed(ctx, x.s)
+	}
+	return written(row, err)
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *TopicScopedUpdateOne) Where(ps ...predicate.Topic) *TopicScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TopicScopedUpdateOne) SetUpdatedAt(v time.Time) *TopicScopedUpdateOne {
+	x.set = append(x.set, func(b *TopicUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TopicScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetArchivedAt sets the "archived_at" field.
+func (x *TopicScopedUpdateOne) SetArchivedAt(v time.Time) *TopicScopedUpdateOne {
+	x.set = append(x.set, func(b *TopicUpdateOne) { b.SetArchivedAt(v) })
+	return x
+}
+
+const RoleOf_TopicScopedUpdateOne_SetArchivedAt = RoleStep
+
+const SetsState_TopicScopedUpdateOne_SetArchivedAt = "ArchivedAt"
+
+// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
+func (x *TopicScopedUpdateOne) SetNillableArchivedAt(v *time.Time) *TopicScopedUpdateOne {
+	if v != nil {
+		x.SetArchivedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TopicScopedUpdateOne_SetNillableArchivedAt = RoleStep
+
+const SetsState_TopicScopedUpdateOne_SetNillableArchivedAt = "ArchivedAt"
+
+// ClearArchivedAt clears the value of the "archived_at" field.
+func (x *TopicScopedUpdateOne) ClearArchivedAt() *TopicScopedUpdateOne {
+	x.set = append(x.set, func(b *TopicUpdateOne) { b.ClearArchivedAt() })
+	return x
+}
+
+const RoleOf_TopicScopedUpdateOne_ClearArchivedAt = RoleStep
+
+const ClearsState_TopicScopedUpdateOne_ClearArchivedAt = "ArchivedAt"
+
+// SetName sets the "name" field.
+func (x *TopicScopedUpdateOne) SetName(v string) *TopicScopedUpdateOne {
+	x.set = append(x.set, func(b *TopicUpdateOne) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_TopicScopedUpdateOne_SetName = RoleStep
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (x *TopicScopedUpdateOne) SetNillableName(v *string) *TopicScopedUpdateOne {
+	if v != nil {
+		x.SetName(*v)
+	}
+	return x
+}
+
+const RoleOf_TopicScopedUpdateOne_SetNillableName = RoleStep
+
+// Save updates the Topic.
+func (x *TopicScopedUpdateOne) Save(ctx context.Context) (*Topic, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *TopicScopedUpdateOne) build(s *Scoped) *TopicUpdateOne {
+	b := s.c.Topic.UpdateOneID(x.id).Where(s.inTopic(x.where...)...)
+	if x.at != nil {
+		b.Where(topic.Revision(*x.at))
+	}
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *TopicScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Topic, error) {
+	if x.edit && len(x.set) == 0 {
+		return x.unwritten(ctx)
+	}
+	where := x.s.inTopic(x.where...)
+	var updated *Topic
+	err := x.s.writeTopic(ctx, verb, append([]predicate.Topic{topic.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Topic], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsTopic(ctx, err, b.Mutation())
+		if x.edit && IsNotFound(err) {
+			return wrote[Topic]{}, x.missed(ctx, s)
+		}
+		return wrote[Topic]{rows: []*Topic{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *TopicScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TopicScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_TopicScopedUpdateOne     = "Topic"
+	RoleOf_TopicScopedUpdateOne_Where = RoleStep
+	RoleOf_TopicScopedUpdateOne_Save  = RoleStep
+	RoleOf_TopicScopedUpdateOne_Exec  = RoleStep
+)
+
+// TopicScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type TopicScopedUpdate struct {
+	s     *Scoped
+	where []predicate.Topic
+	set   []func(*TopicUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the Topic entities of the Workspace that match the predicates.
+func (t *TopicScoped) Update() *TopicScopedUpdate {
+	return &TopicScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *TopicScopedUpdate) Where(ps ...predicate.Topic) *TopicScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *TopicScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *TopicScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(topic.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *TopicUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *TopicScopedUpdate) SetUpdatedAt(v time.Time) *TopicScopedUpdate {
+	x.set = append(x.set, func(b *TopicUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_TopicScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetArchivedAt sets the "archived_at" field.
+func (x *TopicScopedUpdate) SetArchivedAt(v time.Time) *TopicScopedUpdate {
+	x.set = append(x.set, func(b *TopicUpdate) { b.SetArchivedAt(v) })
+	return x
+}
+
+const RoleOf_TopicScopedUpdate_SetArchivedAt = RoleStep
+
+const SetsState_TopicScopedUpdate_SetArchivedAt = "ArchivedAt"
+
+// SetNillableArchivedAt sets the "archived_at" field if the given value is not nil.
+func (x *TopicScopedUpdate) SetNillableArchivedAt(v *time.Time) *TopicScopedUpdate {
+	if v != nil {
+		x.SetArchivedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_TopicScopedUpdate_SetNillableArchivedAt = RoleStep
+
+const SetsState_TopicScopedUpdate_SetNillableArchivedAt = "ArchivedAt"
+
+// ClearArchivedAt clears the value of the "archived_at" field.
+func (x *TopicScopedUpdate) ClearArchivedAt() *TopicScopedUpdate {
+	x.set = append(x.set, func(b *TopicUpdate) { b.ClearArchivedAt() })
+	return x
+}
+
+const RoleOf_TopicScopedUpdate_ClearArchivedAt = RoleStep
+
+const ClearsState_TopicScopedUpdate_ClearArchivedAt = "ArchivedAt"
+
+// SetName sets the "name" field.
+func (x *TopicScopedUpdate) SetName(v string) *TopicScopedUpdate {
+	x.set = append(x.set, func(b *TopicUpdate) { b.SetName(v) })
+	return x
+}
+
+const RoleOf_TopicScopedUpdate_SetName = RoleStep
+
+// SetNillableName sets the "name" field if the given value is not nil.
+func (x *TopicScopedUpdate) SetNillableName(v *string) *TopicScopedUpdate {
+	if v != nil {
+		x.SetName(*v)
+	}
+	return x
+}
+
+const RoleOf_TopicScopedUpdate_SetNillableName = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *TopicScopedUpdate) build(s *Scoped) *TopicUpdate {
+	b := s.c.Topic.Update().Where(s.inTopic(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *TopicScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inTopic(x.where...)
+	var n int
+	err := x.s.writeTopic(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Topic], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsTopic(ctx, err, b.Mutation())
+		return wrote[Topic]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *TopicScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_TopicScopedUpdate        = TypeScopedUpdate
+	EntityOf_TopicScopedUpdate      = "Topic"
+	RoleOf_TopicScopedUpdate_Where  = RoleStep
+	RoleOf_TopicScopedUpdate_Modify = RoleStep
+	RoleOf_TopicScopedUpdate_Save   = RoleStep
+	RoleOf_TopicScopedUpdate_Exec   = RoleStep
+)
+
 // TrackedLinkScoped reaches TrackedLink entities of one Workspace.
 type TrackedLinkScoped struct{ s *Scoped }
 
@@ -85940,6 +87095,24 @@ func (x *UnsubscribeScopedCreate) SetNillableAutomationID(v *int64) *Unsubscribe
 
 const RoleOf_UnsubscribeScopedCreate_SetNillableAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *UnsubscribeScopedCreate) SetTopicID(v int64) *UnsubscribeScopedCreate {
+	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *UnsubscribeScopedCreate) SetNillableTopicID(v *int64) *UnsubscribeScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetNillableTopicID = RoleStep
+
 // SetVia sets the "via" field.
 func (x *UnsubscribeScopedCreate) SetVia(v unsubscribe.Via) *UnsubscribeScopedCreate {
 	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetVia(v) })
@@ -85991,6 +87164,14 @@ func (x *UnsubscribeScopedCreate) SetAutomation(v *Automation) *UnsubscribeScope
 }
 
 const RoleOf_UnsubscribeScopedCreate_SetAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedCreate) SetTopic(v *Topic) *UnsubscribeScopedCreate {
+	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetTopic = RoleStep
 
 const (
 	TypeOf_UnsubscribeScopedCreate                        = TypeScopedCreate
@@ -86176,6 +87357,22 @@ func (u *UnsubscribeScopedUpsert) ClearAutomationID() *UnsubscribeScopedUpsert {
 }
 
 const RoleOf_UnsubscribeScopedUpsert_ClearAutomationID = RoleStep
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *UnsubscribeScopedUpsert) UpdateTopicID() *UnsubscribeScopedUpsert {
+	u.u.SetExcluded(unsubscribe.FieldTopicID)
+	return u
+}
+
+const RoleOf_UnsubscribeScopedUpsert_UpdateTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *UnsubscribeScopedUpsert) ClearTopicID() *UnsubscribeScopedUpsert {
+	u.u.SetNull(unsubscribe.FieldTopicID)
+	return u
+}
+
+const RoleOf_UnsubscribeScopedUpsert_ClearTopicID = RoleStep
 
 // SetVia sets the "via" field.
 func (u *UnsubscribeScopedUpsert) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpsert {
@@ -86480,6 +87677,32 @@ func (x *UnsubscribeScopedUpdateOne) ClearAutomationID() *UnsubscribeScopedUpdat
 
 const RoleOf_UnsubscribeScopedUpdateOne_ClearAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *UnsubscribeScopedUpdateOne) SetTopicID(v int64) *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *UnsubscribeScopedUpdateOne) SetNillableTopicID(v *int64) *UnsubscribeScopedUpdateOne {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *UnsubscribeScopedUpdateOne) ClearTopicID() *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_ClearTopicID = RoleStep
+
 // SetVia sets the "via" field.
 func (x *UnsubscribeScopedUpdateOne) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpdateOne {
 	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetVia(v) })
@@ -86563,6 +87786,22 @@ func (x *UnsubscribeScopedUpdateOne) ClearAutomation() *UnsubscribeScopedUpdateO
 }
 
 const RoleOf_UnsubscribeScopedUpdateOne_ClearAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedUpdateOne) SetTopic(v *Topic) *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedUpdateOne) ClearTopic() *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_ClearTopic = RoleStep
 
 // Save updates the Unsubscribe.
 func (x *UnsubscribeScopedUpdateOne) Save(ctx context.Context) (*Unsubscribe, error) {
@@ -86734,6 +87973,32 @@ func (x *UnsubscribeScopedUpdate) ClearAutomationID() *UnsubscribeScopedUpdate {
 
 const RoleOf_UnsubscribeScopedUpdate_ClearAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *UnsubscribeScopedUpdate) SetTopicID(v int64) *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *UnsubscribeScopedUpdate) SetNillableTopicID(v *int64) *UnsubscribeScopedUpdate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *UnsubscribeScopedUpdate) ClearTopicID() *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_ClearTopicID = RoleStep
+
 // SetVia sets the "via" field.
 func (x *UnsubscribeScopedUpdate) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpdate {
 	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetVia(v) })
@@ -86817,6 +88082,22 @@ func (x *UnsubscribeScopedUpdate) ClearAutomation() *UnsubscribeScopedUpdate {
 }
 
 const RoleOf_UnsubscribeScopedUpdate_ClearAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedUpdate) SetTopic(v *Topic) *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedUpdate) ClearTopic() *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_ClearTopic = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *UnsubscribeScopedUpdate) build(s *Scoped) *UnsubscribeUpdate {

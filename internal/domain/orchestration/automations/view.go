@@ -7,9 +7,11 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
@@ -21,7 +23,7 @@ type PathView struct {
 
 // StepView is a stored Step as the API shows it, one type per kind (EmailView, TelegramView,
 // SMSView, WaitView, WaitUntilView, TagView, HTTPView, EndView, BranchView, SplitView,
-// WaitForEventView, EnrollView, SetFieldView, NotifyView): each holds
+// WaitForEventView, EnrollView, SetFieldView, NotifyView, OptOutView): each holds
 // its kind's fields only, the defaults it was stored without filled in. An HTTP step is masked: its
 // URL, header values and signing secret never leave the server, only the header names and whether
 // a secret is set.
@@ -122,6 +124,15 @@ type NotifyView struct {
 	Text          string
 }
 
+// OptOutView is a Record opt-out step: the Channel whose Destination opts out and the Sending source
+// the Contact leaves (ADR 0277).
+type OptOutView struct {
+	ID            automationstep.ID
+	Type          automationstep.Kind
+	Channel       channels.Channel
+	SendingSource sendingsource.Source
+}
+
 // BranchView is a Branch: its listed paths, each with its Condition, its otherwise and its unknown
 // path, nil for none; each path's Steps are views too.
 type BranchView struct {
@@ -181,6 +192,7 @@ func (EndView) stepView()          {}
 func (EnrollView) stepView()       {}
 func (SetFieldView) stepView()     {}
 func (NotifyView) stepView()       {}
+func (OptOutView) stepView()       {}
 
 // HeaderName is a header of an HTTP step without its value.
 type HeaderName struct {
@@ -294,6 +306,8 @@ func leafView(st *automationstep.Step) StepView {
 		return SetFieldView{ID: st.ID, Type: st.Kind(), Field: s.Field, Value: s.Value}
 	case automationstep.Notify:
 		return NotifyView{ID: st.ID, Type: st.Kind(), MembershipIDs: s.MembershipIDs, Text: s.Text}
+	case automationstep.OptOut:
+		return OptOutView{ID: st.ID, Type: st.Kind(), Channel: s.Channel, SendingSource: s.SendingSource}
 	case automationstep.Tagging:
 		return TagView{ID: st.ID, Type: st.Kind(), Tag: s.TagName()}
 	case automationstep.HTTP:

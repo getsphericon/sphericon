@@ -59,6 +59,8 @@ const (
 	FieldDoc = "doc"
 	// FieldSegmentID holds the string denoting the segment_id field in the database.
 	FieldSegmentID = "segment_id"
+	// FieldTopicID holds the string denoting the topic_id field in the database.
+	FieldTopicID = "topic_id"
 	// FieldCondition holds the string denoting the condition field in the database.
 	FieldCondition = "condition"
 	// FieldIntegrationID holds the string denoting the integration_id field in the database.
@@ -105,6 +107,8 @@ const (
 	EdgeSegment = "segment"
 	// EdgeIntegration holds the string denoting the integration edge name in mutations.
 	EdgeIntegration = "integration"
+	// EdgeTopic holds the string denoting the topic edge name in mutations.
+	EdgeTopic = "topic"
 	// EdgeBouncesAccepter holds the string denoting the bounces_accepter edge name in mutations.
 	EdgeBouncesAccepter = "bounces_accepter"
 	// Table holds the table name of the broadcast in the database.
@@ -137,6 +141,13 @@ const (
 	IntegrationInverseTable = "integrations"
 	// IntegrationColumn is the table column denoting the integration relation/edge.
 	IntegrationColumn = "integration_id"
+	// TopicTable is the table that holds the topic relation/edge.
+	TopicTable = "broadcasts"
+	// TopicInverseTable is the table name for the Topic entity.
+	// It exists in this package in order to avoid circular dependency with the "topic" package.
+	TopicInverseTable = "topics"
+	// TopicColumn is the table column denoting the topic relation/edge.
+	TopicColumn = "topic_id"
 	// BouncesAccepterTable is the table that holds the bounces_accepter relation/edge.
 	BouncesAccepterTable = "broadcasts"
 	// BouncesAccepterInverseTable is the table name for the User entity.
@@ -170,6 +181,7 @@ var Columns = []string{
 	FieldBody,
 	FieldDoc,
 	FieldSegmentID,
+	FieldTopicID,
 	FieldCondition,
 	FieldIntegrationID,
 	FieldSendState,
@@ -363,6 +375,11 @@ func BySegmentID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSegmentID, opts...).ToFunc()
 }
 
+// ByTopicID orders the results by the topic_id field.
+func ByTopicID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTopicID, opts...).ToFunc()
+}
+
 // ByIntegrationID orders the results by the integration_id field.
 func ByIntegrationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIntegrationID, opts...).ToFunc()
@@ -488,6 +505,13 @@ func ByIntegrationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByTopicField orders the results by topic field.
+func ByTopicField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTopicStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByBouncesAccepterField orders the results by bounces_accepter field.
 func ByBouncesAccepterField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -522,6 +546,13 @@ func newIntegrationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, IntegrationTable, IntegrationColumn),
 	)
 }
+func newTopicStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TopicInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, TopicTable, TopicColumn),
+	)
+}
 func newBouncesAccepterStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -546,6 +577,9 @@ const (
 	ReadsOf_HasIntegration         = ""
 	ReadsOf_HasIntegrationWith     = "Integration"
 	ReadsOf_ByIntegrationField     = "Integration"
+	ReadsOf_HasTopic               = ""
+	ReadsOf_HasTopicWith           = "Topic"
+	ReadsOf_ByTopicField           = "Topic"
 	ReadsOf_HasBouncesAccepter     = ""
 	ReadsOf_HasBouncesAccepterWith = "User"
 	ReadsOf_ByBouncesAccepterField = "User"

@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions/suppressionsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes/unsubscribesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -208,8 +209,10 @@ type UseCase struct {
 	automations *automationsunchecked.Module
 	// automationsRead names the Automation an opt-out of one is of, archived or not.
 	automationsRead *automations.Module
-	rules           *rulesunchecked.Module
-	notifies        *notifiesunchecked.Module
+	// topicsRead names the Topic an opt-out of one is of, archived or not.
+	topicsRead *topics.Module
+	rules      *rulesunchecked.Module
+	notifies   *notifiesunchecked.Module
 	// unsubs reads the opt-outs whose stops an Erasure keeps.
 	unsubs *unsubscribes.Module
 	// The Erasure steps of the owners' unchecked subpackages, which New builds (ADR 0110: only a
@@ -241,11 +244,11 @@ type UseCase struct {
 // Contact row it builds, the opt-outs whose standing stops it keeps, the chats whose Bindings
 // to the Contact it reads, the Engagement tracking consent whose refusals it keeps, and the
 // Outbound messages, Automations and Orders a refusal's reach-back deletes from, which it builds
-// (reachbackunchecked).
-func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, segmentCatalogue *segments.Module) *UseCase {
+// (reachbackunchecked). The Automations and the Topics name what an opt-out is of.
+func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, segmentCatalogue *segments.Module, topicsModule *topics.Module) *UseCase {
 	return &UseCase{
 		bus: bus, segments: segmentCatalogue, broadcasts: broadcastsunchecked.New(catalogue, bus), unsubs: unsubs,
-		automations: automationsunchecked.New(bus), automationsRead: automationsModule, rules: rulesunchecked.New(bus), notifies: notifiesunchecked.New(bus),
+		automations: automationsunchecked.New(bus), automationsRead: automationsModule, topicsRead: topicsModule, rules: rulesunchecked.New(bus), notifies: notifiesunchecked.New(bus),
 		locks:         contactlock.New(),
 		contacts:      contactsunchecked.New(people),
 		visitors:      visitorsunchecked.New(),

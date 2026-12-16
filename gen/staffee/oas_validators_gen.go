@@ -250,6 +250,16 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "tag.delete":
 		return nil
+	case "topic.create":
+		return nil
+	case "topic.update":
+		return nil
+	case "topic.delete":
+		return nil
+	case "topic.archive":
+		return nil
+	case "topic.unarchive":
+		return nil
 	case "tracking_domain.create":
 		return nil
 	case "tracking_domain.update":
@@ -543,6 +553,8 @@ func (s ProblemCode) Validate() error {
 	case "unsubscribe_not_liftable":
 		return nil
 	case "image_storage_not_configured":
+		return nil
+	case "topic_fixed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

@@ -78,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -498,6 +499,15 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.Automation().CreateBulk(b).Save(ctx)
@@ -519,6 +529,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "versions", Target: "AutomationVersion", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Automation().UpdateOneID(id).AddVersionIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "topic", Target: "Topic", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Automation().UpdateOneID(id).SetTopicID(target).Exec(ctx)
 					},
 				},
 				{
@@ -1308,6 +1324,15 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetSegmentID(to)
 					}
 				}
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
 				if !reflect.ValueOf(src.Condition).IsZero() {
 					b.SetCondition(src.Condition)
 				}
@@ -1406,6 +1431,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "integration", Target: "Integration", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Broadcast().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "topic", Target: "Topic", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Broadcast().UpdateOneID(id).SetTopicID(target).Exec(ctx)
 					},
 				},
 			},
@@ -1642,6 +1673,15 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetAutomationID(to)
 					}
 				}
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
 				b.SetRecipient(src.Recipient)
 				b.SetFromEmail(src.FromEmail)
 				if src.FromName != nil {
@@ -1800,6 +1840,15 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					if to := remap("automation", "Automation", stored); to != 0 {
 						b.SetAutomationID(to)
+					}
+				}
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
 					}
 				}
 				if src.OptOutOccurredAt != nil {
@@ -4422,6 +4471,15 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				{
 					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
+				{
+					var stored int64
 					if src.AutomationVersionID != nil {
 						stored = *src.AutomationVersionID
 					}
@@ -5787,6 +5845,60 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
+			Kind:           Kinds["Topic"],
+			Name:           "Topic",
+			Wrapper:        reflect.TypeFor[*TopicScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*TopicUpdate](), reflect.TypeFor[*TopicUpdateOne](), reflect.TypeFor[*TopicScopedUpdateOne]()},
+			AuditActions:   []string{"topic.create", "topic.update", "topic.delete", "topic.archive", "topic.unarchive"},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.Topic.Query().Where(topic.WorkspaceID(ws)).Order(Asc(topic.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.Topic().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Topic().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Topic().Update().Where(topic.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Topic().PurgeOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Topic().Purge().Where(topic.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.Topic.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.Topic().Create()
+				if src.ArchivedAt != nil {
+					b.SetArchivedAt(*src.ArchivedAt)
+				}
+				b.SetRevision(src.Revision)
+				b.SetName(src.Name)
+				switch via {
+				case ReplantBulk:
+					created, err := s.Topic().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:           Kinds["TrackedLink"],
 			Name:           "TrackedLink",
 			Wrapper:        reflect.TypeFor[*TrackedLinkScoped](),
@@ -6070,6 +6182,15 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetAutomationID(to)
 					}
 				}
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
 				if src.Via != nil {
 					b.SetVia(*src.Via)
 				}
@@ -6113,6 +6234,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "automation", Target: "Automation", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Unsubscribe().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "topic", Target: "Topic", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Unsubscribe().UpdateOneID(id).SetTopicID(target).Exec(ctx)
 					},
 				},
 			},

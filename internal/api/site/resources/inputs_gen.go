@@ -23,6 +23,7 @@ import (
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	suppressions "github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	topics "github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -127,6 +128,7 @@ func (c *InputsImpl) AutomationCreate(source *site.CreateAutomationInput) (autom
 	var automationsCreateInput automations.CreateInput
 	if source != nil {
 		automationsCreateInput.Name = nameIn((*source).Name)
+		automationsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
 		automationsTrigger, err := automationTriggerIn(c, (*source).Trigger)
 		if err != nil {
 			return automationsCreateInput, err
@@ -202,6 +204,7 @@ func (c *InputsImpl) AutomationUpdate(source *site.SiteUpdateAutomationInput) (a
 	if source != nil {
 		automationsUpdateInput.Revision = noRevision((*source).Revision)
 		automationsUpdateInput.Name = namePtrIn((*source).Name)
+		automationsUpdateInput.Topic = nilEntityIDPatch((*source).TopicId)
 		automationsTrigger, err := automationTriggerPtrIn(c, (*source).Trigger)
 		if err != nil {
 			return automationsUpdateInput, err
@@ -625,6 +628,8 @@ func (c *InputsImpl) ContactImportRefusalIn(source site.ContactImportRefusal) cs
 		csvimportRefusal = csvimport.RefusalBroadcasts
 	case site.ContactImportRefusalUnsubscribeEverything:
 		csvimportRefusal = csvimport.RefusalEverything
+	case site.ContactImportRefusalUnsubscribeTopic:
+		csvimportRefusal = csvimport.RefusalTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -686,6 +691,7 @@ func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreat
 		}
 	}
 	contactsFilter.States = exportStatesIn(c, source)
+	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
 	return contactsFilter
 }
 func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) contacts.Filter {
@@ -704,6 +710,7 @@ func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) cont
 		}
 	}
 	contactsFilter.States = listStatesIn(c, source)
+	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
 	return contactsFilter
 }
 func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) workspaces.SetControlGroupInput {
@@ -777,6 +784,7 @@ func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastI
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = emailCreateContent(c, (*source).Content)
+		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 	}
@@ -788,6 +796,7 @@ func (c *InputsImpl) EmailBroadcastUpdate(source *site.SiteUpdateEmailBroadcastI
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
 		broadcastsUpdateInput.Content = emailContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicId)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
 	}
@@ -1168,6 +1177,7 @@ func (c *InputsImpl) PathStepInputSum(source site.PathStepInputSum) site.Automat
 	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	siteapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
 	siteapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
+	siteapiAutomationStepInputSum.RecordOptOutStepInput = source.RecordOptOutStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.AutomationStepInputSumType {
@@ -1187,6 +1197,8 @@ func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.Au
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
 	case site.NotifyStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.NotifyStepInputAutomationStepInputSum
+	case site.RecordOptOutStepInputPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.RecordOptOutStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.RemoveTagStepInputAutomationStepInputSum
 	case site.SetFieldStepInputPathStepInputSum:
@@ -1267,6 +1279,10 @@ func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.Persona
 		tokenscopePersonalScope = tokenscope.PersonalScopeTemplatesRead
 	case site.PersonalScopeTemplatesWrite:
 		tokenscopePersonalScope = tokenscope.PersonalScopeTemplatesWrite
+	case site.PersonalScopeTopicsRead:
+		tokenscopePersonalScope = tokenscope.PersonalScopeTopicsRead
+	case site.PersonalScopeTopicsWrite:
+		tokenscopePersonalScope = tokenscope.PersonalScopeTopicsWrite
 	case site.PersonalScopeTrackingDomainsRead:
 		tokenscopePersonalScope = tokenscope.PersonalScopeTrackingDomainsRead
 	case site.PersonalScopeTrackingDomainsWrite:
@@ -1339,6 +1355,7 @@ func (c *InputsImpl) RuleAction(source site.SiteRuleActionInput) ruleaction.Acti
 	ruleactionAction.EnrollMember = ruleEnrollIn(source)
 	ruleactionAction.NotifyMember = ruleNotifyIn(source)
 	ruleactionAction.SetFieldMember = ruleSetFieldIn(source)
+	ruleactionAction.OptOutMember = ruleOptOutIn(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = stringIn(source.Tag)
 	ruleactionAction.ID = stringIn(source.ID)
@@ -1355,6 +1372,8 @@ func (c *InputsImpl) RuleActionType(source site.RuleActionType) ruleaction.Type 
 		ruleactionType = ruleaction.HTTP
 	case site.RuleActionTypeNotify:
 		ruleactionType = ruleaction.Notify
+	case site.RuleActionTypeRecordOptOut:
+		ruleactionType = ruleaction.RecordOptOut
 	case site.RuleActionTypeRemoveTag:
 		ruleactionType = ruleaction.RemoveTag
 	case site.RuleActionTypeSetField:
@@ -1399,6 +1418,7 @@ func (c *InputsImpl) RuleEditAction(source site.SiteRuleActionEdit) ruleaction.A
 	ruleactionAction.EnrollMember = ruleEnrollEditIn(source)
 	ruleactionAction.NotifyMember = ruleNotifyEditIn(source)
 	ruleactionAction.SetFieldMember = ruleSetFieldEditIn(source)
+	ruleactionAction.OptOutMember = ruleOptOutEditIn(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = source.Tag
 	ruleactionAction.ID = source.ID
@@ -1560,6 +1580,8 @@ func (c *InputsImpl) SendingSourceKindIn(source site.SendingSourceKind) sendings
 		sendingsourceKind = sendingsource.KindBroadcasts
 	case site.SendingSourceKindEverything:
 		sendingsourceKind = sendingsource.KindEverything
+	case site.SendingSourceKindTopic:
+		sendingsourceKind = sendingsource.KindTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -1745,6 +1767,7 @@ func (c *InputsImpl) SmsBroadcastCreate(source *site.SiteCreateSmsBroadcastInput
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = smsCreateContent(c, (*source).Content)
+		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 	}
@@ -1756,6 +1779,7 @@ func (c *InputsImpl) SmsBroadcastUpdate(source *site.SiteUpdateSmsBroadcastInput
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
 		broadcastsUpdateInput.Content = smsContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicId)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
 	}
@@ -1798,6 +1822,7 @@ func (c *InputsImpl) SplitPathStepInputSum(source site.SplitPathStepInputSum) si
 	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	siteapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
 	siteapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
+	siteapiAutomationStepInputSum.RecordOptOutStepInput = source.RecordOptOutStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumType) site.AutomationStepInputSumType {
@@ -1817,6 +1842,8 @@ func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumTyp
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
 	case site.NotifyStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.NotifyStepInputAutomationStepInputSum
+	case site.RecordOptOutStepInputSplitPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.RecordOptOutStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.RemoveTagStepInputAutomationStepInputSum
 	case site.SetFieldStepInputSplitPathStepInputSum:
@@ -1873,6 +1900,7 @@ func (c *InputsImpl) TelegramBroadcastCreate(source *site.SiteCreateTelegramBroa
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = telegramCreateContent(c, (*source).Content)
+		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 	}
@@ -1884,6 +1912,7 @@ func (c *InputsImpl) TelegramBroadcastUpdate(source *site.SiteUpdateTelegramBroa
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
 		broadcastsUpdateInput.Content = telegramContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicId)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
 	}
@@ -1981,6 +2010,27 @@ func (c *InputsImpl) TokenCreate(source *site.SiteCreateTokenInput) apitokens.In
 		apitokensInput.ExpiresAt = timestampPtrIn((*source).ExpiresAt)
 	}
 	return apitokensInput
+}
+func (c *InputsImpl) TopicCreate(source *site.CreateTopicInput) topics.CreateInput {
+	var topicsCreateInput topics.CreateInput
+	if source != nil {
+		topicsCreateInput.Name = nameIn((*source).Name)
+	}
+	return topicsCreateInput
+}
+func (c *InputsImpl) TopicUpdate(source *site.SiteUpdateTopicInput) topics.UpdateInput {
+	var topicsUpdateInput topics.UpdateInput
+	if source != nil {
+		topicsUpdateInput.Revision = noRevision((*source).Revision)
+		topicsUpdateInput.Name = namePatch((*source).Name)
+	}
+	return topicsUpdateInput
+}
+func (c *InputsImpl) TopicsListFilter(source site.SiteTopicsListParams) topics.ListFilter {
+	var topicsListFilter topics.ListFilter
+	topicsListFilter.Archived = boolIn(source.Archived)
+	topicsListFilter.Search = stringIn(source.Search)
+	return topicsListFilter
 }
 func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
 	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter

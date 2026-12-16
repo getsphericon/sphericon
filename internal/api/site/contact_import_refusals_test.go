@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"net/http"
 	"testing"
 	"time"
 
@@ -9,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -20,8 +22,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
@@ -34,7 +38,7 @@ func refusalColumn(channel siteapi.ContactImportRefusalChannel, refusal siteapi.
 	return siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportRefusalColumnInputContactImportColumnInputSum(siteapi.ContactImportRefusalColumnInput{
 		Kind: siteapi.ContactImportRefusalColumnInputKindRefusal, Channel: channel,
 		Values: lo.Map(values, func(v string, _ int) siteapi.ContactImportRefusalValueInput {
-			return siteapi.ContactImportRefusalValueInput{Value: v, Refusal: refusal}
+			return siteapi.ContactImportRefusalValueInput{Value: v, Refusal: refusal, TopicId: siteapi.NilEntityId{Null: true}}
 		}),
 	})}
 }
@@ -351,8 +355,8 @@ func TestAContactImportPreviewCountsTheRefusalsOfTheWholeFile(t *testing.T) {
 	in.Columns[1] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportRefusalColumnInputContactImportColumnInputSum(siteapi.ContactImportRefusalColumnInput{
 		Kind: siteapi.ContactImportRefusalColumnInputKindRefusal, Channel: siteapi.ContactImportRefusalChannelEmail,
 		Values: []siteapi.ContactImportRefusalValueInput{
-			{Value: "unsubscribed", Refusal: siteapi.ContactImportRefusalUnsubscribeEverything},
-			{Value: "bounced", Refusal: siteapi.ContactImportRefusalSuppression},
+			{Value: "unsubscribed", Refusal: siteapi.ContactImportRefusalUnsubscribeEverything, TopicId: siteapi.NilEntityId{Null: true}},
+			{Value: "bounced", Refusal: siteapi.ContactImportRefusalSuppression, TopicId: siteapi.NilEntityId{Null: true}},
 		},
 	})}
 	_, err := saveMapping(t, owner, imp, in)
@@ -383,4 +387,98 @@ func TestAnImportedSMSRefusalStopsTheNumber(t *testing.T) {
 
 	assert.Equal(t, int32(1), done.Counts.OptedOut)
 	assert.Equal(t, eligibility.StateOptedOut, states[fixtures.ContactTexterID][channels.SMS].State)
+}
+
+// topicRefusalColumn is a refusal column of channel whose values each leave the Topic.
+func topicRefusalColumn(channel siteapi.ContactImportRefusalChannel, topicID int64, values ...string) siteapi.ContactImportColumnInput {
+	return siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportRefusalColumnInputContactImportColumnInputSum(siteapi.ContactImportRefusalColumnInput{
+		Kind: siteapi.ContactImportRefusalColumnInputKindRefusal, Channel: channel,
+		Values: lo.Map(values, func(v string, _ int) siteapi.ContactImportRefusalValueInput {
+			return siteapi.ContactImportRefusalValueInput{
+				Value: v, Refusal: siteapi.ContactImportRefusalUnsubscribeTopic, TopicId: siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](topicID)),
+			}
+		}),
+	})}
+}
+
+// A refusal column may name a Topic (ADR 0276): the values it lists record an opt-out of exactly
+// that Topic, `via: imported`, the preview counts what the run records, and a value it does not
+// list records nothing. An import lifts no opt-out: the address that had left the Topic stays out.
+func TestAnImportedRefusalOfATopicOptsOutOfTheTopicOnly(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, owner, "email,status\nann.moved@example.com,promo\nbob.moved@example.com,keep\ncarl.moved@example.com, Promo \ndora.moved@example.com,\n")
+	in := mappingInput(t, imp)
+	in.Columns[1] = topicRefusalColumn(siteapi.ContactImportRefusalChannelEmail, fixtures.TopicPromotionsID, "promo")
+	_, err := saveMapping(t, owner, imp, in)
+	require.NoError(t, err)
+
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+	require.NoError(t, err)
+	done := runImport(t, env, owner, imp, in)
+	states := emailStates(t, env, "ann.moved@example.com", "bob.moved@example.com", "carl.moved@example.com", "dora.moved@example.com")
+
+	assert.Equal(t, int32(2), preview.OptOuts)
+	assert.Equal(t, siteapi.ContactImportCounts{Processed: 4, Created: 4, OptedOut: 2}, done.Counts, "the preview's count is the number recorded")
+	topic := []sendingsource.Source{sendingsource.Topic(fixtures.TopicPromotionsID)}
+	assert.Equal(t, topic, scopes(states["ann.moved@example.com"]))
+	assert.Equal(t, topic, scopes(states["carl.moved@example.com"]))
+	assert.Empty(t, scopes(states["bob.moved@example.com"]))
+	assert.Empty(t, scopes(states["dora.moved@example.com"]))
+	for _, a := range []string{"ann.moved@example.com", "carl.moved@example.com"} {
+		read := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{
+			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactByEmail(t, env, a).ID),
+		}, siteapi.ChannelStateChannelEmail)
+		assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaImported)},
+			lo.Map(read.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via }), "the Contact's page says it is imported, of %s", a)
+	}
+}
+
+// A mapping offers the Topics of the Workspace that are not archived, on email: another Workspace's
+// Topic, an archived one, none named and a Topic on SMS are refused at saving, each at its field.
+func TestAMappingRefusesATopicItDoesNotOffer(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, owner, "email,status\nann.moved@example.com,promo\n")
+	refusedAt := func(column siteapi.ContactImportColumnInput, field string, msgAndArgs ...any) {
+		in := mappingInput(t, imp)
+		in.Columns[1] = column
+		_, err := saveMapping(t, owner, imp, in)
+		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest, msgAndArgs...)
+		assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer(field), msgAndArgs...)
+	}
+	email := siteapi.ContactImportRefusalChannelEmail
+
+	refusedAt(topicRefusalColumn(email, fixtures.TopicGlobexID, "promo"), "columns[1].values[0].topicId", "a Topic of another Workspace")
+	refusedAt(topicRefusalColumn(email, fixtures.TopicArchivedID, "promo"), "columns[1].values[0].topicId", "an archived Topic")
+	refusedAt(refusalColumn(email, siteapi.ContactImportRefusalUnsubscribeTopic, "promo"), "columns[1].values[0].topicId", "no Topic")
+	refusedAt(topicRefusalColumn(siteapi.ContactImportRefusalChannelSMS, fixtures.TopicPromotionsID, "promo"), "columns[1].values[0].refusal", "SMS opt-outs are Channel-wide")
+}
+
+// An imported opt-out of a Topic ends the Contact's active Enrollments in the Automations of the
+// Topic (ADR 0276): the import records it past the opt-out's use case, and the reaction to its Event
+// is what every route shares.
+func TestAnImportedRefusalOfATopicExitsTheEnrollmentsInItsAutomations(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	// test writes: the Update under test: it gives the Automation the Topic the import then leaves
+	_, err := testhelper.Module[*automations.Module](env).Update(ctx, s, fixtures.AutomationTagOnEngagementID, automations.UpdateInput{
+		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationTagOnEngagementID)), Topic: patch.Set[int64](fixtures.TopicPromotionsID),
+	})
+	require.NoError(t, err)
+	before := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState
+	require.Equal(t, automationrun.ProgressStateActive, before, "Alice is enrolled")
+
+	imp := uploaded(t, owner, "email,status\n"+alice.Email.String()+",promo\n")
+	in := mappingInput(t, imp)
+	in.Columns[1] = topicRefusalColumn(siteapi.ContactImportRefusalChannelEmail, fixtures.TopicPromotionsID, "promo")
+	_, err = saveMapping(t, owner, imp, in)
+	require.NoError(t, err)
+	runImport(t, env, owner, imp, in)
+
+	after := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState
+	assert.Equal(t, automationrun.ProgressStateExited, after, "the imported opt-out of the Topic ends the Enrollment")
 }

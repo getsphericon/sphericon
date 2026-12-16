@@ -2,6 +2,7 @@ package contacts_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -11,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -144,4 +146,30 @@ func TestFillingOrClearingAnAliasKeyCarriesNothing(t *testing.T) {
 	emailOptOuts := channelOf(t, env, s, id, channels.Email).OptOuts
 	assert.Empty(t, smsOptOuts, "a phone filled where there was none carries nothing")
 	assert.Empty(t, emailOptOuts, "an address filled after a clear inherits nothing")
+}
+
+// An opt-out of a Topic follows the person to a changed address like any other (ADR 0276), and it
+// stays the Topic's, which renaming does not move.
+func TestAnEmailChangeCarriesATopicOptOutToTheNewAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*contacts.Module](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	ctx := t.Context()
+	id := int64(fixtures.ContactAliceID)
+	promotions := sendingsource.Topic(fixtures.TopicPromotionsID)
+	// test writes: the opt-out of a Topic that the address change must carry is the input of the test, and no fixture holds one
+	_, err := testhelper.Module[*unsubscribes.Module](env).Add(ctx, s, unsubscribes.OptOut{
+		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: promotions, ContactID: id,
+		Via: unsubscribe.ViaManual, At: consentstamps.At(time.Now()),
+	})
+	require.NoError(t, err)
+
+	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+		Email: patch.Set("alice.new@example.com")})
+	require.NoError(t, err)
+
+	email := channelOf(t, env, s, id, channels.Email)
+	assert.Equal(t, "alice.new@example.com", *email.Destination)
+	assert.Equal(t, eligibility.StateMayReceive, email.State, "an opt-out of a Topic changes no Channel state")
+	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{promotions: unsubscribe.ViaManual}, viasBySource(email))
 }

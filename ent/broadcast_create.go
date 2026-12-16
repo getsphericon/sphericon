@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -260,6 +261,20 @@ func (_c *BroadcastCreate) SetSegmentID(v int64) *BroadcastCreate {
 func (_c *BroadcastCreate) SetNillableSegmentID(v *int64) *BroadcastCreate {
 	if v != nil {
 		_c.SetSegmentID(*v)
+	}
+	return _c
+}
+
+// SetTopicID sets the "topic_id" field.
+func (_c *BroadcastCreate) SetTopicID(v int64) *BroadcastCreate {
+	_c.mutation.SetTopicID(v)
+	return _c
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableTopicID(v *int64) *BroadcastCreate {
+	if v != nil {
+		_c.SetTopicID(*v)
 	}
 	return _c
 }
@@ -548,6 +563,11 @@ func (_c *BroadcastCreate) SetSegment(v *Segment) *BroadcastCreate {
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (_c *BroadcastCreate) SetIntegration(v *Integration) *BroadcastCreate {
 	return _c.SetIntegrationID(v.ID)
+}
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_c *BroadcastCreate) SetTopic(v *Topic) *BroadcastCreate {
+	return _c.SetTopicID(v.ID)
 }
 
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
@@ -924,6 +944,23 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 		_node.IntegrationID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.TopicTable,
+			Columns: []string{broadcast.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.TopicID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	if nodes := _c.mutation.BouncesAccepterIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -1290,6 +1327,24 @@ func (u *BroadcastUpsert) UpdateSegmentID() *BroadcastUpsert {
 // ClearSegmentID clears the value of the "segment_id" field.
 func (u *BroadcastUpsert) ClearSegmentID() *BroadcastUpsert {
 	u.SetNull(broadcast.FieldSegmentID)
+	return u
+}
+
+// SetTopicID sets the "topic_id" field.
+func (u *BroadcastUpsert) SetTopicID(v int64) *BroadcastUpsert {
+	u.Set(broadcast.FieldTopicID, v)
+	return u
+}
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateTopicID() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldTopicID)
+	return u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *BroadcastUpsert) ClearTopicID() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldTopicID)
 	return u
 }
 
@@ -2033,6 +2088,27 @@ func (u *BroadcastUpsertOne) UpdateSegmentID() *BroadcastUpsertOne {
 func (u *BroadcastUpsertOne) ClearSegmentID() *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearSegmentID()
+	})
+}
+
+// SetTopicID sets the "topic_id" field.
+func (u *BroadcastUpsertOne) SetTopicID(v int64) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetTopicID(v)
+	})
+}
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateTopicID() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateTopicID()
+	})
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *BroadcastUpsertOne) ClearTopicID() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearTopicID()
 	})
 }
 
@@ -2998,6 +3074,27 @@ func (u *BroadcastUpsertBulk) UpdateSegmentID() *BroadcastUpsertBulk {
 func (u *BroadcastUpsertBulk) ClearSegmentID() *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearSegmentID()
+	})
+}
+
+// SetTopicID sets the "topic_id" field.
+func (u *BroadcastUpsertBulk) SetTopicID(v int64) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetTopicID(v)
+	})
+}
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateTopicID() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateTopicID()
+	})
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *BroadcastUpsertBulk) ClearTopicID() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearTopicID()
 	})
 }
 

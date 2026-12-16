@@ -142,9 +142,13 @@ var (
 	ErrorsAutomationNotFound                              = ID{key: "errors.automation_not_found"}
 	ErrorsAutomationNothingToPublish                      = ID{key: "errors.automation_nothing_to_publish"}
 	ErrorsAutomationNothingToRevert                       = ID{key: "errors.automation_nothing_to_revert"}
+	ErrorsAutomationOfArchivedTopic                       = ID{key: "errors.automation_of_archived_topic"}
 	ErrorsAutomationRevisionChanged                       = ID{key: "errors.automation_revision_changed"}
 	ErrorsAutomationSenderUnknown                         = ID{key: "errors.automation_sender_unknown"}
 	ErrorsAutomationStepInvalid                           = ID{key: "errors.automation_step_invalid"}
+	ErrorsAutomationTopicArchived                         = ID{key: "errors.automation_topic_archived"}
+	ErrorsAutomationTopicFixed                            = ID{key: "errors.automation_topic_fixed"}
+	ErrorsAutomationTopicUnknown                          = ID{key: "errors.automation_topic_unknown"}
 	ErrorsAutomationTriggerInvalid                        = ID{key: "errors.automation_trigger_invalid"}
 	ErrorsAutomationVersionNotFound                       = ID{key: "errors.automation_version_not_found"}
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}
@@ -177,6 +181,8 @@ var (
 	ErrorsBroadcastSegmentNotFound                        = ID{key: "errors.broadcast_segment_not_found"}
 	ErrorsBroadcastTextBlank                              = ID{key: "errors.broadcast_text_blank"}
 	ErrorsBroadcastTextTooLong                            = ID{key: "errors.broadcast_text_too_long"}
+	ErrorsBroadcastTopicArchived                          = ID{key: "errors.broadcast_topic_archived"}
+	ErrorsBroadcastTopicNotFound                          = ID{key: "errors.broadcast_topic_not_found"}
 	ErrorsCapturedMessageNotFound                         = ID{key: "errors.captured_message_not_found"}
 	ErrorsCheckFields                                     = ID{key: "errors.check_fields"}
 	ErrorsConfirmLinkBad                                  = ID{key: "errors.confirm_link_bad"}
@@ -216,6 +222,8 @@ var (
 	ErrorsContactImportTargetRepeated                     = ID{key: "errors.contact_import_target_repeated"}
 	ErrorsContactImportTimeOf                             = ID{key: "errors.contact_import_time_of"}
 	ErrorsContactImportTooManyColumns                     = ID{key: "errors.contact_import_too_many_columns"}
+	ErrorsContactImportTopicNotOnChannel                  = ID{key: "errors.contact_import_topic_not_on_channel"}
+	ErrorsContactImportTopicUnavailable                   = ID{key: "errors.contact_import_topic_unavailable"}
 	ErrorsContactImportUnknownCustomField                 = ID{key: "errors.contact_import_unknown_custom_field"}
 	ErrorsContactImportUnknownTarget                      = ID{key: "errors.contact_import_unknown_target"}
 	ErrorsContactImportUnparsable                         = ID{key: "errors.contact_import_unparsable"}
@@ -453,6 +461,7 @@ var (
 	ErrorsSendingSourceInvalid                            = ID{key: "errors.sending_source_invalid"}
 	ErrorsSendingSourceSms                                = ID{key: "errors.sending_source_sms"}
 	ErrorsSendingSourceTelegram                           = ID{key: "errors.sending_source_telegram"}
+	ErrorsSendingSourceTopicUnknown                       = ID{key: "errors.sending_source_topic_unknown"}
 	ErrorsSendingWindowChannel                            = ID{key: "errors.sending_window_channel"}
 	ErrorsSendingWindowHours                              = ID{key: "errors.sending_window_hours"}
 	ErrorsSendingWindowNeverOpens                         = ID{key: "errors.sending_window_never_opens"}
@@ -517,6 +526,11 @@ var (
 	ErrorsTooMany                                         = ID{key: "errors.too_many"}
 	ErrorsTooShort                                        = ID{key: "errors.too_short"}
 	ErrorsTooSmall                                        = ID{key: "errors.too_small"}
+	ErrorsTopicArchived                                   = ID{key: "errors.topic_archived"}
+	ErrorsTopicNameTaken                                  = ID{key: "errors.topic_name_taken"}
+	ErrorsTopicNotFound                                   = ID{key: "errors.topic_not_found"}
+	ErrorsTopicRestoreNameTaken                           = ID{key: "errors.topic_restore_name_taken"}
+	ErrorsTopicRevisionChanged                            = ID{key: "errors.topic_revision_changed"}
 	ErrorsTrackingDomainInvalid                           = ID{key: "errors.tracking_domain_invalid"}
 	ErrorsTrackingDomainNotFound                          = ID{key: "errors.tracking_domain_not_found"}
 	ErrorsTrackingDomainOwnHost                           = ID{key: "errors.tracking_domain_own_host"}

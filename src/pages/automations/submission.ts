@@ -18,22 +18,28 @@ export function sameName(typed: string, stored: string): boolean {
   return typed.trim() === stored.trim()
 }
 
-// Whether the canvas holds a change: a name other than the stored one, or a flow whose snapshot
+// Whether the canvas holds a change: a name or a Topic other than the stored one, or a flow whose snapshot
 // differs from the stored one's.
 export function isUnsaved(
-  now: { name: string; snapshot: string },
-  stored: { name: string; snapshot: string },
+  now: { name: string; topicId: string | null; snapshot: string },
+  stored: { name: string; topicId: string | null; snapshot: string },
 ): boolean {
-  return !sameName(now.name, stored.name) || now.snapshot !== stored.snapshot
+  return (
+    !sameName(now.name, stored.name) ||
+    now.topicId !== stored.topicId ||
+    now.snapshot !== stored.snapshot
+  )
 }
 
-// What a Save sends: the name as typed (the server trims it, ADR 0206) and the flow's definition.
+// What a Save sends: the name as typed (the server trims it, ADR 0206), the Topic the Automation
+// belongs to (null for none, ADR 0276) and the flow's definition.
 // A flow holding a Step the editor does not edit (a Step of a kind newer than the editor) is never
 // saved: nothing may drop it. Nor is a flow with a part not set yet (a date, a Wait until's moment,
 // a Branch path's Condition, a filter of the Trigger), which the editor's check stops on first.
 export function automationSubmission(
   name: string,
   flow: Flow,
+  topicId?: string | null,
 ): (SiteAutomationsUpdateData['body'] & { name: string }) | null {
   const steps = pathInputOf(flow)
   const trigger = triggerInputOf(flow)
@@ -41,7 +47,10 @@ export function automationSubmission(
   if (steps === null || trigger === null || filterIncomplete || holdsKept(flow)) {
     return null
   }
-  return { name, trigger, exitEvents, goalEvent, steps }
+  // An absent Topic leaves it as stored; null removes it.
+  return topicId === undefined
+    ? { name, trigger, exitEvents, goalEvent, steps }
+    : { name, topicId, trigger, exitEvents, goalEvent, steps }
 }
 
 // The flow of the version the editor edits: the draft, else the live one (ADR 0065). A new
@@ -52,4 +61,12 @@ export function editedFlow(resource: SiteAutomationResource): Flow {
     throw new Error('An Automation without a draft or a live version')
   }
   return flowOf(edited)
+}
+
+// The Automation as stored: the one a Save answered, or the one read, whichever is newer.
+export function storedOf(
+  saved: SiteAutomationResource,
+  read: SiteAutomationResource,
+): SiteAutomationResource {
+  return saved.revision >= read.revision ? saved : read
 }

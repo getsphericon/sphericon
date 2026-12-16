@@ -29,12 +29,14 @@
 package tracking
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
 	"net/url"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
@@ -63,6 +65,8 @@ type Deps struct {
 	Unsubscribe *unsubscriberecording.UseCase
 	// Workspaces builds the scope a sealed unsubscribe link names.
 	Workspaces *workspaces.Module
+	// Topics names the Topic a link opts out of on its confirmation page (ADR 0276).
+	Topics *topics.Module
 	// Limiter is the per-IP tracking guard (ADR 0025).
 	Limiter *ratelimit.Limiter
 	// AppURL is the Instance's own address, where the SPA's confirmation pages are.
@@ -138,7 +142,7 @@ func New(d Deps) http.Handler {
 		// button performs the opt-out through the site API (`link`). For a per-source
 		// opt-out we pass the deliberate "unsubscribe from everything" escalation link
 		// so the page can offer it (a click, never an auto-fired request).
-		http.Redirect(w, r, confirmRedirect(d.Tracker, d.AppURL, tokenStr, target), http.StatusSeeOther)
+		http.Redirect(w, r, confirmRedirect(d.Tracker, d.AppURL, tokenStr, target, d.topicName(r.Context(), target)), http.StatusSeeOther)
 	})
 
 	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
@@ -213,8 +217,15 @@ func onHost(r *http.Request, workspaceID int64) bool {
 // page's button can POST it back, the Channel the link came on so the page speaks of emails, texts
 // or Telegram messages, and for a per-source opt-out the everything-scoped escalation URL (built
 // from the same destination) so the page can offer it after confirming.
-func confirmRedirect(tracker *messagetoken.Tracker, app origin.Origin, tokenStr string, target linktarget.Unsubscribe) string {
+//
+// topic is the name of the Topic the link leaves, "" for a link of no Topic: the page says it, since the
+// first action of the page leaves the Topic, and the everything-scoped escalation stays one click
+// further (ADR 0276).
+func confirmRedirect(tracker *messagetoken.Tracker, app origin.Origin, tokenStr string, target linktarget.Unsubscribe, topic string) string {
 	page := pagelinks.Unsubscribe().With(url.Values{"token": {tokenStr}, "channel": {string(target.Channel)}})
+	if topic != "" {
+		page = page.With(url.Values{"topic": {topic}})
+	}
 	if target.Source == sendingsource.Everything() {
 		return page.On(app)
 	}
@@ -231,4 +242,18 @@ func confirmRedirect(tracker *messagetoken.Tracker, app origin.Origin, tokenStr 
 		return page.On(app)
 	}
 	return page.With(url.Values{"all": {allURL}}).On(app)
+}
+
+// topicName is the name of the Topic the link leaves, archived or not, "" for a link of no Topic or
+// one whose Topic cannot be read: the page then speaks of the sender, as for a link of no Topic.
+func (d Deps) topicName(ctx context.Context, target linktarget.Unsubscribe) string {
+	id, isTopic := target.Source.TopicID()
+	if !isTopic || d.Topics == nil {
+		return ""
+	}
+	t, err := d.Topics.Get(ctx, d.Workspaces.LinkScope(target.WorkspaceID), id)
+	if err != nil {
+		return ""
+	}
+	return t.Name
 }

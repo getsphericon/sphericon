@@ -66,6 +66,17 @@ func (m *Module) UsingCustomField(ctx context.Context, l *ent.WorkspaceLocked, k
 	})
 }
 
+// ActiveInTopic returns the Workspace's active Automations that belong to the Topic, in id order: the
+// Live use that holds a Topic against its archive (ADR 0276), since an active Automation sends
+// under it. An inactive one, a draft or an archived one does not, and its Publish is refused while
+// the Topic is archived.
+func (m *Module) ActiveInTopic(ctx context.Context, l *ent.WorkspaceLocked, topicID int64) ([]*ent.Automation, error) {
+	return l.Automation().Query().
+		Where(automation.TopicID(topicID), automation.ActivityStateEQ(automation.ActivityStateActive)).
+		Order(ent.Asc(automation.FieldID)).
+		All(ctx)
+}
+
 // setsField reports whether a step of the version is a Set field that names the Custom field.
 func setsField(v *ent.AutomationVersion, key string) bool {
 	for _, st := range automationstep.All(v.Steps) {

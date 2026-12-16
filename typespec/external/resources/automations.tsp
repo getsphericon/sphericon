@@ -19,6 +19,9 @@ model AutomationResource {
   /** Automation name */
   name: string;
 
+  /** The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent. */
+  topicId: EntityId | null;
+
   /** Whether it acts: active enrolls Contacts, inactive enrolls nobody */
   activityState: AutomationActivityState;
 
@@ -159,6 +162,7 @@ interface Automations
 const automationExample: AutomationResource = #{
   id: "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
   name: "Welcome",
+  topicId: null,
   activityState: AutomationActivityState.active,
   live: automationVersionExample,
   draft: null,

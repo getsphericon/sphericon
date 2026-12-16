@@ -28,6 +28,8 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
     name: Optional[str] = None
     # The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400.
     segment_id: Optional[str] = None
+    # The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
+    topic_id: Optional[EntityId] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> CreateEmailBroadcastInput:
@@ -59,6 +61,7 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
             "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
+            "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
         }
         return fields
     
@@ -75,5 +78,6 @@ class CreateEmailBroadcastInput(BackedModel, Parsable):
         writer.write_object_value("integrationId", self.integration_id)
         writer.write_str_value("name", self.name)
         writer.write_str_value("segmentId", self.segment_id)
+        writer.write_object_value("topicId", self.topic_id)
     
 

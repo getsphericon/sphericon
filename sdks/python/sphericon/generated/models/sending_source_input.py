@@ -18,8 +18,10 @@ class SendingSourceInput(BackedModel, Parsable):
 
     # The Automation of an `automation` source; absent on every other kind
     automation_id: Optional[str] = None
-    # The kind property
+    # What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
     kind: Optional[SendingSourceKind] = None
+    # The Topic of a `topic` source; absent on every other kind
+    topic_id: Optional[str] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SendingSourceInput:
@@ -44,6 +46,7 @@ class SendingSourceInput(BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "automationId": lambda n : setattr(self, 'automation_id', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(SendingSourceKind)),
+            "topicId": lambda n : setattr(self, 'topic_id', n.get_str_value()),
         }
         return fields
     
@@ -57,5 +60,6 @@ class SendingSourceInput(BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_str_value("automationId", self.automation_id)
         writer.write_enum_value("kind", self.kind)
+        writer.write_str_value("topicId", self.topic_id)
     
 

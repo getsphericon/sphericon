@@ -28,6 +28,10 @@ const OutboundMessageIDProperty = "outboundMessageId"
 // send was made under, or an email opt-out left.
 const SendingSourceProperty = "sendingSource"
 
+// TopicIDProperty is the key of the Event property naming the Topic of a `topic` Sending source an
+// email opt-out left or returned to (ADR 0276).
+const TopicIDProperty = "topicId"
+
 // ReceivedText is a message's text as a received Event keeps it: cut at MaxReceivedText bytes,
 // never inside a character.
 func ReceivedText(s string) string {
@@ -64,6 +68,8 @@ const (
 	UnsubscribedByAPI = "api"
 	// UnsubscribedByImported is an opt-out an import brought from another platform (ADR 0138).
 	UnsubscribedByImported = "imported"
+	// UnsubscribedByAction is an opt-out a Rule's Action or an Automation's Step recorded (ADR 0277).
+	UnsubscribedByAction = "action"
 	// UnsubscribedByRefusedSend is a provider refusing a send because the number opted out.
 	UnsubscribedByRefusedSend = "refused_send"
 )

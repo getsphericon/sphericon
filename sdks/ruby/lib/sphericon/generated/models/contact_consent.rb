@@ -50,6 +50,15 @@ module Sphericon
           @backing_store.set("channels", value)
         end
 
+        # Every Topic a Sending source of the read names, by id, with the name it has now
+        def topics
+          @backing_store.get("topics")
+        end
+
+        def topics=(value)
+          @backing_store.set("topics", value)
+        end
+
         # Instantiates a new ContactConsent and sets the default values.
         # @return a void
         def initialize
@@ -72,7 +81,8 @@ module Sphericon
           {
             "automations" => ->(n) { @backing_store.set("automations", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ConsentAutomation.create_from_discriminator_value(pn) })) },
             "broadcasts" => ->(n) { @backing_store.set("broadcasts", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ConsentBroadcast.create_from_discriminator_value(pn) })) },
-            "channels" => ->(n) { @backing_store.set("channels", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ChannelConsent.create_from_discriminator_value(pn) })) }
+            "channels" => ->(n) { @backing_store.set("channels", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ChannelConsent.create_from_discriminator_value(pn) })) },
+            "topics" => ->(n) { @backing_store.set("topics", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ConsentTopic.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -85,6 +95,7 @@ module Sphericon
           writer.write_collection_of_object_values("automations", @backing_store.get("automations"))
           writer.write_collection_of_object_values("broadcasts", @backing_store.get("broadcasts"))
           writer.write_collection_of_object_values("channels", @backing_store.get("channels"))
+          writer.write_collection_of_object_values("topics", @backing_store.get("topics"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

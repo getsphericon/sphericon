@@ -207,6 +207,8 @@ func stepSum(c Converter, v automations.StepView) (externalapi.AutomationStepSum
 		return setFieldStepSum(v), nil
 	case automations.NotifyView:
 		return notifyStepSum(v), nil
+	case automations.OptOutView:
+		return optOutStepSum(c, v), nil
 	case automations.BranchView:
 		b, err := c.BranchStepToResource(v)
 		if err != nil {
@@ -611,6 +613,16 @@ type Converter interface {
 	// goverter:map ID Location | segmentLocation
 	// goverter:map . Response | segmentResource
 	SegmentCreated(source *ent.Segment) (externalapi.SegmentResourceHeaders, error)
+	// A Topic a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | topicResource
+	TopicETagged(source *ent.Topic) (externalapi.TopicsGetOKHeaders, error)
+	// A Topic a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | topicLocation
+	// goverter:map . Response | topicResource
+	TopicCreated(source *ent.Topic) (externalapi.TopicResourceHeaders, error)
+	TopicToResource(source *ent.Topic) externalapi.TopicResource
 	// A Template a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | templateResource
@@ -1198,6 +1210,7 @@ type Converter interface {
 	ContactConsentToResource(source consentview.View) externalapi.ContactConsent
 	ConsentAutomationToResource(source *ent.Automation) externalapi.ConsentAutomation
 	ConsentBroadcastToResource(source *ent.Broadcast) externalapi.ConsentBroadcast
+	ConsentTopicToResource(source *ent.Topic) externalapi.ConsentTopic
 	// goverter:useEmptyOnNil:slice
 	ChannelConsentToResource(source contactconsent.Channel) externalapi.ChannelConsent
 	// A Channel state is Send eligibility's (ADR 0213): the two enums hold the same members, so one
@@ -1259,6 +1272,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	SegmentList(source pagination.NewestPage[*ent.Segment]) (*externalapi.SegmentList, error)
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	TopicList(source pagination.NewestPage[*ent.Topic]) *externalapi.TopicList
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *externalapi.TemplateList
@@ -2040,7 +2056,7 @@ func optNonEmpty(s string) externalapi.OptString {
 
 // ruleActions maps a Rule's stored Actions into the union, each by its type. Stored text the module
 // cannot decode is only ever written by the module itself.
-func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAction {
+func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAction {
 	return lo.Map(actions, func(a ruleaction.Action, _ int) externalapi.RuleAction {
 		switch a.Type {
 		case ruleaction.HTTP:
@@ -2055,6 +2071,10 @@ func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAct
 		case ruleaction.Notify:
 			return externalapi.RuleAction{OneOf: externalapi.NewNotifyActionRuleActionSum(externalapi.NotifyAction{
 				Type: externalapi.NotifyActionTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](a.MembershipIDs), Text: a.Text})}
+		case ruleaction.RecordOptOut:
+			return externalapi.RuleAction{OneOf: externalapi.NewRecordOptOutActionRuleActionSum(externalapi.RecordOptOutAction{
+				Type: externalapi.RecordOptOutActionTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(a.Channel),
+				SendingSource: sourceToResource(c, a.SendingSource)})}
 		case ruleaction.SetField:
 			return externalapi.RuleAction{OneOf: externalapi.NewSetFieldActionRuleActionSum(externalapi.SetFieldAction{
 				Type: externalapi.SetFieldActionTypeSetField, Field: a.Field, Value: setFieldValue(a.Value)})}
@@ -2128,6 +2148,14 @@ func automationLocation(id int64) string {
 
 // ruleLocation is where the Rule is read.
 func ruleLocation(id int64) string { return apilinks.RulesGet(convert.ID[string](id)).String() }
+
+// topicResource is a Topic as its resource, which the wrappers of an answer carry.
+func topicResource(c Converter, t *ent.Topic) externalapi.TopicResource {
+	return c.TopicToResource(t)
+}
+
+// topicLocation is where the Topic is read.
+func topicLocation(id int64) string { return apilinks.TopicsGet(convert.ID[string](id)).String() }
 
 // segmentLocation is where the Segment is read.
 func segmentLocation(id int64) string { return apilinks.SegmentsGet(convert.ID[string](id)).String() }
@@ -2370,18 +2398,18 @@ func workspaceAddress(c Converter, ws *ent.Workspace) externalapi.NilPostalAddre
 	return convert.NilVia[externalapi.NilPostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
 }
 
-// sendingSource is a Sending source as the contract shows it: its kind, and the Automation of an
-// `automation` source.
-func sendingSource(c Converter, kind sendingsource.Kind, automationID *int64) externalapi.SendingSource {
-	return externalapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID)}
+// sendingSource is a Sending source as the contract shows it: its kind, the Automation of an
+// `automation` source and the Topic of a `topic` one.
+func sendingSource(c Converter, kind sendingsource.Kind, automationID, topicID *int64) externalapi.SendingSource {
+	return externalapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID), TopicId: optEntityID(topicID)}
 }
 
 // nilSendingSource is the Sending source of a message, null for one that carries none.
-func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64) externalapi.NilSendingSource {
+func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID, topicID *int64) externalapi.NilSendingSource {
 	if kind == nil {
 		return externalapi.NilSendingSource{Null: true}
 	}
-	return externalapi.NewNilSendingSource(sendingSource(c, *kind, automationID))
+	return externalapi.NewNilSendingSource(sendingSource(c, *kind, automationID, topicID))
 }
 
 // visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
@@ -2406,18 +2434,18 @@ func eventVisitorNamespace(c Converter, e *ent.Event) externalapi.NilVisitorName
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.
 func unsubscribeSendingSource(c Converter, u *ent.Unsubscribe) externalapi.SendingSource {
-	return sendingSource(c, u.SendingSource, u.AutomationID)
+	return sendingSource(c, u.SendingSource, u.AutomationID, u.TopicID)
 }
 
 // outboundMessageSendingSource is the Sending source of a message, null for one that carries none.
 func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) externalapi.NilSendingSource {
-	return nilSendingSource(c, m.SendingSource, outboundmessages.SourceAutomationID(m))
+	return nilSendingSource(c, m.SendingSource, outboundmessages.SourceAutomationID(m), outboundmessages.SourceTopicID(m))
 }
 
 // capturedMessageSendingSource is the Sending source of a captured message, null for one of a
 // Transactional or Test send.
 func capturedMessageSendingSource(c Converter, m *ent.CapturedMessage) externalapi.NilSendingSource {
-	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+	return nilSendingSource(c, m.SendingSource, m.AutomationID, m.TopicID)
 }
 
 // nilSuppressionResource is null exactly when no Suppression stands on the Destination.
@@ -2458,7 +2486,7 @@ func nilOptOutMessage(c Converter, v *contactconsent.Message) externalapi.NilOpt
 
 // sourceToResource is a Sending source as the contract shows it.
 func sourceToResource(c Converter, src sendingsource.Source) externalapi.SendingSource {
-	return sendingSource(c, src.Kind(), src.AutomationRef())
+	return sendingSource(c, src.Kind(), src.AutomationRef(), src.TopicRef())
 }
 
 func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) externalapi.NilConfirmationProvenance {

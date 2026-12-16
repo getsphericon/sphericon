@@ -27,8 +27,9 @@ import (
 
 // exportedRefusals are the opted-out scopes of an export that a refusal column records, by Channel:
 // `everything`, and `broadcasts` where an opt-out keeps that scope (email, Telegram); an opt-out of
-// one Automation (its scope `automation:<id>`) means nothing in another Workspace and is not
-// listed. On SMS a person stops everything (ADR 0138), so an SMS opt-out of broadcasts is recorded
+// one Automation or of one Topic (its scope `automation:<id>` or `topic:<id>`) names an id of the
+// exporting Workspace, means nothing in another and is not listed: a cell of such a scope matches no
+// value and records nothing, and the import reports nothing for it. On SMS a person stops everything (ADR 0138), so an SMS opt-out of broadcasts is recorded
 // as one of everything: a refusal comes back no narrower than it was.
 func exportedRefusals(channel channels.Channel) []csvimport.RefusalValue {
 	broadcasts := csvimport.RefusalBroadcasts

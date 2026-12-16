@@ -65,12 +65,13 @@ public class UpdateEmailBroadcastInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(UpdateEmailBroadcastInputChannel::forValue)); });
         deserializerMap.put("content", (n) -> { this.setContent(n.getObjectValue(EmailBroadcastContentInput::createFromDiscriminatorValue)); });
         deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getStringValue()); });
+        deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -98,6 +99,14 @@ public class UpdateEmailBroadcastInput implements BackedModel, Parsable {
         return this.backingStore.get("segmentId");
     }
     /**
+     * Gets the topicId property value. The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+     * @return a {@link EntityId}
+     */
+    @jakarta.annotation.Nullable
+    public EntityId getTopicId() {
+        return this.backingStore.get("topicId");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -108,6 +117,7 @@ public class UpdateEmailBroadcastInput implements BackedModel, Parsable {
         writer.writeObjectValue("integrationId", this.getIntegrationId());
         writer.writeStringValue("name", this.getName());
         writer.writeStringValue("segmentId", this.getSegmentId());
+        writer.writeObjectValue("topicId", this.getTopicId());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -151,5 +161,12 @@ public class UpdateEmailBroadcastInput implements BackedModel, Parsable {
      */
     public void setSegmentId(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("segmentId", value);
+    }
+    /**
+     * Sets the topicId property value. The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+     * @param value Value to set for the topicId property.
+     */
+    public void setTopicId(@jakarta.annotation.Nullable final EntityId value) {
+        this.backingStore.set("topicId", value);
     }
 }

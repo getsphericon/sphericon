@@ -868,6 +868,44 @@ type Handler interface {
 	//
 	// PATCH /templates/{id}
 	TemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params TemplatesUpdateParams) (*TemplatesGetOKHeaders, error)
+	// TopicsArchive implements Topics_archive operation.
+	//
+	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+	// with 409 while live work uses it.
+	//
+	// POST /topics/{id}/archive
+	TopicsArchive(ctx context.Context, params TopicsArchiveParams) (*TopicsGetOKHeaders, error)
+	// TopicsCreate implements Topics_create operation.
+	//
+	// Create a resource.
+	//
+	// POST /topics
+	TopicsCreate(ctx context.Context, req *CreateTopicInput, params TopicsCreateParams) (*TopicResourceHeaders, error)
+	// TopicsGet implements Topics_get operation.
+	//
+	// Get a resource by ID. The answer's `ETag` is its Revision.
+	//
+	// GET /topics/{id}
+	TopicsGet(ctx context.Context, params TopicsGetParams) (*TopicsGetOKHeaders, error)
+	// TopicsList implements Topics_list operation.
+	//
+	// List resources, newest first, a page at a time (ADR 0222).
+	//
+	// GET /topics
+	TopicsList(ctx context.Context, params TopicsListParams) (*TopicList, error)
+	// TopicsUnarchive implements Topics_unarchive operation.
+	//
+	// Restore an archived resource.
+	//
+	// POST /topics/{id}/unarchive
+	TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams) (*TopicsGetOKHeaders, error)
+	// TopicsUpdate implements Topics_update operation.
+	//
+	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /topics/{id}
+	TopicsUpdate(ctx context.Context, req *UpdateTopicInput, params TopicsUpdateParams) (*TopicsGetOKHeaders, error)
 	// TrackingDomainsCreate implements TrackingDomains_create operation.
 	//
 	// Create a Tracking domain of the Workspace. With none it becomes the current one. While the current
@@ -909,11 +947,13 @@ type Handler interface {
 	TrackingDomainsVerify(ctx context.Context, params TrackingDomainsVerifyParams) (*TrackingDomainResource, error)
 	// UnsubscribesCreate implements Unsubscribes_create operation.
 	//
-	// Record that a destination unsubscribed from a sending source (default `broadcasts`), for an opt-out
-	// that reached you by any route. Idempotent. An opt-out recorded by an API token has the `via` `api`,
-	// which `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later
-	// opt-out by any other route replaces the `via` of a standing `api` one and counts no second
-	// unsubscribe. Lifting a Suppression is not available through the API.
+	// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
+	// route. On `email` the request names the `sendingSource` the person left: `broadcasts`, an
+	// Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything` and may be left
+	// out. Idempotent. An opt-out recorded by an API token has the `via` `api`, which
+	// `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later opt-out by
+	// any other route replaces the `via` of a standing `api` one and counts no second unsubscribe. Lifting
+	// a Suppression is not available through the API.
 	//
 	// POST /unsubscribes
 	UnsubscribesCreate(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
@@ -926,15 +966,15 @@ type Handler interface {
 	// UnsubscribesLift implements Unsubscribes_lift operation.
 	//
 	// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
-	// page. The body is create's: the Channel (`email` only; another is refused), the address and the
-	// Sending source, which is lifted alone (lifting `broadcasts` leaves an `everything` opt-out
-	// standing). It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409
-	// `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success that
-	// lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no
-	// Confirmation: a Workspace that requires confirmed opt-in still needs one for an address that left
-	// everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
-	// Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
-	// consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+	// page. The body names the Channel (`email` only), the address and the Sending source (`broadcasts` if
+	// omitted). The lift only applies to that source. For example, lifting `broadcasts` leaves an
+	// `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
+	// is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
+	// success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
+	// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
+	// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
+	// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
+	// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 	//
 	// POST /unsubscribes/lift
 	UnsubscribesLift(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesLiftParams) (*LiftUnsubscribeResult, error)

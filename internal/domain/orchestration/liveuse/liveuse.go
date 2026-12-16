@@ -53,6 +53,10 @@ const (
 	// SubjectPostalAddress is the Workspace's postal address, whose clearing was refused: what uses
 	// it is the marketing email still to send, whose footer carries it (ADR 0156).
 	SubjectPostalAddress Subject = "postal address"
+	// SubjectTopic is a Topic whose archive was refused: what uses it is the active Automation, or
+	// the scheduled or sending Broadcast, that belongs to it, which would go on sending under a
+	// subject the Workspace has put aside (ADR 0276).
+	SubjectTopic Subject = "topic"
 )
 
 // User is one row that uses the row a removal was refused for.

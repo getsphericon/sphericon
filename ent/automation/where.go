@@ -90,6 +90,11 @@ func Name(v string) predicate.Automation {
 	return predicate.Automation(sql.FieldEQ(FieldName, v))
 }
 
+// TopicID applies equality check predicate on the "topic_id" field. It's identical to TopicIDEQ.
+func TopicID(v int64) predicate.Automation {
+	return predicate.Automation(sql.FieldEQ(FieldTopicID, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Automation {
 	return predicate.Automation(sql.FieldEQ(FieldCreatedAt, v))
@@ -415,6 +420,36 @@ func NameContainsFold(v string) predicate.Automation {
 	return predicate.Automation(sql.FieldContainsFold(FieldName, v))
 }
 
+// TopicIDEQ applies the EQ predicate on the "topic_id" field.
+func TopicIDEQ(v int64) predicate.Automation {
+	return predicate.Automation(sql.FieldEQ(FieldTopicID, v))
+}
+
+// TopicIDNEQ applies the NEQ predicate on the "topic_id" field.
+func TopicIDNEQ(v int64) predicate.Automation {
+	return predicate.Automation(sql.FieldNEQ(FieldTopicID, v))
+}
+
+// TopicIDIn applies the In predicate on the "topic_id" field.
+func TopicIDIn(vs ...int64) predicate.Automation {
+	return predicate.Automation(sql.FieldIn(FieldTopicID, vs...))
+}
+
+// TopicIDNotIn applies the NotIn predicate on the "topic_id" field.
+func TopicIDNotIn(vs ...int64) predicate.Automation {
+	return predicate.Automation(sql.FieldNotIn(FieldTopicID, vs...))
+}
+
+// TopicIDIsNil applies the IsNil predicate on the "topic_id" field.
+func TopicIDIsNil() predicate.Automation {
+	return predicate.Automation(sql.FieldIsNull(FieldTopicID))
+}
+
+// TopicIDNotNil applies the NotNil predicate on the "topic_id" field.
+func TopicIDNotNil() predicate.Automation {
+	return predicate.Automation(sql.FieldNotNull(FieldTopicID))
+}
+
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.Automation {
 	return predicate.Automation(func(s *sql.Selector) {
@@ -453,6 +488,29 @@ func HasVersions() predicate.Automation {
 func HasVersionsWith(preds ...predicate.AutomationVersion) predicate.Automation {
 	return predicate.Automation(func(s *sql.Selector) {
 		step := newVersionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTopic applies the HasEdge predicate on the "topic" edge.
+func HasTopic() predicate.Automation {
+	return predicate.Automation(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, TopicTable, TopicColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTopicWith applies the HasEdge predicate on the "topic" edge with a given conditions (other predicates).
+func HasTopicWith(preds ...predicate.Topic) predicate.Automation {
+	return predicate.Automation(func(s *sql.Selector) {
+		step := newTopicStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -144,13 +144,15 @@ enum ContactImportConsentChannel {
 }
 
 /**
- * What a value of a refusal column records: an Unsubscribe of `everything` or of `broadcasts`
- * (not on SMS, where a person stops everything), recorded as imported, which only the person can lift; or a Suppression of the
- * `manual` reason, which needs `suppressions:manage`
+ * What a value of a refusal column records: an Unsubscribe of `everything`, of `broadcasts`
+ * (not on SMS, where a person stops everything) or of one Topic (`unsubscribeTopic`, email only,
+ * ADR 0276: the Topic is the value's `topicId`), recorded as imported, which only the person can
+ * lift; or a Suppression of the `manual` reason, which needs `suppressions:manage`
  */
 enum ContactImportRefusal {
   unsubscribeEverything,
   unsubscribeBroadcasts,
+  unsubscribeTopic,
   suppression,
 }
 
@@ -162,6 +164,9 @@ model ContactImportRefusalValue {
   value: string;
 
   refusal: ContactImportRefusal;
+
+  /** The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null on any other refusal */
+  topicId: EntityId | null;
 }
 
 /**

@@ -75,6 +75,8 @@ export const ApiTokenScope = {
   EVENTS_WRITE: 'events:write',
   SEGMENTS_READ: 'segments:read',
   SEGMENTS_WRITE: 'segments:write',
+  TOPICS_READ: 'topics:read',
+  TOPICS_WRITE: 'topics:write',
   BROADCASTS_READ: 'broadcasts:read',
   BROADCASTS_WRITE: 'broadcasts:write',
   AUTOMATIONS_READ: 'automations:read',
@@ -417,6 +419,11 @@ export const AuditAction = {
   TAG_CREATE: 'tag.create',
   TAG_UPDATE: 'tag.update',
   TAG_DELETE: 'tag.delete',
+  TOPIC_CREATE: 'topic.create',
+  TOPIC_UPDATE: 'topic.update',
+  TOPIC_DELETE: 'topic.delete',
+  TOPIC_ARCHIVE: 'topic.archive',
+  TOPIC_UNARCHIVE: 'topic.unarchive',
   TRACKING_DOMAIN_CREATE: 'tracking_domain.create',
   TRACKING_DOMAIN_UPDATE: 'tracking_domain.update',
   TRACKING_DOMAIN_DELETE: 'tracking_domain.delete',
@@ -908,6 +915,38 @@ export type AutomationNotifySkippedCounts = {
 };
 
 /**
+ * What one Record opt-out step did in the current period, over every version that had it
+ */
+export type AutomationOptOutFigures = {
+  /**
+   * The Record opt-out step's id, the same in every version
+   */
+  stepId: StepId;
+  /**
+   * Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited
+   */
+  done: number;
+  /**
+   * Enrollments the Step skipped, the sum of `skipped`
+   */
+  skippedTotal: number;
+  /**
+   * The skips by reason
+   */
+  skipped: AutomationOptOutSkippedCounts;
+};
+
+/**
+ * How many times a Record opt-out step was skipped, by reason
+ */
+export type AutomationOptOutSkippedCounts = {
+  /**
+   * The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out
+   */
+  noDestination: number;
+};
+
+/**
  * A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
  */
 export type AutomationPath = {
@@ -1093,6 +1132,13 @@ export type AutomationReport = {
    * Enrollment left in the period.
    */
   notifySteps: Array<AutomationNotifyFigures>;
+  /**
+   * Each Record opt-out step by its Step id, summed over every version that had it: the Enrollments
+   * whose Contact it opted out, or found opted out already, and those it skipped, by reason,
+   * counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step id
+   * order: one entry per Record opt-out step any Enrollment left in the period.
+   */
+  optOutSteps: Array<AutomationOptOutFigures>;
   /**
    * Each Split of the version read (the `version` query, the live one by default): its paths'
    * figures over that version's enrollments and each path other than the first, the control,
@@ -1390,7 +1436,9 @@ export type AutomationStep = ({
   type: 'set_field';
 } & SetFieldStep) | ({
   type: 'notify';
-} & NotifyStep);
+} & NotifyStep) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStep);
 
 /**
  * The messages of one send Step, over every version that had it
@@ -1474,7 +1522,9 @@ export type AutomationStepInput = ({
   type: 'set_field';
 } & SetFieldStepInput) | ({
   type: 'notify';
-} & NotifyStepInput);
+} & NotifyStepInput) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStepInput);
 
 /**
  * The lint warnings of one email step of an automation (ADR 0040)
@@ -2765,6 +2815,20 @@ export const ConsentHistoryKind = {
 export type ConsentHistoryKind = typeof ConsentHistoryKind[keyof typeof ConsentHistoryKind];
 
 /**
+ * A Topic the consent read names, archived or not
+ */
+export type ConsentTopic = {
+  /**
+   * The Topic
+   */
+  id: EntityId;
+  /**
+   * Its name
+   */
+  name: string;
+};
+
+/**
  * A text attribute of a Contact
  */
 export const ContactAttribute = {
@@ -2805,6 +2869,10 @@ export type ContactConsent = {
    * Every Broadcast a message of the read names, by id
    */
   broadcasts: Array<ConsentBroadcast>;
+  /**
+   * Every Topic a Sending source of the read names, by id, with the name it has now
+   */
+  topics: Array<ConsentTopic>;
 };
 
 /**
@@ -3944,20 +4012,23 @@ export const ContactImportProgressState = {
 export type ContactImportProgressState = typeof ContactImportProgressState[keyof typeof ContactImportProgressState];
 
 /**
- * What a value of a refusal column records: an Unsubscribe of `everything` or of `broadcasts`
- * (not on SMS, where a person stops everything), recorded as imported, which only the person can lift; or a Suppression of the
- * `manual` reason, which needs `suppressions:manage`
+ * What a value of a refusal column records: an Unsubscribe of `everything`, of `broadcasts`
+ * (not on SMS, where a person stops everything) or of one Topic (`unsubscribeTopic`, email only,
+ * ADR 0276: the Topic is the value's `topicId`), recorded as imported, which only the person can
+ * lift; or a Suppression of the `manual` reason, which needs `suppressions:manage`
  */
 export const ContactImportRefusal = {
   UNSUBSCRIBE_EVERYTHING: 'unsubscribeEverything',
   UNSUBSCRIBE_BROADCASTS: 'unsubscribeBroadcasts',
+  UNSUBSCRIBE_TOPIC: 'unsubscribeTopic',
   SUPPRESSION: 'suppression'
 } as const;
 
 /**
- * What a value of a refusal column records: an Unsubscribe of `everything` or of `broadcasts`
- * (not on SMS, where a person stops everything), recorded as imported, which only the person can lift; or a Suppression of the
- * `manual` reason, which needs `suppressions:manage`
+ * What a value of a refusal column records: an Unsubscribe of `everything`, of `broadcasts`
+ * (not on SMS, where a person stops everything) or of one Topic (`unsubscribeTopic`, email only,
+ * ADR 0276: the Topic is the value's `topicId`), recorded as imported, which only the person can
+ * lift; or a Suppression of the `manual` reason, which needs `suppressions:manage`
  */
 export type ContactImportRefusal = typeof ContactImportRefusal[keyof typeof ContactImportRefusal];
 
@@ -4010,6 +4081,10 @@ export type ContactImportRefusalValue = {
    */
   value: string;
   refusal: ContactImportRefusal;
+  /**
+   * The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null on any other refusal
+   */
+  topicId: EntityId | null;
 };
 
 /**
@@ -4021,6 +4096,10 @@ export type ContactImportRefusalValueInput = {
    */
   value: string;
   refusal: ContactImportRefusal;
+  /**
+   * The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null on any other refusal
+   */
+  topicId: EntityId | null;
 };
 
 /**
@@ -4215,6 +4294,10 @@ export type CountryCode = string;
  */
 export type CreateAutomationInput = {
   name: Name;
+  /**
+   * The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+   */
+  topicId?: EntityId | null;
   /**
    * What enrolls a contact
    */
@@ -4601,6 +4684,16 @@ export type CreateTemplateInput = {
    * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
+};
+
+/**
+ * Request body for creating a topic
+ */
+export type CreateTopicInput = {
+  /**
+   * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
+   */
+  name: Name;
 };
 
 /**
@@ -6339,6 +6432,8 @@ export const GrantableScope = {
   EVENTS_WRITE: 'events:write',
   SEGMENTS_READ: 'segments:read',
   SEGMENTS_WRITE: 'segments:write',
+  TOPICS_READ: 'topics:read',
+  TOPICS_WRITE: 'topics:write',
   BROADCASTS_READ: 'broadcasts:read',
   BROADCASTS_WRITE: 'broadcasts:write',
   AUTOMATIONS_READ: 'automations:read',
@@ -7621,7 +7716,7 @@ export type OptOutMessage = {
 };
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export const OptOutVia = {
   KEYWORD: 'keyword',
@@ -7633,11 +7728,12 @@ export const OptOutVia = {
   MANUAL: 'manual',
   API: 'api',
   IMPORTED: 'imported',
-  ADDRESS_CHANGE: 'address_change'
+  ADDRESS_CHANGE: 'address_change',
+  ACTION: 'action'
 } as const;
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
 
@@ -7925,7 +8021,9 @@ export type PathStep = ({
   type: 'set_field';
 } & SetFieldStep) | ({
   type: 'notify';
-} & NotifyStep);
+} & NotifyStep) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStep);
 
 /**
  * One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -7960,7 +8058,9 @@ export type PathStepInput = ({
   type: 'set_field';
 } & SetFieldStepInput) | ({
   type: 'notify';
-} & NotifyStepInput);
+} & NotifyStepInput) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStepInput);
 
 /**
  * A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),
@@ -8021,6 +8121,8 @@ export const PersonalScope = {
   EVENTS_WRITE: 'events:write',
   SEGMENTS_READ: 'segments:read',
   SEGMENTS_WRITE: 'segments:write',
+  TOPICS_READ: 'topics:read',
+  TOPICS_WRITE: 'topics:write',
   BROADCASTS_READ: 'broadcasts:read',
   BROADCASTS_WRITE: 'broadcasts:write',
   AUTOMATIONS_READ: 'automations:read',
@@ -8330,7 +8432,8 @@ export const ProblemCode = {
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
   UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
-  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
+  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
+  TOPIC_FIXED: 'topic_fixed'
 } as const;
 
 /**
@@ -8546,6 +8649,74 @@ export type RateTriple = {
    * numerator / denominator, null when the rate is undefined, never reported as 0
    */
   rate: number | null;
+};
+
+/**
+ * An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule.
+ */
+export type RecordOptOutAction = {
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSource;
+};
+
+/**
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
+ */
+export type RecordOptOutActionInput = {
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSourceInput;
+};
+
+/**
+ * A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out.
+ */
+export type RecordOptOutStep = {
+  /**
+   * The Step's id
+   */
+  id: StepId;
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSource;
+};
+
+/**
+ * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ */
+export type RecordOptOutStepInput = {
+  /**
+   * The Step's id; omitted, the Step is given one
+   */
+  id?: StepId;
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSourceInput;
 };
 
 /**
@@ -8780,7 +8951,9 @@ export type RuleAction = ({
   type: 'notify';
 } & NotifyAction) | ({
   type: 'set_field';
-} & SetFieldAction);
+} & SetFieldAction) | ({
+  type: 'record_opt_out';
+} & RecordOptOutAction);
 
 /**
  * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
@@ -8797,7 +8970,9 @@ export type RuleActionInput = ({
   type: 'notify';
 } & NotifyActionInput) | ({
   type: 'set_field';
-} & SetFieldActionInput);
+} & SetFieldActionInput) | ({
+  type: 'record_opt_out';
+} & RecordOptOutActionInput);
 
 /**
  * What one Action did when a Rule fired
@@ -8841,7 +9016,8 @@ export const RuleActionType = {
   ENROLL: 'enroll',
   HTTP: 'http',
   NOTIFY: 'notify',
-  SET_FIELD: 'set_field'
+  SET_FIELD: 'set_field',
+  RECORD_OPT_OUT: 'record_opt_out'
 } as const;
 
 /**
@@ -9429,7 +9605,7 @@ export type SendingRules = {
 };
 
 /**
- * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id
  */
 export type SendingSource = {
   kind: SendingSourceKind;
@@ -9437,6 +9613,10 @@ export type SendingSource = {
    * The Automation of an `automation` source; absent on every other kind
    */
   automationId?: EntityId;
+  /**
+   * The Topic of a `topic` source; absent on every other kind
+   */
+  topicId?: EntityId;
 };
 
 /**
@@ -9448,14 +9628,25 @@ export type SendingSourceInput = {
    * The Automation of an `automation` source; absent on every other kind
    */
   automationId?: EntityId;
+  /**
+   * The Topic of a `topic` source; absent on every other kind
+   */
+  topicId?: EntityId;
 };
 
+/**
+ * What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
+ */
 export const SendingSourceKind = {
   EVERYTHING: 'everything',
   BROADCASTS: 'broadcasts',
-  AUTOMATION: 'automation'
+  AUTOMATION: 'automation',
+  TOPIC: 'topic'
 } as const;
 
+/**
+ * What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
+ */
 export type SendingSourceKind = typeof SendingSourceKind[keyof typeof SendingSourceKind];
 
 /**
@@ -11459,6 +11650,10 @@ export type SiteAutomationResource = {
    */
   name: string;
   /**
+   * The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
+   */
+  topicId: EntityId | null;
+  /**
    * Whether it acts: active enrolls Contacts, inactive enrolls nobody
    */
   activityState: AutomationActivityState;
@@ -11566,6 +11761,10 @@ export type SiteBroadcastFields = {
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
+  /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
   /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
@@ -11887,6 +12086,10 @@ export type SiteBroadcastSummary = {
    * The segment the broadcast goes to; null while its audience is not chosen (ADR 0202)
    */
   segmentId: EntityId | null;
+  /**
+   * The topic the broadcast belongs to (ADR 0276); null for none
+   */
+  topicId: EntityId | null;
   /**
    * Where the broadcast is in its sending
    */
@@ -12700,6 +12903,10 @@ export type SiteCreateBroadcastFields = {
    */
   segmentId?: EntityId;
   /**
+   * The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
+   */
+  topicId?: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
@@ -12770,6 +12977,10 @@ export type SiteCreateEmailBroadcastInput = {
    * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
+  /**
+   * The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
+   */
+  topicId?: EntityId | null;
   /**
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
@@ -13084,6 +13295,10 @@ export type SiteCreateSmsBroadcastInput = {
    */
   segmentId?: EntityId;
   /**
+   * The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
+   */
+  topicId?: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
@@ -13142,6 +13357,10 @@ export type SiteCreateTelegramBroadcastInput = {
    * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
+  /**
+   * The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
+   */
+  topicId?: EntityId | null;
   /**
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
@@ -13684,6 +13903,10 @@ export type SiteEmailBroadcastResource = {
    */
   segmentId: EntityId | null;
   /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
@@ -13871,6 +14094,11 @@ export type SiteEventResource = {
    */
   automation: SiteEventReference | null;
   /**
+   * The Topic an email opt-out or return is of, by the name the Workspace gives it now, archived or
+   * not (ADR 0276); null for any other event, and for a Topic the Workspace has no record of.
+   */
+  topic: SiteEventReference | null;
+  /**
    * The Broadcast whose message the event is about, while the Workspace has it, archived or not;
    * null otherwise.
    */
@@ -14008,6 +14236,10 @@ export type SiteHeldOptOut = {
    * The name of the Automation of an `automation` source, archived or not; null on every other kind
    */
   automationName: string | null;
+  /**
+   * The name of the Topic of a `topic` source, archived or not; null on every other kind
+   */
+  topicName: string | null;
   /**
    * How the person stopped; null on an opt-out recorded before every opt-out said how
    */
@@ -15661,6 +15893,22 @@ export type SiteRuleAction = {
    */
   propertyKey: string;
   /**
+   * The Channel whose Destination opts out (record_opt_out)
+   */
+  optOutChannel: ChannelStateChannel;
+  /**
+   * What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.
+   */
+  optOutSourceKind: SendingSourceKind;
+  /**
+   * The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind
+   */
+  optOutAutomationId: EntityId | null;
+  /**
+   * The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind
+   */
+  optOutTopicId: EntityId | null;
+  /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
   id: string;
@@ -15730,6 +15978,22 @@ export type SiteRuleActionEdit = {
    * The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)
    */
   propertyKey: string;
+  /**
+   * The Channel whose Destination opts out (record_opt_out)
+   */
+  optOutChannel: ChannelStateChannel;
+  /**
+   * What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.
+   */
+  optOutSourceKind: SendingSourceKind;
+  /**
+   * The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind
+   */
+  optOutAutomationId: EntityId | null;
+  /**
+   * The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind
+   */
+  optOutTopicId: EntityId | null;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
@@ -15806,6 +16070,22 @@ export type SiteRuleActionFields = {
    */
   propertyKey: string;
   /**
+   * The Channel whose Destination opts out (record_opt_out)
+   */
+  optOutChannel: ChannelStateChannel;
+  /**
+   * What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.
+   */
+  optOutSourceKind: SendingSourceKind;
+  /**
+   * The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind
+   */
+  optOutAutomationId: EntityId | null;
+  /**
+   * The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind
+   */
+  optOutTopicId: EntityId | null;
+  /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
   id: string;
@@ -15875,6 +16155,22 @@ export type SiteRuleActionInput = {
    * The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)
    */
   propertyKey?: string;
+  /**
+   * The Channel whose Destination opts out (record_opt_out)
+   */
+  optOutChannel?: ChannelStateChannel;
+  /**
+   * What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.
+   */
+  optOutSourceKind?: SendingSourceKind;
+  /**
+   * The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind
+   */
+  optOutAutomationId?: EntityId | null;
+  /**
+   * The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind
+   */
+  optOutTopicId?: EntityId | null;
   /**
    * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
    */
@@ -17599,6 +17895,10 @@ export type SiteSmsBroadcastResource = {
    */
   segmentId: EntityId | null;
   /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
@@ -18009,6 +18309,10 @@ export type SiteTelegramBroadcastResource = {
    */
   segmentId: EntityId | null;
   /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
@@ -18082,6 +18386,84 @@ export type SiteTestSendSmsBroadcastInput = {
    * Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 400
    */
   phone: string;
+};
+
+/**
+ * An Automation that belongs to a topic, as the topic's page lists it (ADR 0276)
+ */
+export type SiteTopicAutomation = {
+  /**
+   * The Automation's id
+   */
+  id: EntityId;
+  /**
+   * The Automation's name
+   */
+  name: string;
+  /**
+   * Whether the Automation is sending: only an active one holds its topic against an archive
+   */
+  activityState: AutomationActivityState;
+};
+
+/**
+ * A Broadcast that belongs to a topic, as the topic's page lists it (ADR 0276)
+ */
+export type SiteTopicBroadcast = {
+  /**
+   * The Broadcast's id
+   */
+  id: EntityId;
+  /**
+   * The Broadcast's name
+   */
+  name: string;
+  /**
+   * The Channel the Broadcast sends on
+   */
+  channel: BroadcastChannel;
+  /**
+   * Where the Broadcast is in its sending: only a scheduled or sending one holds its topic against an archive
+   */
+  sendState: BroadcastSendState;
+};
+
+/**
+ * Topic resource used by the site UI (ADR 0276)
+ */
+export type SiteTopicResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * The name a person reads when they leave the topic
+   */
+  name: string;
+  /**
+   * When the topic was archived; null while it is kept
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write
+   */
+  automations: Array<SiteTopicAutomation>;
+  /**
+   * The kept Broadcasts that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write
+   */
+  broadcasts: Array<SiteTopicBroadcast>;
+  /**
+   * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
 };
 
 /**
@@ -18363,6 +18745,10 @@ export type SiteUnsubscribeResult = {
 export type SiteUpdateAutomationInput = {
   name?: Name;
   /**
+   * The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
+   */
+  topicId?: EntityId | null;
+  /**
    * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
    * Enrollment key with it, and omitted keeps it
    */
@@ -18613,6 +18999,10 @@ export type SiteUpdateEmailBroadcastInput = {
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
+  /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
   /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
@@ -18966,6 +19356,10 @@ export type SiteUpdateSmsBroadcastInput = {
    */
   segmentId: EntityId | null;
   /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
@@ -19043,6 +19437,10 @@ export type SiteUpdateTelegramBroadcastInput = {
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
+  /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
   /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
@@ -19194,6 +19592,44 @@ export type SiteUpdateTokenInput = {
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
+};
+
+/**
+ * Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205)
+ */
+export type SiteUpdateTopicInput = {
+  /**
+   * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
+   */
+  name?: Name;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `archivedAt` as read: taken and ignored
+   */
+  archivedAt?: unknown;
+  /**
+   * The resource's `automations` as read: taken and ignored
+   */
+  automations?: unknown;
+  /**
+   * The resource's `broadcasts` as read: taken and ignored
+   */
+  broadcasts?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -20350,7 +20786,9 @@ export type SplitPathStep = ({
   type: 'set_field';
 } & SetFieldStep) | ({
   type: 'notify';
-} & NotifyStep);
+} & NotifyStep) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStep);
 
 /**
  * One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -20385,7 +20823,9 @@ export type SplitPathStepInput = ({
   type: 'set_field';
 } & SetFieldStepInput) | ({
   type: 'notify';
-} & NotifyStepInput);
+} & NotifyStepInput) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStepInput);
 
 /**
  * A Step that sends each Enrollment down one of its paths by weight (ADR 0124): a hash of the
@@ -21248,6 +21688,10 @@ export type TwilioSecret = typeof TwilioSecret[keyof typeof TwilioSecret];
 export type UpdateAutomationInput = {
   name?: Name;
   /**
+   * The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
+   */
+  topicId?: EntityId | null;
+  /**
    * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
    * Enrollment key with it, and omitted keeps it
    */
@@ -21431,6 +21875,16 @@ export type UpdateTemplateInput = {
    * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
+};
+
+/**
+ * Request body for renaming a topic
+ */
+export type UpdateTopicInput = {
+  /**
+   * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
+   */
+  name?: Name;
 };
 
 /**
@@ -22321,6 +22775,11 @@ export type SiteContactsListFilterCountry = Array<CountryCode>;
 export type SiteContactsListFilterEmailState = Array<ChannelState>;
 
 /**
+ * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
+ */
+export type SiteContactsListFilterLeftTopic = Array<EntityId>;
+
+/**
  * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
  */
 export type SiteContactsListFilterSearch = string;
@@ -22518,6 +22977,23 @@ export type SiteTemplatesListFilterPurpose = Array<TemplatePurpose>;
  * Text contained in the name or identifying text of a record
  */
 export type SiteTemplatesListFilterSearch = string;
+
+/**
+ * Unique identifier
+ */
+export type SiteTopicResourceKeyId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteTopicResourceKeyWorkspaceId = EntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export type SiteTopicResourceParentKey = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -27324,6 +27800,10 @@ export type SiteContactCsvExportsCreateData = {
      * Keeps the contacts whose `telegramState` is one of these; every state when absent
      */
     telegramState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
+     */
+    leftTopic?: Array<EntityId>;
   };
   url: '/workspaces/{workspaceId}/contact-exports';
 };
@@ -27693,6 +28173,10 @@ export type SiteContactsListData = {
      * Keeps the contacts whose `telegramState` is one of these; every state when absent
      */
     telegramState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
+     */
+    leftTopic?: Array<EntityId>;
   };
   url: '/workspaces/{workspaceId}/contacts';
 };
@@ -32437,6 +32921,276 @@ export type SiteTokensUpdateResponses = {
 };
 
 export type SiteTokensUpdateResponse = SiteTokensUpdateResponses[keyof SiteTokensUpdateResponses];
+
+export type SiteTopicsListData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    pageSize?: number;
+    /**
+     * true lists the archived resources instead of the kept ones; the default hides them
+     */
+    archived?: boolean;
+    /**
+     * Text contained in the name or identifying text of a record
+     */
+    search?: string;
+  };
+  url: '/workspaces/{workspaceId}/topics';
+};
+
+export type SiteTopicsListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTopicsListError = SiteTopicsListErrors[keyof SiteTopicsListErrors];
+
+export type SiteTopicsListResponses = {
+  /**
+   * Paginated response
+   */
+  200: {
+    /**
+     * List of items
+     */
+    items: Array<SiteTopicResource>;
+    /**
+     * Page number (1-based)
+     */
+    page: number;
+    /**
+     * Page size
+     */
+    pageSize: number;
+    /**
+     * Total number of elements
+     */
+    totalItems: number;
+    /**
+     * Total number of pages
+     */
+    totalPages: number;
+  };
+};
+
+export type SiteTopicsListResponse = SiteTopicsListResponses[keyof SiteTopicsListResponses];
+
+export type SiteTopicsCreateData = {
+  body: CreateTopicInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/topics';
+};
+
+export type SiteTopicsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTopicsCreateError = SiteTopicsCreateErrors[keyof SiteTopicsCreateErrors];
+
+export type SiteTopicsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteTopicResource;
+};
+
+export type SiteTopicsCreateResponse = SiteTopicsCreateResponses[keyof SiteTopicsCreateResponses];
+
+export type SiteTopicsGetData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/topics/{id}';
+};
+
+export type SiteTopicsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTopicsGetError = SiteTopicsGetErrors[keyof SiteTopicsGetErrors];
+
+export type SiteTopicsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTopicResource;
+};
+
+export type SiteTopicsGetResponse = SiteTopicsGetResponses[keyof SiteTopicsGetResponses];
+
+export type SiteTopicsUpdateData = {
+  body: SiteUpdateTopicInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/topics/{id}';
+};
+
+export type SiteTopicsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTopicsUpdateError = SiteTopicsUpdateErrors[keyof SiteTopicsUpdateErrors];
+
+export type SiteTopicsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTopicResource;
+};
+
+export type SiteTopicsUpdateResponse = SiteTopicsUpdateResponses[keyof SiteTopicsUpdateResponses];
+
+export type SiteTopicsArchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/topics/{id}/archive';
+};
+
+export type SiteTopicsArchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTopicsArchiveError = SiteTopicsArchiveErrors[keyof SiteTopicsArchiveErrors];
+
+export type SiteTopicsArchiveResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTopicResource;
+};
+
+export type SiteTopicsArchiveResponse = SiteTopicsArchiveResponses[keyof SiteTopicsArchiveResponses];
+
+export type SiteTopicsUnarchiveData = {
+  body?: never;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/topics/{id}/unarchive';
+};
+
+export type SiteTopicsUnarchiveErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteTopicsUnarchiveError = SiteTopicsUnarchiveErrors[keyof SiteTopicsUnarchiveErrors];
+
+export type SiteTopicsUnarchiveResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTopicResource;
+};
+
+export type SiteTopicsUnarchiveResponse = SiteTopicsUnarchiveResponses[keyof SiteTopicsUnarchiveResponses];
 
 export type SiteTrackingDomainsListData = {
   body?: never;

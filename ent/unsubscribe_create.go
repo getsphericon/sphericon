@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -93,6 +94,20 @@ func (_c *UnsubscribeCreate) SetNillableAutomationID(v *int64) *UnsubscribeCreat
 	return _c
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_c *UnsubscribeCreate) SetTopicID(v int64) *UnsubscribeCreate {
+	_c.mutation.SetTopicID(v)
+	return _c
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_c *UnsubscribeCreate) SetNillableTopicID(v *int64) *UnsubscribeCreate {
+	if v != nil {
+		_c.SetTopicID(*v)
+	}
+	return _c
+}
+
 // SetVia sets the "via" field.
 func (_c *UnsubscribeCreate) SetVia(v unsubscribe.Via) *UnsubscribeCreate {
 	_c.mutation.SetVia(v)
@@ -140,6 +155,11 @@ func (_c *UnsubscribeCreate) SetContact(v *Contact) *UnsubscribeCreate {
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_c *UnsubscribeCreate) SetAutomation(v *Automation) *UnsubscribeCreate {
 	return _c.SetAutomationID(v.ID)
+}
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_c *UnsubscribeCreate) SetTopic(v *Topic) *UnsubscribeCreate {
+	return _c.SetTopicID(v.ID)
 }
 
 // Mutation returns the UnsubscribeMutation object of the builder.
@@ -338,6 +358,23 @@ func (_c *UnsubscribeCreate) createSpec() (*Unsubscribe, *sqlgraph.CreateSpec) {
 		_node.AutomationID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
+	if nodes := _c.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.TopicTable,
+			Columns: []string{unsubscribe.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.TopicID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
 	return _node, _spec
 }
 
@@ -453,6 +490,24 @@ func (u *UnsubscribeUpsert) UpdateAutomationID() *UnsubscribeUpsert {
 // ClearAutomationID clears the value of the "automation_id" field.
 func (u *UnsubscribeUpsert) ClearAutomationID() *UnsubscribeUpsert {
 	u.SetNull(unsubscribe.FieldAutomationID)
+	return u
+}
+
+// SetTopicID sets the "topic_id" field.
+func (u *UnsubscribeUpsert) SetTopicID(v int64) *UnsubscribeUpsert {
+	u.Set(unsubscribe.FieldTopicID, v)
+	return u
+}
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *UnsubscribeUpsert) UpdateTopicID() *UnsubscribeUpsert {
+	u.SetExcluded(unsubscribe.FieldTopicID)
+	return u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *UnsubscribeUpsert) ClearTopicID() *UnsubscribeUpsert {
+	u.SetNull(unsubscribe.FieldTopicID)
 	return u
 }
 
@@ -620,6 +675,27 @@ func (u *UnsubscribeUpsertOne) UpdateAutomationID() *UnsubscribeUpsertOne {
 func (u *UnsubscribeUpsertOne) ClearAutomationID() *UnsubscribeUpsertOne {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.ClearAutomationID()
+	})
+}
+
+// SetTopicID sets the "topic_id" field.
+func (u *UnsubscribeUpsertOne) SetTopicID(v int64) *UnsubscribeUpsertOne {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.SetTopicID(v)
+	})
+}
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *UnsubscribeUpsertOne) UpdateTopicID() *UnsubscribeUpsertOne {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.UpdateTopicID()
+	})
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *UnsubscribeUpsertOne) ClearTopicID() *UnsubscribeUpsertOne {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.ClearTopicID()
 	})
 }
 
@@ -959,6 +1035,27 @@ func (u *UnsubscribeUpsertBulk) UpdateAutomationID() *UnsubscribeUpsertBulk {
 func (u *UnsubscribeUpsertBulk) ClearAutomationID() *UnsubscribeUpsertBulk {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.ClearAutomationID()
+	})
+}
+
+// SetTopicID sets the "topic_id" field.
+func (u *UnsubscribeUpsertBulk) SetTopicID(v int64) *UnsubscribeUpsertBulk {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.SetTopicID(v)
+	})
+}
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *UnsubscribeUpsertBulk) UpdateTopicID() *UnsubscribeUpsertBulk {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.UpdateTopicID()
+	})
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *UnsubscribeUpsertBulk) ClearTopicID() *UnsubscribeUpsertBulk {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.ClearTopicID()
 	})
 }
 

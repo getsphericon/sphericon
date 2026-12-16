@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ApplyTagStep}, {@link BranchStep}, {@link EmailStep}, {@link EndStep}, {@link EnrollStep}, {@link HttpStep}, {@link NotifyStep}, {@link RemoveTagStep}, {@link SetFieldStep}, {@link SmsStep}, {@link SplitStep}, {@link TelegramStep}, {@link WaitForEventStep}, {@link WaitStep}, {@link WaitUntilStep}
+ * Composed type wrapper for classes {@link ApplyTagStep}, {@link BranchStep}, {@link EmailStep}, {@link EndStep}, {@link EnrollStep}, {@link HttpStep}, {@link NotifyStep}, {@link RecordOptOutStep}, {@link RemoveTagStep}, {@link SetFieldStep}, {@link SmsStep}, {@link SplitStep}, {@link TelegramStep}, {@link WaitForEventStep}, {@link WaitStep}, {@link WaitUntilStep}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -52,6 +52,8 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
                 result.setHttpStep(new HttpStep());
             } else if ("notify".equalsIgnoreCase(mappingValue)) {
                 result.setNotifyStep(new NotifyStep());
+            } else if ("record_opt_out".equalsIgnoreCase(mappingValue)) {
+                result.setRecordOptOutStep(new RecordOptOutStep());
             } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
                 result.setRemoveTagStep(new RemoveTagStep());
             } else if ("set_field".equalsIgnoreCase(mappingValue)) {
@@ -140,6 +142,8 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
             return this.getHttpStep().getFieldDeserializers();
         } else if (this.getNotifyStep() != null) {
             return this.getNotifyStep().getFieldDeserializers();
+        } else if (this.getRecordOptOutStep() != null) {
+            return this.getRecordOptOutStep().getFieldDeserializers();
         } else if (this.getRemoveTagStep() != null) {
             return this.getRemoveTagStep().getFieldDeserializers();
         } else if (this.getSetFieldStep() != null) {
@@ -174,6 +178,14 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
     @jakarta.annotation.Nullable
     public NotifyStep getNotifyStep() {
         return this.backingStore.get("notifyStep");
+    }
+    /**
+     * Gets the RecordOptOutStep property value. Composed type representation for type {@link RecordOptOutStep}
+     * @return a {@link RecordOptOutStep}
+     */
+    @jakarta.annotation.Nullable
+    public RecordOptOutStep getRecordOptOutStep() {
+        return this.backingStore.get("recordOptOutStep");
     }
     /**
      * Gets the RemoveTagStep property value. Composed type representation for type {@link RemoveTagStep}
@@ -259,6 +271,8 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
             writer.writeObjectValue(null, this.getHttpStep());
         } else if (this.getNotifyStep() != null) {
             writer.writeObjectValue(null, this.getNotifyStep());
+        } else if (this.getRecordOptOutStep() != null) {
+            writer.writeObjectValue(null, this.getRecordOptOutStep());
         } else if (this.getRemoveTagStep() != null) {
             writer.writeObjectValue(null, this.getRemoveTagStep());
         } else if (this.getSetFieldStep() != null) {
@@ -333,6 +347,13 @@ public class PathStep implements BackedModel, ComposedTypeWrapper, Parsable {
      */
     public void setNotifyStep(@jakarta.annotation.Nullable final NotifyStep value) {
         this.backingStore.set("notifyStep", value);
+    }
+    /**
+     * Sets the RecordOptOutStep property value. Composed type representation for type {@link RecordOptOutStep}
+     * @param value Value to set for the RecordOptOutStep property.
+     */
+    public void setRecordOptOutStep(@jakarta.annotation.Nullable final RecordOptOutStep value) {
+        this.backingStore.set("recordOptOutStep", value);
     }
     /**
      * Sets the RemoveTagStep property value. Composed type representation for type {@link RemoveTagStep}

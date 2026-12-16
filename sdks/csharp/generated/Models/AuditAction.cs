@@ -395,6 +395,26 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         TagDelete,
         #pragma warning restore CS1591
+        [EnumMember(Value = "topic.create")]
+        #pragma warning disable CS1591
+        TopicCreate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "topic.update")]
+        #pragma warning disable CS1591
+        TopicUpdate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "topic.delete")]
+        #pragma warning disable CS1591
+        TopicDelete,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "topic.archive")]
+        #pragma warning disable CS1591
+        TopicArchive,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "topic.unarchive")]
+        #pragma warning disable CS1591
+        TopicUnarchive,
+        #pragma warning restore CS1591
         [EnumMember(Value = "tracking_domain.create")]
         #pragma warning disable CS1591
         Tracking_domainCreate,

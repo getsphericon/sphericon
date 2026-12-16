@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // The checks of the Set field and Notify steps (ADR 0125): what a step is held to on its own
@@ -49,10 +50,40 @@ func validateSetField(st *automationstep.Step, s automationstep.SetField) error 
 	return nil
 }
 
+// validateOptOut checks a Record opt-out on its own, by the one check a Rule's Action has
+// (ruleaction.OptOutMember.Problem, ADR 0277). That an Automation it names is the Workspace's is
+// checkEffects'.
+func validateOptOut(st *automationstep.Step, s automationstep.OptOut) error {
+	if _, why := ruleaction.OptOutMember(s).Problem(); why != "" {
+		return refuse(st, why)
+	}
+	return nil
+}
+
+// checkOptOutSources refuses a Record opt-out whose Sending source is an Automation or a Topic the
+// Workspace does not have, by the one check a Rule's Action has (rules.Module.UnknownOptOutAutomation).
+func (m *Module) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
+	var sources []sendingsource.Source
+	var places []*automationstep.Step
+	for _, st := range automationstep.All(steps) {
+		if p, ok := st.Payload.(automationstep.OptOut); ok {
+			sources, places = append(sources, p.SendingSource), append(places, st)
+		}
+	}
+	unknown, err := m.rules.UnknownOptOutAutomation(ctx, s, sources)
+	if err != nil || unknown == nil {
+		return err
+	}
+	return refuse(places[unknown.Index], unknown.Reason())
+}
+
 // checkEffects refuses a Set field the Workspace's catalogue cannot take (contacts.CheckFieldWrite,
 // the one check of it), and a Notify whose Members or text the Notify module refuses, which at
 // Publish (publish true) is also one on an Instance with no System sender.
 func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automationstep.Path, publish bool) error {
+	if err := m.checkOptOutSources(ctx, s, steps); err != nil {
+		return err
+	}
 	var keys []string
 	for _, st := range automationstep.All(steps) {
 		if set, ok := st.Payload.(automationstep.SetField); ok {

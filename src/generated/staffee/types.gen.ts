@@ -182,6 +182,11 @@ export const AuditAction = {
   TAG_CREATE: 'tag.create',
   TAG_UPDATE: 'tag.update',
   TAG_DELETE: 'tag.delete',
+  TOPIC_CREATE: 'topic.create',
+  TOPIC_UPDATE: 'topic.update',
+  TOPIC_DELETE: 'topic.delete',
+  TOPIC_ARCHIVE: 'topic.archive',
+  TOPIC_UNARCHIVE: 'topic.unarchive',
   TRACKING_DOMAIN_CREATE: 'tracking_domain.create',
   TRACKING_DOMAIN_UPDATE: 'tracking_domain.update',
   TRACKING_DOMAIN_DELETE: 'tracking_domain.delete',
@@ -401,7 +406,8 @@ export const ProblemCode = {
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
   UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
-  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
+  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
+  TOPIC_FIXED: 'topic_fixed'
 } as const;
 
 /**

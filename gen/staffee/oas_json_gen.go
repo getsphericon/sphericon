@@ -425,6 +425,16 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionTagUpdate
 	case AuditActionTagDelete:
 		*s = AuditActionTagDelete
+	case AuditActionTopicCreate:
+		*s = AuditActionTopicCreate
+	case AuditActionTopicUpdate:
+		*s = AuditActionTopicUpdate
+	case AuditActionTopicDelete:
+		*s = AuditActionTopicDelete
+	case AuditActionTopicArchive:
+		*s = AuditActionTopicArchive
+	case AuditActionTopicUnarchive:
+		*s = AuditActionTopicUnarchive
 	case AuditActionTrackingDomainCreate:
 		*s = AuditActionTrackingDomainCreate
 	case AuditActionTrackingDomainUpdate:
@@ -2027,6 +2037,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeUnsubscribeNotLiftable
 	case ProblemCodeImageStorageNotConfigured:
 		*s = ProblemCodeImageStorageNotConfigured
+	case ProblemCodeTopicFixed:
+		*s = ProblemCodeTopicFixed
 	default:
 		*s = ProblemCode(v)
 	}

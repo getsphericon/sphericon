@@ -24,6 +24,8 @@ type Broadcast struct {
 	// WithoutFrom leaves the From unset, as a Workspace with no verified Sending domain has to:
 	// the Workspace's FromEmail is refused until its domain is verified.
 	WithoutFrom bool
+	// Topic is the Topic the Broadcast belongs to (ADR 0276); "" for none.
+	Topic externalapi.EntityId
 }
 
 // SendBroadcast creates a Broadcast from the Workspace's FromEmail/FromName, sets its
@@ -83,6 +85,9 @@ func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 	in := &externalapi.CreateEmailBroadcastInput{
 		Name:    externalapi.Name("e2e broadcast " + uniq()),
 		Content: externalapi.NewOptEmailBroadcastContentInput(email),
+	}
+	if b.Topic != "" {
+		in.TopicId = externalapi.NewOptNilEntityId(b.Topic)
 	}
 	res, err := testhelper.CreateEmailBroadcast(w.t.Context(), w.api, in)
 	return ok[testhelper.Made[externalapi.EmailBroadcastResource]](w.t, "create broadcast", res, err).Response.ID

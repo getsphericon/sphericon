@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -35,6 +36,8 @@ type Automation struct {
 	Revision int64 `json:"revision,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
+	// TopicID holds the value of the "topic_id" field.
+	TopicID *int64 `json:"topic_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AutomationQuery when eager-loading is set.
 	Edges        AutomationEdges `json:"edges"`
@@ -47,13 +50,15 @@ type AutomationEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Versions holds the value of the versions edge.
 	Versions []*AutomationVersion `json:"versions,omitempty"`
+	// Topic holds the value of the topic edge.
+	Topic *Topic `json:"topic,omitempty"`
 	// Runs holds the value of the runs edge.
 	Runs []*AutomationRun `json:"runs,omitempty"`
 	// OccurrenceCursor holds the value of the occurrence_cursor edge.
 	OccurrenceCursor *AutomationOccurrenceCursor `json:"occurrence_cursor,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -76,10 +81,21 @@ func (e AutomationEdges) VersionsOrErr() ([]*AutomationVersion, error) {
 	return nil, &NotLoadedError{edge: "versions"}
 }
 
+// TopicOrErr returns the Topic value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e AutomationEdges) TopicOrErr() (*Topic, error) {
+	if e.Topic != nil {
+		return e.Topic, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: topic.Label}
+	}
+	return nil, &NotLoadedError{edge: "topic"}
+}
+
 // RunsOrErr returns the Runs value or an error if the edge
 // was not loaded in eager-loading.
 func (e AutomationEdges) RunsOrErr() ([]*AutomationRun, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.Runs, nil
 	}
 	return nil, &NotLoadedError{edge: "runs"}
@@ -90,7 +106,7 @@ func (e AutomationEdges) RunsOrErr() ([]*AutomationRun, error) {
 func (e AutomationEdges) OccurrenceCursorOrErr() (*AutomationOccurrenceCursor, error) {
 	if e.OccurrenceCursor != nil {
 		return e.OccurrenceCursor, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: automationoccurrencecursor.Label}
 	}
 	return nil, &NotLoadedError{edge: "occurrence_cursor"}
@@ -101,7 +117,7 @@ func (*Automation) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case automation.FieldID, automation.FieldWorkspaceID, automation.FieldRevision:
+		case automation.FieldID, automation.FieldWorkspaceID, automation.FieldRevision, automation.FieldTopicID:
 			values[i] = new(sql.NullInt64)
 		case automation.FieldActivityState, automation.FieldName:
 			values[i] = new(sql.NullString)
@@ -178,6 +194,13 @@ func (_m *Automation) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Name = value.String
 			}
+		case automation.FieldTopicID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field topic_id", values[i])
+			} else if value.Valid {
+				_m.TopicID = new(int64)
+				*_m.TopicID = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -199,6 +222,11 @@ func (_m *Automation) QueryWorkspace() *WorkspaceQuery {
 // QueryVersions queries the "versions" edge of the Automation entity.
 func (_m *Automation) QueryVersions() *AutomationVersionQuery {
 	return NewAutomationClient(_m.config).QueryVersions(_m)
+}
+
+// QueryTopic queries the "topic" edge of the Automation entity.
+func (_m *Automation) QueryTopic() *TopicQuery {
+	return NewAutomationClient(_m.config).QueryTopic(_m)
 }
 
 // QueryRuns queries the "runs" edge of the Automation entity.
@@ -261,6 +289,11 @@ func (_m *Automation) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
+	builder.WriteString(", ")
+	if v := _m.TopicID; v != nil {
+		builder.WriteString("topic_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

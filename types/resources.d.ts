@@ -103,6 +103,10 @@ export default interface Resources {
       "templateDeleteErrorTitle": "Failed to delete template",
       "templateLoadErrorTitle": "Failed to load templates",
       "templateSaveErrorTitle": "Failed to save template",
+      "topicArchiveErrorTitle": "Failed to archive topic",
+      "topicLoadErrorTitle": "Failed to load topics",
+      "topicRestoreErrorTitle": "Failed to restore topic",
+      "topicSaveErrorTitle": "Failed to save topic",
       "transactionalEmailsLoadErrorTitle": "Failed to load transactional emails"
     },
     "analytics": {
@@ -455,6 +459,11 @@ export default interface Resources {
       "templateCreate": "Created a template",
       "templateDelete": "Deleted a template",
       "templateUpdate": "Changed a template",
+      "topicArchive": "Archived a topic",
+      "topicCreate": "Created a topic",
+      "topicDelete": "Deleted a topic",
+      "topicUnarchive": "Unarchived a topic",
+      "topicUpdate": "Changed a topic",
       "trackingDomainCreate": "Created a tracking domain",
       "trackingDomainDelete": "Deleted a tracking domain",
       "trackingDomainUpdate": "Changed a tracking domain",
@@ -692,6 +701,13 @@ export default interface Resources {
         "message": "This automation can continue after a purchase. Review the Exit events or Goal event so that Order Completed can end the enrollment.",
         "reviewSettings": "Review exit and goal events"
       },
+      "recordOptOut": {
+        "channelLabel": "Channel",
+        "everythingOnly": "SMS and Telegram take everything only",
+        "sourceHint": "What the contact leaves. Choose this automation to end the contact's enrollment in it. Nothing an automation does lifts an opt-out: only the person does.",
+        "sourceLabel": "Leaves"
+      },
+      "recordOptOutNodeDescription": "Opt the contact out of a sending source, then go on to the next step",
       "removeConfirm": "Remove",
       "removePath": "Remove path",
       "removeStep": "Remove step",
@@ -851,6 +867,7 @@ export default interface Resources {
       },
       "stepHttp": "Call a URL",
       "stepNotify": "Notify the team",
+      "stepRecordOptOut": "Record opt-out",
       "stepRemoveTag": "Remove tag",
       "stepSetField": "Set a field",
       "stepSms": "Send SMS",
@@ -863,6 +880,9 @@ export default interface Resources {
       "stepsLabel": "Steps",
       "tagNameLabel": "Tag",
       "telegramNodeDescription": "Send a Telegram message to the contact's bound chats",
+      "topicDescription": "The topic this automation belongs to. A person who leaves the topic stops it, and it is fixed once the automation has sent: after that, create a new automation to move it.",
+      "topicLabel": "Topic",
+      "topicPlaceholder": "No topic",
       "triggerColumn": "Trigger",
       "triggerFilterHint": "Enroll only on an event whose properties pass these tests. Empty enrolls on every event of the trigger.",
       "triggerFilterIncomplete": "Finish every test of the filters of the trigger, the exit events and the goal event: each needs a property key and a value",
@@ -1014,7 +1034,10 @@ export default interface Resources {
         "description": "To send to everyone, choose a segment with no conditions",
         "label": "Audience",
         "placeholder": "Choose a segment",
-        "segment": "Audience: segment {{name}}"
+        "segment": "Audience: segment {{name}}",
+        "topicDescription": "A person who leaves the topic, or all broadcasts, is not sent this broadcast, and its unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and applies to email only.",
+        "topicLabel": "Topic",
+        "topicPlaceholder": "No topic"
       },
       "bounceHold": {
         "continue": "Continue sending",
@@ -1399,6 +1422,7 @@ export default interface Resources {
         "page": "Recorded by the person on the preference page"
       },
       "vias": {
+        "action": "Recorded by a rule or an automation",
         "address_change": "Followed an address change",
         "api": "Recorded through the API",
         "block": "Blocked the bot",
@@ -2024,6 +2048,7 @@ export default interface Resources {
           "telegram": "Telegram"
         },
         "chooseColumn": "Choose a column",
+        "chooseTopic": "Choose a topic",
         "consentValues": "Values that mean consent",
         "countsRefusals": "{{optedOut}} opt-outs and {{suppressed}} suppressions recorded",
         "denied": "Values that mean tracking is refused",
@@ -2044,7 +2069,8 @@ export default interface Resources {
         "refusals": {
           "suppression": "A suppression (bounced, complained)",
           "unsubscribeBroadcasts": "An unsubscribe from broadcasts",
-          "unsubscribeEverything": "An unsubscribe from everything"
+          "unsubscribeEverything": "An unsubscribe from everything",
+          "unsubscribeTopic": "An unsubscribe from a topic"
         },
         "removeValueOf": "Remove value {{at}} of {{column}}",
         "source": "Source",
@@ -2052,6 +2078,8 @@ export default interface Resources {
         "timeOf": "Times the column",
         "timeOfColumn": "The column {{column}} times",
         "timeOfHint": "A time that is blank, unreadable or in the future is dropped and reported, and the fact recorded as of now",
+        "topic": "Topic",
+        "topicOf": "The topic value {{at}} of {{column}} leaves",
         "value": "Cell value",
         "valueOf": "Value {{at}} of {{column}}",
         "valuePlaceholder": "unsubscribed",
@@ -2177,6 +2205,7 @@ export default interface Resources {
       "historyTrackingGranted": "Agreed to engagement tracking",
       "historyUnknownTelegramUser": "A Telegram user the contact no longer has a chat with",
       "importCsv": "Import CSV",
+      "leftTopicFilter": "Left topic",
       "moreWaysToAdd": "More ways to add contacts",
       "noRecords": "No contacts yet",
       "optOutAutomations": "Automations",
@@ -2186,8 +2215,10 @@ export default interface Resources {
       "optOutConfirmSms": "The number gets no more texts from this workspace, from any sender. Only the person can undo an opt-out, by texting START.",
       "optOutConfirmTelegram": "The contact's Telegram chats get no more messages from any bot of this workspace. Only the person can undo an opt-out.",
       "optOutConfirmTitle": "Record an opt-out?",
+      "optOutConfirmTopic": "This address gets no more email about {{name}}. Only the person can undo an opt-out.",
       "optOutError": "Could not record the opt-out",
       "optOutRecorded": "Opt-out recorded",
+      "optOutTopics": "Topics",
       "recordOptOut": "Record opt-out",
       "searchNameOrEmail": "Search by name or email",
       "searchPlaceholder": "Search by email",
@@ -2602,6 +2633,7 @@ export default interface Resources {
       "suppressions": "Suppression list",
       "tags": "Tags",
       "templates": "Templates",
+      "topics": "Topics",
       "transactionalEmails": "Transactional emails"
     },
     "notFound": {
@@ -2652,6 +2684,10 @@ export default interface Resources {
       "templateUpdated": "Template updated",
       "testSent": "Test email sent",
       "testTextSent": "Test text sent",
+      "topicArchived": "Topic archived",
+      "topicCreated": "Topic created",
+      "topicRestored": "Topic restored",
+      "topicUpdated": "Topic updated",
       "usedByEnrollments": "{{count, number}} enrollment of \"{{name}}\"" | "{{count, number}} enrollments of \"{{name}}\""
     },
     "oauthConsent": {
@@ -2898,6 +2934,7 @@ export default interface Resources {
         "enroll": "Enroll in automation",
         "http": "Call a URL",
         "notify": "Notify members",
+        "record_opt_out": "Record opt-out",
         "remove_tag": "Remove tag",
         "set_field": "Set field"
       },
@@ -2963,6 +3000,24 @@ export default interface Resources {
       "publishReview": {
         "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on",
         "title": "Publish this rule?"
+      },
+      "recordOptOut": {
+        "automationLabel": "Automation",
+        "channelLabel": "Channel",
+        "channels": {
+          "email": "Email",
+          "sms": "SMS",
+          "telegram": "Telegram"
+        },
+        "sourceHint": "What the contact leaves. SMS and Telegram take everything only. Nothing a rule does lifts an opt-out: only the person does.",
+        "sourceLabel": "Leaves",
+        "sources": {
+          "automation": "One automation",
+          "broadcasts": "All broadcasts",
+          "everything": "Everything",
+          "topic": "One topic"
+        },
+        "topicLabel": "Topic"
       },
       "searchActions": "Search actions",
       "setField": {
@@ -3692,6 +3747,7 @@ export default interface Resources {
         "optedOutOfAutomation": "Opted out of {{name}}",
         "optedOutOfBroadcasts": "Opted out of all Broadcasts",
         "optedOutOfEverything": "Opted out of everything",
+        "optedOutOfTopic": "Opted out of {{name}}",
         "phoneHint": "A phone number is matched as stored and as an erased number is kept. Export and erasure find a person by email address.",
         "refusalColumn": "Refusal",
         "resultTitle": "Held for this address",
@@ -4222,6 +4278,18 @@ export default interface Resources {
     "theme": {
       "toggleLabel": "Toggle color scheme"
     },
+    "topics": {
+      "addTopic": "Add topic",
+      "automations": "Automations",
+      "broadcasts": "Broadcasts",
+      "createTitle": "New topic",
+      "emptyState": "A topic is a subject a person can leave as a whole, such as \"Promotions\". Give it a name your readers will recognise, then add automations and broadcasts to it so that one opt-out stops them all. You do not need a topic to send.",
+      "nameDescription": "What a person reads when they leave the topic. It must differ from the name of every other topic that is not archived.",
+      "nameLabel": "Name",
+      "noRecords": "No topics yet",
+      "rename": "Rename",
+      "renameTitle": "Rename topic"
+    },
     "transactionalEmails": {
       "captured": "Captured, not delivered",
       "destinationLabel": "Email",
@@ -4249,6 +4317,7 @@ export default interface Resources {
       "body": "Press the button below to stop receiving these emails",
       "bodySms": "Press the button below to stop receiving text messages from us",
       "bodyTelegram": "Press the button below to stop receiving these Telegram messages",
+      "bodyTopic": "Press the button below to stop receiving emails about {{topic}}",
       "confirm": "Unsubscribe",
       "errorBody": "Something went wrong. Please try again.",
       "errorTitle": "Unsubscribe failed",
@@ -4259,6 +4328,7 @@ export default interface Resources {
       "body": "You will no longer receive these emails",
       "bodySms": "You will no longer receive text messages from us",
       "bodyTelegram": "You will no longer receive these Telegram messages",
+      "bodyTopic": "You will no longer receive emails about {{topic}}",
       "title": "Unsubscribed",
       "unsubscribeAll": "Unsubscribe from all emails",
       "unsubscribeAllSms": "Unsubscribe from all text messages",

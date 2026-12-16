@@ -37,10 +37,10 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 	draft, drafted := res.Response.Draft.Get()
 	require.True(t, drafted)
 	assert.Equal(t, []string{"rule_vip"}, live.TriggerEvents)
-	tag1 := applyTagOf(t, live.Actions[0])
+	tag1 := applyTagOf(t, &live.Actions[0])
 	assert.Equal(t, "rule-vip-seen", tag1)
 	assert.Equal(t, []string{"rule_vip", "anything"}, draft.TriggerEvents)
-	tag2 := applyTagOf(t, draft.Actions[0])
+	tag2 := applyTagOf(t, &draft.Actions[0])
 	assert.Equal(t, "hijacked", tag2)
 
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now)
@@ -67,7 +67,7 @@ func TestAnAuthoringTokenCannotChangeWhatAnActiveRuleDoes(t *testing.T) {
 	require.NoError(t, err)
 	newLive, _ := now.Response.Live.Get()
 	assert.EqualValues(t, 2, newLive.Number)
-	tag3 := applyTagOf(t, newLive.Actions[0])
+	tag3 := applyTagOf(t, &newLive.Actions[0])
 	assert.Equal(t, "hijacked", tag3)
 	assert.True(t, now.Response.Draft.Null)
 }
@@ -88,7 +88,7 @@ func TestExternalRevertDropsTheDraft(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, res.Response.Draft.Null)
 	live, _ := res.Response.Live.Get()
-	tag4 := applyTagOf(t, live.Actions[0])
+	tag4 := applyTagOf(t, &live.Actions[0])
 	assert.Equal(t, "rule-clicked", tag4)
 
 	_, err = author.RulesRevert(ctx, externalapi.RulesRevertParams{ID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})

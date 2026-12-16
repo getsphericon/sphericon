@@ -126,6 +126,18 @@ var revised = map[string]edited{
 			return err
 		},
 	},
+	"Topic": {
+		id: fixtures.TopicPromotionsID,
+		read: func(ctx context.Context, s *ent.Scoped, id int64) (stamp, string) {
+			row := lo.Must(s.Topic().Get(ctx, id))
+			return at(row.Revision, row.UpdatedAt), row.Name
+		},
+		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
+			// test writes: the edit at a revision of a Topic is the subject
+			_, err := s.Topic().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			return err
+		},
+	},
 	"WebhookEndpoint": {
 		id: fixtures.WebhookCodebasicsID,
 		read: func(ctx context.Context, s *ent.Scoped, id int64) (stamp, string) {

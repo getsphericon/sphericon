@@ -132,6 +132,15 @@ module Sphericon
           @backing_store.set("sentAt", value)
         end
 
+        # The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.
+        def topic_id
+          @backing_store.get("topicId")
+        end
+
+        def topic_id=(value)
+          @backing_store.set("topicId", value)
+        end
+
         # Last update timestamp
         def updated_at
           @backing_store.get("updatedAt")
@@ -173,6 +182,7 @@ module Sphericon
             "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "sendState" => ->(n) { @backing_store.set("sendState", n.get_enum_value(Sphericon::Generated::Models::BroadcastSendState)) },
             "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "topicId" => ->(n) { @backing_store.set("topicId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
         end
@@ -195,6 +205,7 @@ module Sphericon
           writer.write_object_value("segmentId", @backing_store.get("segmentId"))
           writer.write_enum_value("sendState", @backing_store.get("sendState"))
           writer.write_object_value("sentAt", @backing_store.get("sentAt"))
+          writer.write_object_value("topicId", @backing_store.get("topicId"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

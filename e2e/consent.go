@@ -106,7 +106,12 @@ func (w *Workspace) RequireUnsubscribed(email string) {
 // page: it records, through the external API with the Workspace's token, an opt-out of Broadcasts.
 func (w *Workspace) ServerUnsubscribes(email string) {
 	w.t.Helper()
-	_, err := w.api.UnsubscribesCreate(w.t.Context(), &externalapi.CreateUnsubscribeInput{Destination: email}, externalapi.UnsubscribesCreateParams{})
+	_, err := w.api.UnsubscribesCreate(w.t.Context(), &externalapi.CreateUnsubscribeInput{
+		Destination: email,
+		SendingSource: externalapi.NewOptSendingSourceInput(externalapi.SendingSourceInput{
+			Kind: externalapi.SendingSourceKindBroadcasts,
+		}),
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(w.t, err, "record the opt-out")
 }
 
@@ -187,7 +192,7 @@ func (w *Workspace) ImportRefusals(file string, at int, values ...string) *sitea
 		m.Columns[at] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportRefusalColumnInputContactImportColumnInputSum(siteapi.ContactImportRefusalColumnInput{
 			Kind: siteapi.ContactImportRefusalColumnInputKindRefusal, Channel: siteapi.ContactImportRefusalChannelEmail,
 			Values: lo.Map(values, func(v string, _ int) siteapi.ContactImportRefusalValueInput {
-				return siteapi.ContactImportRefusalValueInput{Value: v, Refusal: siteapi.ContactImportRefusalUnsubscribeEverything}
+				return siteapi.ContactImportRefusalValueInput{Value: v, Refusal: siteapi.ContactImportRefusalUnsubscribeEverything, TopicId: siteapi.NilEntityId{Null: true}}
 			}),
 		})}
 	})
@@ -232,4 +237,48 @@ func (w *Workspace) RequireSkippedSend(email string, automationID externalapi.En
 				m.SendingSource.Value.AutomationId == externalapi.NewOptEntityId(automationID)
 		}), err
 	}, "no send of the Automation to %s was Skipped as %s", email, reason)
+}
+
+// RequireOptedOutByAction asserts, through the console's read of the Contact's consent, that the
+// Contact's email holds a standing opt-out of everything that a Rule's Action recorded (`action`).
+// The Rule acts on a queue after the Event is recorded, so it is polled.
+func (w *Workspace) RequireOptedOutByAction(contactID externalapi.EntityId) {
+	w.t.Helper()
+	eventually(w.t, func() (bool, error) {
+		read, err := w.site.SiteContactConsentsGet(w.t.Context(), siteapi.SiteContactConsentsGetParams{
+			WorkspaceId: w.workspaceID, ContactId: siteapi.EntityId(contactID),
+		})
+		if err != nil {
+			return false, err
+		}
+		email, found := lo.Find(read.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelEmail })
+		return found && email.State == siteapi.ChannelStateOptedOut && lo.ContainsBy(email.OptOuts, func(o siteapi.StandingOptOut) bool {
+			return o.SendingSource.Kind == siteapi.SendingSourceKindEverything && o.Via == siteapi.NewNilOptOutVia(siteapi.OptOutViaAction)
+		}), nil
+	}, "the Contact's email never read as opted out of everything by an Action")
+}
+
+// CreateTopic creates a Topic (ADR 0276) through the console's API, named after the test, and returns its id.
+func (w *Workspace) CreateTopic() externalapi.EntityId {
+	w.t.Helper()
+	// The Workspace's API token carries no topics scope: a person makes the Topic in the console.
+	res, err := w.site.SiteTopicsCreate(w.t.Context(), &siteapi.CreateTopicInput{Name: siteapi.Name("e2e topic " + uniq())},
+		siteapi.SiteTopicsCreateParams{WorkspaceId: w.workspaceID})
+	require.NoError(w.t, err, "create topic")
+	return externalapi.EntityId(res.ID)
+}
+
+// RequireSkippedSendsUnderTopic asserts, through the external API, that the Contact with this email
+// has `want` Outbound messages sent under the Topic that were Skipped for the reason: an Automation of the
+// Topic sends under it. The sends run asynchronously, so it is polled.
+func (w *Workspace) RequireSkippedSendsUnderTopic(email string, topicID externalapi.EntityId, reason externalapi.SkippedReason, want int) {
+	w.t.Helper()
+	eventually(w.t, func() (bool, error) {
+		doc, found, err := w.contactExport(email)
+		return found && len(lo.Filter(doc.OutboundMessages, func(m externalapi.ContactExportOutboundMessage, _ int) bool {
+			return m.DeliveryState == "skipped" && m.SkippedReason == externalapi.NewNilSkippedReason(reason) &&
+				m.SendingSource.Value.Kind == externalapi.SendingSourceKindTopic &&
+				m.SendingSource.Value.TopicId == externalapi.NewOptEntityId(topicID)
+		})) == want, err
+	}, "%d sends under the Topic to %s were never Skipped as %s", want, email, reason)
 }

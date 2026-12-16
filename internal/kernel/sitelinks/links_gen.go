@@ -487,6 +487,16 @@ func TokensList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/tokens").Link(workspaceId)
 }
 
+// TopicsGet is the link of GET /site/workspaces/{workspaceId}/topics/{id} (SiteTopics_get).
+func TopicsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/topics/{id}").Link(workspaceId, id)
+}
+
+// TopicsList is the link of GET /site/workspaces/{workspaceId}/topics (SiteTopics_list).
+func TopicsList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/topics").Link(workspaceId)
+}
+
 // TrackingDomainsList is the link of GET /site/workspaces/{workspaceId}/tracking-domains (SiteTrackingDomains_list).
 func TrackingDomainsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/tracking-domains").Link(workspaceId)

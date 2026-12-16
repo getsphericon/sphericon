@@ -150,6 +150,8 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
         return draftError(stepSchemas.set_field, step.draft, stepLabels)
       case 'notify':
         return draftError(stepSchemas.notify, step.draft, stepLabels)
+      case 'record_opt_out':
+        return draftError(stepSchemas.record_opt_out, step.draft, stepLabels)
       case 'branch':
       case 'split': {
         const error = forkError(step)

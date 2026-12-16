@@ -105,7 +105,7 @@ public class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, 
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
         deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(SmsBroadcastResourceChannel::forValue)); });
         deserializerMap.put("content", (n) -> { this.setContent(n.getObjectValue(SmsBroadcastContent::createFromDiscriminatorValue)); });
@@ -118,6 +118,7 @@ public class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, 
         deserializerMap.put("segmentId", (n) -> { this.setSegmentId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("sendState", (n) -> { this.setSendState(n.getEnumValue(BroadcastSendState::forValue)); });
         deserializerMap.put("sentAt", (n) -> { this.setSentAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
@@ -178,6 +179,14 @@ public class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, 
         return this.backingStore.get("sentAt");
     }
     /**
+     * Gets the topicId property value. The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast&apos;s email with an opt-out of all broadcasts, and the broadcast&apos;s unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.
+     * @return a {@link EntityId}
+     */
+    @jakarta.annotation.Nullable
+    public EntityId getTopicId() {
+        return this.backingStore.get("topicId");
+    }
+    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return a {@link OffsetDateTime}
      */
@@ -203,6 +212,7 @@ public class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, 
         writer.writeObjectValue("segmentId", this.getSegmentId());
         writer.writeEnumValue("sendState", this.getSendState());
         writer.writeObjectValue("sentAt", this.getSentAt());
+        writer.writeObjectValue("topicId", this.getTopicId());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -304,6 +314,13 @@ public class SmsBroadcastResource implements AdditionalDataHolder, BackedModel, 
      */
     public void setSentAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("sentAt", value);
+    }
+    /**
+     * Sets the topicId property value. The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast&apos;s email with an opt-out of all broadcasts, and the broadcast&apos;s unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.
+     * @param value Value to set for the topicId property.
+     */
+    public void setTopicId(@jakarta.annotation.Nullable final EntityId value) {
+        this.backingStore.set("topicId", value);
     }
     /**
      * Sets the updatedAt property value. Last update timestamp

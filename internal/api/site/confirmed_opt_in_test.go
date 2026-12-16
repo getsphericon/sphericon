@@ -62,7 +62,7 @@ func setConfirmedOptInIn(t *testing.T, c *siteapi.Client, workspaceID int64, ena
 func emailAudienceOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []int64 {
 	t.Helper()
 	s := env.DB.Scoped(workspaceID)
-	audience, err := eligibility.BroadcastAudience(channels.Email, 0)
+	audience, err := eligibility.BroadcastAudience(channels.Email, 0, 0)
 	require.NoError(t, err)
 	ids, err := s.Contact().Query().Where(audience).IDs(t.Context())
 	require.NoError(t, err)

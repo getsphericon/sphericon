@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .automation_path_input import AutomationPathInput
     from .automation_trigger_input import AutomationTriggerInput
+    from .entity_id import EntityId
     from .event_matcher_input import EventMatcherInput
 
 @dataclass
@@ -26,6 +27,8 @@ class CreateAutomationInput(BackedModel, Parsable):
     name: Optional[str] = None
     # The version's Steps: its root path
     steps: Optional[AutomationPathInput] = None
+    # The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+    topic_id: Optional[EntityId] = None
     # What enrolls a contact
     trigger: Optional[AutomationTriggerInput] = None
     
@@ -47,10 +50,12 @@ class CreateAutomationInput(BackedModel, Parsable):
         """
         from .automation_path_input import AutomationPathInput
         from .automation_trigger_input import AutomationTriggerInput
+        from .entity_id import EntityId
         from .event_matcher_input import EventMatcherInput
 
         from .automation_path_input import AutomationPathInput
         from .automation_trigger_input import AutomationTriggerInput
+        from .entity_id import EntityId
         from .event_matcher_input import EventMatcherInput
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -58,6 +63,7 @@ class CreateAutomationInput(BackedModel, Parsable):
             "goalEvent": lambda n : setattr(self, 'goal_event', n.get_object_value(EventMatcherInput)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "steps": lambda n : setattr(self, 'steps', n.get_object_value(AutomationPathInput)),
+            "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "trigger": lambda n : setattr(self, 'trigger', n.get_object_value(AutomationTriggerInput)),
         }
         return fields
@@ -74,6 +80,7 @@ class CreateAutomationInput(BackedModel, Parsable):
         writer.write_object_value("goalEvent", self.goal_event)
         writer.write_str_value("name", self.name)
         writer.write_object_value("steps", self.steps)
+        writer.write_object_value("topicId", self.topic_id)
         writer.write_object_value("trigger", self.trigger)
     
 

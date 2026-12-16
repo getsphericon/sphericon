@@ -87,6 +87,7 @@ import (
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -753,6 +754,11 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	if pString != nil {
 		siteapiSiteAutomationResource.Name = *pString
 	}
+	var pInt642 *int64
+	if source.Automation != nil {
+		pInt642 = source.Automation.TopicID
+	}
+	siteapiSiteAutomationResource.TopicId = nilEntityID(pInt642)
 	var pAutomationActivityState *automation.ActivityState
 	if source.Automation != nil {
 		pAutomationActivityState = &source.Automation.ActivityState
@@ -784,12 +790,12 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	}
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Warnings = noStepWarnings()
-	var pInt642 *int64
+	var pInt643 *int64
 	if source.Automation != nil {
-		pInt642 = &source.Automation.Revision
+		pInt643 = &source.Automation.Revision
 	}
-	if pInt642 != nil {
-		siteapiSiteAutomationResource.Revision = revision(*pInt642)
+	if pInt643 != nil {
+		siteapiSiteAutomationResource.Revision = revision(*pInt643)
 	}
 	var pTimeTime2 *time.Time
 	if source.Automation != nil {
@@ -930,10 +936,16 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 			siteapiAutomationReport.NotifySteps[p] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[p])
 		}
 	}
+	if source.OptOutSteps != nil {
+		siteapiAutomationReport.OptOutSteps = make([]site.AutomationOptOutFigures, len(source.OptOutSteps))
+		for q := 0; q < len(source.OptOutSteps); q++ {
+			siteapiAutomationReport.OptOutSteps[q] = c.automationsOptOutFiguresToSiteapiAutomationOptOutFigures(source.OptOutSteps[q])
+		}
+	}
 	if source.Splits != nil {
 		siteapiAutomationReport.Splits = make([]site.AutomationSplitFigures, len(source.Splits))
-		for q := 0; q < len(source.Splits); q++ {
-			siteapiAutomationReport.Splits[q] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[q])
+		for r := 0; r < len(source.Splits); r++ {
+			siteapiAutomationReport.Splits[r] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[r])
 		}
 	}
 	return siteapiAutomationReport
@@ -1011,6 +1023,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 	if source != nil {
 		siteapiSiteAutomationResource.ID = EntityID((*source).ID)
 		siteapiSiteAutomationResource.Name = (*source).Name
+		siteapiSiteAutomationResource.TopicId = nilEntityID((*source).TopicID)
 		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
 		siteapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {
@@ -1339,6 +1352,11 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pInt642 = source.Broadcast.SegmentID
 	}
 	siteapiSiteBroadcastSummary.SegmentId = nilEntityID(pInt642)
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = source.Broadcast.TopicID
+	}
+	siteapiSiteBroadcastSummary.TopicId = nilEntityID(pInt643)
 	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
 		pBroadcastSendState = &source.Broadcast.SendState
@@ -1367,12 +1385,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
 	siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime3)
-	var pInt643 *int64
+	var pInt644 *int64
 	if source.Broadcast != nil {
-		pInt643 = &source.Broadcast.Revision
+		pInt644 = &source.Broadcast.Revision
 	}
-	if pInt643 != nil {
-		siteapiSiteBroadcastSummary.Revision = revision(*pInt643)
+	if pInt644 != nil {
+		siteapiSiteBroadcastSummary.Revision = revision(*pInt644)
 	}
 	var pTimeTime4 *time.Time
 	if source.Broadcast != nil {
@@ -1720,6 +1738,14 @@ func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.Histo
 	}
 	return siteapiConsentHistoryKind
 }
+func (c *ConverterImpl) ConsentTopicToResource(source *ent.Topic) site.ConsentTopic {
+	var siteapiConsentTopic site.ConsentTopic
+	if source != nil {
+		siteapiConsentTopic.ID = EntityID((*source).ID)
+		siteapiConsentTopic.Name = (*source).Name
+	}
+	return siteapiConsentTopic
+}
 func (c *ConverterImpl) ContactConsentToResource(source consentview.View) site.ContactConsent {
 	var siteapiContactConsent site.ContactConsent
 	siteapiContactConsent.Channels = make([]site.ChannelConsent, len(source.Consent.Channels))
@@ -1733,6 +1759,10 @@ func (c *ConverterImpl) ContactConsentToResource(source consentview.View) site.C
 	siteapiContactConsent.Broadcasts = make([]site.ConsentBroadcast, len(source.Broadcasts))
 	for k := 0; k < len(source.Broadcasts); k++ {
 		siteapiContactConsent.Broadcasts[k] = c.ConsentBroadcastToResource(source.Broadcasts[k])
+	}
+	siteapiContactConsent.Topics = make([]site.ConsentTopic, len(source.Topics))
+	for l := 0; l < len(source.Topics); l++ {
+		siteapiContactConsent.Topics[l] = c.ConsentTopicToResource(source.Topics[l])
 	}
 	return siteapiContactConsent
 }
@@ -1924,6 +1954,8 @@ func (c *ConverterImpl) ContactImportRefusal(source csvimport.Refusal) site.Cont
 		siteapiContactImportRefusal = site.ContactImportRefusalUnsubscribeEverything
 	case csvimport.RefusalSuppression:
 		siteapiContactImportRefusal = site.ContactImportRefusalSuppression
+	case csvimport.RefusalTopic:
+		siteapiContactImportRefusal = site.ContactImportRefusalUnsubscribeTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -2505,6 +2537,11 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	if pString != nil {
 		siteapiSiteAutomationResource.Name = *pString
 	}
+	var pInt642 *int64
+	if source.Automation != nil {
+		pInt642 = source.Automation.TopicID
+	}
+	siteapiSiteAutomationResource.TopicId = nilEntityID(pInt642)
 	var pAutomationActivityState *automation.ActivityState
 	if source.Automation != nil {
 		pAutomationActivityState = &source.Automation.ActivityState
@@ -2536,12 +2573,12 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	}
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Warnings = c.AutomationStepsWarningsToResource(source.Warnings)
-	var pInt642 *int64
+	var pInt643 *int64
 	if source.Automation != nil {
-		pInt642 = &source.Automation.Revision
+		pInt643 = &source.Automation.Revision
 	}
-	if pInt642 != nil {
-		siteapiSiteAutomationResource.Revision = revision(*pInt642)
+	if pInt643 != nil {
+		siteapiSiteAutomationResource.Revision = revision(*pInt643)
 	}
 	var pTimeTime2 *time.Time
 	if source.Automation != nil {
@@ -2712,9 +2749,14 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	siteapiSiteEmailBroadcastResource.SegmentId = nilEntityID(pInt643)
 	var pInt644 *int64
 	if source.Broadcast != nil {
-		pInt644 = source.Broadcast.IntegrationID
+		pInt644 = source.Broadcast.TopicID
 	}
-	siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID(pInt644)
+	siteapiSiteEmailBroadcastResource.TopicId = nilEntityID(pInt644)
+	var pInt645 *int64
+	if source.Broadcast != nil {
+		pInt645 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID(pInt645)
 	siteapiSiteEmailBroadcastResource.Content = c.EmailBroadcastContentToResource(source.Broadcast)
 	siteapiSiteEmailBroadcastResource.Warnings = c.LintFindingsToResource(source.Warnings)
 	return siteapiSiteEmailBroadcastResource
@@ -3015,6 +3057,7 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 	siteapiSiteEventResource.Tag = nilEventReference(c, source.Tag)
 	siteapiSiteEventResource.CustomField = nilEventReference(c, source.CustomField)
 	siteapiSiteEventResource.Automation = nilEventReference(c, source.Automation)
+	siteapiSiteEventResource.Topic = nilEventReference(c, source.Topic)
 	siteapiSiteEventResource.Broadcast = nilEventBroadcastReference(c, source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Event != nil {
@@ -3161,6 +3204,7 @@ func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteH
 		siteapiSiteHeldOptOut.Channel = c.ChannelStateChannelToResource((*source).Channel)
 		siteapiSiteHeldOptOut.SendingSource = unsubscribeSendingSource(c, source)
 		siteapiSiteHeldOptOut.AutomationName = heldAutomationName((*source).Edges.Automation)
+		siteapiSiteHeldOptOut.TopicName = heldTopicName((*source).Edges.Topic)
 		siteapiSiteHeldOptOut.Via = nilOptOutVia(c, (*source).Via)
 		siteapiSiteHeldOptOut.OptedOutAt = timestamp((*source).CreatedAt)
 	}
@@ -3954,6 +3998,8 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) site.OptOutV
 	switch source {
 	case unsubscribe.ViaAPI:
 		siteapiOptOutVia = site.OptOutViaAPI
+	case unsubscribe.ViaAction:
+		siteapiOptOutVia = site.OptOutViaAction
 	case unsubscribe.ViaAddressChange:
 		siteapiOptOutVia = site.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:
@@ -4124,6 +4170,7 @@ func (c *ConverterImpl) PathStepSum(source site.AutomationStepSum) site.PathStep
 	siteapiPathStepSum.EnrollStep = source.EnrollStep
 	siteapiPathStepSum.SetFieldStep = source.SetFieldStep
 	siteapiPathStepSum.NotifyStep = source.NotifyStep
+	siteapiPathStepSum.RecordOptOutStep = source.RecordOptOutStep
 	return siteapiPathStepSum
 }
 func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.PathStepSumType {
@@ -4143,6 +4190,8 @@ func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.Pat
 		siteapiPathStepSumType = site.HttpStepPathStepSum
 	case site.NotifyStepAutomationStepSum:
 		siteapiPathStepSumType = site.NotifyStepPathStepSum
+	case site.RecordOptOutStepAutomationStepSum:
+		siteapiPathStepSumType = site.RecordOptOutStepPathStepSum
 	case site.RemoveTagStepAutomationStepSum:
 		siteapiPathStepSumType = site.RemoveTagStepPathStepSum
 	case site.SetFieldStepAutomationStepSum:
@@ -4300,6 +4349,10 @@ func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope)
 		siteapiPersonalScope = site.PersonalScopeTemplatesRead
 	case tokenscope.PersonalScopeTemplatesWrite:
 		siteapiPersonalScope = site.PersonalScopeTemplatesWrite
+	case tokenscope.PersonalScopeTopicsRead:
+		siteapiPersonalScope = site.PersonalScopeTopicsRead
+	case tokenscope.PersonalScopeTopicsWrite:
+		siteapiPersonalScope = site.PersonalScopeTopicsWrite
 	case tokenscope.PersonalScopeTrackingDomainsRead:
 		siteapiPersonalScope = site.PersonalScopeTrackingDomainsRead
 	case tokenscope.PersonalScopeTrackingDomainsWrite:
@@ -4635,6 +4688,8 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 		siteapiRuleActionType = site.RuleActionTypeHTTP
 	case ruleaction.Notify:
 		siteapiRuleActionType = site.RuleActionTypeNotify
+	case ruleaction.RecordOptOut:
+		siteapiRuleActionType = site.RuleActionTypeRecordOptOut
 	case ruleaction.RemoveTag:
 		siteapiRuleActionType = site.RuleActionTypeRemoveTag
 	case ruleaction.SetField:
@@ -5143,6 +5198,8 @@ func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) s
 		siteapiSendingSourceKind = site.SendingSourceKindBroadcasts
 	case sendingsource.KindEverything:
 		siteapiSendingSourceKind = site.SendingSourceKindEverything
+	case sendingsource.KindTopic:
+		siteapiSendingSourceKind = site.SendingSourceKindTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -5473,9 +5530,14 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	siteapiSiteSmsBroadcastResource.SegmentId = nilEntityID(pInt643)
 	var pInt644 *int64
 	if source.Broadcast != nil {
-		pInt644 = source.Broadcast.IntegrationID
+		pInt644 = source.Broadcast.TopicID
 	}
-	siteapiSiteSmsBroadcastResource.IntegrationId = nilEntityID(pInt644)
+	siteapiSiteSmsBroadcastResource.TopicId = nilEntityID(pInt644)
+	var pInt645 *int64
+	if source.Broadcast != nil {
+		pInt645 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteSmsBroadcastResource.IntegrationId = nilEntityID(pInt645)
 	siteapiSiteSmsBroadcastResource.Content = c.SmsBroadcastContentToResource(source.Broadcast)
 	var pTimeTime6 *time.Time
 	if source.Broadcast != nil {
@@ -5583,6 +5645,7 @@ func (c *ConverterImpl) SplitPathStepSum(source site.AutomationStepSum) site.Spl
 	siteapiSplitPathStepSum.EnrollStep = source.EnrollStep
 	siteapiSplitPathStepSum.SetFieldStep = source.SetFieldStep
 	siteapiSplitPathStepSum.NotifyStep = source.NotifyStep
+	siteapiSplitPathStepSum.RecordOptOutStep = source.RecordOptOutStep
 	return siteapiSplitPathStepSum
 }
 func (c *ConverterImpl) SplitPathStepType(source site.AutomationStepSumType) site.SplitPathStepSumType {
@@ -5602,6 +5665,8 @@ func (c *ConverterImpl) SplitPathStepType(source site.AutomationStepSumType) sit
 		siteapiSplitPathStepSumType = site.HttpStepSplitPathStepSum
 	case site.NotifyStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.NotifyStepSplitPathStepSum
+	case site.RecordOptOutStepAutomationStepSum:
+		siteapiSplitPathStepSumType = site.RecordOptOutStepSplitPathStepSum
 	case site.RemoveTagStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.RemoveTagStepSplitPathStepSum
 	case site.SetFieldStepAutomationStepSum:
@@ -5909,9 +5974,14 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	siteapiSiteTelegramBroadcastResource.SegmentId = nilEntityID(pInt643)
 	var pInt644 *int64
 	if source.Broadcast != nil {
-		pInt644 = source.Broadcast.IntegrationID
+		pInt644 = source.Broadcast.TopicID
 	}
-	siteapiSiteTelegramBroadcastResource.IntegrationId = nilEntityID(pInt644)
+	siteapiSiteTelegramBroadcastResource.TopicId = nilEntityID(pInt644)
+	var pInt645 *int64
+	if source.Broadcast != nil {
+		pInt645 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteTelegramBroadcastResource.IntegrationId = nilEntityID(pInt645)
 	siteapiSiteTelegramBroadcastResource.Content = c.TelegramBroadcastContentToResource(source.Broadcast)
 	return siteapiSiteTelegramBroadcastResource
 }
@@ -6036,6 +6106,76 @@ func (c *ConverterImpl) TokensToResources(source []*ent.ApiToken) []site.SiteApi
 		siteapiSiteApiTokenResourceList[i] = c.TokenToResource(source[i])
 	}
 	return siteapiSiteApiTokenResourceList
+}
+func (c *ConverterImpl) TopicAutomations(source []*ent.Automation) []site.SiteTopicAutomation {
+	var siteapiSiteTopicAutomationList []site.SiteTopicAutomation
+	siteapiSiteTopicAutomationList = make([]site.SiteTopicAutomation, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteTopicAutomationList[i] = c.pEntAutomationToSiteapiSiteTopicAutomation(source[i])
+	}
+	return siteapiSiteTopicAutomationList
+}
+func (c *ConverterImpl) TopicBroadcasts(source []*ent.Broadcast) []site.SiteTopicBroadcast {
+	var siteapiSiteTopicBroadcastList []site.SiteTopicBroadcast
+	siteapiSiteTopicBroadcastList = make([]site.SiteTopicBroadcast, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteTopicBroadcastList[i] = c.pEntBroadcastToSiteapiSiteTopicBroadcast(source[i])
+	}
+	return siteapiSiteTopicBroadcastList
+}
+func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTopicResource {
+	var siteapiSiteTopicResource site.SiteTopicResource
+	var pInt64 *int64
+	if source.Topic != nil {
+		pInt64 = &source.Topic.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteTopicResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Topic != nil {
+		pString = &source.Topic.Name
+	}
+	if pString != nil {
+		siteapiSiteTopicResource.Name = *pString
+	}
+	var pTimeTime *time.Time
+	if source.Topic != nil {
+		pTimeTime = source.Topic.ArchivedAt
+	}
+	siteapiSiteTopicResource.ArchivedAt = nilTimestamp(pTimeTime)
+	siteapiSiteTopicResource.Automations = c.TopicAutomations(source.Automations)
+	siteapiSiteTopicResource.Broadcasts = c.TopicBroadcasts(source.Broadcasts)
+	var pInt642 *int64
+	if source.Topic != nil {
+		pInt642 = &source.Topic.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteTopicResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Topic != nil {
+		pTimeTime2 = &source.Topic.CreatedAt
+	}
+	siteapiSiteTopicResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Topic != nil {
+		pTimeTime3 = &source.Topic.UpdatedAt
+	}
+	siteapiSiteTopicResource.UpdatedAt = timestampOf(pTimeTime3)
+	return siteapiSiteTopicResource
+}
+func (c *ConverterImpl) TopicsListPage(source pagination.Page[topicreading.Listed]) *site.SiteTopicsListOK {
+	var siteapiSiteTopicsListOK site.SiteTopicsListOK
+	siteapiSiteTopicsListOK.Items = make([]site.SiteTopicResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteTopicsListOK.Items[i] = c.TopicToResource(source.Items[i])
+	}
+	siteapiSiteTopicsListOK.Page = count(source.Page)
+	siteapiSiteTopicsListOK.PageSize = count(source.PageSize)
+	siteapiSiteTopicsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteTopicsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteTopicsListOK
 }
 func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTrackingAttempt {
 	var siteapiSiteTrackingAttempt site.SiteTrackingAttempt
@@ -6823,6 +6963,19 @@ func (c *ConverterImpl) automationsNotifySkippedToSiteapiAutomationNotifySkipped
 	siteapiAutomationNotifySkippedCounts.RenderFailed = count(source.RenderFailed)
 	return siteapiAutomationNotifySkippedCounts
 }
+func (c *ConverterImpl) automationsOptOutFiguresToSiteapiAutomationOptOutFigures(source automations.OptOutFigures) site.AutomationOptOutFigures {
+	var siteapiAutomationOptOutFigures site.AutomationOptOutFigures
+	siteapiAutomationOptOutFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
+	siteapiAutomationOptOutFigures.Done = count(source.Done)
+	siteapiAutomationOptOutFigures.SkippedTotal = count(source.SkippedTotal)
+	siteapiAutomationOptOutFigures.Skipped = c.automationsOptOutSkippedToSiteapiAutomationOptOutSkippedCounts(source.Skipped)
+	return siteapiAutomationOptOutFigures
+}
+func (c *ConverterImpl) automationsOptOutSkippedToSiteapiAutomationOptOutSkippedCounts(source automations.OptOutSkipped) site.AutomationOptOutSkippedCounts {
+	var siteapiAutomationOptOutSkippedCounts site.AutomationOptOutSkippedCounts
+	siteapiAutomationOptOutSkippedCounts.NoDestination = count(source.NoDestination)
+	return siteapiAutomationOptOutSkippedCounts
+}
 func (c *ConverterImpl) automationsPathFiguresToSiteapiAutomationPathFigures(source automations.PathFigures) site.AutomationPathFigures {
 	var siteapiAutomationPathFigures site.AutomationPathFigures
 	siteapiAutomationPathFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
@@ -6977,6 +7130,25 @@ func (c *ConverterImpl) ordersRevenueDayToSiteapiSiteRevenuePoint(source orders.
 	siteapiSiteRevenuePoint.Amount = source.Amount
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint
+}
+func (c *ConverterImpl) pEntAutomationToSiteapiSiteTopicAutomation(source *ent.Automation) site.SiteTopicAutomation {
+	var siteapiSiteTopicAutomation site.SiteTopicAutomation
+	if source != nil {
+		siteapiSiteTopicAutomation.ID = EntityID((*source).ID)
+		siteapiSiteTopicAutomation.Name = (*source).Name
+		siteapiSiteTopicAutomation.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
+	}
+	return siteapiSiteTopicAutomation
+}
+func (c *ConverterImpl) pEntBroadcastToSiteapiSiteTopicBroadcast(source *ent.Broadcast) site.SiteTopicBroadcast {
+	var siteapiSiteTopicBroadcast site.SiteTopicBroadcast
+	if source != nil {
+		siteapiSiteTopicBroadcast.ID = EntityID((*source).ID)
+		siteapiSiteTopicBroadcast.Name = (*source).Name
+		siteapiSiteTopicBroadcast.Channel = c.BroadcastChannelToResource((*source).Channel)
+		siteapiSiteTopicBroadcast.SendState = c.BroadcastSendStateToResource((*source).SendState)
+	}
+	return siteapiSiteTopicBroadcast
 }
 func (c *ConverterImpl) pFloat32ToSiteapiOpenRate(source *float32) site.OpenRate {
 	var siteapiOpenRate site.OpenRate

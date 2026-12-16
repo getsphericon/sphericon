@@ -113,6 +113,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -333,6 +334,8 @@ type Client struct {
 	Tag *TagClient
 	// TestSendReceipt is the client for interacting with the TestSendReceipt builders.
 	TestSendReceipt *TestSendReceiptClient
+	// Topic is the client for interacting with the Topic builders.
+	Topic *TopicClient
 	// TrackedLink is the client for interacting with the TrackedLink builders.
 	TrackedLink *TrackedLinkClient
 	// TrackingAttempt is the client for interacting with the TrackingAttempt builders.
@@ -472,6 +475,7 @@ func (c *Client) init() {
 	c.Suppression = NewSuppressionClient(c.config)
 	c.Tag = NewTagClient(c.config)
 	c.TestSendReceipt = NewTestSendReceiptClient(c.config)
+	c.Topic = NewTopicClient(c.config)
 	c.TrackedLink = NewTrackedLinkClient(c.config)
 	c.TrackingAttempt = NewTrackingAttemptClient(c.config)
 	c.TrackingDomain = NewTrackingDomainClient(c.config)
@@ -677,6 +681,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
+		Topic:                         NewTopicClient(cfg),
 		TrackedLink:                   NewTrackedLinkClient(cfg),
 		TrackingAttempt:               NewTrackingAttemptClient(cfg),
 		TrackingDomain:                NewTrackingDomainClient(cfg),
@@ -809,6 +814,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
+		Topic:                         NewTopicClient(cfg),
 		TrackedLink:                   NewTrackedLinkClient(cfg),
 		TrackingAttempt:               NewTrackingAttemptClient(cfg),
 		TrackingDomain:                NewTrackingDomainClient(cfg),
@@ -876,7 +882,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SendCapLimiter,
 		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
 		c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt, c.Topic,
 		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
 		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
 		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
@@ -913,7 +919,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SendCapLimiter,
 		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
 		c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation,
-		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt, c.Topic,
 		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
 		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
 		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
@@ -1122,6 +1128,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Tag.mutate(ctx, m)
 	case *TestSendReceiptMutation:
 		return c.TestSendReceipt.mutate(ctx, m)
+	case *TopicMutation:
+		return c.Topic.mutate(ctx, m)
 	case *TrackedLinkMutation:
 		return c.TrackedLink.mutate(ctx, m)
 	case *TrackingAttemptMutation:
@@ -2067,6 +2075,22 @@ func (c *AutomationClient) QueryVersions(_m *Automation) *AutomationVersionQuery
 			sqlgraph.From(automation.Table, automation.FieldID, id),
 			sqlgraph.To(automationversion.Table, automationversion.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, automation.VersionsTable, automation.VersionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTopic queries the topic edge of a Automation.
+func (c *AutomationClient) QueryTopic(_m *Automation) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automation.Table, automation.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, automation.TopicTable, automation.TopicColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -3783,6 +3807,22 @@ func (c *BroadcastClient) QueryIntegration(_m *Broadcast) *IntegrationQuery {
 	return query
 }
 
+// QueryTopic queries the topic edge of a Broadcast.
+func (c *BroadcastClient) QueryTopic(_m *Broadcast) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcast.Table, broadcast.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcast.TopicTable, broadcast.TopicColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryBouncesAccepter queries the bounces_accepter edge of a Broadcast.
 func (c *BroadcastClient) QueryBouncesAccepter(_m *Broadcast) *UserQuery {
 	query := (&UserClient{config: c.config}).Query()
@@ -4374,6 +4414,22 @@ func (c *CapturedMessageClient) QueryAutomation(_m *CapturedMessage) *Automation
 	return query
 }
 
+// QueryTopic queries the topic edge of a CapturedMessage.
+func (c *CapturedMessageClient) QueryTopic(_m *CapturedMessage) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(capturedmessage.Table, capturedmessage.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, capturedmessage.TopicTable, capturedmessage.TopicColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *CapturedMessageClient) Hooks() []Hook {
 	return c.hooks.CapturedMessage
@@ -4862,6 +4918,22 @@ func (c *ConsentStampClient) QueryAutomation(_m *ConsentStamp) *AutomationQuery 
 			sqlgraph.From(consentstamp.Table, consentstamp.FieldID, id),
 			sqlgraph.To(automation.Table, automation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, consentstamp.AutomationTable, consentstamp.AutomationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTopic queries the topic edge of a ConsentStamp.
+func (c *ConsentStampClient) QueryTopic(_m *ConsentStamp) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(consentstamp.Table, consentstamp.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, consentstamp.TopicTable, consentstamp.TopicColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -12540,6 +12612,22 @@ func (c *OutboundMessageClient) QueryAutomationVersion(_m *OutboundMessage) *Aut
 	return query
 }
 
+// QueryTopic queries the topic edge of a OutboundMessage.
+func (c *OutboundMessageClient) QueryTopic(_m *OutboundMessage) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(outboundmessage.Table, outboundmessage.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, outboundmessage.TopicTable, outboundmessage.TopicColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryIntegration queries the integration edge of a OutboundMessage.
 func (c *OutboundMessageClient) QueryIntegration(_m *OutboundMessage) *IntegrationQuery {
 	query := (&IntegrationClient{config: c.config}).Query()
@@ -17765,6 +17853,155 @@ func (c *TestSendReceiptClient) mutate(ctx context.Context, m *TestSendReceiptMu
 	}
 }
 
+// TopicClient is a client for the Topic schema.
+type TopicClient struct {
+	config
+}
+
+// NewTopicClient returns a client for the Topic from the given config.
+func NewTopicClient(c config) *TopicClient {
+	return &TopicClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `topic.Hooks(f(g(h())))`.
+func (c *TopicClient) Use(hooks ...Hook) {
+	c.hooks.Topic = append(c.hooks.Topic, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `topic.Intercept(f(g(h())))`.
+func (c *TopicClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Topic = append(c.inters.Topic, interceptors...)
+}
+
+// Create returns a builder for creating a Topic entity.
+func (c *TopicClient) Create() *TopicCreate {
+	mutation := newTopicMutation(c.config, OpCreate)
+	return &TopicCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Topic entities.
+func (c *TopicClient) CreateBulk(builders ...*TopicCreate) *TopicCreateBulk {
+	return &TopicCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TopicClient) MapCreateBulk(slice any, setFunc func(*TopicCreate, int)) *TopicCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TopicCreateBulk{err: fmt.Errorf("calling to TopicClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TopicCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TopicCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Topic.
+func (c *TopicClient) Update() *TopicUpdate {
+	mutation := newTopicMutation(c.config, OpUpdate)
+	return &TopicUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TopicClient) UpdateOne(_m *Topic) *TopicUpdateOne {
+	mutation := newTopicMutation(c.config, OpUpdateOne, withTopic(_m))
+	return &TopicUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TopicClient) UpdateOneID(id int64) *TopicUpdateOne {
+	mutation := newTopicMutation(c.config, OpUpdateOne, withTopicID(id))
+	return &TopicUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Topic.
+func (c *TopicClient) Delete() *TopicDelete {
+	mutation := newTopicMutation(c.config, OpDelete)
+	return &TopicDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TopicClient) DeleteOne(_m *Topic) *TopicDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TopicClient) DeleteOneID(id int64) *TopicDeleteOne {
+	builder := c.Delete().Where(topic.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &TopicDeleteOne{builder}
+}
+
+// Query returns a query builder for Topic.
+func (c *TopicClient) Query() *TopicQuery {
+	return &TopicQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTopic},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Topic entity by its id.
+func (c *TopicClient) Get(ctx context.Context, id int64) (*Topic, error) {
+	return c.Query().Where(topic.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TopicClient) GetX(ctx context.Context, id int64) *Topic {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a Topic.
+func (c *TopicClient) QueryWorkspace(_m *Topic) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(topic.Table, topic.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, topic.WorkspaceTable, topic.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TopicClient) Hooks() []Hook {
+	return c.hooks.Topic
+}
+
+// Interceptors returns the client interceptors.
+func (c *TopicClient) Interceptors() []Interceptor {
+	return c.inters.Topic
+}
+
+func (c *TopicClient) mutate(ctx context.Context, m *TopicMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TopicCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TopicUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TopicUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TopicDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Topic mutation op: %q", m.Op())
+	}
+}
+
 // TrackedLinkClient is a client for the TrackedLink schema.
 type TrackedLinkClient struct {
 	config
@@ -18542,6 +18779,22 @@ func (c *UnsubscribeClient) QueryAutomation(_m *Unsubscribe) *AutomationQuery {
 			sqlgraph.From(unsubscribe.Table, unsubscribe.FieldID, id),
 			sqlgraph.To(automation.Table, automation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, unsubscribe.AutomationTable, unsubscribe.AutomationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTopic queries the topic edge of a Unsubscribe.
+func (c *UnsubscribeClient) QueryTopic(_m *Unsubscribe) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(unsubscribe.Table, unsubscribe.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, unsubscribe.TopicTable, unsubscribe.TopicColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -20274,6 +20527,22 @@ func (c *WorkspaceClient) QuerySegmentErasureCandidates(_m *Workspace) *SegmentE
 	return query
 }
 
+// QueryTopics queries the topics edge of a Workspace.
+func (c *WorkspaceClient) QueryTopics(_m *Workspace) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TopicsTable, workspace.TopicsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEvents queries the events edge of a Workspace.
 func (c *WorkspaceClient) QueryEvents(_m *Workspace) *EventQuery {
 	query := (&EventClient{config: c.config}).Query()
@@ -21671,7 +21940,7 @@ type (
 		SegmentErasure, SegmentErasureCandidate, SendCapLimiter, SendingDomain,
 		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
 		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		Suppression, Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
 		Workspace, WorkspaceStanding []ent.Hook
@@ -21697,7 +21966,7 @@ type (
 		SegmentErasure, SegmentErasureCandidate, SendCapLimiter, SendingDomain,
 		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
 		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		Suppression, Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt,
 		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
 		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
 		Workspace, WorkspaceStanding []ent.Interceptor

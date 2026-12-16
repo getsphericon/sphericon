@@ -330,7 +330,7 @@ func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*en
 	if b.Condition == nil {
 		return nil, fmt.Errorf("%w: broadcast %d: the condition of its segment was not copied", ErrNoAudience, b.ID)
 	}
-	audience, err := a.matching(ctx, s, b.Channel, b.IntegrationID, *b.Condition)
+	audience, err := a.matching(ctx, s, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), *b.Condition)
 	if err != nil {
 		return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
 	}
@@ -338,16 +338,17 @@ func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*en
 }
 
 // matching is the Contacts a Broadcast on the Channel ch, routed through the Integration
-// integrationID (nil: the Channel's default), takes from those cond matches:
-// the ones with an eligible Destination on ch. A cond that does not compile is ErrNoAudience. The
+// integrationID (nil: the Channel's default), under the Topic topicID (0 for none, ADR 0276), takes from
+// those cond matches: the ones with an eligible Destination on ch, whom no opt-out of `broadcasts` or of
+// the Topic stops, as the check of each send decides (eligibility.BroadcastMode). A cond that does not compile is ErrNoAudience. The
 // plan and the share outside the Sending window both read the audience through it, so the two
 // cannot drift.
-func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, cond conditiontree.Segment) (*ent.ContactQuery, error) {
+func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, topicID int64, cond conditiontree.Segment) (*ent.ContactQuery, error) {
 	resolvedID, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, ch, integrationID)
 	if err != nil {
 		return nil, err
 	}
-	reached, err := eligibility.BroadcastAudience(ch, resolvedID)
+	reached, err := eligibility.BroadcastAudience(ch, resolvedID, topicID)
 	if err != nil {
 		return nil, err
 	}

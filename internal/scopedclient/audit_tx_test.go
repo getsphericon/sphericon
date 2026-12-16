@@ -66,7 +66,7 @@ func TestAnAuditedWriteRunsInTheTransactionItsOpenerOpens(t *testing.T) {
 		"ApiToken": acme, "Automation": acme, "BrandKit": fixtures.KramericaID, "Broadcast": acme, "Contact": acme,
 		"CustomField": acme, "EmailTemplate": acme, "EventSource": acme, "Hold": acme, "IdentitySecret": fixtures.KramericaID,
 		"Integration": acme, "JoinDomain": acme, "Rule": acme, "Segment": acme, "SendingDomain": acme,
-		"Tag": acme, "TrackingDomain": acme, "WebhookEndpoint": acme,
+		"Tag": acme, "Topic": acme, "TrackingDomain": acme, "WebhookEndpoint": acme,
 	}
 	for _, e := range audited {
 		t.Run(e.Name+" create", func(t *testing.T) {

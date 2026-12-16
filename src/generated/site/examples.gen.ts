@@ -183,6 +183,7 @@ export function automationReportExample() {
     enrollSteps: [],
     setFieldSteps: [],
     notifySteps: [],
+    optOutSteps: [],
     splits: []
   };
 }
@@ -293,7 +294,8 @@ export function contactConsentExample() {
       }
     ],
     automations: [],
-    broadcasts: []
+    broadcasts: [],
+    topics: []
   };
 }
 
@@ -460,6 +462,12 @@ export function createTemplateInputExample() {
     purpose: 'marketing',
     subject: 'Welcome, {{ firstName }}',
     previewText: 'Here is how to get started'
+  };
+}
+
+export function createTopicInputExample() {
+  return {
+    name: 'Promotions'
   };
 }
 
@@ -737,6 +745,12 @@ export function updateSiteSendingDomainInputExample() {
 export function updateTemplateInputExample() {
   return {
     subject: 'Welcome aboard, {{ firstName }}'
+  };
+}
+
+export function updateTopicInputExample() {
+  return {
+    name: 'Offers and promotions'
   };
 }
 

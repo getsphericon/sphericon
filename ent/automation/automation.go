@@ -31,10 +31,14 @@ const (
 	FieldRevision = "revision"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
+	// FieldTopicID holds the string denoting the topic_id field in the database.
+	FieldTopicID = "topic_id"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeVersions holds the string denoting the versions edge name in mutations.
 	EdgeVersions = "versions"
+	// EdgeTopic holds the string denoting the topic edge name in mutations.
+	EdgeTopic = "topic"
 	// EdgeRuns holds the string denoting the runs edge name in mutations.
 	EdgeRuns = "runs"
 	// EdgeOccurrenceCursor holds the string denoting the occurrence_cursor edge name in mutations.
@@ -55,6 +59,13 @@ const (
 	VersionsInverseTable = "automation_versions"
 	// VersionsColumn is the table column denoting the versions relation/edge.
 	VersionsColumn = "automation_id"
+	// TopicTable is the table that holds the topic relation/edge.
+	TopicTable = "automations"
+	// TopicInverseTable is the table name for the Topic entity.
+	// It exists in this package in order to avoid circular dependency with the "topic" package.
+	TopicInverseTable = "topics"
+	// TopicColumn is the table column denoting the topic relation/edge.
+	TopicColumn = "topic_id"
 	// RunsTable is the table that holds the runs relation/edge.
 	RunsTable = "automation_runs"
 	// RunsInverseTable is the table name for the AutomationRun entity.
@@ -82,6 +93,7 @@ var Columns = []string{
 	FieldActivatedAt,
 	FieldRevision,
 	FieldName,
+	FieldTopicID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -180,6 +192,11 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
 }
 
+// ByTopicID orders the results by the topic_id field.
+func ByTopicID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTopicID, opts...).ToFunc()
+}
+
 // ByWorkspaceField orders the results by workspace field.
 func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -198,6 +215,13 @@ func ByVersionsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByVersions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newVersionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByTopicField orders the results by topic field.
+func ByTopicField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTopicStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -235,6 +259,13 @@ func newVersionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, VersionsTable, VersionsColumn),
 	)
 }
+func newTopicStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TopicInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, TopicTable, TopicColumn),
+	)
+}
 func newRunsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -260,6 +291,9 @@ const (
 	ReadsOf_HasVersionsWith         = "AutomationVersion"
 	ReadsOf_ByVersionsCount         = "AutomationVersion"
 	ReadsOf_ByVersions              = "AutomationVersion"
+	ReadsOf_HasTopic                = ""
+	ReadsOf_HasTopicWith            = "Topic"
+	ReadsOf_ByTopicField            = "Topic"
 	ReadsOf_HasRuns                 = "AutomationRun"
 	ReadsOf_HasRunsWith             = "AutomationRun"
 	ReadsOf_ByRunsCount             = "AutomationRun"

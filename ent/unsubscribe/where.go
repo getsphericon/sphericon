@@ -82,6 +82,11 @@ func AutomationID(v int64) predicate.Unsubscribe {
 	return predicate.Unsubscribe(sql.FieldEQ(FieldAutomationID, v))
 }
 
+// TopicID applies equality check predicate on the "topic_id" field. It's identical to TopicIDEQ.
+func TopicID(v int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldEQ(FieldTopicID, v))
+}
+
 // ContactID applies equality check predicate on the "contact_id" field. It's identical to ContactIDEQ.
 func ContactID(v int64) predicate.Unsubscribe {
 	return predicate.Unsubscribe(sql.FieldEQ(FieldContactID, v))
@@ -342,6 +347,36 @@ func AutomationIDNotNil() predicate.Unsubscribe {
 	return predicate.Unsubscribe(sql.FieldNotNull(FieldAutomationID))
 }
 
+// TopicIDEQ applies the EQ predicate on the "topic_id" field.
+func TopicIDEQ(v int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldEQ(FieldTopicID, v))
+}
+
+// TopicIDNEQ applies the NEQ predicate on the "topic_id" field.
+func TopicIDNEQ(v int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldNEQ(FieldTopicID, v))
+}
+
+// TopicIDIn applies the In predicate on the "topic_id" field.
+func TopicIDIn(vs ...int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldIn(FieldTopicID, vs...))
+}
+
+// TopicIDNotIn applies the NotIn predicate on the "topic_id" field.
+func TopicIDNotIn(vs ...int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldNotIn(FieldTopicID, vs...))
+}
+
+// TopicIDIsNil applies the IsNil predicate on the "topic_id" field.
+func TopicIDIsNil() predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldIsNull(FieldTopicID))
+}
+
+// TopicIDNotNil applies the NotNil predicate on the "topic_id" field.
+func TopicIDNotNil() predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldNotNull(FieldTopicID))
+}
+
 // ViaEQ applies the EQ predicate on the "via" field.
 func ViaEQ(v Via) predicate.Unsubscribe {
 	return predicate.Unsubscribe(sql.FieldEQ(FieldVia, v))
@@ -463,6 +498,29 @@ func HasAutomation() predicate.Unsubscribe {
 func HasAutomationWith(preds ...predicate.Automation) predicate.Unsubscribe {
 	return predicate.Unsubscribe(func(s *sql.Selector) {
 		step := newAutomationStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTopic applies the HasEdge predicate on the "topic" edge.
+func HasTopic() predicate.Unsubscribe {
+	return predicate.Unsubscribe(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, TopicTable, TopicColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTopicWith applies the HasEdge predicate on the "topic" edge with a given conditions (other predicates).
+func HasTopicWith(preds ...predicate.Topic) predicate.Unsubscribe {
+	return predicate.Unsubscribe(func(s *sql.Selector) {
+		step := newTopicStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

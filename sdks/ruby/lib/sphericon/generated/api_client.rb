@@ -28,6 +28,7 @@ require_relative "./sphericon::_generated"
 require_relative "./suppressions/suppressions_request_builder"
 require_relative "./tags/tags_request_builder"
 require_relative "./templates/templates_request_builder"
+require_relative "./topics/topics_request_builder"
 require_relative "./tracking_domains/tracking_domains_request_builder"
 require_relative "./unsubscribes/unsubscribes_request_builder"
 require_relative "./webhooks/webhooks_request_builder"
@@ -145,6 +146,11 @@ module Sphericon
       # The templates property
       def templates
         Sphericon::Generated::Templates::TemplatesRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The topics property
+      def topics
+        Sphericon::Generated::Topics::TopicsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The trackingDomains property

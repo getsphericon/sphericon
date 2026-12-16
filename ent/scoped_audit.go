@@ -266,6 +266,7 @@ func (e *Automation) auditFields() map[string]any {
 		"activity_state": e.ActivityState,
 		"activated_at":   derefAudit(e.ActivatedAt),
 		"name":           e.Name,
+		"topic_id":       derefAudit(e.TopicID),
 	}
 }
 
@@ -358,6 +359,7 @@ func (e *Broadcast) auditFields() map[string]any {
 		"body":                derefAudit(e.Body),
 		"doc":                 e.Doc,
 		"segment_id":          derefAudit(e.SegmentID),
+		"topic_id":            derefAudit(e.TopicID),
 		"condition":           e.Condition,
 		"integration_id":      derefAudit(e.IntegrationID),
 		"send_state":          e.SendState,
@@ -896,6 +898,41 @@ func auditChangeTag(verb string, before, after *Tag) (change AuditChange, change
 		TargetType: "tag",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveTag),
+	}
+	changed = len(change.Diff) > 0
+	change.TargetName = fmt.Sprint(derefAudit(target.Name))
+	return change, changed
+}
+
+// auditSensitiveTopic lists the Topic fields whose values never reach the Audit log.
+var auditSensitiveTopic = map[string]bool{}
+
+// auditFields maps every audited field of the Topic to its value.
+func (e *Topic) auditFields() map[string]any {
+	return map[string]any{
+		"archived_at": derefAudit(e.ArchivedAt),
+		"name":        e.Name,
+	}
+}
+
+// auditChangeTopic describes a Topic create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeTopic(verb string, before, after *Topic) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = before.auditFields()
+	}
+	if after != nil {
+		a = after.auditFields()
+		target = after
+	}
+	change = AuditChange{
+		Action:     "topic." + verb,
+		TargetType: "topic",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveTopic),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))

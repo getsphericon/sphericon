@@ -6,6 +6,8 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
@@ -180,7 +182,7 @@ func stillSending(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 // message, on b's Channel (a send that already went out stays sent). outboundmessages.ErrInProgress
 // is a live claim: the caller waits and asks again.
 func (d *Delivery) fail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient, cause error) error {
-	failure := outboundmessages.Failure{Recipient: rec, Channel: b.Channel, Cause: cause, Stopped: cancelledAt(rec.BroadcastID)}
+	failure := outboundmessages.Failure{Recipient: rec, Channel: b.Channel, TopicID: lo.FromPtr(b.TopicID), Cause: cause, Stopped: cancelledAt(rec.BroadcastID)}
 	failure.BeforePendingOutcome = contentHoldBeforeDecision(b)
 	res, err := d.out.FailRecipient(ctx, s, failure)
 	if err != nil {

@@ -61,6 +61,9 @@
       "name": "Segments"
     },
     {
+      "name": "Topics"
+    },
+    {
       "name": "Broadcasts"
     },
     {
@@ -12510,6 +12513,677 @@
         "x-required-scopes": ["templates:write"]
       }
     },
+    "/topics": {
+      "get": {
+        "operationId": "Topics_list",
+        "description": "List resources, newest first, a page at a time (ADR 0222)",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/ArchivedFilter"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Topics"],
+        "x-required-scopes": ["topics:read"]
+      },
+      "post": {
+        "operationId": "Topics_create",
+        "description": "Create a resource",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,\nwhere it is read in `Location` and its Revision in `ETag`.",
+            "headers": {
+              "Location": {
+                "required": true,
+                "description": "The address of the new resource: a `GET` of it reads what this answer shows",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the new resource, in double quotes",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Topics"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTopicInput"
+              }
+            }
+          }
+        },
+        "x-effect": "create",
+        "x-required-scopes": ["topics:write"]
+      }
+    },
+    "/topics/{id}": {
+      "get": {
+        "operationId": "Topics_get",
+        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TopicResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Topics"],
+        "x-required-scopes": ["topics:read"]
+      },
+      "patch": {
+        "operationId": "Topics_update",
+        "description": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TopicResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Topics"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTopicInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["topics:write"]
+      }
+    },
+    "/topics/{id}/archive": {
+      "post": {
+        "operationId": "Topics_archive",
+        "description": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TopicResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Topics"],
+        "x-effect": "change",
+        "x-required-scopes": ["topics:write"]
+      }
+    },
+    "/topics/{id}/unarchive": {
+      "post": {
+        "operationId": "Topics_unarchive",
+        "description": "Restore an archived resource",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TopicResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Topics"],
+        "x-effect": "change",
+        "x-required-scopes": ["topics:write"]
+      }
+    },
     "/tracking-domains": {
       "get": {
         "operationId": "TrackingDomains_list",
@@ -13022,7 +13696,7 @@
     "/unsubscribes": {
       "post": {
         "operationId": "Unsubscribes_create",
-        "description": "Record that a destination unsubscribed from a sending source (default\n`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by an\nAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connection\nrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`\none and counts no second unsubscribe. Lifting a Suppression is not available through the API.",
+        "description": "Record that a destination unsubscribed from a sending source, for an opt-out that reached you\nby any route. On `email` the request names the `sendingSource` the person left: `broadcasts`,\nan Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything`\nand may be left out. Idempotent. An opt-out recorded by an\nAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connection\nrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`\none and counts no second unsubscribe. Lifting a Suppression is not available through the API.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -13251,7 +13925,7 @@
     "/unsubscribes/lift": {
       "post": {
         "operationId": "Unsubscribes_lift",
-        "description": "Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own\naccount page. The body is create's: the Channel (`email` only; another is refused), the address\nand the Sending source, which is lifted alone (lifting `broadcasts` leaves an `everything` opt-out\nstanding). It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409\n`unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success\nthat lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no\nConfirmation: a Workspace that requires confirmed opt-in still needs one for an address that left\neverything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a\nBroadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of\nconsent observations (ADR 0154) at the time of the call. It is not an MCP tool.",
+        "description": "Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own\naccount page. The body names the Channel (`email` only), the address and the Sending source\n(`broadcasts` if omitted). The lift only applies to that source. For example, lifting\n`broadcasts` leaves an `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409\n`unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success\nthat lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no\nConfirmation: a Workspace that requires confirmed opt-in still needs one for an address that left\neverything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a\nBroadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of\nconsent observations (ADR 0154) at the time of the call. It is not an MCP tool.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -14762,6 +15436,15 @@
           }
         }
       },
+      "TopicResourceKey": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "WebhookResourceKey": {
         "name": "id",
         "in": "path",
@@ -14965,6 +15648,8 @@
           "events:write",
           "segments:read",
           "segments:write",
+          "topics:read",
+          "topics:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -15835,6 +16520,11 @@
           "tag.create",
           "tag.update",
           "tag.delete",
+          "topic.create",
+          "topic.update",
+          "topic.delete",
+          "topic.archive",
+          "topic.unarchive",
           "tracking_domain.create",
           "tracking_domain.update",
           "tracking_domain.delete",
@@ -16849,6 +17539,7 @@
               {
                 "id": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
                 "name": "Welcome",
+                "topicId": null,
                 "activityState": "active",
                 "live": {
                   "number": 1,
@@ -16939,6 +17630,43 @@
           }
         },
         "description": "How many times a Notify step was skipped, by reason"
+      },
+      "AutomationOptOutFigures": {
+        "type": "object",
+        "required": ["stepId", "done", "skippedTotal", "skipped"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Record opt-out step's id, the same in every version"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited"
+          },
+          "skippedTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step skipped, the sum of `skipped`"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/AutomationOptOutSkippedCounts",
+            "description": "The skips by reason"
+          }
+        },
+        "description": "What one Record opt-out step did in the current period, over every version that had it"
+      },
+      "AutomationOptOutSkippedCounts": {
+        "type": "object",
+        "required": ["noDestination"],
+        "properties": {
+          "noDestination": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out"
+          }
+        },
+        "description": "How many times a Record opt-out step was skipped, by reason"
       },
       "AutomationPath": {
         "type": "object",
@@ -17099,6 +17827,7 @@
           "enrollSteps",
           "setFieldSteps",
           "notifySteps",
+          "optOutSteps",
           "splits"
         ],
         "properties": {
@@ -17176,6 +17905,13 @@
               "$ref": "#/components/schemas/AutomationNotifyFigures"
             },
             "description": "Each Notify step by its Step id, summed over every version that had it: the Enrollments whose\nNotice it queued and those it skipped, by reason, counted in the current period on the moment\nthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any\nEnrollment left in the period."
+          },
+          "optOutSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationOptOutFigures"
+            },
+            "description": "Each Record opt-out step by its Step id, summed over every version that had it: the Enrollments\nwhose Contact it opted out, or found opted out already, and those it skipped, by reason,\ncounted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step id\norder: one entry per Record opt-out step any Enrollment left in the period."
           },
           "splits": {
             "type": "array",
@@ -17302,6 +18038,7 @@
             "enrollSteps": [],
             "setFieldSteps": [],
             "notifySteps": [],
+            "optOutSteps": [],
             "splits": []
           }
         ]
@@ -17316,6 +18053,7 @@
         "required": [
           "id",
           "name",
+          "topicId",
           "activityState",
           "live",
           "draft",
@@ -17332,6 +18070,17 @@
           "name": {
             "type": "string",
             "description": "Automation name"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent."
           },
           "activityState": {
             "$ref": "#/components/schemas/AutomationActivityState",
@@ -17393,6 +18142,7 @@
           {
             "id": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
             "name": "Welcome",
+            "topicId": null,
             "activityState": "active",
             "live": {
               "number": 1,
@@ -17772,6 +18522,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStep"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStep"
           }
         ],
         "discriminator": {
@@ -17791,7 +18544,8 @@
             "wait_for_event": "#/components/schemas/WaitForEventStep",
             "enroll": "#/components/schemas/EnrollStep",
             "set_field": "#/components/schemas/SetFieldStep",
-            "notify": "#/components/schemas/NotifyStep"
+            "notify": "#/components/schemas/NotifyStep",
+            "record_opt_out": "#/components/schemas/RecordOptOutStep"
           }
         },
         "description": "One Step of an automation, by `type`"
@@ -17906,6 +18660,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStepInput"
           }
         ],
         "discriminator": {
@@ -17925,7 +18682,8 @@
             "wait_for_event": "#/components/schemas/WaitForEventStepInput",
             "enroll": "#/components/schemas/EnrollStepInput",
             "set_field": "#/components/schemas/SetFieldStepInput",
-            "notify": "#/components/schemas/NotifyStepInput"
+            "notify": "#/components/schemas/NotifyStepInput",
+            "record_opt_out": "#/components/schemas/RecordOptOutStepInput"
           }
         },
         "description": "One Step of an automation, by `type`, as a request writes it. A field of another kind is refused."
@@ -19128,6 +19886,7 @@
                 "name": "Spring sale",
                 "channel": "email",
                 "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+                "topicId": null,
                 "sendState": "sent",
                 "schedule": {
                   "kind": "moment",
@@ -19786,6 +20545,7 @@
           "name",
           "channel",
           "segmentId",
+          "topicId",
           "sendState",
           "schedule",
           "sentAt",
@@ -19820,6 +20580,17 @@
               }
             ],
             "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content."
           },
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
@@ -19914,6 +20685,7 @@
             "name": "Spring sale",
             "channel": "email",
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+            "topicId": null,
             "sendState": "sent",
             "schedule": {
               "kind": "moment",
@@ -20376,7 +21148,7 @@
       },
       "CarriedSourceWebhookData": {
         "type": "object",
-        "required": ["kind", "automationId"],
+        "required": ["kind", "automationId", "topicId"],
         "properties": {
           "kind": {
             "$ref": "#/components/schemas/SendingSourceKind"
@@ -20391,6 +21163,17 @@
               }
             ],
             "description": "The Automation of an `automation` source; null on every other kind"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic of a `topic` source; null on every other kind"
           }
         },
         "description": "A Sending source whose Unsubscribe was carried"
@@ -21072,6 +21855,21 @@
         },
         "description": "The data of `contact.consent_superseded`"
       },
+      "ConsentTopic": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Topic"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          }
+        },
+        "description": "A Topic the consent read names, archived or not"
+      },
       "ContactAttribute": {
         "type": "string",
         "enum": [
@@ -21148,7 +21946,7 @@
       },
       "ContactConsent": {
         "type": "object",
-        "required": ["channels", "automations", "broadcasts"],
+        "required": ["channels", "automations", "broadcasts", "topics"],
         "properties": {
           "channels": {
             "type": "array",
@@ -21170,6 +21968,13 @@
               "$ref": "#/components/schemas/ConsentBroadcast"
             },
             "description": "Every Broadcast a message of the read names, by id"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentTopic"
+            },
+            "description": "Every Topic a Sending source of the read names, by id, with the name it has now"
           }
         },
         "description": "A Contact's consent on every Channel it has, or had, a Destination on",
@@ -21195,7 +22000,8 @@
               }
             ],
             "automations": [],
-            "broadcasts": []
+            "broadcasts": [],
+            "topics": []
           }
         ]
       },
@@ -23228,6 +24034,17 @@
           "name": {
             "$ref": "#/components/schemas/Name"
           },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given."
+          },
           "trigger": {
             "$ref": "#/components/schemas/AutomationTriggerInput",
             "description": "What enrolls a contact"
@@ -23290,6 +24107,17 @@
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400."
           },
           "integrationId": {
             "anyOf": [
@@ -23547,6 +24375,17 @@
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400."
           },
           "integrationId": {
             "anyOf": [
@@ -24085,6 +24924,17 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
           },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400."
+          },
           "integrationId": {
             "anyOf": [
               {
@@ -24184,6 +25034,17 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400."
           },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400."
+          },
           "integrationId": {
             "anyOf": [
               {
@@ -24269,6 +25130,23 @@
             "purpose": "marketing",
             "subject": "Welcome, {{ firstName }}",
             "previewText": "Here is how to get started"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "CreateTopicInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The name a person reads when they leave the topic; unique among the workspace's topics that are not archived"
+          }
+        },
+        "description": "Request body for creating a topic",
+        "examples": [
+          {
+            "name": "Promotions"
           }
         ],
         "additionalProperties": false
@@ -24362,7 +25240,7 @@
           },
           "sendingSource": {
             "$ref": "#/components/schemas/SendingSourceInput",
-            "description": "The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel"
+            "description": "The sending source to opt out of: `broadcasts`, an Automation or a Topic of the Workspace, archived or not, or `everything` (leave entirely). On a Topic, `sendingSource` is `{ \"kind\": \"topic\", \"topicId\": \"…\" }`. Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel"
           }
         },
         "description": "Request body for recording an unsubscribe",
@@ -25653,6 +26531,7 @@
           "name",
           "content",
           "segmentId",
+          "topicId",
           "sendState",
           "schedule",
           "sentAt",
@@ -25690,6 +26569,17 @@
               }
             ],
             "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content."
           },
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
@@ -25791,6 +26681,7 @@
               ]
             },
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+            "topicId": null,
             "sendState": "draft",
             "schedule": null,
             "sentAt": null,
@@ -26487,7 +27378,7 @@
             "description": "How the person unsubscribed, on `email.unsubscribed`; null on every other event"
           }
         },
-        "description": "The data of `email.sent`, `email.opened`, `email.clicked` and `email.unsubscribed`"
+        "description": "The data of `email.sent`, `email.opened` and `email.clicked`, which `email.unsubscribed` extends"
       },
       "EmailOpenedWebhookEvent": {
         "type": "object",
@@ -26541,7 +27432,15 @@
       },
       "EmailResubscribedWebhookData": {
         "type": "object",
-        "required": ["contactId", "email", "source", "automationId", "via", "observedAt"],
+        "required": [
+          "contactId",
+          "email",
+          "source",
+          "automationId",
+          "topicId",
+          "via",
+          "observedAt"
+        ],
         "properties": {
           "contactId": {
             "$ref": "#/components/schemas/EntityId"
@@ -26563,6 +27462,17 @@
               }
             ],
             "description": "The Automation of an `automation` source; null on every other kind"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic of a `topic` source; null on every other kind"
           },
           "via": {
             "type": "string",
@@ -26843,6 +27753,184 @@
         "description": "A Step that sends an email, as a request writes it",
         "additionalProperties": false
       },
+      "EmailUnsubscribedWebhookData": {
+        "type": "object",
+        "required": [
+          "observedAt",
+          "contactId",
+          "email",
+          "broadcastId",
+          "automationId",
+          "automationStep",
+          "outboundMessageId",
+          "providerMessageId",
+          "url",
+          "machine",
+          "surface",
+          "sendingSource",
+          "sendingDomain",
+          "captured",
+          "via",
+          "topicId"
+        ],
+        "properties": {
+          "observedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the provider or the tracker observed it; null when it was not observed apart from the event"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "type": "string",
+            "description": "The address the email went to"
+          },
+          "broadcastId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Broadcast the email came from; null for any other email"
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation the email came from; null for any other email"
+          },
+          "automationStep": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebhookAutomationStep"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation message's version and Step; null for any other email"
+          },
+          "outboundMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Message the event is about"
+          },
+          "providerMessageId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The provider's id of the message"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The link of a click; null for any other event"
+          },
+          "machine": {
+            "type": "boolean",
+            "description": "Whether software, not the person, opened or clicked"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The surface that sent the email"
+          },
+          "sendingSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SendingSourceKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The kind of the Sending source the email was sent under"
+          },
+          "sendingDomain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Sending domain the email was sent from"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Whether the email went to a sender that delivers nowhere outside (a Test inbox)"
+          },
+          "via": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptOutVia"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the person unsubscribed, on `email.unsubscribed`; null on every other event"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic of a `topic` Sending source; null on every other kind"
+          }
+        },
+        "description": "The data of `email.unsubscribed`: an email's data, which names the Topic when the address left one (ADR 0276). `sendingSource` is then `topic`, and `broadcastId` and `automationId` go on naming the message whose link was used, when there was one"
+      },
       "EmailUnsubscribedWebhookEvent": {
         "type": "object",
         "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
@@ -26887,7 +27975,7 @@
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
           },
           "data": {
-            "$ref": "#/components/schemas/EmailEngagementWebhookData",
+            "$ref": "#/components/schemas/EmailUnsubscribedWebhookData",
             "description": "What happened, shaped by `type`"
           }
         },
@@ -28294,6 +29382,8 @@
           "events:write",
           "segments:read",
           "segments:write",
+          "topics:read",
+          "topics:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -28341,6 +29431,12 @@
           },
           {
             "scope": "segments:write"
+          },
+          {
+            "scope": "topics:read"
+          },
+          {
+            "scope": "topics:write"
           },
           {
             "scope": "broadcasts:read"
@@ -30633,9 +31729,10 @@
           "manual",
           "api",
           "imported",
-          "address_change"
+          "address_change",
+          "action"
         ],
-        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)"
+        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)"
       },
       "OptOutsCarriedWebhookData": {
         "type": "object",
@@ -31061,6 +32158,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStep"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStep"
           }
         ],
         "discriminator": {
@@ -31080,6 +32180,7 @@
             "enroll": "#/components/schemas/EnrollStep",
             "set_field": "#/components/schemas/SetFieldStep",
             "notify": "#/components/schemas/NotifyStep",
+            "record_opt_out": "#/components/schemas/RecordOptOutStep",
             "branch": "#/components/schemas/BranchStep"
           }
         },
@@ -31132,6 +32233,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStepInput"
           }
         ],
         "discriminator": {
@@ -31151,6 +32255,7 @@
             "enroll": "#/components/schemas/EnrollStepInput",
             "set_field": "#/components/schemas/SetFieldStepInput",
             "notify": "#/components/schemas/NotifyStepInput",
+            "record_opt_out": "#/components/schemas/RecordOptOutStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }
         },
@@ -31444,7 +32549,8 @@
           "unverified_from",
           "confirmation_email_required",
           "unsubscribe_not_liftable",
-          "image_storage_not_configured"
+          "image_storage_not_configured",
+          "topic_fixed"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
@@ -31563,6 +32669,10 @@
           },
           {
             "code": "unsubscribe_not_liftable",
+            "status": 409
+          },
+          {
+            "code": "topic_fixed",
             "status": 409
           }
         ]
@@ -31918,6 +33028,92 @@
           }
         ]
       },
+      "RecordOptOutAction": {
+        "type": "object",
+        "required": ["type", "channel", "sendingSource"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSource",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule."
+      },
+      "RecordOptOutActionInput": {
+        "type": "object",
+        "required": ["type", "channel", "sendingSource"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSourceInput",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.",
+        "additionalProperties": false
+      },
+      "RecordOptOutStep": {
+        "type": "object",
+        "required": ["id", "type", "channel", "sendingSource"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSource",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out."
+      },
+      "RecordOptOutStepInput": {
+        "type": "object",
+        "required": ["type", "channel", "sendingSource"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSourceInput",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.",
+        "additionalProperties": false
+      },
       "RecordedEngagementTrackingConsent": {
         "type": "object",
         "required": ["id", "outcome", "consent"],
@@ -32236,6 +33432,9 @@
           },
           {
             "$ref": "#/components/schemas/SetFieldAction"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutAction"
           }
         ],
         "discriminator": {
@@ -32246,7 +33445,8 @@
             "enroll": "#/components/schemas/EnrollAction",
             "http": "#/components/schemas/HttpAction",
             "notify": "#/components/schemas/NotifyAction",
-            "set_field": "#/components/schemas/SetFieldAction"
+            "set_field": "#/components/schemas/SetFieldAction",
+            "record_opt_out": "#/components/schemas/RecordOptOutAction"
           }
         },
         "description": "One Action of a Rule, run in order when the Rule fires, by `type`"
@@ -32271,6 +33471,9 @@
           },
           {
             "$ref": "#/components/schemas/SetFieldActionInput"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutActionInput"
           }
         ],
         "discriminator": {
@@ -32281,7 +33484,8 @@
             "enroll": "#/components/schemas/EnrollActionInput",
             "http": "#/components/schemas/HttpActionInput",
             "notify": "#/components/schemas/NotifyActionInput",
-            "set_field": "#/components/schemas/SetFieldActionInput"
+            "set_field": "#/components/schemas/SetFieldActionInput",
+            "record_opt_out": "#/components/schemas/RecordOptOutActionInput"
           }
         },
         "description": "One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused."
@@ -32313,7 +33517,15 @@
       },
       "RuleActionType": {
         "type": "string",
-        "enum": ["apply_tag", "remove_tag", "enroll", "http", "notify", "set_field"],
+        "enum": [
+          "apply_tag",
+          "remove_tag",
+          "enroll",
+          "http",
+          "notify",
+          "set_field",
+          "record_opt_out"
+        ],
         "description": "Kind of Rule action"
       },
       "RuleActivityState": {
@@ -33819,9 +35031,13 @@
           "automationId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The Automation of an `automation` source; absent on every other kind"
+          },
+          "topicId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Topic of a `topic` source; absent on every other kind"
           }
         },
-        "description": "A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id"
+        "description": "A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id"
       },
       "SendingSourceInput": {
         "type": "object",
@@ -33833,6 +35049,10 @@
           "automationId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The Automation of an `automation` source; absent on every other kind"
+          },
+          "topicId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Topic of a `topic` source; absent on every other kind"
           }
         },
         "description": "A Sending source a request names (ADR 0148)",
@@ -33840,7 +35060,8 @@
       },
       "SendingSourceKind": {
         "type": "string",
-        "enum": ["everything", "broadcasts", "automation"]
+        "enum": ["everything", "broadcasts", "automation", "topic"],
+        "description": "What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)"
       },
       "SendingWindow": {
         "type": "object",
@@ -34879,6 +36100,7 @@
           "name",
           "content",
           "segmentId",
+          "topicId",
           "sendState",
           "schedule",
           "sentAt",
@@ -34916,6 +36138,17 @@
               }
             ],
             "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content."
           },
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
@@ -34990,6 +36223,7 @@
               "linkTracking": true
             },
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+            "topicId": null,
             "sendState": "draft",
             "schedule": null,
             "sentAt": null,
@@ -36241,6 +37475,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStep"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStep"
           }
         ],
         "discriminator": {
@@ -36259,6 +37496,7 @@
             "enroll": "#/components/schemas/EnrollStep",
             "set_field": "#/components/schemas/SetFieldStep",
             "notify": "#/components/schemas/NotifyStep",
+            "record_opt_out": "#/components/schemas/RecordOptOutStep",
             "split": "#/components/schemas/SplitStep",
             "branch": "#/components/schemas/BranchStep"
           }
@@ -36312,6 +37550,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStepInput"
           }
         ],
         "discriminator": {
@@ -36330,6 +37571,7 @@
             "enroll": "#/components/schemas/EnrollStepInput",
             "set_field": "#/components/schemas/SetFieldStepInput",
             "notify": "#/components/schemas/NotifyStepInput",
+            "record_opt_out": "#/components/schemas/RecordOptOutStepInput",
             "split": "#/components/schemas/SplitStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }
@@ -36939,6 +38181,7 @@
           "name",
           "content",
           "segmentId",
+          "topicId",
           "sendState",
           "schedule",
           "sentAt",
@@ -36976,6 +38219,17 @@
               }
             ],
             "description": "Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content."
           },
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
@@ -37058,6 +38312,7 @@
               "unsubscribeButton": null
             },
             "segmentId": "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+            "topicId": null,
             "sendState": "draft",
             "schedule": null,
             "sentAt": null,
@@ -38185,6 +39440,93 @@
         ],
         "description": "Scopes only an API token can hold, never an OAuth grant"
       },
+      "TopicList": {
+        "type": "object",
+        "required": ["items", "nextCursor"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopicResource"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as `cursor` for the next page; null on the last page"
+          }
+        },
+        "description": "A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "top_01HZX8P1Q2R3S4T5V6W7X8Y9Z0",
+                "name": "Promotions",
+                "archivedAt": null,
+                "revision": 1,
+                "createdAt": "2026-03-14T09:30:00Z",
+                "updatedAt": "2026-03-14T09:30:00Z"
+              }
+            ],
+            "nextCursor": null
+          }
+        ]
+      },
+      "TopicResource": {
+        "type": "object",
+        "required": ["id", "name", "archivedAt", "revision", "createdAt", "updatedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name a person reads when they leave the topic"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the topic was archived; null while it is kept"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "Topic resource: a subject a person can leave as a whole, named for the people who read it (ADR 0276)",
+        "examples": [
+          {
+            "id": "top_01HZX8P1Q2R3S4T5V6W7X8Y9Z0",
+            "name": "Promotions",
+            "archivedAt": null,
+            "revision": 1,
+            "createdAt": "2026-03-14T09:30:00Z",
+            "updatedAt": "2026-03-14T09:30:00Z"
+          }
+        ]
+      },
       "TrackingDomainList": {
         "type": "object",
         "required": ["items"],
@@ -38620,6 +39962,17 @@
           "name": {
             "$ref": "#/components/schemas/Name"
           },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given."
+          },
           "trigger": {
             "$ref": "#/components/schemas/AutomationTriggerInput",
             "description": "What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and\nEnrollment key with it, and omitted keeps it"
@@ -38665,6 +40018,17 @@
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept."
           },
           "integrationId": {
             "anyOf": [
@@ -38886,6 +40250,17 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not."
           },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept."
+          },
           "integrationId": {
             "anyOf": [
               {
@@ -39073,6 +40448,17 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not."
           },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept."
+          },
           "integrationId": {
             "anyOf": [
               {
@@ -39118,6 +40504,17 @@
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept."
           },
           "integrationId": {
             "anyOf": [
@@ -39179,6 +40576,22 @@
         "examples": [
           {
             "subject": "Welcome aboard, {{ firstName }}"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "UpdateTopicInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The name a person reads when they leave the topic; unique among the workspace's topics that are not archived"
+          }
+        },
+        "description": "Request body for renaming a topic",
+        "examples": [
+          {
+            "name": "Offers and promotions"
           }
         ],
         "additionalProperties": false

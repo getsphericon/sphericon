@@ -188,7 +188,7 @@ function OptOutTable({
   }
   const records = optOuts.map((optOut) => ({
     ...optOut,
-    id: `${optOut.sendingSource.kind}:${optOut.sendingSource.automationId ?? ''}`,
+    id: `${optOut.sendingSource.kind}:${optOut.sendingSource.automationId ?? optOut.sendingSource.topicId ?? ''}`,
   }))
   return (
     <Stack gap="xs">
