@@ -31,7 +31,7 @@ func TestBroadcastToImportedContactsIsDelivered(t *testing.T) {
 	assert.Contains(t, msg.HTML, env.BaseURL+"/e/c/", "links go through the click tracker")
 	assert.NotContains(t, msg.HTML, `href="https://example.com/start"`, "the destination is not linked directly")
 	assert.Contains(t, msg.HTML, env.BaseURL+"/e/o/", "the open pixel is added")
-	assert.Contains(t, msg.HTML, "unsubscribe</a>", "the unsubscribe footer is added")
+	assert.Contains(t, msg.HTML, "unsubscribe or change your preferences</a>", "the unsubscribe footer is added")
 
 	unsub := msg.Header("List-Unsubscribe")
 	require.NotEmpty(t, unsub, "a Broadcast carries List-Unsubscribe")
@@ -107,7 +107,7 @@ func TestBroadcastWrittenInTheEditorIsDelivered(t *testing.T) {
 	assert.Contains(t, msg.HTML, env.BaseURL+"/e/c/", "the button's link goes through the click tracker")
 	assert.NotContains(t, msg.HTML, `href="https://example.com/news"`)
 	assert.Contains(t, msg.HTML, env.BaseURL+"/e/o/", "the open pixel is added")
-	assert.Contains(t, msg.HTML, "unsubscribe</a>", "the unsubscribe footer is added")
+	assert.Contains(t, msg.HTML, "unsubscribe or change your preferences</a>", "the unsubscribe footer is added")
 	assert.Regexp(t, "(?s)1 E2E Street.*<br>.*12345.*Testville.*<br>.*Deutschland", msg.HTML, "the country is named in its own language")
 }
 

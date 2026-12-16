@@ -1,0 +1,36 @@
+id: destination-proof-is-verified
+snapshots:
+  "func bypass() destinationproof.Proof {\n  return destinationproof.IssueFreshDestinationProof(workspaceID, channel, destination)\n}\n":
+    labels:
+      - source: destinationproof.IssueFreshDestinationProof
+        style: primary
+        start: 48
+        end: 91
+      - source: IssueFreshDestinationProof
+        style: secondary
+        start: 65
+        end: 91
+  "package bypass\nimport . \"github.com/getsphericon/sphericon/internal/kernel/destinationproof\"\n":
+    labels:
+      - source: . "github.com/getsphericon/sphericon/internal/kernel/destinationproof"
+        style: primary
+        start: 22
+        end: 92
+      - source: '.'
+        style: secondary
+        start: 22
+        end: 23
+      - source: '"github.com/getsphericon/sphericon/internal/kernel/destinationproof"'
+        style: secondary
+        start: 24
+        end: 92
+  "var issue = destinationproof.IssueFreshDestinationProof\n":
+    labels:
+      - source: destinationproof.IssueFreshDestinationProof
+        style: primary
+        start: 12
+        end: 55
+      - source: IssueFreshDestinationProof
+        style: secondary
+        start: 29
+        end: 55

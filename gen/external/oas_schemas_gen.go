@@ -5337,6 +5337,8 @@ type AutomationResource struct {
 	// The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the
 	// automation was sent.
 	TopicId NilEntityId `json:"topicId"`
+	// The name recipients see on their Preference page, or null when unset.
+	PublicName NilName `json:"publicName"`
 	// Whether it acts: active enrolls Contacts, inactive enrolls nobody.
 	ActivityState AutomationActivityState `json:"activityState"`
 	// What it does now: the version new enrollments begin on; null until first published.
@@ -5370,6 +5372,11 @@ func (s *AutomationResource) GetName() string {
 // GetTopicId returns the value of TopicId.
 func (s *AutomationResource) GetTopicId() NilEntityId {
 	return s.TopicId
+}
+
+// GetPublicName returns the value of PublicName.
+func (s *AutomationResource) GetPublicName() NilName {
+	return s.PublicName
 }
 
 // GetActivityState returns the value of ActivityState.
@@ -5425,6 +5432,11 @@ func (s *AutomationResource) SetName(val string) {
 // SetTopicId sets the value of TopicId.
 func (s *AutomationResource) SetTopicId(val NilEntityId) {
 	s.TopicId = val
+}
+
+// SetPublicName sets the value of PublicName.
+func (s *AutomationResource) SetPublicName(val NilName) {
+	s.PublicName = val
 }
 
 // SetActivityState sets the value of ActivityState.
@@ -16184,6 +16196,8 @@ type CreateAutomationInput struct {
 	// in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is
 	// none, and a topic can be added later. An archived topic cannot be given.
 	TopicId OptNilEntityId `json:"topicId"`
+	// The name recipients see on their Preference page. Required at Publish if a version sends.
+	PublicName OptName `json:"publicName"`
 	// What enrolls a contact.
 	Trigger AutomationTriggerInput `json:"trigger"`
 	// The Event matchers that end an active enrollment early. They may share an action with the trigger,
@@ -16204,6 +16218,11 @@ func (s *CreateAutomationInput) GetName() Name {
 // GetTopicId returns the value of TopicId.
 func (s *CreateAutomationInput) GetTopicId() OptNilEntityId {
 	return s.TopicId
+}
+
+// GetPublicName returns the value of PublicName.
+func (s *CreateAutomationInput) GetPublicName() OptName {
+	return s.PublicName
 }
 
 // GetTrigger returns the value of Trigger.
@@ -16234,6 +16253,11 @@ func (s *CreateAutomationInput) SetName(val Name) {
 // SetTopicId sets the value of TopicId.
 func (s *CreateAutomationInput) SetTopicId(val OptNilEntityId) {
 	s.TopicId = val
+}
+
+// SetPublicName sets the value of PublicName.
+func (s *CreateAutomationInput) SetPublicName(val OptName) {
+	s.PublicName = val
 }
 
 // SetTrigger sets the value of Trigger.
@@ -33345,6 +33369,72 @@ func (o NilMailboxProvider) Ptr() *MailboxProvider {
 	return &v
 }
 
+// NewNilName returns new NilName with value set to v.
+func NewNilName(v Name) NilName {
+	return NilName{
+		Value: v,
+	}
+}
+
+// NilName is nullable Name.
+type NilName struct {
+	Value Name
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilName) SetTo(v Name) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilName) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilName) SetToNull() {
+	o.Null = true
+	var v Name
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilName) Get() (v Name, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilName) Or(d Name) Name {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilNameFromPtr returns new NilName with value set to *v.
+//
+// A nil v is null.
+func NewNilNameFromPtr(v *Name) NilName {
+	if v == nil {
+		return NilName{
+			Null: true,
+		}
+	}
+	return NewNilName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilName) Ptr() *Name {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilOpenCount returns new NilOpenCount with value set to v.
 func NewNilOpenCount(v OpenCount) NilOpenCount {
 	return NilOpenCount{
@@ -39602,6 +39692,97 @@ func NewOptNilMaxPerSecondFromPtr(v *MaxPerSecond) OptNilMaxPerSecond {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilMaxPerSecond) Ptr() *MaxPerSecond {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilName returns new OptNilName with value set to v.
+func NewOptNilName(v Name) OptNilName {
+	return OptNilName{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilName is optional nullable Name.
+type OptNilName struct {
+	Value Name
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilName was set.
+func (o OptNilName) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilName) Reset() {
+	var v Name
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilName) SetTo(v Name) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilName) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilName) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v Name
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilName) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilName) Get() (v Name, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilName) Or(d Name) Name {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilNameFromPtr returns new OptNilName with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilName for a value omitted from the payload.
+func NewOptNilNameFromPtr(v *Name) OptNilName {
+	if v == nil {
+		return OptNilName{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilName) Ptr() *Name {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -59779,6 +59960,9 @@ type UpdateAutomationInput struct {
 	// and a new automation is the way. Adding one to an automation with none is always allowed, a Test
 	// send does not count as a message sent, and an archived topic cannot be given.
 	TopicId OptNilEntityId `json:"topicId"`
+	// The name recipients see on their Preference page. Changes at once. Null clears it when the live
+	// version has no Send step.
+	PublicName OptNilName `json:"publicName"`
 	// What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and Enrollment key
 	// with it, and omitted keeps it.
 	Trigger OptAutomationTriggerInput `json:"trigger"`
@@ -59798,6 +59982,11 @@ func (s *UpdateAutomationInput) GetName() OptName {
 // GetTopicId returns the value of TopicId.
 func (s *UpdateAutomationInput) GetTopicId() OptNilEntityId {
 	return s.TopicId
+}
+
+// GetPublicName returns the value of PublicName.
+func (s *UpdateAutomationInput) GetPublicName() OptNilName {
+	return s.PublicName
 }
 
 // GetTrigger returns the value of Trigger.
@@ -59828,6 +60017,11 @@ func (s *UpdateAutomationInput) SetName(val OptName) {
 // SetTopicId sets the value of TopicId.
 func (s *UpdateAutomationInput) SetTopicId(val OptNilEntityId) {
 	s.TopicId = val
+}
+
+// SetPublicName sets the value of PublicName.
+func (s *UpdateAutomationInput) SetPublicName(val OptNilName) {
+	s.PublicName = val
 }
 
 // SetTrigger sets the value of Trigger.

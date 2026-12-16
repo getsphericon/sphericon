@@ -406,6 +406,11 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		return []layer{suppressed}
 	case ModeConfirmationByWorkspace:
 		return []layer{suppressed, everything}
+	case ModePreference:
+		if channel == channels.Telegram {
+			return []layer{suppressed, everything}
+		}
+		return []layer{suppressed}
 	case ModeMarketing:
 	}
 	out := make([]layer, 0, 5)

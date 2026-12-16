@@ -377,6 +377,11 @@ func PublicInvitationsLookup(token string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/invitations/{token}").Link(token)
 }
 
+// PublicPreferencesRead is the link of GET /site/preferences/{token} (SitePublicPreferences_read).
+func PublicPreferencesRead(token string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/preferences/{token}").Link(token)
+}
+
 // RuleFiringsList is the link of GET /site/workspaces/{workspaceId}/rules/{ruleId}/firings (SiteRuleFirings_list).
 func RuleFiringsList(workspaceId, ruleId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/rules/{ruleId}/firings").Link(workspaceId, ruleId)

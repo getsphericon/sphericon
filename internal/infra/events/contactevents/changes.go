@@ -105,7 +105,7 @@ func (e *TelegramReceived) Project() events.Projection {
 	}
 }
 
-// TelegramUnsubscribed is a Contact's Channel-wide Telegram opt-out (telegram.unsubscribed), recorded
+// TelegramUnsubscribed is a Contact's Telegram opt-out (telegram.unsubscribed), recorded
 // with the opt-out in one transaction. Via says how, IntegrationID names the bot it came through (a
 // link's, the bot its message went out through), and the Broadcast or Automation of the message a
 // button was pressed on is named when it resolves.
@@ -118,6 +118,7 @@ type TelegramUnsubscribed struct {
 	Destination   string `json:"destination"`
 	IntegrationID int64  `json:"integrationId,omitempty"`
 	Via           string `json:"via"`
+	Scope         string `json:"scope,omitempty"`
 	BroadcastID   int64  `json:"broadcastId,omitempty"`
 	AutomationID  int64  `json:"automationId,omitempty"`
 	DedupID       string `json:"dedupId,omitempty"`
@@ -130,6 +131,7 @@ func (e *TelegramUnsubscribed) EventID() string  { return e.DedupID }
 func (e *TelegramUnsubscribed) Project() events.Projection {
 	props := map[string]any{"via": e.Via, events.DestinationProperty: e.Destination}
 	events.SetNonZero(props, "integrationId", e.IntegrationID)
+	events.SetNonZero(props, events.OptOutScopeProperty, e.Scope)
 	events.SetNonZero(props, "broadcastId", e.BroadcastID)
 	events.SetNonZero(props, "automationId", e.AutomationID)
 	return events.Projection{

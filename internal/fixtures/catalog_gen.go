@@ -239,6 +239,10 @@ const (
 	AutomationBouncedDemoName = "Bounced demo"
 	// AutomationBouncedDemoVersionID is from fixtures/automation_versions.
 	AutomationBouncedDemoVersionID = 903500
+	// AutomationBrightpathWelcomeSeriesID is from fixtures/automations.
+	AutomationBrightpathWelcomeSeriesID = 20001
+	// AutomationBrightpathWelcomeSeriesName is from fixtures/automations.
+	AutomationBrightpathWelcomeSeriesName = "Welcome series"
 	// AutomationBrokenOptOutID is from fixtures/automations.
 	AutomationBrokenOptOutID = 950013
 	// AutomationBrokenOptOutName is from fixtures/automations.
@@ -3065,6 +3069,14 @@ const (
 	BrandKitSqConfirmerID = 974030
 	// BrightpathCollectKey is from fixtures/workspaces.
 	BrightpathCollectKey = "omck_test_brightpath_collect_key"
+	// BrightpathContactAmaraEmail is from fixtures/contacts.
+	BrightpathContactAmaraEmail = "amara.diallo@proseware.example"
+	// BrightpathContactAmaraID is from fixtures/contacts.
+	BrightpathContactAmaraID = 20007
+	// BrightpathContactLucasEmail is from fixtures/contacts.
+	BrightpathContactLucasEmail = "lucas.ferreira@tailspin.example"
+	// BrightpathContactLucasID is from fixtures/contacts.
+	BrightpathContactLucasID = 20004
 	// BrightpathContactSofiaEmail is from fixtures/contacts.
 	BrightpathContactSofiaEmail = "sofia.marino@northwind.example"
 	// BrightpathContactSofiaID is from fixtures/contacts.

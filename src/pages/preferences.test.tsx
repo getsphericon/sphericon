@@ -1,0 +1,322 @@
+import { HttpResponse } from 'msw'
+import { expect, test } from 'vitest'
+
+import {
+  handleSitePublicPreferencesGrantTracking,
+  handleSitePublicPreferencesOptOut,
+  handleSitePublicPreferencesRead,
+  handleSitePublicPreferencesRefuseTracking,
+  handleSitePublicPreferencesRequestConfirmation,
+  handleSitePublicPreferencesRequestFreshLink,
+  handleSitePublicPreferencesReturnToSource,
+} from '../generated/site/msw.gen.ts'
+import type { SitePreferencePage, SitePreferenceOptOutInput } from '../generated/site/types.gen.ts'
+import { Route } from '../routes/preferences.tsx'
+import { expectAccessible } from '../test/expectAccessible.ts'
+import { hex } from '../test/payloads.ts'
+import { problem } from '../test/problem.ts'
+import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { routeMount, withSearch } from '../test/routeMount.ts'
+import { worker } from '../test/worker.ts'
+import { PreferencesPage } from './preferences.tsx'
+
+const automation = { kind: 'automation', automationId: '1' } as const
+const broadcasts = { kind: 'broadcasts' } as const
+const everything = { kind: 'everything' } as const
+const page: SitePreferencePage = {
+  test: false,
+  workspaceName: 'Acme',
+  brand: {
+    accentColor: hex('1a73e8'),
+    textColor: hex('202124'),
+    backgroundColor: hex('fff8ef'),
+    bodyFont: 'Arial, sans-serif',
+    buttonTextColor: hex('ffffff'),
+    buttonRadius: 4,
+    logoUrl: 'https://example.com/acme.png',
+  },
+  channel: 'email',
+  destination: { label: 'a***@example.com' },
+  firstAction: automation,
+  sources: [
+    { source: broadcasts, state: 'receiving' },
+    { source: automation, publicName: 'Weekly tips', state: 'receiving' },
+    { source: everything, state: 'receiving' },
+  ],
+  hasContact: true,
+  widening: 'unavailable',
+}
+
+const mount = withSearch(routeMount(Route), { token: 'preference-link' })
+
+test('tracking choices update the recipient’s consent inline', async () => {
+  let tracking: NonNullable<SitePreferencePage['tracking']> = {
+    state: 'default',
+    effective: 'track',
+    grant: 'direct',
+  }
+  const requests: string[] = []
+  worker.use(
+    handleSitePublicPreferencesRead(() => HttpResponse.json({ ...page, sources: [], tracking })),
+    handleSitePublicPreferencesRefuseTracking(({ params }) => {
+      requests.push(params.token)
+      tracking = { ...tracking, state: 'denied', effective: 'dont_track' }
+      return HttpResponse.json({ test: false })
+    }),
+    handleSitePublicPreferencesGrantTracking(({ params }) => {
+      requests.push(params.token)
+      tracking = { ...tracking, state: 'granted', effective: 'track' }
+      return HttpResponse.json({ test: false })
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await screen.getByRole('button', { name: 'Refuse tracking' }).click()
+  await expect
+    .element(screen.getByRole('status'))
+    .toHaveTextContent('This sender cannot track whether you open a message or click a link.')
+  await screen.getByRole('button', { name: 'Allow tracking' }).click()
+  await expect
+    .element(screen.getByRole('status'))
+    .toHaveTextContent('This sender can track whether you open a message or click a link.')
+  expect(requests).toEqual(['preference-link', 'preference-link'])
+})
+
+test('an older SMS link offers no tracking grant action', async () => {
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({
+        ...page,
+        channel: 'sms',
+        sources: [],
+        tracking: { state: 'denied', effective: 'dont_track', grant: 'unavailable' },
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect.element(screen.getByText('Open and click tracking')).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Allow tracking' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Send me a new link' }))
+    .not.toBeInTheDocument()
+})
+
+test('an older email link offers a fresh link to grant tracking', async () => {
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({
+        ...page,
+        sources: [],
+        tracking: { state: 'denied', effective: 'dont_track', grant: 'fresh_link' },
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect.element(screen.getByRole('button', { name: 'Send me a new link' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Allow tracking' }))
+    .not.toBeInTheDocument()
+})
+
+test('the message source comes first and each press saves that selection inline', async () => {
+  const selections: SitePreferenceOptOutInput[] = []
+  let sources = page.sources
+  worker.use(
+    handleSitePublicPreferencesRead(() => HttpResponse.json({ ...page, sources })),
+    handleSitePublicPreferencesOptOut(async ({ request }) => {
+      selections.push(await request.json())
+      sources = [
+        { source: broadcasts, state: 'receiving' },
+        { source: automation, publicName: 'Weekly tips', state: 'opted_out' },
+        { source: everything, state: 'receiving' },
+      ]
+      return HttpResponse.json({ test: false })
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  const action = screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' })
+  await expect
+    .element(screen.getByRole('button').first())
+    .toHaveAccessibleName('Unsubscribe from Weekly tips')
+  await expect.element(screen.getByText('a***@example.com')).toBeVisible()
+  await expect
+    .element(screen.getByAltText(''))
+    .toHaveAttribute('src', 'https://example.com/acme.png')
+  await expectAccessible()
+  await action.click()
+  await expect.element(screen.getByText('Weekly tips · Opted out')).toBeVisible()
+  expect(selections).toEqual([{ source: automation }])
+})
+
+test('a recent link returns to one stopped source and restores its unsubscribe action', async () => {
+  let choice: SitePreferencePage['sources'][number] = {
+    source: automation,
+    publicName: 'Weekly tips',
+    state: 'opted_out',
+  }
+  const selections: SitePreferenceOptOutInput[] = []
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({
+        ...page,
+        widening: 'direct',
+        sources: [choice],
+      }),
+    ),
+    handleSitePublicPreferencesReturnToSource(async ({ request }) => {
+      selections.push(await request.json())
+      choice = { ...choice, state: 'receiving' }
+      return HttpResponse.json({ test: false })
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Return to Weekly tips' }).click()
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
+    .toBeVisible()
+  expect(selections).toEqual([{ source: automation }])
+})
+
+test('an older link asks for a new link and acknowledges the request', async () => {
+  const requested: string[] = []
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({
+        ...page,
+        widening: 'fresh_link',
+        sources: [{ source: automation, publicName: 'Weekly tips', state: 'opted_out' }],
+      }),
+    ),
+    handleSitePublicPreferencesRequestFreshLink(({ params }) => {
+      requested.push(params.token)
+      return HttpResponse.json({ test: false }, { status: 202 })
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await screen.getByRole('button', { name: 'Send me a new link' }).click()
+  await expect.element(screen.getByText('Check for a new link from this sender.')).toBeVisible()
+  expect(requested).toEqual(['preference-link'])
+})
+
+test('an older email link with no sender still offers opt-out', async () => {
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({ ...page, wideningReason: 'no_sender' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByText('The sender cannot send a new link at the moment.'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Send me a new link' }))
+    .not.toBeInTheDocument()
+})
+
+test.each([
+  ['sms', 'start_keyword', 'Text START to the number to receive messages again.'],
+  ['telegram', 'bot_start', 'Send /start to the bot to receive messages again.'],
+] as const)('%s shows how to undo a Channel stop', async (channel, channelStop, text) => {
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({ ...page, channel, channelStop, firstAction: everything }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect.element(screen.getByText(text)).toBeVisible()
+})
+
+test('a suppressed Destination shows only a neutral delivery message', async () => {
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({ ...page, hasContact: false, wideningReason: 'cannot_deliver' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByText('The sender cannot deliver to this address at the moment.'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
+    .toBeVisible()
+})
+
+test('a test link shows the test result without recipient details', async () => {
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({
+        test: true,
+        workspaceName: page.workspaceName,
+        brand: page.brand,
+        sources: [],
+        hasContact: false,
+        widening: 'unavailable',
+      }),
+    ),
+    handleSitePublicPreferencesOptOut(() => HttpResponse.json({ test: true })),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect.element(screen.getByText('This is a test link.')).toBeVisible()
+  await screen.getByRole('button', { name: 'Test unsubscribe' }).click()
+  await expect.element(screen.getByText('Nothing was changed.')).toBeVisible()
+})
+
+test('a refused token shows the invalid link page', async () => {
+  worker.use(handleSitePublicPreferencesRead(() => problem(400, { code: 'invalid_reference' })))
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('heading', { name: 'Invalid preference link' }))
+    .toBeVisible()
+})
+
+test('the email everything choice can return directly using fresh proof', async () => {
+  const stoppedChoice = { source: everything, state: 'opted_out', widening: 'direct' } as const
+  let choice: SitePreferencePage['sources'][number] = stoppedChoice
+  const selections: SitePreferenceOptOutInput[] = []
+  worker.use(
+    handleSitePublicPreferencesRead(() => HttpResponse.json({ ...page, sources: [choice] })),
+    handleSitePublicPreferencesReturnToSource(async ({ request }) => {
+      selections.push(await request.json())
+      choice = { source: everything, state: 'receiving' }
+      return HttpResponse.json({ test: false })
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await screen.getByRole('button', { name: 'Return to Everything' }).click()
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Everything' }))
+    .toBeVisible()
+  expect(selections).toEqual([{ source: everything }])
+})
+
+test('an older email link offers confirmation to return from everything', async () => {
+  const requested: string[] = []
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({
+        ...page,
+        widening: 'fresh_link',
+        sources: [
+          { source: broadcasts, state: 'opted_out' },
+          { source: everything, state: 'opted_out', widening: 'confirmation_request' },
+        ],
+      }),
+    ),
+    handleSitePublicPreferencesRequestConfirmation(({ params }) => {
+      requested.push(params.token)
+      return HttpResponse.json({ test: false }, { status: 202 })
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect.element(screen.getByRole('button', { name: 'Send me a new link' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Send me a confirmation email' }).click()
+  await expect
+    .element(screen.getByText('Check your inbox for a confirmation email from this sender.'))
+    .toBeVisible()
+  expect(requested).toEqual(['preference-link'])
+})

@@ -17,11 +17,13 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -307,7 +309,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	token := unsubscribeLink.FindStringSubmatch(text)[1]
 
 	// test writes: following the link in the sent text is the operation under test: it must opt the chat out of broadcasts on Telegram only
-	_, err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
 	require.NoError(t, err)
 
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(benChat)).OnlyX(ctx)
@@ -315,6 +317,28 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	assert.Equal(t, sendingsource.KindBroadcasts, optOut.SendingSource)
 	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"broadcastId": id, "via": events.UnsubscribedByLink})
 	assert.Equal(t, strconv.Itoa(fixtures.ContactLacunaBenID), fmt.Sprint(unsubscribed.Data["contactId"]))
+	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
+	counted := figuresOf(t, env, id)
+	assert.Equal(t, 1, counted.Unsubscribed)
+
+	// test writes: returning to Broadcasts from the message must leave its recorded statistic intact.
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesReturnToSource(ctx, &siteapi.SitePreferenceReturnInput{
+		Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts},
+	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
+	after := figuresOf(t, env, id)
+	assert.Equal(t, counted.Unsubscribed, after.Unsubscribed)
+
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(ctx, env.DB.Scoped(fixtures.LacunaID), fixtures.ContactLacunaBenID)
+	require.NoError(t, err)
+	channel, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
+	require.True(t, ok)
+	history, ok := lo.Find(channel.History, func(h contactconsent.DestinationHistory) bool { return lo.FromPtr(h.Destination) == benChat })
+	require.True(t, ok)
+	assert.ElementsMatch(t, []string{"opted_out:broadcasts", "returned:broadcasts"}, lo.Map(history.Entries, func(entry contactconsent.HistoryEntry, _ int) string {
+		return string(entry.Kind) + ":" + lo.FromPtr(entry.SendingSource).String()
+	}))
 }
 
 // A bot whose token Telegram refuses holds the Broadcast with provider_refused: the recipient waits

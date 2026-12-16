@@ -17,9 +17,8 @@ replacing only the seams `Container` names (`do.Override`) and setting the rest 
 config. A new dependency is a provider there, never a constructor call in a handler, the
 server package, the job client (`jobs.NewClient` takes its modules in `jobs.Deps`) or the
 harness. No domain module or handler sees the container: `samber/do` is
-imported by `internal/app`, the harness and `internal/kernel/cleanup` (its shutdown report) only
-(easement fails an import of it in the core, a surface or `ee/`; `internal/kernel/cleanup` carries
-the one suppression).
+imported by `internal/app` and the test harness only. The app also reports container shutdown
+failures. Easement refuses container imports in the core, a surface or `ee/`.
 
 ## HTTP routing
 

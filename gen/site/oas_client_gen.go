@@ -1306,14 +1306,48 @@ type Invoker interface {
 	//
 	// GET /invitations/{token}
 	SitePublicInvitationsLookup(ctx context.Context, params SitePublicInvitationsLookupParams) (*SiteInvitationLookupResult, error)
-	// SitePublicUnsubscribesPerform invokes SitePublicUnsubscribes_perform operation.
+	// SitePublicPreferencesGrantTracking invokes SitePublicPreferences_grantTracking operation.
 	//
-	// Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-	// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
-	// Preview is a test link: it records nothing and the result says `test`.
+	// Grant Engagement tracking for the Destination with fresh proof.
 	//
-	// POST /unsubscribes/{token}
-	SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (*SiteUnsubscribeResult, error)
+	// POST /preferences/{token}/tracking-grants
+	SitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesOptOut invokes SitePublicPreferences_optOut operation.
+	//
+	// Opt out of one listed source. An SMS opt-out stops the entire Channel.
+	//
+	// POST /preferences/{token}/opt-outs
+	SitePublicPreferencesOptOut(ctx context.Context, request *SitePreferenceOptOutInput, params SitePublicPreferencesOptOutParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesRead invokes SitePublicPreferences_read operation.
+	//
+	// Read the recipient's preferences (ADR 0121). Reading never changes consent.
+	//
+	// GET /preferences/{token}
+	SitePublicPreferencesRead(ctx context.Context, params SitePublicPreferencesReadParams) (*SitePreferencePage, error)
+	// SitePublicPreferencesRefuseTracking invokes SitePublicPreferences_refuseTracking operation.
+	//
+	// Refuse Engagement tracking for the Destination from a link of any age.
+	//
+	// POST /preferences/{token}/tracking-refusals
+	SitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesRequestConfirmation invokes SitePublicPreferences_requestConfirmation operation.
+	//
+	// Request a confirmation email to return from everything using an older link.
+	//
+	// POST /preferences/{token}/confirmation-requests
+	SitePublicPreferencesRequestConfirmation(ctx context.Context, params SitePublicPreferencesRequestConfirmationParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesRequestFreshLink invokes SitePublicPreferences_requestFreshLink operation.
+	//
+	// Request a fresh Preference page link. The response is the same whether a message is sent.
+	//
+	// POST /preferences/{token}/fresh-links
+	SitePublicPreferencesRequestFreshLink(ctx context.Context, params SitePublicPreferencesRequestFreshLinkParams) (*SitePreferenceResult, error)
+	// SitePublicPreferencesReturnToSource invokes SitePublicPreferences_returnToSource operation.
+	//
+	// Return to a source on email or Telegram, or from everything on email, using fresh proof.
+	//
+	// POST /preferences/{token}/returns
+	SitePublicPreferencesReturnToSource(ctx context.Context, request *SitePreferenceReturnInput, params SitePublicPreferencesReturnToSourceParams) (*SitePreferenceResult, error)
 	// SiteRuleFiringsList invokes SiteRuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first.
@@ -26833,23 +26867,21 @@ func (c *Client) sendSitePublicInvitationsLookup(ctx context.Context, params Sit
 	return result, nil
 }
 
-// SitePublicUnsubscribesPerform invokes SitePublicUnsubscribes_perform operation.
+// SitePublicPreferencesGrantTracking invokes SitePublicPreferences_grantTracking operation.
 //
-// Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
-// Preview is a test link: it records nothing and the result says `test`.
+// Grant Engagement tracking for the Destination with fresh proof.
 //
-// POST /unsubscribes/{token}
-func (c *Client) SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (*SiteUnsubscribeResult, error) {
-	res, err := c.sendSitePublicUnsubscribesPerform(ctx, params)
+// POST /preferences/{token}/tracking-grants
+func (c *Client) SitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesGrantTracking(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (res *SiteUnsubscribeResult, err error) {
+func (c *Client) sendSitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams) (res *SitePreferenceResult, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SitePublicUnsubscribes_perform"),
+		otelogen.OperationID("SitePublicPreferences_grantTracking"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/unsubscribes/{token}"),
+		semconv.URLTemplateKey.String("/preferences/{token}/tracking-grants"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -26865,7 +26897,7 @@ func (c *Client) sendSitePublicUnsubscribesPerform(ctx context.Context, params S
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicUnsubscribesPerformOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesGrantTrackingOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -26882,8 +26914,8 @@ func (c *Client) sendSitePublicUnsubscribesPerform(ctx context.Context, params S
 
 	stage = "BuildURL"
 	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/unsubscribes/"
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
 	{
 		// Encode "token" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
@@ -26902,6 +26934,7 @@ func (c *Client) sendSitePublicUnsubscribesPerform(ctx context.Context, params S
 		}
 		pathParts[1] = encoded
 	}
+	pathParts[2] = "/tracking-grants"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -26925,7 +26958,606 @@ func (c *Client) sendSitePublicUnsubscribesPerform(ctx context.Context, params S
 	}()
 
 	stage = "DecodeResponse"
-	result, err := decodeSitePublicUnsubscribesPerformResponse(resp)
+	result, err := decodeSitePublicPreferencesGrantTrackingResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesOptOut invokes SitePublicPreferences_optOut operation.
+//
+// Opt out of one listed source. An SMS opt-out stops the entire Channel.
+//
+// POST /preferences/{token}/opt-outs
+func (c *Client) SitePublicPreferencesOptOut(ctx context.Context, request *SitePreferenceOptOutInput, params SitePublicPreferencesOptOutParams) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesOptOut(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesOptOut(ctx context.Context, request *SitePreferenceOptOutInput, params SitePublicPreferencesOptOutParams) (res *SitePreferenceResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_optOut"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preferences/{token}/opt-outs"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesOptOutOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/opt-outs"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSitePublicPreferencesOptOutRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesOptOutResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesRead invokes SitePublicPreferences_read operation.
+//
+// Read the recipient's preferences (ADR 0121). Reading never changes consent.
+//
+// GET /preferences/{token}
+func (c *Client) SitePublicPreferencesRead(ctx context.Context, params SitePublicPreferencesReadParams) (*SitePreferencePage, error) {
+	res, err := c.sendSitePublicPreferencesRead(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesRead(ctx context.Context, params SitePublicPreferencesReadParams) (res *SitePreferencePage, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_read"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/preferences/{token}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesReadOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [2]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesReadResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesRefuseTracking invokes SitePublicPreferences_refuseTracking operation.
+//
+// Refuse Engagement tracking for the Destination from a link of any age.
+//
+// POST /preferences/{token}/tracking-refusals
+func (c *Client) SitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesRefuseTracking(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams) (res *SitePreferenceResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_refuseTracking"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preferences/{token}/tracking-refusals"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesRefuseTrackingOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/tracking-refusals"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesRefuseTrackingResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesRequestConfirmation invokes SitePublicPreferences_requestConfirmation operation.
+//
+// Request a confirmation email to return from everything using an older link.
+//
+// POST /preferences/{token}/confirmation-requests
+func (c *Client) SitePublicPreferencesRequestConfirmation(ctx context.Context, params SitePublicPreferencesRequestConfirmationParams) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesRequestConfirmation(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesRequestConfirmation(ctx context.Context, params SitePublicPreferencesRequestConfirmationParams) (res *SitePreferenceResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_requestConfirmation"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preferences/{token}/confirmation-requests"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesRequestConfirmationOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/confirmation-requests"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesRequestConfirmationResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesRequestFreshLink invokes SitePublicPreferences_requestFreshLink operation.
+//
+// Request a fresh Preference page link. The response is the same whether a message is sent.
+//
+// POST /preferences/{token}/fresh-links
+func (c *Client) SitePublicPreferencesRequestFreshLink(ctx context.Context, params SitePublicPreferencesRequestFreshLinkParams) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesRequestFreshLink(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesRequestFreshLink(ctx context.Context, params SitePublicPreferencesRequestFreshLinkParams) (res *SitePreferenceResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_requestFreshLink"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preferences/{token}/fresh-links"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesRequestFreshLinkOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/fresh-links"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesRequestFreshLinkResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SitePublicPreferencesReturnToSource invokes SitePublicPreferences_returnToSource operation.
+//
+// Return to a source on email or Telegram, or from everything on email, using fresh proof.
+//
+// POST /preferences/{token}/returns
+func (c *Client) SitePublicPreferencesReturnToSource(ctx context.Context, request *SitePreferenceReturnInput, params SitePublicPreferencesReturnToSourceParams) (*SitePreferenceResult, error) {
+	res, err := c.sendSitePublicPreferencesReturnToSource(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSitePublicPreferencesReturnToSource(ctx context.Context, request *SitePreferenceReturnInput, params SitePublicPreferencesReturnToSourceParams) (res *SitePreferenceResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SitePublicPreferences_returnToSource"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preferences/{token}/returns"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SitePublicPreferencesReturnToSourceOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/preferences/"
+	{
+		// Encode "token" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "token",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.Token))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/returns"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSitePublicPreferencesReturnToSourceRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSitePublicPreferencesReturnToSourceResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

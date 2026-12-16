@@ -4,12 +4,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -20,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// An email link for a Topic records the Topic opt-out, and its confirmation page names the Topic.
+// An email link for a Topic records the Topic opt-out, and the Preference page names the Topic.
 
 func inTopic(t *testing.T, env *testhelper.TestEnv, topicID int64, automationIDs ...int64) {
 	t.Helper()
@@ -60,11 +62,11 @@ func TestAOneClickOptOutOfATopicKeepsEnrollmentsActive(t *testing.T) {
 	}
 }
 
-func TestTheConfirmationPageOfATopicLinkSaysItsNameAndTheLinkOfNoTopicDoesNot(t *testing.T) {
+func TestThePreferencePageOfATopicLinkSaysItsNameAndTheLinkOfNoTopicDoesNot(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
-	pageOf := func(source sendingsource.Source) url.Values {
+	pageOf := func(source sendingsource.Source) *siteapi.SitePreferencePage {
 		req := httptest.NewRequestWithContext(ctx, http.MethodGet, unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 			Channel: channels.Email, Source: source, Destination: alice.Email.String(), WorkspaceID: fixtures.AcmeID, ContactID: alice.ID,
 		}), nil)
@@ -72,11 +74,28 @@ func TestTheConfirmationPageOfATopicLinkSaysItsNameAndTheLinkOfNoTopicDoesNot(t 
 		require.Equal(t, http.StatusSeeOther, resp.Code)
 		loc, err := url.Parse(resp.Header().Get("Location"))
 		require.NoError(t, err)
-		return loc.Query()
+		require.Equal(t, "/preferences", loc.Path)
+		page, err := env.SiteAnonymous(t).SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: loc.Query().Get("token")})
+		require.NoError(t, err)
+		return page
 	}
 
-	topic := pageOf(sendingsource.Topic(fixtures.TopicPromotionsID))
-	assert.Equal(t, fixtures.TopicPromotionsName, topic.Get("topic"))
-	assert.NotEmpty(t, topic.Get("all"), "everything stays one click further")
-	assert.Empty(t, pageOf(sendingsource.Automation(fixtures.AutomationTagOnEngagementID)).Get("topic"))
+	page := pageOf(sendingsource.Topic(fixtures.TopicPromotionsID))
+	topic := siteapi.SendingSource{
+		Kind:    siteapi.SendingSourceKindTopic,
+		TopicId: siteapi.NewOptEntityId(siteapi.EntityId(strconv.FormatInt(fixtures.TopicPromotionsID, 10))),
+	}
+	assert.Equal(t, siteapi.NewOptSendingSource(topic), page.FirstAction)
+	assert.Contains(t, page.Sources, siteapi.SitePreferenceSource{
+		Source: topic, PublicName: siteapi.NewOptString(fixtures.TopicPromotionsName),
+		State: siteapi.SitePreferenceSourceStateReceiving,
+	})
+	assert.Contains(t, page.Sources, siteapi.SitePreferenceSource{
+		Source: siteapi.SendingSource{Kind: siteapi.SendingSourceKindEverything},
+		State:  siteapi.SitePreferenceSourceStateReceiving,
+	}, "the broader opt-out is a separate choice")
+	other := pageOf(sendingsource.Automation(fixtures.AutomationTagOnEngagementID))
+	for _, choice := range other.Sources {
+		assert.NotEqual(t, siteapi.SendingSourceKindTopic, choice.Source.Kind)
+	}
 }

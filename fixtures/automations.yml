@@ -9,6 +9,7 @@
 - id: 100 # fixture: AutomationWelcomeSeries
   revision: 1
   name: Welcome series
+  public_name: Welcome messages
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 90}}'
@@ -16,6 +17,7 @@
 - id: 101 # fixture: AutomationCourseCompletion
   revision: 1
   name: Course completion congrats
+  public_name: Course completion congratulations
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 75}}'
@@ -23,6 +25,7 @@
 - id: 102 # fixture: AutomationWinBack
   revision: 1
   name: Win-back lapsed learners
+  public_name: Learning reminders
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
@@ -31,6 +34,7 @@
 - id: 103 # fixture: AutomationHoldDemo
   revision: 1
   name: Hold demo
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
@@ -57,6 +61,7 @@
 - id: 106 # fixture: AutomationOnboardingDrip
   revision: 1
   name: Onboarding drip
+  public_name: Getting started
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
@@ -75,6 +80,7 @@
 - id: 108 # fixture: AutomationPaymentRecovery
   revision: 1
   name: Payment recovery
+  public_name: Payment reminders
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -166,6 +172,7 @@
 - id: 5560 # fixture: AutomationJobsGreeting
   revision: 1
   name: Jobs greeting
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -174,6 +181,7 @@
 - id: 5561 # fixture: AutomationJobsSingleEmail
   revision: 1
   name: Jobs single email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -182,6 +190,7 @@
 - id: 5562 # fixture: AutomationJobsWaitFirst
   revision: 1
   name: Jobs wait first
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -191,6 +200,7 @@
 - id: 5563 # fixture: AutomationJobsBranches
   revision: 1
   name: Jobs step outcomes
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -199,6 +209,7 @@
 - id: 5564 # fixture: AutomationJobsEditable
   revision: 1
   name: Jobs editable
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -216,6 +227,7 @@
 - id: 5566 # fixture: AutomationJobsGreetingInactive
   revision: 1
   name: Jobs greeting inactive
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -247,6 +259,7 @@
 - id: 5568 # fixture: AutomationJobsEmailsThenTag
   revision: 1
   name: Jobs emails then tag
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -266,6 +279,7 @@
 - id: 5591 # fixture: AutomationJobsWaitUntil
   revision: 1
   name: Jobs wait until
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -276,6 +290,7 @@
 - id: 5592 # fixture: AutomationJobsWaitUntilDate
   revision: 1
   name: Jobs wait until a date
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -285,6 +300,7 @@
 - id: 5593 # fixture: AutomationJobsWaitUntilBirthday
   revision: 1
   name: Jobs wait until the birthday
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -295,15 +311,17 @@
 - id: 5570 # fixture: AutomationOnOpen
   revision: 1
   name: On open
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
 
 # --- Brightpath (workspace 20): demo workspace behind the screenshots on getsphericon.com ---
-- id: 20001
+- id: 20001 # fixture: AutomationBrightpathWelcomeSeries
   revision: 1
   name: 'Welcome series'
+  public_name: Welcome messages
   activity_state: 'active'
   workspace_id: 20
   created_at: '{{hoursAgo 2400}}'
@@ -311,6 +329,7 @@
 - id: 20002
   revision: 1
   name: 'Trial nudge: pricing questions'
+  public_name: Getting started
   activity_state: 'active'
   workspace_id: 20
   created_at: '{{hoursAgo 1440}}'
@@ -318,6 +337,7 @@
 - id: 20003
   revision: 1
   name: 'Course completion congrats'
+  public_name: Course completion congratulations
   activity_state: 'active'
   workspace_id: 20
   created_at: '{{hoursAgo 1800}}'
@@ -325,6 +345,7 @@
 - id: 20004
   revision: 1
   name: 'Win-back lapsed learners'
+  public_name: Learning reminders
   activity_state: 'active'
   workspace_id: 20
   created_at: '{{hoursAgo 960}}'
@@ -339,6 +360,7 @@
 - id: 20006
   revision: 1
   name: 'Black Friday countdown'
+  public_name: Black Friday offers
   activity_state: 'inactive'
   workspace_id: 20
   created_at: '{{hoursAgo 120}}'
@@ -388,6 +410,7 @@
 - id: 7515 # fixture: AutomationJobsSMSHello
   revision: 1
   name: Jobs sms hello
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -396,6 +419,7 @@
 - id: 7516 # fixture: AutomationJobsSMSHelloAgain
   revision: 1
   name: Jobs sms hello again
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -404,6 +428,7 @@
 - id: 7517 # fixture: AutomationJobsSMSHelloThenTag
   revision: 1
   name: Jobs sms hello then tag
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -412,6 +437,7 @@
 - id: 7518 # fixture: AutomationJobsSMSRendered
   revision: 1
   name: Jobs sms rendered
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -420,6 +446,7 @@
 - id: 7519 # fixture: AutomationJobsSMSHiThenTag
   revision: 1
   name: Jobs sms hi then tag
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -428,6 +455,7 @@
 - id: 7520 # fixture: AutomationJobsSMSBetweenEmails
   revision: 1
   name: Jobs sms between emails
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -436,6 +464,7 @@
 - id: 7521 # fixture: AutomationJobsSMSStopLink
   revision: 1
   name: Jobs sms stop link
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -444,6 +473,7 @@
 - id: 7522 # fixture: AutomationJobsSMSFirstSecond
   revision: 1
   name: Jobs sms first second
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -452,6 +482,7 @@
 - id: 7523 # fixture: AutomationJobsSMSCart
   revision: 1
   name: Jobs sms cart
+  public_name: Cart reminders
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -460,6 +491,7 @@
 - id: 7524 # fixture: AutomationJobsSMSCartUntracked
   revision: 1
   name: Jobs sms cart untracked
+  public_name: Cart reminders
   activity_state: inactive
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -470,6 +502,7 @@
 - id: 7400 # fixture: AutomationMeridianWelcome
   revision: 1
   name: Meridian welcome
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
@@ -478,6 +511,7 @@
 - id: 7401 # fixture: AutomationMeridianViaRelay
   revision: 1
   name: Meridian relay welcome
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
@@ -487,6 +521,7 @@
 - id: 7402 # fixture: AutomationMeridianDraftOnly
   revision: 1
   name: Meridian draft only
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
@@ -494,6 +529,7 @@
 - id: 7403 # fixture: AutomationMeridianNoEmail
   revision: 1
   name: Meridian HTTP and Tags
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
@@ -501,6 +537,7 @@
 - id: 7404 # fixture: AutomationMeridianInactive
   revision: 1
   name: Meridian inactive
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
@@ -508,6 +545,7 @@
 - id: 7405 # fixture: AutomationMeridianArchived
   revision: 1
   name: Meridian archived
+  public_name: Messages about your account
   activity_state: active
   archived_at: '{{daysAgo 1}}'
   workspace_id: 83
@@ -517,6 +555,7 @@
 - id: 7406 # fixture: AutomationMeridianEnrolled
   revision: 1
   name: Meridian enrolled
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
@@ -533,6 +572,7 @@
 - id: 7408 # fixture: AutomationMeridianStopped
   revision: 1
   name: Meridian stopped relay
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 83
   created_at: '2026-01-01 00:00:00'
@@ -688,6 +728,7 @@
 - id: 7742 # fixture: AutomationLacunaSmsCart
   revision: 1
   name: Text the cart
+  public_name: Cart reminders
   activity_state: active
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
@@ -695,6 +736,7 @@
 - id: 7743 # fixture: AutomationLacunaSmsCartUntracked
   revision: 1
   name: Text the cart untracked
+  public_name: Cart reminders
   activity_state: active
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
@@ -705,6 +747,7 @@
 - id: 7744 # fixture: AutomationLacunaSmsCartRevised
   revision: 1
   name: Text the cart, revised
+  public_name: Cart reminders
   activity_state: active
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
@@ -818,6 +861,7 @@
 - id: 22001
   revision: 1
   name: Workshop signup reminder
+  public_name: Workshop reminders
   activity_state: inactive
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
@@ -825,6 +869,7 @@
 - id: 22002
   revision: 1
   name: Welcome to the study club
+  public_name: Study club welcome
   activity_state: inactive
   workspace_id: 20
   created_at: '{{hoursAgo 12}}'
@@ -833,6 +878,7 @@
 - id: 15560 # fixture: AutomationLedger
   revision: 1
   name: Ledger welcome
+  public_name: Welcome messages
   activity_state: inactive
   workspace_id: 1555
   created_at: '2026-01-01 00:00:00'
@@ -849,6 +895,7 @@
 - id: 2233 # fixture: AutomationVantageSplitEmail
   revision: 1
   name: Split welcome
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
@@ -873,6 +920,7 @@
 - id: 25001
   revision: 1
   name: Spring workshop follow-up
+  public_name: Workshop follow-up
   activity_state: inactive
   archived_at: '{{daysAgo 4}}'
   workspace_id: 20
@@ -882,6 +930,7 @@
 - id: 900100 # fixture: AutomationPostlessWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 900100
   created_at: '{{daysAgo 30}}'
@@ -889,6 +938,7 @@
 - id: 900101 # fixture: AutomationPostlessActive
   revision: 1
   name: Active email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 900100
   created_at: '{{daysAgo 10}}'
@@ -896,6 +946,7 @@
 - id: 900300 # fixture: AutomationPostlessSmsOnly
   revision: 1
   name: Text only
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 900300
   created_at: '{{daysAgo 10}}'
@@ -903,6 +954,7 @@
 - id: 900400 # fixture: AutomationLapsedWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 900400
   created_at: '{{daysAgo 30}}'
@@ -910,6 +962,7 @@
 - id: 900401 # fixture: AutomationLapsedActive
   revision: 1
   name: Active email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 900400
   created_at: '{{daysAgo 10}}'
@@ -963,6 +1016,7 @@
 - id: 904000 # fixture: AutomationReachWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 904000
   created_at: '{{daysAgo 30}}'
@@ -970,6 +1024,7 @@
 - id: 904001 # fixture: AutomationReachActive
   revision: 1
   name: Active email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 904000
   created_at: '{{daysAgo 10}}'
@@ -977,6 +1032,7 @@
 - id: 904100 # fixture: AutomationControlledEmailsThenTag
   revision: 1
   name: Controlled emails then tag
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 904100
   created_at: '{{daysAgo 12}}'
@@ -985,6 +1041,7 @@
 - id: 901000 # fixture: AutomationNobotWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 901000
   created_at: '{{daysAgo 30}}'
@@ -992,6 +1049,7 @@
 - id: 901001 # fixture: AutomationNobotActive
   revision: 1
   name: Active email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 901000
   created_at: '{{daysAgo 10}}'
@@ -999,6 +1057,7 @@
 - id: 901002 # fixture: AutomationNobotTelegramJoin
   revision: 1
   name: Telegram join tag
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 901000
   created_at: '{{daysAgo 12}}'
@@ -1007,6 +1066,7 @@
 - id: 902000 # fixture: AutomationFrozenWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 902000
   created_at: '{{daysAgo 30}}'
@@ -1014,6 +1074,7 @@
 - id: 902001 # fixture: AutomationFrozenActive
   revision: 1
   name: Active email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 902000
   created_at: '{{daysAgo 10}}'
@@ -1021,6 +1082,7 @@
 - id: 902100 # fixture: AutomationDoomedWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 902100
   created_at: '{{daysAgo 30}}'
@@ -1028,6 +1090,7 @@
 - id: 902101 # fixture: AutomationDoomedActive
   revision: 1
   name: Active email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 902100
   created_at: '{{daysAgo 10}}'
@@ -1035,6 +1098,7 @@
 - id: 902200 # fixture: AutomationRazedWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 902200
   created_at: '{{daysAgo 30}}'
@@ -1042,6 +1106,7 @@
 - id: 902201 # fixture: AutomationRazedActive
   revision: 1
   name: Active email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 902200
   created_at: '{{daysAgo 10}}'
@@ -1050,6 +1115,7 @@
 - id: 903400 # fixture: AutomationPatientWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 903400
   created_at: '{{daysAgo 30}}'
@@ -1057,6 +1123,7 @@
 - id: 903401 # fixture: AutomationPatientActive
   revision: 1
   name: Active email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 903400
   created_at: '{{daysAgo 10}}'
@@ -1065,6 +1132,7 @@
 - id: 930001 # fixture: AutomationAwaitedThanks
   revision: 1
   name: Thanks for the purchase
+  public_name: Messages about your purchase
   activity_state: active
   activated_at: '{{daysAgo 3}}'
   workspace_id: 938200
@@ -1073,6 +1141,7 @@
 - id: 930002 # fixture: AutomationAwaitedText
   revision: 1
   name: Text after the purchase
+  public_name: Messages about your purchase
   activity_state: active
   activated_at: '{{daysAgo 3}}'
   workspace_id: 938200
@@ -1081,6 +1150,7 @@
 - id: 930003 # fixture: AutomationAwaitedTelegram
   revision: 1
   name: Telegram after the purchase
+  public_name: Messages about your purchase
   activity_state: active
   activated_at: '{{daysAgo 3}}'
   workspace_id: 938200
@@ -1137,6 +1207,7 @@
 - id: 930011 # fixture: AutomationRespondedMail
   revision: 1
   name: Coupon by mail after a wait
+  public_name: Messages about your account
   activity_state: active
   activated_at: '{{daysAgo 3}}'
   workspace_id: 938200
@@ -1145,6 +1216,7 @@
 - id: 930012 # fixture: AutomationRespondedMailAtOnce
   revision: 1
   name: Coupon by mail
+  public_name: Messages about your account
   activity_state: active
   activated_at: '{{daysAgo 3}}'
   workspace_id: 938200
@@ -1401,6 +1473,7 @@
 - id: 930075 # fixture: AutomationWaitsForOpenDraft
   revision: 1
   name: Welcome and wait for the open
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
@@ -1570,6 +1643,7 @@
 - id: 930301 # fixture: AutomationSilencedStopped
   revision: 1
   name: Silenced stopped relay
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 930300
   created_at: '2026-01-01 00:00:00'
@@ -1579,6 +1653,7 @@
 - id: 930501 # fixture: AutomationRestingHeld
   revision: 1
   name: Resting held relay
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 930500
   created_at: '2026-01-01 00:00:00'
@@ -1596,6 +1671,7 @@
 - id: 980030 # fixture: AutomationRetiredRelay
   revision: 1
   name: Retired relay
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 980030
   created_at: '{{daysAgo 12}}'
@@ -1612,6 +1688,7 @@
 - id: 910100 # fixture: AutomationPacedLimitedStep
   revision: 1
   name: LimitedStep
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 910100
   created_at: '{{daysAgo 10}}'
@@ -1619,6 +1696,7 @@
 - id: 910101 # fixture: AutomationPacedPlainStep
   revision: 1
   name: PlainStep
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 910100
   created_at: '{{daysAgo 10}}'
@@ -1626,6 +1704,7 @@
 - id: 910200 # fixture: AutomationCappedStep
   revision: 1
   name: Step
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 910200
   created_at: '{{daysAgo 10}}'
@@ -1633,6 +1712,7 @@
 - id: 910400 # fixture: AutomationGoneRelayDisabled
   revision: 1
   name: RelayDisabled
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 910400
   created_at: '{{daysAgo 10}}'
@@ -1640,6 +1720,7 @@
 - id: 910401 # fixture: AutomationGoneRelayArchived
   revision: 1
   name: RelayArchived
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 910400
   created_at: '{{daysAgo 10}}'
@@ -1721,6 +1802,7 @@
 - id: 947801 # fixture: AutomationHolding
   revision: 1
   name: Hold demo
+  public_name: Messages about your account
   activity_state: active
   activated_at: '{{daysAgo 3}}'
   workspace_id: 947800
@@ -1729,6 +1811,7 @@
 - id: 947901 # fixture: AutomationHistoricWelcome
   revision: 1
   name: Historic welcome
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 947900
   created_at: '2026-01-01 00:00:00'
@@ -1736,6 +1819,7 @@
 - id: 947951 # fixture: AutomationArchivingWelcome
   revision: 1
   name: Archiving welcome
+  public_name: Messages about your account
   activity_state: active
   activated_at: '{{daysAgo 3}}'
   workspace_id: 947950
@@ -1745,6 +1829,7 @@
 - id: 947981 # fixture: AutomationReviewMessages
   revision: 1
   name: Review hosts Messages
+  public_name: Messages about your account
   activity_state: active
   activated_at: '{{daysAgo 3}}'
   workspace_id: 1
@@ -1754,6 +1839,7 @@
 - id: 947982 # fixture: AutomationReviewPublishing
   revision: 1
   name: Review hosts Publishing
+  public_name: Messages about your account
   activity_state: active
   activated_at: '{{daysAgo 3}}'
   workspace_id: 1
@@ -1818,6 +1904,7 @@
 - id: 915006 # fixture: AutomationJbSplitHoldout
   revision: 1
   name: Jb split holdout
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
@@ -1827,6 +1914,7 @@
 - id: 915007 # fixture: AutomationJbSplitFiftyFifty
   revision: 1
   name: Jb split fifty fifty
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
@@ -1836,6 +1924,7 @@
 - id: 915008 # fixture: AutomationJbSplitTwin
   revision: 1
   name: Jb split twin
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
@@ -1855,6 +1944,7 @@
 - id: 915010 # fixture: AutomationJbOpenBranch
   revision: 1
   name: Jb open branch
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
@@ -1865,6 +1955,7 @@
 - id: 915011 # fixture: AutomationJbOpenBranchNeverPassed
   revision: 1
   name: Jb open branch never passed
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
@@ -1874,6 +1965,7 @@
 - id: 915012 # fixture: AutomationJbWaitOpen
   revision: 1
   name: Jb wait open
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
@@ -1883,6 +1975,7 @@
 - id: 915013 # fixture: AutomationJbWaitOpenTagged
   revision: 1
   name: Jb wait open tagged
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
@@ -1892,6 +1985,7 @@
 - id: 915014 # fixture: AutomationJbWaitClick
   revision: 1
   name: Jb wait click
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
@@ -1902,6 +1996,7 @@
 - id: 915015 # fixture: AutomationJbWaitOpenNeverPassed
   revision: 1
   name: Jb wait open never passed
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
@@ -1912,6 +2007,7 @@
 - id: 915016 # fixture: AutomationJbAwaitClickThanks
   revision: 1
   name: Jb await click thanks
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
@@ -1930,6 +2026,7 @@
 - id: 915018 # fixture: AutomationJbAwaitClick
   revision: 1
   name: Jb await click
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928200
   created_at: '{{daysAgo 10}}'
@@ -1939,6 +2036,7 @@
 - id: 915019 # fixture: AutomationJbEntryAgain
   revision: 1
   name: Jb entry again
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
@@ -1948,6 +2046,7 @@
 - id: 915020 # fixture: AutomationJbSmsHello
   revision: 1
   name: Jb sms hello
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
@@ -1957,6 +2056,7 @@
 - id: 915021 # fixture: AutomationJbSmsHelloSee
   revision: 1
   name: Jb sms hello see
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
@@ -2014,6 +2114,7 @@
 - id: 928010 # fixture: AutomationJcDrainedStep
   revision: 1
   name: Step
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928010
   created_at: '{{daysAgo 10}}'
@@ -2023,6 +2124,7 @@
 - id: 928020 # fixture: AutomationJcSmsHelloService
   revision: 1
   name: Jc sms hello service
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
@@ -2032,6 +2134,7 @@
 - id: 928021 # fixture: AutomationJcSmsHiThenTag
   revision: 1
   name: Jc sms hi then tag
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
@@ -2040,6 +2143,7 @@
 - id: 928040 # fixture: AutomationJcWindowAutoHiThenTag
   revision: 1
   name: Jc window auto hi then tag
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928040
   created_at: '{{daysAgo 10}}'
@@ -2090,6 +2194,7 @@
   activity_state: 'active'
   revision: 1
   name: 'Welcome series'
+  public_name: Welcome messages
   workspace_id: 985000
 - id: 985001
   created_at: '{{daysAgo 3}}'
@@ -2203,6 +2308,7 @@
 - id: 938082 # fixture: AutomationOrSmsDraft
   revision: 1
   name: Text through Twilio
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 938080
   created_at: '2026-01-01 00:00:00'
@@ -2211,6 +2317,7 @@
 - id: 938072 # fixture: AutomationPostlessInactive
   revision: 1
   name: Inactive email
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 900100
   created_at: '2026-01-01 00:00:00'
@@ -2219,6 +2326,7 @@
 - id: 928210 # fixture: AutomationJcNoTrackOpenBranch
   revision: 1
   name: Jb open branch
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928210
   created_at: '{{daysAgo 10}}'
@@ -2227,6 +2335,7 @@
 - id: 928211 # fixture: AutomationJcNoTrackWaitOpen
   revision: 1
   name: Jb wait open
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928210
   created_at: '{{daysAgo 10}}'
@@ -2235,6 +2344,7 @@
 - id: 928022 # fixture: AutomationJcSmsHelloAlpha
   revision: 1
   name: Jc sms hello alpha
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928020
   created_at: '{{daysAgo 10}}'
@@ -2243,6 +2353,7 @@
 - id: 928230 # fixture: AutomationJcCapHiThenTag
   revision: 1
   name: Jc cap hi then tag
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 928230
   created_at: '{{daysAgo 10}}'
@@ -2261,6 +2372,7 @@
 - id: 933552 # fixture: AutomationLapsedActiveSecond
   revision: 1
   name: Active email, second
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 900400
   created_at: '{{daysAgo 10}}'
@@ -2269,6 +2381,7 @@
 - id: 933553 # fixture: AutomationOrScenariosDisabledDraft
   revision: 1
   name: Email with a draft through a disabled Integration
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 938200
   created_at: '{{daysAgo 10}}'
@@ -2277,6 +2390,7 @@
 - id: 919000 # fixture: AutomationJtHeld
   revision: 1
   name: Jt held
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919000
   created_at: '{{daysAgo 12}}'
@@ -2286,6 +2400,7 @@
 - id: 919100 # fixture: AutomationJtAttnHeldEmail
   revision: 1
   name: JtAttnHeld email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919100
   created_at: '2026-01-01 00:00:00'
@@ -2297,6 +2412,7 @@
 - id: 919400 # fixture: AutomationJtTelegramOverLimit
   revision: 1
   name: Jt telegram over limit
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
@@ -2304,6 +2420,7 @@
 - id: 919401 # fixture: AutomationJtTelegramCaptionOverLimit
   revision: 1
   name: Jt telegram caption over limit
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
@@ -2311,6 +2428,7 @@
 - id: 919402 # fixture: AutomationJtTelegramErasure
   revision: 1
   name: Jt telegram erasure
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
@@ -2318,6 +2436,7 @@
 - id: 919403 # fixture: AutomationJtTelegramThenEmail
   revision: 1
   name: Jt telegram then email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
@@ -2325,6 +2444,7 @@
 - id: 919404 # fixture: AutomationJtTelegramFromB
   revision: 1
   name: Jt telegram from b
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
@@ -2332,6 +2452,7 @@
 - id: 919405 # fixture: AutomationJtTelegramUnsubscribeButton
   revision: 1
   name: Jt telegram unsubscribe button
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
@@ -2339,6 +2460,7 @@
 - id: 919406 # fixture: AutomationJtTelegramHello
   revision: 1
   name: Jt telegram hello
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
@@ -2346,6 +2468,7 @@
 - id: 919407 # fixture: AutomationJtTelegramEscaped
   revision: 1
   name: Jt telegram escaped
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 919400
   created_at: '{{daysAgo 10}}'
@@ -2354,6 +2477,7 @@
 - id: 919410 # fixture: AutomationJtTelegramJobsHello
   revision: 1
   name: Jt telegram hello
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2361,6 +2485,7 @@
 - id: 919411 # fixture: AutomationJtTelegramJobsHelloAgain
   revision: 1
   name: Jt telegram hello again
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2368,6 +2493,7 @@
 - id: 919412 # fixture: AutomationJtTelegramJobsEscaped
   revision: 1
   name: Jt telegram escaped
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2375,6 +2501,7 @@
 - id: 919413 # fixture: AutomationJtTelegramJobsBetweenEmails
   revision: 1
   name: Jt telegram between emails
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2382,6 +2509,7 @@
 - id: 919414 # fixture: AutomationJtTelegramJobsPhoto
   revision: 1
   name: Jt telegram photo
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2389,6 +2517,7 @@
 - id: 919415 # fixture: AutomationJtTelegramJobsPreviewOff
   revision: 1
   name: Jt telegram preview off
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2396,6 +2525,7 @@
 - id: 919416 # fixture: AutomationJtTelegramJobsUnsubscribeLink
   revision: 1
   name: Jt telegram unsubscribe link
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2403,6 +2533,7 @@
 - id: 919417 # fixture: AutomationJtTelegramJobsWelcomeBack
   revision: 1
   name: Jt telegram welcome back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2410,6 +2541,7 @@
 - id: 919418 # fixture: AutomationJtTelegramJobsStartTag
   revision: 1
   name: Jt telegram start tag
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2417,6 +2549,7 @@
 - id: 919419 # fixture: AutomationJtTelegramJobsStartTagJoin
   revision: 1
   name: Jt telegram start tag join
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2424,6 +2557,7 @@
 - id: 919420 # fixture: AutomationJtTelegramJobsNoTag
   revision: 1
   name: Jt telegram no tag
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2431,6 +2565,7 @@
 - id: 919421 # fixture: AutomationJtTelegramJobsLinkAndButton
   revision: 1
   name: Jt telegram link and button
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2438,6 +2573,7 @@
 - id: 919422 # fixture: AutomationJtTelegramJobsSameURL
   revision: 1
   name: Jt telegram same url
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2445,6 +2581,7 @@
 - id: 919423 # fixture: AutomationJtTelegramJobsOfferAndStop
   revision: 1
   name: Jt telegram offer and stop
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2452,6 +2589,7 @@
 - id: 919424 # fixture: AutomationJtTelegramJobsOffer
   revision: 1
   name: Jt telegram offer
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 919400
   created_at: '{{daysAgo 12}}'
@@ -2469,6 +2607,7 @@
 - id: 913000 # fixture: AutomationJeHeldHello
   revision: 1
   name: Je held hello
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 913000
   created_at: '{{daysAgo 10}}'
@@ -2477,6 +2616,7 @@
 - id: 913010 # fixture: AutomationJeInboxHi
   revision: 1
   name: Je inbox hi
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 913010
   created_at: '{{daysAgo 10}}'
@@ -2493,6 +2633,7 @@
 - id: 913030 # fixture: AutomationJeNewYorkWaitUntilDate
   revision: 1
   name: Je new york wait until a date
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 913030
   created_at: '{{daysAgo 10}}'
@@ -2501,6 +2642,7 @@
 - id: 913031 # fixture: AutomationJeNewYorkWaitUntilBirthday
   revision: 1
   name: Je new york wait until the birthday
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 913030
   created_at: '{{daysAgo 10}}'
@@ -2509,6 +2651,7 @@
 - id: 913040 # fixture: AutomationJeBerlinWaitUntil
   revision: 1
   name: Je berlin wait until
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 913040
   created_at: '{{daysAgo 10}}'
@@ -2518,6 +2661,7 @@
 - id: 913021 # fixture: AutomationJeDatedOnceSplit
   revision: 1
   name: Je dated once split
+  public_name: Messages about your account
   activity_state: active
   activated_at: '2030-03-01 12:00:00+00'
   workspace_id: 913020
@@ -2543,6 +2687,7 @@
 - id: 913050 # fixture: AutomationHoldDemoEnrolled
   revision: 1
   name: Hold demo enrolled
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
@@ -2552,6 +2697,7 @@
 - id: 922000 # fixture: AutomationJlWaitUntil
   revision: 1
   name: Jl wait until
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 922000
   created_at: '{{daysAgo 10}}'
@@ -2561,6 +2707,7 @@
 - id: 922010 # fixture: AutomationJlAwaitClick
   revision: 1
   name: Jl await click
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 922010
   created_at: '{{daysAgo 10}}'
@@ -2570,6 +2717,7 @@
 - id: 922101 # fixture: AutomationJlTgBobThenEmail
   revision: 1
   name: Jl tg bob then email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 922101
   created_at: '{{daysAgo 10}}'
@@ -2578,6 +2726,7 @@
 - id: 922102 # fixture: AutomationJlTgBobUnsubscribeButton
   revision: 1
   name: Jl tg bob unsubscribe button
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 922101
   created_at: '{{daysAgo 10}}'
@@ -2586,6 +2735,7 @@
 - id: 922103 # fixture: AutomationJlTgBobHello
   revision: 1
   name: Jl tg bob hello
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 922101
   created_at: '{{daysAgo 10}}'
@@ -2594,6 +2744,7 @@
 - id: 922110 # fixture: AutomationJlTgBothBotsFromB
   revision: 1
   name: Jl tg both bots from b
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 922110
   created_at: '{{daysAgo 10}}'
@@ -2602,6 +2753,7 @@
 - id: 922130 # fixture: AutomationJlTgTwoChatsHello
   revision: 1
   name: Jl tg two chats hello
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 922130
   created_at: '{{daysAgo 10}}'
@@ -2610,6 +2762,7 @@
 - id: 922140 # fixture: AutomationJlTgVisitorWelcomeBack
   revision: 1
   name: Jl tg visitor welcome back
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 922140
   created_at: '{{daysAgo 10}}'
@@ -2618,6 +2771,7 @@
 - id: 922141 # fixture: AutomationJlTgVisitorHello
   revision: 1
   name: Jl tg visitor hello
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 922140
   created_at: '{{daysAgo 10}}'
@@ -2636,6 +2790,7 @@
 - id: 996100 # fixture: AutomationCartwheelCart
   revision: 1
   name: 'Cartwheel cart'
+  public_name: Cart reminders
   activity_state: 'active'
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
@@ -2643,6 +2798,7 @@
 - id: 996101 # fixture: AutomationCartwheelCartOneUntracked
   revision: 1
   name: 'Cartwheel cart, one untracked'
+  public_name: Cart reminders
   activity_state: 'active'
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
@@ -2650,6 +2806,7 @@
 - id: 996102 # fixture: AutomationCartwheelCartUntracked
   revision: 1
   name: 'Cartwheel cart, untracked'
+  public_name: Cart reminders
   activity_state: 'active'
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
@@ -2657,6 +2814,7 @@
 - id: 996103 # fixture: AutomationCartwheelCartTwoOrders
   revision: 1
   name: 'Cartwheel cart, two orders'
+  public_name: Cart reminders
   activity_state: 'active'
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
@@ -2664,6 +2822,7 @@
 - id: 996104 # fixture: AutomationCartwheelCartRevised
   revision: 1
   name: 'Cartwheel cart, revised'
+  public_name: Cart reminders
   activity_state: 'active'
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
@@ -2671,6 +2830,7 @@
 - id: 996105 # fixture: AutomationCartwheelCartLastWeek
   revision: 1
   name: 'Cartwheel cart, last week'
+  public_name: Cart reminders
   activity_state: 'active'
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
@@ -2678,6 +2838,7 @@
 - id: 996106 # fixture: AutomationCartwheelCartToday
   revision: 1
   name: 'Cartwheel cart, today'
+  public_name: Cart reminders
   activity_state: 'active'
   workspace_id: 996100
   created_at: '2026-01-01 00:00:00'
@@ -2685,6 +2846,7 @@
 - id: 996107 # fixture: AutomationCartwheelBareCart
   revision: 1
   name: 'Cartwheel bare cart'
+  public_name: Cart reminders
   activity_state: 'active'
   workspace_id: 996101
   created_at: '2026-01-01 00:00:00'
@@ -2737,6 +2899,7 @@
 - id: 1010000 # fixture: AutomationJobsGreetingSteps
   revision: 1
   name: Jobs greeting steps
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -2744,6 +2907,7 @@
 - id: 1010001 # fixture: AutomationJobsSingleEmailBob
   revision: 1
   name: Jobs single email for Bob
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -2752,6 +2916,7 @@
 - id: 1010002 # fixture: AutomationJbSplitKept
   revision: 2
   name: Jb split kept
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 10}}'
@@ -2760,6 +2925,7 @@
 - id: 1010007 # fixture: AutomationJobsWelcomeLeo
   revision: 1
   name: Welcome series for Leo
+  public_name: Welcome messages
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 90}}'
@@ -2768,6 +2934,7 @@
 - id: 1020000 # fixture: AutomationTcSingleEmail
   revision: 1
   name: Tc single email
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1020000
   created_at: '{{daysAgo 12}}'
@@ -2776,6 +2943,7 @@
 - id: 1020001 # fixture: AutomationPgRecovery
   revision: 1
   name: Pg recovery
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1020002
   created_at: '{{daysAgo 12}}'
@@ -2784,6 +2952,7 @@
 - id: 1020002 # fixture: AutomationTcWaitFirst
   revision: 1
   name: Tc wait first
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1020000
   created_at: '{{daysAgo 12}}'
@@ -2830,6 +2999,7 @@
 - id: 1100060 # fixture: AutomationJeDatedYearlySplit
   revision: 1
   name: Je dated yearly split
+  public_name: Messages about your account
   activity_state: active
   activated_at: '2030-03-01 12:00:00+00'
   workspace_id: 913020
@@ -2840,6 +3010,7 @@
 - id: 1101100 # fixture: AutomationJeGreetingDrafted
   revision: 1
   name: Jobs greeting with a draft
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -2942,6 +3113,7 @@
 - id: 903500 # fixture: AutomationBouncedDemo
   revision: 1
   name: Bounced demo
+  public_name: Messages about your account
   activity_state: active
   workspace_id: 903500
   created_at: '{{daysAgo 10}}'
@@ -2960,6 +3132,7 @@
 - id: 900500 # fixture: AutomationUnstatedWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 900500
   created_at: '{{daysAgo 30}}'
@@ -2967,6 +3140,7 @@
 - id: 900501 # fixture: AutomationUnstatedInactive
   revision: 1
   name: Inactive email
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 900500
   created_at: '2026-01-01 00:00:00'
@@ -2975,6 +3149,7 @@
 - id: 900600 # fixture: AutomationUnstatedConfirmingWinBack
   revision: 1
   name: Win-back
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 900600
   created_at: '{{daysAgo 30}}'
@@ -2982,6 +3157,7 @@
 - id: 900601 # fixture: AutomationUnstatedConfirmingInactive
   revision: 1
   name: Inactive email
+  public_name: Messages about your account
   activity_state: inactive
   workspace_id: 900600
   created_at: '2026-01-01 00:00:00'
@@ -2989,6 +3165,7 @@
 - id: 900800
   workspace_id: 900800
   name: PriorArming greeting
+  public_name: Messages about your account
   revision: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2996,6 +3173,7 @@
 - id: 900810
   workspace_id: 900810
   name: DraftArming greeting
+  public_name: Messages about your account
   revision: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

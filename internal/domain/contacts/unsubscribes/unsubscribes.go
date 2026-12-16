@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -426,12 +427,21 @@ func (m *Module) LiftSMS(ctx context.Context, s *ent.Scoped, number string, at c
 	return admitted, err
 }
 
+// LiftEmailInput identifies an email return from the opt-out of everything.
+type LiftEmailInput struct {
+	Address string
+	At      consentstamps.Occurrence
+}
+
 // LiftEmail lifts the opt-out of everything of an email address: the person confirmed a fresh
 // confirmation link, which occurred at the given time (ADR 0013). A per-source opt-out stays. It reports whether an opt-out was
 // lifted: none to lift, or a return older than the address's opt-out state (the person left after
 // it, ADR 0154), lifts nothing. The return's Event is the caller's to publish.
-func (m *Module) LiftEmail(ctx context.Context, s *ent.Scoped, address string, at consentstamps.Occurrence) (bool, error) {
-	admitted, n, err := m.liftEverything(ctx, s, channels.Email, address, at)
+func (m *Module) LiftEmail(ctx context.Context, s *ent.Scoped, in LiftEmailInput, proof destinationproof.Proof) (bool, error) {
+	if err := proof.Require(s.WorkspaceID(), channels.Email, in.Address); err != nil {
+		return false, err
+	}
+	admitted, n, err := m.liftEverything(ctx, s, channels.Email, in.Address, in.At)
 	return admitted && n > 0, err
 }
 

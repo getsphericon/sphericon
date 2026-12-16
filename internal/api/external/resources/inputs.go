@@ -390,6 +390,7 @@ type Inputs interface {
 	// goverter:map Trigger Entry | automationEntryPtrIn
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
+	// goverter:map PublicName | nilNamePatch
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:map TopicId Topic
 	// goverter:context ifMatch
@@ -521,9 +522,10 @@ func ifMatchRevisionPtr(ifMatch string) (*int64, error) {
 // goverter:context ifMatch
 func ifMatchRevision(ifMatch string) (int64, error) { return problem.RevisionOf(ifMatch) }
 
-func stringPatch(o externalapi.OptString) patch.Field[string] { return convert.Patch(o) }
-func namePatch(o externalapi.OptName) patch.Field[string]     { return convert.StringPatch(o) }
-func namePtrIn(o externalapi.OptName) *string                 { return (*string)(o.Ptr()) }
+func nilNamePatch(o externalapi.OptNilName) patch.Field[string] { return convert.StringPatch(o) }
+func stringPatch(o externalapi.OptString) patch.Field[string]   { return convert.Patch(o) }
+func namePatch(o externalapi.OptName) patch.Field[string]       { return convert.StringPatch(o) }
+func namePtrIn(o externalapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type as the enum's value: the module reads it as its own.
 func customFieldTypePatch(o externalapi.OptCustomFieldType) patch.Field[string] {

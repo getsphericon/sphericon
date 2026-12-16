@@ -156,7 +156,7 @@ func (c *datedSplit) publish(d datetrigger.Date, steps ...automationstep.Step) i
 	root := automationstep.Root(steps...)
 	// test writes: the moment a date-triggered Automation is published decides which occurrences it enrolls for (ADR 0126), and the one test
 	// that calls this publishes a twin after the first Enrollments: the publication is the operation under test.
-	created, err := m.Create(ctx, dated, automations.CreateInput{Name: "Birthday split", Trigger: automations.DateTrigger{Date: d}, Steps: &root})
+	created, err := m.Create(ctx, dated, automations.CreateInput{Name: "Birthday split", PublicName: new("Birthday messages"), Trigger: automations.DateTrigger{Date: d}, Steps: &root})
 	require.NoError(c.t, err)
 	// test writes: publishing a date-triggered Automation at the clock's now is the operation under test: its moment decides which occurrences it enrolls for (ADR 0126)
 	_, err = m.Publish(ctx, dated, created.ID, testhelper.AutomationRevisionIn(ctx, c.t, dated, created.ID))

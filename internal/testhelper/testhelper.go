@@ -64,6 +64,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -719,6 +720,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*messageobservation.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewSendConfirmationWorker(client, do.MustInvoke[*confirmationrequests.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewSendPreferenceWorker(client, do.MustInvoke[*preferencerequests.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewWithdrawUngrantedWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))

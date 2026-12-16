@@ -170,6 +170,7 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
           )}
         />
       </DataList>
+      <Text size="sm">{t(($) => $.settings.confirmedOptIn.preferenceLink)}</Text>
       <Stack gap="xs">
         <Switch
           label={t(($) => $.settings.confirmedOptIn.switchLabel)}

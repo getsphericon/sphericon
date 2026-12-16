@@ -2090,6 +2090,23 @@ func (m *AutomationMutation) OldTopicID(ctx context.Context) (v *int64, err erro
 	return oldValue.TopicID, nil
 }
 
+// OldPublicName returns the old "public_name" field's value of the Automation entity.
+// If the Automation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationMutation) OldPublicName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPublicName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPublicName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPublicName: %w", err)
+	}
+	return oldValue.PublicName, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -2113,6 +2130,8 @@ func (m *AutomationMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldName(ctx)
 	case automation.FieldTopicID:
 		return m.OldTopicID(ctx)
+	case automation.FieldPublicName:
+		return m.OldPublicName(ctx)
 	}
 	return nil, fmt.Errorf("unknown Automation field %s", name)
 }

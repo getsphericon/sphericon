@@ -1,0 +1,13 @@
+{
+  "id": "destination-proof-is-verified",
+  "code": "package p\nfunc f() { destinationproof.IssueFreshDestinationProof(1, channel, address) }\n",
+  "flagged": [
+    "internal/api/site/preferences.go",
+    "internal/domain/sending/messagetoken/destination.go",
+    "internal/api/site/preferences_test.go"
+  ],
+  "passes": [
+    "internal/usecase/unsubscriberecording/preference_verification.go",
+    "internal/domain/sending/messagetoken/confirmation_verification.go"
+  ]
+}

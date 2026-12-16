@@ -462,6 +462,7 @@
 - id: 315 # fixture: EventOldTelegramResubscribed
   email: old315@example.com
   action: telegram.resubscribed
+  properties: '{"source":"everything"}'
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
@@ -6246,6 +6247,7 @@
 - id: 9333 # fixture: EventGothamTelegramResubscribedOnThe9th
   email: k@gotham.test
   action: telegram.resubscribed
+  properties: '{"source":"everything"}'
   workspace_id: 61
   occurred_at: '2026-03-09 15:00:00+00'
   created_at: '2026-03-09 15:00:00+00'

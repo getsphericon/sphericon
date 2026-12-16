@@ -191,6 +191,8 @@ func emailContentOf(content Content) (EmailContent, error) {
 // links mints the tokens of the message's links, live or inert (ADR 0256).
 func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool, links linkMint) (messaging.EmailMessage, error) {
 	switch req.Kind() {
+	case outboundmessage.KindPreference:
+		return m.renderPreferenceEmail(ctx, s, req, dest)
 	case outboundmessage.KindConfirmation:
 		// A confirmation email is its own frame around the Workspace's text, never a template.
 		return m.renderConfirmation(ctx, s, req, dest, ws)

@@ -92,8 +92,9 @@ func newAcmeSplitOf(t *testing.T, spec splitSpec) *acmeSplit {
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	paths := lo.Map(spec.paths, func(p pathSpec, _ int) string { return p.json(spec.wait) })
 	in := &siteapi.CreateAutomationInput{
-		Name:    "Cart split",
-		Trigger: testhelper.SiteTrigger("cart_left"),
+		PublicName: siteapi.NewOptName("Experiment updates"),
+		Name:       "Cart split",
+		Trigger:    testhelper.SiteTrigger("cart_left"),
 		Steps: testhelper.SitePathEdit(testhelper.SiteSplit(t, `{"id":"`+variantSplit+`","type":"split","paths":[`+
 			lo.Reduce(paths[1:], func(all, p string, _ int) string { return all + "," + p }, paths[0])+`]}`)),
 	}

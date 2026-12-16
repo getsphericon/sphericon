@@ -483,6 +483,11 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		pInt642 = source.Automation.TopicID
 	}
 	externalapiAutomationResource.TopicId = nilEntityID(pInt642)
+	var pString2 *string
+	if source.Automation != nil {
+		pString2 = source.Automation.PublicName
+	}
+	externalapiAutomationResource.PublicName = automationPublicName(pString2)
 	var pAutomationActivityState *automation.ActivityState
 	if source.Automation != nil {
 		pAutomationActivityState = &source.Automation.ActivityState
@@ -783,6 +788,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 		externalapiAutomationResource.ID = EntityID((*source).ID)
 		externalapiAutomationResource.Name = (*source).Name
 		externalapiAutomationResource.TopicId = nilEntityID((*source).TopicID)
+		externalapiAutomationResource.PublicName = automationPublicName((*source).PublicName)
 		externalapiAutomationResource.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
 		externalapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {

@@ -129,6 +129,11 @@ func OauthConsent() applink.Link {
 	return applink.NewEndpoint("/oauth/consent").Link()
 }
 
+// Preferences is the link of the app's page /preferences.
+func Preferences() applink.Link {
+	return applink.NewEndpoint("/preferences").Link()
+}
+
 // ResetPassword is the link of the app's page /reset-password.
 func ResetPassword() applink.Link {
 	return applink.NewEndpoint("/reset-password").Link()
@@ -162,16 +167,6 @@ func SignupSurvey() applink.Link {
 // UndoEmailChange is the link of the app's page /undo-email-change.
 func UndoEmailChange() applink.Link {
 	return applink.NewEndpoint("/undo-email-change").Link()
-}
-
-// Unsubscribe is the link of the app's page /unsubscribe.
-func Unsubscribe() applink.Link {
-	return applink.NewEndpoint("/unsubscribe").Link()
-}
-
-// Unsubscribed is the link of the app's page /unsubscribed.
-func Unsubscribed() applink.Link {
-	return applink.NewEndpoint("/unsubscribed").Link()
 }
 
 // VerifyEmail is the link of the app's page /verify-email.

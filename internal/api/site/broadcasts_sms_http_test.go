@@ -197,7 +197,7 @@ func TestSiteSMSBroadcastKeepsItsIdentityAcrossRetryableRefusals(t *testing.T) {
 	assert.WithinDuration(t, time.Date(year, month, day, 17, 0, 0, 0, zone), *accepted.LatestDeliveryAt, 0)
 
 	// test writes: the recipient follows the translator's actual unsubscribe link.
-	_, err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: path.Base(unsubscribe.Path)})
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: path.Base(unsubscribe.Path)})
 	require.NoError(t, err)
 	env.QueuedOne(t, systemevent.SmsUnsubscribed, map[string]any{"contactId": fixtures.ContactLacunaBeaID})
 

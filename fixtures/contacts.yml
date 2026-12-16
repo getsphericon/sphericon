@@ -563,7 +563,7 @@
   workspace_id: 20
   created_at: '{{hoursAgo 120}}'
   updated_at: '{{hoursAgo 0}}'
-- id: 20004
+- id: 20004 # fixture: BrightpathContactLucas
   revision: 1
   email: 'lucas.ferreira@tailspin.example'
   first_name: 'Lucas'
@@ -600,7 +600,7 @@
   workspace_id: 20
   created_at: '{{hoursAgo 192}}'
   updated_at: '{{hoursAgo 72}}'
-- id: 20007
+- id: 20007 # fixture: BrightpathContactAmara
   revision: 1
   email: 'amara.diallo@proseware.example'
   first_name: 'Amara'

@@ -66,6 +66,7 @@ type Option func(*options)
 
 type options struct {
 	listener net.Listener
+	clock    Clock
 }
 
 // WithListener makes the App serve on a listener the caller already opened (a free
@@ -75,6 +76,11 @@ type options struct {
 // closes it, and so does a New that fails.
 func WithListener(ln net.Listener) Option {
 	return func(o *options) { o.listener = ln }
+}
+
+// WithClock supplies the running application's clock to the end-to-end harness.
+func WithClock(clock Clock) Option {
+	return func(o *options) { o.clock = clock }
 }
 
 // New loads the configuration of env and builds the App on it.
@@ -115,6 +121,9 @@ func newApp(cfg *config.Config, o options) (*App, error) {
 		cfg = &own
 	}
 	injector := Container(cfg)
+	if o.clock != nil {
+		do.OverrideValue(injector, o.clock)
+	}
 	a, err := buildApp(injector, cfg, o)
 	if err != nil {
 		return nil, abort(injector, err)
@@ -198,7 +207,7 @@ func NewCommandApp(env string) (*App, error) {
 
 // abort shuts a container down after a start that failed, and returns the error that failed it.
 func abort(injector do.Injector, err error) error {
-	cleanup.Shutdown(injector.Shutdown())
+	ReportShutdown(injector.Shutdown())
 	return err
 }
 
@@ -493,4 +502,11 @@ func (a *App) Shutdown(ctx context.Context) *do.ShutdownReport {
 		a.shutdownReport = a.injector.ShutdownWithContext(ctx)
 	})
 	return a.shutdownReport
+}
+
+// ReportShutdown logs any service failures reported by the container during shutdown.
+func ReportShutdown(report *do.ShutdownReport) {
+	if !report.Succeed {
+		cleanup.Report("shut the container down", report)
+	}
 }

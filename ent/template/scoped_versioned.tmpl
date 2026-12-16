@@ -74,7 +74,7 @@ type VersionedStore[O, V any] interface {
     Read(ctx context.Context, id int64) (VersionState[O, V], error)
     Position(ctx context.Context, id int64) (VersionState[O, V], error)
     Lock(ctx context.Context, id int64) error
-    CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time) (bool, error)
+    CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time, owner *O) (bool, error)
     Newest(ctx context.Context, id int64) (int, error)
     DeleteDraft(ctx context.Context, id, versionID int64) error
 }
@@ -274,7 +274,7 @@ func (p *{{ $N }}VersionedStore) Lock(ctx context.Context, id int64) error {
 // change of a version's publication state is a move, and the Revision hook every client carries
 // moves the revision by one with the write (ADR 0119). The Audit entry names the move as the owner
 // sees it: publish, deactivate, revert, archive, unarchive or discard, else update.
-func (p *{{ $N }}VersionedStore) CompareAndSwap(ctx context.Context, before VersionState[{{ $N }}, {{ $V.Name }}], after VersionPosition, at time.Time) (bool, error) {
+func (p *{{ $N }}VersionedStore) CompareAndSwap(ctx context.Context, before VersionState[{{ $N }}, {{ $V.Name }}], after VersionPosition, at time.Time, {{ if eq $N "Automation" }}owner{{ else }}_{{ end }} *{{ $N }}) (bool, error) {
     {{- if $R }}
     if after.Discarded {
         return false, ErrNotDiscardable
@@ -288,6 +288,15 @@ func (p *{{ $N }}VersionedStore) CompareAndSwap(ctx context.Context, before Vers
     if after.Rename != "" {
         u.SetName(after.Rename)
     }
+    {{- if eq $N "Automation" }}
+    if owner != nil {
+        if owner.PublicName == nil {
+            u.ClearPublicName()
+        } else {
+            u.SetPublicName(*owner.PublicName)
+        }
+    }
+    {{- end }}
     if before.Active {
         u.Where({{ $P }}.ActivityStateEQ({{ $P }}.ActivityStateActive))
     } else {

@@ -4631,6 +4631,24 @@ func (x *AutomationScopedCreate) SetNillableTopicID(v *int64) *AutomationScopedC
 
 const RoleOf_AutomationScopedCreate_SetNillableTopicID = RoleStep
 
+// SetPublicName sets the "public_name" field.
+func (x *AutomationScopedCreate) SetPublicName(v string) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.SetPublicName(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_SetPublicName = RoleStep
+
+// SetNillablePublicName sets the "public_name" field if the given value is not nil.
+func (x *AutomationScopedCreate) SetNillablePublicName(v *string) *AutomationScopedCreate {
+	if v != nil {
+		x.SetPublicName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_SetNillablePublicName = RoleStep
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (x *AutomationScopedCreate) AddVersionIDs(ids ...int64) *AutomationScopedCreate {
 	x.set = append(x.set, func(b *AutomationCreate) { b.AddVersionIDs(ids...) })
@@ -4946,6 +4964,32 @@ func (x *AutomationScopedUpdateOne) ClearTopicID() *AutomationScopedUpdateOne {
 }
 
 const RoleOf_AutomationScopedUpdateOne_ClearTopicID = RoleStep
+
+// SetPublicName sets the "public_name" field.
+func (x *AutomationScopedUpdateOne) SetPublicName(v string) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetPublicName(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_SetPublicName = RoleStep
+
+// SetNillablePublicName sets the "public_name" field if the given value is not nil.
+func (x *AutomationScopedUpdateOne) SetNillablePublicName(v *string) *AutomationScopedUpdateOne {
+	if v != nil {
+		x.SetPublicName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_SetNillablePublicName = RoleStep
+
+// ClearPublicName clears the value of the "public_name" field.
+func (x *AutomationScopedUpdateOne) ClearPublicName() *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearPublicName() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_ClearPublicName = RoleStep
 
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (x *AutomationScopedUpdateOne) AddVersionIDs(ids ...int64) *AutomationScopedUpdateOne {
@@ -5297,6 +5341,32 @@ func (x *AutomationScopedUpdate) ClearTopicID() *AutomationScopedUpdate {
 }
 
 const RoleOf_AutomationScopedUpdate_ClearTopicID = RoleStep
+
+// SetPublicName sets the "public_name" field.
+func (x *AutomationScopedUpdate) SetPublicName(v string) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.SetPublicName(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_SetPublicName = RoleStep
+
+// SetNillablePublicName sets the "public_name" field if the given value is not nil.
+func (x *AutomationScopedUpdate) SetNillablePublicName(v *string) *AutomationScopedUpdate {
+	if v != nil {
+		x.SetPublicName(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_SetNillablePublicName = RoleStep
+
+// ClearPublicName clears the value of the "public_name" field.
+func (x *AutomationScopedUpdate) ClearPublicName() *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearPublicName() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_ClearPublicName = RoleStep
 
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (x *AutomationScopedUpdate) AddVersionIDs(ids ...int64) *AutomationScopedUpdate {

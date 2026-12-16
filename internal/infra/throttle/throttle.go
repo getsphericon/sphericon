@@ -46,14 +46,13 @@ const (
 	// id rather than an address (see counterKey).
 	KindTestSendUser      = authattempt.KindTestSendUser
 	KindTestSendWorkspace = authattempt.KindTestSendWorkspace
-	// KindConfirmation counts the confirmation emails of a Destination in a Workspace (ADR 0013), keyed
-	// by the Workspace and a hash of the address (see confirmationKey).
+	// KindConfirmation counts confirmation emails and fresh Preference page links (ADRs 0013 and
+	// 0121), keyed by the Workspace and a hash of the Destination.
 	KindConfirmation = authattempt.KindConfirmation
 )
 
-// ConfirmationsPerDestinationDay is the subscription-bombing limit (ADR 0013): at most this many
-// confirmation emails reach a Destination from one Workspace in 24 hours, whoever asks. It is fixed,
-// as the Test send caps are.
+// ConfirmationsPerDestinationDay limits confirmation emails and fresh Preference page links to
+// this many messages per Destination from one Workspace in 24 hours.
 const ConfirmationsPerDestinationDay = 3
 
 // The fixed caps on a Test send from the System sender (ADR 0041): a way to cause mail from
@@ -364,9 +363,13 @@ func (a *Attempts) TakeConfirmation(ctx context.Context, workspaceID int64, dest
 	return a.take(ctx, KindConfirmation, confirmationKey(workspaceID, destination.String()))
 }
 
-// confirmationKey is the counter key of a Destination's confirmation emails in a Workspace: the
-// Workspace and the SHA-256 of the address, so the counter keeps no address an Erasure would have
-// to reach while it lasts.
+// TakeTelegramPreference reserves a fresh Preference link for a Telegram user, across bots.
+func (a *Attempts) TakeTelegramPreference(ctx context.Context, workspaceID int64, destination string) (ratelimit.Refusal, error) {
+	return a.take(ctx, KindConfirmation, confirmationKey(workspaceID, "telegram:"+destination))
+}
+
+// confirmationKey holds a Workspace and the SHA-256 of the Destination key, so the counter keeps
+// no address an Erasure would have to reach.
 func confirmationKey(workspaceID int64, destination string) string {
 	sum := sha256.Sum256([]byte(destination))
 	return counterKey("confirmation", workspaceID) + ":" + hex.EncodeToString(sum[:])

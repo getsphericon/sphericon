@@ -47,6 +47,8 @@ func TestSiteTestSendOnATestInboxCapturesTheMarketingMailWithInertTokens(t *test
 	fallback := "If you no longer wish to receive these emails, "
 	assert.Contains(t, mail.HTML, fallback, "the system's unsubscribe line, the author's footer having none")
 	assert.Contains(t, mail.Text, fallback, "and the text part says it too")
+	assert.Contains(t, mail.HTML, "unsubscribe or change your preferences")
+	assert.Contains(t, mail.Text, "unsubscribe or change your preferences")
 	headers := map[string]string{}
 	for _, h := range mail.Headers {
 		headers[h.Name] = h.Value
@@ -68,10 +70,34 @@ func TestSiteTestSendOnATestInboxCapturesTheMarketingMailWithInertTokens(t *test
 	assert.Equal(t, http.StatusNoContent, serve(http.MethodPost, unsub).Code)
 	page := serve(http.MethodGet, unsub)
 	assert.Equal(t, http.StatusSeeOther, page.Code)
-	assert.Contains(t, page.Header().Get("Location"), "test=true", "the page says it was a test")
-	performed, err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, unsub, "/e/u/")})
+	visitor := env.SiteAnonymous(t)
+	token := tokenAfter(t, unsub, "/e/u/")
+	preferences, err := visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
+	require.NoError(t, err)
+	assert.True(t, preferences.Test)
+	assert.False(t, preferences.Destination.Set)
+	assert.Empty(t, preferences.Sources)
+	performed, err := visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
 	require.NoError(t, err)
 	assert.True(t, performed.Test)
+
+	returned, err := visitor.SitePublicPreferencesReturnToSource(ctx, &siteapi.SitePreferenceReturnInput{
+		Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts},
+	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	require.NoError(t, err)
+	assert.True(t, returned.Test)
+	fresh, err := visitor.SitePublicPreferencesRequestFreshLink(ctx, siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})
+	require.NoError(t, err)
+	assert.True(t, fresh.Test)
+	confirmation, err := visitor.SitePublicPreferencesRequestConfirmation(ctx, siteapi.SitePublicPreferencesRequestConfirmationParams{Token: token})
+	require.NoError(t, err)
+	assert.True(t, confirmation.Test)
+	grant, err := visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: token})
+	require.NoError(t, err)
+	assert.True(t, grant.Test)
+	refusal, err := visitor.SitePublicPreferencesRefuseTracking(ctx, siteapi.SitePublicPreferencesRefuseTrackingParams{Token: token})
+	require.NoError(t, err)
+	assert.True(t, refusal.Test)
 
 	messagesAfter := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
 	unsubscribesAfter := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(fixtures.GlobexID)).IDsX(ctx)

@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -36,7 +35,7 @@ func TestStaffCreateBootstrapsTheFirstStaffMember(t *testing.T) {
 
 	a, err := app.New("test")
 	require.NoError(t, err)
-	t.Cleanup(func() { cleanup.Shutdown(a.Shutdown(context.WithoutCancel(t.Context()))) })
+	t.Cleanup(func() { app.ReportShutdown(a.Shutdown(context.WithoutCancel(t.Context()))) })
 	env := &testhelper.TestEnv{Server: a.Server.Handler()}
 	anonymous := env.StaffAnonymous(t)
 	// test writes: the first sign-in of the bootstrapped Staff member is what the test checks the bootstrap by

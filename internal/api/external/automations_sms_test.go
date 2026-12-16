@@ -23,8 +23,9 @@ func TestExternalAnSMSStepIsPublishedAndKeepsItsIntegrationInUse(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 
 	a, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name:    "Cart reminder",
-		Trigger: testhelper.ExternalTrigger("cart_abandoned"),
+		PublicName: externalapi.NewOptName("Account text messages"),
+		Name:       "Cart reminder",
+		Trigger:    testhelper.ExternalTrigger("cart_abandoned"),
 		Steps: testhelper.ExternalPathEdit(externalapi.SmsStepInput{
 			Text:          "Your cart is waiting, {{ first_name }}",
 			IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(twilio)),
@@ -57,7 +58,8 @@ func TestExternalAnSMSStepWithNoTextIsRefusedAtPublish(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 
 	a, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name: "Blank", Trigger: testhelper.ExternalTrigger("cart_abandoned"),
+		PublicName: externalapi.NewOptName("Account text messages"),
+		Name:       "Blank", Trigger: testhelper.ExternalTrigger("cart_abandoned"),
 		Steps: testhelper.ExternalPathEdit(externalapi.SmsStepInput{
 			Text: "  ", IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(twilio)),
 		}),

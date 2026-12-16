@@ -53,7 +53,7 @@ type Definition[O, V, E, B any] interface {
 	// Publishable refuses a version that cannot go live: the draft Publish promotes, or the
 	// inactive live version Publish makes active again. Either arms the object. It reads under the
 	// Workspace lock, where what may name the object checks for it (ADR 0108).
-	Publishable(ctx context.Context, l *ent.WorkspaceLocked, version *V) error
+	Publishable(ctx context.Context, l *ent.WorkspaceLocked, owner *O, version *V) error
 }
 
 // Errors are the refusals of one kind of definition, in its own words, which the lifecycle table
@@ -204,7 +204,7 @@ func (l *Lifecycle[O, V, E, B]) Create(ctx context.Context, s *ent.Scoped, owner
 		if err != nil {
 			return err
 		}
-		return l.move(ctx, store, st, Change{Trigger: Draft, DraftID: versionID}, "")
+		return l.move(ctx, store, st, Change{Trigger: Draft, DraftID: versionID}, "", nil)
 	})
 	if err != nil {
 		return nil, err
@@ -215,7 +215,7 @@ func (l *Lifecycle[O, V, E, B]) Create(ctx context.Context, s *ent.Scoped, owner
 // EditInput is an edit of an object's definition: the revision it was made on (nil names none, and
 // the last write wins, ADR 0205), the new name (nil keeps it) and the edit of the definition, which
 // Definition.Merge applies to the draft's base.
-type EditInput[E any] struct {
+type EditInput[O, V, E any] struct {
 	Revision *int64
 	Name     *string
 	Edit     E
@@ -225,6 +225,8 @@ type EditInput[E any] struct {
 	// when the edit moves nothing. It takes the row's lock itself, since an edit that changed
 	// nothing has not. Its error rolls the whole edit back, so one save is one write.
 	Within func(ctx context.Context, wl *ent.WorkspaceLocked) error
+	// Owner returns the edited owner when its own fields change, or nil to keep them.
+	Owner func(ent.VersionState[O, V]) (*O, error)
 }
 
 // Edit writes the edit to the object's draft (ADR 0065): the fields it leaves out keep the
@@ -234,69 +236,81 @@ type EditInput[E any] struct {
 // state is untouched. The input's revision is the one the edit was made on (ADR 0119): an object that moved
 // past it is RevisionChanged and nothing is written. Its name, when given and different, renames
 // the object in the same write as the move, so one save moves the revision once.
-func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int64, in EditInput[E]) (*O, error) {
+func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int64, in EditInput[O, V, E]) (*O, error) {
 	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
-		ts := wl.Scope()
-		store := l.def.Store(ts)
-		st, err := l.read(ctx, store, id)
-		if err != nil {
+		if err := l.editDraft(ctx, wl, id, in); err != nil {
 			return err
 		}
-		stale := in.Revision != nil && st.Revision != *in.Revision
-		if _, err := l.decide(ctx, st.VersionPosition, Change{Trigger: Edit, Stale: stale}); err != nil {
-			return err
+		if in.Within == nil {
+			return nil
 		}
-		// The table takes no edit of an object without a version, so base is one.
-		base := lo.CoalesceOrEmpty(st.Draft, st.Live)
-		body, err := l.def.Merge(ctx, wl, base, in.Edit)
-		if err != nil {
-			return err
-		}
-		rename := ""
-		if in.Name != nil && *in.Name != st.Name {
-			rename = *in.Name
-		}
-		within := func() error {
-			if in.Within == nil {
-				return nil
-			}
-			return in.Within(ctx, wl)
-		}
-		unchanged := l.def.Equal(base, body)
-		if unchanged && rename == "" {
-			return within()
-		}
-		draftID := st.DraftID
-		if !unchanged && st.Draft == nil {
-			newest, err := store.Newest(ctx, id)
-			if err != nil {
-				return err
-			}
-			draftID, err = l.def.Write(ctx, wl, id, newest+1, nil, body)
-			if err != nil {
-				return err
-			}
-		}
-		change := Change{Trigger: Edit}
-		if !unchanged {
-			change = Change{Trigger: Draft, DraftID: draftID}
-		}
-		// Fence the owner before rewriting an existing draft. A concurrent move cannot
-		// publish or remove that version between this write and the body's write.
-		if err := l.move(ctx, store, st, change, rename); err != nil {
-			return err
-		}
-		if !unchanged && st.Draft != nil {
-			if _, err := l.def.Write(ctx, wl, id, 0, st.Draft, body); err != nil {
-				return err
-			}
-		}
-		return within()
+		return in.Within(ctx, wl)
 	})
 	if err != nil {
 		return nil, err
 	}
 	return l.get(ctx, s, id)
+}
+
+// editDraft moves the owner and its draft together under the Workspace lock.
+func (l *Lifecycle[O, V, E, B]) editDraft(ctx context.Context, wl *ent.WorkspaceLocked, id int64, in EditInput[O, V, E]) error {
+	ts := wl.Scope()
+	store := l.def.Store(ts)
+	st, err := l.read(ctx, store, id)
+	if err != nil {
+		return err
+	}
+	stale := in.Revision != nil && st.Revision != *in.Revision
+	if _, err := l.decide(ctx, st.VersionPosition, Change{Trigger: Edit, Stale: stale}); err != nil {
+		return err
+	}
+	// The table takes no edit of an object without a version, so base is one.
+	base := lo.CoalesceOrEmpty(st.Draft, st.Live)
+	body, err := l.def.Merge(ctx, wl, base, in.Edit)
+	if err != nil {
+		return err
+	}
+	rename := ""
+	if in.Name != nil && *in.Name != st.Name {
+		rename = *in.Name
+	}
+	var owner *O
+	if in.Owner != nil {
+		owner, err = in.Owner(st)
+		if err != nil {
+			return err
+		}
+	}
+	unchanged := l.def.Equal(base, body)
+	if unchanged && rename == "" && owner == nil {
+		return nil
+	}
+	draftID := st.DraftID
+	if !unchanged && st.Draft == nil {
+		newest, err := store.Newest(ctx, id)
+		if err != nil {
+			return err
+		}
+		draftID, err = l.def.Write(ctx, wl, id, newest+1, nil, body)
+		if err != nil {
+			return err
+		}
+	}
+	change := Change{Trigger: Edit}
+	if !unchanged {
+		change = Change{Trigger: Draft, DraftID: draftID}
+	}
+	// Fence the owner before rewriting an existing draft. A concurrent move cannot
+	// publish or remove that version between this write and the body's write.
+	if err := l.move(ctx, store, st, change, rename, owner); err != nil {
+		return err
+	}
+	if !unchanged && st.Draft != nil {
+		if _, err := l.def.Write(ctx, wl, id, 0, st.Draft, body); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Publish makes the draft live and the object active: the old live version stays as history, and
@@ -345,7 +359,7 @@ func (l *Lifecycle[O, V, E, B]) publishable(ctx context.Context, wl *ent.Workspa
 		return nil, writes, err
 	}
 	version = lo.CoalesceOrEmpty(st.Draft, st.Live)
-	return version, true, l.def.Publishable(ctx, wl, version)
+	return version, true, l.def.Publishable(ctx, wl, st.Row, version)
 }
 
 // publish makes the version st stands on live and the object active, and approves its Authors and
@@ -353,7 +367,7 @@ func (l *Lifecycle[O, V, E, B]) publishable(ctx context.Context, wl *ent.Workspa
 // Live use (ADR 0099), so it takes the Workspace lock (ADR 0108). version is the one going live,
 // which an Activating kind is told of once it is.
 func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLocked, st ent.VersionState[O, V], version *V) error {
-	if err := l.move(ctx, l.def.Store(wl.Scope()), st, Change{Trigger: Publish}, ""); err != nil {
+	if err := l.move(ctx, l.def.Store(wl.Scope()), st, Change{Trigger: Publish}, "", nil); err != nil {
 		return err
 	}
 	if err := l.approval.approve(ctx, wl.Scope(), st, version); err != nil {
@@ -381,7 +395,7 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id in
 		// The owner moves through the audited write first, fenced by its revision, so the Audit
 		// log records the Revert before the draft goes.
 		stale := revision != nil && st.Revision != *revision
-		if err := l.move(ctx, store, st, Change{Trigger: Revert, Stale: stale}, ""); err != nil {
+		if err := l.move(ctx, store, st, Change{Trigger: Revert, Stale: stale}, "", nil); err != nil {
 			return err
 		}
 		if err := store.DeleteDraft(ctx, id, st.DraftID); err != nil {
@@ -444,7 +458,7 @@ func (l *Lifecycle[O, V, E, B]) Archive(ctx context.Context, s *ent.Scoped, id i
 		if err := def.Archivable(ctx, wl, st.Row); err != nil {
 			return err
 		}
-		return l.move(ctx, store, st, Change{Trigger: Archive}, "")
+		return l.move(ctx, store, st, Change{Trigger: Archive}, "", nil)
 	})
 	if err != nil {
 		return nil, err
@@ -499,7 +513,7 @@ func (l *Lifecycle[O, V, E, B]) stepThen(ctx context.Context, s *ent.Scoped, id 
 		if err != nil {
 			return err
 		}
-		if err := l.move(ctx, store, st, Change{Trigger: event}, ""); err != nil || then == nil {
+		if err := l.move(ctx, store, st, Change{Trigger: event}, "", nil); err != nil || then == nil {
 			return err
 		}
 		return then(ctx, ts, pub)

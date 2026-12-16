@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strconv"
 	"strings"
 	"testing"
@@ -12,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -53,8 +55,12 @@ func TestInertTokensRecordNothing(t *testing.T) {
 	w = serve(http.MethodGet, pathOf(unsub, "/e/u/"))
 	assert.Equal(t, http.StatusSeeOther, w.Code)
 	location := w.Header().Get("Location")
-	assert.True(t, strings.HasPrefix(location, env.AppURL+"/unsubscribe?"), location)
-	assert.Contains(t, location, "test=true", "the page is told the link is a test link")
+	assert.True(t, strings.HasPrefix(location, env.AppURL+"/preferences?"), location)
+	redirect, err := url.Parse(location)
+	require.NoError(t, err)
+	page, err := env.SiteAnonymous(t).SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: redirect.Query().Get("token")})
+	require.NoError(t, err)
+	assert.True(t, page.Test, "the page says the link is a test link")
 
 	w = serve(http.MethodPost, pathOf(unsub, "/e/u/"))
 	assert.Equal(t, http.StatusNoContent, w.Code, "answered as for a live link")
@@ -97,7 +103,9 @@ func TestInertTokensAreRefusedAtAnotherKindsEndpoint(t *testing.T) {
 	}
 
 	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, "/e/c/"+openToken))
-	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, "/e/u/"+openToken))
+	redirect := env.Serve(httptest.NewRequestWithContext(ctx, http.MethodGet, "/e/u/"+openToken, nil))
+	assert.Equal(t, http.StatusSeeOther, redirect.Code)
+	assert.Equal(t, env.AppURL+"/preferences", redirect.Header().Get("Location"))
 	assert.Equal(t, http.StatusBadRequest, serve(http.MethodPost, "/e/u/"+clickToken))
 	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, "/e/c/"+clickToken+"x"))
 }

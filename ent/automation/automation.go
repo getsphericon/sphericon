@@ -33,6 +33,8 @@ const (
 	FieldName = "name"
 	// FieldTopicID holds the string denoting the topic_id field in the database.
 	FieldTopicID = "topic_id"
+	// FieldPublicName holds the string denoting the public_name field in the database.
+	FieldPublicName = "public_name"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeVersions holds the string denoting the versions edge name in mutations.
@@ -94,6 +96,7 @@ var Columns = []string{
 	FieldRevision,
 	FieldName,
 	FieldTopicID,
+	FieldPublicName,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -195,6 +198,11 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 // ByTopicID orders the results by the topic_id field.
 func ByTopicID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTopicID, opts...).ToFunc()
+}
+
+// ByPublicName orders the results by the public_name field.
+func ByPublicName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPublicName, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

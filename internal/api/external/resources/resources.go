@@ -348,6 +348,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend automationPublicName
 // goverter:extend EntityID
 // goverter:extend EntityKey
 // goverter:extend timestamp
@@ -2624,4 +2625,8 @@ func optComparisonDirection(c Converter, d statistics.Direction) externalapi.Opt
 		return externalapi.OptComparisonDirection{}
 	}
 	return externalapi.NewOptComparisonDirection(c.ComparisonDirectionToResource(d))
+}
+
+func automationPublicName(name *string) externalapi.NilName {
+	return externalapi.NewNilNameFromPtr((*externalapi.Name)(name))
 }

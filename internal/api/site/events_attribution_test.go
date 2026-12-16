@@ -123,7 +123,7 @@ func TestAnUnsubscribeByTheLinkOfAnAutomationMessageRaisesItsCount(t *testing.T)
 	})
 	require.NoError(t, err)
 
-	_, err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(t.Context(), siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, url, "/e/u/")})
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesOptOut(t.Context(), &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: tokenAfter(t, url, "/e/u/")})
 	require.NoError(t, err)
 	got := ledgerUnsubscribed(t, env)
 

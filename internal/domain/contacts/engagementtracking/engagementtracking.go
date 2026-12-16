@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -206,9 +207,9 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in RecordInput) (Rec
 
 // RecordIn records an observation of a Destination's consent inside the bus transaction s is bound
 // to, and returns what it did with the consent that stands after it. Provenance is checked first:
-// a `denied` applies from any provenance, a `granted` over a standing `denied` only from the
-// person's own page, else ErrRefusalStands. Then time (consentstamps): an observation older than
-// the one that set the consent changes nothing and is recorded as contact.consent_superseded for
+// a `denied` applies from any provenance, a `granted` over a standing `denied` only through
+// GrantFromPageIn with fresh proof, else ErrRefusalStands. Then time (consentstamps): an observation
+// older than the one that set consent changes nothing and is recorded as contact.consent_superseded for
 // the Contact holding the Destination (Superseded), once however often it is replayed, whether or
 // not it agrees with the consent standing; the observation that set the consent, replayed, records
 // nothing at all. An observation that changes the state or the
@@ -216,7 +217,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in RecordInput) (Rec
 // standing only moves its stamp. Only the Channels open today take one (ErrChannel), and a grant
 // in the future is ErrInFuture.
 func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, in RecordInput) (Recorded, error) {
-	r, err := m.record(ctx, s, in)
+	r, err := m.record(ctx, s, in, nil)
 	if err != nil {
 		return Recorded{}, err
 	}
@@ -225,6 +226,18 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, in RecordInput) (R
 		return Recorded{}, err
 	}
 	return Recorded{Outcome: r.outcome, Consent: consentOf(r.in.Channel, r.in.Destination, r.standing, dflt)}, nil
+}
+
+// PageGrantInput identifies the Destination whose holder is granting tracking.
+type PageGrantInput struct {
+	Channel     channels.Channel
+	Destination string
+}
+
+// GrantFromPageIn records the person's own grant from fresh proof in the caller's transaction.
+func (m *Module) GrantFromPageIn(ctx context.Context, s *ent.Scoped, in PageGrantInput, proof destinationproof.Proof) error {
+	_, err := m.record(ctx, s, RecordInput{Channel: in.Channel, Destination: in.Destination, State: Granted, Provenance: Page}, &proof)
+	return err
 }
 
 // recorded is what record did: its outcome, the observation as it was checked, and the consent
@@ -236,10 +249,15 @@ type recorded struct {
 }
 
 // record is RecordIn without reading the consent that results: an import has no use for it.
-func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput) (recorded, error) {
+func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput, proof *destinationproof.Proof) (recorded, error) {
 	in, err := m.checked(in)
 	if err != nil {
 		return recorded{}, err
+	}
+	if proof != nil {
+		if err := proof.Require(s.WorkspaceID(), in.Channel, in.Destination); err != nil {
+			return recorded{}, err
+		}
 	}
 	key := consentstamps.Everything(in.Channel, in.Destination)
 	stamp, err := m.stamps.Hold(ctx, s, key)
@@ -250,7 +268,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput) (rec
 	if err != nil {
 		return recorded{}, err
 	}
-	if in.State == Granted && standing != nil && standing.State == Denied && in.Provenance != Page {
+	if in.State == Granted && standing != nil && standing.State == Denied && proof == nil {
 		return recorded{}, ErrRefusalStands
 	}
 	admitted, err := m.stamps.AdmitHeld(ctx, s, stamp, consentstamps.Observation{
@@ -267,10 +285,14 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, in RecordInput) (rec
 		outcome = Superseded
 		err = m.publishSuperseded(ctx, s, in)
 	case standing == nil || standing.State != in.State || standing.Provenance != in.Provenance:
-		var holder int64
-		if holder, err = m.holderOf(ctx, s, in.Channel, in.Destination); err == nil {
-			standing, err = m.write(ctx, s, standing, in, holder)
+		holder, holderErr := m.holderOf(ctx, s, in.Channel, in.Destination)
+		if holderErr != nil {
+			return recorded{}, holderErr
 		}
+		if proof != nil && holder == 0 {
+			return recorded{}, ErrContactNotFound
+		}
+		standing, err = m.write(ctx, s, standing, in, holder)
 	}
 	if err != nil {
 		return recorded{}, err
@@ -669,7 +691,7 @@ func (m *Module) importOne(ctx context.Context, s *ent.Scoped, channel channels.
 	}
 	_, err := m.record(ctx, s, RecordInput{
 		Channel: channel, Destination: destination, State: o.State, Provenance: Imported, OccurredAt: o.OccurredAt,
-	})
+	}, nil)
 	return err
 }
 

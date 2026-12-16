@@ -55,6 +55,7 @@ func (w *Workspace) publishAutomation(kind string, in *externalapi.CreateAutomat
 	w.t.Helper()
 	ctx := w.t.Context()
 	in.Name = externalapi.Name("e2e " + kind + " automation " + uniq())
+	in.PublicName = externalapi.NewOptName("Your account updates")
 	res, err := w.api.AutomationsCreate(ctx, in, externalapi.AutomationsCreateParams{})
 	created := ok[externalapi.AutomationResourceHeaders](w.t, "create "+kind+" automation", res, err)
 	// Publishing is conditional on the ETag the Automation was created with (ADR 0222).

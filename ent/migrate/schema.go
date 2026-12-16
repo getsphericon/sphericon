@@ -226,6 +226,7 @@ var (
 		{Name: "activated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
+		{Name: "public_name", Type: field.TypeString, Nullable: true},
 		{Name: "topic_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -237,13 +238,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automations_topics_topic",
-				Columns:    []*schema.Column{AutomationsColumns[8]},
+				Columns:    []*schema.Column{AutomationsColumns[9]},
 				RefColumns: []*schema.Column{TopicsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "automations_workspaces_automations",
-				Columns:    []*schema.Column{AutomationsColumns[9]},
+				Columns:    []*schema.Column{AutomationsColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -252,12 +253,12 @@ var (
 			{
 				Name:    "automation_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationsColumns[9], AutomationsColumns[1], AutomationsColumns[0]},
+				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[1], AutomationsColumns[0]},
 			},
 			{
 				Name:    "automations_workspace_id_topic_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationsColumns[9], AutomationsColumns[8]},
+				Columns: []*schema.Column{AutomationsColumns[10], AutomationsColumns[9]},
 			},
 		},
 	}
@@ -3339,7 +3340,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "kind", Type: field.TypeEnum, Enums: []string{"broadcast", "automation", "transactional", "confirmation"}},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"broadcast", "automation", "transactional", "confirmation", "preference"}},
 		{Name: "idempotency_key", Type: field.TypeString},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "destination", Type: field.TypeString, Nullable: true},

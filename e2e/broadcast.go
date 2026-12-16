@@ -5,7 +5,6 @@ package e2e
 import (
 	"encoding/json"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -63,7 +62,7 @@ func (w *Workspace) activate(id, segment externalapi.EntityId) {
 		externalapi.BroadcastsSetSegmentParams{IfMatch: draft.ETag, ID: id})
 	targeted := ok[externalapi.BroadcastSummaryHeaders](w.t, "set segment", aud, err)
 
-	sched, err := w.api.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: externalapi.BroadcastScheduleInput{OneOf: externalapi.NewMomentScheduleInputBroadcastScheduleInputSum(externalapi.MomentScheduleInput{Kind: externalapi.MomentScheduleInputKindMoment, At: externalapi.Timestamp(time.Now())})}},
+	sched, err := w.api.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: externalapi.BroadcastScheduleInput{OneOf: externalapi.NewMomentScheduleInputBroadcastScheduleInputSum(externalapi.MomentScheduleInput{Kind: externalapi.MomentScheduleInputKindMoment, At: externalapi.Timestamp(w.env.now())})}},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(targeted.Response.Revision)), ID: id})
 	ok[externalapi.BroadcastSummaryHeaders](w.t, "schedule broadcast", sched, err)
 }

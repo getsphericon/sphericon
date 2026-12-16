@@ -25,6 +25,8 @@ type Match struct {
 	To string
 	// Subject is compared exactly; empty matches any subject.
 	Subject string
+	// ExceptIDs skips messages the scenario already observed when waiting for another copy.
+	ExceptIDs []string
 }
 
 // Inbox is what one Workspace's test sees of the mail catcher. It is the only way a
@@ -151,6 +153,9 @@ func (in *Inbox) find(ctx context.Context, m Match) (string, error) {
 	}
 	// Search is a substring match; insist on the exact recipient.
 	for _, s := range found {
+		if slices.Contains(m.ExceptIDs, s.ID) {
+			continue
+		}
 		if m.Subject != "" && s.Subject != m.Subject {
 			continue
 		}

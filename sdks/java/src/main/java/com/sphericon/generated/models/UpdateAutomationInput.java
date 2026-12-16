@@ -57,10 +57,11 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(AutomationExitMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
+        deserializerMap.put("publicName", (n) -> { this.setPublicName(n.getStringValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPathInput::createFromDiscriminatorValue)); });
         deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("trigger", (n) -> { this.setTrigger(n.getObjectValue(AutomationTriggerInput::createFromDiscriminatorValue)); });
@@ -81,6 +82,14 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
     @jakarta.annotation.Nullable
     public String getName() {
         return this.backingStore.get("name");
+    }
+    /**
+     * Gets the publicName property value. The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getPublicName() {
+        return this.backingStore.get("publicName");
     }
     /**
      * Gets the steps property value. The version&apos;s Steps: its root path
@@ -115,6 +124,7 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
         writer.writeCollectionOfObjectValues("exitEvents", this.getExitEvents());
         writer.writeObjectValue("goalEvent", this.getGoalEvent());
         writer.writeStringValue("name", this.getName());
+        writer.writeStringValue("publicName", this.getPublicName());
         writer.writeObjectValue("steps", this.getSteps());
         writer.writeObjectValue("topicId", this.getTopicId());
         writer.writeObjectValue("trigger", this.getTrigger());
@@ -147,6 +157,13 @@ public class UpdateAutomationInput implements BackedModel, Parsable {
      */
     public void setName(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("name", value);
+    }
+    /**
+     * Sets the publicName property value. The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.
+     * @param value Value to set for the publicName property.
+     */
+    public void setPublicName(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("publicName", value);
     }
     /**
      * Sets the steps property value. The version&apos;s Steps: its root path

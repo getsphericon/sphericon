@@ -751,6 +751,7 @@ export function liveAutomation(
     archivedAt: null,
     id: testId(6),
     name: 'Welcome series',
+    publicName: 'Welcome messages',
     activityState: 'active',
     topicId: null,
     live: {

@@ -45,6 +45,7 @@ func (Automation) Fields() []ent.Field {
 		field.Int64("topic_id").
 			Optional().
 			Nillable(),
+		field.String("public_name").Optional().Nillable(),
 	}
 }
 

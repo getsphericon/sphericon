@@ -82,3 +82,18 @@ func (r *Reads) TelegramUserContacts(ctx context.Context, s *ent.Scoped, user st
 	}
 	return lo.Uniq(lo.Map(rows, func(b *ent.Binding, _ int) int64 { return lo.FromPtr(b.ContactID) })), nil
 }
+
+// TelegramRecipient reads the oldest Binding of a Contact for user, optionally limited to one bot.
+// It returns nil if the Destination has no Contact on the selected bots.
+func (r *Reads) TelegramRecipient(ctx context.Context, s *ent.Scoped, user string, integrationID int64) (*ent.Binding, error) {
+	q := s.Binding().Query().
+		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.Destination(user), binding.ContactIDNotNil())
+	if integrationID != 0 {
+		q.Where(binding.IntegrationID(integrationID))
+	}
+	row, err := q.Order(binding.ByBoundAt(), binding.ByID()).First(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	return row, err
+}

@@ -323,6 +323,7 @@ const (
 	KindAutomation    Kind = "automation"
 	KindTransactional Kind = "transactional"
 	KindConfirmation  Kind = "confirmation"
+	KindPreference    Kind = "preference"
 )
 
 func (k Kind) String() string {
@@ -332,7 +333,7 @@ func (k Kind) String() string {
 // KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
 func KindValidator(k Kind) error {
 	switch k {
-	case KindBroadcast, KindAutomation, KindTransactional, KindConfirmation:
+	case KindBroadcast, KindAutomation, KindTransactional, KindConfirmation, KindPreference:
 		return nil
 	default:
 		return fmt.Errorf("outboundmessage: invalid enum value for kind field: %q", k)
@@ -908,7 +909,7 @@ const (
 
 // Values is every value of the Kind enum, in the schema's order.
 func (Kind) Values() []string {
-	return []string{"broadcast", "automation", "transactional", "confirmation"}
+	return []string{"broadcast", "automation", "transactional", "confirmation", "preference"}
 }
 
 // Values is every value of the DeliveryState enum, in the schema's order.

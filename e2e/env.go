@@ -18,6 +18,7 @@ import (
 	"os"
 	"slices"
 	"strconv"
+	"sync/atomic"
 	"time"
 
 	"github.com/getsphericon/sphericon/config"
@@ -35,9 +36,10 @@ import (
 // test of the run; tests isolate themselves with their own Workspace.
 type Env struct {
 	// BaseURL is the application's public URL (the base of every link in an email).
-	BaseURL string
-	mailpit *Mailpit
-	hooks   *Hooks
+	BaseURL     string
+	clockOffset atomic.Int64
+	mailpit     *Mailpit
+	hooks       *Hooks
 	// dns is the suite's DNS server, where a scenario publishes the records of its domains.
 	dns *DNS
 
@@ -147,7 +149,8 @@ func Boot() (_ *Env, _ func(), err error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	a, err := app.New(config.EnvTest, app.WithListener(ln))
+	testEnv := &Env{}
+	a, err := app.New(config.EnvTest, app.WithListener(ln), app.WithClock(testEnv.now))
 	if err != nil {
 		cleanup.Close(ln, "listener")
 		return nil, nil, fmt.Errorf("start application: %w", err)
@@ -183,15 +186,18 @@ func Boot() (_ *Env, _ func(), err error) {
 		return nil, nil, err
 	}
 
-	return &Env{
-		BaseURL:     a.Config.AppURL.String(),
-		mailpit:     mp,
-		hooks:       hooks,
-		dns:         dnsServer,
-		users:       acc,
-		creation:    creation,
-		memberships: ms,
-		tokens:      tokens,
-		sessions:    apiauth.NewSessions(a.Config.JWTSecret, a.Config.SessionTTL, a.Config.SecureCookies(), time.Now, a.Config.JWTVerifySecrets()...),
-	}, stopAll, nil
+	testEnv.BaseURL = a.Config.AppURL.String()
+	testEnv.mailpit = mp
+	testEnv.hooks = hooks
+	testEnv.dns = dnsServer
+	testEnv.users = acc
+	testEnv.creation = creation
+	testEnv.memberships = ms
+	testEnv.tokens = tokens
+	testEnv.sessions = apiauth.NewSessions(a.Config.JWTSecret, a.Config.SessionTTL, a.Config.SecureCookies(), testEnv.now, a.Config.JWTVerifySecrets()...)
+	return testEnv, stopAll, nil
+}
+
+func (e *Env) now() time.Time {
+	return time.Now().Add(time.Duration(e.clockOffset.Load()))
 }

@@ -97,13 +97,19 @@ type Click struct {
 	Destination string
 }
 
-// UnsubLink is what an unsubscribe token names. A live one has its Target; an inert one only its
-// Workspace. WorkspaceID is set for both, so a Tracking host can refuse another Workspace's link.
+// UnsubLink is the Destination link accepted by the Preference page. A live link has a Target;
+// an inert one names only its Workspace. WorkspaceID lets a Tracking host refuse another
+// Workspace's link. Only ReadPreference accepts the fresh link kind.
 type UnsubLink struct {
-	Inert       bool
-	WorkspaceID int64
-	Target      linktarget.Unsubscribe
+	Inert         bool
+	WorkspaceID   int64
+	target        linktarget.Unsubscribe
+	fresh         bool
+	integrationID int64
 }
+
+// Target returns the authenticated claims of a live link, or a zero target for an inert link.
+func (l UnsubLink) Target() linktarget.Unsubscribe { return l.target }
 
 // readInert reads token as an inert one of audience, built into a T by inert, and otherwise as a
 // live one, built by live: every kind reads its inert form first, which a live token never has.
@@ -149,6 +155,6 @@ func (t *Tracker) ReadUnsub(token string) (UnsubLink, error) {
 		func(c inertClaims) (UnsubLink, error) { return UnsubLink{Inert: true, WorkspaceID: c.WorkspaceID}, nil },
 		func() (UnsubLink, error) {
 			target, err := t.DecodeUnsub(token)
-			return UnsubLink{WorkspaceID: target.WorkspaceID, Target: target}, err
+			return UnsubLink{WorkspaceID: target.WorkspaceID, target: target}, err
 		})
 }

@@ -115,6 +115,7 @@ func TestFixtureCopiesAgreeWithTheRowsTheyRepeat(t *testing.T) {
 			outboundmessage.KindAutomation:    sendingsource.KindAutomation,
 			outboundmessage.KindTransactional: "",
 			outboundmessage.KindConfirmation:  "",
+			outboundmessage.KindPreference:    "",
 		}
 		messages, err := env.Unscoped.OutboundMessage.Query().All(ctx)
 		require.NoError(t, err)

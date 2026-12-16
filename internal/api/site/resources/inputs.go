@@ -539,6 +539,7 @@ type Inputs interface {
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
 	// goverter:map TopicId Topic | nilEntityIDPatch
+	// goverter:map PublicName | nilNamePatch
 	AutomationUpdate(source *siteapi.SiteUpdateAutomationInput) (automations.UpdateInput, error)
 
 	// An Action carries the fields of every kind; the rules module reads its kind's (ADR 0206).
@@ -679,10 +680,11 @@ type Inputs interface {
 	SignupSource(source siteapi.SignupSource) signupsurveyresponse.HeardFrom
 }
 
-func stringPatch(o siteapi.OptString) patch.Field[string] { return convert.Patch(o) }
-func namePatch(o siteapi.OptName) patch.Field[string]     { return convert.StringPatch(o) }
-func nameIn(n siteapi.Name) string                        { return string(n) }
-func namePtrIn(o siteapi.OptName) *string                 { return (*string)(o.Ptr()) }
+func nilNamePatch(o siteapi.OptNilName) patch.Field[string] { return convert.StringPatch(o) }
+func stringPatch(o siteapi.OptString) patch.Field[string]   { return convert.Patch(o) }
+func namePatch(o siteapi.OptName) patch.Field[string]       { return convert.StringPatch(o) }
+func nameIn(n siteapi.Name) string                          { return string(n) }
+func namePtrIn(o siteapi.OptName) *string                   { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type as the enum's value: the module reads it as its own.
 func customFieldTypePatch(o siteapi.OptCustomFieldType) patch.Field[string] {
@@ -1640,4 +1642,12 @@ func reportVersionIn(o siteapi.OptInt32) *int {
 		return nil
 	}
 	return new(int(v))
+}
+
+// PreferenceSourceInput reads a selected source, or zero for the link's first choice.
+func PreferenceSourceInput(c Inputs, source siteapi.OptSendingSourceInput) (sendingsource.Source, error) {
+	if value, named := source.Get(); named {
+		return requiredSendingSourceIn(c, value)
+	}
+	return sendingsource.Source{}, nil
 }

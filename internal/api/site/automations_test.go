@@ -25,8 +25,9 @@ func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
-		Name:    "Welcome series",
-		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
+		PublicName: siteapi.NewOptName("Welcome messages"),
+		Name:       "Welcome series",
+		Trigger:    testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
 			siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
 			siteapi.WaitStepInput{Seconds: 3600},

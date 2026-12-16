@@ -1081,7 +1081,8 @@ func sameMatcher(a, b eventmatcher.Matcher) bool {
 type CreateInput struct {
 	Name string
 	// TopicID is the Topic the Automation belongs to (ADR 0276), nil for none.
-	TopicID *int64
+	TopicID    *int64
+	PublicName *string
 	// Trigger is what enrolls a Contact: an Event matcher (ADR 0133) or a date (ADR 0126).
 	Trigger Trigger
 	// Entry is an Event Trigger's Entry policy; its zero value is the defaults, and a date Trigger
@@ -1096,7 +1097,7 @@ type CreateInput struct {
 }
 
 // UpdateInput changes an Automation; nil fields are left alone. The name is the Automation's own;
-// the rest is the definition, written to the draft (ADR 0065).
+// the Public name is too. The rest is the definition, written to the draft (ADR 0065).
 type UpdateInput struct {
 	// Revision is the one the edit was made on (ADR 0119); nil names none, and the last write wins
 	// (ADR 0205).
@@ -1104,7 +1105,8 @@ type UpdateInput struct {
 	Name     *string
 	// Topic is the Topic the Automation belongs to (ADR 0276): outside the versions, so it is written
 	// at once; a clear removes it. It is fixed once the Automation has sent (ErrTopicFixed).
-	Topic patch.Field[int64]
+	Topic      patch.Field[int64]
+	PublicName patch.Field[string]
 	// Trigger replaces the Trigger, its filter with it; nil leaves it alone.
 	Trigger Trigger
 	// Entry replaces the Trigger's Entry policy, which a request writes with the Trigger; nil
@@ -1152,6 +1154,10 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		return nil, err
 	}
 	in.Name = name
+	publicName, err := normalizePublicName(in.PublicName)
+	if err != nil {
+		return nil, err
+	}
 	var steps automationstep.Path
 	if in.Steps != nil {
 		if steps, err = identify(*in.Steps); err != nil {
@@ -1164,7 +1170,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 				return 0, err
 			}
 		}
-		a, err := ts.Automation().Create().SetName(in.Name).SetNillableTopicID(in.TopicID).SetActivityState(automation.ActivityStateInactive).Save(ctx)
+		a, err := ts.Automation().Create().SetName(in.Name).SetNillableTopicID(in.TopicID).SetNillablePublicName(publicName).SetActivityState(automation.ActivityStateInactive).Save(ctx)
 		if err != nil {
 			return 0, err
 		}
@@ -1204,10 +1210,28 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		}
 		e.steps = &identified
 	}
-	return m.life.Edit(ctx, s, id, versioneddefinition.EditInput[edit]{
+	publicName, err := normalizePublicName(in.PublicName.Ptr())
+	if err != nil {
+		return nil, err
+	}
+	input := versioneddefinition.EditInput[ent.Automation, ent.AutomationVersion, edit]{
 		Revision: in.Revision, Name: in.Name, Edit: e,
 		Within: func(ctx context.Context, l *ent.WorkspaceLocked) error { return m.writeTopic(ctx, l, id, in.Topic) },
-	})
+	}
+	if in.PublicName.Changes() {
+		input.Owner = func(st ent.VersionState[ent.Automation, ent.AutomationVersion]) (*ent.Automation, error) {
+			if publicName == nil && st.Live != nil && len(sendSteps(st.Live)) != 0 {
+				return nil, errPublicNameLive
+			}
+			if lo.FromPtr(st.Row.PublicName) == lo.FromPtr(publicName) {
+				return nil, nil
+			}
+			owner := *st.Row
+			owner.PublicName = publicName
+			return &owner, nil
+		}
+	}
+	return m.life.Edit(ctx, s, id, input)
 }
 
 // edit is a change of an Automation's definition; nil fields keep the base's. The steps carry their
@@ -1605,7 +1629,7 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 // address for its footer (outboundmessages.ErrPostalAddressRequired, ADR 0156), or while the From
 // of its Integration is on no verified Sending domain (ErrUnverifiedFrom, ADR 0233). A Branch needs an
 // unknown path exactly when its Conditions can be unknown (checkUnknownPaths).
-func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, version *ent.AutomationVersion) error {
+func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owner *ent.Automation, version *ent.AutomationVersion) error {
 	ts := l.Scope()
 	if err := v.m.refuseOfArchivedTopic(ctx, ts, version.AutomationID); err != nil {
 		return err
@@ -1631,6 +1655,9 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, vers
 		return err
 	}
 	sends := sendSteps(version)
+	if len(sends) != 0 && owner.PublicName == nil {
+		return errPublicNameRequired
+	}
 	if err := v.checkSMSUnsubscribe(ctx, ts, version.Steps, sends); err != nil {
 		return err
 	}

@@ -30,6 +30,7 @@ type ConsentSuperseded struct {
 	IntegrationID int64     `json:"integrationId,omitempty"`
 	DedupID       string    `json:"dedupId,omitempty"`
 	ObservedAt    time.Time `json:"observedAt"`
+	Scope         string    `json:"scope,omitempty"`
 }
 
 // On names the observation's Channel and its Destination there: an address as Email, a number as
@@ -57,6 +58,7 @@ func (e *ConsentSuperseded) Project() events.Projection {
 	events.SetNonZero(props, "via", e.Via)
 	events.SetNonZero(props, "provenance", e.Provenance)
 	events.SetNonZero(props, "integrationId", e.IntegrationID)
+	events.SetNonZero(props, events.OptOutScopeProperty, e.Scope)
 	return events.Projection{
 		Subject: e.Email, Action: systemevent.ContactConsentSuperseded, Email: e.Email, Phone: e.Phone, ContactID: e.ContactID,
 		OccurredAt: e.ObservedAt, Properties: props,

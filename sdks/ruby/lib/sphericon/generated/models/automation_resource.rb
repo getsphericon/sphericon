@@ -96,6 +96,15 @@ module Sphericon
           @backing_store.set("name", value)
         end
 
+        # The name recipients see on their Preference page, or null when unset.
+        def public_name
+          @backing_store.get("publicName")
+        end
+
+        def public_name=(value)
+          @backing_store.set("publicName", value)
+        end
+
         # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
         def revision
           @backing_store.get("revision")
@@ -151,6 +160,7 @@ module Sphericon
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "live" => ->(n) { @backing_store.set("live", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationVersion.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
+            "publicName" => ->(n) { @backing_store.set("publicName", n.get_string_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "topicId" => ->(n) { @backing_store.set("topicId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
@@ -171,6 +181,7 @@ module Sphericon
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_object_value("live", @backing_store.get("live"))
           writer.write_string_value("name", @backing_store.get("name"))
+          writer.write_string_value("publicName", @backing_store.get("publicName"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("topicId", @backing_store.get("topicId"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))

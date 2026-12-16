@@ -38,19 +38,21 @@ func (e *EmailResubscribed) Project() events.Projection {
 	}
 }
 
-// TelegramResubscribed is a Contact's return to the Workspace's Telegram marketing
-// (telegram.resubscribed): a `/start` that made no new Binding, or an unblock, lifted the
-// Channel-wide opt-out of a Telegram user it is Bound to (ADR 0211). IntegrationID names the bot asked, as
-// telegram.unsubscribed names the bot stopped. It occurred at ObservedAt. DedupID is unique per
-// Contact, so a redelivery records nothing twice. Destination is the Telegram user id the return is of.
+// TelegramResubscribed is a return to a source on the Preference page, or to the Channel
+// after /start without a new Binding or an unblock (ADR 0211). Destination is the Telegram user.
+// IntegrationID names the bot involved, when known. DedupID identifies a provider redelivery.
 type TelegramResubscribed struct {
-	WorkspaceID   int64     `json:"workspaceId"`
-	ContactID     int64     `json:"contactId"`
-	Email         string    `json:"email,omitempty"`
-	Destination   string    `json:"destination"`
-	IntegrationID int64     `json:"integrationId,omitempty"`
-	DedupID       string    `json:"dedupId,omitempty"`
-	ObservedAt    time.Time `json:"observedAt"`
+	WorkspaceID   int64              `json:"workspaceId"`
+	ContactID     int64              `json:"contactId"`
+	Email         string             `json:"email,omitempty"`
+	Destination   string             `json:"destination"`
+	IntegrationID int64              `json:"integrationId,omitempty"`
+	Source        sendingsource.Kind `json:"source"`
+	AutomationID  int64              `json:"automationId,omitempty"`
+	TopicID       int64              `json:"topicId,omitempty"`
+	Via           string             `json:"via,omitempty"`
+	DedupID       string             `json:"dedupId,omitempty"`
+	ObservedAt    time.Time          `json:"observedAt"`
 }
 
 func (*TelegramResubscribed) EventName() string            { return systemevent.TelegramResubscribed }
@@ -59,10 +61,12 @@ func (e *TelegramResubscribed) Workspace() int64           { return e.WorkspaceI
 func (e *TelegramResubscribed) EventID() string            { return e.DedupID }
 func (e *TelegramResubscribed) ObservationTime() time.Time { return e.ObservedAt }
 func (e *TelegramResubscribed) Project() events.Projection {
-	props := map[string]any{events.DestinationProperty: e.Destination}
+	props := map[string]any{events.DestinationProperty: e.Destination, "source": e.Source}
+	events.SetNonZero(props, "via", e.Via)
 	events.SetNonZero(props, "integrationId", e.IntegrationID)
+	events.SetNonZero(props, events.TopicIDProperty, e.TopicID)
 	return events.Projection{
 		Subject: e.Email, Action: systemevent.TelegramResubscribed, Email: e.Email, ContactID: e.ContactID,
-		OccurredAt: e.ObservedAt, Properties: props,
+		OccurredAt: e.ObservedAt, AutomationID: e.AutomationID, Properties: props,
 	}
 }

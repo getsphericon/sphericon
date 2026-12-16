@@ -3,7 +3,7 @@
 //
 //	GET  /e/o/{token}       — open pixel:       record open, return a 1x1 gif
 //	GET  /e/c/{token}       — click:            record click, 302 to the URL the token signs
-//	GET  /e/u/{token}       — unsubscribe confirm: render the SPA page, record nothing (an inert
+//	GET  /e/u/{token}       — preference page: render the SPA page, record nothing (an inert
 //	                          token, a Test send's, redirects to the page marked `test`, ADR 0256)
 //	POST /e/u/{token}       — unsubscribe perform: opt the destination out of the scope
 //	GET  /e/confirm/{token} — double opt-in confirm: render the SPA page, record nothing
@@ -15,7 +15,7 @@
 // redirects to the confirmation page, so link scanners and security proxies that GET every URL
 // cannot unsubscribe or confirm anyone. The state change happens only on POST. Unsubscribe keeps
 // POST /e/u/{token} here because it is the target of the mailbox one-click POST (RFC 8058); every
-// other POST, from the pages' buttons, goes through the site API (POST /site/unsubscribes/{token},
+// other POST, from the pages' buttons, goes through the site API (POST /site/preferences/{token}/opt-outs,
 // /site/confirmations/{token}), so the SPA stays on the generated client. Confirmation tokens
 // additionally expire (~7 days).
 //
@@ -29,25 +29,21 @@
 package tracking
 
 import (
-	"context"
 	"errors"
 	"log/slog"
 	"net/http"
 	"net/url"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
-	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // pixelGIF is a 1x1 transparent GIF served by the open-tracking endpoint.
@@ -65,8 +61,6 @@ type Deps struct {
 	Unsubscribe *unsubscriberecording.UseCase
 	// Workspaces builds the scope a sealed unsubscribe link names.
 	Workspaces *workspaces.Module
-	// Topics names the Topic a link opts out of on its confirmation page (ADR 0276).
-	Topics *topics.Module
 	// Limiter is the per-IP tracking guard (ADR 0025).
 	Limiter *ratelimit.Limiter
 	// AppURL is the Instance's own address, where the SPA's confirmation pages are.
@@ -123,26 +117,25 @@ func New(d Deps) http.Handler {
 
 	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
 		tokenStr := r.PathValue("token")
-		link, err := d.Tracker.ReadUnsub(tokenStr)
+		link, err := d.Tracker.ReadPreference(tokenStr)
+		if errors.Is(err, messagetoken.ErrLinkExpired) {
+			if !onHost(r, link.WorkspaceID) {
+				http.NotFound(w, r)
+				return
+			}
+			http.Error(w, "link expired", http.StatusGone)
+			return
+		}
 		if err != nil {
-			http.Error(w, "invalid token", http.StatusBadRequest)
+			http.Redirect(w, r, pagelinks.Preferences().On(d.AppURL), http.StatusSeeOther)
 			return
 		}
 		if !onHost(r, link.WorkspaceID) {
 			http.NotFound(w, r)
 			return
 		}
-		if link.Inert {
-			// A Test send's or a Preview's link (ADR 0256): the page says it was a test.
-			http.Redirect(w, r, pagelinks.Unsubscribe().With(url.Values{"token": {tokenStr}, "test": {"true"}}).On(d.AppURL), http.StatusSeeOther)
-			return
-		}
-		target := link.Target
-		// Safe method: record nothing, render the SPA confirmation page. The page's
-		// button performs the opt-out through the site API (`link`). For a per-source
-		// opt-out we pass the deliberate "unsubscribe from everything" escalation link
-		// so the page can offer it (a click, never an auto-fired request).
-		http.Redirect(w, r, confirmRedirect(d.Tracker, d.AppURL, tokenStr, target, d.topicName(r.Context(), target)), http.StatusSeeOther)
+		query := url.Values{"token": {tokenStr}}
+		http.Redirect(w, r, pagelinks.Preferences().With(query).On(d.AppURL), http.StatusSeeOther)
 	})
 
 	mux.HandleFunc(paths.UnsubscribeEndpoint.Pattern(http.MethodPost), func(w http.ResponseWriter, r *http.Request) {
@@ -160,7 +153,7 @@ func New(d Deps) http.Handler {
 		// Preview's (ADR 0256), is answered as a live one and records nothing. The confirm page's button
 		// performs it through the site API instead, recorded `link`. No page is returned.
 		if err := d.Unsubscribe.RecordUnsubOneClick(r.Context(), d.Workspaces.LinkScope(link.WorkspaceID), link); err != nil {
-			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "workspace_id", link.WorkspaceID, "contact_id", link.Target.ContactID, "source", link.Target.Source.String(), "err", err)
+			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "workspace_id", link.WorkspaceID, "contact_id", link.Target().ContactID, "source", link.Target().Source.String(), "err", err)
 			// Not a 204: a mailbox provider must see the failure and retry, and a
 			// person must not be told they are unsubscribed when nothing was recorded.
 			http.Error(w, "unsubscribe failed", http.StatusInternalServerError)
@@ -210,50 +203,4 @@ func hit(r *http.Request, limiter *ratelimit.Limiter) engagement.Hit {
 func onHost(r *http.Request, workspaceID int64) bool {
 	host := auth.HostWorkspace(r.Context())
 	return host == 0 || host == workspaceID
-}
-
-// confirmRedirect is the absolute SPA confirmation URL (on the Instance's own host, so a Tracking
-// host's visitor lands where the SPA is) the GET handler redirects to. It carries the token so the
-// page's button can POST it back, the Channel the link came on so the page speaks of emails, texts
-// or Telegram messages, and for a per-source opt-out the everything-scoped escalation URL (built
-// from the same destination) so the page can offer it after confirming.
-//
-// topic is the name of the Topic the link leaves, "" for a link of no Topic: the page says it, since the
-// first action of the page leaves the Topic, and the everything-scoped escalation stays one click
-// further (ADR 0276).
-func confirmRedirect(tracker *messagetoken.Tracker, app origin.Origin, tokenStr string, target linktarget.Unsubscribe, topic string) string {
-	page := pagelinks.Unsubscribe().With(url.Values{"token": {tokenStr}, "channel": {string(target.Channel)}})
-	if topic != "" {
-		page = page.With(url.Values{"topic": {topic}})
-	}
-	if target.Source == sendingsource.Everything() {
-		return page.On(app)
-	}
-	allURL, err := tracker.UnsubscribeURL(linktarget.Unsubscribe{
-		Channel:     target.Channel,
-		Source:      sendingsource.Everything(),
-		Destination: target.Destination,
-		WorkspaceID: target.WorkspaceID,
-		ContactID:   target.ContactID,
-		// The same email's link: opting out of everything from it is about that message too.
-		OutboundMessageID: target.OutboundMessageID,
-	})
-	if err != nil {
-		return page.On(app)
-	}
-	return page.With(url.Values{"all": {allURL}}).On(app)
-}
-
-// topicName is the name of the Topic the link leaves, archived or not, "" for a link of no Topic or
-// one whose Topic cannot be read: the page then speaks of the sender, as for a link of no Topic.
-func (d Deps) topicName(ctx context.Context, target linktarget.Unsubscribe) string {
-	id, isTopic := target.Source.TopicID()
-	if !isTopic || d.Topics == nil {
-		return ""
-	}
-	t, err := d.Topics.Get(ctx, d.Workspaces.LinkScope(target.WorkspaceID), id)
-	if err != nil {
-		return ""
-	}
-	return t.Name
 }

@@ -160,7 +160,10 @@ open or had drifted.
   the constructor anywhere else.
 - **The page acts on email and Telegram.** On Telegram the `preference` message goes through the
   Integration of the link's message, or, when its row is gone, through the Destination's oldest
-  Binding, the order a send uses. On SMS and web push the page still narrows: its first action is
+  Binding across the Workspace's Integrations. On email the `preference` message uses the
+  confirmation email's From and its custom subject and introduction when configured. The
+  Preference page button and the explanation stay fixed. Where that email is not set up,
+  returning from an older link needs the sender to set it up first. On SMS and web push the page still narrows: its first action is
   the Channel stop, since every opt-out from a link there is Channel-wide (ADR 0077, ADR 0179), and a
   tracking refusal acts as anywhere. It shows START as the SMS stop's undoing and the site's own
   button as web push's. Neither sends a fresh link: a message that anyone holding a link could ask the

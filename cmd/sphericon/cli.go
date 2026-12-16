@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
 // core is what the staff member commands call: the domain modules and use cases of the program
@@ -147,7 +146,7 @@ func withCoreWithin(env string, timeout time.Duration, run func(ctx context.Cont
 		if err != nil {
 			return err
 		}
-		defer func() { cleanup.Shutdown(a.Shutdown(ctx)) }()
+		defer func() { app.ReportShutdown(a.Shutdown(ctx)) }()
 		return run(ctx, cmd, a)
 	}
 }

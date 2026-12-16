@@ -95,6 +95,11 @@ func TopicID(v int64) predicate.Automation {
 	return predicate.Automation(sql.FieldEQ(FieldTopicID, v))
 }
 
+// PublicName applies equality check predicate on the "public_name" field. It's identical to PublicNameEQ.
+func PublicName(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldEQ(FieldPublicName, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Automation {
 	return predicate.Automation(sql.FieldEQ(FieldCreatedAt, v))
@@ -448,6 +453,81 @@ func TopicIDIsNil() predicate.Automation {
 // TopicIDNotNil applies the NotNil predicate on the "topic_id" field.
 func TopicIDNotNil() predicate.Automation {
 	return predicate.Automation(sql.FieldNotNull(FieldTopicID))
+}
+
+// PublicNameEQ applies the EQ predicate on the "public_name" field.
+func PublicNameEQ(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldEQ(FieldPublicName, v))
+}
+
+// PublicNameNEQ applies the NEQ predicate on the "public_name" field.
+func PublicNameNEQ(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldNEQ(FieldPublicName, v))
+}
+
+// PublicNameIn applies the In predicate on the "public_name" field.
+func PublicNameIn(vs ...string) predicate.Automation {
+	return predicate.Automation(sql.FieldIn(FieldPublicName, vs...))
+}
+
+// PublicNameNotIn applies the NotIn predicate on the "public_name" field.
+func PublicNameNotIn(vs ...string) predicate.Automation {
+	return predicate.Automation(sql.FieldNotIn(FieldPublicName, vs...))
+}
+
+// PublicNameGT applies the GT predicate on the "public_name" field.
+func PublicNameGT(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldGT(FieldPublicName, v))
+}
+
+// PublicNameGTE applies the GTE predicate on the "public_name" field.
+func PublicNameGTE(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldGTE(FieldPublicName, v))
+}
+
+// PublicNameLT applies the LT predicate on the "public_name" field.
+func PublicNameLT(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldLT(FieldPublicName, v))
+}
+
+// PublicNameLTE applies the LTE predicate on the "public_name" field.
+func PublicNameLTE(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldLTE(FieldPublicName, v))
+}
+
+// PublicNameContains applies the Contains predicate on the "public_name" field.
+func PublicNameContains(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldContains(FieldPublicName, v))
+}
+
+// PublicNameHasPrefix applies the HasPrefix predicate on the "public_name" field.
+func PublicNameHasPrefix(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldHasPrefix(FieldPublicName, v))
+}
+
+// PublicNameHasSuffix applies the HasSuffix predicate on the "public_name" field.
+func PublicNameHasSuffix(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldHasSuffix(FieldPublicName, v))
+}
+
+// PublicNameIsNil applies the IsNil predicate on the "public_name" field.
+func PublicNameIsNil() predicate.Automation {
+	return predicate.Automation(sql.FieldIsNull(FieldPublicName))
+}
+
+// PublicNameNotNil applies the NotNil predicate on the "public_name" field.
+func PublicNameNotNil() predicate.Automation {
+	return predicate.Automation(sql.FieldNotNull(FieldPublicName))
+}
+
+// PublicNameEqualFold applies the EqualFold predicate on the "public_name" field.
+func PublicNameEqualFold(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldEqualFold(FieldPublicName, v))
+}
+
+// PublicNameContainsFold applies the ContainsFold predicate on the "public_name" field.
+func PublicNameContainsFold(v string) predicate.Automation {
+	return predicate.Automation(sql.FieldContainsFold(FieldPublicName, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

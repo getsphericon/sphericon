@@ -356,8 +356,20 @@ model LinkClickWebhookData {
   machine: boolean;
 }
 
+/** The Sending source the Telegram user left. Chat and provider stops cover everything. */
+model TelegramOptOutWebhookScope {
+  kind: SendingSourceKind;
+
+  /** The Automation of an `automation` scope; null on every other kind */
+  automationId: EntityId | null;
+
+  /** The Topic of a `topic` scope; null on every other kind */
+  topicId: EntityId | null;
+}
+
 /** The data of `telegram.unsubscribed` */
 model TelegramUnsubscribedWebhookData {
+  scope: TelegramOptOutWebhookScope;
   contactId: EntityId;
   email: string | null;
   integrationId: EntityId | null;
@@ -393,7 +405,7 @@ model EmailResubscribedWebhookData {
   /** The Topic of a `topic` source; null on every other kind */
   topicId: EntityId | null;
 
-  /** How it returned: `confirmation`, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270) */
+  /** How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270) */
   via: string;
 
   observedAt: Timestamp;
@@ -401,9 +413,18 @@ model EmailResubscribedWebhookData {
 
 /** The data of `telegram.resubscribed` */
 model TelegramResubscribedWebhookData {
+  topicId: EntityId | null;
   contactId: EntityId;
   email: string | null;
   integrationId: EntityId | null;
+  automationId: EntityId | null;
+
+  /** The Sending source the person returned to */
+  source: SendingSourceKind;
+
+  /** `page` for a Preference page return, absent for a Channel return. */
+  via?: string;
+
   observedAt: Timestamp;
 }
 

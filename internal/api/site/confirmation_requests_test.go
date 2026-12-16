@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"regexp"
 	"testing"
+	"time"
 
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
@@ -47,6 +48,40 @@ func TestAMemberSendsAConfirmationRequestFromTheConsole(t *testing.T) {
 	mail := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(mail)
 	assert.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, recipients)
+}
+
+func TestAQueuedConfirmationRenewalDoesNotFollowTheContactToANewAddress(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	ctx := t.Context()
+	member := env.SiteActor(t, fixtures.SqMemberEmail)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
+	contactID := testhelper.EID[siteapi.EntityId](fixtures.ContactSqConfirmerAliceID)
+
+	// test writes: send a real confirmation email and renew its link after expiry.
+	_, err := member.SiteConfirmationRequestsCreate(ctx, siteapi.SiteConfirmationRequestsCreateParams{
+		WorkspaceId: workspaceID, ContactId: contactID,
+	})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+	mail := env.CustomerMail.Messages()
+	require.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, testhelper.MailRecipients(mail))
+	token, err := lo.Nth(confirmLinkToken.FindStringSubmatch(mail[0].HTML), 1)
+	require.NoError(t, err, "the first email carries a confirmation link")
+
+	clock.Advance(8 * 24 * time.Hour)
+	renewed, err := env.SiteAnonymous(t).SitePublicConfirmationsRenew(ctx, siteapi.SitePublicConfirmationsRenewParams{Token: token})
+	require.NoError(t, err)
+	require.Equal(t, siteapi.ConfirmationRequestStatusAccepted, renewed.Status)
+
+	// test writes: the address change after the person's request is the transition under test.
+	body := testhelper.SiteContactEdit(ctx, t, member, fixtures.SqConfirmerID, fixtures.ContactSqConfirmerAliceID, func(in *siteapi.SiteUpdateContactInput) {
+		in.Email = "changed@example.com"
+	})
+	_, err = member.SiteContactsUpdate(ctx, body, siteapi.SiteContactsUpdateParams{WorkspaceId: workspaceID, ID: contactID})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+	assert.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
 }
 
 // The page of an expired link offers a new one, a request the person makes: an opt-out of

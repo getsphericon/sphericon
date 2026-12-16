@@ -24,6 +24,8 @@ const (
 	// ModeConfirmationByPerson is a confirmation email the person asked for: Suppression only, as a
 	// return after leaving everything goes through this email.
 	ModeConfirmationByPerson
+	// ModePreference is a fresh Preference page link requested by the recipient.
+	ModePreference
 )
 
 // Mode is what Send-eligibility checks a message for. It is made only by its constructors; the zero
@@ -61,6 +63,9 @@ func ConfirmationByWorkspace() Mode { return Mode{kind: ModeConfirmationByWorksp
 // ConfirmationByPerson is the mode of a confirmation email the person asked for.
 func ConfirmationByPerson() Mode { return Mode{kind: ModeConfirmationByPerson} }
 
+// Preference is the mode of a fresh Preference page link.
+func Preference() Mode { return Mode{kind: ModePreference} }
+
 // Kind is the mode's kind, 0 for the zero Mode.
 func (m Mode) Kind() ModeKind { return m.kind }
 
@@ -90,7 +95,7 @@ func (m Mode) valid() bool {
 	switch m.kind {
 	case ModeMarketing:
 		return !slices.ContainsFunc(m.Covering(), sendingsource.Source.IsZero)
-	case ModeTransactional, ModeConfirmationByWorkspace, ModeConfirmationByPerson:
+	case ModeTransactional, ModeConfirmationByWorkspace, ModeConfirmationByPerson, ModePreference:
 		return true
 	}
 	return false

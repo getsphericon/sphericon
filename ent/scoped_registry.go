@@ -508,6 +508,9 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetTopicID(to)
 					}
 				}
+				if src.PublicName != nil {
+					b.SetPublicName(*src.PublicName)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.Automation().CreateBulk(b).Save(ctx)

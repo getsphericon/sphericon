@@ -283,7 +283,7 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: idStr(readerCapture.ID),
 	})
 	require.NoError(t, err)
-	assert.Regexp(t, "(?s)unsubscribe</a>.*100 Market Street.*<br>.*Springfield.*IL.*62701.*<br>.*United States", captured.HTML)
+	assert.Regexp(t, "(?s)unsubscribe or change your preferences</a>.*100 Market Street.*<br>.*Springfield.*IL.*62701.*<br>.*United States", captured.HTML)
 	assert.Contains(t, captured.Text, "100 Market Street\r\nSpringfield, IL 62701\r\nUnited States")
 	assertOneClickHeaders(t, captured)
 	assert.Equal(t, fixtures.ContactGlobexReaderEmail, captured.Recipient)

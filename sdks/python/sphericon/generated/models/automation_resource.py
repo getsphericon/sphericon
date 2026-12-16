@@ -38,6 +38,8 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
     live: Optional[AutomationVersion] = None
     # Automation name
     name: Optional[str] = None
+    # The name recipients see on their Preference page, or null when unset.
+    public_name: Optional[str] = None
     # The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`
     revision: Optional[int] = None
     # The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
@@ -80,6 +82,7 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "live": lambda n : setattr(self, 'live', n.get_object_value(AutomationVersion)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
+            "publicName": lambda n : setattr(self, 'public_name', n.get_str_value()),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
@@ -102,6 +105,7 @@ class AutomationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("id", self.id)
         writer.write_object_value("live", self.live)
         writer.write_str_value("name", self.name)
+        writer.write_str_value("publicName", self.public_name)
         writer.write_int_value("revision", self.revision)
         writer.write_object_value("topicId", self.topic_id)
         writer.write_datetime_value("updatedAt", self.updated_at)

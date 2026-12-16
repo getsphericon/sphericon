@@ -4330,6 +4330,13 @@ export const zSiteMailgunInboundInput = z.strictObject({
 });
 
 /**
+ * The label for a single Destination, safe to show to a holder of a forwarded link.
+ */
+export const zSiteMaskedDestination = z.object({
+  label: z.string()
+});
+
+/**
  * A User's permission level in a Workspace
  */
 export const zSiteMembershipRole = z.enum([
@@ -4676,6 +4683,60 @@ export const zSitePostmarkInboundInput = z.strictObject({
   secretsRetiring: z.unknown().exactOptional()
 });
 
+export const zSitePreferenceChannel = z.enum([
+  'email',
+  'sms',
+  'telegram'
+]);
+
+export const zSitePreferenceChannelStop = z.enum(['start_keyword', 'bot_start']);
+
+export const zSitePreferenceOptOutInput = z.strictObject({
+  source: zSendingSourceInput.exactOptional()
+});
+
+export const zSitePreferenceResult = z.object({
+  test: z.boolean()
+});
+
+export const zSitePreferenceReturnInput = z.strictObject({
+  source: zSendingSourceInput
+});
+
+export const zSitePreferenceSourceState = z.enum(['receiving', 'opted_out']);
+
+export const zSitePreferenceTrackingGrant = z.enum([
+  'direct',
+  'fresh_link',
+  'unavailable'
+]);
+
+export const zSitePreferenceWidening = z.enum([
+  'direct',
+  'fresh_link',
+  'confirmation_request',
+  'unavailable'
+]);
+
+export const zSitePreferenceSource = z.object({
+  source: zSendingSource,
+  publicName: z.string().exactOptional(),
+  state: zSitePreferenceSourceState,
+  widening: zSitePreferenceWidening.exactOptional()
+});
+
+export const zSitePreferenceWideningReason = z.enum(['cannot_deliver', 'no_sender']);
+
+/**
+ * Engagement tracking consent for the masked Destination and how the recipient can grant it.
+ */
+export const zSitePreferenceTracking = z.object({
+  state: zEngagementTrackingReading,
+  effective: zEngagementTrackingDecision,
+  grant: zSitePreferenceTrackingGrant,
+  grantReason: zSitePreferenceWideningReason.exactOptional()
+});
+
 /**
  * Request body for a preview: a message's content on email as its editor holds it, unsaved (ADR 0218)
  */
@@ -4751,6 +4812,21 @@ export const zSiteConfirmationPage = z.object({
   expired: z.boolean(),
   workspaceName: z.string(),
   brand: zSitePublicBrand
+});
+
+export const zSitePreferencePage = z.object({
+  test: z.boolean(),
+  workspaceName: z.string(),
+  brand: zSitePublicBrand,
+  channel: zSitePreferenceChannel.exactOptional(),
+  destination: zSiteMaskedDestination.exactOptional(),
+  firstAction: zSendingSource.exactOptional(),
+  sources: z.array(zSitePreferenceSource),
+  channelStop: zSitePreferenceChannelStop.exactOptional(),
+  hasContact: z.boolean(),
+  widening: zSitePreferenceWidening,
+  wideningReason: zSitePreferenceWideningReason.exactOptional(),
+  tracking: zSitePreferenceTracking.exactOptional()
 });
 
 /**
@@ -5737,13 +5813,6 @@ export const zSiteTwilioInboundInput = z.strictObject({
  */
 export const zSiteUndoEmailChangeInput = z.strictObject({
   token: z.string()
-});
-
-/**
- * What performing an unsubscribe came to
- */
-export const zSiteUnsubscribeResult = z.object({
-  test: z.boolean()
 });
 
 /**
@@ -10739,6 +10808,7 @@ export const zBranchUnknownPathInput = z.strictObject({
 export const zCreateAutomationInput = z.strictObject({
   name: zName,
   topicId: zEntityId.nullable().exactOptional(),
+  publicName: zName.exactOptional(),
   trigger: zAutomationTriggerInput,
   exitEvents: z.array(zAutomationExitMatcherInput).exactOptional(),
   goalEvent: z.lazy((): any => zEventMatcherInput).nullable().exactOptional(),
@@ -11455,6 +11525,7 @@ export const zSiteAutomationResource = z.object({
   id: zEntityId,
   name: z.string(),
   topicId: zEntityId.nullable(),
+  publicName: zName.nullable(),
   activityState: zAutomationActivityState,
   live: zAutomationVersion.nullable(),
   draft: zAutomationVersion.nullable(),
@@ -11565,6 +11636,7 @@ export const zSiteSegmentResource = z.object({
 export const zSiteUpdateAutomationInput = z.strictObject({
   name: zName.exactOptional(),
   topicId: zEntityId.nullable().exactOptional(),
+  publicName: zName.nullable().exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
   exitEvents: z.array(zAutomationExitMatcherInput).exactOptional(),
   goalEvent: zEventMatcherInput.nullable().exactOptional(),
@@ -11772,6 +11844,7 @@ export const zSplitStepInput = z.strictObject({
 export const zUpdateAutomationInput = z.object({
   name: zName.exactOptional(),
   topicId: zEntityId.nullable().exactOptional(),
+  publicName: zName.nullable().exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
   exitEvents: z.array(zAutomationExitMatcherInput).exactOptional(),
   goalEvent: zEventMatcherInput.nullable().exactOptional(),
@@ -12832,6 +12905,73 @@ export const zSitePostalAddressFormatsGetPath = z.object({
  */
 export const zSitePostalAddressFormatsGetResponse = zPostalAddressFormat;
 
+export const zSitePublicPreferencesReadPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicPreferencesReadResponse = zSitePreferencePage;
+
+export const zSitePublicPreferencesRequestConfirmationPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSitePublicPreferencesRequestConfirmationResponse = zSitePreferenceResult;
+
+export const zSitePublicPreferencesRequestFreshLinkPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has been accepted for processing, but processing has not yet completed.
+ */
+export const zSitePublicPreferencesRequestFreshLinkResponse = zSitePreferenceResult;
+
+export const zSitePublicPreferencesOptOutBody = zSitePreferenceOptOutInput;
+
+export const zSitePublicPreferencesOptOutPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicPreferencesOptOutResponse = zSitePreferenceResult;
+
+export const zSitePublicPreferencesReturnToSourceBody = zSitePreferenceReturnInput;
+
+export const zSitePublicPreferencesReturnToSourcePath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicPreferencesReturnToSourceResponse = zSitePreferenceResult;
+
+export const zSitePublicPreferencesGrantTrackingPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicPreferencesGrantTrackingResponse = zSitePreferenceResult;
+
+export const zSitePublicPreferencesRefuseTrackingPath = z.object({
+  token: z.string()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSitePublicPreferencesRefuseTrackingResponse = zSitePreferenceResult;
+
 /**
  * There is no content to send for this request, but the headers may be useful.
  */
@@ -12841,15 +12981,6 @@ export const zSiteSchemaApplyMigrationsResponse = z.void();
  * The request has succeeded.
  */
 export const zSiteLegalDocumentsSignupItemsResponse = zSiteSignupItemList;
-
-export const zSitePublicUnsubscribesPerformPath = z.object({
-  token: z.string()
-});
-
-/**
- * The request has succeeded.
- */
-export const zSitePublicUnsubscribesPerformResponse = zSiteUnsubscribeResult;
 
 /**
  * The request has succeeded.

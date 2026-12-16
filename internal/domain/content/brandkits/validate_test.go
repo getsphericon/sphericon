@@ -73,6 +73,7 @@ func TestAKitWithNoFooterReportsTheDefaultFooter(t *testing.T) {
 	footer := string(kit.FooterOrDefault())
 
 	assert.Equal(t, string(brandkits.DefaultFooter()), footer)
+	assert.Contains(t, footer, "unsubscribe or change your preferences")
 	assert.Contains(t, footer, `"href":"{{ unsubscribe_url }}"`)
 	assert.Contains(t, footer, `"name":"postal_address"`)
 }

@@ -1240,6 +1240,9 @@ model CreateAutomationInput {
   /** The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given. */
   topicId?: EntityId | null;
 
+  /** The name recipients see on their Preference page. Required at Publish if a version sends. */
+  publicName?: Name;
+
   /** What enrolls a contact */
   trigger: AutomationTriggerInput;
 
@@ -1264,6 +1267,9 @@ model UpdateAutomationInput {
 
   /** The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given. */
   topicId?: EntityId | null;
+
+  /** The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step. */
+  publicName?: Name | null;
 
   /** What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
    * Enrollment key with it, and omitted keeps it */

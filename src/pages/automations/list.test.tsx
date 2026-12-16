@@ -50,6 +50,7 @@ const WELCOME: SiteAutomationResource = {
   revision: 1,
   id: testId(1),
   name: 'Welcome flow',
+  publicName: 'Welcome messages',
   activityState: 'active',
   topicId: null,
   live: {

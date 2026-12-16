@@ -94,6 +94,9 @@ var (
 	EmailPasswordChangedSubject                           = ID{key: "email.password_changed.subject"}
 	EmailPasswordResetIntro                               = ID{key: "email.password_reset.intro"}
 	EmailPasswordResetSubject                             = ID{key: "email.password_reset.subject"}
+	EmailPreferenceLinkButton                             = ID{key: "email.preference_link.button"}
+	EmailPreferenceLinkSubject                            = ID{key: "email.preference_link.subject"}
+	EmailPreferenceLinkUnchanged                          = ID{key: "email.preference_link.unchanged"}
 	EmailSecondFactorReminderBody                         = ID{key: "email.second_factor_reminder.body"}
 	EmailSecondFactorReminderSubject                      = ID{key: "email.second_factor_reminder.subject"}
 	EmailSecondFactorRequiredBody                         = ID{key: "email.second_factor_required.body"}
@@ -146,6 +149,8 @@ var (
 	ErrorsAutomationNothingToPublish                      = ID{key: "errors.automation_nothing_to_publish"}
 	ErrorsAutomationNothingToRevert                       = ID{key: "errors.automation_nothing_to_revert"}
 	ErrorsAutomationOfArchivedTopic                       = ID{key: "errors.automation_of_archived_topic"}
+	ErrorsAutomationPublicNameLive                        = ID{key: "errors.automation_public_name_live"}
+	ErrorsAutomationPublicNameRequired                    = ID{key: "errors.automation_public_name_required"}
 	ErrorsAutomationRevisionChanged                       = ID{key: "errors.automation_revision_changed"}
 	ErrorsAutomationSenderUnknown                         = ID{key: "errors.automation_sender_unknown"}
 	ErrorsAutomationStepInvalid                           = ID{key: "errors.automation_step_invalid"}
@@ -420,6 +425,7 @@ var (
 	ErrorsPostalAddressRegionUnknown                      = ID{key: "errors.postal_address_region_unknown"}
 	ErrorsPostalAddressRequired                           = ID{key: "errors.postal_address_required"}
 	ErrorsPostalAddressUnknownCountry                     = ID{key: "errors.postal_address_unknown_country"}
+	ErrorsPreferenceFreshLinkRequired                     = ID{key: "errors.preference_fresh_link_required"}
 	ErrorsPrivacyAddressInvalid                           = ID{key: "errors.privacy_address_invalid"}
 	ErrorsPrivacyEmailInvalid                             = ID{key: "errors.privacy_email_invalid"}
 	ErrorsRegionalFormatMalformed                         = ID{key: "errors.regional_format_malformed"}

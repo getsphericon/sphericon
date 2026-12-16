@@ -22449,12 +22449,12 @@ func decodeSitePublicInvitationsLookupParams(args [1]string, argsEscaped bool, r
 	return params, nil
 }
 
-// SitePublicUnsubscribesPerformParams is parameters of SitePublicUnsubscribes_perform operation.
-type SitePublicUnsubscribesPerformParams struct {
+// SitePublicPreferencesGrantTrackingParams is parameters of SitePublicPreferences_grantTracking operation.
+type SitePublicPreferencesGrantTrackingParams struct {
 	Token string
 }
 
-func unpackSitePublicUnsubscribesPerformParams(packed middleware.Parameters) (params SitePublicUnsubscribesPerformParams) {
+func unpackSitePublicPreferencesGrantTrackingParams(packed middleware.Parameters) (params SitePublicPreferencesGrantTrackingParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "token",
@@ -22465,7 +22465,397 @@ func unpackSitePublicUnsubscribesPerformParams(packed middleware.Parameters) (pa
 	return params
 }
 
-func decodeSitePublicUnsubscribesPerformParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePublicUnsubscribesPerformParams, _ error) {
+func decodeSitePublicPreferencesGrantTrackingParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePublicPreferencesGrantTrackingParams, _ error) {
+	// Decode path: token.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "token",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Token = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "token",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SitePublicPreferencesOptOutParams is parameters of SitePublicPreferences_optOut operation.
+type SitePublicPreferencesOptOutParams struct {
+	Token string
+}
+
+func unpackSitePublicPreferencesOptOutParams(packed middleware.Parameters) (params SitePublicPreferencesOptOutParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "token",
+			In:   "path",
+		}
+		params.Token = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSitePublicPreferencesOptOutParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePublicPreferencesOptOutParams, _ error) {
+	// Decode path: token.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "token",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Token = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "token",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SitePublicPreferencesReadParams is parameters of SitePublicPreferences_read operation.
+type SitePublicPreferencesReadParams struct {
+	Token string
+}
+
+func unpackSitePublicPreferencesReadParams(packed middleware.Parameters) (params SitePublicPreferencesReadParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "token",
+			In:   "path",
+		}
+		params.Token = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSitePublicPreferencesReadParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePublicPreferencesReadParams, _ error) {
+	// Decode path: token.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "token",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Token = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "token",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SitePublicPreferencesRefuseTrackingParams is parameters of SitePublicPreferences_refuseTracking operation.
+type SitePublicPreferencesRefuseTrackingParams struct {
+	Token string
+}
+
+func unpackSitePublicPreferencesRefuseTrackingParams(packed middleware.Parameters) (params SitePublicPreferencesRefuseTrackingParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "token",
+			In:   "path",
+		}
+		params.Token = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSitePublicPreferencesRefuseTrackingParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePublicPreferencesRefuseTrackingParams, _ error) {
+	// Decode path: token.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "token",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Token = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "token",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SitePublicPreferencesRequestConfirmationParams is parameters of SitePublicPreferences_requestConfirmation operation.
+type SitePublicPreferencesRequestConfirmationParams struct {
+	Token string
+}
+
+func unpackSitePublicPreferencesRequestConfirmationParams(packed middleware.Parameters) (params SitePublicPreferencesRequestConfirmationParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "token",
+			In:   "path",
+		}
+		params.Token = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSitePublicPreferencesRequestConfirmationParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePublicPreferencesRequestConfirmationParams, _ error) {
+	// Decode path: token.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "token",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Token = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "token",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SitePublicPreferencesRequestFreshLinkParams is parameters of SitePublicPreferences_requestFreshLink operation.
+type SitePublicPreferencesRequestFreshLinkParams struct {
+	Token string
+}
+
+func unpackSitePublicPreferencesRequestFreshLinkParams(packed middleware.Parameters) (params SitePublicPreferencesRequestFreshLinkParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "token",
+			In:   "path",
+		}
+		params.Token = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSitePublicPreferencesRequestFreshLinkParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePublicPreferencesRequestFreshLinkParams, _ error) {
+	// Decode path: token.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "token",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.Token = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "token",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SitePublicPreferencesReturnToSourceParams is parameters of SitePublicPreferences_returnToSource operation.
+type SitePublicPreferencesReturnToSourceParams struct {
+	Token string
+}
+
+func unpackSitePublicPreferencesReturnToSourceParams(packed middleware.Parameters) (params SitePublicPreferencesReturnToSourceParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "token",
+			In:   "path",
+		}
+		params.Token = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSitePublicPreferencesReturnToSourceParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePublicPreferencesReturnToSourceParams, _ error) {
 	// Decode path: token.
 	if err := func() error {
 		param := args[0]

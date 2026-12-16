@@ -27,7 +27,8 @@ func TestAnAutomationEmailStepSendsItsRenderedBodyWithItsPreheader(t *testing.T)
 		`{"type":"paragraph","content":[{"type":"text","text":"Your first lesson is ready.","styles":{}}]}]`
 	// test writes: the Automation's save renders the step's body from its content, which is the operation under test.
 	created, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "Preheaded", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "preheaded.signup"}},
+		PublicName: new("Welcome messages"),
+		Name:       "Preheaded", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "preheaded.signup"}},
 		Steps: new(automationstep.Root(automationstep.New(automationstep.Email{
 			Subject: "Hi", PreviewText: "Inside: a gift for {{ first_name }}", Doc: json.RawMessage(doc),
 		}))),

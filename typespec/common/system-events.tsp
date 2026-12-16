@@ -83,7 +83,7 @@ enum SystemEventAction {
   /** The Contact stopped the Workspace's Telegram marketing */
   telegramUnsubscribed: "telegram.unsubscribed",
 
-  /** The Contact came back to the Workspace's Telegram marketing by starting a bot, which lifted its opt-out */
+  /** The Contact returned to a Telegram source from the Preference page, or to the Channel by starting or unblocking a bot */
   telegramResubscribed: "telegram.resubscribed",
 
   /** The Contact sent a text to an SMS Integration's sender */
@@ -125,7 +125,7 @@ enum SystemEventAction {
   /** The Contact's Telegram chat refused to have its link clicks tracked */
   telegramEngagementTrackingDenied: "telegram.engagement_tracking_denied",
 
-  /** The Contact's email address returned to a Sending source it had left: to everything, by confirming a fresh confirmation link (ADR 0013), or to one source, by the customer's server lifting an opt-out an API token recorded (ADR 0270). The Event's `source` and `via` say which */
+  /** The Contact's email address returned to a Sending source it had left: to everything, by confirming a fresh confirmation link (ADR 0013), or to one source, from the Preference page (ADR 0121) or by the customer's server lifting an opt-out an API token recorded (ADR 0270). The Event's `source` and `via` say which */
   emailResubscribed: "email.resubscribed",
 
   /** A consent observation of the Contact occurred before the consent standing, and changed nothing */

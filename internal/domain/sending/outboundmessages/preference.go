@@ -1,0 +1,91 @@
+package outboundmessages
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+)
+
+type preferenceRef struct{}
+
+func (preferenceRef) Kind() outboundmessage.Kind                { return outboundmessage.KindPreference }
+func (preferenceRef) stampIDs(*ent.OutboundMessageScopedCreate) {}
+func (preferenceRef) owners() (broadcastID, automationID int64) { return 0, 0 }
+func (preferenceRef) check() error                              { return nil }
+func (preferenceRef) policy() kindPolicy                        { return kindPolicy{defers: true} }
+func (preferenceRef) mode() eligibility.Mode                    { return eligibility.Preference() }
+
+// Preference sends a new link to the requested Destination using the selected bot or email From.
+func Preference(request string, target linktarget.Preference, contact *ent.Contact, sender workspaces.ConfirmationEmail) Request {
+	req := Request{
+		Key: "preference:" + request, Destination: target.Destination, Contact: contact, Ref: preferenceRef{},
+	}
+	switch target.Channel {
+	case channels.Telegram:
+		req.Content = TelegramContent{}
+		req.IntegrationID = new(target.IntegrationID)
+	case channels.Email:
+		req.Content = EmailContent{
+			Subject: sender.Subject, Body: sender.Intro, FromEmail: sender.FromEmail, FromName: sender.FromName,
+		}
+	case channels.SMS:
+		// Preference messages go only to email and Telegram.
+	}
+	return req
+}
+
+func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, req Request, dest string) (string, error) {
+	if m.tracker == nil {
+		return "", ErrNoTracker
+	}
+	tr, err := m.trackerFor(ctx, s)
+	if err != nil {
+		return "", err
+	}
+	target := linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: req.Channel(), Destination: dest}
+	if req.IntegrationID != nil {
+		target.IntegrationID = *req.IntegrationID
+	}
+	url, err := tr.PreferenceURL(target)
+	if err != nil {
+		return "", fmt.Errorf("outbound: preference link: %w", err)
+	}
+	return url, nil
+}
+
+func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, req Request, dest string) (messaging.EmailMessage, error) {
+	content, err := emailContentOf(req.Content)
+	if err != nil {
+		return messaging.EmailMessage{}, err
+	}
+	url, err := m.preferenceURL(ctx, s, req, dest)
+	if err != nil {
+		return messaging.EmailMessage{}, err
+	}
+	frame := confirmationFrame{
+		intro: paragraphs(content.Body),
+		url:   url, confirm: i18n.T(i18n.EmailPreferenceLinkButton, nil),
+		notAsked: i18n.T(i18n.EmailPreferenceLinkUnchanged, nil),
+	}
+	return renderLinkEmail(ctx, s, content.Subject, frame)
+}
+
+func (m *Module) renderPreferenceTelegram(ctx context.Context, s *ent.Scoped, req Request, dest string) (telegramMessage, error) {
+	url, err := m.preferenceURL(ctx, s, req, dest)
+	if err != nil {
+		return telegramMessage{}, err
+	}
+	return telegramMessage{
+		text:          i18n.T(i18n.EmailPreferenceLinkUnchanged, nil),
+		buttons:       []messaging.TelegramButton{{Label: i18n.T(i18n.EmailPreferenceLinkButton, nil), URL: url}},
+		noLinkPreview: true,
+	}, nil
+}

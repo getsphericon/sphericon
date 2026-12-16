@@ -258,6 +258,7 @@ const (
 	PropertyKey                                   = "propertyKey"
 	Provider                                      = "provider"
 	ProviderLimit                                 = "providerLimit"
+	PublicName                                    = "publicName"
 	Purpose                                       = "purpose"
 	Range                                         = "range"
 	Reason                                        = "reason"

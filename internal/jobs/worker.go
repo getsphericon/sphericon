@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
@@ -100,6 +101,7 @@ type Deps struct {
 	BroadcastDelivery *broadcasts.Delivery
 	// ConfirmationRequests sends the email of a Confirmation request (ADR 0013).
 	ConfirmationRequests *confirmationrequests.Module
+	PreferenceRequests   *preferencerequests.Module
 	// Images deletes the stored files of the Images a Workspace's erase removed.
 	Images *images.Module
 	// SystemSender is the platform's own sender, which delivers the Notices (nil on an Instance
@@ -193,6 +195,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewSendBroadcastWorker(unscoped, deps.BroadcastDelivery))
 	river.AddWorker(workers, NewSendRecipientWorker(unscoped, deps.BroadcastDelivery))
 	river.AddWorker(workers, NewSendConfirmationWorker(entClient, deps.ConfirmationRequests))
+	river.AddWorker(workers, NewSendPreferenceWorker(entClient, deps.PreferenceRequests))
 	river.AddWorker(workers, NewDeleteImageFilesWorker(deps.Images))
 	stepper := deps.StepExecution
 	river.AddWorker(workers, NewEvaluateTriggerWorker(unscoped, stepper))

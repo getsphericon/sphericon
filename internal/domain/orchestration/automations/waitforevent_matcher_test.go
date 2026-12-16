@@ -2,6 +2,7 @@ package automations_test
 
 import (
 	"encoding/json"
+	"regexp"
 	"strconv"
 	"testing"
 	"time"
@@ -11,10 +12,14 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -265,12 +270,32 @@ func TestTheTimeoutTakesNoEventWhoseConditionWasUnknownWhenItWasHandled(t *testi
 	w.clock.Advance(time.Minute)
 	w.order(t, contact, 10)
 	handled := w.standsOn(t, runID)
-	// The person lifts the refusal on their own page.
-	// test writes: the person lifting the refusal is the change under test
-	_, err := testhelper.Module[*engagementtracking.Module](w.env).Record(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: lo.FromPtr(contact.Email).String(), State: engagementtracking.Granted, Provenance: engagementtracking.Page,
-	})
+	ctx := t.Context()
+	out := testhelper.Module[*outboundmessages.Module](w.env)
+	const subject = "Update your preferences"
+	req := outboundmessages.Preference("waits-on-opens-untracked", linktarget.Preference{
+		WorkspaceID: fixtures.OrScenariosID, Channel: channels.Email, Destination: fixtures.ContactOrScenariosRuthEmail,
+	}, contact, workspaces.ConfirmationEmail{FromEmail: "hello@codebasics.dev", Subject: subject})
+	// test writes: deliver the fresh Preference link that proves Ruth's Destination.
+	sent, err := out.Send(ctx, w.env.DB.Scoped(fixtures.OrScenariosID), req)
 	require.NoError(t, err)
+	require.Equal(t, outboundmessages.Sent, sent.Outcome)
+	mail, found := lo.Find(w.env.CustomerMail.Messages(), func(msg messaging.EmailMessage) bool {
+		return msg.To == fixtures.ContactOrScenariosRuthEmail && msg.Subject == subject
+	})
+	require.True(t, found)
+	link := regexp.MustCompile(`/e/u/([A-Za-z0-9_.-]+)`)
+	token, err := lo.Nth(link.FindStringSubmatch(mail.HTML), 1)
+	require.NoError(t, err, "the email carries the fresh Preference link")
+
+	visitor := w.env.SiteAnonymous(t)
+	// test writes: the person lifts the refusal on the page before the timeout.
+	_, err = visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: token})
+	require.NoError(t, err)
+	page, err := visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
+	require.NoError(t, err)
+	require.True(t, page.Tracking.IsSet())
+	require.Equal(t, siteapi.EngagementTrackingReadingGranted, page.Tracking.Value.State)
 	w.clock.Set(deadline.Add(5 * time.Minute))
 	w.timeout(t, runID)
 

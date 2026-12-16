@@ -3636,6 +3636,8 @@
   consent_stated_at: '2026-01-01 00:00:00'
   require_confirmed_opt_in: true
   confirmation_from_email: hello@codebasics.dev
+  confirmation_subject: A link from SqConfirmer
+  confirmation_intro: Here is the link you asked for.
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track

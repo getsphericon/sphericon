@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -83,13 +84,16 @@ func (telegramChannel) targets(ctx context.Context, s *ent.Scoped, req Request, 
 	if contactID == 0 || route.Integration == nil {
 		return nil, nil
 	}
-	rows, err := s.Binding().Query().
+	query := s.Binding().Query().
 		Where(
 			binding.IntegrationID(route.Integration.ID),
 			binding.ContactID(contactID),
 		).
-		Order(binding.ByBoundAt(), binding.ByID()).
-		All(ctx)
+		Order(binding.ByBoundAt(), binding.ByID())
+	if req.Kind() == outboundmessage.KindPreference {
+		query.Where(binding.DestinationEQ(req.Destination)).Limit(1)
+	}
+	rows, err := query.All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("outbound: list bindings: %w", err)
 	}
@@ -126,6 +130,9 @@ func (telegramChannel) tracks(req Request) bool { return req.Track }
 // over the limit once rendered (1024 with an image, 4096 without) is the message's own failure, the
 // same on every attempt.
 func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
+	if req.Kind() == outboundmessage.KindPreference {
+		return c.m.renderPreferenceTelegram(ctx, s, req, dest)
+	}
 	content, err := telegramContentOf(req.Content)
 	if err != nil {
 		return nil, err

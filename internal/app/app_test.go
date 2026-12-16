@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -46,7 +45,7 @@ func TestCommandAppHasNothingToServe(t *testing.T) {
 	t.Setenv("SPHERICON_METRICS_ADDR", freeAddr(t))
 	a, err := app.NewCommandApp("test")
 	require.NoError(t, err)
-	t.Cleanup(func() { cleanup.Shutdown(a.Shutdown(context.WithoutCancel(t.Context()))) })
+	t.Cleanup(func() { app.ReportShutdown(a.Shutdown(context.WithoutCancel(t.Context()))) })
 
 	require.NotNil(t, a.Config)
 	assert.Nil(t, a.Server)
@@ -59,7 +58,7 @@ func TestCommandAppBuildsWhatTheCommandsCall(t *testing.T) {
 	noDatabase(t)
 	a, err := app.NewCommandApp("test")
 	require.NoError(t, err)
-	t.Cleanup(func() { cleanup.Shutdown(a.Shutdown(context.WithoutCancel(t.Context()))) })
+	t.Cleanup(func() { app.ReportShutdown(a.Shutdown(context.WithoutCancel(t.Context()))) })
 
 	built := func(v any, err error) any {
 		t.Helper()

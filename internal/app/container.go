@@ -114,6 +114,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -519,6 +520,7 @@ var infraPackage = do.Package(
 			Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
 			BroadcastDelivery:     do.MustInvoke[*broadcasts.Delivery](i),
 			ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
+			PreferenceRequests:    do.MustInvoke[*preferencerequests.Module](i),
 			Images:                do.MustInvoke[*images.Module](i),
 			SystemSender:          do.MustInvoke[SystemSender](i).EmailSender,
 			Notices:               do.MustInvoke[*noticedelivery.Module](i),
@@ -1084,6 +1086,9 @@ var sendingPackage = do.Package(
 	}),
 	// The Confirmation requests (ADR 0013): their limit is the throttle's, their emails the
 	// Outbound send's.
+	do.Lazy(func(i do.Injector) (*preferencerequests.Module, error) {
+		return preferencerequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*confirmationrequests.Module, error) {
 		return confirmationrequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),
 			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1317,7 +1322,10 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
 		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i),
+			do.MustInvoke[*engagementtracking.Module](i),
+			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*preferencerequests.Module](i),
+			do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*marketingarmingupgrade.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -1505,7 +1513,6 @@ func linksSurface(i do.Injector) http.Handler {
 		Tracker:     do.MustInvoke[*messagetoken.Tracker](i),
 		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
 		Workspaces:  do.MustInvoke[*workspaces.Module](i),
-		Topics:      do.MustInvoke[*topics.Module](i),
 		Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
 		AppURL:      do.MustInvoke[*config.Config](i).AppURL,
 	})

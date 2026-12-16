@@ -166,7 +166,7 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 	token := stopLink.FindStringSubmatch(sent[0].Body)[1]
 
 	// test writes: the recipient following the unsubscribe link is the operation under test: the test asserts the number's opt-out of every SMS of the Workspace
-	_, err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
+	_, err := env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
 
 	require.NoError(t, err)
 	// The number's opt-out of SMS Broadcasts (UnsubscribeTexterConfirmedBroadcasts) stays beside it.
@@ -194,8 +194,7 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 	assert.Equal(t, []int64{text.ID}, attributed, "the public Event is no second attribution fact")
 }
 
-// Opening a text's unsubscribe link lands on the confirmation page told the link is a text's, so
-// the page speaks of text messages and not of emails.
+// A real SMS link opens the Preference page for the number, with a Channel-wide first action.
 func TestTheSMSUnsubscribeLinkTellsThePageItIsAText(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.AcmeTwilio(t)
@@ -212,8 +211,13 @@ func TestTheSMSUnsubscribeLinkTellsThePageItIsAText(t *testing.T) {
 	require.Equal(t, http.StatusSeeOther, opened.Code)
 	landing, err := url.Parse(opened.Header().Get("Location"))
 	require.NoError(t, err)
-	assert.Equal(t, "/unsubscribe", landing.Path)
-	assert.Equal(t, "sms", landing.Query().Get("channel"))
+	assert.Equal(t, "/preferences", landing.Path)
+	page, err := env.SiteAnonymous(t).SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: landing.Query().Get("token")})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptSitePreferenceChannel(siteapi.SitePreferenceChannelSMS), page.Channel)
+	digits := fixtures.ContactTexterConfirmedPhone[len(fixtures.ContactTexterConfirmedPhone)-2:]
+	assert.Equal(t, siteapi.NewOptSiteMaskedDestination(siteapi.SiteMaskedDestination{Label: digits}), page.Destination)
+	assert.Equal(t, siteapi.NewOptSendingSource(siteapi.SendingSource{Kind: siteapi.SendingSourceKindEverything}), page.FirstAction)
 }
 
 // Send-eligibility is read when each text goes (ADR 0077): a STOP that arrives after an

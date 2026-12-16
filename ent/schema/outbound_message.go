@@ -46,7 +46,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.Int64("id").Immutable(),
 		// Which surface asked for the send.
 		field.Enum("kind").
-			Values("broadcast", "automation", "transactional", "confirmation").
+			Values("broadcast", "automation", "transactional", "confirmation", "preference").
 			Immutable(),
 		// Unique per (workspace, logical send): the surface builds it from its own
 		// identity (broadcast recipient, automation run + Step id, client key). The

@@ -24,6 +24,7 @@ type Mutation struct {
 	revision                 *int64
 	addrevision              *int64
 	name                     *string
+	public_name              *string
 	clearedFields            map[string]struct{}
 	workspace                *int64
 	clearedworkspace         bool
@@ -284,6 +285,38 @@ func (m *Mutation) ResetTopicID() {
 	delete(m.clearedFields, FieldTopicID)
 }
 
+// SetPublicName sets the "public_name" field.
+func (m *Mutation) SetPublicName(s string) {
+	m.public_name = &s
+}
+
+// PublicName returns the value of the "public_name" field in the mutation.
+func (m *Mutation) PublicName() (r string, exists bool) {
+	v := m.public_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPublicName clears the value of the "public_name" field.
+func (m *Mutation) ClearPublicName() {
+	m.public_name = nil
+	m.clearedFields[FieldPublicName] = struct{}{}
+}
+
+// PublicNameCleared returns if the "public_name" field was cleared in this mutation.
+func (m *Mutation) PublicNameCleared() bool {
+	_, ok := m.clearedFields[FieldPublicName]
+	return ok
+}
+
+// ResetPublicName resets all changes to the "public_name" field.
+func (m *Mutation) ResetPublicName() {
+	m.public_name = nil
+	delete(m.clearedFields, FieldPublicName)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -519,7 +552,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -547,6 +580,9 @@ func (m *Mutation) Fields() []string {
 	if m.topic != nil {
 		fields = append(fields, FieldTopicID)
 	}
+	if m.public_name != nil {
+		fields = append(fields, FieldPublicName)
+	}
 	return fields
 }
 
@@ -573,6 +609,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case FieldTopicID:
 		return m.TopicID()
+	case FieldPublicName:
+		return m.PublicName()
 	}
 	return nil, false
 }
@@ -652,6 +690,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTopicID(v)
 		return nil
+	case FieldPublicName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPublicName(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Automation field %s", name)
 }
@@ -706,6 +751,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldTopicID) {
 		fields = append(fields, FieldTopicID)
 	}
+	if m.FieldCleared(FieldPublicName) {
+		fields = append(fields, FieldPublicName)
+	}
 	return fields
 }
 
@@ -728,6 +776,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldTopicID:
 		m.ClearTopicID()
+		return nil
+	case FieldPublicName:
+		m.ClearPublicName()
 		return nil
 	}
 	return fmt.Errorf("unknown Automation nullable field %s", name)
@@ -763,6 +814,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldTopicID:
 		m.ResetTopicID()
+		return nil
+	case FieldPublicName:
+		m.ResetPublicName()
 		return nil
 	}
 	return fmt.Errorf("unknown Automation field %s", name)

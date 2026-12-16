@@ -1,0 +1,23 @@
+id: destination-proof-is-verified
+language: Go
+severity: error
+message: Fresh Destination proof can only be issued by Preference or Confirmation link verification.
+rule:
+  any:
+    - kind: selector_expression
+      has:
+        field: field
+        regex: '^IssueFreshDestinationProof$'
+    - kind: import_spec
+      all:
+        - has:
+            field: name
+            regex: '^\.$'
+        - has:
+            field: path
+            regex: '^["`].*/internal/kernel/destinationproof["`]$'
+files:
+  - '**/*.go'
+ignores:
+  - internal/usecase/unsubscriberecording/preference_verification.go
+  - internal/domain/sending/messagetoken/confirmation_verification.go

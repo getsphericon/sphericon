@@ -148,24 +148,24 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, req Requ
 	if err != nil {
 		return messaging.EmailMessage{}, fmt.Errorf("outbound: confirmation link: %w", err)
 	}
-	kit, err := brandkits.New().Get(ctx, s)
-	if err != nil {
-		return messaging.EmailMessage{}, fmt.Errorf("outbound: read the brand kit: %w", err)
-	}
 	named := map[string]any{"Workspace": ws.Name}
-	html := confirmationFrame{
-		kit:      kit,
+	return renderLinkEmail(ctx, s, content.Subject, confirmationFrame{
 		intro:    paragraphs(content.Body),
 		url:      url,
 		confirm:  i18n.T(i18n.EmailConfirmationRequestConfirm, nil),
 		notAsked: i18n.T(i18n.EmailConfirmationRequestNotAsked, named),
 		address:  workspaces.PostalAddress(ws),
-	}.html()
-	return messaging.EmailMessage{
-		Subject: content.Subject,
-		HTML:    html,
-		Text:    emailrender.FinalHTMLToText(html),
-	}, nil
+	})
+}
+
+func renderLinkEmail(ctx context.Context, s *ent.Scoped, subject string, frame confirmationFrame) (messaging.EmailMessage, error) {
+	kit, err := brandkits.New().Get(ctx, s)
+	if err != nil {
+		return messaging.EmailMessage{}, fmt.Errorf("outbound: read the brand kit: %w", err)
+	}
+	frame.kit = kit
+	html := frame.html()
+	return messaging.EmailMessage{Subject: subject, HTML: html, Text: emailrender.FinalHTMLToText(html)}, nil
 }
 
 // paragraphs is text split into its non-blank lines, each trimmed.

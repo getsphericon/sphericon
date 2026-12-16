@@ -68,6 +68,7 @@ class UpdateAutomationInput implements BackedModel, Parsable
             'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([AutomationExitMatcherInput::class, 'createFromDiscriminatorValue'])),
             'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
+            'publicName' => fn(ParseNode $n) => $o->setPublicName($n->getStringValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPathInput::class, 'createFromDiscriminatorValue'])),
             'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'trigger' => fn(ParseNode $n) => $o->setTrigger($n->getObjectValue([AutomationTriggerInput::class, 'createFromDiscriminatorValue'])),
@@ -96,6 +97,18 @@ class UpdateAutomationInput implements BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
+    }
+
+    /**
+     * Gets the publicName property value. The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.
+     * @return string|null
+    */
+    public function getPublicName(): ?string {
+        $val = $this->getBackingStore()->get('publicName');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'publicName'");
     }
 
     /**
@@ -142,6 +155,7 @@ class UpdateAutomationInput implements BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('exitEvents', $this->getExitEvents());
         $writer->writeObjectValue('goalEvent', $this->getGoalEvent());
         $writer->writeStringValue('name', $this->getName());
+        $writer->writeStringValue('publicName', $this->getPublicName());
         $writer->writeObjectValue('steps', $this->getSteps());
         $writer->writeObjectValue('topicId', $this->getTopicId());
         $writer->writeObjectValue('trigger', $this->getTrigger());
@@ -177,6 +191,14 @@ class UpdateAutomationInput implements BackedModel, Parsable
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
+    }
+
+    /**
+     * Sets the publicName property value. The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.
+     * @param string|null $value Value to set for the publicName property.
+    */
+    public function setPublicName(?string $value): void {
+        $this->getBackingStore()->set('publicName', $value);
     }
 
     /**

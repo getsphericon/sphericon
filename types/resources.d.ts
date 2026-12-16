@@ -830,6 +830,11 @@ export default interface Resources {
         "sourceLabel": "Source"
       },
       "setFieldNodeDescription": "Give a custom field of the contact a value, or clear it",
+      "settings": {
+        "publicNameDescription": "Recipients see this name on their Preference page. Required to publish an Automation with a Send step.",
+        "publicNameLabel": "Public name",
+        "title": "Automation settings"
+      },
       "skippedEntriesContactFilter": "Contact ID",
       "skippedEntriesLoadError": "Failed to load the skipped entries",
       "skippedEntriesTitle": "Skipped entries",
@@ -2832,6 +2837,41 @@ export default interface Resources {
       "loadError": "Could not read the postal address",
       "text": "This workspace has no postal address, which every marketing email carries in its footer: it can't be scheduled, sent or published until one is set. A test send still goes out."
     },
+    "preferenceTracking": {
+      "allowed": "This sender can track whether you open a message or click a link.",
+      "grant": "Allow tracking",
+      "refuse": "Refuse tracking",
+      "refused": "This sender cannot track whether you open a message or click a link.",
+      "title": "Open and click tracking"
+    },
+    "preferences": {
+      "allBroadcasts": "All Broadcasts",
+      "automation": "Automation messages",
+      "botStart": "Send /start to the bot to receive messages again.",
+      "cannotDeliver": "The sender cannot deliver to this address at the moment.",
+      "confirmationRequested": "Check your inbox for a confirmation email from this sender.",
+      "everything": "Everything",
+      "failed": "Could not save your preference",
+      "freshLinkRequested": "Check for a new link from this sender.",
+      "freshLinkRequired": "A fresh link is needed to make this change.",
+      "invalidBody": "This link may be incorrect or no longer available.",
+      "invalidTitle": "Invalid preference link",
+      "loadFailed": "Could not load your preferences",
+      "maskedSms": "Number ending in {{digits}}",
+      "noSender": "The sender cannot send a new link at the moment.",
+      "optOut": "Unsubscribe from {{source}}",
+      "optedOut": "{{source}} · Opted out",
+      "receiving": "{{source}} · Receiving",
+      "requestConfirmation": "Send me a confirmation email",
+      "requestFreshLink": "Send me a new link",
+      "returnTo": "Return to {{source}}",
+      "startKeyword": "Text START to the number to receive messages again.",
+      "stopSms": "Stop text messages",
+      "testAction": "Test unsubscribe",
+      "testDone": "Nothing was changed.",
+      "testLink": "This is a test link.",
+      "title": "Message preferences"
+    },
     "profile": {
       "changeEmailButton": "Send confirmation link",
       "changeEmailErrorTitle": "Could not change email",
@@ -3301,6 +3341,7 @@ export default interface Resources {
         "loadError": "Failed to load the confirmation email",
         "off": "Off: email is single opt-in",
         "on": "On: email reaches an address only once it confirms",
+        "preferenceLink": "Recipients need your confirmation email set up to return to a subscription from an older preference link.",
         "saveErrorTitle": "Could not save the confirmation email",
         "saved": "Confirmed opt-in updated",
         "stateConfirm": "Turn off and state",
@@ -4326,27 +4367,6 @@ export default interface Resources {
       "successTitle": "Email address restored",
       "title": "Restore email address",
       "working": "Restoring your email address…"
-    },
-    "unsubscribe": {
-      "body": "Press the button below to stop receiving these emails",
-      "bodySms": "Press the button below to stop receiving text messages from us",
-      "bodyTelegram": "Press the button below to stop receiving these Telegram messages",
-      "bodyTopic": "Press the button below to stop receiving emails about {{topic}}",
-      "confirm": "Unsubscribe",
-      "errorBody": "Something went wrong. Please try again.",
-      "errorTitle": "Unsubscribe failed",
-      "testLink": "This was a test link. Nothing was changed and no one was unsubscribed.",
-      "title": "Unsubscribe"
-    },
-    "unsubscribed": {
-      "body": "You will no longer receive these emails",
-      "bodySms": "You will no longer receive text messages from us",
-      "bodyTelegram": "You will no longer receive these Telegram messages",
-      "bodyTopic": "You will no longer receive emails about {{topic}}",
-      "title": "Unsubscribed",
-      "unsubscribeAll": "Unsubscribe from all emails",
-      "unsubscribeAllSms": "Unsubscribe from all text messages",
-      "unsubscribeAllTelegram": "Unsubscribe from all Telegram messages"
     },
     "usedByKind": {
       "automation": "Automation",

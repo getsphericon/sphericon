@@ -10,9 +10,6 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
-
-	// easement:disable-next-line external -- the shutdown report reads the container's errors (docs/architecture/backend.md, Backend architecture)
-	"github.com/samber/do/v2"
 )
 
 // Close closes c and logs a failure, naming what was closed.
@@ -31,13 +28,6 @@ func Served(server string, err error) {
 func Remove(path string) {
 	if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		Report("remove "+path, err)
-	}
-}
-
-// Shutdown logs the services of a container that did not shut down cleanly.
-func Shutdown(report *do.ShutdownReport) {
-	if !report.Succeed {
-		slog.Warn("cleanup failed", "step", "shut the container down", "error", report.Error())
 	}
 }
 
