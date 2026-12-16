@@ -230,7 +230,7 @@ test('the template picker is hidden when the workspace has no templates', async 
   expect(screen.getByText('Start from template').query()).toBeNull()
 })
 
-// The Topic chosen in the Audience row is the Broadcast's (ADR 0276): a Save sends it.
+// The Topic chosen in the To row is the Broadcast's (ADR 0276): a Save sends it.
 test('the topic chosen for the audience is saved with the broadcast', async () => {
   const bodies = serve()
   worker.use(
@@ -251,7 +251,7 @@ test('the topic chosen for the audience is saved with the broadcast', async () =
   )
   const screen = await openEditor()
 
-  await openRow(screen, 'Audience')
+  await openRow(screen, 'To')
   await screen.getByRole('combobox', { name: 'Topic' }).click()
   await screen.getByRole('option', { name: 'Promotions' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
