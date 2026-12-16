@@ -193,9 +193,18 @@ func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publ
 		if address, err = emailaddress.Parse(target.Destination); err != nil {
 			return err
 		}
+		// A message's link under a Topic names the Topic, not its Automation, which the Event and the
+		// Automation's report still carry (ADR 0276): it is read from the message. An Automation's own
+		// source names it already.
+		var origin outboundmessages.Origin
+		if _, ofAutomation := target.Source.AutomationID(); !ofAutomation && target.OutboundMessageID != 0 {
+			if origin, err = u.out.FindOrigin(ctx, sc, target.OutboundMessageID); err != nil {
+				return err
+			}
+		}
 		stopped, err = u.stops.StopEmail(ctx, sc, channelstop.EmailStop{
 			Destination: address, Source: target.Source, Via: st.via, At: st.at, ContactID: target.ContactID,
-			BroadcastID: target.BroadcastID, OutboundMessageID: target.OutboundMessageID,
+			BroadcastID: target.BroadcastID, OutboundMessageID: target.OutboundMessageID, AutomationID: origin.AutomationID,
 		})
 	}
 	if err != nil || !stopped.Recorded() {

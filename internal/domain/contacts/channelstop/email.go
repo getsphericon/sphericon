@@ -21,8 +21,9 @@ import (
 
 // EmailStop is an opt-out of an email address from a sending source, with the ids of the link it
 // was made by for email.unsubscribed to carry: the Contact, the Broadcast and the Outbound message
-// the link names. An opt-out made by hand or brought by an import names the Contact whose address
-// it is, if any, and nothing else. The Automation and the Topic email.unsubscribed names are the source's.
+// the link names, and the Automation of that message. An opt-out made by hand or brought by an import
+// names the Contact whose address it is, if any, and nothing else. The Topic email.unsubscribed names
+// is the source's, and so is its Automation when the opt-out names none of its own.
 type EmailStop struct {
 	// Destination is the address, parsed into its Email case.
 	Destination emailaddress.Address
@@ -33,6 +34,10 @@ type EmailStop struct {
 	// At is when the person opted out (ADR 0154).
 	At                                        time.Time
 	ContactID, BroadcastID, OutboundMessageID int64
+	// AutomationID is the Automation the message whose link was used was sent by, 0 for none: under a
+	// Topic source the Source does not name it, and the Automation's report still counts the opt-out
+	// (ADR 0276). Zero for an opt-out of an Automation's source falls back to the source's own.
+	AutomationID int64
 }
 
 // EmailStopped is what StopEmail recorded: whether it wrote a new opt-out, and the
@@ -93,7 +98,10 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 		return nil
 	}
 	st := d.stop
-	automationID, _ := st.Source.AutomationID()
+	automationID := st.AutomationID
+	if automationID == 0 {
+		automationID, _ = st.Source.AutomationID()
+	}
 	topicID, _ := st.Source.TopicID()
 	return m.bus.PublishIn(ctx, s, &contactevents.EmailUnsubscribed{
 		WorkspaceID: s.WorkspaceID(), ContactID: st.ContactID,
