@@ -163,6 +163,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
+	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
@@ -455,6 +457,8 @@ var infraPackage = do.Package(
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
+		// A Contact leaving a Topic by any route ends its Enrollments in the Topic's Automations (ADR 0276).
+		bus.UseSubscribers(automations.TopicOptOutSubscriber(bus, clock))
 		// The consumers of the domain events: a publish inserts a job for each that wants it.
 		bus.UseConsumers(append(jobs.EventConsumers(), eejobs.EventConsumers()...)...)
 		// A provider's bounce or complaint counts on the send-outcome counter once it is stored.
@@ -1292,6 +1296,12 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*topicarchiving.UseCase, error) {
+		return topicarchiving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*topics.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*topicreading.UseCase, error) {
+		return topicreading.New(do.MustInvoke[*topics.Module](i), do.MustInvoke[*automations.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*customfieldretyping.UseCase, error) {
 		return customfieldretyping.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*contacts.Module](i)), nil
 	}),
@@ -1487,6 +1497,7 @@ func linksSurface(i do.Injector) http.Handler {
 		Tracker:     do.MustInvoke[*messagetoken.Tracker](i),
 		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
 		Workspaces:  do.MustInvoke[*workspaces.Module](i),
+		Topics:      do.MustInvoke[*topics.Module](i),
 		Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
 		AppURL:      do.MustInvoke[*config.Config](i).AppURL,
 	})
@@ -1514,6 +1525,8 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		SegmentSaving:        do.MustInvoke[*segmentsaving.UseCase](i),
 		SegmentPreview:       do.MustInvoke[*segmentpreview.UseCase](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
+		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
+		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
 		EmailPreview:         do.MustInvoke[*emailpreview.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),

@@ -45,15 +45,20 @@ var constraints = db.Declare(
 	db.Refusal("topics_workspace_id_name", ErrNameTaken),
 )
 
-// Module is the one place a Topic is created, renamed, archived and restored. It holds no client:
-// every call takes the Workspace's scoped client (ADR 0017). now is the Instance clock an archive
-// is dated by.
+// Module is the one place a Topic is created, renamed and restored; its archive is the unchecked one
+// of topics/topicsunchecked, which the use case internal/usecase/topicarchiving runs after the
+// Removal check (ADR 0110): the Automations and Broadcasts that belong to a Topic are above this
+// module. It holds no client: every call takes the Workspace's scoped client (ADR 0017). now is the
+// Instance clock an archive is dated by.
 type Module struct {
 	now func() time.Time
 }
 
 // New builds the Topics module.
 func New(now func() time.Time) *Module { return &Module{now: now} }
+
+// Now is the Instance clock, which the unchecked archive dates an archive by.
+func (m *Module) Now() time.Time { return m.now() }
 
 // CreateInput is a new Topic.
 type CreateInput struct {
@@ -169,22 +174,6 @@ func listQuery(ws *ent.Scoped, filter ListFilter) *ent.TopicQuery {
 		q.Where(topic.NameContainsFold(filter.Search))
 	}
 	return q
-}
-
-// Archive puts a Topic aside (ADR 0100) and returns it: it takes no new sender and leaves the
-// Preference page, and its opt-outs go on stopping messages. A missing Topic is ErrNotFound;
-// archiving an archived one changes nothing.
-func (m *Module) Archive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Topic, error) {
-	row, err := m.Get(ctx, ws, id)
-	if err != nil {
-		return nil, err
-	}
-	if row.ArchivedAt == nil {
-		if err := ws.Topic().Archive(ctx, id, m.now()); err != nil {
-			return nil, db.NotFoundAs(err, ErrNotFound)
-		}
-	}
-	return m.Get(ctx, ws, id)
 }
 
 // Unarchive restores an archived Topic and returns it. Restoring one that is not archived changes

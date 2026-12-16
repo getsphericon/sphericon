@@ -194,8 +194,9 @@ func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.P
 }
 
 // exitAndAttribute adds to a new opt-out by a link the effects above contacts: an opt-out of an
-// Automation exits its active Enrollment (two effects from one action), and one by a link in a
-// message is attributed to it.
+// Automation exits its active Enrollment (two effects from one action), one of a Topic exits the
+// Contact's active Enrollments in every Automation of it (ADR 0276) through the bus subscriber
+// automations.TopicOptOutSubscriber, as for every route, and one by a link in a message is attributed to it, whatever source it left.
 func (u *UseCase) exitAndAttribute(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, at time.Time) error {
 	if automationID, isAutomation := target.Source.AutomationID(); isAutomation && target.ContactID != 0 {
 		if _, err := u.automations.Exit(ctx, sc, automationID, target.ContactID); err != nil {

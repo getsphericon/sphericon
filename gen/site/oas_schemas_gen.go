@@ -16328,6 +16328,10 @@ type CountryCode string
 // Ref: #/components/schemas/CreateAutomationInput
 type CreateAutomationInput struct {
 	Name Name `json:"name"`
+	// The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every
+	// automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is
+	// none, and a topic can be added later. An archived topic cannot be given.
+	TopicId OptNilEntityId `json:"topicId"`
 	// What enrolls a contact.
 	Trigger AutomationTriggerInput `json:"trigger"`
 	// The Event matchers that end an active enrollment early. They may share an action with the trigger,
@@ -16343,6 +16347,11 @@ type CreateAutomationInput struct {
 // GetName returns the value of Name.
 func (s *CreateAutomationInput) GetName() Name {
 	return s.Name
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *CreateAutomationInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetTrigger returns the value of Trigger.
@@ -16368,6 +16377,11 @@ func (s *CreateAutomationInput) GetSteps() OptAutomationPathInput {
 // SetName sets the value of Name.
 func (s *CreateAutomationInput) SetName(val Name) {
 	s.Name = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *CreateAutomationInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetTrigger sets the value of Trigger.
@@ -39769,6 +39783,7 @@ const (
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
+	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
 )
 
 // AllValues returns all ProblemCode values.
@@ -39814,6 +39829,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeUnsubscribeNotLiftable,
 		ProblemCodeImageStorageNotConfigured,
+		ProblemCodeTopicFixed,
 	}
 }
 
@@ -39899,6 +39915,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeUnsubscribeNotLiftable:
 		return []byte(s), nil
 	case ProblemCodeImageStorageNotConfigured:
+		return []byte(s), nil
+	case ProblemCodeTopicFixed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -40027,6 +40045,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeImageStorageNotConfigured:
 		*s = ProblemCodeImageStorageNotConfigured
+		return nil
+	case ProblemCodeTopicFixed:
+		*s = ProblemCodeTopicFixed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -49917,6 +49938,9 @@ type SiteAutomationResource struct {
 	ID EntityId `json:"id"`
 	// Automation name.
 	Name string `json:"name"`
+	// The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the
+	// automation was sent.
+	TopicId NilEntityId `json:"topicId"`
 	// Whether it acts: active enrolls Contacts, inactive enrolls nobody.
 	ActivityState AutomationActivityState `json:"activityState"`
 	// What it does now: the version new enrollments begin on; null until first published.
@@ -49949,6 +49973,11 @@ func (s *SiteAutomationResource) GetID() EntityId {
 // GetName returns the value of Name.
 func (s *SiteAutomationResource) GetName() string {
 	return s.Name
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *SiteAutomationResource) GetTopicId() NilEntityId {
+	return s.TopicId
 }
 
 // GetActivityState returns the value of ActivityState.
@@ -50004,6 +50033,11 @@ func (s *SiteAutomationResource) SetID(val EntityId) {
 // SetName sets the value of Name.
 func (s *SiteAutomationResource) SetName(val string) {
 	s.Name = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *SiteAutomationResource) SetTopicId(val NilEntityId) {
+	s.TopicId = val
 }
 
 // SetActivityState sets the value of ActivityState.
@@ -71542,6 +71576,47 @@ func (s *SiteTestSendSmsBroadcastInput) SetPhone(val string) {
 // SiteTokensDeleteNoContent is response for SiteTokensDelete operation.
 type SiteTokensDeleteNoContent struct{}
 
+// An Automation that belongs to a topic, as the topic's page lists it (ADR 0276).
+// Ref: #/components/schemas/SiteTopicAutomation
+type SiteTopicAutomation struct {
+	// The Automation's id.
+	ID EntityId `json:"id"`
+	// The Automation's name.
+	Name string `json:"name"`
+	// Whether the Automation is sending: only an active one holds its topic against an archive.
+	ActivityState AutomationActivityState `json:"activityState"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteTopicAutomation) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteTopicAutomation) GetName() string {
+	return s.Name
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *SiteTopicAutomation) GetActivityState() AutomationActivityState {
+	return s.ActivityState
+}
+
+// SetID sets the value of ID.
+func (s *SiteTopicAutomation) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteTopicAutomation) SetName(val string) {
+	s.Name = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *SiteTopicAutomation) SetActivityState(val AutomationActivityState) {
+	s.ActivityState = val
+}
+
 // Topic resource used by the site UI (ADR 0276).
 // Ref: #/components/schemas/SiteTopicResource
 type SiteTopicResource struct {
@@ -71551,6 +71626,9 @@ type SiteTopicResource struct {
 	Name string `json:"name"`
 	// When the topic was archived; null while it is kept.
 	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read,
+	// empty in the answer of a write.
+	Automations []SiteTopicAutomation `json:"automations"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205).
 	Revision Revision `json:"revision"`
@@ -71573,6 +71651,11 @@ func (s *SiteTopicResource) GetName() string {
 // GetArchivedAt returns the value of ArchivedAt.
 func (s *SiteTopicResource) GetArchivedAt() NilTimestamp {
 	return s.ArchivedAt
+}
+
+// GetAutomations returns the value of Automations.
+func (s *SiteTopicResource) GetAutomations() []SiteTopicAutomation {
+	return s.Automations
 }
 
 // GetRevision returns the value of Revision.
@@ -71603,6 +71686,11 @@ func (s *SiteTopicResource) SetName(val string) {
 // SetArchivedAt sets the value of ArchivedAt.
 func (s *SiteTopicResource) SetArchivedAt(val NilTimestamp) {
 	s.ArchivedAt = val
+}
+
+// SetAutomations sets the value of Automations.
+func (s *SiteTopicResource) SetAutomations(val []SiteTopicAutomation) {
+	s.Automations = val
 }
 
 // SetRevision sets the value of Revision.
@@ -72959,6 +73047,12 @@ func (s *SiteUnsubscribeResult) SetTest(val bool) {
 // Ref: #/components/schemas/SiteUpdateAutomationInput
 type SiteUpdateAutomationInput struct {
 	Name OptName `json:"name"`
+	// The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the
+	// automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing
+	// message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`,
+	// and a new automation is the way. Adding one to an automation with none is always allowed, a Test
+	// send does not count as a message sent, and an archived topic cannot be given.
+	TopicId OptNilEntityId `json:"topicId"`
 	// What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and Enrollment key
 	// with it, and omitted keeps it.
 	Trigger OptAutomationTriggerInput `json:"trigger"`
@@ -72993,6 +73087,11 @@ type SiteUpdateAutomationInput struct {
 // GetName returns the value of Name.
 func (s *SiteUpdateAutomationInput) GetName() OptName {
 	return s.Name
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *SiteUpdateAutomationInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetTrigger returns the value of Trigger.
@@ -73068,6 +73167,11 @@ func (s *SiteUpdateAutomationInput) GetEnded() jx.Raw {
 // SetName sets the value of Name.
 func (s *SiteUpdateAutomationInput) SetName(val OptName) {
 	s.Name = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *SiteUpdateAutomationInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetTrigger sets the value of Trigger.
@@ -75277,6 +75381,8 @@ type SiteUpdateTopicInput struct {
 	ID jx.Raw `json:"id"`
 	// The resource's `archivedAt` as read: taken and ignored.
 	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `automations` as read: taken and ignored.
+	Automations jx.Raw `json:"automations"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 	// The resource's `createdAt` as read: taken and ignored.
@@ -75298,6 +75404,11 @@ func (s *SiteUpdateTopicInput) GetID() jx.Raw {
 // GetArchivedAt returns the value of ArchivedAt.
 func (s *SiteUpdateTopicInput) GetArchivedAt() jx.Raw {
 	return s.ArchivedAt
+}
+
+// GetAutomations returns the value of Automations.
+func (s *SiteUpdateTopicInput) GetAutomations() jx.Raw {
+	return s.Automations
 }
 
 // GetRevision returns the value of Revision.
@@ -75328,6 +75439,11 @@ func (s *SiteUpdateTopicInput) SetID(val jx.Raw) {
 // SetArchivedAt sets the value of ArchivedAt.
 func (s *SiteUpdateTopicInput) SetArchivedAt(val jx.Raw) {
 	s.ArchivedAt = val
+}
+
+// SetAutomations sets the value of Automations.
+func (s *SiteUpdateTopicInput) SetAutomations(val jx.Raw) {
+	s.Automations = val
 }
 
 // SetRevision sets the value of Revision.

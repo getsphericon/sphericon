@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -21,8 +22,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
@@ -450,4 +453,32 @@ func TestAMappingRefusesATopicItDoesNotOffer(t *testing.T) {
 	refusedAt(topicRefusalColumn(email, fixtures.TopicArchivedID, "promo"), "columns[1].values[0].topicId", "an archived Topic")
 	refusedAt(refusalColumn(email, siteapi.ContactImportRefusalUnsubscribeTopic, "promo"), "columns[1].values[0].topicId", "no Topic")
 	refusedAt(topicRefusalColumn(siteapi.ContactImportRefusalChannelSMS, fixtures.TopicPromotionsID, "promo"), "columns[1].values[0].refusal", "SMS opt-outs are Channel-wide")
+}
+
+// An imported opt-out of a Topic ends the Contact's active Enrollments in the Automations of the
+// Topic (ADR 0276): the import records it past the opt-out's use case, and the reaction to its Event
+// is what every route shares.
+func TestAnImportedRefusalOfATopicExitsTheEnrollmentsInItsAutomations(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	// test writes: the Update under test: it gives the Automation the Topic the import then leaves
+	_, err := testhelper.Module[*automations.Module](env).Update(ctx, s, fixtures.AutomationTagOnEngagementID, automations.UpdateInput{
+		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationTagOnEngagementID)), Topic: patch.Set[int64](fixtures.TopicPromotionsID),
+	})
+	require.NoError(t, err)
+	before := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState
+	require.Equal(t, automationrun.ProgressStateActive, before, "Alice is enrolled")
+
+	imp := uploaded(t, owner, "email,status\n"+alice.Email.String()+",promo\n")
+	in := mappingInput(t, imp)
+	in.Columns[1] = topicRefusalColumn(siteapi.ContactImportRefusalChannelEmail, fixtures.TopicPromotionsID, "promo")
+	_, err = saveMapping(t, owner, imp, in)
+	require.NoError(t, err)
+	runImport(t, env, owner, imp, in)
+
+	after := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunTagOnEngagementAliceID).ProgressState
+	assert.Equal(t, automationrun.ProgressStateExited, after, "the imported opt-out of the Topic ends the Enrollment")
 }

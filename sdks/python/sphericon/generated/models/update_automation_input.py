@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .automation_path_input import AutomationPathInput
     from .automation_trigger_input import AutomationTriggerInput
+    from .entity_id import EntityId
     from .event_matcher_input import EventMatcherInput
 
 @dataclass
@@ -26,6 +27,8 @@ class UpdateAutomationInput(BackedModel, Parsable):
     name: Optional[str] = None
     # The version's Steps: its root path
     steps: Optional[AutomationPathInput] = None
+    # The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
+    topic_id: Optional[EntityId] = None
     # What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown andEnrollment key with it, and omitted keeps it
     trigger: Optional[AutomationTriggerInput] = None
     
@@ -47,10 +50,12 @@ class UpdateAutomationInput(BackedModel, Parsable):
         """
         from .automation_path_input import AutomationPathInput
         from .automation_trigger_input import AutomationTriggerInput
+        from .entity_id import EntityId
         from .event_matcher_input import EventMatcherInput
 
         from .automation_path_input import AutomationPathInput
         from .automation_trigger_input import AutomationTriggerInput
+        from .entity_id import EntityId
         from .event_matcher_input import EventMatcherInput
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -58,6 +63,7 @@ class UpdateAutomationInput(BackedModel, Parsable):
             "goalEvent": lambda n : setattr(self, 'goal_event', n.get_object_value(EventMatcherInput)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "steps": lambda n : setattr(self, 'steps', n.get_object_value(AutomationPathInput)),
+            "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "trigger": lambda n : setattr(self, 'trigger', n.get_object_value(AutomationTriggerInput)),
         }
         return fields
@@ -74,6 +80,7 @@ class UpdateAutomationInput(BackedModel, Parsable):
         writer.write_object_value("goalEvent", self.goal_event)
         writer.write_str_value("name", self.name)
         writer.write_object_value("steps", self.steps)
+        writer.write_object_value("topicId", self.topic_id)
         writer.write_object_value("trigger", self.trigger)
     
 

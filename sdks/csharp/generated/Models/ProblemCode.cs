@@ -167,5 +167,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Image_storage_not_configured,
         #pragma warning restore CS1591
+        [EnumMember(Value = "topic_fixed")]
+        #pragma warning disable CS1591
+        Topic_fixed,
+        #pragma warning restore CS1591
     }
 }

@@ -13,6 +13,7 @@ import {
   handleSiteEventsActions,
   handleSiteEventsPropertyKeys,
   handleSiteIntegrationsList,
+  handleSiteTopicsList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteAutomationResource, AutomationVersion } from '../../generated/site/types.gen.ts'
 import { AUTOMATION_EDIT, eventTrigger, nodeButton } from '../../test/automationEditor.tsx'
@@ -54,6 +55,7 @@ const STORED: SiteAutomationResource = {
   id: testId(5),
   name: 'Welcome flow',
   activityState: 'active',
+  topicId: null,
   draft: null,
   live: LIVE,
   ...TIMESTAMPS,
@@ -63,6 +65,7 @@ const STORED: SiteAutomationResource = {
 function noEnrollmentsOrIntegrations() {
   worker.use(
     handleSiteIntegrationsList({ body: [] }),
+    handleSiteTopicsList({ body: pageOf([]) }),
     handleSiteEventsPropertyKeys({ body: { keys: [] } }),
     handleSiteEventsActions({
       body: eventActions(),

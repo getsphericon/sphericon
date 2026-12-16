@@ -127,12 +127,11 @@ export const zProblemCode = z.enum([
   'idempotency_key_in_use',
   'unknown_api_version',
   'postal_address_required',
-  'consent_statement_required',
   'local_time_passed',
   'unverified_from',
   'confirmation_email_required',
-  'unsubscribe_not_liftable',
-  'image_storage_not_configured'
+  'image_storage_not_configured',
+  'topic_fixed'
 ]);
 
 /**
@@ -735,7 +734,6 @@ export const zProblemDetails = z.object({
   errors: z.array(zFieldProblem).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   nextRequestAt: zTimestamp.exactOptional(),
-  via: z.string().exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()

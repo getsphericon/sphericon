@@ -1,4 +1,4 @@
-import { Menu, Stack } from '@mantine/core'
+import { Group, Menu, Stack } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconArchive, IconArchiveOff, IconPencil } from '@tabler/icons-react'
 import { useState } from 'react'
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
 import {
@@ -15,6 +16,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTopicResource } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { topicsListQuery } from '../../utils/listQueries.ts'
@@ -79,6 +81,30 @@ export function TopicsListPage() {
                 record.name
               ) : (
                 <RowButton onClick={() => setEditing({ record })}>{record.name}</RowButton>
+              ),
+          },
+          {
+            // The Automations that belong to the Topic (ADR 0276): the page of the Topic, since a
+            // Topic has none of its own.
+            id: 'automations',
+            header: t(($) => $.topics.automations),
+            enableSorting: false,
+            cell: ({ row: { original: record } }) =>
+              record.automations.length === 0 ? (
+                '–'
+              ) : (
+                <Group gap="xs">
+                  {record.automations.map((automation) => (
+                    <AnchorLink
+                      key={automation.id}
+                      to={automationsReportRoute.to}
+                      params={{ workspaceId, automationId: automation.id }}
+                      size="sm"
+                    >
+                      {automation.name}
+                    </AnchorLink>
+                  ))}
+                </Group>
               ),
           },
           {

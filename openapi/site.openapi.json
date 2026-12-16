@@ -6884,7 +6884,7 @@
     "/workspaces/{workspaceId}/automations/{id}/publish": {
       "post": {
         "operationId": "SiteAutomations_publish",
-        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156), and\n409 consent_statement_required when a Workspace of a `saas` Instance that does not require\nconfirmed opt-in has no Consent statement (ADR 0268), and\n409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):\na step has none of its own, so it is its integration's, and the detail names the integration\nand the From. A step through a test inbox is never refused; a publish that changes nothing is\nnot checked again.",
+        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156), and\n409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):\na step has none of its own, so it is its integration's, and the detail names the integration\nand the From. A step through a test inbox is never refused; a publish that changes nothing is\nnot checked again.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
@@ -8752,7 +8752,7 @@
     "/workspaces/{workspaceId}/broadcasts/{id}/schedule": {
       "post": {
         "operationId": "SiteBroadcasts_schedule",
-        "description": "Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).",
+        "description": "Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
@@ -8824,7 +8824,7 @@
     "/workspaces/{workspaceId}/broadcasts/{id}/send": {
       "post": {
         "operationId": "SiteBroadcasts_send",
-        "description": "Send a broadcast immediately. A draft copies its segment's condition, which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).",
+        "description": "Send a broadcast immediately. A draft copies its segment's condition, which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
@@ -9428,70 +9428,6 @@
             }
           }
         },
-        "x-required-permissions": ["workspace:update"]
-      }
-    },
-    "/workspaces/{workspaceId}/consent-statement": {
-      "put": {
-        "operationId": "SiteWorkspaces_stateConsent",
-        "description": "State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,\nADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by\nwhich User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a\n`saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is\nrefused with 409 `consent_statement_required`. Stating it again changes nothing and keeps the\nfirst record. The first statement is recorded as an Audit entry. It records no Confirmation\nand changes no Contact.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteWorkspaceResource"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Workspaces"],
         "x-required-permissions": ["workspace:update"]
       }
     },
@@ -21362,10 +21298,8 @@
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "postalAddressMissing",
-          "consentStatementMissing",
           "notifyCapReached",
-          "mailboxProviderRejectsSendingDomain",
-          "eventSourceQuiet"
+          "mailboxProviderRejectsSendingDomain"
         ],
         "description": "What a Needs attention item is about"
       },
@@ -21492,7 +21426,6 @@
           "contact.import",
           "segment.erasure",
           "contact.export",
-          "unsubscribe.lift",
           "audit_log.export",
           "webhook_endpoint.test",
           "api_token.create",
@@ -24695,8 +24628,8 @@
       },
       "ConfirmationProvenance": {
         "type": "string",
-        "enum": ["double_opt_in", "keyword", "imported", "grandfathered", "carried"],
-        "description": "How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one."
+        "enum": ["double_opt_in", "keyword", "imported", "grandfathered"],
+        "description": "How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A Confirmation is replaced only by a stronger one."
       },
       "ConfirmationRequestResult": {
         "type": "object",
@@ -24875,7 +24808,7 @@
                 "type": "null"
               }
             ],
-            "description": "How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say"
+            "description": "How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say"
           },
           "message": {
             "anyOf": [
@@ -27300,6 +27233,17 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given."
           },
           "trigger": {
             "$ref": "#/components/schemas/AutomationTriggerInput",
@@ -31771,12 +31715,11 @@
           "one_click",
           "refused_send",
           "manual",
-          "api",
           "imported",
           "address_change",
           "action"
         ],
-        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)"
+        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)"
       },
       "OrderCountTest": {
         "type": "object",
@@ -32621,12 +32564,11 @@
           "idempotency_key_in_use",
           "unknown_api_version",
           "postal_address_required",
-          "consent_statement_required",
           "local_time_passed",
           "unverified_from",
           "confirmation_email_required",
-          "unsubscribe_not_liftable",
-          "image_storage_not_configured"
+          "image_storage_not_configured",
+          "topic_fixed"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
@@ -32744,7 +32686,7 @@
             "status": 409
           },
           {
-            "code": "unsubscribe_not_liftable",
+            "code": "topic_fixed",
             "status": 409
           }
         ]
@@ -32820,10 +32762,6 @@
           "nextRequestAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
-          },
-          "via": {
-            "type": "string",
-            "description": "How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts"
           },
           "debug": {
             "$ref": "#/components/schemas/ProblemDebug",
@@ -36730,25 +36668,6 @@
         },
         "description": "A Broadcast a Needs attention item is about, with the Channel whose pages open it"
       },
-      "SiteAttentionEventSourceSubject": {
-        "type": "object",
-        "required": ["type", "id", "platform"],
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": ["eventSource"]
-          },
-          "id": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Event source's id"
-          },
-          "platform": {
-            "$ref": "#/components/schemas/EventSourcePlatform",
-            "description": "The platform it receives from"
-          }
-        },
-        "description": "An Event source a Needs attention item is about, named by the platform it receives from"
-      },
       "SiteAttentionIntegrationSubject": {
         "type": "object",
         "required": ["type", "id", "name", "channel"],
@@ -36977,9 +36896,6 @@
           },
           {
             "$ref": "#/components/schemas/SiteAttentionWebhookEndpointSubject"
-          },
-          {
-            "$ref": "#/components/schemas/SiteAttentionEventSourceSubject"
           }
         ],
         "discriminator": {
@@ -36990,8 +36906,7 @@
             "sendingDomainEnvelope": "#/components/schemas/SiteAttentionSendingDomainEnvelopeSubject",
             "integration": "#/components/schemas/SiteAttentionIntegrationSubject",
             "automation": "#/components/schemas/SiteAttentionAutomationSubject",
-            "webhookEndpoint": "#/components/schemas/SiteAttentionWebhookEndpointSubject",
-            "eventSource": "#/components/schemas/SiteAttentionEventSourceSubject"
+            "webhookEndpoint": "#/components/schemas/SiteAttentionWebhookEndpointSubject"
           }
         },
         "description": "The object a Needs attention item is about, by `type`"
@@ -37092,6 +37007,7 @@
         "required": [
           "id",
           "name",
+          "topicId",
           "activityState",
           "live",
           "draft",
@@ -37108,6 +37024,17 @@
           "name": {
             "type": "string",
             "description": "Automation name"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent."
           },
           "activityState": {
             "$ref": "#/components/schemas/AutomationActivityState",
@@ -38235,28 +38162,6 @@
           }
         },
         "description": "What the confirmation page of a link shows"
-      },
-      "SiteConsentStatement": {
-        "type": "object",
-        "required": ["statedAt", "statedBy"],
-        "properties": {
-          "statedAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When an Owner or Admin stated it"
-          },
-          "statedBy": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EmailAddress"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The email address of the User who stated it; null once that User is deleted"
-          }
-        },
-        "description": "A Consent statement (ADR 0268): when it was stated and by whom"
       },
       "SiteContactCsvExportInput": {
         "type": "object",
@@ -40959,15 +40864,7 @@
       },
       "SiteEventSourceResource": {
         "type": "object",
-        "required": [
-          "id",
-          "platform",
-          "keyPrefix",
-          "keyIssuedAt",
-          "serverOnly",
-          "lastDeliveredAt",
-          "createdAt"
-        ],
+        "required": ["id", "platform", "keyPrefix", "keyIssuedAt", "serverOnly", "createdAt"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -41002,17 +40899,6 @@
           "serverOnly": {
             "type": "boolean",
             "description": "Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim"
-          },
-          "lastDeliveredAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
@@ -42978,15 +42864,6 @@
           "timezone": {
             "description": "The resource's `timezone` as read: taken and ignored"
           },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
           },
@@ -44783,11 +44660,7 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "On: email reaches an address only once it holds a Confirmation. Turning it on affirms that\nthe Workspace's current mailable list consented, and records a `grandfathered` Confirmation\nfor every address mailable now; off keeps every Confirmation. Turning it off can make the\nConsent statement required (`consentStatementRequired` of the Workspace); then the same request\nstates it with `statesConsent`, and without it the request is refused with 409\n`consent_statement_required` and the policy stays on."
-          },
-          "statesConsent": {
-            "type": "boolean",
-            "description": "Turning it off: state, in the same request, that the people the Workspace mails agreed to\nreceive its marketing (ADR 0268). The policy and the statement are written together, and a\nrefused request changes neither. Ignored when nothing is asked: the policy goes on, a statement\nexists, or the Instance asks for none."
+            "description": "On: email reaches an address only once it holds a Confirmation. Turning it on affirms that\nthe Workspace's current mailable list consented, and records a `grandfathered` Confirmation\nfor every address mailable now; off keeps every Confirmation."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -44803,15 +44676,6 @@
           },
           "timezone": {
             "description": "The resource's `timezone` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
           },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
@@ -44927,15 +44791,6 @@
           "timezone": {
             "description": "The resource's `timezone` as read: taken and ignored"
           },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
           },
@@ -45039,15 +44894,6 @@
           },
           "timezone": {
             "description": "The resource's `timezone` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
           },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
@@ -46445,9 +46291,36 @@
         "description": "Request body for the Test send of an SMS broadcast",
         "additionalProperties": false
       },
+      "SiteTopicAutomation": {
+        "type": "object",
+        "required": ["id", "name", "activityState"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Automation's id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Automation's name"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/AutomationActivityState",
+            "description": "Whether the Automation is sending: only an active one holds its topic against an archive"
+          }
+        },
+        "description": "An Automation that belongs to a topic, as the topic's page lists it (ADR 0276)"
+      },
       "SiteTopicResource": {
         "type": "object",
-        "required": ["id", "name", "archivedAt", "revision", "createdAt", "updatedAt"],
+        "required": [
+          "id",
+          "name",
+          "archivedAt",
+          "automations",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -46467,6 +46340,13 @@
               }
             ],
             "description": "When the topic was archived; null while it is kept"
+          },
+          "automations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteTopicAutomation"
+            },
+            "description": "The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write"
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -46849,6 +46729,17 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given."
           },
           "trigger": {
             "$ref": "#/components/schemas/AutomationTriggerInput",
@@ -47748,6 +47639,9 @@
           "archivedAt": {
             "description": "The resource's `archivedAt` as read: taken and ignored"
           },
+          "automations": {
+            "description": "The resource's `automations` as read: taken and ignored"
+          },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
           },
@@ -47837,15 +47731,6 @@
           },
           "timezone": {
             "description": "The resource's `timezone` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
           },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
@@ -48163,9 +48048,6 @@
           "collectKey",
           "postalAddress",
           "timezone",
-          "consentStatement",
-          "consentStatementRequired",
-          "consentStatementRequiredWithoutConfirmedOptIn",
           "requireConfirmedOptIn",
           "engagementTrackingDefault",
           "linkIdentityEnabled",
@@ -48217,25 +48099,6 @@
           "timezone": {
             "$ref": "#/components/schemas/TimeZoneName",
             "description": "The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days\nin. UTC until an Owner or Admin sets it."
-          },
-          "consentStatement": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SiteConsentStatement"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The Consent statement (ADR 0268): that the people the Workspace mails agreed to receive its\nmarketing, stated once by an Owner or Admin and never withdrawn. Null until stated."
-          },
-          "consentStatementRequired": {
-            "type": "boolean",
-            "description": "Whether the Consent statement is still required before marketing email is armed: the Instance\nasks for it, the Workspace does not require confirmed opt-in and none is stated. While true,\nSchedule and Send of an email Broadcast and Publish of an Automation with an email send step\nare a 409 consent_statement_required."
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "type": "boolean",
-            "description": "Whether turning confirmed opt-in off would make the Consent statement required: the Instance\nasks for it and none is stated. The switch then states it in the same request\n(`statesConsent` of the switch's input)."
           },
           "requireConfirmedOptIn": {
             "type": "boolean",
@@ -48414,15 +48277,6 @@
           },
           "postalAddress": {
             "description": "The resource's `postalAddress` as read: taken and ignored"
-          },
-          "consentStatement": {
-            "description": "The resource's `consentStatement` as read: taken and ignored"
-          },
-          "consentStatementRequired": {
-            "description": "The resource's `consentStatementRequired` as read: taken and ignored"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
           },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
@@ -50240,6 +50094,17 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given."
           },
           "trigger": {
             "$ref": "#/components/schemas/AutomationTriggerInput",

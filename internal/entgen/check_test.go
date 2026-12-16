@@ -235,6 +235,10 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"CapturedMessage.topic+outbound_message":            "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",
 		"CapturedMessage.automation+outbound_message":       "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",
 		"CapturedMessage.integration+outbound_message":      "Capture writes its own Integration (the capturer's) beside the message the origin names; a capped Test inbox, and nothing compares the Integration with the message's",
+		"OutboundMessage.topic+automation":                  "outboundmessages.AutomationRef stamps the Topic the Automation had at the send (ADR 0276), immutable, beside the Automation, from the one send; the Automation's own Topic may differ later by an addition only",
+		"CapturedMessage.topic+automation":                  "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",
+		"Unsubscribe.topic+automation":                      "an opt-out names the one Sending source it leaves, its Topic or its Automation, never both (the source kind and the check constraint of the row); unsubscribes.Add writes the one",
+		"ConsentStamp.topic+automation":                     "a stamp names the one Sending source its opt-out is of, its Topic or its Automation, never both: consentstamps writes the one from the Key's source",
 		"Binding.contact+visitor":                           "a Binding names a Contact or a Visitor, never both: StoreStartToken refuses both, createBinding and rebind write one, HandOver clears the Visitor when it sets the Contact; nothing in the database says exactly one, no CHECK being allowed",
 		"StartToken.contact+visitor":                        "StoreStartToken refuses a token that names both a Contact and a Visitor and writes the one it is given; a short-lived single-use token",
 	}

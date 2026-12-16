@@ -25,6 +25,7 @@ const PROMOTIONS = {
   id: testId(1),
   name: 'Promotions',
   archivedAt: null,
+  automations: [],
   revision: 1,
   ...TIMESTAMPS,
 }
@@ -32,6 +33,7 @@ const UPDATES = {
   id: testId(2),
   name: 'Product updates',
   archivedAt: null,
+  automations: [],
   revision: 1,
   ...TIMESTAMPS,
 }

@@ -12,6 +12,8 @@ export const Route = createFileRoute('/unsubscribe')({
     token: z.string(),
     all: httpUrlParam,
     channel: zIntegrationChannel.optional().catch(undefined),
+    // The name of the Topic the link leaves, when it is a Topic's (ADR 0276).
+    topic: z.string().optional().catch(undefined),
     // The link is a test link: the page says nothing was changed (ADR 0256).
     test: z.boolean().optional().catch(undefined),
   }),

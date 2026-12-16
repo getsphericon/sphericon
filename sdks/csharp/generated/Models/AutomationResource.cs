@@ -126,6 +126,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("revision"); }
             set { BackingStore?.Set("revision", value); }
         }
+        /// <summary>The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EntityId? TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EntityId TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#endif
         /// <summary>Last update timestamp</summary>
         public DateTimeOffset? UpdatedAt
         {
@@ -167,6 +183,7 @@ namespace Sphericon.Generated.Models
                 { "live", n => { Live = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationVersion>(global::Sphericon.Generated.Models.AutomationVersion.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
+                { "topicId", n => { TopicId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -186,6 +203,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationVersion>("live", Live);
             writer.WriteStringValue("name", Name);
             writer.WriteIntValue("revision", Revision);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("topicId", TopicId);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }

@@ -747,6 +747,7 @@ export function liveAutomation(
     id: testId(6),
     name: 'Welcome series',
     activityState: 'active',
+    topicId: null,
     live: {
       number: 1,
       trigger: eventTrigger('contact.created'),

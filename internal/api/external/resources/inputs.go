@@ -391,6 +391,7 @@ type Inputs interface {
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
 	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:map TopicId Topic
 	// goverter:context ifMatch
 	AutomationUpdate(source *externalapi.UpdateAutomationInput, ifMatch string) (automations.UpdateInput, error)
 

@@ -2082,6 +2082,22 @@ func (c *AutomationClient) QueryVersions(_m *Automation) *AutomationVersionQuery
 	return query
 }
 
+// QueryTopic queries the topic edge of a Automation.
+func (c *AutomationClient) QueryTopic(_m *Automation) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automation.Table, automation.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, automation.TopicTable, automation.TopicColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryRuns queries the runs edge of a Automation.
 func (c *AutomationClient) QueryRuns(_m *Automation) *AutomationRunQuery {
 	query := (&AutomationRunClient{config: c.config}).Query()

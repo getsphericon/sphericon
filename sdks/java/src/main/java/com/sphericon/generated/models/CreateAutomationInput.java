@@ -57,11 +57,12 @@ public class CreateAutomationInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcherInput::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPathInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("trigger", (n) -> { this.setTrigger(n.getObjectValue(AutomationTriggerInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -90,6 +91,14 @@ public class CreateAutomationInput implements BackedModel, Parsable {
         return this.backingStore.get("steps");
     }
     /**
+     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * @return a {@link EntityId}
+     */
+    @jakarta.annotation.Nullable
+    public EntityId getTopicId() {
+        return this.backingStore.get("topicId");
+    }
+    /**
      * Gets the trigger property value. What enrolls a contact
      * @return a {@link AutomationTriggerInput}
      */
@@ -107,6 +116,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
         writer.writeObjectValue("goalEvent", this.getGoalEvent());
         writer.writeStringValue("name", this.getName());
         writer.writeObjectValue("steps", this.getSteps());
+        writer.writeObjectValue("topicId", this.getTopicId());
         writer.writeObjectValue("trigger", this.getTrigger());
     }
     /**
@@ -144,6 +154,13 @@ public class CreateAutomationInput implements BackedModel, Parsable {
      */
     public void setSteps(@jakarta.annotation.Nullable final AutomationPathInput value) {
         this.backingStore.set("steps", value);
+    }
+    /**
+     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * @param value Value to set for the topicId property.
+     */
+    public void setTopicId(@jakarta.annotation.Nullable final EntityId value) {
+        this.backingStore.set("topicId", value);
     }
     /**
      * Sets the trigger property value. What enrolls a contact

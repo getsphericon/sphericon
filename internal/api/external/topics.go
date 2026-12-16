@@ -48,7 +48,7 @@ func (h *Handlers) TopicsUpdate(ctx context.Context, req *externalapi.UpdateTopi
 
 // TopicsArchive archives a topic (ADR 0276).
 func (h *Handlers) TopicsArchive(ctx context.Context, params externalapi.TopicsArchiveParams) (*externalapi.TopicsGetOKHeaders, error) {
-	t, err := h.Topics.Archive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
+	t, err := h.TopicArchiving.Archive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID))
 	if err != nil {
 		return nil, err
 	}
