@@ -8877,6 +8877,8 @@ const (
 	EventSourceHushedRudderStackID = 904701
 	// EventSourceHushedSegmentID is from fixtures/event_sources.
 	EventSourceHushedSegmentID = 904700
+	// EventSourceSqConfirmerRudderStackID is from fixtures/event_sources.
+	EventSourceSqConfirmerRudderStackID = 974030
 	// EventSourceSqExportSourceRudderStackID is from fixtures/event_sources.
 	EventSourceSqExportSourceRudderStackID = 974020
 	// EventSourceSqTrackerApartSegmentID is from fixtures/event_sources.
