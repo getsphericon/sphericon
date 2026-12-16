@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagActionInput"/>, <see cref="global::Sphericon.Generated.Models.EnrollActionInput"/>, <see cref="global::Sphericon.Generated.Models.HttpActionInput"/>, <see cref="global::Sphericon.Generated.Models.NotifyActionInput"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagActionInput"/>, <see cref="global::Sphericon.Generated.Models.SetFieldActionInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagActionInput"/>, <see cref="global::Sphericon.Generated.Models.EnrollActionInput"/>, <see cref="global::Sphericon.Generated.Models.HttpActionInput"/>, <see cref="global::Sphericon.Generated.Models.NotifyActionInput"/>, <see cref="global::Sphericon.Generated.Models.RecordOptOutActionInput"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagActionInput"/>, <see cref="global::Sphericon.Generated.Models.SetFieldActionInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class RuleActionInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -80,6 +80,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("NotifyActionInput", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RecordOptOutActionInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.RecordOptOutActionInput? RecordOptOutActionInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RecordOptOutActionInput?>("RecordOptOutActionInput"); }
+            set { BackingStore?.Set("RecordOptOutActionInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.RecordOptOutActionInput RecordOptOutActionInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RecordOptOutActionInput>("RecordOptOutActionInput"); }
+            set { BackingStore?.Set("RecordOptOutActionInput", value); }
+        }
+#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RemoveTagActionInput"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -145,6 +161,10 @@ namespace Sphericon.Generated.Models
             {
                 result.NotifyActionInput = new global::Sphericon.Generated.Models.NotifyActionInput();
             }
+            else if("record_opt_out".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.RecordOptOutActionInput = new global::Sphericon.Generated.Models.RecordOptOutActionInput();
+            }
             else if("remove_tag".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.RemoveTagActionInput = new global::Sphericon.Generated.Models.RemoveTagActionInput();
@@ -176,6 +196,10 @@ namespace Sphericon.Generated.Models
             else if(NotifyActionInput != null)
             {
                 return NotifyActionInput.GetFieldDeserializers();
+            }
+            else if(RecordOptOutActionInput != null)
+            {
+                return RecordOptOutActionInput.GetFieldDeserializers();
             }
             else if(RemoveTagActionInput != null)
             {
@@ -209,6 +233,10 @@ namespace Sphericon.Generated.Models
             else if(NotifyActionInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.NotifyActionInput>(null, NotifyActionInput);
+            }
+            else if(RecordOptOutActionInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.RecordOptOutActionInput>(null, RecordOptOutActionInput);
             }
             else if(RemoveTagActionInput != null)
             {

@@ -324,6 +324,10 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 		}
 	case automationstep.Notify:
 		// Its Members and text are checked against the Workspace (checkEffects).
+	case automationstep.OptOut:
+		if err := validateOptOut(st, s); err != nil {
+			return err
+		}
 	case automationstep.End:
 	case automationstep.Branch:
 		if err := validateBranch(st, s); err != nil {

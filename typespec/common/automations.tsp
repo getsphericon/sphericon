@@ -559,6 +559,34 @@ model NotifyStepInput {
   text: string;
 }
 
+/** A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out. */
+model RecordOptOutStep {
+  /** The Step's id */
+  id: StepId;
+
+  type: "record_opt_out";
+
+  /** The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does */
+  channel: ChannelStateChannel;
+
+  /** What the Contact leaves */
+  sendingSource: SendingSource;
+}
+
+/** A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not. */
+model RecordOptOutStepInput {
+  /** The Step's id; omitted, the Step is given one */
+  id?: StepId;
+
+  type: "record_opt_out";
+
+  /** The Channel whose Destination opts out */
+  channel: ChannelStateChannel;
+
+  /** What the Contact leaves */
+  sendingSource: SendingSourceInput;
+}
+
 /** A path of a Branch: the Condition that sends an Enrollment down it and its Steps */
 model BranchPath {
   /** The path's id */
@@ -852,6 +880,7 @@ union AutomationStep {
   enroll: EnrollStep,
   set_field: SetFieldStep,
   notify: NotifyStep,
+  record_opt_out: RecordOptOutStep,
 }
 
 /** One Step of an automation, by `type`, as a request writes it. A field of another kind is refused. */
@@ -872,6 +901,7 @@ union AutomationStepInput {
   enroll: EnrollStepInput,
   set_field: SetFieldStepInput,
   notify: NotifyStepInput,
+  record_opt_out: RecordOptOutStepInput,
 }
 
 // A fork's listed paths hold their Steps through a union of their own, the same arms as
@@ -897,6 +927,7 @@ union PathStep {
   enroll: EnrollStep,
   set_field: SetFieldStep,
   notify: NotifyStep,
+  record_opt_out: RecordOptOutStep,
 }
 
 /** One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput */
@@ -917,6 +948,7 @@ union PathStepInput {
   enroll: EnrollStepInput,
   set_field: SetFieldStepInput,
   notify: NotifyStepInput,
+  record_opt_out: RecordOptOutStepInput,
 }
 
 /** One Step of a Split's path, by `type`: the arms of AutomationStep */
@@ -937,6 +969,7 @@ union SplitPathStep {
   enroll: EnrollStep,
   set_field: SetFieldStep,
   notify: NotifyStep,
+  record_opt_out: RecordOptOutStep,
 }
 
 /** One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput */
@@ -957,6 +990,7 @@ union SplitPathStepInput {
   enroll: EnrollStepInput,
   set_field: SetFieldStepInput,
   notify: NotifyStepInput,
+  record_opt_out: RecordOptOutStepInput,
 }
 
 /** A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path. */
@@ -1437,6 +1471,7 @@ union AutomationChannelFigures {
   enrollSteps: #[],
   setFieldSteps: #[],
   notifySteps: #[],
+  optOutSteps: #[],
   splits: #[],
 })
 model AutomationReport {
@@ -1495,6 +1530,12 @@ model AutomationReport {
    * the Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any
    * Enrollment left in the period. */
   notifySteps: AutomationNotifyFigures[];
+
+  /** Each Record opt-out step by its Step id, summed over every version that had it: the Enrollments
+   * whose Contact it opted out, or found opted out already, and those it skipped, by reason,
+   * counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step id
+   * order: one entry per Record opt-out step any Enrollment left in the period. */
+  optOutSteps: AutomationOptOutFigures[];
 
   /** Each Split of the version read (the `version` query, the live one by default): its paths'
    * figures over that version's enrollments and each path other than the first, the control,
@@ -1558,6 +1599,27 @@ model AutomationNotifySkippedCounts {
 
   /** The text could not be rendered with the Contact's data */
   renderFailed: int32;
+}
+
+/** What one Record opt-out step did in the current period, over every version that had it */
+model AutomationOptOutFigures {
+  /** The Record opt-out step's id, the same in every version */
+  stepId: StepId;
+
+  /** Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited */
+  done: int32;
+
+  /** Enrollments the Step skipped, the sum of `skipped` */
+  skippedTotal: int32;
+
+  /** The skips by reason */
+  skipped: AutomationOptOutSkippedCounts;
+}
+
+/** How many times a Record opt-out step was skipped, by reason */
+model AutomationOptOutSkippedCounts {
+  /** The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out */
+  noDestination: int32;
 }
 
 /** What one Enroll step did in the current period, over every version that had it */

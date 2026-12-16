@@ -667,10 +667,16 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 			externalapiAutomationReport.NotifySteps[q] = c.automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source.NotifySteps[q])
 		}
 	}
+	if source.OptOutSteps != nil {
+		externalapiAutomationReport.OptOutSteps = make([]external.AutomationOptOutFigures, len(source.OptOutSteps))
+		for r := 0; r < len(source.OptOutSteps); r++ {
+			externalapiAutomationReport.OptOutSteps[r] = c.automationsOptOutFiguresToExternalapiAutomationOptOutFigures(source.OptOutSteps[r])
+		}
+	}
 	if source.Splits != nil {
 		externalapiAutomationReport.Splits = make([]external.AutomationSplitFigures, len(source.Splits))
-		for r := 0; r < len(source.Splits); r++ {
-			externalapiAutomationReport.Splits[r] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[r])
+		for s := 0; s < len(source.Splits); s++ {
+			externalapiAutomationReport.Splits[s] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[s])
 		}
 	}
 	return externalapiAutomationReport
@@ -2683,6 +2689,8 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) e
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.OptOutVia {
 	var externalapiOptOutVia external.OptOutVia
 	switch source {
+	case unsubscribe.ViaAction:
+		externalapiOptOutVia = external.OptOutViaAction
 	case unsubscribe.ViaAddressChange:
 		externalapiOptOutVia = external.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:
@@ -2785,6 +2793,7 @@ func (c *ConverterImpl) PathStepSum(source external.AutomationStepSum) external.
 	externalapiPathStepSum.EnrollStep = source.EnrollStep
 	externalapiPathStepSum.SetFieldStep = source.SetFieldStep
 	externalapiPathStepSum.NotifyStep = source.NotifyStep
+	externalapiPathStepSum.RecordOptOutStep = source.RecordOptOutStep
 	return externalapiPathStepSum
 }
 func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) external.PathStepSumType {
@@ -2804,6 +2813,8 @@ func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) exte
 		externalapiPathStepSumType = external.HttpStepPathStepSum
 	case external.NotifyStepAutomationStepSum:
 		externalapiPathStepSumType = external.NotifyStepPathStepSum
+	case external.RecordOptOutStepAutomationStepSum:
+		externalapiPathStepSumType = external.RecordOptOutStepPathStepSum
 	case external.RemoveTagStepAutomationStepSum:
 		externalapiPathStepSumType = external.RemoveTagStepPathStepSum
 	case external.SetFieldStepAutomationStepSum:
@@ -2981,6 +2992,8 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 		externalapiRuleActionType = external.RuleActionTypeHTTP
 	case ruleaction.Notify:
 		externalapiRuleActionType = external.RuleActionTypeNotify
+	case ruleaction.RecordOptOut:
+		externalapiRuleActionType = external.RuleActionTypeRecordOptOut
 	case ruleaction.RemoveTag:
 		externalapiRuleActionType = external.RuleActionTypeRemoveTag
 	case ruleaction.SetField:
@@ -3647,6 +3660,7 @@ func (c *ConverterImpl) SplitPathStepSum(source external.AutomationStepSum) exte
 	externalapiSplitPathStepSum.EnrollStep = source.EnrollStep
 	externalapiSplitPathStepSum.SetFieldStep = source.SetFieldStep
 	externalapiSplitPathStepSum.NotifyStep = source.NotifyStep
+	externalapiSplitPathStepSum.RecordOptOutStep = source.RecordOptOutStep
 	return externalapiSplitPathStepSum
 }
 func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType) external.SplitPathStepSumType {
@@ -3666,6 +3680,8 @@ func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType)
 		externalapiSplitPathStepSumType = external.HttpStepSplitPathStepSum
 	case external.NotifyStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.NotifyStepSplitPathStepSum
+	case external.RecordOptOutStepAutomationStepSum:
+		externalapiSplitPathStepSumType = external.RecordOptOutStepSplitPathStepSum
 	case external.RemoveTagStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.RemoveTagStepSplitPathStepSum
 	case external.SetFieldStepAutomationStepSum:
@@ -3967,6 +3983,44 @@ func (c *ConverterImpl) TokenMinted(source apitokens.Minted) external.CreateApiT
 	externalapiCreateApiTokenResponseHeaders.Location = tokenLocation(source.Token)
 	externalapiCreateApiTokenResponseHeaders.Response = c.MintedToResponse(source)
 	return externalapiCreateApiTokenResponseHeaders
+}
+func (c *ConverterImpl) TopicCreated(source *ent.Topic) (external.TopicResourceHeaders, error) {
+	var externalapiTopicResourceHeaders external.TopicResourceHeaders
+	if source != nil {
+		externalapiTopicResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTopicResourceHeaders.Location = topicLocation((*source).ID)
+		externalapiTopicResourceHeaders.Response = topicResource(c, source)
+	}
+	return externalapiTopicResourceHeaders, nil
+}
+func (c *ConverterImpl) TopicETagged(source *ent.Topic) (external.TopicsGetOKHeaders, error) {
+	var externalapiTopicsGetOKHeaders external.TopicsGetOKHeaders
+	if source != nil {
+		externalapiTopicsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTopicsGetOKHeaders.Response = topicResource(c, source)
+	}
+	return externalapiTopicsGetOKHeaders, nil
+}
+func (c *ConverterImpl) TopicList(source pagination.NewestPage[*ent.Topic]) *external.TopicList {
+	var externalapiTopicList external.TopicList
+	externalapiTopicList.Items = make([]external.TopicResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiTopicList.Items[i] = c.TopicToResource(source.Items[i])
+	}
+	externalapiTopicList.NextCursor = omitEmpty(source.Next)
+	return &externalapiTopicList
+}
+func (c *ConverterImpl) TopicToResource(source *ent.Topic) external.TopicResource {
+	var externalapiTopicResource external.TopicResource
+	if source != nil {
+		externalapiTopicResource.ID = EntityID((*source).ID)
+		externalapiTopicResource.Name = (*source).Name
+		externalapiTopicResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiTopicResource.Revision = revision((*source).Revision)
+		externalapiTopicResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiTopicResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiTopicResource
 }
 func (c *ConverterImpl) TrackingDomainCreated(source external.TrackingDomainResource) external.TrackingDomainResourceHeaders {
 	var externalapiTrackingDomainResourceHeaders external.TrackingDomainResourceHeaders
@@ -4449,6 +4503,19 @@ func (c *ConverterImpl) automationsNotifySkippedToExternalapiAutomationNotifySki
 	externalapiAutomationNotifySkippedCounts.NoSystemSender = count(source.NoSystemSender)
 	externalapiAutomationNotifySkippedCounts.RenderFailed = count(source.RenderFailed)
 	return externalapiAutomationNotifySkippedCounts
+}
+func (c *ConverterImpl) automationsOptOutFiguresToExternalapiAutomationOptOutFigures(source automations.OptOutFigures) external.AutomationOptOutFigures {
+	var externalapiAutomationOptOutFigures external.AutomationOptOutFigures
+	externalapiAutomationOptOutFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationOptOutFigures.Done = count(source.Done)
+	externalapiAutomationOptOutFigures.SkippedTotal = count(source.SkippedTotal)
+	externalapiAutomationOptOutFigures.Skipped = c.automationsOptOutSkippedToExternalapiAutomationOptOutSkippedCounts(source.Skipped)
+	return externalapiAutomationOptOutFigures
+}
+func (c *ConverterImpl) automationsOptOutSkippedToExternalapiAutomationOptOutSkippedCounts(source automations.OptOutSkipped) external.AutomationOptOutSkippedCounts {
+	var externalapiAutomationOptOutSkippedCounts external.AutomationOptOutSkippedCounts
+	externalapiAutomationOptOutSkippedCounts.NoDestination = count(source.NoDestination)
+	return externalapiAutomationOptOutSkippedCounts
 }
 func (c *ConverterImpl) automationsPathFiguresToExternalapiAutomationPathFigures(source automations.PathFigures) external.AutomationPathFigures {
 	var externalapiAutomationPathFigures external.AutomationPathFigures

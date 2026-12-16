@@ -10,7 +10,12 @@ import {
   siteAutomationsListOptions,
   siteCustomFieldsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { CustomFieldType, SetFieldValueKind } from '../../generated/site/types.gen.ts'
+import {
+  ChannelStateChannel,
+  CustomFieldType,
+  SendingSourceKind,
+  SetFieldValueKind,
+} from '../../generated/site/types.gen.ts'
 import { zNotifyStepInput, zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
 import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
@@ -279,6 +284,94 @@ export function NotifyForm({
           </Stack>
         )}
       </form.AppField>
+    </Stack>
+  )
+}
+
+// A Record opt-out's panel (ADR 0277): the Channel whose Destination opts out and what the Contact
+// leaves, as a Rule's Action has it. SMS and Telegram take `everything` alone, so only that is
+// offered there; on email an Automation of the Workspace may be named, this one included, which ends
+// the Enrollment.
+export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_out'>) {
+  const { t } = useTranslation()
+  const { workspaceId } = automationsEditRoute.useParams()
+  const form = usePanelForm({
+    draft: step.draft,
+    schema: stepSchemas.record_opt_out,
+    onEdit: (draft) => onEdit({ ...step, draft }),
+  })
+  const automations = useQuery({
+    ...siteAutomationsListOptions({
+      path: { workspaceId },
+      query: { pageSize: maxPageSize(zSiteAutomationsListQuery) },
+    }),
+    enabled: step.draft.sourceKind === SendingSourceKind.AUTOMATION,
+  })
+  const onEmail = step.draft.channel === ChannelStateChannel.EMAIL
+  // One name per value of the contract, so that a value it gains fails the type until it is named.
+  const channelNames: Record<ChannelStateChannel, string> = {
+    email: t(($) => $.rules.recordOptOut.channels.email),
+    sms: t(($) => $.rules.recordOptOut.channels.sms),
+    telegram: t(($) => $.rules.recordOptOut.channels.telegram),
+  }
+  const sourceNames: Record<SendingSourceKind, string> = {
+    everything: t(($) => $.rules.recordOptOut.sources.everything),
+    broadcasts: t(($) => $.rules.recordOptOut.sources.broadcasts),
+    automation: t(($) => $.rules.recordOptOut.sources.automation),
+  }
+
+  return (
+    <Stack>
+      <form.AppField
+        name="channel"
+        listeners={{
+          // Only email takes a source narrower than everything.
+          onChange: ({ value }) => {
+            if (value !== ChannelStateChannel.EMAIL) {
+              form.setFieldValue('sourceKind', SendingSourceKind.EVERYTHING)
+              form.setFieldValue('automationId', '')
+            }
+          },
+        }}
+      >
+        {(field) => (
+          <field.SelectField
+            label={t(($) => $.automations.recordOptOut.channelLabel)}
+            allowDeselect={false}
+            data={Object.values(ChannelStateChannel).map((value) => ({
+              value,
+              label: channelNames[value],
+            }))}
+          />
+        )}
+      </form.AppField>
+      <form.AppField name="sourceKind">
+        {(field) => (
+          <field.SelectField
+            label={t(($) => $.automations.recordOptOut.sourceLabel)}
+            description={t(($) => $.automations.recordOptOut.sourceHint)}
+            allowDeselect={false}
+            data={Object.values(SendingSourceKind)
+              .filter((value) => onEmail || value === SendingSourceKind.EVERYTHING)
+              .map((value) => ({ value, label: sourceNames[value] }))}
+          />
+        )}
+      </form.AppField>
+      {step.draft.sourceKind === SendingSourceKind.AUTOMATION ? (
+        <form.AppField name="automationId">
+          {(field) => (
+            <field.SelectField
+              label={t(($) => $.automations.enrollAutomationLabel)}
+              searchable
+              allowDeselect={false}
+              data={(automations.data?.items ?? []).map(({ id, name }) => ({
+                value: id,
+                label: name,
+              }))}
+            />
+          )}
+        </form.AppField>
+      ) : null}
     </Stack>
   )
 }

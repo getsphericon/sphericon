@@ -65,7 +65,7 @@ func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).OptOut(t.Context(), acme, unsubscriberecording.OptOutInput{
-		Channel: channels.Email, Destination: "by-hand@example.com",
+		Channel: channels.Email, Destination: "by-hand@example.com", Source: sendingsource.Broadcasts(),
 	})
 	require.NoError(t, err)
 	unsubscribed := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)

@@ -47,8 +47,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // The fixed caps on a Rule (ADR 0054). There is none on the number of Rules.
@@ -113,6 +116,28 @@ type Enrollment struct {
 // to NewRunner. Its error is mapped like a tag Action's (actionResult).
 type Enroller interface {
 	Enroll(ctx context.Context, s *ent.Scoped, in EnrollInput) (Enrollment, error)
+}
+
+// OptOutInput is a Record opt-out Action of a Firing: the Firing's Contact, the Channel of the
+// Destination that opts out and the Sending source it leaves.
+type OptOutInput struct {
+	ContactID int64
+	Channel   channels.Channel
+	Source    sendingsource.Source
+}
+
+// OptOutOutcome is what a Record opt-out Action did: whether the Contact had a Destination on the
+// Channel to record it for. An opt-out that already stood is a success like any other.
+type OptOutOutcome struct {
+	NoDestination bool
+}
+
+// OptOuter does a Rule's Record opt-out Action (ADR 0277): it records the Unsubscribe through the one
+// use case that records one by hand. That use case imports the Automations, which import the Rules,
+// so the job runner fills it (internal/jobs) and hands it to NewRunner, as it does the Enroller. Its
+// error is mapped like a tag Action's (actionResult).
+type OptOuter interface {
+	OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (OptOutOutcome, error)
 }
 
 // Module is the one place a Rule is written, validated, evaluated and run.
@@ -282,6 +307,9 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 			return definition{}, err
 		}
 		if err := m.checkSetFields(ctx, s, actions); err != nil {
+			return definition{}, err
+		}
+		if err := m.requireOptOutSources(ctx, s, actions); err != nil {
 			return definition{}, err
 		}
 		def.actions = actions
@@ -541,6 +569,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 			}
 			// Its field and literal are checked against the Workspace's catalogue (checkSetFields).
 			out = append(out, ruleaction.Action{Type: a.Type, SetFieldMember: a.Stored()})
+		case ruleaction.RecordOptOut:
+			if err := checkOptOut(i, a.OptOutMember); err != nil {
+				return nil, err
+			}
+			// Its Automation is checked against the Workspace (requireOptOutSources).
+			out = append(out, ruleaction.Action{Type: a.Type, OptOutMember: a.OptOutMember})
 		case ruleaction.HTTP:
 			if len(seen) >= MaxHTTPActionsPerRule {
 				return nil, ErrInvalid.With(fmt.Sprintf("a Rule has at most %d http Actions", MaxHTTPActionsPerRule))
@@ -562,6 +596,61 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		}
 	}
 	return out, nil
+}
+
+// checkOptOut refuses a Record opt-out of the Action at index i that no Unsubscribe can be recorded
+// for (ruleaction.OptOutMember.Problem).
+func checkOptOut(i int, a ruleaction.OptOutMember) error {
+	if field, why := a.Problem(); field != "" {
+		return refuseAction(i, field, why)
+	}
+	return nil
+}
+
+// requireOptOutSources refuses a Record opt-out whose Sending source is an Automation the Workspace
+// does not have, naming it (UnknownOptOutAutomation).
+func (m *Module) requireOptOutSources(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
+	sources := lo.Map(actions, func(a ruleaction.Action, _ int) sendingsource.Source {
+		if a.Type != ruleaction.RecordOptOut {
+			return sendingsource.Source{}
+		}
+		return a.SendingSource
+	})
+	unknown, err := m.UnknownOptOutAutomation(ctx, s, sources)
+	if err != nil || unknown == nil {
+		return err
+	}
+	return refuseAction(unknown.Index, "sendingSource", fmt.Sprintf("automation %d not found", unknown.AutomationID))
+}
+
+// UnknownSource is a Sending source that names an Automation the Workspace does not have: the
+// source's index among those checked and the Automation's id.
+type UnknownSource struct {
+	Index        int
+	AutomationID int64
+}
+
+// UnknownOptOutAutomation finds the first of the Sending sources that is an Automation the Workspace
+// does not have, nil when there is none. One archived is still a
+// source to leave, as the API's create of an Unsubscribe has it. It is the one check of a Record
+// opt-out's source against the Workspace, a Rule's Action and an Automation's Step alike.
+func (m *Module) UnknownOptOutAutomation(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (*UnknownSource, error) {
+	named := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) {
+		return src.AutomationID()
+	})
+	if len(named) == 0 {
+		return nil, nil
+	}
+	found, err := s.Automation().Query().Where(automation.IDIn(lo.Uniq(named)...)).IDs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for i, src := range sources {
+		if id, isAutomation := src.AutomationID(); isAutomation && !slices.Contains(found, id) {
+			return &UnknownSource{Index: i, AutomationID: id}, nil
+		}
+	}
+	return nil, nil
 }
 
 // checkSetFieldValue refuses what a Set field of the Action at index i writes when a Rule cannot run
@@ -812,16 +901,17 @@ func recordFiring(ctx context.Context, s *ent.Scoped, live firingVersion, ev Eve
 }
 
 // Runner runs a Firing's Actions (Run) for the Rule module, with the Enroller of its Enroll
-// Actions, which the Automations above the Rules fill.
+// Actions and the OptOuter of its Record opt-out Actions, which the layers above the Rules fill.
 type Runner struct {
 	m        *Module
 	enroller Enroller
+	optOuter OptOuter
 }
 
-// NewRunner builds the Runner of the module's Firings; enroller, which is required, does their
-// Enroll Actions.
-func NewRunner(m *Module, enroller Enroller) *Runner {
-	return &Runner{m: m, enroller: enroller}
+// NewRunner builds the Runner of the module's Firings; enroller and optOuter, which are required, do
+// their Enroll and Record opt-out Actions.
+func NewRunner(m *Module, enroller Enroller, optOuter OptOuter) *Runner {
+	return &Runner{m: m, enroller: enroller, optOuter: optOuter}
 }
 
 // Run runs a Firing's Actions in order, each independent of the others: one that fails
@@ -887,6 +977,9 @@ func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring
 		return r.notify(ctx, s, f, index, a)
 	case ruleaction.SetField:
 		res, err = r.setField(ctx, s, f, a)
+		return res, nil, err
+	case ruleaction.RecordOptOut:
+		res, err = r.recordOptOut(ctx, s, f, a)
 		return res, nil, err
 	case ruleaction.Enroll:
 		made, err := r.enroller.Enroll(ctx, s, EnrollInput{
@@ -1101,6 +1194,18 @@ func (r *Runner) setField(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring,
 	err := m.tags.WriteField(ctx, m.asSystem(s), f.ContactID, contacts.FieldWrite{Set: a.SetFieldMember, Source: f.Properties})
 	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
 		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(reason)}, nil
+	}
+	return actionResult(err)
+}
+
+// recordOptOut does a record_opt_out Action: the OptOuter records the opt-out of the Contact's own
+// Destination on the Channel, with the Firing's cause (Run), so the Event it records fires no Rule.
+// A Contact with no Destination on the Channel is Skipped with `no_destination`: no data arrived,
+// nothing broke. An opt-out that already stands succeeds and changes nothing.
+func (r *Runner) recordOptOut(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
+	out, err := r.optOuter.OptOut(ctx, s, OptOutInput{ContactID: f.ContactID, Channel: a.Channel, Source: a.SendingSource})
+	if err == nil && out.NoDestination {
+		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(automationstep.SkipNoDestination)}, nil
 	}
 	return actionResult(err)
 }

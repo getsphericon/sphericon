@@ -252,6 +252,16 @@ func TemplatesList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/templates").Link()
 }
 
+// TopicsGet is the link of GET /api/topics/{id} (Topics_get).
+func TopicsGet(id string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/topics/{id}").Link(id)
+}
+
+// TopicsList is the link of GET /api/topics (Topics_list).
+func TopicsList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/topics").Link()
+}
+
 // TrackingDomainsGet is the link of GET /api/tracking-domains/{id} (TrackingDomains_get).
 func TrackingDomainsGet(id string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/tracking-domains/{id}").Link(id)

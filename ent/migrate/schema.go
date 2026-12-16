@@ -4721,6 +4721,45 @@ var (
 			},
 		},
 	}
+	// TopicsColumns holds the columns for the "topics" table.
+	TopicsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "archived_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revision", Type: field.TypeInt64},
+		{Name: "name", Type: field.TypeString},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// TopicsTable holds the schema information for the "topics" table.
+	TopicsTable = &schema.Table{
+		Name:       "topics",
+		Columns:    TopicsColumns,
+		PrimaryKey: []*schema.Column{TopicsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "topics_workspaces_topics",
+				Columns:    []*schema.Column{TopicsColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "topic_workspace_id_created_at_id",
+				Unique:  false,
+				Columns: []*schema.Column{TopicsColumns[6], TopicsColumns[1], TopicsColumns[0]},
+			},
+			{
+				Name:    "topics_workspace_id_name",
+				Unique:  true,
+				Columns: []*schema.Column{TopicsColumns[6], TopicsColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "archived_at IS NULL",
+				},
+			},
+		},
+	}
 	// TrackedLinksColumns holds the columns for the "tracked_links" table.
 	TrackedLinksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -4911,7 +4950,7 @@ var (
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "sending_source", Type: field.TypeEnum, Enums: []string{"everything", "broadcasts", "automation"}},
-		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported", "address_change"}},
+		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported", "address_change", "action"}},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -5440,6 +5479,7 @@ var (
 		SuppressionsTable,
 		TagsTable,
 		TestSendReceiptsTable,
+		TopicsTable,
 		TrackedLinksTable,
 		TrackingAttemptsTable,
 		TrackingDomainsTable,
@@ -5924,6 +5964,10 @@ func init() {
 	TestSendReceiptsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	TestSendReceiptsTable.Annotation = &entsql.Annotation{
 		Table: "test_send_receipts",
+	}
+	TopicsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	TopicsTable.Annotation = &entsql.Annotation{
+		Table: "topics",
 	}
 	TrackedLinksTable.ForeignKeys[0].RefTable = OutboundMessagesTable
 	TrackedLinksTable.ForeignKeys[1].RefTable = WorkspacesTable

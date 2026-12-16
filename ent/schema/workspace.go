@@ -199,6 +199,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("segment_authors", SegmentAuthor.Type),
 		edge.To("segment_erasures", SegmentErasure.Type),
 		edge.To("segment_erasure_candidates", SegmentErasureCandidate.Type),
+		edge.To("topics", Topic.Type),
 		edge.To("events", Event.Type),
 		edge.To("tracking_attempts", TrackingAttempt.Type),
 		edge.To("event_journal_entries", EventJournalEntry.Type).Annotations(entsql.OnDelete(entsql.Restrict)),

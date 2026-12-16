@@ -207,6 +207,8 @@ func stepSum(c Converter, v automations.StepView) (externalapi.AutomationStepSum
 		return setFieldStepSum(v), nil
 	case automations.NotifyView:
 		return notifyStepSum(v), nil
+	case automations.OptOutView:
+		return optOutStepSum(c, v), nil
 	case automations.BranchView:
 		b, err := c.BranchStepToResource(v)
 		if err != nil {
@@ -609,6 +611,16 @@ type Converter interface {
 	// goverter:map ID Location | segmentLocation
 	// goverter:map . Response | segmentResource
 	SegmentCreated(source *ent.Segment) (externalapi.SegmentResourceHeaders, error)
+	// A Topic a read or an update answers: its Revision is the ETag (ADR 0222).
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map . Response | topicResource
+	TopicETagged(source *ent.Topic) (externalapi.TopicsGetOKHeaders, error)
+	// A Topic a create answers: where it is read and its Revision as the ETag.
+	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
+	// goverter:map ID Location | topicLocation
+	// goverter:map . Response | topicResource
+	TopicCreated(source *ent.Topic) (externalapi.TopicResourceHeaders, error)
+	TopicToResource(source *ent.Topic) externalapi.TopicResource
 	// A Template a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | templateResource
@@ -1257,6 +1269,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	SegmentList(source pagination.NewestPage[*ent.Segment]) (*externalapi.SegmentList, error)
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Next NextCursor | omitEmpty
+	TopicList(source pagination.NewestPage[*ent.Topic]) *externalapi.TopicList
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *externalapi.TemplateList
@@ -2036,7 +2051,7 @@ func optNonEmpty(s string) externalapi.OptString {
 
 // ruleActions maps a Rule's stored Actions into the union, each by its type. Stored text the module
 // cannot decode is only ever written by the module itself.
-func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAction {
+func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAction {
 	return lo.Map(actions, func(a ruleaction.Action, _ int) externalapi.RuleAction {
 		switch a.Type {
 		case ruleaction.HTTP:
@@ -2051,6 +2066,10 @@ func ruleActions(_ Converter, actions []ruleaction.Action) []externalapi.RuleAct
 		case ruleaction.Notify:
 			return externalapi.RuleAction{OneOf: externalapi.NewNotifyActionRuleActionSum(externalapi.NotifyAction{
 				Type: externalapi.NotifyActionTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](a.MembershipIDs), Text: a.Text})}
+		case ruleaction.RecordOptOut:
+			return externalapi.RuleAction{OneOf: externalapi.NewRecordOptOutActionRuleActionSum(externalapi.RecordOptOutAction{
+				Type: externalapi.RecordOptOutActionTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(a.Channel),
+				SendingSource: sendingSource(c, a.SendingSource.Kind(), a.SendingSource.AutomationRef())})}
 		case ruleaction.SetField:
 			return externalapi.RuleAction{OneOf: externalapi.NewSetFieldActionRuleActionSum(externalapi.SetFieldAction{
 				Type: externalapi.SetFieldActionTypeSetField, Field: a.Field, Value: setFieldValue(a.Value)})}
@@ -2124,6 +2143,14 @@ func automationLocation(id int64) string {
 
 // ruleLocation is where the Rule is read.
 func ruleLocation(id int64) string { return apilinks.RulesGet(convert.ID[string](id)).String() }
+
+// topicResource is a Topic as its resource, which the wrappers of an answer carry.
+func topicResource(c Converter, t *ent.Topic) externalapi.TopicResource {
+	return c.TopicToResource(t)
+}
+
+// topicLocation is where the Topic is read.
+func topicLocation(id int64) string { return apilinks.TopicsGet(convert.ID[string](id)).String() }
 
 // segmentLocation is where the Segment is read.
 func segmentLocation(id int64) string { return apilinks.SegmentsGet(convert.ID[string](id)).String() }

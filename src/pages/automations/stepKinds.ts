@@ -11,6 +11,7 @@ import {
   IconGitBranch,
   IconHourglass,
   IconMail,
+  IconMailOff,
   IconMessage,
   IconPuzzle,
   IconTag,
@@ -89,6 +90,11 @@ export function useStepKinds(): Record<InsertedKind, StepKindInfo> {
         label: t(($) => $.automations.stepNotify),
         description: t(($) => $.automations.notifyNodeDescription),
         icon: IconBellRinging,
+      },
+      record_opt_out: {
+        label: t(($) => $.automations.stepRecordOptOut),
+        description: t(($) => $.automations.recordOptOutNodeDescription),
+        icon: IconMailOff,
       },
       http: {
         label: t(($) => $.automations.stepHttp),

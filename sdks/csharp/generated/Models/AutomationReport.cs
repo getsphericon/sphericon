@@ -86,6 +86,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("notifySteps", value); }
         }
 #endif
+        /// <summary>Each Record opt-out step by its Step id, summed over every version that had it: the Enrollmentswhose Contact it opted out, or found opted out already, and those it skipped, by reason,counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step idorder: one entry per Record opt-out step any Enrollment left in the period.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.AutomationOptOutFigures>? OptOutSteps
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationOptOutFigures>?>("optOutSteps"); }
+            set { BackingStore?.Set("optOutSteps", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.AutomationOptOutFigures> OptOutSteps
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationOptOutFigures>>("optOutSteps"); }
+            set { BackingStore?.Set("optOutSteps", value); }
+        }
+#endif
         /// <summary>Each path of a Branch (its unknown path included), of a Split and of a Wait for event by itsfork&apos;s Step id and its own id: the enrollments that took it and how many of them reached thegoal, over the automation&apos;s whole history, each summed over every version that had the path.Sorted by the newest of those versions, then by the fork&apos;s place there and the path&apos;s place inthe fork: one entry per path an enrollment took, so a path none took has none</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -260,6 +276,7 @@ namespace Sphericon.Generated.Models
                 { "enrollSteps", n => { EnrollSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationEnrollFigures>(global::Sphericon.Generated.Models.AutomationEnrollFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "links", n => { Links = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.LinkClicks>(global::Sphericon.Generated.Models.LinkClicks.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "notifySteps", n => { NotifySteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationNotifyFigures>(global::Sphericon.Generated.Models.AutomationNotifyFigures.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "optOutSteps", n => { OptOutSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationOptOutFigures>(global::Sphericon.Generated.Models.AutomationOptOutFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "paths", n => { Paths = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationPathFigures>(global::Sphericon.Generated.Models.AutomationPathFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "results", n => { Results = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationResults>(global::Sphericon.Generated.Models.AutomationResults.CreateFromDiscriminatorValue); } },
                 { "revenue", n => { Revenue = n.GetObjectValue<global::Sphericon.Generated.Models.MessageRevenue>(global::Sphericon.Generated.Models.MessageRevenue.CreateFromDiscriminatorValue); } },
@@ -282,6 +299,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationEnrollFigures>("enrollSteps", EnrollSteps);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.LinkClicks>("links", Links);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationNotifyFigures>("notifySteps", NotifySteps);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationOptOutFigures>("optOutSteps", OptOutSteps);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationPathFigures>("paths", Paths);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationResults>("results", Results);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageRevenue>("revenue", Revenue);

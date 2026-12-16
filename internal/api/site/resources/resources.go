@@ -279,6 +279,7 @@ type Converter interface {
 	SegmentToResource(source *ent.Segment) (siteapi.SiteSegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]siteapi.SiteSegmentResource, error)
+	TopicToResource(source *ent.Topic) siteapi.SiteTopicResource
 	TokenToResource(source *ent.ApiToken) siteapi.SiteApiTokenResource
 	// goverter:useEmptyOnNil:slice
 	TokensToResources(source []*ent.ApiToken) []siteapi.SiteApiTokenResource
@@ -1284,6 +1285,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
 	// goverter:useEmptyOnNil:slice
+	TopicsListPage(source pagination.Page[*ent.Topic]) *siteapi.SiteTopicsListOK
+	// goverter:useEmptyOnNil:slice
 	CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *siteapi.SiteCustomFieldsListOK
 	// goverter:useEmptyOnNil:slice
 	TagsListPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListOK
@@ -1965,6 +1968,8 @@ func stepSum(c Converter, v automations.StepView) (siteapi.AutomationStepSum, er
 		return setFieldStepSum(v), nil
 	case automations.NotifyView:
 		return notifyStepSum(v), nil
+	case automations.OptOutView:
+		return optOutStepSum(c, v), nil
 	case automations.BranchView:
 		b, err := c.BranchStepToResource(v)
 		if err != nil {
@@ -2493,6 +2498,17 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 			// A Member who left is still listed: the console shows them as a Member who left.
 			MembershipIds: []siteapi.EntityId{},
 			ValueKind:     siteapi.SetFieldValueKindLiteral,
+			// A new Action's defaults, which a record_opt_out Action replaces below.
+			OptOutChannel:      siteapi.ChannelStateChannelEmail,
+			OptOutSourceKind:   siteapi.SendingSourceKindEverything,
+			OptOutAutomationId: siteapi.NilEntityId{Null: true},
+		}
+		if a.Type == ruleaction.RecordOptOut {
+			out.OptOutChannel = c.ChannelStateChannelToResource(a.Channel)
+			out.OptOutSourceKind = c.SendingSourceKindToResource(a.SendingSource.Kind())
+			if id, isAutomation := a.SendingSource.AutomationID(); isAutomation {
+				out.OptOutAutomationId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](id))
+			}
 		}
 		if a.Type == ruleaction.SetField {
 			out.Field, out.ValueKind, out.Literal, out.PropertyKey = a.Field, siteSetValueKind(a.Value.Kind), convert.RawOf(a.Value.Literal), a.Value.Key

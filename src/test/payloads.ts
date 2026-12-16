@@ -190,6 +190,9 @@ export function ruleAction(
     field: '',
     valueKind: 'literal',
     propertyKey: '',
+    optOutChannel: 'email',
+    optOutSourceKind: 'everything',
+    optOutAutomationId: null,
     id: '',
     url: '',
     headers: [],
@@ -470,6 +473,7 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   enrollSteps: [],
   setFieldSteps: [],
   notifySteps: [],
+  optOutSteps: [],
   splits: [],
   results: NO_AUTOMATION_RESULTS,
 }

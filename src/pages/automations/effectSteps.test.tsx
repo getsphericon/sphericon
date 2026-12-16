@@ -426,3 +426,45 @@ test("a Set field reading a Wait for event's Event that a path skips shows the w
 
   await expect.element(panelOf(screen, 'Set a field').getByText(/awaited\.purchase/)).toBeVisible()
 })
+
+test('a Record opt-out names a Channel and the Automation it leaves, and saves the Step', async () => {
+  const { screen, saved } = await editing()
+
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: 'Record opt-out' }).click()
+  const panel = panelOf(screen, 'Record opt-out')
+  await panel.getByRole('combobox', { name: 'Leaves' }).click()
+  await screen.getByRole('option', { name: 'One automation' }).click()
+  await panel.getByRole('combobox', { name: 'Automation' }).click()
+  await screen.getByRole('option', { name: 'Nurture flow' }).click()
+  await expectAccessible()
+  await save(screen)
+
+  await expect.poll(saved).toEqual([
+    [
+      TAG,
+      {
+        id: anyId,
+        type: 'record_opt_out',
+        channel: 'email',
+        sendingSource: { kind: 'automation', automationId: testId(6) },
+      },
+    ],
+  ])
+})
+
+test('a Record opt-out of SMS leaves everything alone and a stored one opens as saved', async () => {
+  const stored: AutomationStep = {
+    id: stepId(13),
+    type: 'record_opt_out',
+    channel: 'sms',
+    sendingSource: { kind: 'everything' },
+  }
+  const { screen } = await editing([stored])
+
+  await nodeButton(screen, 'Record opt-out').click()
+  const panel = panelOf(screen, 'Record opt-out')
+
+  await expect.element(panel.getByRole('combobox', { name: 'Channel' })).toHaveValue('SMS')
+  await expect.element(panel.getByRole('combobox', { name: 'Leaves' })).toHaveValue('Everything')
+})

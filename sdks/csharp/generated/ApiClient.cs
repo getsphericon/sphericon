@@ -29,6 +29,7 @@ using Sphericon.Generated.SendingDomains;
 using Sphericon.Generated.Suppressions;
 using Sphericon.Generated.Tags;
 using Sphericon.Generated.Templates;
+using Sphericon.Generated.Topics;
 using Sphericon.Generated.TrackingDomains;
 using Sphericon.Generated.Unsubscribes;
 using Sphericon.Generated.Webhooks;
@@ -154,6 +155,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Templates.TemplatesRequestBuilder Templates
         {
             get => new global::Sphericon.Generated.Templates.TemplatesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The topics property</summary>
+        public global::Sphericon.Generated.Topics.TopicsRequestBuilder Topics
+        {
+            get => new global::Sphericon.Generated.Topics.TopicsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The trackingDomains property</summary>
         public global::Sphericon.Generated.TrackingDomains.TrackingDomainsRequestBuilder TrackingDomains

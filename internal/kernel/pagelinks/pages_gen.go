@@ -519,6 +519,11 @@ func WorkspacesWorkspaceIdTemplatesTemplateIdEdit(workspaceId, templateId string
 	return applink.NewEndpoint("/workspaces/{workspaceId}/templates/{templateId}/edit").Link(workspaceId, templateId)
 }
 
+// WorkspacesWorkspaceIdTopics is the link of the app's page /workspaces/$workspaceId/topics.
+func WorkspacesWorkspaceIdTopics(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/topics").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdTransactionalEmails is the link of the app's page /workspaces/$workspaceId/transactional-emails.
 func WorkspacesWorkspaceIdTransactionalEmails(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/transactional-emails").Link(workspaceId)

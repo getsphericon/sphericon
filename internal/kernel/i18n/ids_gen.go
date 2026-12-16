@@ -516,6 +516,11 @@ var (
 	ErrorsTooMany                                         = ID{key: "errors.too_many"}
 	ErrorsTooShort                                        = ID{key: "errors.too_short"}
 	ErrorsTooSmall                                        = ID{key: "errors.too_small"}
+	ErrorsTopicArchived                                   = ID{key: "errors.topic_archived"}
+	ErrorsTopicNameTaken                                  = ID{key: "errors.topic_name_taken"}
+	ErrorsTopicNotFound                                   = ID{key: "errors.topic_not_found"}
+	ErrorsTopicRestoreNameTaken                           = ID{key: "errors.topic_restore_name_taken"}
+	ErrorsTopicRevisionChanged                            = ID{key: "errors.topic_revision_changed"}
 	ErrorsTrackingDomainInvalid                           = ID{key: "errors.tracking_domain_invalid"}
 	ErrorsTrackingDomainNotFound                          = ID{key: "errors.tracking_domain_not_found"}
 	ErrorsTrackingDomainOwnHost                           = ID{key: "errors.tracking_domain_own_host"}

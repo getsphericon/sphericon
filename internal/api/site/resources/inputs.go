@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -335,6 +336,8 @@ type Inputs interface {
 	TemplatesListFilter(source siteapi.SiteTemplatesListParams) emailtemplates.ListFilter
 	// The lists of Segments and Suppressions: the kept ones or the archived (lifted) ones, and a search.
 	SegmentsListFilter(source siteapi.SiteSegmentsListParams) segments.ListFilter
+	// The list of Topics: the kept ones or the archived ones, and a search.
+	TopicsListFilter(source siteapi.SiteTopicsListParams) topics.ListFilter
 	SuppressionsListFilter(source siteapi.SiteSuppressionsListParams) suppressions.ListFilter
 	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map . Filter
@@ -481,6 +484,9 @@ type Inputs interface {
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
 
+	TopicCreate(source *siteapi.CreateTopicInput) topics.CreateInput
+	TopicUpdate(source *siteapi.SiteUpdateTopicInput) topics.UpdateInput
+
 	// A Step of a fork's path as a Step of the root's union: the two unions have the same arms, so
 	// an arm one of them lacks fails generation (pathStepsIn).
 	// goverter:skipCopySameType
@@ -535,12 +541,14 @@ type Inputs interface {
 	// goverter:map . EnrollMember | ruleEnrollIn
 	// goverter:map . NotifyMember | ruleNotifyIn
 	// goverter:map . SetFieldMember | ruleSetFieldIn
+	// goverter:map . OptOutMember | ruleOptOutIn
 	RuleAction(source siteapi.SiteRuleActionInput) ruleaction.Action
 	RuleEditActions(source []siteapi.SiteRuleActionEdit) []ruleaction.Action
 	// goverter:map . Call
 	// goverter:map . EnrollMember | ruleEnrollEditIn
 	// goverter:map . NotifyMember | ruleNotifyEditIn
 	// goverter:map . SetFieldMember | ruleSetFieldEditIn
+	// goverter:map . OptOutMember | ruleOptOutEditIn
 	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
@@ -851,6 +859,8 @@ func automationStepIn(c Inputs, s *siteapi.AutomationStepInputSum) (automationst
 		return setFieldStepIn(s.SetFieldStepInput), nil
 	case siteapi.NotifyStepInputAutomationStepInputSum:
 		return notifyStepIn(s.NotifyStepInput), nil
+	case siteapi.RecordOptOutStepInputAutomationStepInputSum:
+		return optOutStepIn(c, s.RecordOptOutStepInput), nil
 	case siteapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case siteapi.BranchStepInputAutomationStepInputSum:
@@ -1019,6 +1029,50 @@ func ruleSetFieldIn(a siteapi.SiteRuleActionInput) ruleaction.SetFieldMember {
 // ruleSetFieldEditIn is ruleSetFieldIn for an update, which gives every field.
 func ruleSetFieldEditIn(a siteapi.SiteRuleActionEdit) ruleaction.SetFieldMember {
 	return ruleaction.SetFieldMember{Field: a.Field, Value: setValueIn(a.ValueKind, a.Literal, a.PropertyKey)}
+}
+
+// ruleOptOutIn is what a record_opt_out Action of a request does: the Channel and the Sending source the
+// console chose. A kind and an Automation that do not go together name no source, which the rules
+// module refuses for a record_opt_out Action and ignores for another kind.
+func ruleOptOutIn(a siteapi.SiteRuleActionInput) ruleaction.OptOutMember {
+	return ruleaction.OptOutMember{
+		Channel:       optOutChannelIn(a.OptOutChannel.Or(siteapi.ChannelStateChannelEmail)),
+		SendingSource: optOutSourceIn(a.OptOutSourceKind.Or(siteapi.SendingSourceKindEverything), ruleAutomationIn(a.OptOutAutomationId)),
+	}
+}
+
+// ruleOptOutEditIn is ruleOptOutIn for an update, which gives every field: null names no Automation.
+func ruleOptOutEditIn(a siteapi.SiteRuleActionEdit) ruleaction.OptOutMember {
+	return ruleaction.OptOutMember{
+		Channel: optOutChannelIn(a.OptOutChannel), SendingSource: optOutSourceIn(a.OptOutSourceKind, ruleAutomationEditIn(a.OptOutAutomationId)),
+	}
+}
+
+func optOutChannelIn(c siteapi.ChannelStateChannel) channels.Channel {
+	switch c {
+	case siteapi.ChannelStateChannelSMS:
+		return channels.SMS
+	case siteapi.ChannelStateChannelTelegram:
+		return channels.Telegram
+	case siteapi.ChannelStateChannelEmail:
+	}
+	return channels.Email
+}
+
+// optOutSourceIn is the Sending source of a flat Action: its kind and, for `automation`, the
+// Automation; the zero Source, which names none, for an `automation` kind without one.
+func optOutSourceIn(kind siteapi.SendingSourceKind, automationID int64) sendingsource.Source {
+	switch kind {
+	case siteapi.SendingSourceKindBroadcasts:
+		return sendingsource.Broadcasts()
+	case siteapi.SendingSourceKindAutomation:
+		if automationID > 0 {
+			return sendingsource.Automation(automationID)
+		}
+		return sendingsource.Source{}
+	case siteapi.SendingSourceKindEverything:
+	}
+	return sendingsource.Everything()
 }
 
 func setValueIn(kind siteapi.SetFieldValueKind, literal jx.Raw, key string) ruleaction.Value {

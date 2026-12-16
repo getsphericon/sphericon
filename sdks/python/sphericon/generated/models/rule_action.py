@@ -10,13 +10,14 @@ if TYPE_CHECKING:
     from .enroll_action import EnrollAction
     from .http_action import HttpAction
     from .notify_action import NotifyAction
+    from .record_opt_out_action import RecordOptOutAction
     from .remove_tag_action import RemoveTagAction
     from .set_field_action import SetFieldAction
 
 @dataclass
 class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RemoveTagAction, SetFieldAction
+    Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RecordOptOutAction, RemoveTagAction, SetFieldAction
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -29,6 +30,8 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
     http_action: Optional[HttpAction] = None
     # Composed type representation for type NotifyAction
     notify_action: Optional[NotifyAction] = None
+    # Composed type representation for type RecordOptOutAction
+    record_opt_out_action: Optional[RecordOptOutAction] = None
     # Composed type representation for type RemoveTagAction
     remove_tag_action: Optional[RemoveTagAction] = None
     # Composed type representation for type SetFieldAction
@@ -65,6 +68,10 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
             from .notify_action import NotifyAction
 
             result.notify_action = NotifyAction()
+        elif mapping_value and mapping_value.casefold() == "record_opt_out".casefold():
+            from .record_opt_out_action import RecordOptOutAction
+
+            result.record_opt_out_action = RecordOptOutAction()
         elif mapping_value and mapping_value.casefold() == "remove_tag".casefold():
             from .remove_tag_action import RemoveTagAction
 
@@ -84,6 +91,7 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
         from .enroll_action import EnrollAction
         from .http_action import HttpAction
         from .notify_action import NotifyAction
+        from .record_opt_out_action import RecordOptOutAction
         from .remove_tag_action import RemoveTagAction
         from .set_field_action import SetFieldAction
 
@@ -95,6 +103,8 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
             return self.http_action.get_field_deserializers()
         if self.notify_action:
             return self.notify_action.get_field_deserializers()
+        if self.record_opt_out_action:
+            return self.record_opt_out_action.get_field_deserializers()
         if self.remove_tag_action:
             return self.remove_tag_action.get_field_deserializers()
         if self.set_field_action:
@@ -117,6 +127,8 @@ class RuleAction(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.http_action)
         elif self.notify_action is not None:
             writer.write_object_value(None, self.notify_action)
+        elif self.record_opt_out_action is not None:
+            writer.write_object_value(None, self.record_opt_out_action)
         elif self.remove_tag_action is not None:
             writer.write_object_value(None, self.remove_tag_action)
         elif self.set_field_action is not None:

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -143,6 +144,8 @@ type Inputs interface {
 	OptOut(source *externalapi.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error)
 	// goverter:enum:transform value
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
+	// goverter:enum:transform value
+	ChannelStateChannelIn(source externalapi.ChannelStateChannel) channels.Channel
 	// A kind of notice a generic sender declares: the two enums hold the same members, so one added
 	// on either side alone fails generation, here or in GenericReportToResource.
 	// goverter:enum:transform value
@@ -220,6 +223,8 @@ type Inputs interface {
 	AutomationsListFilter(source externalapi.AutomationsListParams) automations.ListFilter
 	// goverter:ignore Search
 	SegmentsListFilter(source externalapi.SegmentsListParams) segments.ListFilter
+	// goverter:ignore Search
+	TopicsListFilter(source externalapi.TopicsListParams) topics.ListFilter
 	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map . Filter
 	AuditQuery(source externalapi.AuditEntriesListParams) auditlog.Query
@@ -332,6 +337,11 @@ type Inputs interface {
 	SegmentUpdate(source *externalapi.UpdateSegmentInput, ifMatch string) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *externalapi.PreviewSegmentInput) (segmentpreview.Input, error)
+
+	TopicCreate(source *externalapi.CreateTopicInput) topics.CreateInput
+	// goverter:map Revision | ifMatchRevisionPtr
+	// goverter:context ifMatch
+	TopicUpdate(source *externalapi.UpdateTopicInput, ifMatch string) (topics.UpdateInput, error)
 
 	// A Step of a fork's path as a Step of the root's union: the two unions have the same arms, so
 	// an arm one of them lacks fails generation (pathStepsIn).
@@ -713,6 +723,8 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return setFieldStepIn(s.SetFieldStepInput), nil
 	case externalapi.NotifyStepInputAutomationStepInputSum:
 		return notifyStepIn(s.NotifyStepInput), nil
+	case externalapi.RecordOptOutStepInputAutomationStepInputSum:
+		return optOutStepIn(c, s.RecordOptOutStepInput), nil
 	case externalapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case externalapi.BranchStepInputAutomationStepInputSum:
@@ -863,12 +875,12 @@ func ruleActionsIn(c Inputs, in []externalapi.RuleActionInput) []ruleaction.Acti
 	}
 	out := make([]ruleaction.Action, len(in))
 	for i := range in {
-		out[i] = ruleActionIn(c, in[i].OneOf)
+		out[i] = ruleActionIn(c, &in[i].OneOf)
 	}
 	return out
 }
 
-func ruleActionIn(c Inputs, a externalapi.RuleActionInputSum) ruleaction.Action {
+func ruleActionIn(c Inputs, a *externalapi.RuleActionInputSum) ruleaction.Action {
 	switch a.Type {
 	case externalapi.ApplyTagActionInputRuleActionInputSum:
 		return ruleaction.Action{Type: ruleaction.ApplyTag, Tag: a.ApplyTagActionInput.Tag}
@@ -885,6 +897,15 @@ func ruleActionIn(c Inputs, a externalapi.RuleActionInputSum) ruleaction.Action 
 	case externalapi.SetFieldActionInputRuleActionInputSum:
 		f := a.SetFieldActionInput
 		return ruleaction.Action{Type: ruleaction.SetField, Field: f.Field, Value: setFieldValueIn(f.Value)}
+	case externalapi.RecordOptOutActionInputRuleActionInputSum:
+		o := a.RecordOptOutActionInput
+		// A kind and an Automation that do not go together name no source (the zero Source), which the
+		// rules module refuses, naming the field.
+		source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
+		if err != nil {
+			source = sendingsource.Source{}
+		}
+		return ruleaction.Action{Type: ruleaction.RecordOptOut, Channel: c.ChannelStateChannelIn(o.Channel), SendingSource: source}
 	}
 	panic(fmt.Sprintf("unexpected rule action type: %v", a.Type))
 }

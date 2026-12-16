@@ -111,6 +111,9 @@ function newEditedStep(
       return { id, kind, draft: newSetFieldDraft() }
     case 'notify':
       return { id, kind, draft: { membershipIds: [], text: '' } }
+    // A new Record opt-out leaves everything on email.
+    case 'record_opt_out':
+      return { id, kind, draft: { channel: 'email', sourceKind: 'everything', automationId: '' } }
     case 'apply_tag':
     case 'remove_tag':
       return { id, kind, draft: { tag: '' } }

@@ -103,6 +103,10 @@ export default interface Resources {
       "templateDeleteErrorTitle": "Failed to delete template",
       "templateLoadErrorTitle": "Failed to load templates",
       "templateSaveErrorTitle": "Failed to save template",
+      "topicArchiveErrorTitle": "Failed to archive topic",
+      "topicLoadErrorTitle": "Failed to load topics",
+      "topicRestoreErrorTitle": "Failed to restore topic",
+      "topicSaveErrorTitle": "Failed to save topic",
       "transactionalEmailsLoadErrorTitle": "Failed to load transactional emails"
     },
     "analytics": {
@@ -445,6 +449,11 @@ export default interface Resources {
       "templateCreate": "Created a template",
       "templateDelete": "Deleted a template",
       "templateUpdate": "Changed a template",
+      "topicArchive": "Archived a topic",
+      "topicCreate": "Created a topic",
+      "topicDelete": "Deleted a topic",
+      "topicUnarchive": "Unarchived a topic",
+      "topicUpdate": "Changed a topic",
       "trackingDomainCreate": "Created a tracking domain",
       "trackingDomainDelete": "Deleted a tracking domain",
       "trackingDomainUpdate": "Changed a tracking domain",
@@ -681,6 +690,13 @@ export default interface Resources {
         "message": "This automation can continue after a purchase. Review the Exit events or Goal event so that Order Completed can end the enrollment.",
         "reviewSettings": "Review exit and goal events"
       },
+      "recordOptOut": {
+        "channelLabel": "Channel",
+        "everythingOnly": "SMS and Telegram take everything only",
+        "sourceHint": "What the contact leaves. Choose this automation to end the contact's enrollment in it. Nothing an automation does lifts an opt-out: only the person does.",
+        "sourceLabel": "Leaves"
+      },
+      "recordOptOutNodeDescription": "Opt the contact out of a sending source, then go on to the next step",
       "removeConfirm": "Remove",
       "removePath": "Remove path",
       "removeStep": "Remove step",
@@ -840,6 +856,7 @@ export default interface Resources {
       },
       "stepHttp": "Call a URL",
       "stepNotify": "Notify the team",
+      "stepRecordOptOut": "Record opt-out",
       "stepRemoveTag": "Remove tag",
       "stepSetField": "Set a field",
       "stepSms": "Send SMS",
@@ -1387,6 +1404,7 @@ export default interface Resources {
         "page": "Recorded by the person on the preference page"
       },
       "vias": {
+        "action": "Recorded by a rule or an automation",
         "address_change": "Followed an address change",
         "block": "Blocked the bot",
         "button": "Unsubscribe button",
@@ -2582,6 +2600,7 @@ export default interface Resources {
       "suppressions": "Suppression list",
       "tags": "Tags",
       "templates": "Templates",
+      "topics": "Topics",
       "transactionalEmails": "Transactional emails"
     },
     "notFound": {
@@ -2632,6 +2651,10 @@ export default interface Resources {
       "templateUpdated": "Template updated",
       "testSent": "Test email sent",
       "testTextSent": "Test text sent",
+      "topicArchived": "Topic archived",
+      "topicCreated": "Topic created",
+      "topicRestored": "Topic restored",
+      "topicUpdated": "Topic updated",
       "usedByEnrollments": "{{count, number}} enrollment of \"{{name}}\"" | "{{count, number}} enrollments of \"{{name}}\""
     },
     "oauthConsent": {
@@ -2878,6 +2901,7 @@ export default interface Resources {
         "enroll": "Enroll in automation",
         "http": "Call a URL",
         "notify": "Notify members",
+        "record_opt_out": "Record opt-out",
         "remove_tag": "Remove tag",
         "set_field": "Set field"
       },
@@ -2943,6 +2967,22 @@ export default interface Resources {
       "publishReview": {
         "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on",
         "title": "Publish this rule?"
+      },
+      "recordOptOut": {
+        "automationLabel": "Automation",
+        "channelLabel": "Channel",
+        "channels": {
+          "email": "Email",
+          "sms": "SMS",
+          "telegram": "Telegram"
+        },
+        "sourceHint": "What the contact leaves. SMS and Telegram take everything only. Nothing a rule does lifts an opt-out: only the person does.",
+        "sourceLabel": "Leaves",
+        "sources": {
+          "automation": "One automation",
+          "broadcasts": "All broadcasts",
+          "everything": "Everything"
+        }
       },
       "searchActions": "Search actions",
       "setField": {
@@ -4182,6 +4222,16 @@ export default interface Resources {
     },
     "theme": {
       "toggleLabel": "Toggle color scheme"
+    },
+    "topics": {
+      "addTopic": "Add topic",
+      "createTitle": "New topic",
+      "emptyState": "A topic is a subject a person can leave as a whole, such as \"Promotions\". Give it a name your readers will recognise, then add automations and broadcasts to it so that one opt-out stops them all. You do not need a topic to send.",
+      "nameDescription": "What a person reads when they leave the topic. It must differ from the name of every other topic that is not archived.",
+      "nameLabel": "Name",
+      "noRecords": "No topics yet",
+      "rename": "Rename",
+      "renameTitle": "Rename topic"
     },
     "transactionalEmails": {
       "captured": "Captured, not delivered",

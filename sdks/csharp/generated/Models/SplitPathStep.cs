@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagStep"/>, <see cref="global::Sphericon.Generated.Models.BranchStep"/>, <see cref="global::Sphericon.Generated.Models.EmailStep"/>, <see cref="global::Sphericon.Generated.Models.EndStep"/>, <see cref="global::Sphericon.Generated.Models.EnrollStep"/>, <see cref="global::Sphericon.Generated.Models.HttpStep"/>, <see cref="global::Sphericon.Generated.Models.NotifyStep"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagStep"/>, <see cref="global::Sphericon.Generated.Models.SetFieldStep"/>, <see cref="global::Sphericon.Generated.Models.SmsStep"/>, <see cref="global::Sphericon.Generated.Models.SplitStep"/>, <see cref="global::Sphericon.Generated.Models.TelegramStep"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventStep"/>, <see cref="global::Sphericon.Generated.Models.WaitStep"/>, <see cref="global::Sphericon.Generated.Models.WaitUntilStep"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagStep"/>, <see cref="global::Sphericon.Generated.Models.BranchStep"/>, <see cref="global::Sphericon.Generated.Models.EmailStep"/>, <see cref="global::Sphericon.Generated.Models.EndStep"/>, <see cref="global::Sphericon.Generated.Models.EnrollStep"/>, <see cref="global::Sphericon.Generated.Models.HttpStep"/>, <see cref="global::Sphericon.Generated.Models.NotifyStep"/>, <see cref="global::Sphericon.Generated.Models.RecordOptOutStep"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagStep"/>, <see cref="global::Sphericon.Generated.Models.SetFieldStep"/>, <see cref="global::Sphericon.Generated.Models.SmsStep"/>, <see cref="global::Sphericon.Generated.Models.SplitStep"/>, <see cref="global::Sphericon.Generated.Models.TelegramStep"/>, <see cref="global::Sphericon.Generated.Models.WaitForEventStep"/>, <see cref="global::Sphericon.Generated.Models.WaitStep"/>, <see cref="global::Sphericon.Generated.Models.WaitUntilStep"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SplitPathStep : IBackedModel, IComposedTypeWrapper, IParsable
@@ -126,6 +126,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.NotifyStep>("NotifyStep"); }
             set { BackingStore?.Set("NotifyStep", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RecordOptOutStep"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.RecordOptOutStep? RecordOptOutStep
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RecordOptOutStep?>("RecordOptOutStep"); }
+            set { BackingStore?.Set("RecordOptOutStep", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.RecordOptOutStep RecordOptOutStep
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RecordOptOutStep>("RecordOptOutStep"); }
+            set { BackingStore?.Set("RecordOptOutStep", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RemoveTagStep"/></summary>
@@ -301,6 +317,10 @@ namespace Sphericon.Generated.Models
             {
                 result.NotifyStep = new global::Sphericon.Generated.Models.NotifyStep();
             }
+            else if("record_opt_out".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.RecordOptOutStep = new global::Sphericon.Generated.Models.RecordOptOutStep();
+            }
             else if("remove_tag".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.RemoveTagStep = new global::Sphericon.Generated.Models.RemoveTagStep();
@@ -368,6 +388,10 @@ namespace Sphericon.Generated.Models
             else if(NotifyStep != null)
             {
                 return NotifyStep.GetFieldDeserializers();
+            }
+            else if(RecordOptOutStep != null)
+            {
+                return RecordOptOutStep.GetFieldDeserializers();
             }
             else if(RemoveTagStep != null)
             {
@@ -437,6 +461,10 @@ namespace Sphericon.Generated.Models
             else if(NotifyStep != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.NotifyStep>(null, NotifyStep);
+            }
+            else if(RecordOptOutStep != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.RecordOptOutStep>(null, RecordOptOutStep);
             }
             else if(RemoveTagStep != null)
             {
