@@ -1,5 +1,56 @@
 # Changelog
 
+## [0.17.0](https://github.com/getsphericon/sphericon/compare/v0.16.0...v0.17.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **consent:** add a Destination Preference page ([#2912](https://github.com/getsphericon/sphericon/issues/2912))
+* **automations:** make email opt-out exits explicit ([#2917](https://github.com/getsphericon/sphericon/issues/2917))
+* an email opt-out recorded through the API or MCP without `sendingSource` is refused with a 400 where it used to be recorded as `broadcasts`. Upgrade: name the `sendingSource` (`broadcasts`, an Automation or `everything`) in every email `POST /unsubscribes` or `unsubscribes_create` call; SMS and Telegram calls need no change.
+* **automations:** Automation reports expose delivery and engagement in Channel-specific blocks. Upgrade: Read the report's channels array and switch on channel. Read Step metrics from figures.
+* **sending:** Previously issued signed unsubscribe and confirmation links are rejected. Upgrade: Issue fresh unsubscribe or confirmation links where they are still needed.
+* **broadcasts:** SPHERICON_ABUSE_WARN_COMPLAINT_PERCENT and SPHERICON_ABUSE_WARN_BOUNCE_PERCENT are removed, and the warning's limits are fixed. Upgrade: remove SPHERICON_ABUSE_WARN_COMPLAINT_PERCENT and SPHERICON_ABUSE_WARN_BOUNCE_PERCENT from the environment. The warning now reads the last 7 days with its own fixed limits in every install, and the freeze keeps its own variables.
+* **smtp:** a public SMTP relay that offers no STARTTLS stops receiving mail, and port 25 is dialled as 25, no longer as 587 first. Upgrade: check each relay on a public address that an SMTP Integration or SPHERICON_SMTP_HOST names without a password, before upgrading: `openssl s_client -starttls smtp -connect <host>:<port>` must connect. If it finds no STARTTLS, turn TLS on at the relay or use one that has it. A relay on a loopback or private address needs nothing. Where port 25 is configured and the network blocks it, set 587.
+* **automations:** deactivating an Automation ends its active Enrollments (`exited`) instead of letting them finish, and the answer gains `ended`. Upgrade: to stop new Enrollments while the ones in an Automation walk on, there is no replacement; deactivate only when those in it should stop too.
+
+### Features
+
+* add sending guidance and safeguards for marketing email ([#2905](https://github.com/getsphericon/sphericon/issues/2905)) ([c47eb2d](https://github.com/getsphericon/sphericon/commit/c47eb2d7916ac85182ac1d9ac07011f464ab17e6))
+* **attention:** a Quiet Event source is a Needs attention item ([#2909](https://github.com/getsphericon/sphericon/issues/2909)) ([83413f9](https://github.com/getsphericon/sphericon/commit/83413f9d83967a7e02381bb0540ce3552066d17a))
+* **automations:** add Enrollment timelines and Path previews ([#2922](https://github.com/getsphericon/sphericon/issues/2922)) ([f3494a0](https://github.com/getsphericon/sphericon/commit/f3494a03f3b1da1f920eea65e34cbe8be9dca6ce))
+* **automations:** deactivating an automation ends its enrollments in flight (ADR 0212) ([#2828](https://github.com/getsphericon/sphericon/issues/2828)) ([0dbb78b](https://github.com/getsphericon/sphericon/commit/0dbb78b7a6813b4f65f4095491ea795580183d54))
+* **automations:** make email opt-out exits explicit ([#2917](https://github.com/getsphericon/sphericon/issues/2917)) ([fa86819](https://github.com/getsphericon/sphericon/commit/fa86819001461c44c207eb79369bac95ea0b97dd))
+* **automations:** warn about structure and report by Channel and Step ([#2901](https://github.com/getsphericon/sphericon/issues/2901)) ([13bc85b](https://github.com/getsphericon/sphericon/commit/13bc85bb3d2038c16485aba7827e0294bf3a8caf))
+* **broadcasts:** hold a bouncing Broadcast, review it fully, warn in all installs (ADR 0269, 0272, 0273) ([#2846](https://github.com/getsphericon/sphericon/issues/2846)) ([56b0ad0](https://github.com/getsphericon/sphericon/commit/56b0ad0f35f4741a86cc6954f03f460620c0c283))
+* **consent:** add a Destination Preference page ([#2912](https://github.com/getsphericon/sphericon/issues/2912)) ([69a483a](https://github.com/getsphericon/sphericon/commit/69a483a045fb3fda73ffe436d798efbcfab9ac33))
+* **consent:** state a list's consent, lift an API opt-out, carry a Confirmation to a new address ([#2863](https://github.com/getsphericon/sphericon/issues/2863)) ([c5fad36](https://github.com/getsphericon/sphericon/commit/c5fad366ba72ff80fb5b34bf3594f5c88b5c255e))
+* **console:** an Automation's refused Save shows each error at its field (ADR 0203) ([#2843](https://github.com/getsphericon/sphericon/issues/2843)) ([3cf6a20](https://github.com/getsphericon/sphericon/commit/3cf6a20fc25d1b9b0a1a4af96e8e3537da9b0cae))
+* **contacts:** add Segment Erasure and require CSV column decisions ([#2902](https://github.com/getsphericon/sphericon/issues/2902)) ([2ce5a4d](https://github.com/getsphericon/sphericon/commit/2ce5a4d4f8a7f73af2d9556aba8ee8b470875338))
+* match an Event list by one qualifying element ([#2906](https://github.com/getsphericon/sphericon/issues/2906)) ([00adb1d](https://github.com/getsphericon/sphericon/commit/00adb1dbd42482fb109acbfff0909e45cfa49ca6))
+* opt out of a Topic, and record an opt-out as an Action (ADR 0276, 0277) ([#2860](https://github.com/getsphericon/sphericon/issues/2860)) ([b77ff26](https://github.com/getsphericon/sphericon/commit/b77ff26aebf99553e361a57d0454d176103094d2))
+* report ingest health and enforce marketing email arming policy ([c47eb2d](https://github.com/getsphericon/sphericon/commit/c47eb2d7916ac85182ac1d9ac07011f464ab17e6))
+* **sending:** say where DMARC reports go and that p=none is a start ([#2867](https://github.com/getsphericon/sphericon/issues/2867)) ([94a8ebe](https://github.com/getsphericon/sphericon/commit/94a8ebe9ce2a3bb98a41256bbbe283635e40ad6c))
+* **sms:** add SMS over HTTP and content refusal Holds ([#2904](https://github.com/getsphericon/sphericon/issues/2904)) ([4835a75](https://github.com/getsphericon/sphericon/commit/4835a75e3d49991732d2c9be8a4aa6456dda61b8))
+* **ui:** one alert for a hold, and what needs attention in the navigation ([#2842](https://github.com/getsphericon/sphericon/issues/2842)) ([dd31b72](https://github.com/getsphericon/sphericon/commit/dd31b729ca0151415c6cf9a9c05ab25b6581eb9a))
+
+
+### Bug Fixes
+
+* align arming and receipt tests with live fixture rules ([f78b8db](https://github.com/getsphericon/sphericon/commit/f78b8db3486ff38f9dc9e3f896374ed93b707e38))
+* **automations:** show a refused awaited event at its row (ADR 0203) ([#2865](https://github.com/getsphericon/sphericon/issues/2865)) ([6d73197](https://github.com/getsphericon/sphericon/commit/6d7319706ec8653dbfe4a71aa1e5f58eeeb4a03e))
+* **automations:** validate scoped opt-out fixtures and copy ([ba30430](https://github.com/getsphericon/sphericon/commit/ba304306c9e37ec809769d7f0aad676a8316bbc9))
+* complete the previously scheduled Broadcast fixture ([9fdcc27](https://github.com/getsphericon/sphericon/commit/9fdcc277950fc177b25e0dd04a4eed632898a105))
+* **forms:** show the form's own error for an empty required field, not the browser's ([#2301](https://github.com/getsphericon/sphericon/issues/2301)) ([d8beef2](https://github.com/getsphericon/sphericon/commit/d8beef20c1375444519198de99375232b80da44d))
+* refuse a Test send its provider does not take, and repair the nightly's tests ([#2908](https://github.com/getsphericon/sphericon/issues/2908)) ([f380bc6](https://github.com/getsphericon/sphericon/commit/f380bc6ad1f8cdb496e19a863bfed1d58425c8bb))
+* satisfy Go lint for the marketing arming policy ([3fc3684](https://github.com/getsphericon/sphericon/commit/3fc3684e46f7ffdfcdfc0972e30bb2fa1aba12c8))
+* **sending:** seal Destination tokens in mailed links ([#2903](https://github.com/getsphericon/sphericon/issues/2903)) ([d6fa611](https://github.com/getsphericon/sphericon/commit/d6fa61175ead174b64b9a076e93a0849793bdbe3))
+* **settings:** clarify what confirmed opt-in proves ([#2919](https://github.com/getsphericon/sphericon/issues/2919)) ([b3379e5](https://github.com/getsphericon/sphericon/commit/b3379e53e9128c05ece752b01514a87f4a50fc16))
+* **smtp:** mail to a public SMTP host is always encrypted (ADR 0271) ([#2841](https://github.com/getsphericon/sphericon/issues/2841)) ([57f7926](https://github.com/getsphericon/sphericon/commit/57f7926e1cae0c2470661c89620eb0494a1cfcdb))
+* supply tracking defaults in the arming workspace fixtures ([e8662b2](https://github.com/getsphericon/sphericon/commit/e8662b2647eddb82e7e41abcaa4cc2994276e9a7))
+* use shared Topic options in sending forms ([9f94841](https://github.com/getsphericon/sphericon/commit/9f948416ae569b458659cbbb715f5f8856772f8d))
+* use the armed workspace credentials in the Passkey test ([7562772](https://github.com/getsphericon/sphericon/commit/7562772a15dd84864c2547bb10c593add400a041))
+
 ## [0.16.0](https://github.com/getsphericon/sphericon/compare/v0.15.0...v0.16.0) (2026-12-15)
 
 
