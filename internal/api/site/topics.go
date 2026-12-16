@@ -23,7 +23,7 @@ func (h *Handlers) SiteTopicsCreate(ctx context.Context, req *siteapi.CreateTopi
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.TopicToResource(topicreading.Alone(t))), nil
+	return new(mapper.TopicToResource(topicreading.Listed{Topic: t})), nil
 }
 
 func (h *Handlers) SiteTopicsGet(ctx context.Context, params siteapi.SiteTopicsGetParams) (*siteapi.SiteTopicResource, error) {
@@ -39,7 +39,7 @@ func (h *Handlers) SiteTopicsUpdate(ctx context.Context, req *siteapi.SiteUpdate
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.TopicToResource(topicreading.Alone(t))), nil
+	return new(mapper.TopicToResource(topicreading.Listed{Topic: t})), nil
 }
 
 // SiteTopicsArchive archives a topic (ADR 0276): it takes no new sender and leaves the Preference
@@ -49,7 +49,7 @@ func (h *Handlers) SiteTopicsArchive(ctx context.Context, params siteapi.SiteTop
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.TopicToResource(topicreading.Alone(t))), nil
+	return new(mapper.TopicToResource(topicreading.Listed{Topic: t})), nil
 }
 
 // SiteTopicsUnarchive restores an archived topic to the list; a name taken since refuses it with 409.
@@ -58,5 +58,5 @@ func (h *Handlers) SiteTopicsUnarchive(ctx context.Context, params siteapi.SiteT
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.TopicToResource(topicreading.Alone(t))), nil
+	return new(mapper.TopicToResource(topicreading.Listed{Topic: t})), nil
 }

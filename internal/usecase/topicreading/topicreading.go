@@ -29,10 +29,6 @@ func New(t *topics.Module, a *automations.Module) *UseCase {
 	return &UseCase{topics: t, automations: a}
 }
 
-// Alone is a Topic a write answered, with nothing listed under it: a write's answer shows the Topic
-// itself.
-func Alone(t *ent.Topic) Listed { return Listed{Topic: t} }
-
 // List is one page of the Workspace's Topics, each with its Automations, read for the whole page at
 // once.
 func (u *UseCase) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f topics.ListFilter) (pagination.Page[Listed], error) {
