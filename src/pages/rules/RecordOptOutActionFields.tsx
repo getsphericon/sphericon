@@ -17,6 +17,7 @@ import {
 } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
+import { takesNarrowSource } from '../../utils/optOutChannels.ts'
 import { blankRule } from './ruleValues.ts'
 
 // The Action of the form these fields are for, by its place in the form's Actions.
@@ -50,7 +51,7 @@ export const RecordOptOutActionFields = withForm({
       }),
       enabled: kind === SendingSourceKind.TOPIC,
     })
-    const onEmail = channel === ChannelStateChannel.EMAIL
+    const narrowSource = channel !== undefined && takesNarrowSource[channel]
     // One name per value of the contract, so that a value it gains fails the type until it is named.
     const channelNames: Record<ChannelStateChannel, string> = {
       email: t(($) => $.rules.recordOptOut.channels.email),
@@ -72,7 +73,7 @@ export const RecordOptOutActionFields = withForm({
             listeners={{
               // Only email takes a source narrower than everything.
               onChange: ({ value }) => {
-                if (value !== ChannelStateChannel.EMAIL) {
+                if (!takesNarrowSource[value]) {
                   form.setFieldValue(
                     `actions[${index}].optOutSourceKind`,
                     SendingSourceKind.EVERYTHING,
@@ -101,7 +102,7 @@ export const RecordOptOutActionFields = withForm({
                 description={t(($) => $.rules.recordOptOut.sourceHint)}
                 allowDeselect={false}
                 data={Object.values(SendingSourceKind)
-                  .filter((value) => onEmail || value === SendingSourceKind.EVERYTHING)
+                  .filter((value) => narrowSource || value === SendingSourceKind.EVERYTHING)
                   .map((value) => ({ value, label: sourceNames[value] }))}
               />
             )}

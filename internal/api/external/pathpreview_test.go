@@ -143,7 +143,7 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	stepper := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), unfenced, env.Cipher, nil, time.Now)
+	stepper := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil, unfenced, env.Cipher, nil, time.Now)
 	// test writes: the real trigger enters the Contact whose Branch and Split the preview predicts.
 	require.NoError(t, stepper.OnEvent(ctx, ws, automations.OnEventInput{
 		ContactID: contact, Event: automations.Event{Action: "preview_parity", OccurredAt: time.Now()},

@@ -5,11 +5,13 @@ import {
   handleSiteAutomationsUpdate,
   handleSiteCustomFieldsList,
   handleSiteMembershipsList,
+  handleSiteTopicsList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   AutomationStep,
   SiteAutomationResource,
   SiteCustomFieldResource,
+  SiteTopicResource,
 } from '../../generated/site/types.gen.ts'
 import {
   draftAutomation,
@@ -83,12 +85,23 @@ const BIRTHDAY: SiteAutomationResource = liveAutomation({
   },
 })
 
+const PROMOTIONS: SiteTopicResource = {
+  id: testId(31),
+  name: 'Promotions',
+  archivedAt: null,
+  automations: [],
+  broadcasts: [],
+  revision: 1,
+  ...TIMESTAMPS,
+}
+
 async function editing(steps: AutomationStep[] = [TAG]) {
   return renderEditor(
     draftAutomation(steps),
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
     handleSiteMembershipsList({ body: [ANN] }),
     handleSiteAutomationsList({ body: pageOf([THIS, NURTURE, BIRTHDAY]) }),
+    handleSiteTopicsList({ body: pageOf([PROMOTIONS]) }),
   )
 }
 
@@ -467,4 +480,30 @@ test('a Record opt-out of SMS leaves everything alone and a stored one opens as 
 
   await expect.element(panel.getByRole('combobox', { name: 'Channel' })).toHaveValue('SMS')
   await expect.element(panel.getByRole('combobox', { name: 'Leaves' })).toHaveValue('Everything')
+})
+
+test('a Record opt-out names a Topic on email and saves the Step with it', async () => {
+  const { screen, saved } = await editing()
+
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: 'Record opt-out' }).click()
+  const panel = panelOf(screen, 'Record opt-out')
+  await panel.getByRole('combobox', { name: 'Leaves' }).click()
+  await screen.getByRole('option', { name: 'One topic' }).click()
+  await panel.getByRole('combobox', { name: 'Topic' }).click()
+  await screen.getByRole('option', { name: 'Promotions' }).click()
+  await expectAccessible()
+  await save(screen)
+
+  await expect.poll(saved).toEqual([
+    [
+      TAG,
+      {
+        id: anyId,
+        type: 'record_opt_out',
+        channel: 'email',
+        sendingSource: { kind: 'topic', topicId: testId(31) },
+      },
+    ],
+  ])
 })

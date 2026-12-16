@@ -33,6 +33,7 @@ import {
   insertTag,
 } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
+import { takesNarrowSource } from '../../utils/optOutChannels.ts'
 import type { EditedStep } from './definition.ts'
 import { stepSchemas } from './stepSchemas.ts'
 import { usePanelForm } from './stepValidator.ts'
@@ -319,7 +320,7 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
     }),
     enabled: step.draft.sourceKind === SendingSourceKind.TOPIC,
   })
-  const onEmail = step.draft.channel === ChannelStateChannel.EMAIL
+  const narrowSource = takesNarrowSource[step.draft.channel]
   // One name per value of the contract, so that a value it gains fails the type until it is named.
   const channelNames: Record<ChannelStateChannel, string> = {
     email: t(($) => $.rules.recordOptOut.channels.email),
@@ -340,7 +341,7 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
         listeners={{
           // Only email takes a source narrower than everything.
           onChange: ({ value }) => {
-            if (value !== ChannelStateChannel.EMAIL) {
+            if (!takesNarrowSource[value]) {
               form.setFieldValue('sourceKind', SendingSourceKind.EVERYTHING)
               form.setFieldValue('automationId', '')
               form.setFieldValue('topicId', '')
@@ -366,7 +367,7 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
             description={t(($) => $.automations.recordOptOut.sourceHint)}
             allowDeselect={false}
             data={Object.values(SendingSourceKind)
-              .filter((value) => onEmail || value === SendingSourceKind.EVERYTHING)
+              .filter((value) => narrowSource || value === SendingSourceKind.EVERYTHING)
               .map((value) => ({ value, label: sourceNames[value] }))}
           />
         )}

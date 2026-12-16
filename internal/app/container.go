@@ -1169,10 +1169,10 @@ var orchestrationPackage = do.Package(
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the Unscoped.
 	do.Lazy(func(i do.Injector) (*automations.StepExecution, error) {
-		steps := automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)),
+		steps := automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i),
+			// A Record opt-out step records its Unsubscribe through the use case above the Automations (ADR 0277).
+			jobs.RuleOptOuter(do.MustInvoke[*unsubscriberecording.UseCase](i)), automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)),
 			do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i))
-		// A Record opt-out step records its Unsubscribe through the use case above the Automations (ADR 0277).
-		steps.UseOptOuter(jobs.RuleOptOuter(do.MustInvoke[*unsubscriberecording.UseCase](i)))
 		return steps, nil
 	}),
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;

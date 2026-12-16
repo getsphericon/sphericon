@@ -1,4 +1,4 @@
-import { Group, Menu, Stack } from '@mantine/core'
+import { Button, Group, Menu, Stack } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconArchive, IconArchiveOff, IconPencil } from '@tabler/icons-react'
 import { useState } from 'react'
@@ -63,6 +63,11 @@ export function TopicsListPage() {
         empty={{
           title: t(($) => $.topics.noRecords),
           description: t(($) => $.topics.emptyState),
+          action: (
+            <Button variant="default" onClick={openCreate}>
+              {t(($) => $.topics.addTopic)}
+            </Button>
+          ),
         }}
         columnVisibility={{ archived: false }}
         // A kept Topic opens its rename; an archived one has nothing to open until it is restored.
@@ -92,7 +97,7 @@ export function TopicsListPage() {
             enableSorting: false,
             cell: ({ row: { original: record } }) =>
               record.automations.length === 0 ? (
-                '–'
+                '-'
               ) : (
                 <Group gap="xs">
                   {record.automations.map((automation) => (
@@ -115,7 +120,7 @@ export function TopicsListPage() {
             enableSorting: false,
             cell: ({ row: { original: record } }) =>
               record.broadcasts.length === 0 ? (
-                '–'
+                '-'
               ) : (
                 <Group gap="xs">
                   {record.broadcasts.map((broadcast) => (
