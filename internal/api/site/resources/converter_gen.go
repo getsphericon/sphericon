@@ -87,6 +87,7 @@ import (
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -6074,20 +6075,48 @@ func (c *ConverterImpl) TopicAutomations(source []*ent.Automation) []site.SiteTo
 	}
 	return siteapiSiteTopicAutomationList
 }
-func (c *ConverterImpl) TopicToResource(source *ent.Topic) site.SiteTopicResource {
+func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTopicResource {
 	var siteapiSiteTopicResource site.SiteTopicResource
-	if source != nil {
-		siteapiSiteTopicResource.ID = EntityID((*source).ID)
-		siteapiSiteTopicResource.Name = (*source).Name
-		siteapiSiteTopicResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		// siteapiSiteTopicResource.Automations: ignore
-		siteapiSiteTopicResource.Revision = revision((*source).Revision)
-		siteapiSiteTopicResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteTopicResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.Topic != nil {
+		pInt64 = &source.Topic.ID
 	}
+	if pInt64 != nil {
+		siteapiSiteTopicResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Topic != nil {
+		pString = &source.Topic.Name
+	}
+	if pString != nil {
+		siteapiSiteTopicResource.Name = *pString
+	}
+	var pTimeTime *time.Time
+	if source.Topic != nil {
+		pTimeTime = source.Topic.ArchivedAt
+	}
+	siteapiSiteTopicResource.ArchivedAt = nilTimestamp(pTimeTime)
+	siteapiSiteTopicResource.Automations = c.TopicAutomations(source.Automations)
+	var pInt642 *int64
+	if source.Topic != nil {
+		pInt642 = &source.Topic.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteTopicResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Topic != nil {
+		pTimeTime2 = &source.Topic.CreatedAt
+	}
+	siteapiSiteTopicResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Topic != nil {
+		pTimeTime3 = &source.Topic.UpdatedAt
+	}
+	siteapiSiteTopicResource.UpdatedAt = timestampOf(pTimeTime3)
 	return siteapiSiteTopicResource
 }
-func (c *ConverterImpl) TopicsListPage(source pagination.Page[*ent.Topic]) *site.SiteTopicsListOK {
+func (c *ConverterImpl) TopicsListPage(source pagination.Page[topicreading.Listed]) *site.SiteTopicsListOK {
 	var siteapiSiteTopicsListOK site.SiteTopicsListOK
 	siteapiSiteTopicsListOK.Items = make([]site.SiteTopicResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {

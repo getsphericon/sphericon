@@ -54,6 +54,7 @@ const STORED: SiteAutomationResource = {
   id: testId(5),
   name: 'Welcome flow',
   activityState: 'active',
+  topicId: null,
   draft: null,
   live: LIVE,
   ...TIMESTAMPS,

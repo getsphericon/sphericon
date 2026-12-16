@@ -120,8 +120,10 @@ func AutomationStep(a *ent.Automation, run *ent.AutomationRun, version int, kept
 	// Only an email is sent under a Topic: an SMS stays Channel-wide (ADR 0179) and a Telegram opt-out
 	// takes no Topic (ADR 0276).
 	var topicID int64
-	if content.Channel() == channels.Email {
+	switch content.Channel() {
+	case channels.Email:
 		topicID = lo.FromPtr(a.TopicID)
+	case channels.SMS, channels.Telegram:
 	}
 	return Request{
 		Key:         fmt.Sprintf("automation:%d:%s", run.ID, stepID),

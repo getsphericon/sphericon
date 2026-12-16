@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
+	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
@@ -281,9 +282,9 @@ type Converter interface {
 	SegmentsToResources(source []*ent.Segment) ([]siteapi.SiteSegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	TopicAutomations(source []*ent.Automation) []siteapi.SiteTopicAutomation
-	// The Automations of a Topic are read by the handler of a read (topicsWithAutomations).
-	// goverter:ignore Automations
-	TopicToResource(source *ent.Topic) siteapi.SiteTopicResource
+	// A Topic with the Automations that belong to it; a write's answer lists none.
+	// goverter:autoMap Topic
+	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
 	TokenToResource(source *ent.ApiToken) siteapi.SiteApiTokenResource
 	// goverter:useEmptyOnNil:slice
 	TokensToResources(source []*ent.ApiToken) []siteapi.SiteApiTokenResource
@@ -1291,7 +1292,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
 	// goverter:useEmptyOnNil:slice
-	TopicsListPage(source pagination.Page[*ent.Topic]) *siteapi.SiteTopicsListOK
+	TopicsListPage(source pagination.Page[topicreading.Listed]) *siteapi.SiteTopicsListOK
 	// goverter:useEmptyOnNil:slice
 	CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *siteapi.SiteCustomFieldsListOK
 	// goverter:useEmptyOnNil:slice

@@ -398,6 +398,7 @@ test('an opt-out of a Topic is recorded as one, named by the Topic, and leaves t
           id: TOPIC_ID,
           name: 'Promotions',
           archivedAt: null,
+          automations: [],
           revision: 1,
           ...TIMESTAMPS,
         },
