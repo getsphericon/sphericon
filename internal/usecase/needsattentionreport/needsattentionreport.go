@@ -142,7 +142,7 @@ func severitiesOf(kind Kind) []Severity {
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
 		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
-		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet:
+		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindIntegrationSilentIngestHook:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled:
 		return []Severity{SeverityNotice}
@@ -223,6 +223,7 @@ func (m *UseCase) readers() []reader {
 		{m.integrationStandings, []Kind{KindIntegrationProviderRefused, KindIntegrationProviderStopped,
 			KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindProviderLimitSpent}},
 		{m.integrationsWithoutInboundAdapter, []Kind{KindIntegrationNoInboundAdapter}},
+		{m.integrationsWithSilentIngestHooks, []Kind{KindIntegrationSilentIngestHook}},
 		{m.heldBroadcasts, []Kind{KindBroadcastHeld}},
 		{m.automationsCannotSend, []Kind{KindAutomationCannotSend}},
 		{m.deliverability, []Kind{KindDeliverabilityWarning}},
@@ -365,12 +366,26 @@ func (m *UseCase) integrationsWithoutInboundAdapter(ctx context.Context, s *ent.
 	if err != nil {
 		return nil, err
 	}
+	return integrationItems(integs, KindIntegrationNoInboundAdapter), nil
+}
+
+// integrationsWithSilentIngestHooks reads the enabled email Integrations whose configured source
+// reports deliveries and has stopped sending notices (ADR 0284).
+func (m *UseCase) integrationsWithSilentIngestHooks(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	integs, err := m.integrations.SilentIngestHooks(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return integrationItems(integs, KindIntegrationSilentIngestHook), nil
+}
+
+func integrationItems(integs []*ent.Integration, kind Kind) []Item {
 	return lo.Map(integs, func(i *ent.Integration, _ int) Item {
 		return Item{
-			Kind: KindIntegrationNoInboundAdapter, Count: 1,
+			Kind: kind, Count: 1,
 			Subject: &Subject{Type: ObjectIntegration, ID: i.ID, Name: i.Name, Channel: i.Channel},
 		}
-	}), nil
+	})
 }
 
 // heldBroadcasts reads the Broadcasts held by a check of their own source. A Workspace-level hold

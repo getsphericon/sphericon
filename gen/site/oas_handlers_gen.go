@@ -40641,7 +40641,7 @@ func (s *Server) handleSiteSendingDomainsGetRequest(args [2]string, argsEscaped 
 
 	var rawBody []byte
 
-	var response *SendingDomainResource
+	var response *SiteSendingDomainDetail
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -40667,7 +40667,7 @@ func (s *Server) handleSiteSendingDomainsGetRequest(args [2]string, argsEscaped 
 		type (
 			Request  = struct{}
 			Params   = SiteSendingDomainsGetParams
-			Response = *SendingDomainResource
+			Response = *SiteSendingDomainDetail
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -55511,7 +55511,8 @@ func (s *Server) handleSiteWorkspacesLeaveRequest(args [1]string, argsEscaped bo
 //
 // Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
 // withheld by the requirement may still perform in the Workspace, so an Owner or Admin without a
-// Second factor is never locked out of lifting it (ADR 0020). A change is recorded as an Audit entry.
+// Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email locked the
+// requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
 //
 // DELETE /workspaces/{workspaceId}/second-factor-requirement
 func (s *Server) handleSiteWorkspacesLiftSecondFactorRequirementRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

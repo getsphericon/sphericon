@@ -83,6 +83,8 @@ type Workspace struct {
 	LinkIdentityHosts []string `json:"link_identity_hosts,omitempty"`
 	// SecondFactorRequiredAt holds the value of the "second_factor_required_at" field.
 	SecondFactorRequiredAt *time.Time `json:"second_factor_required_at,omitempty"`
+	// MarketingEmailArmedAt holds the value of the "marketing_email_armed_at" field.
+	MarketingEmailArmedAt *time.Time `json:"marketing_email_armed_at,omitempty"`
 	// ErasedAt holds the value of the "erased_at" field.
 	ErasedAt *time.Time `json:"erased_at,omitempty"`
 	// SuspendedAt holds the value of the "suspended_at" field.
@@ -1062,7 +1064,7 @@ func (*Workspace) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case workspace.FieldName, workspace.FieldCollectKey, workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject, workspace.FieldConfirmationIntro, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2, workspace.FieldPostalLine3, workspace.FieldPostalSublocality, workspace.FieldPostalLocality, workspace.FieldPostalRegion, workspace.FieldPostalPostalCode, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault, workspace.FieldReportingCurrency, workspace.FieldSuspendedByKind, workspace.FieldSuspendedByID, workspace.FieldSuspensionReason:
 			values[i] = new(sql.NullString)
-		case workspace.FieldCreatedAt, workspace.FieldUpdatedAt, workspace.FieldDiscardedAt, workspace.FieldConsentStatedAt, workspace.FieldSecondFactorRequiredAt, workspace.FieldErasedAt, workspace.FieldSuspendedAt, workspace.FieldClearedAt:
+		case workspace.FieldCreatedAt, workspace.FieldUpdatedAt, workspace.FieldDiscardedAt, workspace.FieldConsentStatedAt, workspace.FieldSecondFactorRequiredAt, workspace.FieldMarketingEmailArmedAt, workspace.FieldErasedAt, workspace.FieldSuspendedAt, workspace.FieldClearedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -1292,6 +1294,13 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SecondFactorRequiredAt = new(time.Time)
 				*_m.SecondFactorRequiredAt = value.Time
+			}
+		case workspace.FieldMarketingEmailArmedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field marketing_email_armed_at", values[i])
+			} else if value.Valid {
+				_m.MarketingEmailArmedAt = new(time.Time)
+				*_m.MarketingEmailArmedAt = value.Time
 			}
 		case workspace.FieldErasedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -1931,6 +1940,11 @@ func (_m *Workspace) String() string {
 	builder.WriteString(", ")
 	if v := _m.SecondFactorRequiredAt; v != nil {
 		builder.WriteString("second_factor_required_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.MarketingEmailArmedAt; v != nil {
+		builder.WriteString("marketing_email_armed_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

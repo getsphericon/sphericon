@@ -16969,6 +16969,23 @@ func (m *IntegrationProviderStateMutation) OldIntegrationID(ctx context.Context)
 	return oldValue.IntegrationID, nil
 }
 
+// OldLastDeliveryNoticeAt returns the old "last_delivery_notice_at" field's value of the IntegrationProviderState entity.
+// If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationProviderStateMutation) OldLastDeliveryNoticeAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastDeliveryNoticeAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastDeliveryNoticeAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastDeliveryNoticeAt: %w", err)
+	}
+	return oldValue.LastDeliveryNoticeAt, nil
+}
+
 // OldProviderMaxPerSecond returns the old "provider_max_per_second" field's value of the IntegrationProviderState entity.
 // If the IntegrationProviderState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -17101,6 +17118,8 @@ func (m *IntegrationProviderStateMutation) OldField(ctx context.Context, name st
 		return m.OldWorkspaceID(ctx)
 	case integrationproviderstate.FieldIntegrationID:
 		return m.OldIntegrationID(ctx)
+	case integrationproviderstate.FieldLastDeliveryNoticeAt:
+		return m.OldLastDeliveryNoticeAt(ctx)
 	case integrationproviderstate.FieldProviderMaxPerSecond:
 		return m.OldProviderMaxPerSecond(ctx)
 	case integrationproviderstate.FieldProviderMaxPerDay:
@@ -35660,6 +35679,23 @@ func (m *WorkspaceMutation) OldSecondFactorRequiredAt(ctx context.Context) (v *t
 	return oldValue.SecondFactorRequiredAt, nil
 }
 
+// OldMarketingEmailArmedAt returns the old "marketing_email_armed_at" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldMarketingEmailArmedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldMarketingEmailArmedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldMarketingEmailArmedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMarketingEmailArmedAt: %w", err)
+	}
+	return oldValue.MarketingEmailArmedAt, nil
+}
+
 // OldErasedAt returns the old "erased_at" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -35846,6 +35882,8 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldLinkIdentityHosts(ctx)
 	case workspace.FieldSecondFactorRequiredAt:
 		return m.OldSecondFactorRequiredAt(ctx)
+	case workspace.FieldMarketingEmailArmedAt:
+		return m.OldMarketingEmailArmedAt(ctx)
 	case workspace.FieldErasedAt:
 		return m.OldErasedAt(ctx)
 	case workspace.FieldSuspendedAt:

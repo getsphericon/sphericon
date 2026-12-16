@@ -2917,3 +2917,48 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+
+# Declared: reads the status of the Ingest hooks.
+- id: 949214 # key: [1070010, "", 0, "", ["attention:read"]]
+  name: 'scoped attention:read'
+  prefix: sc0000949214
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949214"}}'
+  scopes: '["attention:read"]'
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+
+- id: 905820 # fixture: ArmedBearerPersonalToken
+  name: PersonalToken
+  prefix: armedperson1
+  secret_hash: '{{secretHash "armed-bearer-personaltoken-secret-00000000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 900830
+  membership_id: 900830
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+
+- id: 905821 # fixture: ArmedBearerAgentConnection
+  name: AgentConnection
+  prefix: armedagent01
+  secret_hash: '{{secretHash "armed-bearer-agentconnection-secret-00000000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 900830
+  membership_id: 900830
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+
+- id: 905822 # fixture: ArmedBearerScopedToken
+  name: ScopedToken
+  prefix: armedscoped1
+  secret_hash: '{{secretHash "armed-bearer-scopedtoken-secret-00000000"}}'
+  scopes: '["broadcasts:read"]'
+  workspace_id: 900830
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

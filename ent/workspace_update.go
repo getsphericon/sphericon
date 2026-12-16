@@ -673,6 +673,26 @@ func (_u *WorkspaceUpdate) ClearSecondFactorRequiredAt() *WorkspaceUpdate {
 	return _u
 }
 
+// SetMarketingEmailArmedAt sets the "marketing_email_armed_at" field.
+func (_u *WorkspaceUpdate) SetMarketingEmailArmedAt(v time.Time) *WorkspaceUpdate {
+	_u.mutation.SetMarketingEmailArmedAt(v)
+	return _u
+}
+
+// SetNillableMarketingEmailArmedAt sets the "marketing_email_armed_at" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableMarketingEmailArmedAt(v *time.Time) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetMarketingEmailArmedAt(*v)
+	}
+	return _u
+}
+
+// ClearMarketingEmailArmedAt clears the value of the "marketing_email_armed_at" field.
+func (_u *WorkspaceUpdate) ClearMarketingEmailArmedAt() *WorkspaceUpdate {
+	_u.mutation.ClearMarketingEmailArmedAt()
+	return _u
+}
+
 // SetErasedAt sets the "erased_at" field.
 func (_u *WorkspaceUpdate) SetErasedAt(v time.Time) *WorkspaceUpdate {
 	_u.mutation.SetErasedAt(v)
@@ -4138,6 +4158,12 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.SecondFactorRequiredAtCleared() {
 		_spec.ClearField(workspace.FieldSecondFactorRequiredAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.MarketingEmailArmedAt(); ok {
+		_spec.SetField(workspace.FieldMarketingEmailArmedAt, field.TypeTime, value)
+	}
+	if _u.mutation.MarketingEmailArmedAtCleared() {
+		_spec.ClearField(workspace.FieldMarketingEmailArmedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ErasedAt(); ok {
 		_spec.SetField(workspace.FieldErasedAt, field.TypeTime, value)
@@ -8506,6 +8532,26 @@ func (_u *WorkspaceUpdateOne) ClearSecondFactorRequiredAt() *WorkspaceUpdateOne 
 	return _u
 }
 
+// SetMarketingEmailArmedAt sets the "marketing_email_armed_at" field.
+func (_u *WorkspaceUpdateOne) SetMarketingEmailArmedAt(v time.Time) *WorkspaceUpdateOne {
+	_u.mutation.SetMarketingEmailArmedAt(v)
+	return _u
+}
+
+// SetNillableMarketingEmailArmedAt sets the "marketing_email_armed_at" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableMarketingEmailArmedAt(v *time.Time) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetMarketingEmailArmedAt(*v)
+	}
+	return _u
+}
+
+// ClearMarketingEmailArmedAt clears the value of the "marketing_email_armed_at" field.
+func (_u *WorkspaceUpdateOne) ClearMarketingEmailArmedAt() *WorkspaceUpdateOne {
+	_u.mutation.ClearMarketingEmailArmedAt()
+	return _u
+}
+
 // SetErasedAt sets the "erased_at" field.
 func (_u *WorkspaceUpdateOne) SetErasedAt(v time.Time) *WorkspaceUpdateOne {
 	_u.mutation.SetErasedAt(v)
@@ -12001,6 +12047,12 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	}
 	if _u.mutation.SecondFactorRequiredAtCleared() {
 		_spec.ClearField(workspace.FieldSecondFactorRequiredAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.MarketingEmailArmedAt(); ok {
+		_spec.SetField(workspace.FieldMarketingEmailArmedAt, field.TypeTime, value)
+	}
+	if _u.mutation.MarketingEmailArmedAtCleared() {
+		_spec.ClearField(workspace.FieldMarketingEmailArmedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ErasedAt(); ok {
 		_spec.SetField(workspace.FieldErasedAt, field.TypeTime, value)

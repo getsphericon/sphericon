@@ -24,6 +24,7 @@ class AuditAction extends Enum {
     public const USER_RECOVERY_CODE_USE = "user.recovery_code_use";
     public const WORKSPACE_CREATE = "workspace.create";
     public const WORKSPACE_UPDATE = "workspace.update";
+    public const WORKSPACE_MARKETING_EMAIL_ARMED = "workspace.marketing_email_armed";
     public const WORKSPACE_DELETE = "workspace.delete";
     public const WORKSPACE_RESTORE = "workspace.restore";
     public const WORKSPACE_SUSPEND = "workspace.suspend";

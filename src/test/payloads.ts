@@ -337,6 +337,7 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     suspensionReason: null,
     supportEmail: null,
     secondFactorRequiredAt: null,
+    marketingEmailArmedAt: null,
     secondFactorGraceEndsAt: null,
     secondFactorWithheld: false,
     secondFactorRequirementGraceEndsAt: null,
@@ -376,6 +377,7 @@ export function emailIntegration(
       fromName: '',
     },
     inbound: null,
+    lastDeliveryNoticeAt: null,
     inboundAdapters: [
       InboundAdapterName.SES,
       InboundAdapterName.POSTMARK,
@@ -684,6 +686,7 @@ const ATTENTION_SUBJECT_TYPE = {
   integrationProviderProbation: 'integration',
   integrationProviderSandbox: 'integration',
   integrationNoInboundAdapter: 'integration',
+  integrationSilentIngestHook: 'integration',
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhookEndpoint',

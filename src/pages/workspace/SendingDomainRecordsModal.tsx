@@ -1,8 +1,12 @@
 import { Anchor, Badge, Button, Code, Group, Modal, Stack, Tabs, Text } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { HighlightedCode } from '../../components/HighlightedCode.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { siteSendingDomainsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   MailFromStatus,
   MxFailureBehavior,
@@ -286,69 +290,90 @@ function agentPrompt(record: SendingDomainResource): string {
   ].join('\n')
 }
 
-// SendingDomainRecordsModal shows a Sending domain's DNS records to every member; the check is
-// offered only with `canVerify` (sending_domains:manage), as the API refuses everyone else.
+// SendingDomainRecordsModal opens the domain detail for every member.
 export function SendingDomainRecordsModal({
   workspaceId,
   record,
   onClose,
   canVerify,
-  onVerified,
 }: {
   workspaceId: string
-  record: SendingDomainResource | undefined
+  record: SendingDomainResource | null
   onClose: () => void
   canVerify: boolean
-  onVerified: (domain: SendingDomainResource) => void
 }) {
   const { t } = useTranslation()
+  return (
+    <Modal opened={record !== null} onClose={onClose} size="xl" title={record?.domain ?? ''}>
+      {record ? (
+        <QueryBoundary
+          fallback={<BlockSkeleton />}
+          errorTitle={t(($) => $.settings.sendingDomains.detailLoadError)}
+        >
+          <SendingDomainDetail workspaceId={workspaceId} id={record.id} canVerify={canVerify} />
+        </QueryBoundary>
+      ) : null}
+    </Modal>
+  )
+}
 
+function SendingDomainDetail({
+  workspaceId,
+  id,
+  canVerify,
+}: {
+  workspaceId: string
+  id: string
+  canVerify: boolean
+}) {
+  const { t } = useTranslation()
+  const path = { workspaceId, id }
+  const { data: record } = useSuspenseQuery(siteSendingDomainsGetOptions({ path }))
   const verifyMutation = useVerifySendingDomain()
 
   return (
-    <Modal opened={record !== undefined} onClose={onClose} size="xl" title={record?.domain ?? ''}>
-      {record ? (
-        <Stack>
-          <Group gap="xs">
-            <SendingDomainStatus record={record} />
-          </Group>
-          <Tabs defaultValue="records">
-            <Tabs.List>
-              <Tabs.Tab value="records">{t(($) => $.settings.sendingDomains.showRecords)}</Tabs.Tab>
-              <Tabs.Tab value="agent">{t(($) => $.settings.sendingDomains.agentTab)}</Tabs.Tab>
-            </Tabs.List>
-            <Tabs.Panel value="records">
-              <SendingDomainRecords record={record} />
-            </Tabs.Panel>
-            <Tabs.Panel value="agent">
-              <Stack p="md" gap="xs">
-                <Text variant="description" size="sm">
-                  {t(($) => $.settings.sendingDomains.agentHint)}
-                </Text>
-                <ReadOnlyValue
-                  value={agentPrompt(record)}
-                  copyLabel={t(($) => $.settings.sendingDomains.copyAgentPrompt)}
-                />
-              </Stack>
-            </Tabs.Panel>
-          </Tabs>
-          {canVerify ? (
-            <Group justify="flex-end">
-              <Button
-                loading={verifyMutation.isPending}
-                onClick={() =>
-                  verifyMutation.mutate(
-                    { path: { workspaceId, id: record.id } },
-                    { onSuccess: onVerified },
-                  )
-                }
-              >
-                {t(($) => $.settings.sendingDomains.verifyNow)}
-              </Button>
-            </Group>
-          ) : null}
+    <Stack>
+      <Group gap="xs">
+        <SendingDomainStatus record={record} />
+      </Group>
+      {record.recommendSeparateMarketingDomain ? (
+        <Stack gap={4}>
+          <Text fw={500}>{t(($) => $.settings.sendingDomains.separateMarketingDomain)}</Text>
+          <Text size="sm">
+            {t(($) => $.settings.sendingDomains.separateMarketingDomainDescription)}
+          </Text>
         </Stack>
       ) : null}
-    </Modal>
+      <Tabs defaultValue="records">
+        <Tabs.List>
+          <Tabs.Tab value="records">{t(($) => $.settings.sendingDomains.showRecords)}</Tabs.Tab>
+          <Tabs.Tab value="agent">{t(($) => $.settings.sendingDomains.agentTab)}</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="records">
+          <SendingDomainRecords record={record} />
+        </Tabs.Panel>
+        <Tabs.Panel value="agent">
+          <Stack p="md" gap="xs">
+            <Text variant="description" size="sm">
+              {t(($) => $.settings.sendingDomains.agentHint)}
+            </Text>
+            <ReadOnlyValue
+              value={agentPrompt(record)}
+              copyLabel={t(($) => $.settings.sendingDomains.copyAgentPrompt)}
+            />
+          </Stack>
+        </Tabs.Panel>
+      </Tabs>
+      {canVerify ? (
+        <Group justify="flex-end">
+          <Button
+            loading={verifyMutation.isPending}
+            onClick={() => verifyMutation.mutate({ path })}
+          >
+            {t(($) => $.settings.sendingDomains.verifyNow)}
+          </Button>
+        </Group>
+      ) : null}
+    </Stack>
   )
 }

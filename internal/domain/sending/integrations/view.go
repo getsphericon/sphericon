@@ -4,6 +4,7 @@ import (
 	"context"
 	"maps"
 	"slices"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -28,6 +29,8 @@ type View struct {
 	InboundAdapters []inboundadapter.Adapter
 	// HookURL is where the provider posts the Integration's callbacks.
 	HookURL string
+	// LastDeliveryNoticeAt is the receipt time of the latest accepted Delivery notice, if any.
+	LastDeliveryNoticeAt *time.Time
 	// ProviderLimit is the Provider limit as enforced, with the messages sent over the last 24
 	// hours.
 	ProviderLimit providerlimit.Status
@@ -119,6 +122,9 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			Config:          cfg,
 			HookURL:         m.HookURL(row),
 			ProviderLimit:   limits[row.ID],
+		}
+		if state := row.Edges.ProviderState; state != nil {
+			out[i].LastDeliveryNoticeAt = state.LastDeliveryNoticeAt
 		}
 	}
 	return out, nil

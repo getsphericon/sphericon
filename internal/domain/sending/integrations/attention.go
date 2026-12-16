@@ -4,8 +4,12 @@ import (
 	"context"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -59,4 +63,55 @@ func (m *Module) WithoutInboundAdapter(ctx context.Context, s *ent.Scoped) ([]*e
 	return s.Integration().Query().Where(
 		Live(), integration.ChannelEQ(channels.Email), integration.ProviderIn(adapterTaking...), integration.InboundAdapterIsNil(),
 	).Order(ent.Asc(integration.FieldID)).All(ctx)
+}
+
+// SilentIngestHooks reads enabled email Integrations that report deliveries but received no
+// notice in the last seven days, despite having sent at least 20 emails from seven days ago
+// through 24 hours ago (ADR 0284).
+func (m *Module) SilentIngestHooks(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+	const minimumSends = 20
+	now := m.now()
+	start := now.Add(-7 * 24 * time.Hour)
+	integs, err := s.Integration().Query().Where(
+		Live(), integration.ChannelEQ(channels.Email), integration.InboundAdapterNotNil(),
+		integration.Not(integration.HasProviderStateWith(integrationproviderstate.LastDeliveryNoticeAtGTE(start))),
+	).Order(ent.Asc(integration.FieldID)).All(ctx)
+	if err != nil || len(integs) == 0 {
+		return nil, err
+	}
+
+	ids := lo.Map(integs, func(row *ent.Integration, _ int) int64 { return row.ID })
+	var sent []struct {
+		IntegrationID int64 `json:"integration_id"`
+		Count         int   `json:"count"`
+	}
+	err = s.OutboundMessage().Query().Where(
+		outboundmessage.IntegrationIDIn(ids...),
+		outboundmessage.ChannelEQ(channels.Email),
+		outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateSent),
+		outboundmessage.Captured(false),
+		outboundmessage.SentAtGTE(start),
+		outboundmessage.SentAtLTE(now.Add(-24*time.Hour)),
+	).GroupBy(outboundmessage.FieldIntegrationID).Aggregate(ent.Count()).Scan(ctx, &sent)
+	if err != nil {
+		return nil, err
+	}
+	counts := make(map[int64]int, len(sent))
+	for _, row := range sent {
+		counts[row.IntegrationID] = row.Count
+	}
+	var silent []*ent.Integration
+	for _, row := range integs {
+		if counts[row.ID] < minimumSends {
+			continue
+		}
+		reporting, err := m.InboundReporting(row)
+		if err != nil {
+			return nil, err
+		}
+		if reporting.Deliveries {
+			silent = append(silent, row)
+		}
+	}
+	return silent, nil
 }

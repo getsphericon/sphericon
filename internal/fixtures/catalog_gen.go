@@ -97,6 +97,44 @@ const (
 	ArchivingOwnerName = "Archiving owner"
 	// ArchivingOwnerPassword is from fixtures/users.
 	ArchivingOwnerPassword = "password"
+	// ArmedBearerAgentConnectionID is from fixtures/api_tokens.
+	ArmedBearerAgentConnectionID = 905821
+	// ArmedBearerAgentConnectionName is from fixtures/api_tokens.
+	ArmedBearerAgentConnectionName = "AgentConnection"
+	// ArmedBearerAgentConnectionPrefix is from fixtures/api_tokens.
+	ArmedBearerAgentConnectionPrefix = "armedagent01"
+	// ArmedBearerAgentConnectionSecret is from fixtures/api_tokens.
+	ArmedBearerAgentConnectionSecret = "armed-bearer-agentconnection-secret-00000000"
+	// ArmedBearerCollectKey is from fixtures/workspaces.
+	ArmedBearerCollectKey = "omck_test_armed_bearer"
+	// ArmedBearerID is from fixtures/workspaces.
+	ArmedBearerID = 900830
+	// ArmedBearerName is from fixtures/workspaces.
+	ArmedBearerName = "ArmedBearer"
+	// ArmedBearerOwnerEmail is from fixtures/users.
+	ArmedBearerOwnerEmail = "owner@armed-bearer.test"
+	// ArmedBearerOwnerID is from fixtures/users.
+	ArmedBearerOwnerID = 900830
+	// ArmedBearerOwnerName is from fixtures/users.
+	ArmedBearerOwnerName = "Owner"
+	// ArmedBearerOwnerPassword is from fixtures/users.
+	ArmedBearerOwnerPassword = "password"
+	// ArmedBearerPersonalTokenID is from fixtures/api_tokens.
+	ArmedBearerPersonalTokenID = 905820
+	// ArmedBearerPersonalTokenName is from fixtures/api_tokens.
+	ArmedBearerPersonalTokenName = "PersonalToken"
+	// ArmedBearerPersonalTokenPrefix is from fixtures/api_tokens.
+	ArmedBearerPersonalTokenPrefix = "armedperson1"
+	// ArmedBearerPersonalTokenSecret is from fixtures/api_tokens.
+	ArmedBearerPersonalTokenSecret = "armed-bearer-personaltoken-secret-00000000"
+	// ArmedBearerScopedTokenID is from fixtures/api_tokens.
+	ArmedBearerScopedTokenID = 905822
+	// ArmedBearerScopedTokenName is from fixtures/api_tokens.
+	ArmedBearerScopedTokenName = "ScopedToken"
+	// ArmedBearerScopedTokenPrefix is from fixtures/api_tokens.
+	ArmedBearerScopedTokenPrefix = "armedscoped1"
+	// ArmedBearerScopedTokenSecret is from fixtures/api_tokens.
+	ArmedBearerScopedTokenSecret = "armed-bearer-scopedtoken-secret-00000000"
 	// AttentionLossCollectKey is from fixtures/workspaces.
 	AttentionLossCollectKey = "omck_test_attentionloss_collect_key"
 	// AttentionLossID is from fixtures/workspaces.
@@ -4737,6 +4775,10 @@ const (
 	BroadcastUnroutedTelegramID = 946002
 	// BroadcastUnroutedTelegramName is from fixtures/broadcasts.
 	BroadcastUnroutedTelegramName = "Unrouted on Telegram"
+	// BroadcastUnscheduledArmingDraftID is from fixtures/broadcasts.
+	BroadcastUnscheduledArmingDraftID = 900820
+	// BroadcastUnscheduledArmingDraftName is from fixtures/broadcasts.
+	BroadcastUnscheduledArmingDraftName = "Previously scheduled"
 	// BroadcastUnstatedConfirmingDraftID is from fixtures/broadcasts.
 	BroadcastUnstatedConfirmingDraftID = 900600
 	// BroadcastUnstatedConfirmingDraftName is from fixtures/broadcasts.
@@ -7605,6 +7647,14 @@ const (
 	DeclaredID = 1070010
 	// DeclaredName is from fixtures/workspaces.
 	DeclaredName = "Declared"
+	// DeclaredOwnerEmail is from fixtures/users.
+	DeclaredOwnerEmail = "blair@declared.test"
+	// DeclaredOwnerID is from fixtures/users.
+	DeclaredOwnerID = 1070010
+	// DeclaredOwnerName is from fixtures/users.
+	DeclaredOwnerName = "Blair"
+	// DeclaredOwnerPassword is from fixtures/users.
+	DeclaredOwnerPassword = "password"
 	// DeferringCollectKey is from fixtures/workspaces.
 	DeferringCollectKey = "omck_test_deferring_collect_key"
 	// DeferringID is from fixtures/workspaces.
@@ -7999,6 +8049,20 @@ const (
 	DownloadLinkGlobexLapsedID = 2
 	// DownloadLinkGlobexLapsedToken is from fixtures/download_links.
 	DownloadLinkGlobexLapsedToken = "fixture-download-link-globex"
+	// DraftArmingCollectKey is from fixtures/workspaces.
+	DraftArmingCollectKey = "omck_test_draft_arming_collect_key"
+	// DraftArmingID is from fixtures/workspaces.
+	DraftArmingID = 900810
+	// DraftArmingName is from fixtures/workspaces.
+	DraftArmingName = "DraftArming"
+	// DraftArmingOwnerEmail is from fixtures/users.
+	DraftArmingOwnerEmail = "owner@draft-arming.test"
+	// DraftArmingOwnerID is from fixtures/users.
+	DraftArmingOwnerID = 900810
+	// DraftArmingOwnerName is from fixtures/users.
+	DraftArmingOwnerName = "Owner"
+	// DraftArmingOwnerPassword is from fixtures/users.
+	DraftArmingOwnerPassword = "password"
 	// DualingCollectKey is from fixtures/workspaces.
 	DualingCollectKey = "omck_test_dualing_collect_key"
 	// DualingID is from fixtures/workspaces.
@@ -10629,6 +10693,14 @@ const (
 	IntegrationDeclaredDeliveryThenComplaintName = "DeclaredDeliveryThenComplaint"
 	// IntegrationDeclaredDeliveryThenComplaintProvider is from fixtures/integrations.
 	IntegrationDeclaredDeliveryThenComplaintProvider = "smtp"
+	// IntegrationDeclaredDisabledID is from fixtures/integrations.
+	IntegrationDeclaredDisabledID = 1070011
+	// IntegrationDeclaredDisabledIngestKey is from fixtures/integrations.
+	IntegrationDeclaredDisabledIngestKey = "omik_test_integrationdeclareddisabled"
+	// IntegrationDeclaredDisabledName is from fixtures/integrations.
+	IntegrationDeclaredDisabledName = "DeclaredDisabled"
+	// IntegrationDeclaredDisabledProvider is from fixtures/integrations.
+	IntegrationDeclaredDisabledProvider = "smtp"
 	// IntegrationDeclaredNoneID is from fixtures/integrations.
 	IntegrationDeclaredNoneID = 1070005
 	// IntegrationDeclaredNoneIngestKey is from fixtures/integrations.
@@ -10637,6 +10709,14 @@ const (
 	IntegrationDeclaredNoneName = "DeclaredNone"
 	// IntegrationDeclaredNoneProvider is from fixtures/integrations.
 	IntegrationDeclaredNoneProvider = "smtp"
+	// IntegrationDeclaredSMSID is from fixtures/integrations.
+	IntegrationDeclaredSMSID = 1070012
+	// IntegrationDeclaredSMSIngestKey is from fixtures/integrations.
+	IntegrationDeclaredSMSIngestKey = "omik_test_integrationdeclaredsms"
+	// IntegrationDeclaredSMSName is from fixtures/integrations.
+	IntegrationDeclaredSMSName = "Declared Twilio"
+	// IntegrationDeclaredSMSProvider is from fixtures/integrations.
+	IntegrationDeclaredSMSProvider = "twilio"
 	// IntegrationDispatchDefaultID is from fixtures/integrations.
 	IntegrationDispatchDefaultID = 903100
 	// IntegrationDispatchDefaultIngestKey is from fixtures/integrations.
@@ -14213,6 +14293,28 @@ const (
 	PostmasterOwnerName = "Postmaster owner"
 	// PostmasterOwnerPassword is from fixtures/users.
 	PostmasterOwnerPassword = "password"
+	// PriorArmingCollectKey is from fixtures/workspaces.
+	PriorArmingCollectKey = "omck_test_prior_arming_collect_key"
+	// PriorArmingID is from fixtures/workspaces.
+	PriorArmingID = 900800
+	// PriorArmingMemberEmail is from fixtures/users.
+	PriorArmingMemberEmail = "member@prior-arming.test"
+	// PriorArmingMemberID is from fixtures/users.
+	PriorArmingMemberID = 900801
+	// PriorArmingMemberName is from fixtures/users.
+	PriorArmingMemberName = "Member"
+	// PriorArmingMemberPassword is from fixtures/users.
+	PriorArmingMemberPassword = "password"
+	// PriorArmingName is from fixtures/workspaces.
+	PriorArmingName = "PriorArming"
+	// PriorArmingOwnerEmail is from fixtures/users.
+	PriorArmingOwnerEmail = "owner@prior-arming.test"
+	// PriorArmingOwnerID is from fixtures/users.
+	PriorArmingOwnerID = 900800
+	// PriorArmingOwnerName is from fixtures/users.
+	PriorArmingOwnerName = "Owner"
+	// PriorArmingOwnerPassword is from fixtures/users.
+	PriorArmingOwnerPassword = "password"
 	// PrivateRelayRangeID is from fixtures/private_relay_ranges.
 	PrivateRelayRangeID = 1
 	// PrivateRelayRangeV6ID is from fixtures/private_relay_ranges.
@@ -17957,6 +18059,20 @@ const (
 	UnroutedOwnerName = "Unrouted owner"
 	// UnroutedOwnerPassword is from fixtures/users.
 	UnroutedOwnerPassword = "password"
+	// UnscheduledArmingCollectKey is from fixtures/workspaces.
+	UnscheduledArmingCollectKey = "omck_test_unscheduled_arming"
+	// UnscheduledArmingID is from fixtures/workspaces.
+	UnscheduledArmingID = 900820
+	// UnscheduledArmingName is from fixtures/workspaces.
+	UnscheduledArmingName = "UnscheduledArming"
+	// UnscheduledArmingOwnerEmail is from fixtures/users.
+	UnscheduledArmingOwnerEmail = "owner@unscheduled-arming.test"
+	// UnscheduledArmingOwnerID is from fixtures/users.
+	UnscheduledArmingOwnerID = 900820
+	// UnscheduledArmingOwnerName is from fixtures/users.
+	UnscheduledArmingOwnerName = "Owner"
+	// UnscheduledArmingOwnerPassword is from fixtures/users.
+	UnscheduledArmingOwnerPassword = "password"
 	// UnstatedAdminEmail is from fixtures/users.
 	UnstatedAdminEmail = "admin@unstated.test"
 	// UnstatedAdminID is from fixtures/users.

@@ -2873,7 +2873,7 @@ func encodeSiteSendingDomainsDeleteResponse(response *SiteSendingDomainsDeleteNo
 	return nil
 }
 
-func encodeSiteSendingDomainsGetResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSendingDomainsGetResponse(response *SiteSendingDomainDetail, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

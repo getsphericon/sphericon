@@ -152,11 +152,16 @@ func (Workspace) Fields() []ent.Field {
 		field.Strings("link_identity_hosts").
 			Default([]string{}).
 			Annotations(entsql.Default("[]")),
-		// Two-factor requirement (ADR 0020): when an Owner or Admin switched it on;
+		// Two-factor requirement (ADRs 0020 and 0281): when the requirement started;
 		// NULL while off. Each member's grace ends accounts.GracePeriod after the
 		// later of this and their Membership's creation.
 		field.Time("second_factor_required_at").
 			Annotations(Attribute(reasonSetting)).
+			Optional().
+			Nillable(),
+		// The policy locks on first arming of marketing email on a saas Instance (ADR 0281).
+		field.Time("marketing_email_armed_at").
+			Annotations(Latch()).
 			Optional().
 			Nillable(),
 		// Workspace deletion (ADR 0043): discarded_at (DiscardMixin) starts the 30-day window, in

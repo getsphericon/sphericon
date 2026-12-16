@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import {
   handleSiteSendingDomainsCreate,
   handleSiteSendingDomainsDelete,
+  handleSiteSendingDomainsGet,
   handleSiteSendingDomainsList,
   handleSiteSendingDomainsUpdate,
   handleSiteSendingDomainsVerify,
@@ -53,6 +54,9 @@ function domain(over: Partial<SendingDomainResource> = {}): SendingDomainResourc
 }
 
 const list = (items: SendingDomainResource[]) => handleSiteSendingDomainsList({ body: page(items) })
+
+const detail = (record: SendingDomainResource = domain()) =>
+  handleSiteSendingDomainsGet({ body: { ...record, recommendSeparateMarketingDomain: false } })
 
 test('shows pending and verified domains', async () => {
   worker.use(list([domain(), domain({ id: testId(2), domain: 'ok.acme.com', verified: true })]))
@@ -140,7 +144,7 @@ test('shows a domain whose verification was lost apart from one never verified',
 
 test('adds a domain', async () => {
   const bodies: unknown[] = []
-  worker.use(list([]), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
+  worker.use(list([]), detail(), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
   const { screen } = await renderDomains()
 
   await screen.getByRole('button', { name: 'Add sending domain' }).click()
@@ -245,7 +249,7 @@ test('a domain that live work sends from is not deleted and the work is named', 
 })
 
 test('clicking a domain row opens its DNS records in a modal', async () => {
-  worker.use(list([domain()]))
+  worker.use(detail(), list([domain()]))
   const { screen } = await renderDomains()
 
   await screen.getByText('mail.acme.com').click()
@@ -254,6 +258,31 @@ test('clicking a domain row opens its DNS records in a modal', async () => {
   await expect.element(screen.getByText('v=DMARC1; p=none', { exact: true })).toBeInTheDocument()
   // A pending domain says nothing of bulk-readiness yet.
   await expect.element(screen.getByText(/bulk-ready/i)).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('the domain detail shows marketing advice while it applies', async () => {
+  let recommended = true
+  worker.use(
+    list([domain()]),
+    handleSiteSendingDomainsGet(() =>
+      HttpResponse.json({ ...domain(), recommendSeparateMarketingDomain: recommended }),
+    ),
+    handleSiteSendingDomainsVerify(() => HttpResponse.json(domain())),
+  )
+  const { screen } = await renderDomains()
+
+  await screen.getByText('mail.acme.com').click()
+  const dialog = screen.getByRole('dialog')
+  const advice = dialog.getByText('Use a separate sending domain for marketing email')
+  await expect.element(advice).toBeVisible()
+  await expectAccessible()
+
+  recommended = false
+  await dialog.getByRole('button', { name: 'Verify now' }).click()
+
+  await expect.element(advice).not.toBeInTheDocument()
+  await expect.element(dialog.getByText('om1._domainkey.mail.acme.com')).toBeVisible()
   await expectAccessible()
 })
 
@@ -267,7 +296,7 @@ test.each([
   ['a found record', { ...checked, dmarcFoundAt: '2026-01-15T00:00:00Z' }, 'Bulk-ready'],
   ['no record found', checked, 'Not bulk-ready'],
 ])('says next to the DMARC record when the last check found %s', async (_, over, badge) => {
-  worker.use(list([domain(over)]))
+  worker.use(list([domain(over)]), detail(domain(over)))
   const { screen } = await renderDomains()
 
   await screen.getByText('mail.acme.com').click()
@@ -278,6 +307,7 @@ test.each([
 test('shows the records of a domain right after it is added', async () => {
   let items: SendingDomainResource[] = []
   worker.use(
+    detail(),
     handleSiteSendingDomainsList(() =>
       HttpResponse.json({
         items,
@@ -307,6 +337,7 @@ test('shows the records of a domain right after it is added', async () => {
 test('verifies a domain from its records modal and offers the agent prompt', async () => {
   let verified = false
   worker.use(
+    detail(),
     list([domain()]),
     handleSiteSendingDomainsVerify(() => {
       verified = true
@@ -343,51 +374,48 @@ function envelope(over: Partial<SendingDomainEnvelope> = {}): SendingDomainEnvel
 }
 
 test('shows each integration’s envelope and checks the recommended MAIL FROM records', async () => {
-  worker.use(
-    list([
-      domain({
-        envelopes: [
-          envelope({
-            integrationId: testId(11),
-            integrationName: 'Relay',
-            provider: 'smtp',
-            state: 'set_at_provider',
-            checkedAt: null,
-          }),
-          envelope({
-            integrationId: testId(12),
-            integrationName: 'SES default',
-            records: [
-              {
-                type: 'MX',
-                host: 'mailfrom.mail.acme.com',
-                value: '10 feedback-smtp.eu-west-1.amazonses.com',
-                found: true,
-              },
-              {
-                type: 'TXT',
-                host: 'mailfrom.mail.acme.com',
-                value: 'v=spf1 include:amazonses.com ~all',
-                found: false,
-              },
-            ],
-          }),
-          envelope({
-            integrationId: testId(13),
-            integrationName: 'SES custom',
-            state: 'custom',
-            mailFrom: { domain: 'bounce.mail.acme.com', status: 'failed', onMxFailure: 'reject' },
-          }),
-          envelope({
-            integrationId: testId(14),
-            integrationName: 'SES locked',
-            state: 'unknown',
-            permissionNeeded: 'ses:GetEmailIdentity',
-          }),
+  const record = domain({
+    envelopes: [
+      envelope({
+        integrationId: testId(11),
+        integrationName: 'Relay',
+        provider: 'smtp',
+        state: 'set_at_provider',
+        checkedAt: null,
+      }),
+      envelope({
+        integrationId: testId(12),
+        integrationName: 'SES default',
+        records: [
+          {
+            type: 'MX',
+            host: 'mailfrom.mail.acme.com',
+            value: '10 feedback-smtp.eu-west-1.amazonses.com',
+            found: true,
+          },
+          {
+            type: 'TXT',
+            host: 'mailfrom.mail.acme.com',
+            value: 'v=spf1 include:amazonses.com ~all',
+            found: false,
+          },
         ],
       }),
-    ]),
-  )
+      envelope({
+        integrationId: testId(13),
+        integrationName: 'SES custom',
+        state: 'custom',
+        mailFrom: { domain: 'bounce.mail.acme.com', status: 'failed', onMxFailure: 'reject' },
+      }),
+      envelope({
+        integrationId: testId(14),
+        integrationName: 'SES locked',
+        state: 'unknown',
+        permissionNeeded: 'ses:GetEmailIdentity',
+      }),
+    ],
+  })
+  worker.use(list([record]), detail(record))
   const { screen } = await renderDomains()
 
   await screen.getByText('mail.acme.com').click()
@@ -426,7 +454,7 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
 })
 
 test("says no email integration sends the domain's mail when there is none", async () => {
-  worker.use(list([domain()]))
+  worker.use(detail(), list([domain()]))
   const { screen } = await renderDomains()
 
   await screen.getByText('mail.acme.com').click()
@@ -462,7 +490,7 @@ test('a member sees the default reply-to but no way to edit it', async () => {
 
 test('adds a domain with its default reply-to', async () => {
   const bodies: unknown[] = []
-  worker.use(list([]), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
+  worker.use(list([]), detail(), handleSiteSendingDomainsCreate(recording(bodies, domain(), 201)))
   const { screen } = await renderDomains()
 
   await screen.getByRole('button', { name: 'Add sending domain' }).click()

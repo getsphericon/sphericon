@@ -66,6 +66,8 @@ enum AuditAction {
   /** Changed the workspace settings */
   workspaceUpdate: "workspace.update",
 
+  workspaceMarketingEmailArmed: "workspace.marketing_email_armed",
+
   /** Deleted the workspace */
   workspaceDelete: "workspace.delete",
 

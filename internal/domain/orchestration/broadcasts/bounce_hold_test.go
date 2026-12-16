@@ -68,6 +68,7 @@ func (r *bounceRun) bounce(i int, hard bool, code string) {
 		ID: fmt.Sprintf("notice-%d-%s", i, code), Channel: "email", Destination: r.addresses[i], Kind: inbound.Bounce,
 		Hard: hard, StatusCode: code, MessageID: *msg.ProviderMessageID,
 	}
+	// test writes: the Broadcast hold is the consequence of accepting this bounce.
 	err = testhelper.Module[*callbackinterpretation.Module](r.env).Interpret(r.t.Context(), r.s, callbackinterpretation.InterpretInput{
 		Integration: integration, Adapter: inboundadapter.SES, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}},
 	})

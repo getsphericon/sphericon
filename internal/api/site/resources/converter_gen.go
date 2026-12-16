@@ -542,6 +542,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindIntegrationProviderSandbox
 	case needsattentionreport.KindIntegrationProviderStopped:
 		siteapiAttentionKind = site.AttentionKindIntegrationProviderStopped
+	case needsattentionreport.KindIntegrationSilentIngestHook:
+		siteapiAttentionKind = site.AttentionKindIntegrationSilentIngestHook
 	case needsattentionreport.KindMailboxProviderRejectsSendingDomain:
 		siteapiAttentionKind = site.AttentionKindMailboxProviderRejectsSendingDomain
 	case needsattentionreport.KindNotifyCapReached:
@@ -3526,6 +3528,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (site.Si
 		}
 	}
 	siteapiSiteIntegrationResource.HookUrl = source.HookURL
+	siteapiSiteIntegrationResource.LastDeliveryNoticeAt = nilTimestamp(source.LastDeliveryNoticeAt)
 	var pTimeTime *time.Time
 	if source.Row != nil {
 		pTimeTime = source.Row.DiscardedAt
@@ -5092,6 +5095,81 @@ func (c *ConverterImpl) SendingDomainMailFromToResource(source messaging.MailFro
 	siteapiSendingDomainMailFrom.Status = c.MailFromStatusToResource(source.Status)
 	siteapiSendingDomainMailFrom.OnMxFailure = c.MxFailureBehaviorToResource(source.OnMXFailure)
 	return siteapiSendingDomainMailFrom
+}
+func (c *ConverterImpl) SendingDomainToDetail(source sendingdomains.Detail) site.SiteSendingDomainDetail {
+	var siteapiSiteSendingDomainDetail site.SiteSendingDomainDetail
+	var pInt64 *int64
+	if source.View.Domain != nil {
+		pInt64 = &source.View.Domain.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteSendingDomainDetail.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.View.Domain != nil {
+		pString = &source.View.Domain.Domain
+	}
+	if pString != nil {
+		siteapiSiteSendingDomainDetail.Domain = *pString
+	}
+	var pString2 *string
+	if source.View.Domain != nil {
+		pString2 = &source.View.Domain.DkimSelector
+	}
+	if pString2 != nil {
+		siteapiSiteSendingDomainDetail.DkimSelector = *pString2
+	}
+	var pEmailaddressAddress *emailaddress.Address
+	if source.View.Domain != nil {
+		pEmailaddressAddress = source.View.Domain.DefaultReplyTo
+	}
+	siteapiSiteSendingDomainDetail.DefaultReplyTo = nilAddress(pEmailaddressAddress)
+	siteapiSiteSendingDomainDetail.Verified = sendingDomainVerified(source.View.Domain)
+	var pTimeTime *time.Time
+	if source.View.Domain != nil {
+		pTimeTime = source.View.Domain.LastCheckedAt
+	}
+	siteapiSiteSendingDomainDetail.LastCheckedAt = nilTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.View.Domain != nil {
+		pTimeTime2 = source.View.Domain.VerifiedAt
+	}
+	siteapiSiteSendingDomainDetail.VerifiedAt = nilTimestamp(pTimeTime2)
+	siteapiSiteSendingDomainDetail.DkimRecord = c.DnsRecordToResource(source.View.Records.DKIM)
+	siteapiSiteSendingDomainDetail.Envelopes = c.SendingDomainEnvelopesToResource(source.View.Envelopes)
+	siteapiSiteSendingDomainDetail.DmarcRecord = c.DnsRecordToResource(source.View.Records.DMARC)
+	var pTimeTime3 *time.Time
+	if source.View.Domain != nil {
+		pTimeTime3 = source.View.Domain.DmarcCheckedAt
+	}
+	siteapiSiteSendingDomainDetail.DmarcCheckedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.View.Domain != nil {
+		pTimeTime4 = source.View.Domain.DmarcFoundAt
+	}
+	siteapiSiteSendingDomainDetail.DmarcFoundAt = nilTimestamp(pTimeTime4)
+	var pTimeTime5 *time.Time
+	if source.View.Domain != nil {
+		pTimeTime5 = source.View.Domain.VerificationLostAt
+	}
+	siteapiSiteSendingDomainDetail.VerificationLostAt = nilTimestamp(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.View.Domain != nil {
+		pTimeTime6 = source.View.Domain.DiscardedAt
+	}
+	siteapiSiteSendingDomainDetail.DiscardedAt = nilTimestamp(pTimeTime6)
+	var pTimeTime7 *time.Time
+	if source.View.Domain != nil {
+		pTimeTime7 = &source.View.Domain.CreatedAt
+	}
+	siteapiSiteSendingDomainDetail.CreatedAt = timestampOf(pTimeTime7)
+	var pTimeTime8 *time.Time
+	if source.View.Domain != nil {
+		pTimeTime8 = &source.View.Domain.UpdatedAt
+	}
+	siteapiSiteSendingDomainDetail.UpdatedAt = timestampOf(pTimeTime8)
+	siteapiSiteSendingDomainDetail.RecommendSeparateMarketingDomain = source.RecommendSeparateMarketingDomain
+	return siteapiSiteSendingDomainDetail
 }
 func (c *ConverterImpl) SendingDomainToResource(source sendingdomains.View) site.SendingDomainResource {
 	var siteapiSendingDomainResource site.SendingDomainResource
@@ -6732,17 +6810,22 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 		pTimeTime2 = source.Summary.Workspace.SecondFactorRequiredAt
 	}
 	siteapiSiteWorkspaceResource.SecondFactorRequiredAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Summary.Workspace != nil {
+		pTimeTime3 = source.Summary.Workspace.MarketingEmailArmedAt
+	}
+	siteapiSiteWorkspaceResource.MarketingEmailArmedAt = nilTimestamp(pTimeTime3)
 	siteapiSiteWorkspaceResource.SecondFactorGraceEndsAt = nilTimestamp(source.SecondFactorGraceEndsAt)
 	siteapiSiteWorkspaceResource.SecondFactorWithheld = source.SecondFactorWithheld
 	siteapiSiteWorkspaceResource.SecondFactorRequirementGraceEndsAt = nilTimestamp(source.Summary.SecondFactorRequirementGraceEndsAt)
 	siteapiSiteWorkspaceResource.SendCap = nilSendCap(c, source.Summary.SendCap)
 	siteapiSiteWorkspaceResource.AccountLinkAvailable = accountLinkAvailable(source.Membership, context)
 	siteapiSiteWorkspaceResource.ImageUploadAvailable = imageUploadAvailable(context)
-	var pTimeTime3 *time.Time
+	var pTimeTime4 *time.Time
 	if source.Summary.Workspace != nil {
-		pTimeTime3 = &source.Summary.Workspace.CreatedAt
+		pTimeTime4 = &source.Summary.Workspace.CreatedAt
 	}
-	siteapiSiteWorkspaceResource.CreatedAt = timestampOf(pTimeTime3)
+	siteapiSiteWorkspaceResource.CreatedAt = timestampOf(pTimeTime4)
 	var pInt642 *int64
 	if source.Summary.Workspace != nil {
 		pInt642 = &source.Summary.Workspace.Revision

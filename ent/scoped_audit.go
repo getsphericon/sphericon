@@ -1058,6 +1058,7 @@ func (e *Workspace) auditFields() map[string]any {
 		"link_identity_enabled":       e.LinkIdentityEnabled,
 		"link_identity_hosts":         e.LinkIdentityHosts,
 		"second_factor_required_at":   derefAudit(e.SecondFactorRequiredAt),
+		"marketing_email_armed_at":    derefAudit(e.MarketingEmailArmedAt),
 		"erased_at":                   derefAudit(e.ErasedAt),
 		"suspended_at":                derefAudit(e.SuspendedAt),
 		"suspended_by_kind":           derefAudit(e.SuspendedByKind),

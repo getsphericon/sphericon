@@ -83,3 +83,22 @@ func TestPublishOfAnEmailStepNeedsNoConsentStatementUnderConfirmedOptIn(t *testi
 
 	require.NotErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
 }
+
+func TestPublishingOrActivatingEmailUnderConfirmedOptInLocksTheRequirement(t *testing.T) {
+	for name, id := range map[string]int64{
+		"publish draft":         fixtures.AutomationUnstatedConfirmingWinBackID,
+		"activate live version": fixtures.AutomationUnstatedConfirmingInactiveID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+
+			err := publishWinBack(t, env, fixtures.UnstatedConfirmingID, id)
+			require.NoError(t, err)
+
+			ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.UnstatedConfirmingID))
+			require.NoError(t, err)
+			require.NotNil(t, ws.MarketingEmailArmedAt)
+			assert.Equal(t, ws.MarketingEmailArmedAt, ws.SecondFactorRequiredAt)
+		})
+	}
+}

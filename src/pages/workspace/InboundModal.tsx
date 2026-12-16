@@ -28,6 +28,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useIntegrationGone } from './integrationGone.ts'
 
@@ -109,6 +110,7 @@ function InboundForm({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  const { formatDateTime } = useFormat()
   const confirm = useConfirmation()
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
@@ -392,6 +394,15 @@ function InboundForm({
             </Button>
           </Group>
         </Stack>
+        {data.channel !== 'telegram' && (
+          <Text size="sm">
+            {data.lastDeliveryNoticeAt
+              ? t(($) => $.settings.integrations.inbound.lastDeliveryNotice, {
+                  at: formatDateTime(data.lastDeliveryNoticeAt),
+                })
+              : t(($) => $.settings.integrations.inbound.noDeliveryNotice)}
+          </Text>
+        )}
         {retiring.length > 0 ? (
           <Alert
             color="yellow"

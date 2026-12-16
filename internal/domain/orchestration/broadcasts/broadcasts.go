@@ -516,7 +516,10 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id, revision int64, t
 		if at != nil {
 			opts = &river.InsertOpts{ScheduledAt: *at}
 		}
-		return q.Enqueue(ctx, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: id, ScheduledAt: at}, opts)
+		if err := q.Enqueue(ctx, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: id, ScheduledAt: at}, opts); err != nil {
+			return err
+		}
+		return m.out.RecordMarketingArmedIn(ctx, wl, claimed.Channel)
 	})
 	if err != nil {
 		return nil, err

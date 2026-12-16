@@ -34,6 +34,11 @@ func (IntegrationProviderState) Fields() []ent.Field {
 		field.Int64("integration_id").
 			Unique().
 			Immutable(),
+		// Receipt time of the most recent accepted Delivery notice for this Integration (ADR 0284).
+		field.Time("last_delivery_notice_at").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
 		// Provider-reported quota (ADR 0023): what SES GetSendQuota last said, folded into
 		// the effective ceiling by the minimum rule. Nil means the provider reported none.
 		field.Int("provider_max_per_second").

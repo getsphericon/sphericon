@@ -202,6 +202,11 @@ func SecondFactorRequiredAt(v time.Time) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldSecondFactorRequiredAt, v))
 }
 
+// MarketingEmailArmedAt applies equality check predicate on the "marketing_email_armed_at" field. It's identical to MarketingEmailArmedAtEQ.
+func MarketingEmailArmedAt(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldMarketingEmailArmedAt, v))
+}
+
 // ErasedAt applies equality check predicate on the "erased_at" field. It's identical to ErasedAtEQ.
 func ErasedAt(v time.Time) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldErasedAt, v))
@@ -1919,6 +1924,56 @@ func SecondFactorRequiredAtIsNil() predicate.Workspace {
 // SecondFactorRequiredAtNotNil applies the NotNil predicate on the "second_factor_required_at" field.
 func SecondFactorRequiredAtNotNil() predicate.Workspace {
 	return predicate.Workspace(sql.FieldNotNull(FieldSecondFactorRequiredAt))
+}
+
+// MarketingEmailArmedAtEQ applies the EQ predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtEQ(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldMarketingEmailArmedAt, v))
+}
+
+// MarketingEmailArmedAtNEQ applies the NEQ predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtNEQ(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldMarketingEmailArmedAt, v))
+}
+
+// MarketingEmailArmedAtIn applies the In predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtIn(vs ...time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldMarketingEmailArmedAt, vs...))
+}
+
+// MarketingEmailArmedAtNotIn applies the NotIn predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtNotIn(vs ...time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldMarketingEmailArmedAt, vs...))
+}
+
+// MarketingEmailArmedAtGT applies the GT predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtGT(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldMarketingEmailArmedAt, v))
+}
+
+// MarketingEmailArmedAtGTE applies the GTE predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtGTE(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldMarketingEmailArmedAt, v))
+}
+
+// MarketingEmailArmedAtLT applies the LT predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtLT(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldMarketingEmailArmedAt, v))
+}
+
+// MarketingEmailArmedAtLTE applies the LTE predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtLTE(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldMarketingEmailArmedAt, v))
+}
+
+// MarketingEmailArmedAtIsNil applies the IsNil predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldMarketingEmailArmedAt))
+}
+
+// MarketingEmailArmedAtNotNil applies the NotNil predicate on the "marketing_email_armed_at" field.
+func MarketingEmailArmedAtNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldMarketingEmailArmedAt))
 }
 
 // ErasedAtEQ applies the EQ predicate on the "erased_at" field.

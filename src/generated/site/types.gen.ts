@@ -234,6 +234,7 @@ export const AttentionKind = {
   WEBHOOK_DISABLED: 'webhookDisabled',
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
+  INTEGRATION_SILENT_INGEST_HOOK: 'integrationSilentIngestHook',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
   CONSENT_STATEMENT_MISSING: 'consentStatementMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
@@ -341,6 +342,7 @@ export const AuditAction = {
   USER_RECOVERY_CODE_USE: 'user.recovery_code_use',
   WORKSPACE_CREATE: 'workspace.create',
   WORKSPACE_UPDATE: 'workspace.update',
+  WORKSPACE_MARKETING_EMAIL_ARMED: 'workspace.marketing_email_armed',
   WORKSPACE_DELETE: 'workspace.delete',
   WORKSPACE_RESTORE: 'workspace.restore',
   WORKSPACE_SUSPEND: 'workspace.suspend',
@@ -14498,6 +14500,10 @@ export type SiteIntegrationResource = {
    */
   hookUrl: string;
   /**
+   * When the latest accepted Delivery notice arrived. The value is null until the first notice.
+   */
+  lastDeliveryNoticeAt: Timestamp | null;
+  /**
    * When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks (a Telegram bot's webhook is removed, so Telegram sends it none).
    */
   discardedAt: Timestamp | null;
@@ -15755,6 +15761,10 @@ export type SiteRequireSecondFactorInput = {
    */
   secondFactorRequiredAt?: unknown;
   /**
+   * The resource's `marketingEmailArmedAt` as read: taken and ignored
+   */
+  marketingEmailArmedAt?: unknown;
+  /**
    * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
    */
   secondFactorGraceEndsAt?: unknown;
@@ -16479,6 +16489,10 @@ export type SiteSaveIntegrationCredentialsInput = {
    */
   hookUrl?: unknown;
   /**
+   * The resource's `lastDeliveryNoticeAt` as read: taken and ignored
+   */
+  lastDeliveryNoticeAt?: unknown;
+  /**
    * The resource's `discardedAt` as read: taken and ignored
    */
   discardedAt?: unknown;
@@ -16686,6 +16700,84 @@ export type SiteSegmentResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+};
+
+/**
+ * A Sending domain and guidance based on its recent email traffic.
+ */
+export type SiteSendingDomainDetail = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * The authenticated domain, e.g. "mail.acme.com"
+   */
+  domain: string;
+  /**
+   * DKIM selector; the record host is "<selector>._domainkey.<domain>"
+   */
+  dkimSelector: string;
+  /**
+   * The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification.
+   */
+  defaultReplyTo: EmailAddress | null;
+  /**
+   * Whether the domain is verified now: its DNS record was found
+   */
+  verified: boolean;
+  /**
+   * When the DNS record was most recently checked (null = never)
+   */
+  lastCheckedAt: Timestamp | null;
+  /**
+   * When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)
+   */
+  verifiedAt: Timestamp | null;
+  /**
+   * The required DKIM TXT record
+   */
+  dkimRecord: DnsRecord;
+  /**
+   * The envelope of each email Integration of the Workspace, the Test inbox excepted, in the order
+   * of their ids (ADR 0184). SPF is checked on the envelope, not on the Sending domain, so the
+   * domain has no SPF record of its own; it never gates sending.
+   */
+  envelopes: Array<SendingDomainEnvelope>;
+  /**
+   * The suggested DMARC TXT record (advisory bulk-readiness signal)
+   */
+  dmarcRecord: DnsRecord;
+  /**
+   * When a DMARC lookup of the domain most recently answered, the record found or not (null = none has)
+   */
+  dmarcCheckedAt: Timestamp | null;
+  /**
+   * When a lookup first found a DMARC record published for the domain, at the domain or a parent
+   * of it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).
+   * The domain is bulk-ready while it is set (ADR 0012); it never gates sending.
+   */
+  dmarcFoundAt: Timestamp | null;
+  /**
+   * When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)
+   */
+  verificationLostAt: Timestamp | null;
+  /**
+   * When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
+   */
+  discardedAt: Timestamp | null;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+  /**
+   * Whether to recommend a separate domain for marketing (ADR 0280): more than 50,000 emails sent in the last 30 days, including both marketing and Transactional email.
+   */
+  recommendSeparateMarketingDomain: boolean;
 };
 
 /**
@@ -17130,6 +17222,10 @@ export type SiteSetConfirmedOptInInput = {
    */
   secondFactorRequiredAt?: unknown;
   /**
+   * The resource's `marketingEmailArmedAt` as read: taken and ignored
+   */
+  marketingEmailArmedAt?: unknown;
+  /**
    * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
    */
   secondFactorGraceEndsAt?: unknown;
@@ -17280,6 +17376,10 @@ export type SiteSetEngagementTrackingDefaultInput = {
    */
   secondFactorRequiredAt?: unknown;
   /**
+   * The resource's `marketingEmailArmedAt` as read: taken and ignored
+   */
+  marketingEmailArmedAt?: unknown;
+  /**
    * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
    */
   secondFactorGraceEndsAt?: unknown;
@@ -17416,6 +17516,10 @@ export type SiteSetLinkIdentityInput = {
    * The resource's `secondFactorRequiredAt` as read: taken and ignored
    */
   secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `marketingEmailArmedAt` as read: taken and ignored
+   */
+  marketingEmailArmedAt?: unknown;
   /**
    * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
    */
@@ -19127,6 +19231,10 @@ export type SiteUpdateIntegrationInput = {
    */
   hookUrl?: unknown;
   /**
+   * The resource's `lastDeliveryNoticeAt` as read: taken and ignored
+   */
+  lastDeliveryNoticeAt?: unknown;
+  /**
    * The resource's `discardedAt` as read: taken and ignored
    */
   discardedAt?: unknown;
@@ -19789,6 +19897,10 @@ export type SiteUpdateWorkspaceInput = {
    */
   secondFactorRequiredAt?: unknown;
   /**
+   * The resource's `marketingEmailArmedAt` as read: taken and ignored
+   */
+  marketingEmailArmedAt?: unknown;
+  /**
    * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
    */
   secondFactorGraceEndsAt?: unknown;
@@ -20131,6 +20243,11 @@ export type SiteWorkspaceResource = {
    */
   secondFactorRequiredAt: Timestamp | null;
   /**
+   * When arming marketing email locked this Workspace's Two-factor requirement (ADR 0281).
+   * Null while the Workspace can switch the requirement off.
+   */
+  marketingEmailArmedAt: Timestamp | null;
+  /**
    * When the authenticated User's grace under the Two-factor requirement ends:
    * 7 days after the later of the requirement's start and their Membership's
    * creation. Absent without a requirement or once the User has a Second factor.
@@ -20277,6 +20394,10 @@ export type SiteWorkspaceTimezoneInput = {
    * The resource's `secondFactorRequiredAt` as read: taken and ignored
    */
   secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `marketingEmailArmedAt` as read: taken and ignored
+   */
+  marketingEmailArmedAt?: unknown;
   /**
    * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
    */
@@ -32014,7 +32135,7 @@ export type SiteSendingDomainsGetResponses = {
   /**
    * The request has succeeded.
    */
-  200: SendingDomainResource;
+  200: SiteSendingDomainDetail;
 };
 
 export type SiteSendingDomainsGetResponse = SiteSendingDomainsGetResponses[keyof SiteSendingDomainsGetResponses];

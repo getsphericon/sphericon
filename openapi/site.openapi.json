@@ -16179,7 +16179,7 @@
       },
       "delete": {
         "operationId": "SiteWorkspaces_liftSecondFactorRequirement",
-        "description": "Switch the Two-factor requirement off (owner and admin only). It is the one operation a\nUser withheld by the requirement may still perform in the Workspace, so an Owner or Admin\nwithout a Second factor is never locked out of lifting it (ADR 0020). A change is recorded\nas an Audit entry.",
+        "description": "Switch the Two-factor requirement off (owner and admin only). It is the one operation a\nUser withheld by the requirement may still perform in the Workspace, so an Owner or Admin\nwithout a Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email\nlocked the requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -17264,7 +17264,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SendingDomainResource"
+                  "$ref": "#/components/schemas/SiteSendingDomainDetail"
                 }
               }
             }
@@ -21361,6 +21361,7 @@
           "webhookDisabled",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
+          "integrationSilentIngestHook",
           "postalAddressMissing",
           "consentStatementMissing",
           "notifyCapReached",
@@ -21480,6 +21481,7 @@
           "user.recovery_code_use",
           "workspace.create",
           "workspace.update",
+          "workspace.marketing_email_armed",
           "workspace.delete",
           "workspace.restore",
           "workspace.suspend",
@@ -41562,6 +41564,7 @@
           "inbound",
           "inboundAdapters",
           "hookUrl",
+          "lastDeliveryNoticeAt",
           "discardedAt",
           "revision",
           "createdAt",
@@ -41645,6 +41648,17 @@
           "hookUrl": {
             "type": "string",
             "description": "Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is an address, not the authentication (the adapter's signature or secret is)"
+          },
+          "lastDeliveryNoticeAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the latest accepted Delivery notice arrived. The value is null until the first notice."
           },
           "discardedAt": {
             "anyOf": [
@@ -43142,6 +43156,9 @@
           "secondFactorRequiredAt": {
             "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
           },
+          "marketingEmailArmedAt": {
+            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
+          },
           "secondFactorGraceEndsAt": {
             "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
           },
@@ -44164,6 +44181,9 @@
           "hookUrl": {
             "description": "The resource's `hookUrl` as read: taken and ignored"
           },
+          "lastDeliveryNoticeAt": {
+            "description": "The resource's `lastDeliveryNoticeAt` as read: taken and ignored"
+          },
           "discardedAt": {
             "description": "The resource's `discardedAt` as read: taken and ignored"
           },
@@ -44425,6 +44445,151 @@
           }
         },
         "description": "Segment resource used by the site UI"
+      },
+      "SiteSendingDomainDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "dkimSelector",
+          "defaultReplyTo",
+          "verified",
+          "lastCheckedAt",
+          "verifiedAt",
+          "dkimRecord",
+          "envelopes",
+          "dmarcRecord",
+          "dmarcCheckedAt",
+          "dmarcFoundAt",
+          "verificationLostAt",
+          "discardedAt",
+          "createdAt",
+          "updatedAt",
+          "recommendSeparateMarketingDomain"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "domain": {
+            "type": "string",
+            "description": "The authenticated domain, e.g. \"mail.acme.com\""
+          },
+          "dkimSelector": {
+            "type": "string",
+            "description": "DKIM selector; the record host is \"<selector>._domainkey.<domain>\""
+          },
+          "defaultReplyTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The default `Reply-To` every email from the domain carries unless the message names its own; null = none (ADR 0257). Changing it does not touch verification."
+          },
+          "verified": {
+            "type": "boolean",
+            "description": "Whether the domain is verified now: its DNS record was found"
+          },
+          "lastCheckedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the DNS record was most recently checked (null = never)"
+          },
+          "verifiedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the domain most recently became verified (null = it has not been, or the resource has dropped the moment)"
+          },
+          "dkimRecord": {
+            "$ref": "#/components/schemas/DnsRecord",
+            "description": "The required DKIM TXT record"
+          },
+          "envelopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendingDomainEnvelope"
+            },
+            "description": "The envelope of each email Integration of the Workspace, the Test inbox excepted, in the order\nof their ids (ADR 0184). SPF is checked on the envelope, not on the Sending domain, so the\ndomain has no SPF record of its own; it never gates sending."
+          },
+          "dmarcRecord": {
+            "$ref": "#/components/schemas/DnsRecord",
+            "description": "The suggested DMARC TXT record (advisory bulk-readiness signal)"
+          },
+          "dmarcCheckedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a DMARC lookup of the domain most recently answered, the record found or not (null = none has)"
+          },
+          "dmarcFoundAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a lookup first found a DMARC record published for the domain, at the domain or a parent\nof it (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered).\nThe domain is bulk-ready while it is set (ADR 0012); it never gates sending."
+          },
+          "verificationLostAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or verified again since)"
+          },
+          "discardedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer listed, is read-only, is never checked again and cannot be restored, but stays readable by id."
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "recommendSeparateMarketingDomain": {
+            "type": "boolean",
+            "description": "Whether to recommend a separate domain for marketing (ADR 0280): more than 50,000 emails sent in the last 30 days, including both marketing and Transactional email."
+          }
+        },
+        "description": "A Sending domain and guidance based on its recent email traffic."
       },
       "SiteSendingDomainRates": {
         "type": "object",
@@ -44968,6 +45133,9 @@
           "secondFactorRequiredAt": {
             "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
           },
+          "marketingEmailArmedAt": {
+            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
+          },
           "secondFactorGraceEndsAt": {
             "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
           },
@@ -45088,6 +45256,9 @@
           "secondFactorRequiredAt": {
             "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
           },
+          "marketingEmailArmedAt": {
+            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
+          },
           "secondFactorGraceEndsAt": {
             "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
           },
@@ -45197,6 +45368,9 @@
           },
           "secondFactorRequiredAt": {
             "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "marketingEmailArmedAt": {
+            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
           },
           "secondFactorGraceEndsAt": {
             "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
@@ -47492,6 +47666,9 @@
           "hookUrl": {
             "description": "The resource's `hookUrl` as read: taken and ignored"
           },
+          "lastDeliveryNoticeAt": {
+            "description": "The resource's `lastDeliveryNoticeAt` as read: taken and ignored"
+          },
           "discardedAt": {
             "description": "The resource's `discardedAt` as read: taken and ignored"
           },
@@ -48141,6 +48318,9 @@
           "secondFactorRequiredAt": {
             "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
           },
+          "marketingEmailArmedAt": {
+            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
+          },
           "secondFactorGraceEndsAt": {
             "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
           },
@@ -48427,6 +48607,7 @@
           "smsMaxLength",
           "holds",
           "secondFactorRequiredAt",
+          "marketingEmailArmedAt",
           "secondFactorGraceEndsAt",
           "secondFactorWithheld",
           "secondFactorRequirementGraceEndsAt",
@@ -48585,6 +48766,17 @@
             ],
             "description": "When an Owner or Admin switched on the Two-factor requirement (ADR 0020);\nnull while every member may work without a Second factor."
           },
+          "marketingEmailArmedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When arming marketing email locked this Workspace's Two-factor requirement (ADR 0281).\nNull while the Workspace can switch the requirement off."
+          },
           "secondFactorGraceEndsAt": {
             "anyOf": [
               {
@@ -48717,6 +48909,9 @@
           },
           "secondFactorRequiredAt": {
             "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "marketingEmailArmedAt": {
+            "description": "The resource's `marketingEmailArmedAt` as read: taken and ignored"
           },
           "secondFactorGraceEndsAt": {
             "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"

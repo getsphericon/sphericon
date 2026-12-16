@@ -2,6 +2,7 @@ package integrations
 
 import (
 	"encoding/json"
+	"fmt"
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -46,6 +47,18 @@ func (m *Module) InboundSettings(row *ent.Integration) (inbound.Settings, error)
 		raw = plaintext
 	}
 	return inbound.Decode(*row.InboundAdapter, row.InboundForm, raw)
+}
+
+// InboundReporting is what the Integration's configured source reports (ADR 0232).
+func (m *Module) InboundReporting(row *ent.Integration) (inbound.Reporting, error) {
+	settings, err := m.InboundSettings(row)
+	if err != nil {
+		return inbound.Reporting{}, fmt.Errorf("read the inbound settings of integration %d: %w", row.ID, err)
+	}
+	if settings == nil {
+		return inbound.Reporting{}, nil
+	}
+	return m.adapters.Reporting(settings)
 }
 
 // inboundView reads the adapter side of a row: nil when it names no adapter.

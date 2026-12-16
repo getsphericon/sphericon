@@ -1497,6 +1497,7 @@ const (
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
+	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionKindConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
@@ -1524,6 +1525,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindWebhookDisabled,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
+		AttentionKindIntegrationSilentIngestHook,
 		AttentionKindPostalAddressMissing,
 		AttentionKindConsentStatementMissing,
 		AttentionKindNotifyCapReached,
@@ -1568,6 +1570,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
 	case AttentionKindIntegrationNoInboundAdapter:
+		return []byte(s), nil
+	case AttentionKindIntegrationSilentIngestHook:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
@@ -1637,6 +1641,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindIntegrationNoInboundAdapter:
 		*s = AttentionKindIntegrationNoInboundAdapter
+		return nil
+	case AttentionKindIntegrationSilentIngestHook:
+		*s = AttentionKindIntegrationSilentIngestHook
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
@@ -2453,114 +2460,115 @@ func NewPresenceTestAttributeTestSum(v PresenceTest) AttributeTestSum {
 type AuditAction string
 
 const (
-	AuditActionMembershipUpdate            AuditAction = "membership.update"
-	AuditActionMembershipDelete            AuditAction = "membership.delete"
-	AuditActionMembershipDomainJoin        AuditAction = "membership.domain_join"
-	AuditActionInvitationCreate            AuditAction = "invitation.create"
-	AuditActionInvitationAccept            AuditAction = "invitation.accept"
-	AuditActionInvitationRevoke            AuditAction = "invitation.revoke"
-	AuditActionUserLogin                   AuditAction = "user.login"
-	AuditActionUserIdentityLink            AuditAction = "user.identity_link"
-	AuditActionUserIdentityUnlink          AuditAction = "user.identity_unlink"
-	AuditActionUserEmailVerify             AuditAction = "user.email_verify"
-	AuditActionUserPasswordChange          AuditAction = "user.password_change"
-	AuditActionUserSignOutEverywhere       AuditAction = "user.sign_out_everywhere"
-	AuditActionUserSecondFactorEnroll      AuditAction = "user.second_factor_enroll"
-	AuditActionUserSecondFactorDisable     AuditAction = "user.second_factor_disable"
-	AuditActionUserSecondFactorReset       AuditAction = "user.second_factor_reset"
-	AuditActionUserRecoveryCodesRegenerate AuditAction = "user.recovery_codes_regenerate"
-	AuditActionUserRecoveryCodeUse         AuditAction = "user.recovery_code_use"
-	AuditActionWorkspaceCreate             AuditAction = "workspace.create"
-	AuditActionWorkspaceUpdate             AuditAction = "workspace.update"
-	AuditActionWorkspaceDelete             AuditAction = "workspace.delete"
-	AuditActionWorkspaceRestore            AuditAction = "workspace.restore"
-	AuditActionWorkspaceSuspend            AuditAction = "workspace.suspend"
-	AuditActionWorkspaceUnsuspend          AuditAction = "workspace.unsuspend"
-	AuditActionWorkspaceAbuseExempt        AuditAction = "workspace.abuse_exempt"
-	AuditActionWorkspaceAbuseUnexempt      AuditAction = "workspace.abuse_unexempt"
-	AuditActionWorkspaceSendCapChange      AuditAction = "workspace.send_cap_change"
-	AuditActionWorkspaceSendingRulesChange AuditAction = "workspace.sending_rules_change"
-	AuditActionWorkspaceControlGroupChange AuditAction = "workspace.control_group_change"
-	AuditActionContactImport               AuditAction = "contact.import"
-	AuditActionSegmentErasure              AuditAction = "segment.erasure"
-	AuditActionContactExport               AuditAction = "contact.export"
-	AuditActionUnsubscribeLift             AuditAction = "unsubscribe.lift"
-	AuditActionAuditLogExport              AuditAction = "audit_log.export"
-	AuditActionWebhookEndpointTest         AuditAction = "webhook_endpoint.test"
-	AuditActionAPITokenCreate              AuditAction = "api_token.create"
-	AuditActionAPITokenUpdate              AuditAction = "api_token.update"
-	AuditActionAPITokenDelete              AuditAction = "api_token.delete"
-	AuditActionEventSourceCreate           AuditAction = "event_source.create"
-	AuditActionEventSourceUpdate           AuditAction = "event_source.update"
-	AuditActionEventSourceDelete           AuditAction = "event_source.delete"
-	AuditActionAutomationCreate            AuditAction = "automation.create"
-	AuditActionAutomationUpdate            AuditAction = "automation.update"
-	AuditActionAutomationDelete            AuditAction = "automation.delete"
-	AuditActionAutomationArchive           AuditAction = "automation.archive"
-	AuditActionAutomationUnarchive         AuditAction = "automation.unarchive"
-	AuditActionAutomationPublish           AuditAction = "automation.publish"
-	AuditActionAutomationRevert            AuditAction = "automation.revert"
-	AuditActionAutomationDeactivate        AuditAction = "automation.deactivate"
-	AuditActionBrandKitCreate              AuditAction = "brand_kit.create"
-	AuditActionBrandKitUpdate              AuditAction = "brand_kit.update"
-	AuditActionBrandKitDelete              AuditAction = "brand_kit.delete"
-	AuditActionBroadcastCreate             AuditAction = "broadcast.create"
-	AuditActionBroadcastUpdate             AuditAction = "broadcast.update"
-	AuditActionBroadcastDelete             AuditAction = "broadcast.delete"
-	AuditActionBroadcastArchive            AuditAction = "broadcast.archive"
-	AuditActionBroadcastUnarchive          AuditAction = "broadcast.unarchive"
-	AuditActionContactCreate               AuditAction = "contact.create"
-	AuditActionContactUpdate               AuditAction = "contact.update"
-	AuditActionContactDelete               AuditAction = "contact.delete"
-	AuditActionCustomFieldCreate           AuditAction = "custom_field.create"
-	AuditActionCustomFieldUpdate           AuditAction = "custom_field.update"
-	AuditActionCustomFieldDelete           AuditAction = "custom_field.delete"
-	AuditActionTemplateCreate              AuditAction = "template.create"
-	AuditActionTemplateUpdate              AuditAction = "template.update"
-	AuditActionTemplateDelete              AuditAction = "template.delete"
-	AuditActionHoldCreate                  AuditAction = "hold.create"
-	AuditActionHoldUpdate                  AuditAction = "hold.update"
-	AuditActionHoldDelete                  AuditAction = "hold.delete"
-	AuditActionIdentitySecretCreate        AuditAction = "identity_secret.create"
-	AuditActionIdentitySecretUpdate        AuditAction = "identity_secret.update"
-	AuditActionIdentitySecretDelete        AuditAction = "identity_secret.delete"
-	AuditActionIntegrationCreate           AuditAction = "integration.create"
-	AuditActionIntegrationUpdate           AuditAction = "integration.update"
-	AuditActionIntegrationDelete           AuditAction = "integration.delete"
-	AuditActionIntegrationDiscard          AuditAction = "integration.discard"
-	AuditActionJoinDomainCreate            AuditAction = "join_domain.create"
-	AuditActionJoinDomainUpdate            AuditAction = "join_domain.update"
-	AuditActionJoinDomainDelete            AuditAction = "join_domain.delete"
-	AuditActionRuleCreate                  AuditAction = "rule.create"
-	AuditActionRuleUpdate                  AuditAction = "rule.update"
-	AuditActionRuleDelete                  AuditAction = "rule.delete"
-	AuditActionRuleDiscard                 AuditAction = "rule.discard"
-	AuditActionRulePublish                 AuditAction = "rule.publish"
-	AuditActionRuleRevert                  AuditAction = "rule.revert"
-	AuditActionRuleDeactivate              AuditAction = "rule.deactivate"
-	AuditActionSegmentCreate               AuditAction = "segment.create"
-	AuditActionSegmentUpdate               AuditAction = "segment.update"
-	AuditActionSegmentDelete               AuditAction = "segment.delete"
-	AuditActionSegmentArchive              AuditAction = "segment.archive"
-	AuditActionSegmentUnarchive            AuditAction = "segment.unarchive"
-	AuditActionSendingDomainCreate         AuditAction = "sending_domain.create"
-	AuditActionSendingDomainUpdate         AuditAction = "sending_domain.update"
-	AuditActionSendingDomainDelete         AuditAction = "sending_domain.delete"
-	AuditActionSendingDomainDiscard        AuditAction = "sending_domain.discard"
-	AuditActionTagCreate                   AuditAction = "tag.create"
-	AuditActionTagUpdate                   AuditAction = "tag.update"
-	AuditActionTagDelete                   AuditAction = "tag.delete"
-	AuditActionTopicCreate                 AuditAction = "topic.create"
-	AuditActionTopicUpdate                 AuditAction = "topic.update"
-	AuditActionTopicDelete                 AuditAction = "topic.delete"
-	AuditActionTopicArchive                AuditAction = "topic.archive"
-	AuditActionTopicUnarchive              AuditAction = "topic.unarchive"
-	AuditActionTrackingDomainCreate        AuditAction = "tracking_domain.create"
-	AuditActionTrackingDomainUpdate        AuditAction = "tracking_domain.update"
-	AuditActionTrackingDomainDelete        AuditAction = "tracking_domain.delete"
-	AuditActionWebhookEndpointCreate       AuditAction = "webhook_endpoint.create"
-	AuditActionWebhookEndpointUpdate       AuditAction = "webhook_endpoint.update"
-	AuditActionWebhookEndpointDelete       AuditAction = "webhook_endpoint.delete"
+	AuditActionMembershipUpdate             AuditAction = "membership.update"
+	AuditActionMembershipDelete             AuditAction = "membership.delete"
+	AuditActionMembershipDomainJoin         AuditAction = "membership.domain_join"
+	AuditActionInvitationCreate             AuditAction = "invitation.create"
+	AuditActionInvitationAccept             AuditAction = "invitation.accept"
+	AuditActionInvitationRevoke             AuditAction = "invitation.revoke"
+	AuditActionUserLogin                    AuditAction = "user.login"
+	AuditActionUserIdentityLink             AuditAction = "user.identity_link"
+	AuditActionUserIdentityUnlink           AuditAction = "user.identity_unlink"
+	AuditActionUserEmailVerify              AuditAction = "user.email_verify"
+	AuditActionUserPasswordChange           AuditAction = "user.password_change"
+	AuditActionUserSignOutEverywhere        AuditAction = "user.sign_out_everywhere"
+	AuditActionUserSecondFactorEnroll       AuditAction = "user.second_factor_enroll"
+	AuditActionUserSecondFactorDisable      AuditAction = "user.second_factor_disable"
+	AuditActionUserSecondFactorReset        AuditAction = "user.second_factor_reset"
+	AuditActionUserRecoveryCodesRegenerate  AuditAction = "user.recovery_codes_regenerate"
+	AuditActionUserRecoveryCodeUse          AuditAction = "user.recovery_code_use"
+	AuditActionWorkspaceCreate              AuditAction = "workspace.create"
+	AuditActionWorkspaceUpdate              AuditAction = "workspace.update"
+	AuditActionWorkspaceMarketingEmailArmed AuditAction = "workspace.marketing_email_armed"
+	AuditActionWorkspaceDelete              AuditAction = "workspace.delete"
+	AuditActionWorkspaceRestore             AuditAction = "workspace.restore"
+	AuditActionWorkspaceSuspend             AuditAction = "workspace.suspend"
+	AuditActionWorkspaceUnsuspend           AuditAction = "workspace.unsuspend"
+	AuditActionWorkspaceAbuseExempt         AuditAction = "workspace.abuse_exempt"
+	AuditActionWorkspaceAbuseUnexempt       AuditAction = "workspace.abuse_unexempt"
+	AuditActionWorkspaceSendCapChange       AuditAction = "workspace.send_cap_change"
+	AuditActionWorkspaceSendingRulesChange  AuditAction = "workspace.sending_rules_change"
+	AuditActionWorkspaceControlGroupChange  AuditAction = "workspace.control_group_change"
+	AuditActionContactImport                AuditAction = "contact.import"
+	AuditActionSegmentErasure               AuditAction = "segment.erasure"
+	AuditActionContactExport                AuditAction = "contact.export"
+	AuditActionUnsubscribeLift              AuditAction = "unsubscribe.lift"
+	AuditActionAuditLogExport               AuditAction = "audit_log.export"
+	AuditActionWebhookEndpointTest          AuditAction = "webhook_endpoint.test"
+	AuditActionAPITokenCreate               AuditAction = "api_token.create"
+	AuditActionAPITokenUpdate               AuditAction = "api_token.update"
+	AuditActionAPITokenDelete               AuditAction = "api_token.delete"
+	AuditActionEventSourceCreate            AuditAction = "event_source.create"
+	AuditActionEventSourceUpdate            AuditAction = "event_source.update"
+	AuditActionEventSourceDelete            AuditAction = "event_source.delete"
+	AuditActionAutomationCreate             AuditAction = "automation.create"
+	AuditActionAutomationUpdate             AuditAction = "automation.update"
+	AuditActionAutomationDelete             AuditAction = "automation.delete"
+	AuditActionAutomationArchive            AuditAction = "automation.archive"
+	AuditActionAutomationUnarchive          AuditAction = "automation.unarchive"
+	AuditActionAutomationPublish            AuditAction = "automation.publish"
+	AuditActionAutomationRevert             AuditAction = "automation.revert"
+	AuditActionAutomationDeactivate         AuditAction = "automation.deactivate"
+	AuditActionBrandKitCreate               AuditAction = "brand_kit.create"
+	AuditActionBrandKitUpdate               AuditAction = "brand_kit.update"
+	AuditActionBrandKitDelete               AuditAction = "brand_kit.delete"
+	AuditActionBroadcastCreate              AuditAction = "broadcast.create"
+	AuditActionBroadcastUpdate              AuditAction = "broadcast.update"
+	AuditActionBroadcastDelete              AuditAction = "broadcast.delete"
+	AuditActionBroadcastArchive             AuditAction = "broadcast.archive"
+	AuditActionBroadcastUnarchive           AuditAction = "broadcast.unarchive"
+	AuditActionContactCreate                AuditAction = "contact.create"
+	AuditActionContactUpdate                AuditAction = "contact.update"
+	AuditActionContactDelete                AuditAction = "contact.delete"
+	AuditActionCustomFieldCreate            AuditAction = "custom_field.create"
+	AuditActionCustomFieldUpdate            AuditAction = "custom_field.update"
+	AuditActionCustomFieldDelete            AuditAction = "custom_field.delete"
+	AuditActionTemplateCreate               AuditAction = "template.create"
+	AuditActionTemplateUpdate               AuditAction = "template.update"
+	AuditActionTemplateDelete               AuditAction = "template.delete"
+	AuditActionHoldCreate                   AuditAction = "hold.create"
+	AuditActionHoldUpdate                   AuditAction = "hold.update"
+	AuditActionHoldDelete                   AuditAction = "hold.delete"
+	AuditActionIdentitySecretCreate         AuditAction = "identity_secret.create"
+	AuditActionIdentitySecretUpdate         AuditAction = "identity_secret.update"
+	AuditActionIdentitySecretDelete         AuditAction = "identity_secret.delete"
+	AuditActionIntegrationCreate            AuditAction = "integration.create"
+	AuditActionIntegrationUpdate            AuditAction = "integration.update"
+	AuditActionIntegrationDelete            AuditAction = "integration.delete"
+	AuditActionIntegrationDiscard           AuditAction = "integration.discard"
+	AuditActionJoinDomainCreate             AuditAction = "join_domain.create"
+	AuditActionJoinDomainUpdate             AuditAction = "join_domain.update"
+	AuditActionJoinDomainDelete             AuditAction = "join_domain.delete"
+	AuditActionRuleCreate                   AuditAction = "rule.create"
+	AuditActionRuleUpdate                   AuditAction = "rule.update"
+	AuditActionRuleDelete                   AuditAction = "rule.delete"
+	AuditActionRuleDiscard                  AuditAction = "rule.discard"
+	AuditActionRulePublish                  AuditAction = "rule.publish"
+	AuditActionRuleRevert                   AuditAction = "rule.revert"
+	AuditActionRuleDeactivate               AuditAction = "rule.deactivate"
+	AuditActionSegmentCreate                AuditAction = "segment.create"
+	AuditActionSegmentUpdate                AuditAction = "segment.update"
+	AuditActionSegmentDelete                AuditAction = "segment.delete"
+	AuditActionSegmentArchive               AuditAction = "segment.archive"
+	AuditActionSegmentUnarchive             AuditAction = "segment.unarchive"
+	AuditActionSendingDomainCreate          AuditAction = "sending_domain.create"
+	AuditActionSendingDomainUpdate          AuditAction = "sending_domain.update"
+	AuditActionSendingDomainDelete          AuditAction = "sending_domain.delete"
+	AuditActionSendingDomainDiscard         AuditAction = "sending_domain.discard"
+	AuditActionTagCreate                    AuditAction = "tag.create"
+	AuditActionTagUpdate                    AuditAction = "tag.update"
+	AuditActionTagDelete                    AuditAction = "tag.delete"
+	AuditActionTopicCreate                  AuditAction = "topic.create"
+	AuditActionTopicUpdate                  AuditAction = "topic.update"
+	AuditActionTopicDelete                  AuditAction = "topic.delete"
+	AuditActionTopicArchive                 AuditAction = "topic.archive"
+	AuditActionTopicUnarchive               AuditAction = "topic.unarchive"
+	AuditActionTrackingDomainCreate         AuditAction = "tracking_domain.create"
+	AuditActionTrackingDomainUpdate         AuditAction = "tracking_domain.update"
+	AuditActionTrackingDomainDelete         AuditAction = "tracking_domain.delete"
+	AuditActionWebhookEndpointCreate        AuditAction = "webhook_endpoint.create"
+	AuditActionWebhookEndpointUpdate        AuditAction = "webhook_endpoint.update"
+	AuditActionWebhookEndpointDelete        AuditAction = "webhook_endpoint.delete"
 )
 
 // AllValues returns all AuditAction values.
@@ -2585,6 +2593,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionUserRecoveryCodeUse,
 		AuditActionWorkspaceCreate,
 		AuditActionWorkspaceUpdate,
+		AuditActionWorkspaceMarketingEmailArmed,
 		AuditActionWorkspaceDelete,
 		AuditActionWorkspaceRestore,
 		AuditActionWorkspaceSuspend,
@@ -2717,6 +2726,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWorkspaceCreate:
 		return []byte(s), nil
 	case AuditActionWorkspaceUpdate:
+		return []byte(s), nil
+	case AuditActionWorkspaceMarketingEmailArmed:
 		return []byte(s), nil
 	case AuditActionWorkspaceDelete:
 		return []byte(s), nil
@@ -2960,6 +2971,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWorkspaceUpdate:
 		*s = AuditActionWorkspaceUpdate
+		return nil
+	case AuditActionWorkspaceMarketingEmailArmed:
+		*s = AuditActionWorkspaceMarketingEmailArmed
 		return nil
 	case AuditActionWorkspaceDelete:
 		*s = AuditActionWorkspaceDelete

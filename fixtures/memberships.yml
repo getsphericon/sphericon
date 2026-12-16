@@ -1644,3 +1644,49 @@
   role: admin
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Declared: the Owner can read the Integrations' callback health.
+- id: 1070010
+  source: creator
+  user_id: 1070010
+  workspace_id: 1070010
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900800
+  source: creator
+  user_id: 900800
+  workspace_id: 900800
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900801
+  source: invitation
+  user_id: 900801
+  workspace_id: 900800
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 900810
+  source: creator
+  user_id: 900810
+  workspace_id: 900810
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+- id: 900820
+  source: creator
+  user_id: 900820
+  workspace_id: 900820
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+- id: 900830
+  source: creator
+  user_id: 900830
+  workspace_id: 900830
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

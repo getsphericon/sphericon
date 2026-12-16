@@ -289,9 +289,11 @@ type Module struct {
 	// Workspace's stored Send cap is ignored.
 	sendCaps providerlimit.SendCaps
 	// consentAsked is whether the Instance asks for a Consent statement (ADR 0268).
-	consentAsked workspaces.ConsentAsked
-	lease        time.Duration
-	holds        *holds.Holds
+	consentAsked                   workspaces.ConsentAsked
+	lockTwoFactorOnMarketingArming bool
+	workspaces                     *workspaces.Module
+	lease                          time.Duration
+	holds                          *holds.Holds
 	// buckets spends the Provider limit and the Send cap, limits reads them: both at now.
 	buckets *providerlimit.Buckets
 	limits  *providerlimit.Module
@@ -325,6 +327,7 @@ type Module struct {
 // the rest of the Instance; none may be nil. A test builds them over its own bus and clock when it
 // has its own (the chats publish in the send's transaction, so their bus is the module's).
 type Modules struct {
+	Workspaces *workspaces.Module
 	// Contacts resolves the Contact of a Transactional send's address.
 	Contacts *contacts.Module
 	// Chats unbinds a chat Telegram no longer reaches.
@@ -375,6 +378,8 @@ type Config struct {
 	// ConsentAsked says whether the Instance asks for a Consent statement before marketing email
 	// is armed (ADR 0268): the saas Mode does. The zero value asks none.
 	ConsentAsked workspaces.ConsentAsked
+	// LockTwoFactorOnMarketingArming enables the SaaS Two-factor policy (ADR 0281).
+	LockTwoFactorOnMarketingArming bool
 	// Lease is how long a pending claim blocks other attempts; zero is DefaultLease (tests use a
 	// tiny one to exercise takeover).
 	Lease time.Duration
@@ -387,10 +392,10 @@ type Config struct {
 // message is recorded sent; tests move it instead of waiting.
 func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoken.Tracker, mods Modules, deps Deps, cfg Config, now func() time.Time) *Module {
 	m := &Module{
-		bus: bus, holds: hs, senders: senders, tracker: tracker,
+		bus: bus, holds: hs, senders: senders, tracker: tracker, workspaces: mods.Workspaces,
 		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget,
 		users: mods.Users, integrations: mods.Integrations, trackingDomains: mods.TrackingDomains, sendingDomains: mods.SendingDomains,
-		sendCaps: cfg.SendCaps, consentAsked: cfg.ConsentAsked, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
+		sendCaps: cfg.SendCaps, consentAsked: cfg.ConsentAsked, lockTwoFactorOnMarketingArming: cfg.LockTwoFactorOnMarketingArming, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,
 		standing: mods.Standing, chats: mods.Chats,
 		eligibility: eligibility.New(), contacts: mods.Contacts, consents: mods.Consents, caps: mods.Caps,

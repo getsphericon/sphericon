@@ -1527,7 +1527,7 @@ type Invoker interface {
 	// Get a sending domain by ID for the site UI, deleted or not.
 	//
 	// GET /workspaces/{workspaceId}/sending-domains/{id}
-	SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (*SendingDomainResource, error)
+	SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (*SiteSendingDomainDetail, error)
 	// SiteSendingDomainsList invokes SiteSendingDomains_list operation.
 	//
 	// List sending domains for the site UI.
@@ -2009,7 +2009,8 @@ type Invoker interface {
 	//
 	// Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
 	// withheld by the requirement may still perform in the Workspace, so an Owner or Admin without a
-	// Second factor is never locked out of lifting it (ADR 0020). A change is recorded as an Audit entry.
+	// Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email locked the
+	// requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
 	//
 	// DELETE /workspaces/{workspaceId}/second-factor-requirement
 	SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteWorkspaceResource, error)
@@ -31555,12 +31556,12 @@ func (c *Client) sendSiteSendingDomainsDelete(ctx context.Context, params SiteSe
 // Get a sending domain by ID for the site UI, deleted or not.
 //
 // GET /workspaces/{workspaceId}/sending-domains/{id}
-func (c *Client) SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (*SendingDomainResource, error) {
+func (c *Client) SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (*SiteSendingDomainDetail, error) {
 	res, err := c.sendSiteSendingDomainsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (res *SendingDomainResource, err error) {
+func (c *Client) sendSiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (res *SiteSendingDomainDetail, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSendingDomains_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -42269,7 +42270,8 @@ func (c *Client) sendSiteWorkspacesLeave(ctx context.Context, params SiteWorkspa
 //
 // Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
 // withheld by the requirement may still perform in the Workspace, so an Owner or Admin without a
-// Second factor is never locked out of lifting it (ADR 0020). A change is recorded as an Audit entry.
+// Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email locked the
+// requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
 //
 // DELETE /workspaces/{workspaceId}/second-factor-requirement
 func (c *Client) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteWorkspaceResource, error) {

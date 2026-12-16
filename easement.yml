@@ -165,6 +165,7 @@ forbid_symbol:
       - internal/domain/instance/instancestates/*.go
       - internal/usecase/userdeletion/*.go
       - internal/usecase/contacterasure/*.go
+      - internal/usecase/marketingarmingupgrade/*.go
       - internal/usecase/deliverabilitywarning/*.go
       - internal/usecase/workspacedeletion/*.go
       - internal/usecase/workspaceview/*.go

@@ -52,6 +52,7 @@ type Mutation struct {
 	link_identity_hosts                      *[]string
 	appendlink_identity_hosts                []string
 	second_factor_required_at                *time.Time
+	marketing_email_armed_at                 *time.Time
 	erased_at                                *time.Time
 	suspended_at                             *time.Time
 	suspended_by_kind                        *SuspendedByKind
@@ -1271,6 +1272,38 @@ func (m *Mutation) SecondFactorRequiredAtCleared() bool {
 func (m *Mutation) ResetSecondFactorRequiredAt() {
 	m.second_factor_required_at = nil
 	delete(m.clearedFields, FieldSecondFactorRequiredAt)
+}
+
+// SetMarketingEmailArmedAt sets the "marketing_email_armed_at" field.
+func (m *Mutation) SetMarketingEmailArmedAt(t time.Time) {
+	m.marketing_email_armed_at = &t
+}
+
+// MarketingEmailArmedAt returns the value of the "marketing_email_armed_at" field in the mutation.
+func (m *Mutation) MarketingEmailArmedAt() (r time.Time, exists bool) {
+	v := m.marketing_email_armed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMarketingEmailArmedAt clears the value of the "marketing_email_armed_at" field.
+func (m *Mutation) ClearMarketingEmailArmedAt() {
+	m.marketing_email_armed_at = nil
+	m.clearedFields[FieldMarketingEmailArmedAt] = struct{}{}
+}
+
+// MarketingEmailArmedAtCleared returns if the "marketing_email_armed_at" field was cleared in this mutation.
+func (m *Mutation) MarketingEmailArmedAtCleared() bool {
+	_, ok := m.clearedFields[FieldMarketingEmailArmedAt]
+	return ok
+}
+
+// ResetMarketingEmailArmedAt resets all changes to the "marketing_email_armed_at" field.
+func (m *Mutation) ResetMarketingEmailArmedAt() {
+	m.marketing_email_armed_at = nil
+	delete(m.clearedFields, FieldMarketingEmailArmedAt)
 }
 
 // SetErasedAt sets the "erased_at" field.
@@ -6025,7 +6058,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 38)
+	fields := make([]string, 0, 39)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -6119,6 +6152,9 @@ func (m *Mutation) Fields() []string {
 	if m.second_factor_required_at != nil {
 		fields = append(fields, FieldSecondFactorRequiredAt)
 	}
+	if m.marketing_email_armed_at != nil {
+		fields = append(fields, FieldMarketingEmailArmedAt)
+	}
 	if m.erased_at != nil {
 		fields = append(fields, FieldErasedAt)
 	}
@@ -6210,6 +6246,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LinkIdentityHosts()
 	case FieldSecondFactorRequiredAt:
 		return m.SecondFactorRequiredAt()
+	case FieldMarketingEmailArmedAt:
+		return m.MarketingEmailArmedAt()
 	case FieldErasedAt:
 		return m.ErasedAt()
 	case FieldSuspendedAt:
@@ -6457,6 +6495,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSecondFactorRequiredAt(v)
 		return nil
+	case FieldMarketingEmailArmedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMarketingEmailArmedAt(v)
+		return nil
 	case FieldErasedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -6647,6 +6692,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSecondFactorRequiredAt) {
 		fields = append(fields, FieldSecondFactorRequiredAt)
 	}
+	if m.FieldCleared(FieldMarketingEmailArmedAt) {
+		fields = append(fields, FieldMarketingEmailArmedAt)
+	}
 	if m.FieldCleared(FieldErasedAt) {
 		fields = append(fields, FieldErasedAt)
 	}
@@ -6738,6 +6786,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldSecondFactorRequiredAt:
 		m.ClearSecondFactorRequiredAt()
+		return nil
+	case FieldMarketingEmailArmedAt:
+		m.ClearMarketingEmailArmedAt()
 		return nil
 	case FieldErasedAt:
 		m.ClearErasedAt()
@@ -6857,6 +6908,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSecondFactorRequiredAt:
 		m.ResetSecondFactorRequiredAt()
+		return nil
+	case FieldMarketingEmailArmedAt:
+		m.ResetMarketingEmailArmedAt()
 		return nil
 	case FieldErasedAt:
 		m.ResetErasedAt()

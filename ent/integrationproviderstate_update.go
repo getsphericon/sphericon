@@ -36,6 +36,26 @@ func (_u *IntegrationProviderStateUpdate) SetUpdatedAt(v time.Time) *Integration
 	return _u
 }
 
+// SetLastDeliveryNoticeAt sets the "last_delivery_notice_at" field.
+func (_u *IntegrationProviderStateUpdate) SetLastDeliveryNoticeAt(v time.Time) *IntegrationProviderStateUpdate {
+	_u.mutation.SetLastDeliveryNoticeAt(v)
+	return _u
+}
+
+// SetNillableLastDeliveryNoticeAt sets the "last_delivery_notice_at" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdate) SetNillableLastDeliveryNoticeAt(v *time.Time) *IntegrationProviderStateUpdate {
+	if v != nil {
+		_u.SetLastDeliveryNoticeAt(*v)
+	}
+	return _u
+}
+
+// ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
+func (_u *IntegrationProviderStateUpdate) ClearLastDeliveryNoticeAt() *IntegrationProviderStateUpdate {
+	_u.mutation.ClearLastDeliveryNoticeAt()
+	return _u
+}
+
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (_u *IntegrationProviderStateUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateUpdate {
 	_u.mutation.ResetProviderMaxPerSecond()
@@ -262,6 +282,12 @@ func (_u *IntegrationProviderStateUpdate) sqlSave(ctx context.Context) (_node in
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(integrationproviderstate.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.LastDeliveryNoticeAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastDeliveryNoticeAtCleared() {
+		_spec.ClearField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.ProviderMaxPerSecond(); ok {
 		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)
 	}
@@ -332,6 +358,26 @@ type IntegrationProviderStateUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *IntegrationProviderStateUpdateOne) SetUpdatedAt(v time.Time) *IntegrationProviderStateUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetLastDeliveryNoticeAt sets the "last_delivery_notice_at" field.
+func (_u *IntegrationProviderStateUpdateOne) SetLastDeliveryNoticeAt(v time.Time) *IntegrationProviderStateUpdateOne {
+	_u.mutation.SetLastDeliveryNoticeAt(v)
+	return _u
+}
+
+// SetNillableLastDeliveryNoticeAt sets the "last_delivery_notice_at" field if the given value is not nil.
+func (_u *IntegrationProviderStateUpdateOne) SetNillableLastDeliveryNoticeAt(v *time.Time) *IntegrationProviderStateUpdateOne {
+	if v != nil {
+		_u.SetLastDeliveryNoticeAt(*v)
+	}
+	return _u
+}
+
+// ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
+func (_u *IntegrationProviderStateUpdateOne) ClearLastDeliveryNoticeAt() *IntegrationProviderStateUpdateOne {
+	_u.mutation.ClearLastDeliveryNoticeAt()
 	return _u
 }
 
@@ -590,6 +636,12 @@ func (_u *IntegrationProviderStateUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(integrationproviderstate.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.LastDeliveryNoticeAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastDeliveryNoticeAtCleared() {
+		_spec.ClearField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ProviderMaxPerSecond(); ok {
 		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)

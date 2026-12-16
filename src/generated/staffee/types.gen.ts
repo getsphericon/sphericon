@@ -104,6 +104,7 @@ export const AuditAction = {
   USER_RECOVERY_CODE_USE: 'user.recovery_code_use',
   WORKSPACE_CREATE: 'workspace.create',
   WORKSPACE_UPDATE: 'workspace.update',
+  WORKSPACE_MARKETING_EMAIL_ARMED: 'workspace.marketing_email_armed',
   WORKSPACE_DELETE: 'workspace.delete',
   WORKSPACE_RESTORE: 'workspace.restore',
   WORKSPACE_SUSPEND: 'workspace.suspend',

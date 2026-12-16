@@ -37,6 +37,19 @@ const workspacePage = (to: WorkspacePage) => ({
   link: ({ workspaceId }: Subject) => linkOptions({ to, params: { workspaceId } }),
 })
 
+// Inbound settings show the Integration's callback URL and delivery notice receipt.
+const inboundSettings = {
+  object: true,
+  link: ({ workspaceId, subject }: Subject) =>
+    subject?.type === 'integration'
+      ? linkOptions({
+          to: emailRoute.to,
+          params: { workspaceId },
+          search: { inbound: subject.id },
+        })
+      : undefined,
+}
+
 // ACTIONS are where each action of KINDS opens (src/utils/attention.ts). An `object` action opens the object an item is about rather than
 // a page of the Workspace: in a group, each name links to its object and the row has no link of
 // its own.
@@ -60,19 +73,8 @@ const ACTIONS = {
         params: { workspaceId, integrationId: subject?.id ?? '' },
       }),
   },
-  // inbound opens the inbound settings of the Integration an item is about, where its Inbound adapter
-  // is set, on its Channel's page; only an email Integration takes an adapter of the member's choice.
-  inbound: {
-    object: true,
-    link: ({ workspaceId, subject }: Subject) =>
-      subject?.type === 'integration'
-        ? linkOptions({
-            to: emailRoute.to,
-            params: { workspaceId },
-            search: { inbound: subject.id },
-          })
-        : undefined,
-  },
+  inbound: inboundSettings,
+  checkInbound: inboundSettings,
   // broadcast opens the Broadcast's report, its Channel's; an item of a Broadcast kind is always
   // about a Broadcast, so any other subject has no link.
   broadcast: {

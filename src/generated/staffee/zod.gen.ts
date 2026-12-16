@@ -63,6 +63,7 @@ export const zAuditAction = z.enum([
   'user.recovery_code_use',
   'workspace.create',
   'workspace.update',
+  'workspace.marketing_email_armed',
   'workspace.delete',
   'workspace.restore',
   'workspace.suspend',

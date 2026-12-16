@@ -266,6 +266,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderSandbox
 	case needsattentionreport.KindIntegrationProviderStopped:
 		externalapiAttentionKind = external.AttentionKindIntegrationProviderStopped
+	case needsattentionreport.KindIntegrationSilentIngestHook:
+		externalapiAttentionKind = external.AttentionKindIntegrationSilentIngestHook
 	case needsattentionreport.KindMailboxProviderRejectsSendingDomain:
 		externalapiAttentionKind = external.AttentionKindMailboxProviderRejectsSendingDomain
 	case needsattentionreport.KindNotifyCapReached:

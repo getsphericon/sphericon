@@ -422,6 +422,11 @@ func (p *Module) spend(ctx context.Context, tx *ent.Client, challenge string) er
 	})
 }
 
+// Held reports whether the User currently has a Passkey registered.
+func (p *Module) Held(ctx context.Context, userID int64) (bool, error) {
+	return p.HeldIn(ctx, p.ent, userID)
+}
+
 // HeldIn reports whether the User holds a Passkey, read on the transaction tx.
 func (p *Module) HeldIn(ctx context.Context, tx *ent.Client, userID int64) (bool, error) {
 	return tx.Passkey.Query().Where(passkey.UserID(userID)).Exist(ctx)

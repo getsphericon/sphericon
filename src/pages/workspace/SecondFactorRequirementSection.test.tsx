@@ -11,7 +11,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
-import { formatDate } from '../../utils/datetime.ts'
+import { formatDate, formatDateTime } from '../../utils/datetime.ts'
 import { SecondFactorRequirementSection } from './SecondFactorRequirementSection.tsx'
 
 const NOW = '2026-01-01T00:00:00Z'
@@ -91,4 +91,31 @@ test('without second_factor:manage the requirement and its grace show but do not
   await expect
     .element(screen.getByText(new RegExp(`have until ${formatDate('2026-03-08T00:00:00Z', 'en')}`)))
     .toBeInTheDocument()
+})
+
+test('an owner sees when and why arming marketing email locked the requirement', async () => {
+  worker.use(listRoute)
+  const armedAt = '2026-01-02T12:00:00Z'
+  const required = workspace({
+    role: 'owner',
+    permissions: ['second_factor:manage'],
+    secondFactorRequiredAt: NOW,
+    secondFactorRequirementGraceEndsAt: '2026-01-08T00:00:00Z',
+    marketingEmailArmedAt: armedAt,
+  })
+  const { screen } = await renderWithRouter(<SecondFactorRequirementSection workspace={required} />)
+
+  const toggle = screen.getByRole('switch', { name: 'Require two-factor authentication' })
+  await expect.element(toggle).toBeChecked()
+  await expect.element(toggle).toBeDisabled()
+  await expect
+    .element(
+      screen.getByText(
+        `Two-factor authentication is required because this workspace armed marketing email on ${formatDateTime(armedAt, 'en')}.`,
+      ),
+    )
+    .toBeVisible()
+  await expect
+    .element(screen.getByText(`Required since ${formatDate(NOW, 'en')}.`, { exact: false }))
+    .toBeVisible()
 })

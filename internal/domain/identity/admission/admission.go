@@ -82,10 +82,10 @@ func (m *Module) Admit(ctx context.Context, r Request) (Admitted, error) {
 
 // AdmitMembership admits a request made at the time at on a token of a User's own (an Agent connection,
 // or a Personal token) to the Workspace of ms, the Membership the token names, its Workspace
-// loaded: refused with secondfactors.ErrSecondFactorRequired, as the User's own session would be.
-// A token is never a strong session, and no operation lets it through.
+// loaded. After grace the User must have a Second factor. A Workspace that armed marketing
+// email also accepts a registered Passkey.
 func (m *Module) AdmitMembership(ctx context.Context, ms *ent.Membership, at time.Time) error {
-	return m.admit(ctx, Request{At: at}, ms)
+	return m.factors.CheckTokenRequirement(ctx, ms, at)
 }
 
 // admit applies, in the Workspace of ms (nil for an operation of no Workspace), its Two-factor

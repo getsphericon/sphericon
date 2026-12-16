@@ -50184,6 +50184,24 @@ func (x *IntegrationProviderStateScopedCreate) SetIntegrationID(v int64) *Integr
 
 const RoleOf_IntegrationProviderStateScopedCreate_SetIntegrationID = RoleStep
 
+// SetLastDeliveryNoticeAt sets the "last_delivery_notice_at" field.
+func (x *IntegrationProviderStateScopedCreate) SetLastDeliveryNoticeAt(v time.Time) *IntegrationProviderStateScopedCreate {
+	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetLastDeliveryNoticeAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetLastDeliveryNoticeAt = RoleStep
+
+// SetNillableLastDeliveryNoticeAt sets the "last_delivery_notice_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedCreate) SetNillableLastDeliveryNoticeAt(v *time.Time) *IntegrationProviderStateScopedCreate {
+	if v != nil {
+		x.SetLastDeliveryNoticeAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedCreate_SetNillableLastDeliveryNoticeAt = RoleStep
+
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (x *IntegrationProviderStateScopedCreate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedCreate {
 	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderMaxPerSecond(v) })
@@ -50439,6 +50457,32 @@ func (x *IntegrationProviderStateScopedUpdateOne) SetUpdatedAt(v time.Time) *Int
 }
 
 const RoleOf_IntegrationProviderStateScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetLastDeliveryNoticeAt sets the "last_delivery_notice_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) SetLastDeliveryNoticeAt(v time.Time) *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetLastDeliveryNoticeAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetLastDeliveryNoticeAt = RoleStep
+
+// SetNillableLastDeliveryNoticeAt sets the "last_delivery_notice_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdateOne) SetNillableLastDeliveryNoticeAt(v *time.Time) *IntegrationProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetLastDeliveryNoticeAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableLastDeliveryNoticeAt = RoleStep
+
+// ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
+func (x *IntegrationProviderStateScopedUpdateOne) ClearLastDeliveryNoticeAt() *IntegrationProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearLastDeliveryNoticeAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearLastDeliveryNoticeAt = RoleStep
 
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (x *IntegrationProviderStateScopedUpdateOne) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdateOne {
@@ -50725,6 +50769,32 @@ func (x *IntegrationProviderStateScopedUpdate) SetUpdatedAt(v time.Time) *Integr
 }
 
 const RoleOf_IntegrationProviderStateScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetLastDeliveryNoticeAt sets the "last_delivery_notice_at" field.
+func (x *IntegrationProviderStateScopedUpdate) SetLastDeliveryNoticeAt(v time.Time) *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetLastDeliveryNoticeAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetLastDeliveryNoticeAt = RoleStep
+
+// SetNillableLastDeliveryNoticeAt sets the "last_delivery_notice_at" field if the given value is not nil.
+func (x *IntegrationProviderStateScopedUpdate) SetNillableLastDeliveryNoticeAt(v *time.Time) *IntegrationProviderStateScopedUpdate {
+	if v != nil {
+		x.SetLastDeliveryNoticeAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableLastDeliveryNoticeAt = RoleStep
+
+// ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
+func (x *IntegrationProviderStateScopedUpdate) ClearLastDeliveryNoticeAt() *IntegrationProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearLastDeliveryNoticeAt() })
+	return x
+}
+
+const RoleOf_IntegrationProviderStateScopedUpdate_ClearLastDeliveryNoticeAt = RoleStep
 
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (x *IntegrationProviderStateScopedUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdate {

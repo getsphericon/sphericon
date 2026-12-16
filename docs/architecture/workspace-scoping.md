@@ -185,7 +185,9 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    (ADR 0026) scopes over the Workspace being judged, after its row is loaded, to read the
    rates (`abusedetector.Watch` of `ee/domain/insights/abusedetector`); the deliverability warning's pass
    (ADR 0273, `internal/usecase/deliverabilitywarning`, which takes an `*ent.Unscoped` to list the Workspaces) scopes the same way
-   over the Workspace it judges, to read its rates (`reputation.Module.Warnings`); and the service usage
+   over the Workspace it judges, to read its rates (`reputation.Module.Warnings`); the marketing email
+   arming upgrade (ADR 0281, `internal/usecase/marketingarmingupgrade`) lists Workspaces through
+   `*ent.Unscoped` and scopes each history read and policy update under that Workspace's lock; and the service usage
    read (`Module.WorkspaceUsage`, `ee/domain/insights/workspaceoversight/service_usage.go`), scoped over the one
    Workspace a call names, after its row is loaded, to read its stored Usage figures; and
    the Staff list's reasons (ADR 0273, `Module.ListWorkspaces` and `GetWorkspace`) read the recorded

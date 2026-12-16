@@ -224,13 +224,13 @@ type Option func(*setup)
 // setup is what the options edit: a private copy of the test config, the clock the
 // account attempt module reads, and whether the instance has no EE license.
 type setup struct {
+	duringCustomerSend func()
 	// database is the URL of a committed env's own database (Committed); nil rides the test's
 	// transaction.
-	duringCustomerSend func()
-	database           func(*testing.T) string
-	cfg                *config.Config
-	now                func() time.Time
-	unlicensed         bool
+	database   func(*testing.T) string
+	cfg        *config.Config
+	now        func() time.Time
+	unlicensed bool
 	// version is the running version the Instance module judges releases against; the
 	// test build is "dev", which is no release.
 	version string
@@ -485,6 +485,21 @@ func storeDefaultSendCap(txDB *sql.DB, perDay int) error {
 // env is the same: the modules (Module), the actors, PerformEnqueuedJobs, Feed. It costs a clone of
 // the database, ten times a rolled-back test, so only such a test takes it.
 func Committed() Option { return func(s *setup) { s.database = RealDBURL } }
+
+// WithFixtureDataset loads an opt-in fixture dataset in a database of the test's own.
+func WithFixtureDataset(ctx context.Context, name string) Option {
+	return func(s *setup) {
+		s.database = func(t *testing.T) string {
+			t.Helper()
+			url := EmptyDBURL(t)
+			database, err := sql.Open("pgx", url)
+			require.NoError(t, err, "open the fixture database")
+			defer cleanup.Close(database, "fixture database")
+			require.NoError(t, migrateFixtures(ctx, database, s.cfg, name), "load the fixture dataset")
+			return url
+		}
+	}
+}
 
 // committedConns is the pool of a committed env: enough for the writers of a race to wait side by
 // side while the lock's holder and the race's own queries of the server keep theirs.
@@ -914,10 +929,14 @@ func (fixturesTemplate) Hash() (string, error) {
 // (goose) that production gets, so the app schema and river's tables come from them, and loads the
 // fixtures dated from the test run's instant.
 func (t fixturesTemplate) Migrate(ctx context.Context, sqlDB *sql.DB, _ pgtestdb.Config) error {
+	return migrateFixtures(ctx, sqlDB, t.cfg)
+}
+
+func migrateFixtures(ctx context.Context, sqlDB *sql.DB, cfg *config.Config, datasets ...string) error {
 	if _, err := db.Migrate(ctx, sqlDB); err != nil {
 		return err
 	}
-	cipher, err := secrets.NewCipher(t.cfg.EncryptionKey)
+	cipher, err := secrets.NewCipher(cfg.EncryptionKey)
 	if err != nil {
 		return err
 	}
@@ -925,7 +944,7 @@ func (t fixturesTemplate) Migrate(ctx context.Context, sqlDB *sql.DB, _ pgtestdb
 	if err != nil {
 		return err
 	}
-	return fixtures.LoadAt(ctx, sqlDB, cipher, filepath.Join(projectRoot(), "fixtures"), at)
+	return fixtures.LoadAt(ctx, sqlDB, cipher, filepath.Join(projectRoot(), "fixtures"), at, datasets...)
 }
 
 // runInstant is the instant the fixtures of this test run are dated from, which the test database

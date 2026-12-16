@@ -63,6 +63,20 @@ func (_c *IntegrationProviderStateCreate) SetIntegrationID(v int64) *Integration
 	return _c
 }
 
+// SetLastDeliveryNoticeAt sets the "last_delivery_notice_at" field.
+func (_c *IntegrationProviderStateCreate) SetLastDeliveryNoticeAt(v time.Time) *IntegrationProviderStateCreate {
+	_c.mutation.SetLastDeliveryNoticeAt(v)
+	return _c
+}
+
+// SetNillableLastDeliveryNoticeAt sets the "last_delivery_notice_at" field if the given value is not nil.
+func (_c *IntegrationProviderStateCreate) SetNillableLastDeliveryNoticeAt(v *time.Time) *IntegrationProviderStateCreate {
+	if v != nil {
+		_c.SetLastDeliveryNoticeAt(*v)
+	}
+	return _c
+}
+
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
 func (_c *IntegrationProviderStateCreate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateCreate {
 	_c.mutation.SetProviderMaxPerSecond(v)
@@ -293,6 +307,10 @@ func (_c *IntegrationProviderStateCreate) createSpec() (*IntegrationProviderStat
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(integrationproviderstate.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.LastDeliveryNoticeAt(); ok {
+		_spec.SetField(integrationproviderstate.FieldLastDeliveryNoticeAt, field.TypeTime, value)
+		_node.LastDeliveryNoticeAt = &value
 	}
 	if value, ok := _c.mutation.ProviderMaxPerSecond(); ok {
 		_spec.SetField(integrationproviderstate.FieldProviderMaxPerSecond, field.TypeInt, value)

@@ -4603,8 +4603,8 @@ export const siteRuleFiringsList = <ThrowOnError extends boolean = false>(option
 /**
  * Switch the Two-factor requirement off (owner and admin only). It is the one operation a
  * User withheld by the requirement may still perform in the Workspace, so an Owner or Admin
- * without a Second factor is never locked out of lifting it (ADR 0020). A change is recorded
- * as an Audit entry.
+ * without a Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email
+ * locked the requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
  */
 export const siteWorkspacesLiftSecondFactorRequirement = <ThrowOnError extends boolean = false>(options: Options<SiteWorkspacesLiftSecondFactorRequirementData, ThrowOnError>): RequestResult<SiteWorkspacesLiftSecondFactorRequirementResponses, SiteWorkspacesLiftSecondFactorRequirementErrors, ThrowOnError> => (options.client ?? client).delete<SiteWorkspacesLiftSecondFactorRequirementResponses, SiteWorkspacesLiftSecondFactorRequirementErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

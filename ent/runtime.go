@@ -1287,7 +1287,7 @@ func init() {
 	// integrationproviderstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	integrationproviderstate.UpdateDefaultUpdatedAt = integrationproviderstateDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// integrationproviderstateDescProviderSandbox is the schema descriptor for provider_sandbox field.
-	integrationproviderstateDescProviderSandbox := integrationproviderstateFields[5].Descriptor()
+	integrationproviderstateDescProviderSandbox := integrationproviderstateFields[6].Descriptor()
 	// integrationproviderstate.DefaultProviderSandbox holds the default value on creation for the provider_sandbox field.
 	integrationproviderstate.DefaultProviderSandbox = integrationproviderstateDescProviderSandbox.Default.(bool)
 	invitationMixin := schema.Invitation{}.Mixin()
@@ -2831,7 +2831,7 @@ func init() {
 	// workspace.DefaultLinkIdentityHosts holds the default value on creation for the link_identity_hosts field.
 	workspace.DefaultLinkIdentityHosts = workspaceDescLinkIdentityHosts.Default.([]string)
 	// workspaceDescAbuseExempt is the schema descriptor for abuse_exempt field.
-	workspaceDescAbuseExempt := workspaceFields[34].Descriptor()
+	workspaceDescAbuseExempt := workspaceFields[35].Descriptor()
 	// workspace.DefaultAbuseExempt holds the default value on creation for the abuse_exempt field.
 	workspace.DefaultAbuseExempt = workspaceDescAbuseExempt.Default.(bool)
 	workspacestandingMixin := schema.WorkspaceStanding{}.Mixin()

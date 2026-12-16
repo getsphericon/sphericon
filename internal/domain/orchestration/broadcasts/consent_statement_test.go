@@ -36,6 +36,9 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.
 	err := scheduleIn(t, env, fixtures.UnstatedID, fixtures.BroadcastUnstatedDraftID)
 
 	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
+	ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.UnstatedID))
+	require.NoError(t, err)
+	assert.Nil(t, ws.MarketingEmailArmedAt)
 	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID)
 	assert.Equal(t, broadcast.SendStateDraft, got.SendState)
 	queued := env.JobsOf(t, sendKind)
@@ -63,6 +66,10 @@ func TestScheduleOfAnEmailBroadcastGoesThroughAfterTheConsentStatement(t *testin
 	_, err := testhelper.Module[*workspaces.Module](env).StateConsent(t.Context(), s, fixtures.UnstatedOwnerID)
 	require.NoError(t, err)
 
+	ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), s)
+	require.NoError(t, err)
+	assert.Nil(t, ws.MarketingEmailArmedAt, "stating consent alone does not lock the requirement")
+
 	err = scheduleIn(t, env, fixtures.UnstatedID, fixtures.BroadcastUnstatedDraftID)
 
 	require.NoError(t, err)
@@ -76,6 +83,10 @@ func TestAnEmailBroadcastNeedsNoConsentStatementOnASelfHostedInstance(t *testing
 	err := scheduleIn(t, env, fixtures.UnstatedID, fixtures.BroadcastUnstatedDraftID)
 
 	require.NoError(t, err)
+	ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.UnstatedID))
+	require.NoError(t, err)
+	assert.Nil(t, ws.MarketingEmailArmedAt)
+	assert.Nil(t, ws.SecondFactorRequiredAt)
 }
 
 // A Workspace that requires confirmed opt-in is not asked: every recipient holds a Confirmation. UnstatedConfirming has

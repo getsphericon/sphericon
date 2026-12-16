@@ -2667,6 +2667,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "last_delivery_notice_at", Type: field.TypeTime, Nullable: true},
 		{Name: "provider_max_per_second", Type: field.TypeInt, Nullable: true},
 		{Name: "provider_max_per_day", Type: field.TypeInt, Nullable: true},
 		{Name: "provider_enforcement", Type: field.TypeEnum, Nullable: true, Enums: []string{"probation", "shutdown"}},
@@ -2685,13 +2686,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "integration_provider_state_integrations_provider_state",
-				Columns:    []*schema.Column{IntegrationProviderStateColumns[10]},
+				Columns:    []*schema.Column{IntegrationProviderStateColumns[11]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "integration_provider_state_workspaces_integration_provider_states",
-				Columns:    []*schema.Column{IntegrationProviderStateColumns[11]},
+				Columns:    []*schema.Column{IntegrationProviderStateColumns[12]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2700,7 +2701,7 @@ var (
 			{
 				Name:    "integrationproviderstate_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationProviderStateColumns[11], IntegrationProviderStateColumns[10]},
+				Columns: []*schema.Column{IntegrationProviderStateColumns[12], IntegrationProviderStateColumns[11]},
 			},
 		},
 	}
@@ -5407,6 +5408,7 @@ var (
 		{Name: "link_identity_enabled", Type: field.TypeBool, Default: false},
 		{Name: "link_identity_hosts", Type: field.TypeJSON, Default: "[]"},
 		{Name: "second_factor_required_at", Type: field.TypeTime, Nullable: true},
+		{Name: "marketing_email_armed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "erased_at", Type: field.TypeTime, Nullable: true},
 		{Name: "suspended_at", Type: field.TypeTime, Nullable: true},
 		{Name: "suspended_by_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"system", "cli", "staff"}},
@@ -5424,7 +5426,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workspaces_users_consent_stater",
-				Columns:    []*schema.Column{WorkspacesColumns[38]},
+				Columns:    []*schema.Column{WorkspacesColumns[39]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -5433,7 +5435,7 @@ var (
 			{
 				Name:    "workspace_consent_stated_by",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[38]},
+				Columns: []*schema.Column{WorkspacesColumns[39]},
 			},
 		},
 	}

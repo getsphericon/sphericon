@@ -507,3 +507,17 @@
   target_name: AuditProbe
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# UnscheduledArming: only the unscheduling Audit entry survives.
+- id: 900820
+  workspace_id: 900820
+  entry_key: fixture-unscheduled-arming
+  occurred_at: '2026-01-03 00:00:00'
+  actor_kind: user
+  actor_id: '900820'
+  action: broadcast.update
+  target_type: broadcast
+  target_id: '900820'
+  diff: '{"send_state":{"from":"scheduled","to":"draft"}}'
+  created_at: '2026-01-03 00:00:00'
+  updated_at: '2026-01-03 00:00:00'

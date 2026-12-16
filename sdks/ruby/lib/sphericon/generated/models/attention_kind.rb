@@ -22,6 +22,7 @@ module Sphericon
         WebhookDisabled: "webhookDisabled",
         SendingDomainNotBulkReady: "sendingDomainNotBulkReady",
         IntegrationNoInboundAdapter: "integrationNoInboundAdapter",
+        IntegrationSilentIngestHook: "integrationSilentIngestHook",
         PostalAddressMissing: "postalAddressMissing",
         ConsentStatementMissing: "consentStatementMissing",
         NotifyCapReached: "notifyCapReached",

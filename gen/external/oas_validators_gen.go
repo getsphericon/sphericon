@@ -811,6 +811,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "integrationNoInboundAdapter":
 		return nil
+	case "integrationSilentIngestHook":
+		return nil
 	case "postalAddressMissing":
 		return nil
 	case "consentStatementMissing":
@@ -1300,6 +1302,8 @@ func (s AuditAction) Validate() error {
 	case "workspace.create":
 		return nil
 	case "workspace.update":
+		return nil
+	case "workspace.marketing_email_armed":
 		return nil
 	case "workspace.delete":
 		return nil

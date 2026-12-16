@@ -1506,7 +1506,7 @@ type Handler interface {
 	// Get a sending domain by ID for the site UI, deleted or not.
 	//
 	// GET /workspaces/{workspaceId}/sending-domains/{id}
-	SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (*SendingDomainResource, error)
+	SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (*SiteSendingDomainDetail, error)
 	// SiteSendingDomainsList implements SiteSendingDomains_list operation.
 	//
 	// List sending domains for the site UI.
@@ -1988,7 +1988,8 @@ type Handler interface {
 	//
 	// Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
 	// withheld by the requirement may still perform in the Workspace, so an Owner or Admin without a
-	// Second factor is never locked out of lifting it (ADR 0020). A change is recorded as an Audit entry.
+	// Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email locked the
+	// requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
 	//
 	// DELETE /workspaces/{workspaceId}/second-factor-requirement
 	SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (*SiteWorkspaceResource, error)

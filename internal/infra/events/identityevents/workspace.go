@@ -11,6 +11,8 @@ const (
 	// NameWorkspaceSecondFactorRequired: the Workspace's Two-factor requirement was switched on
 	// (ADR 0020).
 	NameWorkspaceSecondFactorRequired = "workspace.second_factor_required"
+	// NameWorkspaceMarketingEmailArmed: arming marketing email locked the Two-factor requirement.
+	NameWorkspaceMarketingEmailArmed = "workspace.marketing_email_armed"
 	// NameMembershipSecondFactorReminderDue: the grace of a Member without a Second factor ends
 	// soon, and the reminder of that grace was claimed (ADR 0020).
 	NameMembershipSecondFactorReminderDue = "membership.second_factor_reminder_due"
@@ -48,6 +50,18 @@ type SecondFactorRequired struct {
 func (*SecondFactorRequired) EventName() string  { return NameWorkspaceSecondFactorRequired }
 func (*SecondFactorRequired) EventVersion() int  { return 1 }
 func (e *SecondFactorRequired) Workspace() int64 { return e.WorkspaceID }
+
+// MarketingEmailArmed records who belonged to the Workspace when its Two-factor requirement
+// locked. PriorArming means the lock was applied during an upgrade for marketing already armed.
+type MarketingEmailArmed struct {
+	WorkspaceID   int64   `json:"workspaceId"`
+	MembershipIDs []int64 `json:"membershipIds"`
+	PriorArming   bool    `json:"priorArming,omitempty"`
+}
+
+func (*MarketingEmailArmed) EventName() string  { return NameWorkspaceMarketingEmailArmed }
+func (*MarketingEmailArmed) EventVersion() int  { return 1 }
+func (e *MarketingEmailArmed) Workspace() int64 { return e.WorkspaceID }
 
 // SecondFactorReminderDue is the claimed reminder of the Membership MembershipID, whose grace
 // under the Workspace's Two-factor requirement ends at Deadline.

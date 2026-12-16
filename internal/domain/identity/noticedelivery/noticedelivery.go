@@ -158,6 +158,8 @@ func issuerOf(ev events.DomainEvent) issuer {
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.invitation(ctx, e) }
 	case *identityevents.SecondFactorRequired:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.secondFactorRequired(ctx, e) }
+	case *identityevents.MarketingEmailArmed:
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.marketingEmailArmed(ctx, e) }
 	case *identityevents.SecondFactorReminderDue:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.secondFactorReminder(ctx, e) }
 	case *identityevents.WorkspaceSuspended:
@@ -434,6 +436,40 @@ func (u *Module) secondFactorRequired(ctx context.Context, e *identityevents.Sec
 		if deadline, ok := deadlines[m.ID]; ok {
 			notices = append(notices, u.secondFactorMail(i18n.EmailSecondFactorRequiredSubject, i18n.EmailSecondFactorRequiredBody, m, deadline))
 		}
+	}
+	return notices, nil
+}
+
+// marketingEmailArmed tells every current member captured by the arming transaction, including
+// members who already meet the requirement. A departed member has no Workspace access to protect.
+func (u *Module) marketingEmailArmed(ctx context.Context, e *identityevents.MarketingEmailArmed) ([]Notice, error) {
+	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().Where(membership.IDIn(e.MembershipIDs...)).
+		WithUser().WithWorkspace().All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("notice: load members at arming of workspace %d: %w", e.WorkspaceID, err)
+	}
+	deadlines, err := u.factors.Deadlines(ctx, members)
+	if err != nil {
+		return nil, fmt.Errorf("notice: read the deadlines of workspace %d: %w", e.WorkspaceID, err)
+	}
+	body := i18n.EmailMarketingEmailArmedBody
+	if e.PriorArming {
+		body = i18n.EmailMarketingEmailPriorArmingBody
+	}
+	notices := make([]Notice, 0, len(members))
+	for _, m := range members {
+		data := map[string]any{
+			workspaceKey: m.Edges.Workspace.Name,
+			"Link":       pagelinks.AccountSecurity().On(u.cfg.AppURL),
+		}
+		if deadline, ok := deadlines[m.ID]; ok {
+			data["Deadline"] = mailTime(deadline, m.Edges.User.Timezone)
+		}
+		notices = append(notices, Notice{
+			To:      m.Edges.User.Email.String(),
+			Subject: i18n.T(i18n.EmailMarketingEmailArmedSubject, data),
+			Text:    i18n.T(body, data),
+		})
 	}
 	return notices, nil
 }

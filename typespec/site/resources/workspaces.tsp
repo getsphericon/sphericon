@@ -152,6 +152,10 @@ model SiteWorkspaceResource {
    * null while every member may work without a Second factor. */
   secondFactorRequiredAt: Timestamp | null;
 
+  /** When arming marketing email locked this Workspace's Two-factor requirement (ADR 0281).
+   * Null while the Workspace can switch the requirement off. */
+  marketingEmailArmedAt: Timestamp | null;
+
   /** When the authenticated User's grace under the Two-factor requirement ends:
    * 7 days after the later of the requirement's start and their Membership's
    * creation. Absent without a requirement or once the User has a Second factor.
@@ -716,8 +720,8 @@ namespace SiteWorkspaces {
 
   /** Switch the Two-factor requirement off (owner and admin only). It is the one operation a
    * User withheld by the requirement may still perform in the Workspace, so an Owner or Admin
-   * without a Second factor is never locked out of lifting it (ADR 0020). A change is recorded
-   * as an Audit entry. */
+   * without a Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email
+   * locked the requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry. */
   @delete
   @route("/{workspaceId}/second-factor-requirement")
   @allowedWhileWithheld

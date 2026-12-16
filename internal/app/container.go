@@ -156,6 +156,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -977,13 +978,14 @@ var sendingPackage = do.Package(
 	// The modules an Outbound send reads and records through.
 	do.Lazy(func(i do.Injector) (outboundmessages.Modules, error) {
 		return outboundmessages.Modules{
-			Contacts: do.MustInvoke[*contacts.Module](i),
-			Chats:    do.MustInvoke[*bindings.Chats](i),
-			Limits:   do.MustInvoke[*providerlimit.Module](i),
-			Standing: do.MustInvoke[*integrations.Standing](i),
-			Consents: do.MustInvoke[*engagementtracking.Module](i),
-			Caps:     do.MustInvoke[*frequencycap.Module](i),
-			Users:    do.MustInvoke[*users.Module](i),
+			Workspaces: do.MustInvoke[*workspaces.Module](i),
+			Contacts:   do.MustInvoke[*contacts.Module](i),
+			Chats:      do.MustInvoke[*bindings.Chats](i),
+			Limits:     do.MustInvoke[*providerlimit.Module](i),
+			Standing:   do.MustInvoke[*integrations.Standing](i),
+			Consents:   do.MustInvoke[*engagementtracking.Module](i),
+			Caps:       do.MustInvoke[*frequencycap.Module](i),
+			Users:      do.MustInvoke[*users.Module](i),
 			// An Instance that offers no Tracking domains serves none (ServingHost is "").
 			TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
 			SendingDomains:  do.MustInvoke[*sendingdomains.Module](i),
@@ -1076,8 +1078,9 @@ var sendingPackage = do.Package(
 		}
 		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
 			do.MustInvoke[outboundmessages.Modules](i), deps, outboundmessages.Config{
-				SendCaps:     do.MustInvoke[providerlimit.SendCaps](i),
-				ConsentAsked: do.MustInvoke[workspaces.ConsentAsked](i),
+				SendCaps:                       do.MustInvoke[providerlimit.SendCaps](i),
+				ConsentAsked:                   do.MustInvoke[workspaces.ConsentAsked](i),
+				LockTwoFactorOnMarketingArming: do.MustInvoke[*config.Config](i).Mode.SaaS(),
 			}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Confirmation requests (ADR 0013): their limit is the throttle's, their emails the
@@ -1316,6 +1319,12 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
 		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
 			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*marketingarmingupgrade.UseCase, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		return marketingarmingupgrade.New(cfg.Mode, do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
+			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*automations.Module](i),
+			do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*ee.Edition](i).Audit), nil
 	}),
 	do.Lazy(func(i do.Injector) (*deliverabilitywarning.UseCase, error) {
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
