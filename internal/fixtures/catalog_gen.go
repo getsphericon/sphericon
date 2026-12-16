@@ -104,7 +104,7 @@ const (
 	// ArmedBearerAgentConnectionPrefix is from fixtures/api_tokens.
 	ArmedBearerAgentConnectionPrefix = "armedagent01"
 	// ArmedBearerAgentConnectionSecret is from fixtures/api_tokens.
-	ArmedBearerAgentConnectionSecret = "armed-bearer-agentconnection-secret-00000000"
+	ArmedBearerAgentConnectionSecret = "armed-bearer-agentconnection-secret-0000"
 	// ArmedBearerCollectKey is from fixtures/workspaces.
 	ArmedBearerCollectKey = "omck_test_armed_bearer"
 	// ArmedBearerID is from fixtures/workspaces.
@@ -126,7 +126,7 @@ const (
 	// ArmedBearerPersonalTokenPrefix is from fixtures/api_tokens.
 	ArmedBearerPersonalTokenPrefix = "armedperson1"
 	// ArmedBearerPersonalTokenSecret is from fixtures/api_tokens.
-	ArmedBearerPersonalTokenSecret = "armed-bearer-personaltoken-secret-00000000"
+	ArmedBearerPersonalTokenSecret = "armed-bearer-personaltoken-secret-000000"
 	// ArmedBearerScopedTokenID is from fixtures/api_tokens.
 	ArmedBearerScopedTokenID = 905822
 	// ArmedBearerScopedTokenName is from fixtures/api_tokens.

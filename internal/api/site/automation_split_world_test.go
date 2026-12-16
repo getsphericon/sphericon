@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -84,7 +85,8 @@ func newAcmeSplit(t *testing.T) *acmeSplit {
 func newAcmeSplitOf(t *testing.T, spec splitSpec) *acmeSplit {
 	t.Helper()
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// The report clock advances past the SaaS requirement's grace period in these scenarios.
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithClock(clock.Now))
 	clock.Set(env.FixturesNow())
 	w := &acmeSplit{env: env, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), spec: spec}
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)

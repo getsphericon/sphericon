@@ -2932,7 +2932,7 @@
 - id: 905820 # fixture: ArmedBearerPersonalToken
   name: PersonalToken
   prefix: armedperson1
-  secret_hash: '{{secretHash "armed-bearer-personaltoken-secret-00000000"}}'
+  secret_hash: '{{secretHash "armed-bearer-personaltoken-secret-000000"}}'
   scopes: '["contacts:read"]'
   workspace_id: 900830
   membership_id: 900830
@@ -2943,7 +2943,7 @@
 - id: 905821 # fixture: ArmedBearerAgentConnection
   name: AgentConnection
   prefix: armedagent01
-  secret_hash: '{{secretHash "armed-bearer-agentconnection-secret-00000000"}}'
+  secret_hash: '{{secretHash "armed-bearer-agentconnection-secret-0000"}}'
   scopes: '["contacts:read"]'
   workspace_id: 900830
   membership_id: 900830

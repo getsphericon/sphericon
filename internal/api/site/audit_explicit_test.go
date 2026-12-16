@@ -380,7 +380,8 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	}
 	slices.Sort(seen)
 	seen = slices.Compact(seen)
-	want := slices.Clone(events.ExplicitAuditActions)
+	// Scheduling the arming fixture also writes the ordinary auto-audited Broadcast update.
+	want := append(slices.Clone(events.ExplicitAuditActions), "broadcast.update")
 	slices.Sort(want)
 	assert.Equal(t, want, seen)
 

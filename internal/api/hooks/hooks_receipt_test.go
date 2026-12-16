@@ -33,7 +33,7 @@ func TestIntegrationDetailShowsTheLatestAcceptedNoticeReceipt(t *testing.T) {
 	ignored := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "ignored", `[]`)
 	assert.Equal(t, http.StatusOK, ignored.Code)
 	wrongChannel := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "sms-receipt",
-		`{"kind":"delivery","id":"sms-delivered","channel":"sms","destination":"+14155552671"}`)
+		`{"kind":"delivery","id":"sms-delivered","channel":"sms","destination":"+14155552671","message_id":"sms-message"}`)
 	assert.Equal(t, http.StatusOK, wrongChannel.Code)
 	invalidDestination := signedPost(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, "invalid-address",
 		`{"kind":"delivery","id":"invalid-address","destination":"no-at-sign"}`)

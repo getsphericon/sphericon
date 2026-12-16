@@ -1467,3 +1467,16 @@
   workspace_id: 900600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# UnstatedConfirming also verifies the default From of the test mail sender.
+- id: 900601
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 900600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
