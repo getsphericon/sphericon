@@ -329,6 +329,7 @@ export const AuditAction = {
   WORKSPACE_SENDING_RULES_CHANGE: 'workspace.sending_rules_change',
   WORKSPACE_CONTROL_GROUP_CHANGE: 'workspace.control_group_change',
   CONTACT_IMPORT: 'contact.import',
+  SEGMENT_ERASURE: 'segment.erasure',
   CONTACT_EXPORT: 'contact.export',
   AUDIT_LOG_EXPORT: 'audit_log.export',
   WEBHOOK_ENDPOINT_TEST: 'webhook_endpoint.test',
@@ -3375,6 +3376,8 @@ export type ContactImportColumn = ({
 } & ContactImportTagsColumn) | ({
   kind: 'ignore';
 } & ContactImportIgnoreColumn) | ({
+  kind: 'undecided';
+} & ContactImportUndecidedColumn) | ({
   kind: 'refusal';
 } & ContactImportRefusalColumn) | ({
   kind: 'consent';
@@ -3400,6 +3403,8 @@ export type ContactImportColumnInput = ({
 } & ContactImportTagsColumnInput) | ({
   kind: 'ignore';
 } & ContactImportIgnoreColumnInput) | ({
+  kind: 'undecided';
+} & ContactImportUndecidedColumnInput) | ({
   kind: 'refusal';
 } & ContactImportRefusalColumnInput) | ({
   kind: 'consent';
@@ -3663,14 +3668,14 @@ export type ContactImportEngagementTrackingColumnInput = {
 };
 
 /**
- * A column the import does not read
+ * A column skipped by the mapping
  */
 export type ContactImportIgnoreColumn = {
   kind: 'ignore';
 };
 
 /**
- * A column the import does not read
+ * A column skipped by the mapping
  */
 export type ContactImportIgnoreColumnInput = {
   kind: 'ignore';
@@ -4038,6 +4043,20 @@ export type ContactImportTimeColumnInput = {
    * How the cells write their dates, a date without an offset read in the Workspace time zone; required, null only while the Member has not chosen it
    */
   dateFormat: ContactImportDateFormat | null;
+};
+
+/**
+ * A column whose mapping decision is still required
+ */
+export type ContactImportUndecidedColumn = {
+  kind: 'undecided';
+};
+
+/**
+ * A column whose mapping decision is still required
+ */
+export type ContactImportUndecidedColumnInput = {
+  kind: 'undecided';
 };
 
 /**
@@ -16133,6 +16152,41 @@ export type SiteSegmentContactList = {
 };
 
 /**
+ * The current Segment count and its latest Erasure, if any.
+ */
+export type SiteSegmentErasure = {
+  /**
+   * Full count at the latest read or confirmation, when the Condition can be evaluated.
+   */
+  count?: number;
+  /**
+   * A Segment Erasure is active somewhere in this Workspace.
+   */
+  active: boolean;
+  job?: SiteSegmentErasureJob;
+};
+
+/**
+ * Progress of the latest Segment Erasure.
+ */
+export type SiteSegmentErasureJob = {
+  id: EntityId;
+  progressState: SiteSegmentErasureState;
+  total: number;
+  erased: number;
+  kept: number;
+};
+
+export const SiteSegmentErasureState = {
+  RUNNING: 'running',
+  STOPPING: 'stopping',
+  STOPPED: 'stopped',
+  COMPLETED: 'completed'
+} as const;
+
+export type SiteSegmentErasureState = typeof SiteSegmentErasureState[keyof typeof SiteSegmentErasureState];
+
+/**
  * Segment resource used by the site UI
  */
 export type SiteSegmentResource = {
@@ -17410,6 +17464,13 @@ export type SiteSmtpConfigInput = {
    * The From name; blank for none
    */
   fromName: string;
+};
+
+export type SiteStartSegmentErasureInput = {
+  /**
+   * The full count typed by the Member. If it differs from the captured count, confirm again.
+   */
+  confirmedCount: number;
 };
 
 /**
@@ -30789,6 +30850,106 @@ export type SiteSegmentContactsListResponses = {
 };
 
 export type SiteSegmentContactsListResponse = SiteSegmentContactsListResponses[keyof SiteSegmentContactsListResponses];
+
+export type SiteSegmentErasureOperationsGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    segmentId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure';
+};
+
+export type SiteSegmentErasureOperationsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentErasureOperationsGetError = SiteSegmentErasureOperationsGetErrors[keyof SiteSegmentErasureOperationsGetErrors];
+
+export type SiteSegmentErasureOperationsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSegmentErasure;
+};
+
+export type SiteSegmentErasureOperationsGetResponse = SiteSegmentErasureOperationsGetResponses[keyof SiteSegmentErasureOperationsGetResponses];
+
+export type SiteSegmentErasureOperationsStartData = {
+  body: SiteStartSegmentErasureInput;
+  path: {
+    workspaceId: EntityId;
+    segmentId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure';
+};
+
+export type SiteSegmentErasureOperationsStartErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentErasureOperationsStartError = SiteSegmentErasureOperationsStartErrors[keyof SiteSegmentErasureOperationsStartErrors];
+
+export type SiteSegmentErasureOperationsStartResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSegmentErasure;
+};
+
+export type SiteSegmentErasureOperationsStartResponse = SiteSegmentErasureOperationsStartResponses[keyof SiteSegmentErasureOperationsStartResponses];
+
+export type SiteSegmentErasureOperationsStopData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    segmentId: EntityId;
+    erasureId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop';
+};
+
+export type SiteSegmentErasureOperationsStopErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteSegmentErasureOperationsStopError = SiteSegmentErasureOperationsStopErrors[keyof SiteSegmentErasureOperationsStopErrors];
+
+export type SiteSegmentErasureOperationsStopResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteSegmentErasureJob;
+};
+
+export type SiteSegmentErasureOperationsStopResponse = SiteSegmentErasureOperationsStopResponses[keyof SiteSegmentErasureOperationsStopResponses];
 
 export type SiteSendingDomainsListData = {
   body?: never;

@@ -84,7 +84,8 @@ func (RunArgs) InsertOpts() river.InsertOpts {
 // the job reads the mapping this transaction read. An import with no mapping saved is
 // ErrNoMapping, one running or ended ErrStarted; another import of the Workspace running is
 // ErrAlreadyRunning; one whose mapping records a Suppression needs role to hold
-// suppressions:manage (ADR 0138).
+// suppressions:manage (ADR 0138). The saved mapping must still pass the checks of a complete
+// mapping (ADR 0288).
 func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role membership.Role) (View, error) {
 	floor, err := m.contacts.Newest(ctx, s)
 	if err != nil {
@@ -97,6 +98,11 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role membersh
 		}
 		if err := mayRecord(imp.Mapping, role); err != nil {
 			return err
+		}
+		if imp.ProgressState == contactimport.ProgressStateReady {
+			if _, err := checkedMapping(ctx, ts, imp, imp.Mapping); err != nil {
+				return err
+			}
 		}
 		err = constraints.Write(ctx, ts, func() error {
 			return m.machine(ts, imp.ID, func(u *ent.ContactImportScopedUpdate) {
@@ -408,7 +414,7 @@ func mappingSummary(header []string, mapping csvimport.Mapping) []string {
 			target = string(c.Kind) + " " + string(lo.FromPtr(c.Fact).Channel)
 		case csvimport.KindTime:
 			target = string(c.Kind) + " of " + cellAt(header, lo.FromPtr(lo.FromPtr(c.Fact).Of))
-		case csvimport.KindIgnore:
+		case csvimport.KindIgnore, csvimport.KindUndecided:
 			return "", false
 		}
 		return cellAt(header, at) + ": " + target, true

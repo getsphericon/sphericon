@@ -78,6 +78,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -592,6 +594,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"segment_authors", "token_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"segment_authors", "token_id"}]["SegmentAuthor"] = edgeRef{edge: "token", entity: "ApiToken"}
+	if serves[column{"segment_erasure_candidates", "segment_erasure_id"}] == nil {
+		serves[column{"segment_erasure_candidates", "segment_erasure_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"segment_erasure_candidates", "segment_erasure_id"}]["SegmentErasure"] = edgeRef{edge: "candidates", entity: "SegmentErasureCandidate"}
+	if serves[column{"segment_erasure_candidates", "segment_erasure_id"}] == nil {
+		serves[column{"segment_erasure_candidates", "segment_erasure_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"segment_erasure_candidates", "segment_erasure_id"}]["SegmentErasureCandidate"] = edgeRef{edge: "segment_erasure", entity: "SegmentErasure"}
 	if serves[column{"sending_domain_envelopes", "sending_domain_id"}] == nil {
 		serves[column{"sending_domain_envelopes", "sending_domain_id"}] = map[string]edgeRef{}
 	}
@@ -72565,6 +72575,1491 @@ const (
 	RoleOf_SegmentAuthorScopedUpdate_Modify = RoleStep
 	RoleOf_SegmentAuthorScopedUpdate_Save   = RoleStep
 	RoleOf_SegmentAuthorScopedUpdate_Exec   = RoleStep
+)
+
+// SegmentErasureScoped reaches SegmentErasure entities of one Workspace.
+type SegmentErasureScoped struct{ s *Scoped }
+
+// SegmentErasure returns the SegmentErasure entities of the Workspace.
+func (s *Scoped) SegmentErasure() *SegmentErasureScoped { return &SegmentErasureScoped{s: s} }
+
+const (
+	TypeOf_SegmentErasureScoped             = TypeWrapper
+	EntityOf_SegmentErasureScoped           = "SegmentErasure"
+	RoleOf_Scoped_SegmentErasure            = RoleNone
+	RoleOf_SegmentErasureScoped_Query       = RoleRead
+	RoleOf_SegmentErasureScoped_Get         = RoleRead
+	RoleOf_SegmentErasureScoped_DeleteOneID = RoleStart
+	RoleOf_SegmentErasureScoped_UpdateOneID = RoleStart
+	RoleOf_SegmentErasureScoped_Delete      = RoleStart
+	RoleOf_SegmentErasureScoped_Create      = RoleStart
+	RoleOf_SegmentErasureScoped_CreateBulk  = RoleStart
+	RoleOf_SegmentErasureScoped_Update      = RoleStart
+)
+
+// inSegmentErasure confines predicates of SegmentErasure rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inSegmentErasure(ps ...predicate.SegmentErasure) []predicate.SegmentErasure {
+	return append([]predicate.SegmentErasure{segmenterasure.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a SegmentErasure query already confined to the Workspace.
+func (t *SegmentErasureScoped) Query() *SegmentErasureQuery {
+	return t.s.c.SegmentErasure.Query().Where(t.s.inSegmentErasure()...)
+}
+
+// Get returns the SegmentErasure with the id; a row of another Workspace is not found.
+func (t *SegmentErasureScoped) Get(ctx context.Context, id int64) (*SegmentErasure, error) {
+	return t.Query().Where(segmenterasure.ID(id)).Only(ctx)
+}
+
+// writeSegmentErasure runs a write of SegmentErasure rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeSegmentErasure(ctx context.Context, verb string, where []predicate.SegmentErasure, unchanged unchangedRows, run func(s *Scoped) (wrote[SegmentErasure], error)) error {
+	return refusedReference(s.unrefusedWriteSegmentErasure(ctx, verb, where, unchanged, run), "SegmentErasure")
+}
+
+// refusedParentsSegmentErasure is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// SegmentErasure rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsSegmentErasure(ctx context.Context, err error, ms ...*SegmentErasureMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.CandidatesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.SegmentErasureCandidate.Query().Where(segmenterasurecandidate.IDIn(ids...), segmenterasurecandidate.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("candidates: SegmentErasureCandidate: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	return err
+}
+
+// unrefusedWriteSegmentErasure is writeSegmentErasure before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteSegmentErasure(ctx context.Context, verb string, where []predicate.SegmentErasure, unchanged unchangedRows, run func(s *Scoped) (wrote[SegmentErasure], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// SegmentErasureScopedDeleteOne deletes one SegmentErasure: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type SegmentErasureScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.SegmentErasure
+}
+
+// DeleteOneID deletes the SegmentErasure with the id; a row of another Workspace is not found.
+func (t *SegmentErasureScoped) DeleteOneID(id int64) *SegmentErasureScopedDeleteOne {
+	return &SegmentErasureScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *SegmentErasureScopedDeleteOne) Where(ps ...predicate.SegmentErasure) *SegmentErasureScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_SegmentErasureScopedDeleteOne       = TypeScopedDelete
+	EntityOf_SegmentErasureScopedDeleteOne     = "SegmentErasure"
+	RoleOf_SegmentErasureScopedDeleteOne_Where = RoleStep
+	RoleOf_SegmentErasureScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *SegmentErasureScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inSegmentErasure(x.where...)
+	return x.s.writeSegmentErasure(ctx, "delete", append([]predicate.SegmentErasure{segmenterasure.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[SegmentErasure], error) {
+		return wrote[SegmentErasure]{gone: true}, s.c.SegmentErasure.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// SegmentErasureScopedDelete deletes the SegmentErasure rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type SegmentErasureScopedDelete struct {
+	s     *Scoped
+	where []predicate.SegmentErasure
+}
+
+// Delete deletes the SegmentErasure entities of the Workspace that match the predicates.
+func (t *SegmentErasureScoped) Delete() *SegmentErasureScopedDelete {
+	return &SegmentErasureScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *SegmentErasureScopedDelete) Where(ps ...predicate.SegmentErasure) *SegmentErasureScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_SegmentErasureScopedDelete       = TypeScopedDelete
+	EntityOf_SegmentErasureScopedDelete     = "SegmentErasure"
+	RoleOf_SegmentErasureScopedDelete_Where = RoleStep
+	RoleOf_SegmentErasureScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *SegmentErasureScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inSegmentErasure(x.where...)
+	var n int
+	err := x.s.writeSegmentErasure(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[SegmentErasure], error) {
+		var err error
+		n, err = s.c.SegmentErasure.Delete().Where(where...).Exec(ctx)
+		return wrote[SegmentErasure]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// SegmentErasureScopedCreate creates a SegmentErasure of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type SegmentErasureScopedCreate struct {
+	s   *Scoped
+	set []func(*SegmentErasureCreate)
+}
+
+// Create starts a SegmentErasure in the Workspace.
+func (t *SegmentErasureScoped) Create() *SegmentErasureScopedCreate {
+	return &SegmentErasureScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *SegmentErasureScopedCreate) raw(s *Scoped) *SegmentErasureCreate {
+	b := s.c.SegmentErasure.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *SegmentErasureScopedCreate) build(s *Scoped) *SegmentErasureCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *SegmentErasureScopedCreate) SetCreatedAt(v time.Time) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *SegmentErasureScopedCreate) SetNillableCreatedAt(v *time.Time) *SegmentErasureScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentErasureScopedCreate) SetUpdatedAt(v time.Time) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *SegmentErasureScopedCreate) SetNillableUpdatedAt(v *time.Time) *SegmentErasureScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetSegmentID sets the "segment_id" field.
+func (x *SegmentErasureScopedCreate) SetSegmentID(v int64) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetSegmentID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetSegmentID = RoleStep
+
+// SetMemberID sets the "member_id" field.
+func (x *SegmentErasureScopedCreate) SetMemberID(v int64) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetMemberID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetMemberID = RoleStep
+
+// SetUserID sets the "user_id" field.
+func (x *SegmentErasureScopedCreate) SetUserID(v int64) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetUserID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetUserID = RoleStep
+
+// SetActorName sets the "actor_name" field.
+func (x *SegmentErasureScopedCreate) SetActorName(v string) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetActorName(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetActorName = RoleStep
+
+// SetNillableActorName sets the "actor_name" field if the given value is not nil.
+func (x *SegmentErasureScopedCreate) SetNillableActorName(v *string) *SegmentErasureScopedCreate {
+	if v != nil {
+		x.SetActorName(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetNillableActorName = RoleStep
+
+// SetCondition sets the "condition" field.
+func (x *SegmentErasureScopedCreate) SetCondition(v conditiontree.Segment) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetCondition(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetCondition = RoleStep
+
+// SetProgressState sets the "progress_state" field.
+func (x *SegmentErasureScopedCreate) SetProgressState(v segmenterasure.ProgressState) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetProgressState(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetProgressState = RoleStep
+
+// SetBatch sets the "batch" field.
+func (x *SegmentErasureScopedCreate) SetBatch(v int) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetBatch(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetBatch = RoleStep
+
+// SetRecoveries sets the "recoveries" field.
+func (x *SegmentErasureScopedCreate) SetRecoveries(v int) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetRecoveries(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetRecoveries = RoleStep
+
+// SetNillableRecoveries sets the "recoveries" field if the given value is not nil.
+func (x *SegmentErasureScopedCreate) SetNillableRecoveries(v *int) *SegmentErasureScopedCreate {
+	if v != nil {
+		x.SetRecoveries(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetNillableRecoveries = RoleStep
+
+// SetBatchUpperCandidateID sets the "batch_upper_candidate_id" field.
+func (x *SegmentErasureScopedCreate) SetBatchUpperCandidateID(v int64) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetBatchUpperCandidateID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetBatchUpperCandidateID = RoleStep
+
+// SetNillableBatchUpperCandidateID sets the "batch_upper_candidate_id" field if the given value is not nil.
+func (x *SegmentErasureScopedCreate) SetNillableBatchUpperCandidateID(v *int64) *SegmentErasureScopedCreate {
+	if v != nil {
+		x.SetBatchUpperCandidateID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetNillableBatchUpperCandidateID = RoleStep
+
+// SetTotal sets the "total" field.
+func (x *SegmentErasureScopedCreate) SetTotal(v int) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetTotal(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetTotal = RoleStep
+
+// SetErased sets the "erased" field.
+func (x *SegmentErasureScopedCreate) SetErased(v int) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetErased(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetErased = RoleStep
+
+// SetKept sets the "kept" field.
+func (x *SegmentErasureScopedCreate) SetKept(v int) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetKept(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetKept = RoleStep
+
+// AddCandidateIDs adds the "candidates" edge to the SegmentErasureCandidate entity by IDs.
+func (x *SegmentErasureScopedCreate) AddCandidateIDs(ids ...int64) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.AddCandidateIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_AddCandidateIDs = RoleStep
+
+// AddCandidates adds the "candidates" edges to the SegmentErasureCandidate entity.
+func (x *SegmentErasureScopedCreate) AddCandidates(v ...*SegmentErasureCandidate) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.AddCandidates(v...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_AddCandidates = RoleStep
+
+const (
+	TypeOf_SegmentErasureScopedCreate      = TypeScopedCreate
+	EntityOf_SegmentErasureScopedCreate    = "SegmentErasure"
+	RoleOf_SegmentErasureScopedCreate_Save = RoleStep
+	RoleOf_SegmentErasureScopedCreate_Exec = RoleStep
+)
+
+// Save creates the SegmentErasure.
+func (x *SegmentErasureScopedCreate) Save(ctx context.Context) (*SegmentErasure, error) {
+	var created *SegmentErasure
+	err := x.s.writeSegmentErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentErasure], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsSegmentErasure(ctx, err, b.Mutation())
+			return wrote[SegmentErasure]{}, err
+		}
+		return wrote[SegmentErasure]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *SegmentErasureScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// SegmentErasureScopedCreateBulk creates several SegmentErasure entities of one Workspace at once.
+type SegmentErasureScopedCreateBulk struct {
+	s  *Scoped
+	xs []*SegmentErasureScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *SegmentErasureScoped) CreateBulk(xs ...*SegmentErasureScopedCreate) *SegmentErasureScopedCreateBulk {
+	return &SegmentErasureScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *SegmentErasureScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("SegmentErasure: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *SegmentErasureScopedCreateBulk) build(s *Scoped) *SegmentErasureCreateBulk {
+	builders := make([]*SegmentErasureCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.SegmentErasure.CreateBulk(builders...)
+}
+
+// Save creates the SegmentErasure entities.
+func (b *SegmentErasureScopedCreateBulk) Save(ctx context.Context) ([]*SegmentErasure, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*SegmentErasure
+	err := b.s.writeSegmentErasure(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentErasure], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsSegmentErasure(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[SegmentErasure]{}, err
+		}
+		return wrote[SegmentErasure]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *SegmentErasureScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentErasureScopedCreateBulk      = TypeScopedCreate
+	EntityOf_SegmentErasureScopedCreateBulk    = "SegmentErasure"
+	RoleOf_SegmentErasureScopedCreateBulk_Save = RoleStep
+	RoleOf_SegmentErasureScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// SegmentErasureScopedUpdateOne updates one SegmentErasure. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type SegmentErasureScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.SegmentErasure
+	set   []func(*SegmentErasureUpdateOne)
+}
+
+// UpdateOneID updates the SegmentErasure with the id; a row of another Workspace is not found.
+func (t *SegmentErasureScoped) UpdateOneID(id int64) *SegmentErasureScopedUpdateOne {
+	return &SegmentErasureScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *SegmentErasureScopedUpdateOne) Where(ps ...predicate.SegmentErasure) *SegmentErasureScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentErasureScopedUpdateOne) SetUpdatedAt(v time.Time) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetProgressState sets the "progress_state" field.
+func (x *SegmentErasureScopedUpdateOne) SetProgressState(v segmenterasure.ProgressState) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.SetProgressState(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetProgressState = RoleStep
+
+const SetsState_SegmentErasureScopedUpdateOne_SetProgressState = "ProgressState"
+
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdateOne) SetNillableProgressState(v *segmenterasure.ProgressState) *SegmentErasureScopedUpdateOne {
+	if v != nil {
+		x.SetProgressState(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetNillableProgressState = RoleStep
+
+const SetsState_SegmentErasureScopedUpdateOne_SetNillableProgressState = "ProgressState"
+
+// SetBatch sets the "batch" field.
+func (x *SegmentErasureScopedUpdateOne) SetBatch(v int) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.SetBatch(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetBatch = RoleStep
+
+// SetNillableBatch sets the "batch" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdateOne) SetNillableBatch(v *int) *SegmentErasureScopedUpdateOne {
+	if v != nil {
+		x.SetBatch(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetNillableBatch = RoleStep
+
+// AddBatch adds value to the "batch" field.
+func (x *SegmentErasureScopedUpdateOne) AddBatch(v int) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.AddBatch(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_AddBatch = RoleStep
+
+// SetRecoveries sets the "recoveries" field.
+func (x *SegmentErasureScopedUpdateOne) SetRecoveries(v int) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.SetRecoveries(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetRecoveries = RoleStep
+
+// SetNillableRecoveries sets the "recoveries" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdateOne) SetNillableRecoveries(v *int) *SegmentErasureScopedUpdateOne {
+	if v != nil {
+		x.SetRecoveries(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetNillableRecoveries = RoleStep
+
+// AddRecoveries adds value to the "recoveries" field.
+func (x *SegmentErasureScopedUpdateOne) AddRecoveries(v int) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.AddRecoveries(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_AddRecoveries = RoleStep
+
+// SetBatchUpperCandidateID sets the "batch_upper_candidate_id" field.
+func (x *SegmentErasureScopedUpdateOne) SetBatchUpperCandidateID(v int64) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.SetBatchUpperCandidateID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetBatchUpperCandidateID = RoleStep
+
+// SetNillableBatchUpperCandidateID sets the "batch_upper_candidate_id" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdateOne) SetNillableBatchUpperCandidateID(v *int64) *SegmentErasureScopedUpdateOne {
+	if v != nil {
+		x.SetBatchUpperCandidateID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetNillableBatchUpperCandidateID = RoleStep
+
+// AddBatchUpperCandidateID adds value to the "batch_upper_candidate_id" field.
+func (x *SegmentErasureScopedUpdateOne) AddBatchUpperCandidateID(v int64) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.AddBatchUpperCandidateID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_AddBatchUpperCandidateID = RoleStep
+
+// ClearBatchUpperCandidateID clears the value of the "batch_upper_candidate_id" field.
+func (x *SegmentErasureScopedUpdateOne) ClearBatchUpperCandidateID() *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.ClearBatchUpperCandidateID() })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_ClearBatchUpperCandidateID = RoleStep
+
+// SetErased sets the "erased" field.
+func (x *SegmentErasureScopedUpdateOne) SetErased(v int) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.SetErased(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetErased = RoleStep
+
+// SetNillableErased sets the "erased" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdateOne) SetNillableErased(v *int) *SegmentErasureScopedUpdateOne {
+	if v != nil {
+		x.SetErased(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetNillableErased = RoleStep
+
+// AddErased adds value to the "erased" field.
+func (x *SegmentErasureScopedUpdateOne) AddErased(v int) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.AddErased(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_AddErased = RoleStep
+
+// SetKept sets the "kept" field.
+func (x *SegmentErasureScopedUpdateOne) SetKept(v int) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.SetKept(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetKept = RoleStep
+
+// SetNillableKept sets the "kept" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdateOne) SetNillableKept(v *int) *SegmentErasureScopedUpdateOne {
+	if v != nil {
+		x.SetKept(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_SetNillableKept = RoleStep
+
+// AddKept adds value to the "kept" field.
+func (x *SegmentErasureScopedUpdateOne) AddKept(v int) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.AddKept(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_AddKept = RoleStep
+
+// AddCandidateIDs adds the "candidates" edge to the SegmentErasureCandidate entity by IDs.
+func (x *SegmentErasureScopedUpdateOne) AddCandidateIDs(ids ...int64) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.AddCandidateIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_AddCandidateIDs = RoleStep
+
+// AddCandidates adds the "candidates" edges to the SegmentErasureCandidate entity.
+func (x *SegmentErasureScopedUpdateOne) AddCandidates(v ...*SegmentErasureCandidate) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.AddCandidates(v...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_AddCandidates = RoleStep
+
+// ClearCandidates clears the "candidates" edges to the SegmentErasureCandidate entity.
+func (x *SegmentErasureScopedUpdateOne) ClearCandidates() *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.ClearCandidates() })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_ClearCandidates = RoleStep
+
+// RemoveCandidateIDs removes the "candidates" edge to SegmentErasureCandidate entities by IDs.
+func (x *SegmentErasureScopedUpdateOne) RemoveCandidateIDs(ids ...int64) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.RemoveCandidateIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_RemoveCandidateIDs = RoleStep
+
+// RemoveCandidates removes "candidates" edges to SegmentErasureCandidate entities.
+func (x *SegmentErasureScopedUpdateOne) RemoveCandidates(v ...*SegmentErasureCandidate) *SegmentErasureScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureUpdateOne) { b.RemoveCandidates(v...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdateOne_RemoveCandidates = RoleStep
+
+// Save updates the SegmentErasure.
+func (x *SegmentErasureScopedUpdateOne) Save(ctx context.Context) (*SegmentErasure, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *SegmentErasureScopedUpdateOne) build(s *Scoped) *SegmentErasureUpdateOne {
+	b := s.c.SegmentErasure.UpdateOneID(x.id).Where(s.inSegmentErasure(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *SegmentErasureScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*SegmentErasure, error) {
+	where := x.s.inSegmentErasure(x.where...)
+	var updated *SegmentErasure
+	err := x.s.writeSegmentErasure(ctx, verb, append([]predicate.SegmentErasure{segmenterasure.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[SegmentErasure], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsSegmentErasure(ctx, err, b.Mutation())
+		return wrote[SegmentErasure]{rows: []*SegmentErasure{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *SegmentErasureScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentErasureScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_SegmentErasureScopedUpdateOne     = "SegmentErasure"
+	RoleOf_SegmentErasureScopedUpdateOne_Where = RoleStep
+	RoleOf_SegmentErasureScopedUpdateOne_Save  = RoleStep
+	RoleOf_SegmentErasureScopedUpdateOne_Exec  = RoleStep
+)
+
+// SegmentErasureScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type SegmentErasureScopedUpdate struct {
+	s     *Scoped
+	where []predicate.SegmentErasure
+	set   []func(*SegmentErasureUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the SegmentErasure entities of the Workspace that match the predicates.
+func (t *SegmentErasureScoped) Update() *SegmentErasureScopedUpdate {
+	return &SegmentErasureScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *SegmentErasureScopedUpdate) Where(ps ...predicate.SegmentErasure) *SegmentErasureScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *SegmentErasureScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *SegmentErasureScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(segmenterasure.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *SegmentErasureUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentErasureScopedUpdate) SetUpdatedAt(v time.Time) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetProgressState sets the "progress_state" field.
+func (x *SegmentErasureScopedUpdate) SetProgressState(v segmenterasure.ProgressState) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.SetProgressState(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetProgressState = RoleStep
+
+const SetsState_SegmentErasureScopedUpdate_SetProgressState = "ProgressState"
+
+// SetNillableProgressState sets the "progress_state" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdate) SetNillableProgressState(v *segmenterasure.ProgressState) *SegmentErasureScopedUpdate {
+	if v != nil {
+		x.SetProgressState(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetNillableProgressState = RoleStep
+
+const SetsState_SegmentErasureScopedUpdate_SetNillableProgressState = "ProgressState"
+
+// SetBatch sets the "batch" field.
+func (x *SegmentErasureScopedUpdate) SetBatch(v int) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.SetBatch(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetBatch = RoleStep
+
+// SetNillableBatch sets the "batch" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdate) SetNillableBatch(v *int) *SegmentErasureScopedUpdate {
+	if v != nil {
+		x.SetBatch(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetNillableBatch = RoleStep
+
+// AddBatch adds value to the "batch" field.
+func (x *SegmentErasureScopedUpdate) AddBatch(v int) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.AddBatch(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_AddBatch = RoleStep
+
+// SetRecoveries sets the "recoveries" field.
+func (x *SegmentErasureScopedUpdate) SetRecoveries(v int) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.SetRecoveries(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetRecoveries = RoleStep
+
+// SetNillableRecoveries sets the "recoveries" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdate) SetNillableRecoveries(v *int) *SegmentErasureScopedUpdate {
+	if v != nil {
+		x.SetRecoveries(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetNillableRecoveries = RoleStep
+
+// AddRecoveries adds value to the "recoveries" field.
+func (x *SegmentErasureScopedUpdate) AddRecoveries(v int) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.AddRecoveries(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_AddRecoveries = RoleStep
+
+// SetBatchUpperCandidateID sets the "batch_upper_candidate_id" field.
+func (x *SegmentErasureScopedUpdate) SetBatchUpperCandidateID(v int64) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.SetBatchUpperCandidateID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetBatchUpperCandidateID = RoleStep
+
+// SetNillableBatchUpperCandidateID sets the "batch_upper_candidate_id" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdate) SetNillableBatchUpperCandidateID(v *int64) *SegmentErasureScopedUpdate {
+	if v != nil {
+		x.SetBatchUpperCandidateID(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetNillableBatchUpperCandidateID = RoleStep
+
+// AddBatchUpperCandidateID adds value to the "batch_upper_candidate_id" field.
+func (x *SegmentErasureScopedUpdate) AddBatchUpperCandidateID(v int64) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.AddBatchUpperCandidateID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_AddBatchUpperCandidateID = RoleStep
+
+// ClearBatchUpperCandidateID clears the value of the "batch_upper_candidate_id" field.
+func (x *SegmentErasureScopedUpdate) ClearBatchUpperCandidateID() *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.ClearBatchUpperCandidateID() })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_ClearBatchUpperCandidateID = RoleStep
+
+// SetErased sets the "erased" field.
+func (x *SegmentErasureScopedUpdate) SetErased(v int) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.SetErased(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetErased = RoleStep
+
+// SetNillableErased sets the "erased" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdate) SetNillableErased(v *int) *SegmentErasureScopedUpdate {
+	if v != nil {
+		x.SetErased(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetNillableErased = RoleStep
+
+// AddErased adds value to the "erased" field.
+func (x *SegmentErasureScopedUpdate) AddErased(v int) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.AddErased(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_AddErased = RoleStep
+
+// SetKept sets the "kept" field.
+func (x *SegmentErasureScopedUpdate) SetKept(v int) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.SetKept(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetKept = RoleStep
+
+// SetNillableKept sets the "kept" field if the given value is not nil.
+func (x *SegmentErasureScopedUpdate) SetNillableKept(v *int) *SegmentErasureScopedUpdate {
+	if v != nil {
+		x.SetKept(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_SetNillableKept = RoleStep
+
+// AddKept adds value to the "kept" field.
+func (x *SegmentErasureScopedUpdate) AddKept(v int) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.AddKept(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_AddKept = RoleStep
+
+// AddCandidateIDs adds the "candidates" edge to the SegmentErasureCandidate entity by IDs.
+func (x *SegmentErasureScopedUpdate) AddCandidateIDs(ids ...int64) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.AddCandidateIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_AddCandidateIDs = RoleStep
+
+// AddCandidates adds the "candidates" edges to the SegmentErasureCandidate entity.
+func (x *SegmentErasureScopedUpdate) AddCandidates(v ...*SegmentErasureCandidate) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.AddCandidates(v...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_AddCandidates = RoleStep
+
+// ClearCandidates clears the "candidates" edges to the SegmentErasureCandidate entity.
+func (x *SegmentErasureScopedUpdate) ClearCandidates() *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.ClearCandidates() })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_ClearCandidates = RoleStep
+
+// RemoveCandidateIDs removes the "candidates" edge to SegmentErasureCandidate entities by IDs.
+func (x *SegmentErasureScopedUpdate) RemoveCandidateIDs(ids ...int64) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.RemoveCandidateIDs(ids...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_RemoveCandidateIDs = RoleStep
+
+// RemoveCandidates removes "candidates" edges to SegmentErasureCandidate entities.
+func (x *SegmentErasureScopedUpdate) RemoveCandidates(v ...*SegmentErasureCandidate) *SegmentErasureScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureUpdate) { b.RemoveCandidates(v...) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedUpdate_RemoveCandidates = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *SegmentErasureScopedUpdate) build(s *Scoped) *SegmentErasureUpdate {
+	b := s.c.SegmentErasure.Update().Where(s.inSegmentErasure(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *SegmentErasureScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inSegmentErasure(x.where...)
+	var n int
+	err := x.s.writeSegmentErasure(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[SegmentErasure], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsSegmentErasure(ctx, err, b.Mutation())
+		return wrote[SegmentErasure]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *SegmentErasureScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentErasureScopedUpdate        = TypeScopedUpdate
+	EntityOf_SegmentErasureScopedUpdate      = "SegmentErasure"
+	RoleOf_SegmentErasureScopedUpdate_Where  = RoleStep
+	RoleOf_SegmentErasureScopedUpdate_Modify = RoleStep
+	RoleOf_SegmentErasureScopedUpdate_Save   = RoleStep
+	RoleOf_SegmentErasureScopedUpdate_Exec   = RoleStep
+)
+
+// SegmentErasureCandidateScoped reaches SegmentErasureCandidate entities of one Workspace.
+type SegmentErasureCandidateScoped struct{ s *Scoped }
+
+// SegmentErasureCandidate returns the SegmentErasureCandidate entities of the Workspace.
+func (s *Scoped) SegmentErasureCandidate() *SegmentErasureCandidateScoped {
+	return &SegmentErasureCandidateScoped{s: s}
+}
+
+const (
+	TypeOf_SegmentErasureCandidateScoped             = TypeWrapper
+	EntityOf_SegmentErasureCandidateScoped           = "SegmentErasureCandidate"
+	RoleOf_Scoped_SegmentErasureCandidate            = RoleNone
+	RoleOf_SegmentErasureCandidateScoped_Query       = RoleRead
+	RoleOf_SegmentErasureCandidateScoped_Get         = RoleRead
+	RoleOf_SegmentErasureCandidateScoped_DeleteOneID = RoleStart
+	RoleOf_SegmentErasureCandidateScoped_UpdateOneID = RoleStart
+	RoleOf_SegmentErasureCandidateScoped_Delete      = RoleStart
+	RoleOf_SegmentErasureCandidateScoped_Create      = RoleStart
+	RoleOf_SegmentErasureCandidateScoped_CreateBulk  = RoleStart
+	RoleOf_SegmentErasureCandidateScoped_Update      = RoleStart
+)
+
+// inSegmentErasureCandidate confines predicates of SegmentErasureCandidate rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inSegmentErasureCandidate(ps ...predicate.SegmentErasureCandidate) []predicate.SegmentErasureCandidate {
+	return append([]predicate.SegmentErasureCandidate{segmenterasurecandidate.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a SegmentErasureCandidate query already confined to the Workspace.
+func (t *SegmentErasureCandidateScoped) Query() *SegmentErasureCandidateQuery {
+	return t.s.c.SegmentErasureCandidate.Query().Where(t.s.inSegmentErasureCandidate()...)
+}
+
+// Get returns the SegmentErasureCandidate with the id; a row of another Workspace is not found.
+func (t *SegmentErasureCandidateScoped) Get(ctx context.Context, id int64) (*SegmentErasureCandidate, error) {
+	return t.Query().Where(segmenterasurecandidate.ID(id)).Only(ctx)
+}
+
+// writeSegmentErasureCandidate runs a write of SegmentErasureCandidate rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeSegmentErasureCandidate(ctx context.Context, verb string, where []predicate.SegmentErasureCandidate, unchanged unchangedRows, run func(s *Scoped) (wrote[SegmentErasureCandidate], error)) error {
+	return refusedReference(s.unrefusedWriteSegmentErasureCandidate(ctx, verb, where, unchanged, run), "SegmentErasureCandidate")
+}
+
+// refusedParentsSegmentErasureCandidate is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// SegmentErasureCandidate rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsSegmentErasureCandidate(ctx context.Context, err error, ms ...*SegmentErasureCandidateMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteSegmentErasureCandidate is writeSegmentErasureCandidate before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteSegmentErasureCandidate(ctx context.Context, verb string, where []predicate.SegmentErasureCandidate, unchanged unchangedRows, run func(s *Scoped) (wrote[SegmentErasureCandidate], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// SegmentErasureCandidateScopedDeleteOne deletes one SegmentErasureCandidate: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type SegmentErasureCandidateScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.SegmentErasureCandidate
+}
+
+// DeleteOneID deletes the SegmentErasureCandidate with the id; a row of another Workspace is not found.
+func (t *SegmentErasureCandidateScoped) DeleteOneID(id int64) *SegmentErasureCandidateScopedDeleteOne {
+	return &SegmentErasureCandidateScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *SegmentErasureCandidateScopedDeleteOne) Where(ps ...predicate.SegmentErasureCandidate) *SegmentErasureCandidateScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_SegmentErasureCandidateScopedDeleteOne       = TypeScopedDelete
+	EntityOf_SegmentErasureCandidateScopedDeleteOne     = "SegmentErasureCandidate"
+	RoleOf_SegmentErasureCandidateScopedDeleteOne_Where = RoleStep
+	RoleOf_SegmentErasureCandidateScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *SegmentErasureCandidateScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inSegmentErasureCandidate(x.where...)
+	return x.s.writeSegmentErasureCandidate(ctx, "delete", append([]predicate.SegmentErasureCandidate{segmenterasurecandidate.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[SegmentErasureCandidate], error) {
+		return wrote[SegmentErasureCandidate]{gone: true}, s.c.SegmentErasureCandidate.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// SegmentErasureCandidateScopedDelete deletes the SegmentErasureCandidate rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type SegmentErasureCandidateScopedDelete struct {
+	s     *Scoped
+	where []predicate.SegmentErasureCandidate
+}
+
+// Delete deletes the SegmentErasureCandidate entities of the Workspace that match the predicates.
+func (t *SegmentErasureCandidateScoped) Delete() *SegmentErasureCandidateScopedDelete {
+	return &SegmentErasureCandidateScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *SegmentErasureCandidateScopedDelete) Where(ps ...predicate.SegmentErasureCandidate) *SegmentErasureCandidateScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_SegmentErasureCandidateScopedDelete       = TypeScopedDelete
+	EntityOf_SegmentErasureCandidateScopedDelete     = "SegmentErasureCandidate"
+	RoleOf_SegmentErasureCandidateScopedDelete_Where = RoleStep
+	RoleOf_SegmentErasureCandidateScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *SegmentErasureCandidateScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inSegmentErasureCandidate(x.where...)
+	var n int
+	err := x.s.writeSegmentErasureCandidate(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[SegmentErasureCandidate], error) {
+		var err error
+		n, err = s.c.SegmentErasureCandidate.Delete().Where(where...).Exec(ctx)
+		return wrote[SegmentErasureCandidate]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// SegmentErasureCandidateScopedCreate creates a SegmentErasureCandidate of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type SegmentErasureCandidateScopedCreate struct {
+	s   *Scoped
+	set []func(*SegmentErasureCandidateCreate)
+}
+
+// Create starts a SegmentErasureCandidate in the Workspace.
+func (t *SegmentErasureCandidateScoped) Create() *SegmentErasureCandidateScopedCreate {
+	return &SegmentErasureCandidateScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *SegmentErasureCandidateScopedCreate) raw(s *Scoped) *SegmentErasureCandidateCreate {
+	b := s.c.SegmentErasureCandidate.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *SegmentErasureCandidateScopedCreate) build(s *Scoped) *SegmentErasureCandidateCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *SegmentErasureCandidateScopedCreate) SetCreatedAt(v time.Time) *SegmentErasureCandidateScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCandidateCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureCandidateScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *SegmentErasureCandidateScopedCreate) SetNillableCreatedAt(v *time.Time) *SegmentErasureCandidateScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureCandidateScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentErasureCandidateScopedCreate) SetUpdatedAt(v time.Time) *SegmentErasureCandidateScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCandidateCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureCandidateScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *SegmentErasureCandidateScopedCreate) SetNillableUpdatedAt(v *time.Time) *SegmentErasureCandidateScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_SegmentErasureCandidateScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetSegmentErasureID sets the "segment_erasure_id" field.
+func (x *SegmentErasureCandidateScopedCreate) SetSegmentErasureID(v int64) *SegmentErasureCandidateScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCandidateCreate) { b.SetSegmentErasureID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureCandidateScopedCreate_SetSegmentErasureID = RoleStep
+
+// SetCandidateID sets the "candidate_id" field.
+func (x *SegmentErasureCandidateScopedCreate) SetCandidateID(v int64) *SegmentErasureCandidateScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCandidateCreate) { b.SetCandidateID(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureCandidateScopedCreate_SetCandidateID = RoleStep
+
+// SetSegmentErasure sets the "segment_erasure" edge to the SegmentErasure entity.
+func (x *SegmentErasureCandidateScopedCreate) SetSegmentErasure(v *SegmentErasure) *SegmentErasureCandidateScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCandidateCreate) { b.SetSegmentErasure(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureCandidateScopedCreate_SetSegmentErasure = RoleStep
+
+const (
+	TypeOf_SegmentErasureCandidateScopedCreate      = TypeScopedCreate
+	EntityOf_SegmentErasureCandidateScopedCreate    = "SegmentErasureCandidate"
+	RoleOf_SegmentErasureCandidateScopedCreate_Save = RoleStep
+	RoleOf_SegmentErasureCandidateScopedCreate_Exec = RoleStep
+)
+
+// Save creates the SegmentErasureCandidate.
+func (x *SegmentErasureCandidateScopedCreate) Save(ctx context.Context) (*SegmentErasureCandidate, error) {
+	var created *SegmentErasureCandidate
+	err := x.s.writeSegmentErasureCandidate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentErasureCandidate], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsSegmentErasureCandidate(ctx, err, b.Mutation())
+			return wrote[SegmentErasureCandidate]{}, err
+		}
+		return wrote[SegmentErasureCandidate]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *SegmentErasureCandidateScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// SegmentErasureCandidateScopedCreateBulk creates several SegmentErasureCandidate entities of one Workspace at once.
+type SegmentErasureCandidateScopedCreateBulk struct {
+	s  *Scoped
+	xs []*SegmentErasureCandidateScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *SegmentErasureCandidateScoped) CreateBulk(xs ...*SegmentErasureCandidateScopedCreate) *SegmentErasureCandidateScopedCreateBulk {
+	return &SegmentErasureCandidateScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *SegmentErasureCandidateScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("SegmentErasureCandidate: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *SegmentErasureCandidateScopedCreateBulk) build(s *Scoped) *SegmentErasureCandidateCreateBulk {
+	builders := make([]*SegmentErasureCandidateCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.SegmentErasureCandidate.CreateBulk(builders...)
+}
+
+// Save creates the SegmentErasureCandidate entities.
+func (b *SegmentErasureCandidateScopedCreateBulk) Save(ctx context.Context) ([]*SegmentErasureCandidate, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*SegmentErasureCandidate
+	err := b.s.writeSegmentErasureCandidate(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[SegmentErasureCandidate], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsSegmentErasureCandidate(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[SegmentErasureCandidate]{}, err
+		}
+		return wrote[SegmentErasureCandidate]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *SegmentErasureCandidateScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentErasureCandidateScopedCreateBulk      = TypeScopedCreate
+	EntityOf_SegmentErasureCandidateScopedCreateBulk    = "SegmentErasureCandidate"
+	RoleOf_SegmentErasureCandidateScopedCreateBulk_Save = RoleStep
+	RoleOf_SegmentErasureCandidateScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// SegmentErasureCandidateScopedUpdateOne updates one SegmentErasureCandidate. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type SegmentErasureCandidateScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.SegmentErasureCandidate
+	set   []func(*SegmentErasureCandidateUpdateOne)
+}
+
+// UpdateOneID updates the SegmentErasureCandidate with the id; a row of another Workspace is not found.
+func (t *SegmentErasureCandidateScoped) UpdateOneID(id int64) *SegmentErasureCandidateScopedUpdateOne {
+	return &SegmentErasureCandidateScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *SegmentErasureCandidateScopedUpdateOne) Where(ps ...predicate.SegmentErasureCandidate) *SegmentErasureCandidateScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentErasureCandidateScopedUpdateOne) SetUpdatedAt(v time.Time) *SegmentErasureCandidateScopedUpdateOne {
+	x.set = append(x.set, func(b *SegmentErasureCandidateUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureCandidateScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save updates the SegmentErasureCandidate.
+func (x *SegmentErasureCandidateScopedUpdateOne) Save(ctx context.Context) (*SegmentErasureCandidate, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *SegmentErasureCandidateScopedUpdateOne) build(s *Scoped) *SegmentErasureCandidateUpdateOne {
+	b := s.c.SegmentErasureCandidate.UpdateOneID(x.id).Where(s.inSegmentErasureCandidate(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *SegmentErasureCandidateScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*SegmentErasureCandidate, error) {
+	where := x.s.inSegmentErasureCandidate(x.where...)
+	var updated *SegmentErasureCandidate
+	err := x.s.writeSegmentErasureCandidate(ctx, verb, append([]predicate.SegmentErasureCandidate{segmenterasurecandidate.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[SegmentErasureCandidate], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsSegmentErasureCandidate(ctx, err, b.Mutation())
+		return wrote[SegmentErasureCandidate]{rows: []*SegmentErasureCandidate{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *SegmentErasureCandidateScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentErasureCandidateScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_SegmentErasureCandidateScopedUpdateOne     = "SegmentErasureCandidate"
+	RoleOf_SegmentErasureCandidateScopedUpdateOne_Where = RoleStep
+	RoleOf_SegmentErasureCandidateScopedUpdateOne_Save  = RoleStep
+	RoleOf_SegmentErasureCandidateScopedUpdateOne_Exec  = RoleStep
+)
+
+// SegmentErasureCandidateScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type SegmentErasureCandidateScopedUpdate struct {
+	s     *Scoped
+	where []predicate.SegmentErasureCandidate
+	set   []func(*SegmentErasureCandidateUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the SegmentErasureCandidate entities of the Workspace that match the predicates.
+func (t *SegmentErasureCandidateScoped) Update() *SegmentErasureCandidateScopedUpdate {
+	return &SegmentErasureCandidateScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *SegmentErasureCandidateScopedUpdate) Where(ps ...predicate.SegmentErasureCandidate) *SegmentErasureCandidateScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *SegmentErasureCandidateScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *SegmentErasureCandidateScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(segmenterasurecandidate.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *SegmentErasureCandidateUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *SegmentErasureCandidateScopedUpdate) SetUpdatedAt(v time.Time) *SegmentErasureCandidateScopedUpdate {
+	x.set = append(x.set, func(b *SegmentErasureCandidateUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureCandidateScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *SegmentErasureCandidateScopedUpdate) build(s *Scoped) *SegmentErasureCandidateUpdate {
+	b := s.c.SegmentErasureCandidate.Update().Where(s.inSegmentErasureCandidate(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *SegmentErasureCandidateScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inSegmentErasureCandidate(x.where...)
+	var n int
+	err := x.s.writeSegmentErasureCandidate(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[SegmentErasureCandidate], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsSegmentErasureCandidate(ctx, err, b.Mutation())
+		return wrote[SegmentErasureCandidate]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *SegmentErasureCandidateScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_SegmentErasureCandidateScopedUpdate        = TypeScopedUpdate
+	EntityOf_SegmentErasureCandidateScopedUpdate      = "SegmentErasureCandidate"
+	RoleOf_SegmentErasureCandidateScopedUpdate_Where  = RoleStep
+	RoleOf_SegmentErasureCandidateScopedUpdate_Modify = RoleStep
+	RoleOf_SegmentErasureCandidateScopedUpdate_Save   = RoleStep
+	RoleOf_SegmentErasureCandidateScopedUpdate_Exec   = RoleStep
 )
 
 // SendCapLimiterScoped reaches SendCapLimiter entities of one Workspace.

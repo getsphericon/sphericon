@@ -4117,6 +4117,90 @@ var (
 			},
 		},
 	}
+	// SegmentErasuresColumns holds the columns for the "segment_erasures" table.
+	SegmentErasuresColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "segment_id", Type: field.TypeInt64},
+		{Name: "member_id", Type: field.TypeInt64},
+		{Name: "user_id", Type: field.TypeInt64},
+		{Name: "actor_name", Type: field.TypeString, Nullable: true},
+		{Name: "condition", Type: field.TypeJSON},
+		{Name: "progress_state", Type: field.TypeEnum, Enums: []string{"running", "completed", "stopping", "stopped"}},
+		{Name: "batch", Type: field.TypeInt},
+		{Name: "recoveries", Type: field.TypeInt, Default: 0},
+		{Name: "batch_upper_candidate_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "total", Type: field.TypeInt},
+		{Name: "erased", Type: field.TypeInt},
+		{Name: "kept", Type: field.TypeInt},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// SegmentErasuresTable holds the schema information for the "segment_erasures" table.
+	SegmentErasuresTable = &schema.Table{
+		Name:       "segment_erasures",
+		Columns:    SegmentErasuresColumns,
+		PrimaryKey: []*schema.Column{SegmentErasuresColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "segment_erasures_workspaces_segment_erasures",
+				Columns:    []*schema.Column{SegmentErasuresColumns[15]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "segmenterasure_workspace_id",
+				Unique:  true,
+				Columns: []*schema.Column{SegmentErasuresColumns[15]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "progress_state = 'running' OR progress_state = 'stopping'",
+				},
+			},
+			{
+				Name:    "segmenterasure_workspace_id_segment_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{SegmentErasuresColumns[15], SegmentErasuresColumns[3], SegmentErasuresColumns[0]},
+			},
+		},
+	}
+	// SegmentErasureCandidatesColumns holds the columns for the "segment_erasure_candidates" table.
+	SegmentErasureCandidatesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "candidate_id", Type: field.TypeInt64},
+		{Name: "segment_erasure_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// SegmentErasureCandidatesTable holds the schema information for the "segment_erasure_candidates" table.
+	SegmentErasureCandidatesTable = &schema.Table{
+		Name:       "segment_erasure_candidates",
+		Columns:    SegmentErasureCandidatesColumns,
+		PrimaryKey: []*schema.Column{SegmentErasureCandidatesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "segment_erasure_candidates_segment_erasures_candidates",
+				Columns:    []*schema.Column{SegmentErasureCandidatesColumns[4]},
+				RefColumns: []*schema.Column{SegmentErasuresColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "segment_erasure_candidates_workspaces_segment_erasure_candidates",
+				Columns:    []*schema.Column{SegmentErasureCandidatesColumns[5]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "segment_erasure_candidates_by_job",
+				Unique:  true,
+				Columns: []*schema.Column{SegmentErasureCandidatesColumns[5], SegmentErasureCandidatesColumns[4], SegmentErasureCandidatesColumns[3]},
+			},
+		},
+	}
 	// SendCapLimitersColumns holds the columns for the "send_cap_limiters" table.
 	SendCapLimitersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -5337,6 +5421,8 @@ var (
 		SecondFactorsTable,
 		SegmentsTable,
 		SegmentAuthorsTable,
+		SegmentErasuresTable,
+		SegmentErasureCandidatesTable,
 		SendCapLimitersTable,
 		SendingDomainsTable,
 		SendingDomainEnvelopesTable,
@@ -5768,6 +5854,15 @@ func init() {
 	SegmentAuthorsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	SegmentAuthorsTable.Annotation = &entsql.Annotation{
 		Table: "segment_authors",
+	}
+	SegmentErasuresTable.ForeignKeys[0].RefTable = WorkspacesTable
+	SegmentErasuresTable.Annotation = &entsql.Annotation{
+		Table: "segment_erasures",
+	}
+	SegmentErasureCandidatesTable.ForeignKeys[0].RefTable = SegmentErasuresTable
+	SegmentErasureCandidatesTable.ForeignKeys[1].RefTable = WorkspacesTable
+	SegmentErasureCandidatesTable.Annotation = &entsql.Annotation{
+		Table: "segment_erasure_candidates",
 	}
 	SendCapLimitersTable.ForeignKeys[0].RefTable = WorkspacesTable
 	SendCapLimitersTable.Annotation = &entsql.Annotation{

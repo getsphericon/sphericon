@@ -67,7 +67,7 @@
 - id: 300 # fixture: WebhookInitech
   revision: 1
   url: https://initech.example/hook
-  secret_encrypted: '{{ encrypt "whsec_initech" }}'
+  secret_encrypted: '{{ encrypt "whsec_aW5pdGVjaC10ZXN0LXNpZ25pbmctc2VjcmV0LTAx" }}'
   workspace_id: 3
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
@@ -76,7 +76,7 @@
 - id: 301 # fixture: WebhookInitechAudit
   revision: 1
   url: https://initech.example/audit
-  secret_encrypted: '{{ encrypt "whsec_initech_audit" }}'
+  secret_encrypted: '{{ encrypt "whsec_aW5pdGVjaC1hdWRpdC10ZXN0LXNpZ25pbmcta2V5" }}'
   event_types: '["audit.entry"]'
   workspace_id: 3
   created_at: '{{daysAgo 30}}'

@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+
 import type {
   ContactImportAttribute,
   ContactImportColumnInput,
@@ -142,4 +144,13 @@ export function writesDate(column: ContactImportColumnInput, fields: readonly Fi
     return fields.some((field) => field.key === column.key && field.type === 'datetime')
   }
   return column.kind === 'time'
+}
+
+// Duplicate or blank CSV headings are addressed by position in every mapping control.
+export function columnHeading(t: TFunction, header: string[], at: number) {
+  const raw = header[at] ?? ''
+  const heading = raw || t(($) => $.contactImports.blankHeader)
+  const position = t(($) => $.contactImports.columnPosition, { position: at + 1, heading })
+  const name = raw && header.indexOf(raw) === header.lastIndexOf(raw) ? heading : position
+  return { raw, position, name }
 }

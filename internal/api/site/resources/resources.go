@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
@@ -205,6 +206,7 @@ import (
 // goverter:extend splitPathStepViews
 // goverter:extend pathStepViews
 // goverter:extend optAutomationPath
+// goverter:extend optSegmentErasureJob
 // goverter:extend branchCondition
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
@@ -1445,6 +1447,12 @@ type Converter interface {
 	CustomFieldUnreadCountToResource(source contacts.UnreadCount) siteapi.CustomFieldUnreadCount
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) siteapi.SitePreviewSegmentResult
+	// goverter:map Count | optInt32
+	// goverter:map Job Job | optSegmentErasureJob
+	SegmentErasureToResource(source contacterasure.SegmentErasureView) siteapi.SiteSegmentErasure
+	SegmentErasureJobToResource(source *ent.SegmentErasure) siteapi.SiteSegmentErasureJob
+	// goverter:enum:transform value
+	SegmentErasureStateToResource(source segmenterasure.ProgressState) siteapi.SiteSegmentErasureState
 	// What a test send answered: the status and the failure kind are left out when there are none.
 	// goverter:map Status | optStatus
 	// goverter:map Kind | optWebhookErrorKindOf
@@ -3044,4 +3052,11 @@ func optComparisonDirection(c Converter, d statistics.Direction) siteapi.OptComp
 		return siteapi.OptComparisonDirection{}
 	}
 	return siteapi.NewOptComparisonDirection(c.ComparisonDirectionToResource(d))
+}
+
+func optSegmentErasureJob(c Converter, job *ent.SegmentErasure) siteapi.OptSiteSegmentErasureJob {
+	if job == nil {
+		return siteapi.OptSiteSegmentErasureJob{}
+	}
+	return siteapi.NewOptSiteSegmentErasureJob(c.SegmentErasureJobToResource(job))
 }

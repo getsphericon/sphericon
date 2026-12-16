@@ -9,6 +9,7 @@ import (
 	"database/sql"
 	"fmt"
 	"log/slog"
+	mathrand "math/rand/v2"
 	"net"
 	"net/http"
 	"net/netip"
@@ -77,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
@@ -696,6 +698,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(do.MustInvoke[*noticedelivery.Module](injector), systemSender, do.MustInvoke[*events.Registry](injector)))
 		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
+		add(tb, p, txDB, cfg, jobs.NewDeliverWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector), mathrand.Float64))
 		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(client, edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[*events.Registry](injector))), do.MustInvoke[*events.Registry](injector)))
 		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
 		// The Steps of the Enrollments the trigger makes, so a test follows a chain of Automations
@@ -964,6 +967,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewRefreshIntegrationQuotaWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewReleaseWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewVerifySendingDomainWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewRunSegmentErasureWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*contacterasure.UseCase](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewRunContactImportWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[app.Clock](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewSweepContactImportsWorker(do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[*ent.Unscoped](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[*ent.Unscoped](injector)))

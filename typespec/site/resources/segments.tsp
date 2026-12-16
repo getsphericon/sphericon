@@ -122,3 +122,67 @@ namespace SiteSegmentContacts {
 
 /** A page of the contacts a segment matches */
 model SiteSegmentContactList is CursorPage<SiteContactResource>;
+
+/** Progress of the latest Segment Erasure. */
+model SiteSegmentErasureJob {
+  id: EntityId;
+  progressState: SiteSegmentErasureState;
+  total: int32;
+  erased: int32;
+  kept: int32;
+}
+
+enum SiteSegmentErasureState {
+  running,
+  stopping,
+  stopped,
+  completed,
+}
+
+/** The current Segment count and its latest Erasure, if any. */
+model SiteSegmentErasure {
+  /** Full count at the latest read or confirmation, when the Condition can be evaluated. */
+  count?: int32;
+
+  /** A Segment Erasure is active somewhere in this Workspace. */
+  active: boolean;
+
+  job?: SiteSegmentErasureJob;
+}
+
+model SiteStartSegmentErasureInput {
+  /** The full count typed by the Member. If it differs from the captured count, confirm again. */
+  confirmedCount: uint32;
+}
+
+@route("/workspaces/{workspaceId}/segments/{segmentId}/erasure")
+@tag("Site Segments")
+namespace SiteSegmentErasureOperations {
+  /** Read the full count and the Segment Erasure's progress. */
+  @get
+  @requiresPermissions(#[Permission.contactsErase])
+  op get(@path workspaceId: EntityId, @path segmentId: EntityId):
+    | SiteSegmentErasure
+    | Problem;
+
+  /**
+   * Start an Erasure when the confirmed count is current and positive. A response without a job
+   * means nothing started. A different count requires confirmation again.
+   */
+  @post
+  @requiresPermissions(#[Permission.contactsErase])
+  op start(
+    @path workspaceId: EntityId,
+    @path segmentId: EntityId,
+    @body body: SiteStartSegmentErasureInput,
+  ): SiteSegmentErasure | Problem;
+  /** Stop this Erasure after its admitted batch. Repeated requests return the same job outcome. */
+  @post
+  @route("/{erasureId}/stop")
+  @requiresPermissions(#[Permission.contactsErase])
+  op stop(
+    @path workspaceId: EntityId,
+    @path segmentId: EntityId,
+    @path erasureId: EntityId,
+  ): SiteSegmentErasureJob | Problem;
+}

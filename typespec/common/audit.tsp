@@ -96,6 +96,9 @@ enum AuditAction {
   /** Imported contacts */
   contactImport: "contact.import",
 
+  /** Completed a Segment Erasure */
+  segmentErasure: "segment.erasure",
+
   /** Exported contacts: one contact's data, or a segment's or every contact as CSV */
   contactExport: "contact.export",
 

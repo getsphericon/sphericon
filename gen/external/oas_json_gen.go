@@ -3993,6 +3993,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionWorkspaceControlGroupChange
 	case AuditActionContactImport:
 		*s = AuditActionContactImport
+	case AuditActionSegmentErasure:
+		*s = AuditActionSegmentErasure
 	case AuditActionContactExport:
 		*s = AuditActionContactExport
 	case AuditActionAuditLogExport:

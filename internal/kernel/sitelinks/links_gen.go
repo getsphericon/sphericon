@@ -407,6 +407,11 @@ func SegmentContactsList(workspaceId, segmentId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{segmentId}/contacts").Link(workspaceId, segmentId)
 }
 
+// SegmentErasureOperationsGet is the link of GET /site/workspaces/{workspaceId}/segments/{segmentId}/erasure (SiteSegmentErasureOperations_get).
+func SegmentErasureOperationsGet(workspaceId, segmentId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{segmentId}/erasure").Link(workspaceId, segmentId)
+}
+
 // SegmentsGet is the link of GET /site/workspaces/{workspaceId}/segments/{id} (SiteSegments_get).
 func SegmentsGet(workspaceId, id string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{id}").Link(workspaceId, id)

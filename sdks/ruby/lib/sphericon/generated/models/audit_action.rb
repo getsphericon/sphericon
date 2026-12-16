@@ -34,6 +34,7 @@ module Sphericon
         WorkspaceSending_rules_change: "workspace.sending_rules_change",
         WorkspaceControl_group_change: "workspace.control_group_change",
         ContactImport: "contact.import",
+        SegmentErasure: "segment.erasure",
         ContactExport: "contact.export",
         Audit_logExport: "audit_log.export",
         Webhook_endpointTest: "webhook_endpoint.test",

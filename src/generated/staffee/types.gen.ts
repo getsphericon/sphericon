@@ -96,6 +96,7 @@ export const AuditAction = {
   WORKSPACE_SENDING_RULES_CHANGE: 'workspace.sending_rules_change',
   WORKSPACE_CONTROL_GROUP_CHANGE: 'workspace.control_group_change',
   CONTACT_IMPORT: 'contact.import',
+  SEGMENT_ERASURE: 'segment.erasure',
   CONTACT_EXPORT: 'contact.export',
   AUDIT_LOG_EXPORT: 'audit_log.export',
   WEBHOOK_ENDPOINT_TEST: 'webhook_endpoint.test',

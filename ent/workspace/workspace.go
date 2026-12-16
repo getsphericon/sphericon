@@ -101,6 +101,10 @@ const (
 	EdgeSegments = "segments"
 	// EdgeSegmentAuthors holds the string denoting the segment_authors edge name in mutations.
 	EdgeSegmentAuthors = "segment_authors"
+	// EdgeSegmentErasures holds the string denoting the segment_erasures edge name in mutations.
+	EdgeSegmentErasures = "segment_erasures"
+	// EdgeSegmentErasureCandidates holds the string denoting the segment_erasure_candidates edge name in mutations.
+	EdgeSegmentErasureCandidates = "segment_erasure_candidates"
 	// EdgeEvents holds the string denoting the events edge name in mutations.
 	EdgeEvents = "events"
 	// EdgeTrackingAttempts holds the string denoting the tracking_attempts edge name in mutations.
@@ -300,6 +304,20 @@ const (
 	SegmentAuthorsInverseTable = "segment_authors"
 	// SegmentAuthorsColumn is the table column denoting the segment_authors relation/edge.
 	SegmentAuthorsColumn = "workspace_id"
+	// SegmentErasuresTable is the table that holds the segment_erasures relation/edge.
+	SegmentErasuresTable = "segment_erasures"
+	// SegmentErasuresInverseTable is the table name for the SegmentErasure entity.
+	// It exists in this package in order to avoid circular dependency with the "segmenterasure" package.
+	SegmentErasuresInverseTable = "segment_erasures"
+	// SegmentErasuresColumn is the table column denoting the segment_erasures relation/edge.
+	SegmentErasuresColumn = "workspace_id"
+	// SegmentErasureCandidatesTable is the table that holds the segment_erasure_candidates relation/edge.
+	SegmentErasureCandidatesTable = "segment_erasure_candidates"
+	// SegmentErasureCandidatesInverseTable is the table name for the SegmentErasureCandidate entity.
+	// It exists in this package in order to avoid circular dependency with the "segmenterasurecandidate" package.
+	SegmentErasureCandidatesInverseTable = "segment_erasure_candidates"
+	// SegmentErasureCandidatesColumn is the table column denoting the segment_erasure_candidates relation/edge.
+	SegmentErasureCandidatesColumn = "workspace_id"
 	// EventsTable is the table that holds the events relation/edge.
 	EventsTable = "events"
 	// EventsInverseTable is the table name for the Event entity.
@@ -1255,6 +1273,34 @@ func BySegmentAuthorsCount(opts ...sql.OrderTermOption) OrderOption {
 func BySegmentAuthors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newSegmentAuthorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// BySegmentErasuresCount orders the results by segment_erasures count.
+func BySegmentErasuresCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSegmentErasuresStep(), opts...)
+	}
+}
+
+// BySegmentErasures orders the results by segment_erasures terms.
+func BySegmentErasures(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSegmentErasuresStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// BySegmentErasureCandidatesCount orders the results by segment_erasure_candidates count.
+func BySegmentErasureCandidatesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSegmentErasureCandidatesStep(), opts...)
+	}
+}
+
+// BySegmentErasureCandidates orders the results by segment_erasure_candidates terms.
+func BySegmentErasureCandidates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSegmentErasureCandidatesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2335,6 +2381,20 @@ func newSegmentAuthorsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, SegmentAuthorsTable, SegmentAuthorsColumn),
 	)
 }
+func newSegmentErasuresStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SegmentErasuresInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, SegmentErasuresTable, SegmentErasuresColumn),
+	)
+}
+func newSegmentErasureCandidatesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SegmentErasureCandidatesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, SegmentErasureCandidatesTable, SegmentErasureCandidatesColumn),
+	)
+}
 func newEventsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2885,6 +2945,14 @@ const (
 	ReadsOf_HasSegmentAuthorsWith                 = "SegmentAuthor"
 	ReadsOf_BySegmentAuthorsCount                 = "SegmentAuthor"
 	ReadsOf_BySegmentAuthors                      = "SegmentAuthor"
+	ReadsOf_HasSegmentErasures                    = "SegmentErasure"
+	ReadsOf_HasSegmentErasuresWith                = "SegmentErasure"
+	ReadsOf_BySegmentErasuresCount                = "SegmentErasure"
+	ReadsOf_BySegmentErasures                     = "SegmentErasure"
+	ReadsOf_HasSegmentErasureCandidates           = "SegmentErasureCandidate"
+	ReadsOf_HasSegmentErasureCandidatesWith       = "SegmentErasureCandidate"
+	ReadsOf_BySegmentErasureCandidatesCount       = "SegmentErasureCandidate"
+	ReadsOf_BySegmentErasureCandidates            = "SegmentErasureCandidate"
 	ReadsOf_HasEvents                             = "Event"
 	ReadsOf_HasEventsWith                         = "Event"
 	ReadsOf_ByEventsCount                         = "Event"

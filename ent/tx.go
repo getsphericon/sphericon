@@ -178,6 +178,10 @@ type Tx struct {
 	Segment *SegmentClient
 	// SegmentAuthor is the client for interacting with the SegmentAuthor builders.
 	SegmentAuthor *SegmentAuthorClient
+	// SegmentErasure is the client for interacting with the SegmentErasure builders.
+	SegmentErasure *SegmentErasureClient
+	// SegmentErasureCandidate is the client for interacting with the SegmentErasureCandidate builders.
+	SegmentErasureCandidate *SegmentErasureCandidateClient
 	// SendCapLimiter is the client for interacting with the SendCapLimiter builders.
 	SendCapLimiter *SendCapLimiterClient
 	// SendingDomain is the client for interacting with the SendingDomain builders.
@@ -461,6 +465,8 @@ func (tx *Tx) init() {
 	tx.SecondFactor = NewSecondFactorClient(tx.config)
 	tx.Segment = NewSegmentClient(tx.config)
 	tx.SegmentAuthor = NewSegmentAuthorClient(tx.config)
+	tx.SegmentErasure = NewSegmentErasureClient(tx.config)
+	tx.SegmentErasureCandidate = NewSegmentErasureCandidateClient(tx.config)
 	tx.SendCapLimiter = NewSendCapLimiterClient(tx.config)
 	tx.SendingDomain = NewSendingDomainClient(tx.config)
 	tx.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(tx.config)

@@ -77,7 +77,9 @@ async function renderMapping(
   sent: ContactImportMappingInput[],
   refuse: (body: ContactImportMappingInput) => Record<string, string[]> | undefined = () =>
     undefined,
+  uploaded = UPLOADED,
 ) {
+  let stored = uploaded
   worker.use(
     handleSiteWorkspacesList({
       body: [
@@ -86,19 +88,23 @@ async function renderMapping(
         }),
       ],
     }),
-    handleSiteContactImportsGet({ body: UPLOADED }),
+    handleSiteContactImportsGet(() => HttpResponse.json(stored)),
     handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteContactImportsSaveMapping(async ({ request }) => {
       const body = await request.json()
       sent.push(body)
       const birthday = body.columns[1]
       const errors =
-        birthday?.kind === 'attribute' && birthday.dateFormat === null
+        birthday?.kind === 'attribute' &&
+        birthday.attribute === 'birthday' &&
+        birthday.dateFormat === null
           ? { 'columns[1].dateFormat': ['Choose the date format.'] }
           : refuse(body)
-      return errors === undefined
-        ? HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: body })
-        : problem(400, { title: 'Unprocessable', errors })
+      if (errors !== undefined) {
+        return problem(400, { title: 'Unprocessable', errors })
+      }
+      stored = { ...stored, progressState: 'ready', mapping: body }
+      return HttpResponse.json(stored)
     }),
     handleSiteContactImportsPreview({ body: PREVIEW }),
   )
@@ -107,6 +113,63 @@ async function renderMapping(
     routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
   )
 }
+
+test('resolves columns by position and runs only after saving all decisions', async () => {
+  const sent: ContactImportMappingInput[] = []
+  const uploaded = contactImport({
+    header: ['email', 'born', 'status', 'status', ''],
+    mapping: {
+      columns: [
+        { kind: 'key', key: 'email' },
+        { kind: 'undecided' },
+        { kind: 'undecided' },
+        { kind: 'undecided' },
+        { kind: 'undecided' },
+      ],
+    },
+  })
+  const { screen } = await renderMapping(sent, undefined, uploaded)
+  const run = screen.getByRole('button', { name: 'Run import' })
+  const save = screen.getByRole('button', { name: 'Save and preview' })
+  const born = screen.getByRole('row', { name: /2\. born/ })
+  const status = screen.getByRole('row', { name: /3\. status/ })
+
+  await expect.element(born.getByText('Undecided')).toBeVisible()
+  await expect.element(born.getByText('03/04/1990')).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Preview' })).toBeVisible()
+  await expect.element(save).toBeEnabled()
+  await expect.element(run).toBeDisabled()
+  await expectAccessible()
+
+  await born.getByRole('combobox', { name: 'What born imports as' }).click()
+  await screen.getByRole('option', { name: 'First name', exact: true }).click()
+  await status.getByRole('combobox', { name: 'What 3. status imports as' }).click()
+  await screen.getByRole('option', { name: 'Skip column', exact: true }).click()
+  await expect.element(status.getByText('Skipped')).toBeVisible()
+  await expect
+    .element(screen.getByRole('row', { name: /4\. status/ }).getByText('Undecided'))
+    .toBeVisible()
+  await screen.getByRole('button', { name: 'Skip all undecided columns' }).click()
+  await expect.element(born.getByText('Mapped')).toBeVisible()
+  await expect.element(status.getByText('Skipped')).toBeVisible()
+  await expect.element(run).toBeDisabled()
+  await save.click()
+  await expect
+    .poll(() => sent[0]?.columns)
+    .toEqual([
+      { kind: 'key', key: 'email' },
+      { kind: 'attribute', attribute: 'firstName', dateFormat: null },
+      { kind: 'ignore' },
+      { kind: 'ignore' },
+      { kind: 'ignore' },
+    ])
+  await expect.element(run).toBeEnabled()
+
+  await status.getByRole('combobox', { name: 'What 3. status imports as' }).click()
+  await screen.getByRole('option', { name: 'Tags', exact: true }).click()
+  await expect.element(run).toBeDisabled()
+  await expect.element(born.getByText('03/04/1990')).toBeVisible()
+})
 
 // A date column without its format is refused under its format on save, and the import cannot run;
 // once the Member chooses one the mapping saves, its preview shows and the import may run.
@@ -128,7 +191,9 @@ test('a date column without a format is refused under it, and the import runs on
   await expect
     .poll(() => sent[1]?.columns[1])
     .toEqual({ kind: 'attribute', attribute: 'birthday', dateFormat: 'dd/mm/yyyy' })
-  await expect.element(screen.getByText('ann@example.com')).toBeVisible()
+  await expect
+    .element(screen.getByRole('cell', { name: 'ann@example.com', exact: true }))
+    .toBeVisible()
   await expect
     .element(screen.getByText('The address looks like a disposable or a role address'))
     .toBeVisible()
@@ -201,7 +266,9 @@ test('a save, a run or a preview refused as a whole is an alert', async () => {
   await expect.element(screen.getByText('Your role cannot import.')).toBeVisible()
 
   worker.use(
-    handleSiteContactImportsSaveMapping(() => HttpResponse.json(UPLOADED)),
+    handleSiteContactImportsSaveMapping(async ({ request }) =>
+      HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: await request.json() }),
+    ),
     handleSiteContactImportsPreview(() => problem(500, { detail: 'The preview broke.' })),
   )
   await screen.getByRole('button', { name: 'Save and preview' }).click()

@@ -173,6 +173,7 @@ export const zAuditAction = z.enum([
   'workspace.sending_rules_change',
   'workspace.control_group_change',
   'contact.import',
+  'segment.erasure',
   'contact.export',
   'audit_log.export',
   'webhook_endpoint.test',
@@ -913,14 +914,14 @@ export const zContactImportEngagementTrackingColumnInput = z.strictObject({
 });
 
 /**
- * A column the import does not read
+ * A column skipped by the mapping
  */
 export const zContactImportIgnoreColumn = z.object({
   kind: z.enum(['ignore'])
 });
 
 /**
- * A column the import does not read
+ * A column skipped by the mapping
  */
 export const zContactImportIgnoreColumnInput = z.strictObject({
   kind: z.enum(['ignore'])
@@ -1089,6 +1090,20 @@ export const zContactImportTimeColumnInput = z.strictObject({
   kind: z.enum(['time']),
   of: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
   dateFormat: zContactImportDateFormat.nullable()
+});
+
+/**
+ * A column whose mapping decision is still required
+ */
+export const zContactImportUndecidedColumn = z.object({
+  kind: z.enum(['undecided'])
+});
+
+/**
+ * A column whose mapping decision is still required
+ */
+export const zContactImportUndecidedColumnInput = z.strictObject({
+  kind: z.enum(['undecided'])
 });
 
 /**
@@ -2096,6 +2111,7 @@ export const zContactImportColumn = z.discriminatedUnion('kind', [
   zContactImportNewCustomFieldColumn.extend({ kind: z.literal('newCustomField') }),
   zContactImportTagsColumn.extend({ kind: z.literal('tags') }),
   zContactImportIgnoreColumn.extend({ kind: z.literal('ignore') }),
+  zContactImportUndecidedColumn.extend({ kind: z.literal('undecided') }),
   zContactImportRefusalColumn.extend({ kind: z.literal('refusal') }),
   zContactImportConsentColumn.extend({ kind: z.literal('consent') }),
   zContactImportEngagementTrackingColumn.extend({ kind: z.literal('engagementTracking') }),
@@ -2137,6 +2153,7 @@ export const zContactImportColumnInput = z.discriminatedUnion('kind', [
   zContactImportNewCustomFieldColumnInput.extend({ kind: z.literal('newCustomField') }),
   zContactImportTagsColumnInput.extend({ kind: z.literal('tags') }),
   zContactImportIgnoreColumnInput.extend({ kind: z.literal('ignore') }),
+  zContactImportUndecidedColumnInput.extend({ kind: z.literal('undecided') }),
   zContactImportRefusalColumnInput.extend({ kind: z.literal('refusal') }),
   zContactImportConsentColumnInput.extend({ kind: z.literal('consent') }),
   zContactImportEngagementTrackingColumnInput.extend({ kind: z.literal('engagementTracking') }),
@@ -4930,6 +4947,33 @@ export const zSiteSecondFactorStatus = z.object({
   identityProofFresh: z.boolean()
 });
 
+export const zSiteSegmentErasureState = z.enum([
+  'running',
+  'stopping',
+  'stopped',
+  'completed'
+]);
+
+/**
+ * Progress of the latest Segment Erasure.
+ */
+export const zSiteSegmentErasureJob = z.object({
+  id: zEntityId,
+  progressState: zSiteSegmentErasureState,
+  total: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  erased: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  kept: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The current Segment count and its latest Erasure, if any.
+ */
+export const zSiteSegmentErasure = z.object({
+  count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  active: z.boolean(),
+  job: zSiteSegmentErasureJob.exactOptional()
+});
+
 /**
  * The Complaint, Bounce and sender rejection rates of one Sending domain over a window
  */
@@ -5419,6 +5463,10 @@ export const zSiteCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
   zSiteCreateTwilioApiKeyConfigInput.extend({ kind: z.literal('twilioApiKey') }),
   zSiteCreateTwilioAuthTokenConfigInput.extend({ kind: z.literal('twilioAuthToken') })
 ]);
+
+export const zSiteStartSegmentErasureInput = z.strictObject({
+  confirmedCount: z.int().min(0, { error: 'Invalid value: Expected uint32 to be >= 0' }).max(4294967295, { error: 'Invalid value: Expected uint32 to be <= 4294967295' })
+});
 
 /**
  * A Telegram bot of the Workspace's own
@@ -14140,6 +14188,39 @@ export const zSiteSegmentContactsListQuery = z.object({
  * The request has succeeded.
  */
 export const zSiteSegmentContactsListResponse = zSiteSegmentContactList;
+
+export const zSiteSegmentErasureOperationsGetPath = z.object({
+  workspaceId: zEntityId,
+  segmentId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSegmentErasureOperationsGetResponse = zSiteSegmentErasure;
+
+export const zSiteSegmentErasureOperationsStartBody = zSiteStartSegmentErasureInput;
+
+export const zSiteSegmentErasureOperationsStartPath = z.object({
+  workspaceId: zEntityId,
+  segmentId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSegmentErasureOperationsStartResponse = zSiteSegmentErasure;
+
+export const zSiteSegmentErasureOperationsStopPath = z.object({
+  workspaceId: zEntityId,
+  segmentId: zEntityId,
+  erasureId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteSegmentErasureOperationsStopResponse = zSiteSegmentErasureJob;
 
 export const zSiteSendingDomainsListPath = z.object({
   workspaceId: zEntityId

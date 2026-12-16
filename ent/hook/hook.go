@@ -993,6 +993,30 @@ func (f SegmentAuthorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentAuthorMutation", m)
 }
 
+// The SegmentErasureFunc type is an adapter to allow the use of ordinary
+// function as SegmentErasure mutator.
+type SegmentErasureFunc func(context.Context, *ent.SegmentErasureMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentErasureFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentErasureMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentErasureMutation", m)
+}
+
+// The SegmentErasureCandidateFunc type is an adapter to allow the use of ordinary
+// function as SegmentErasureCandidate mutator.
+type SegmentErasureCandidateFunc func(context.Context, *ent.SegmentErasureCandidateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SegmentErasureCandidateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SegmentErasureCandidateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SegmentErasureCandidateMutation", m)
+}
+
 // The SendCapLimiterFunc type is an adapter to allow the use of ordinary
 // function as SendCapLimiter mutator.
 type SendCapLimiterFunc func(context.Context, *ent.SendCapLimiterMutation) (ent.Value, error)

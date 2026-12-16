@@ -15029,6 +15029,30 @@ const (
 	SegmentDuffEndsSoonID = 7700
 	// SegmentDuffEndsSoonName is from fixtures/segments.
 	SegmentDuffEndsSoonName = "Ends soon"
+	// SegmentErasureAcmeHistoryID is from fixtures/segment_erasures.
+	SegmentErasureAcmeHistoryID = 60021
+	// SegmentErasureCandidateAcmeID is from fixtures/segment_erasure_candidates.
+	SegmentErasureCandidateAcmeID = 60021
+	// SegmentErasureCandidateGlobexID is from fixtures/segment_erasure_candidates.
+	SegmentErasureCandidateGlobexID = 60022
+	// SegmentErasureCandidateRazedID is from fixtures/segment_erasure_candidates.
+	SegmentErasureCandidateRazedID = 60023
+	// SegmentErasureEmptyInitechID is from fixtures/segments.
+	SegmentErasureEmptyInitechID = 60013
+	// SegmentErasureEmptyInitechName is from fixtures/segments.
+	SegmentErasureEmptyInitechName = "Contacts at an unused address"
+	// SegmentErasureGlobexHistoryID is from fixtures/segment_erasures.
+	SegmentErasureGlobexHistoryID = 60022
+	// SegmentErasureInitechID is from fixtures/segments.
+	SegmentErasureInitechID = 60012
+	// SegmentErasureInitechName is from fixtures/segments.
+	SegmentErasureInitechName = "Tagged Contacts"
+	// SegmentErasureRazedID is from fixtures/segment_erasures.
+	SegmentErasureRazedID = 60023
+	// SegmentErasureUnblockedInitechID is from fixtures/segments.
+	SegmentErasureUnblockedInitechID = 60014
+	// SegmentErasureUnblockedInitechName is from fixtures/segments.
+	SegmentErasureUnblockedInitechName = "Ben while not suppressed"
 	// SegmentFrozenAllID is from fixtures/segments.
 	SegmentFrozenAllID = 902000
 	// SegmentFrozenAllName is from fixtures/segments.

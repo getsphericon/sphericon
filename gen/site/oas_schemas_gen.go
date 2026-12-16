@@ -1309,6 +1309,7 @@ const (
 	AuditActionWorkspaceSendingRulesChange AuditAction = "workspace.sending_rules_change"
 	AuditActionWorkspaceControlGroupChange AuditAction = "workspace.control_group_change"
 	AuditActionContactImport               AuditAction = "contact.import"
+	AuditActionSegmentErasure              AuditAction = "segment.erasure"
 	AuditActionContactExport               AuditAction = "contact.export"
 	AuditActionAuditLogExport              AuditAction = "audit_log.export"
 	AuditActionWebhookEndpointTest         AuditAction = "webhook_endpoint.test"
@@ -1415,6 +1416,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWorkspaceSendingRulesChange,
 		AuditActionWorkspaceControlGroupChange,
 		AuditActionContactImport,
+		AuditActionSegmentErasure,
 		AuditActionContactExport,
 		AuditActionAuditLogExport,
 		AuditActionWebhookEndpointTest,
@@ -1550,6 +1552,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWorkspaceControlGroupChange:
 		return []byte(s), nil
 	case AuditActionContactImport:
+		return []byte(s), nil
+	case AuditActionSegmentErasure:
 		return []byte(s), nil
 	case AuditActionContactExport:
 		return []byte(s), nil
@@ -1789,6 +1793,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionContactImport:
 		*s = AuditActionContactImport
+		return nil
+	case AuditActionSegmentErasure:
+		*s = AuditActionSegmentErasure
 		return nil
 	case AuditActionContactExport:
 		*s = AuditActionContactExport
@@ -12436,6 +12443,7 @@ type ContactImportColumnInputSum struct {
 	ContactImportNewCustomFieldColumnInput     ContactImportNewCustomFieldColumnInput
 	ContactImportTagsColumnInput               ContactImportTagsColumnInput
 	ContactImportIgnoreColumnInput             ContactImportIgnoreColumnInput
+	ContactImportUndecidedColumnInput          ContactImportUndecidedColumnInput
 	ContactImportRefusalColumnInput            ContactImportRefusalColumnInput
 	ContactImportConsentColumnInput            ContactImportConsentColumnInput
 	ContactImportEngagementTrackingColumnInput ContactImportEngagementTrackingColumnInput
@@ -12453,6 +12461,7 @@ const (
 	ContactImportNewCustomFieldColumnInputContactImportColumnInputSum     ContactImportColumnInputSumType = "newCustomField"
 	ContactImportTagsColumnInputContactImportColumnInputSum               ContactImportColumnInputSumType = "tags"
 	ContactImportIgnoreColumnInputContactImportColumnInputSum             ContactImportColumnInputSumType = "ignore"
+	ContactImportUndecidedColumnInputContactImportColumnInputSum          ContactImportColumnInputSumType = "undecided"
 	ContactImportRefusalColumnInputContactImportColumnInputSum            ContactImportColumnInputSumType = "refusal"
 	ContactImportConsentColumnInputContactImportColumnInputSum            ContactImportColumnInputSumType = "consent"
 	ContactImportEngagementTrackingColumnInputContactImportColumnInputSum ContactImportColumnInputSumType = "engagementTracking"
@@ -12487,6 +12496,11 @@ func (s ContactImportColumnInputSum) IsContactImportTagsColumnInput() bool {
 // IsContactImportIgnoreColumnInput reports whether ContactImportColumnInputSum is ContactImportIgnoreColumnInput.
 func (s ContactImportColumnInputSum) IsContactImportIgnoreColumnInput() bool {
 	return s.Type == ContactImportIgnoreColumnInputContactImportColumnInputSum
+}
+
+// IsContactImportUndecidedColumnInput reports whether ContactImportColumnInputSum is ContactImportUndecidedColumnInput.
+func (s ContactImportColumnInputSum) IsContactImportUndecidedColumnInput() bool {
+	return s.Type == ContactImportUndecidedColumnInputContactImportColumnInputSum
 }
 
 // IsContactImportRefusalColumnInput reports whether ContactImportColumnInputSum is ContactImportRefusalColumnInput.
@@ -12635,6 +12649,27 @@ func NewContactImportIgnoreColumnInputContactImportColumnInputSum(v ContactImpor
 	return s
 }
 
+// SetContactImportUndecidedColumnInput sets ContactImportColumnInputSum to ContactImportUndecidedColumnInput.
+func (s *ContactImportColumnInputSum) SetContactImportUndecidedColumnInput(v ContactImportUndecidedColumnInput) {
+	s.Type = ContactImportUndecidedColumnInputContactImportColumnInputSum
+	s.ContactImportUndecidedColumnInput = v
+}
+
+// GetContactImportUndecidedColumnInput returns ContactImportUndecidedColumnInput and true boolean if ContactImportColumnInputSum is ContactImportUndecidedColumnInput.
+func (s ContactImportColumnInputSum) GetContactImportUndecidedColumnInput() (v ContactImportUndecidedColumnInput, ok bool) {
+	if !s.IsContactImportUndecidedColumnInput() {
+		return v, false
+	}
+	return s.ContactImportUndecidedColumnInput, true
+}
+
+// NewContactImportUndecidedColumnInputContactImportColumnInputSum returns new ContactImportColumnInputSum from ContactImportUndecidedColumnInput.
+func NewContactImportUndecidedColumnInputContactImportColumnInputSum(v ContactImportUndecidedColumnInput) ContactImportColumnInputSum {
+	var s ContactImportColumnInputSum
+	s.SetContactImportUndecidedColumnInput(v)
+	return s
+}
+
 // SetContactImportRefusalColumnInput sets ContactImportColumnInputSum to ContactImportRefusalColumnInput.
 func (s *ContactImportColumnInputSum) SetContactImportRefusalColumnInput(v ContactImportRefusalColumnInput) {
 	s.Type = ContactImportRefusalColumnInputContactImportColumnInputSum
@@ -12729,6 +12764,7 @@ type ContactImportColumnSum struct {
 	ContactImportNewCustomFieldColumn     ContactImportNewCustomFieldColumn
 	ContactImportTagsColumn               ContactImportTagsColumn
 	ContactImportIgnoreColumn             ContactImportIgnoreColumn
+	ContactImportUndecidedColumn          ContactImportUndecidedColumn
 	ContactImportRefusalColumn            ContactImportRefusalColumn
 	ContactImportConsentColumn            ContactImportConsentColumn
 	ContactImportEngagementTrackingColumn ContactImportEngagementTrackingColumn
@@ -12746,6 +12782,7 @@ const (
 	ContactImportNewCustomFieldColumnContactImportColumnSum     ContactImportColumnSumType = "newCustomField"
 	ContactImportTagsColumnContactImportColumnSum               ContactImportColumnSumType = "tags"
 	ContactImportIgnoreColumnContactImportColumnSum             ContactImportColumnSumType = "ignore"
+	ContactImportUndecidedColumnContactImportColumnSum          ContactImportColumnSumType = "undecided"
 	ContactImportRefusalColumnContactImportColumnSum            ContactImportColumnSumType = "refusal"
 	ContactImportConsentColumnContactImportColumnSum            ContactImportColumnSumType = "consent"
 	ContactImportEngagementTrackingColumnContactImportColumnSum ContactImportColumnSumType = "engagementTracking"
@@ -12780,6 +12817,11 @@ func (s ContactImportColumnSum) IsContactImportTagsColumn() bool {
 // IsContactImportIgnoreColumn reports whether ContactImportColumnSum is ContactImportIgnoreColumn.
 func (s ContactImportColumnSum) IsContactImportIgnoreColumn() bool {
 	return s.Type == ContactImportIgnoreColumnContactImportColumnSum
+}
+
+// IsContactImportUndecidedColumn reports whether ContactImportColumnSum is ContactImportUndecidedColumn.
+func (s ContactImportColumnSum) IsContactImportUndecidedColumn() bool {
+	return s.Type == ContactImportUndecidedColumnContactImportColumnSum
 }
 
 // IsContactImportRefusalColumn reports whether ContactImportColumnSum is ContactImportRefusalColumn.
@@ -12925,6 +12967,27 @@ func (s ContactImportColumnSum) GetContactImportIgnoreColumn() (v ContactImportI
 func NewContactImportIgnoreColumnContactImportColumnSum(v ContactImportIgnoreColumn) ContactImportColumnSum {
 	var s ContactImportColumnSum
 	s.SetContactImportIgnoreColumn(v)
+	return s
+}
+
+// SetContactImportUndecidedColumn sets ContactImportColumnSum to ContactImportUndecidedColumn.
+func (s *ContactImportColumnSum) SetContactImportUndecidedColumn(v ContactImportUndecidedColumn) {
+	s.Type = ContactImportUndecidedColumnContactImportColumnSum
+	s.ContactImportUndecidedColumn = v
+}
+
+// GetContactImportUndecidedColumn returns ContactImportUndecidedColumn and true boolean if ContactImportColumnSum is ContactImportUndecidedColumn.
+func (s ContactImportColumnSum) GetContactImportUndecidedColumn() (v ContactImportUndecidedColumn, ok bool) {
+	if !s.IsContactImportUndecidedColumn() {
+		return v, false
+	}
+	return s.ContactImportUndecidedColumn, true
+}
+
+// NewContactImportUndecidedColumnContactImportColumnSum returns new ContactImportColumnSum from ContactImportUndecidedColumn.
+func NewContactImportUndecidedColumnContactImportColumnSum(v ContactImportUndecidedColumn) ContactImportColumnSum {
+	var s ContactImportColumnSum
+	s.SetContactImportUndecidedColumn(v)
 	return s
 }
 
@@ -13980,7 +14043,7 @@ func (s *ContactImportEngagementTrackingColumnKind) UnmarshalText(data []byte) e
 	}
 }
 
-// A column the import does not read.
+// A column skipped by the mapping.
 // Ref: #/components/schemas/ContactImportIgnoreColumn
 type ContactImportIgnoreColumn struct {
 	Kind ContactImportIgnoreColumnKind `json:"kind"`
@@ -13996,7 +14059,7 @@ func (s *ContactImportIgnoreColumn) SetKind(val ContactImportIgnoreColumnKind) {
 	s.Kind = val
 }
 
-// A column the import does not read.
+// A column skipped by the mapping.
 // Ref: #/components/schemas/ContactImportIgnoreColumnInput
 type ContactImportIgnoreColumnInput struct {
 	Kind ContactImportIgnoreColumnInputKind `json:"kind"`
@@ -15518,6 +15581,106 @@ func (s *ContactImportTimeColumnKind) UnmarshalText(data []byte) error {
 	switch ContactImportTimeColumnKind(data) {
 	case ContactImportTimeColumnKindTime:
 		*s = ContactImportTimeColumnKindTime
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A column whose mapping decision is still required.
+// Ref: #/components/schemas/ContactImportUndecidedColumn
+type ContactImportUndecidedColumn struct {
+	Kind ContactImportUndecidedColumnKind `json:"kind"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ContactImportUndecidedColumn) GetKind() ContactImportUndecidedColumnKind {
+	return s.Kind
+}
+
+// SetKind sets the value of Kind.
+func (s *ContactImportUndecidedColumn) SetKind(val ContactImportUndecidedColumnKind) {
+	s.Kind = val
+}
+
+// A column whose mapping decision is still required.
+// Ref: #/components/schemas/ContactImportUndecidedColumnInput
+type ContactImportUndecidedColumnInput struct {
+	Kind ContactImportUndecidedColumnInputKind `json:"kind"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ContactImportUndecidedColumnInput) GetKind() ContactImportUndecidedColumnInputKind {
+	return s.Kind
+}
+
+// SetKind sets the value of Kind.
+func (s *ContactImportUndecidedColumnInput) SetKind(val ContactImportUndecidedColumnInputKind) {
+	s.Kind = val
+}
+
+type ContactImportUndecidedColumnInputKind string
+
+const (
+	ContactImportUndecidedColumnInputKindUndecided ContactImportUndecidedColumnInputKind = "undecided"
+)
+
+// AllValues returns all ContactImportUndecidedColumnInputKind values.
+func (ContactImportUndecidedColumnInputKind) AllValues() []ContactImportUndecidedColumnInputKind {
+	return []ContactImportUndecidedColumnInputKind{
+		ContactImportUndecidedColumnInputKindUndecided,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactImportUndecidedColumnInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactImportUndecidedColumnInputKindUndecided:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactImportUndecidedColumnInputKind) UnmarshalText(data []byte) error {
+	switch ContactImportUndecidedColumnInputKind(data) {
+	case ContactImportUndecidedColumnInputKindUndecided:
+		*s = ContactImportUndecidedColumnInputKindUndecided
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ContactImportUndecidedColumnKind string
+
+const (
+	ContactImportUndecidedColumnKindUndecided ContactImportUndecidedColumnKind = "undecided"
+)
+
+// AllValues returns all ContactImportUndecidedColumnKind values.
+func (ContactImportUndecidedColumnKind) AllValues() []ContactImportUndecidedColumnKind {
+	return []ContactImportUndecidedColumnKind{
+		ContactImportUndecidedColumnKindUndecided,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactImportUndecidedColumnKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactImportUndecidedColumnKindUndecided:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactImportUndecidedColumnKind) UnmarshalText(data []byte) error {
+	switch ContactImportUndecidedColumnKind(data) {
+	case ContactImportUndecidedColumnKindUndecided:
+		*s = ContactImportUndecidedColumnKindUndecided
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -34594,6 +34757,71 @@ func NewOptSitePasskeyRequestOptionsUserVerificationFromPtr(v *SitePasskeyReques
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSitePasskeyRequestOptionsUserVerification) Ptr() *SitePasskeyRequestOptionsUserVerification {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteSegmentErasureJob returns new OptSiteSegmentErasureJob with value set to v.
+func NewOptSiteSegmentErasureJob(v SiteSegmentErasureJob) OptSiteSegmentErasureJob {
+	return OptSiteSegmentErasureJob{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteSegmentErasureJob is optional SiteSegmentErasureJob.
+type OptSiteSegmentErasureJob struct {
+	Value SiteSegmentErasureJob
+	Set   bool
+}
+
+// IsSet returns true if OptSiteSegmentErasureJob was set.
+func (o OptSiteSegmentErasureJob) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteSegmentErasureJob) Reset() {
+	var v SiteSegmentErasureJob
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteSegmentErasureJob) SetTo(v SiteSegmentErasureJob) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteSegmentErasureJob) Get() (v SiteSegmentErasureJob, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteSegmentErasureJob) Or(d SiteSegmentErasureJob) SiteSegmentErasureJob {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteSegmentErasureJobFromPtr returns new OptSiteSegmentErasureJob with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteSegmentErasureJobFromPtr(v *SiteSegmentErasureJob) OptSiteSegmentErasureJob {
+	if v == nil {
+		return OptSiteSegmentErasureJob{}
+	}
+	return NewOptSiteSegmentErasureJob(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteSegmentErasureJob) Ptr() *SiteSegmentErasureJob {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -63539,6 +63767,162 @@ func (s *SiteSegmentContactList) SetNextCursor(val NilString) {
 	s.NextCursor = val
 }
 
+// The current Segment count and its latest Erasure, if any.
+// Ref: #/components/schemas/SiteSegmentErasure
+type SiteSegmentErasure struct {
+	// Full count at the latest read or confirmation, when the Condition can be evaluated.
+	Count OptInt32 `json:"count"`
+	// A Segment Erasure is active somewhere in this Workspace.
+	Active bool                     `json:"active"`
+	Job    OptSiteSegmentErasureJob `json:"job"`
+}
+
+// GetCount returns the value of Count.
+func (s *SiteSegmentErasure) GetCount() OptInt32 {
+	return s.Count
+}
+
+// GetActive returns the value of Active.
+func (s *SiteSegmentErasure) GetActive() bool {
+	return s.Active
+}
+
+// GetJob returns the value of Job.
+func (s *SiteSegmentErasure) GetJob() OptSiteSegmentErasureJob {
+	return s.Job
+}
+
+// SetCount sets the value of Count.
+func (s *SiteSegmentErasure) SetCount(val OptInt32) {
+	s.Count = val
+}
+
+// SetActive sets the value of Active.
+func (s *SiteSegmentErasure) SetActive(val bool) {
+	s.Active = val
+}
+
+// SetJob sets the value of Job.
+func (s *SiteSegmentErasure) SetJob(val OptSiteSegmentErasureJob) {
+	s.Job = val
+}
+
+// Progress of the latest Segment Erasure.
+// Ref: #/components/schemas/SiteSegmentErasureJob
+type SiteSegmentErasureJob struct {
+	ID            EntityId                `json:"id"`
+	ProgressState SiteSegmentErasureState `json:"progressState"`
+	Total         int32                   `json:"total"`
+	Erased        int32                   `json:"erased"`
+	Kept          int32                   `json:"kept"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteSegmentErasureJob) GetID() EntityId {
+	return s.ID
+}
+
+// GetProgressState returns the value of ProgressState.
+func (s *SiteSegmentErasureJob) GetProgressState() SiteSegmentErasureState {
+	return s.ProgressState
+}
+
+// GetTotal returns the value of Total.
+func (s *SiteSegmentErasureJob) GetTotal() int32 {
+	return s.Total
+}
+
+// GetErased returns the value of Erased.
+func (s *SiteSegmentErasureJob) GetErased() int32 {
+	return s.Erased
+}
+
+// GetKept returns the value of Kept.
+func (s *SiteSegmentErasureJob) GetKept() int32 {
+	return s.Kept
+}
+
+// SetID sets the value of ID.
+func (s *SiteSegmentErasureJob) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetProgressState sets the value of ProgressState.
+func (s *SiteSegmentErasureJob) SetProgressState(val SiteSegmentErasureState) {
+	s.ProgressState = val
+}
+
+// SetTotal sets the value of Total.
+func (s *SiteSegmentErasureJob) SetTotal(val int32) {
+	s.Total = val
+}
+
+// SetErased sets the value of Erased.
+func (s *SiteSegmentErasureJob) SetErased(val int32) {
+	s.Erased = val
+}
+
+// SetKept sets the value of Kept.
+func (s *SiteSegmentErasureJob) SetKept(val int32) {
+	s.Kept = val
+}
+
+// Ref: #/components/schemas/SiteSegmentErasureState
+type SiteSegmentErasureState string
+
+const (
+	SiteSegmentErasureStateRunning   SiteSegmentErasureState = "running"
+	SiteSegmentErasureStateStopping  SiteSegmentErasureState = "stopping"
+	SiteSegmentErasureStateStopped   SiteSegmentErasureState = "stopped"
+	SiteSegmentErasureStateCompleted SiteSegmentErasureState = "completed"
+)
+
+// AllValues returns all SiteSegmentErasureState values.
+func (SiteSegmentErasureState) AllValues() []SiteSegmentErasureState {
+	return []SiteSegmentErasureState{
+		SiteSegmentErasureStateRunning,
+		SiteSegmentErasureStateStopping,
+		SiteSegmentErasureStateStopped,
+		SiteSegmentErasureStateCompleted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSegmentErasureState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSegmentErasureStateRunning:
+		return []byte(s), nil
+	case SiteSegmentErasureStateStopping:
+		return []byte(s), nil
+	case SiteSegmentErasureStateStopped:
+		return []byte(s), nil
+	case SiteSegmentErasureStateCompleted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSegmentErasureState) UnmarshalText(data []byte) error {
+	switch SiteSegmentErasureState(data) {
+	case SiteSegmentErasureStateRunning:
+		*s = SiteSegmentErasureStateRunning
+		return nil
+	case SiteSegmentErasureStateStopping:
+		*s = SiteSegmentErasureStateStopping
+		return nil
+	case SiteSegmentErasureStateStopped:
+		*s = SiteSegmentErasureStateStopped
+		return nil
+	case SiteSegmentErasureStateCompleted:
+		*s = SiteSegmentErasureStateCompleted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Segment resource used by the site UI.
 // Ref: #/components/schemas/SiteSegmentResource
 type SiteSegmentResource struct {
@@ -67804,6 +68188,22 @@ func (s *SiteSmtpConfigKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/SiteStartSegmentErasureInput
+type SiteStartSegmentErasureInput struct {
+	// The full count typed by the Member. If it differs from the captured count, confirm again.
+	ConfirmedCount uint32 `json:"confirmedCount"`
+}
+
+// GetConfirmedCount returns the value of ConfirmedCount.
+func (s *SiteStartSegmentErasureInput) GetConfirmedCount() uint32 {
+	return s.ConfirmedCount
+}
+
+// SetConfirmedCount sets the value of ConfirmedCount.
+func (s *SiteStartSegmentErasureInput) SetConfirmedCount(val uint32) {
+	s.ConfirmedCount = val
 }
 
 // A suppressed destination: the send path skips it on every surface.

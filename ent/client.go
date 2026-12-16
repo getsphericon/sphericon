@@ -97,6 +97,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -299,6 +301,10 @@ type Client struct {
 	Segment *SegmentClient
 	// SegmentAuthor is the client for interacting with the SegmentAuthor builders.
 	SegmentAuthor *SegmentAuthorClient
+	// SegmentErasure is the client for interacting with the SegmentErasure builders.
+	SegmentErasure *SegmentErasureClient
+	// SegmentErasureCandidate is the client for interacting with the SegmentErasureCandidate builders.
+	SegmentErasureCandidate *SegmentErasureCandidateClient
 	// SendCapLimiter is the client for interacting with the SendCapLimiter builders.
 	SendCapLimiter *SendCapLimiterClient
 	// SendingDomain is the client for interacting with the SendingDomain builders.
@@ -450,6 +456,8 @@ func (c *Client) init() {
 	c.SecondFactor = NewSecondFactorClient(c.config)
 	c.Segment = NewSegmentClient(c.config)
 	c.SegmentAuthor = NewSegmentAuthorClient(c.config)
+	c.SegmentErasure = NewSegmentErasureClient(c.config)
+	c.SegmentErasureCandidate = NewSegmentErasureCandidateClient(c.config)
 	c.SendCapLimiter = NewSendCapLimiterClient(c.config)
 	c.SendingDomain = NewSendingDomainClient(c.config)
 	c.SendingDomainEnvelope = NewSendingDomainEnvelopeClient(c.config)
@@ -653,6 +661,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SecondFactor:                  NewSecondFactorClient(cfg),
 		Segment:                       NewSegmentClient(cfg),
 		SegmentAuthor:                 NewSegmentAuthorClient(cfg),
+		SegmentErasure:                NewSegmentErasureClient(cfg),
+		SegmentErasureCandidate:       NewSegmentErasureCandidateClient(cfg),
 		SendCapLimiter:                NewSendCapLimiterClient(cfg),
 		SendingDomain:                 NewSendingDomainClient(cfg),
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
@@ -783,6 +793,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SecondFactor:                  NewSecondFactorClient(cfg),
 		Segment:                       NewSegmentClient(cfg),
 		SegmentAuthor:                 NewSegmentAuthorClient(cfg),
+		SegmentErasure:                NewSegmentErasureClient(cfg),
+		SegmentErasureCandidate:       NewSegmentErasureCandidateClient(cfg),
 		SendCapLimiter:                NewSendCapLimiterClient(cfg),
 		SendingDomain:                 NewSendingDomainClient(cfg),
 		SendingDomainEnvelope:         NewSendingDomainEnvelopeClient(cfg),
@@ -861,13 +873,14 @@ func (c *Client) Use(hooks ...Hook) {
 		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
 		c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring,
 		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
-		c.SendingWindow, c.ServiceCredential, c.SignUpSetting, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SendCapLimiter,
+		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
+		c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
+		c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -897,13 +910,14 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.PasskeyChallenge, c.PendingSignup, c.PrivateRelayRange, c.ProviderLimiter,
 		c.RecipientDomain, c.RecoveryCode, c.Rule, c.RuleAuthor, c.RuleFiring,
 		c.RuleVersion, c.RuleVersionTrigger, c.SchemaState, c.SecondFactor, c.Segment,
-		c.SegmentAuthor, c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope,
-		c.SendingWindow, c.ServiceCredential, c.SignUpSetting, c.SignupItem,
-		c.SignupSurveyResponse, c.StaffInvitation, c.StaffMember, c.StartToken,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.TrackedLink, c.TrackingAttempt,
-		c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User,
-		c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
+		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SendCapLimiter,
+		c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow, c.ServiceCredential,
+		c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse, c.StaffInvitation,
+		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TestSendReceipt,
+		c.TrackedLink, c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange,
+		c.Unsubscribe, c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor,
+		c.WebhookAttempt, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
+		c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1076,6 +1090,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Segment.mutate(ctx, m)
 	case *SegmentAuthorMutation:
 		return c.SegmentAuthor.mutate(ctx, m)
+	case *SegmentErasureMutation:
+		return c.SegmentErasure.mutate(ctx, m)
+	case *SegmentErasureCandidateMutation:
+		return c.SegmentErasureCandidate.mutate(ctx, m)
 	case *SendCapLimiterMutation:
 		return c.SendCapLimiter.mutate(ctx, m)
 	case *SendingDomainMutation:
@@ -15219,6 +15237,336 @@ func (c *SegmentAuthorClient) mutate(ctx context.Context, m *SegmentAuthorMutati
 	}
 }
 
+// SegmentErasureClient is a client for the SegmentErasure schema.
+type SegmentErasureClient struct {
+	config
+}
+
+// NewSegmentErasureClient returns a client for the SegmentErasure from the given config.
+func NewSegmentErasureClient(c config) *SegmentErasureClient {
+	return &SegmentErasureClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmenterasure.Hooks(f(g(h())))`.
+func (c *SegmentErasureClient) Use(hooks ...Hook) {
+	c.hooks.SegmentErasure = append(c.hooks.SegmentErasure, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmenterasure.Intercept(f(g(h())))`.
+func (c *SegmentErasureClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentErasure = append(c.inters.SegmentErasure, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentErasure entity.
+func (c *SegmentErasureClient) Create() *SegmentErasureCreate {
+	mutation := newSegmentErasureMutation(c.config, OpCreate)
+	return &SegmentErasureCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentErasure entities.
+func (c *SegmentErasureClient) CreateBulk(builders ...*SegmentErasureCreate) *SegmentErasureCreateBulk {
+	return &SegmentErasureCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentErasureClient) MapCreateBulk(slice any, setFunc func(*SegmentErasureCreate, int)) *SegmentErasureCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentErasureCreateBulk{err: fmt.Errorf("calling to SegmentErasureClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentErasureCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentErasureCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentErasure.
+func (c *SegmentErasureClient) Update() *SegmentErasureUpdate {
+	mutation := newSegmentErasureMutation(c.config, OpUpdate)
+	return &SegmentErasureUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentErasureClient) UpdateOne(_m *SegmentErasure) *SegmentErasureUpdateOne {
+	mutation := newSegmentErasureMutation(c.config, OpUpdateOne, withSegmentErasure(_m))
+	return &SegmentErasureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentErasureClient) UpdateOneID(id int64) *SegmentErasureUpdateOne {
+	mutation := newSegmentErasureMutation(c.config, OpUpdateOne, withSegmentErasureID(id))
+	return &SegmentErasureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentErasure.
+func (c *SegmentErasureClient) Delete() *SegmentErasureDelete {
+	mutation := newSegmentErasureMutation(c.config, OpDelete)
+	return &SegmentErasureDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentErasureClient) DeleteOne(_m *SegmentErasure) *SegmentErasureDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentErasureClient) DeleteOneID(id int64) *SegmentErasureDeleteOne {
+	builder := c.Delete().Where(segmenterasure.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &SegmentErasureDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentErasure.
+func (c *SegmentErasureClient) Query() *SegmentErasureQuery {
+	return &SegmentErasureQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentErasure},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentErasure entity by its id.
+func (c *SegmentErasureClient) Get(ctx context.Context, id int64) (*SegmentErasure, error) {
+	return c.Query().Where(segmenterasure.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentErasureClient) GetX(ctx context.Context, id int64) *SegmentErasure {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a SegmentErasure.
+func (c *SegmentErasureClient) QueryWorkspace(_m *SegmentErasure) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmenterasure.Table, segmenterasure.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, segmenterasure.WorkspaceTable, segmenterasure.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCandidates queries the candidates edge of a SegmentErasure.
+func (c *SegmentErasureClient) QueryCandidates(_m *SegmentErasure) *SegmentErasureCandidateQuery {
+	query := (&SegmentErasureCandidateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmenterasure.Table, segmenterasure.FieldID, id),
+			sqlgraph.To(segmenterasurecandidate.Table, segmenterasurecandidate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, segmenterasure.CandidatesTable, segmenterasure.CandidatesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentErasureClient) Hooks() []Hook {
+	return c.hooks.SegmentErasure
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentErasureClient) Interceptors() []Interceptor {
+	return c.inters.SegmentErasure
+}
+
+func (c *SegmentErasureClient) mutate(ctx context.Context, m *SegmentErasureMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentErasureCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentErasureUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentErasureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentErasureDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentErasure mutation op: %q", m.Op())
+	}
+}
+
+// SegmentErasureCandidateClient is a client for the SegmentErasureCandidate schema.
+type SegmentErasureCandidateClient struct {
+	config
+}
+
+// NewSegmentErasureCandidateClient returns a client for the SegmentErasureCandidate from the given config.
+func NewSegmentErasureCandidateClient(c config) *SegmentErasureCandidateClient {
+	return &SegmentErasureCandidateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `segmenterasurecandidate.Hooks(f(g(h())))`.
+func (c *SegmentErasureCandidateClient) Use(hooks ...Hook) {
+	c.hooks.SegmentErasureCandidate = append(c.hooks.SegmentErasureCandidate, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `segmenterasurecandidate.Intercept(f(g(h())))`.
+func (c *SegmentErasureCandidateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SegmentErasureCandidate = append(c.inters.SegmentErasureCandidate, interceptors...)
+}
+
+// Create returns a builder for creating a SegmentErasureCandidate entity.
+func (c *SegmentErasureCandidateClient) Create() *SegmentErasureCandidateCreate {
+	mutation := newSegmentErasureCandidateMutation(c.config, OpCreate)
+	return &SegmentErasureCandidateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SegmentErasureCandidate entities.
+func (c *SegmentErasureCandidateClient) CreateBulk(builders ...*SegmentErasureCandidateCreate) *SegmentErasureCandidateCreateBulk {
+	return &SegmentErasureCandidateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SegmentErasureCandidateClient) MapCreateBulk(slice any, setFunc func(*SegmentErasureCandidateCreate, int)) *SegmentErasureCandidateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SegmentErasureCandidateCreateBulk{err: fmt.Errorf("calling to SegmentErasureCandidateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SegmentErasureCandidateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SegmentErasureCandidateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SegmentErasureCandidate.
+func (c *SegmentErasureCandidateClient) Update() *SegmentErasureCandidateUpdate {
+	mutation := newSegmentErasureCandidateMutation(c.config, OpUpdate)
+	return &SegmentErasureCandidateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SegmentErasureCandidateClient) UpdateOne(_m *SegmentErasureCandidate) *SegmentErasureCandidateUpdateOne {
+	mutation := newSegmentErasureCandidateMutation(c.config, OpUpdateOne, withSegmentErasureCandidate(_m))
+	return &SegmentErasureCandidateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SegmentErasureCandidateClient) UpdateOneID(id int64) *SegmentErasureCandidateUpdateOne {
+	mutation := newSegmentErasureCandidateMutation(c.config, OpUpdateOne, withSegmentErasureCandidateID(id))
+	return &SegmentErasureCandidateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SegmentErasureCandidate.
+func (c *SegmentErasureCandidateClient) Delete() *SegmentErasureCandidateDelete {
+	mutation := newSegmentErasureCandidateMutation(c.config, OpDelete)
+	return &SegmentErasureCandidateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SegmentErasureCandidateClient) DeleteOne(_m *SegmentErasureCandidate) *SegmentErasureCandidateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SegmentErasureCandidateClient) DeleteOneID(id int64) *SegmentErasureCandidateDeleteOne {
+	builder := c.Delete().Where(segmenterasurecandidate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &SegmentErasureCandidateDeleteOne{builder}
+}
+
+// Query returns a query builder for SegmentErasureCandidate.
+func (c *SegmentErasureCandidateClient) Query() *SegmentErasureCandidateQuery {
+	return &SegmentErasureCandidateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSegmentErasureCandidate},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SegmentErasureCandidate entity by its id.
+func (c *SegmentErasureCandidateClient) Get(ctx context.Context, id int64) (*SegmentErasureCandidate, error) {
+	return c.Query().Where(segmenterasurecandidate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SegmentErasureCandidateClient) GetX(ctx context.Context, id int64) *SegmentErasureCandidate {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a SegmentErasureCandidate.
+func (c *SegmentErasureCandidateClient) QueryWorkspace(_m *SegmentErasureCandidate) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmenterasurecandidate.Table, segmenterasurecandidate.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, segmenterasurecandidate.WorkspaceTable, segmenterasurecandidate.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySegmentErasure queries the segment_erasure edge of a SegmentErasureCandidate.
+func (c *SegmentErasureCandidateClient) QuerySegmentErasure(_m *SegmentErasureCandidate) *SegmentErasureQuery {
+	query := (&SegmentErasureClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmenterasurecandidate.Table, segmenterasurecandidate.FieldID, id),
+			sqlgraph.To(segmenterasure.Table, segmenterasure.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, segmenterasurecandidate.SegmentErasureTable, segmenterasurecandidate.SegmentErasureColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SegmentErasureCandidateClient) Hooks() []Hook {
+	return c.hooks.SegmentErasureCandidate
+}
+
+// Interceptors returns the client interceptors.
+func (c *SegmentErasureCandidateClient) Interceptors() []Interceptor {
+	return c.inters.SegmentErasureCandidate
+}
+
+func (c *SegmentErasureCandidateClient) mutate(ctx context.Context, m *SegmentErasureCandidateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SegmentErasureCandidateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SegmentErasureCandidateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SegmentErasureCandidateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SegmentErasureCandidateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SegmentErasureCandidate mutation op: %q", m.Op())
+	}
+}
+
 // SendCapLimiterClient is a client for the SendCapLimiter schema.
 type SendCapLimiterClient struct {
 	config
@@ -19894,6 +20242,38 @@ func (c *WorkspaceClient) QuerySegmentAuthors(_m *Workspace) *SegmentAuthorQuery
 	return query
 }
 
+// QuerySegmentErasures queries the segment_erasures edge of a Workspace.
+func (c *WorkspaceClient) QuerySegmentErasures(_m *Workspace) *SegmentErasureQuery {
+	query := (&SegmentErasureClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(segmenterasure.Table, segmenterasure.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentErasuresTable, workspace.SegmentErasuresColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySegmentErasureCandidates queries the segment_erasure_candidates edge of a Workspace.
+func (c *WorkspaceClient) QuerySegmentErasureCandidates(_m *Workspace) *SegmentErasureCandidateQuery {
+	query := (&SegmentErasureCandidateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(segmenterasurecandidate.Table, segmenterasurecandidate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentErasureCandidatesTable, workspace.SegmentErasureCandidatesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryEvents queries the events edge of a Workspace.
 func (c *WorkspaceClient) QueryEvents(_m *Workspace) *EventQuery {
 	query := (&EventClient{config: c.config}).Query()
@@ -21272,12 +21652,13 @@ type (
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
 		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
 		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
-		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		SegmentErasure, SegmentErasureCandidate, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
+		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		ApiToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
@@ -21297,13 +21678,13 @@ type (
 		PasskeyChallenge, PendingSignup, PrivateRelayRange, ProviderLimiter,
 		RecipientDomain, RecoveryCode, Rule, RuleAuthor, RuleFiring, RuleVersion,
 		RuleVersionTrigger, SchemaState, SecondFactor, Segment, SegmentAuthor,
-		SendCapLimiter, SendingDomain, SendingDomainEnvelope, SendingWindow,
-		ServiceCredential, SignUpSetting, SignupItem, SignupSurveyResponse,
-		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TestSendReceipt,
-		TrackedLink, TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe,
-		Usage, User, UserIdentity, UserTombstone, Visitor, WebhookAttempt,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		SegmentErasure, SegmentErasureCandidate, SendCapLimiter, SendingDomain,
+		SendingDomainEnvelope, SendingWindow, ServiceCredential, SignUpSetting,
+		SignupItem, SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
+		Suppression, Tag, TestSendReceipt, TrackedLink, TrackingAttempt,
+		TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User, UserIdentity,
+		UserTombstone, Visitor, WebhookAttempt, WebhookEndpoint, WebhookEndpointHealth,
+		Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

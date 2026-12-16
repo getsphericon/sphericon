@@ -3,6 +3,9 @@ import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteSegmentContactsList,
+  handleSiteSegmentErasureOperationsGet,
+  handleSiteSegmentErasureOperationsStart,
+  handleSiteSegmentErasureOperationsStop,
   handleSiteSegmentsArchive,
   handleSiteSegmentsGet,
   handleSiteSegmentsUnarchive,
@@ -11,6 +14,7 @@ import {
 import type {
   ElementFilterNode,
   SiteContactResource,
+  SiteSegmentErasureJob,
   SiteSegmentResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
@@ -307,4 +311,89 @@ test('shows which tests share a list element in the Segment Condition', async ()
     )
     .toBeVisible()
   await expectAccessible()
+})
+
+test('confirms the full count while searched and asks again if the count changed', async () => {
+  const counts: number[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:erase'] })] }),
+    SEGMENT,
+    handleSiteSegmentContactsList({
+      body: { nextCursor: null, items: [contact(7, 'vip@example.com')] },
+    }),
+    handleSiteSegmentErasureOperationsGet({ body: { active: false, count: 29 } }),
+    handleSiteSegmentErasureOperationsStart(async ({ request }) => {
+      const { confirmedCount } = await request.json()
+      counts.push(confirmedCount)
+      return HttpResponse.json({ active: false, count: 30 })
+    }),
+  )
+
+  const { screen, router } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+  await screen.getByPlaceholder('Search by name or email').fill('vip')
+  await expect.poll(() => router.state.location.search).toEqual({ search: 'vip' })
+  await screen.getByRole('button', { name: 'Segment actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Erase matching contacts' }).click()
+
+  const dialog = screen.getByRole('dialog')
+  const submit = dialog.getByRole('button', { name: 'Start erasure' })
+  const count = dialog.getByRole('textbox', { name: 'Contact count' })
+  await expect.element(dialog.getByText(/29 contacts/)).toBeVisible()
+  await expectAccessible()
+  await count.fill('1')
+  await expect.element(submit).toBeDisabled()
+  await count.fill('29')
+  await submit.click()
+
+  await expect.element(dialog.getByText(/30 contacts/)).toBeVisible()
+  await expect.element(submit).toBeDisabled()
+  expect(counts).toEqual([29])
+})
+
+test('stops the active erasure and displays its final counts', async () => {
+  const requests: string[] = []
+  let job: SiteSegmentErasureJob = {
+    id: testId(9),
+    progressState: 'running',
+    total: 30,
+    erased: 1,
+    kept: 0,
+  }
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace({ permissions: ['contacts:erase'] })] }),
+    SEGMENT,
+    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
+    handleSiteSegmentErasureOperationsGet(() =>
+      HttpResponse.json({ active: job.progressState !== 'stopped', count: 30 - job.erased, job }),
+    ),
+    handleSiteSegmentErasureOperationsStop(({ params }) => {
+      requests.push(params.erasureId)
+      job = { ...job, progressState: 'stopping' }
+      return HttpResponse.json(job)
+    }),
+  )
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await screen.getByRole('button', { name: 'Stop erasure' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/current batch will finish/)).toBeVisible()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Stop erasure' }).click()
+
+  await expect.element(screen.getByText(/Stopping erasure/)).toBeVisible()
+  await screen.getByRole('button', { name: 'Segment actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Erase matching contacts' }))
+    .toBeDisabled()
+  expect(requests).toEqual([testId(9)])
+
+  job = { ...job, progressState: 'stopped', erased: 25, kept: 5 }
+  await expect
+    .element(screen.getByText('Erasure stopped. 25 erased and 5 kept out of 30.'), {
+      timeout: 5_000,
+    })
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Erase matching contacts' }))
+    .toBeEnabled()
 })

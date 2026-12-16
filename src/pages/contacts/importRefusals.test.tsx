@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -20,15 +21,27 @@ import { ContactImportPage } from './importPage.tsx'
 const UPLOADED = contactImport({
   header: ['email', 'Status'],
   rows: 2,
-  mapping: { columns: [{ kind: 'key', key: 'email' }, { kind: 'ignore' }] },
+  mapping: { columns: [{ kind: 'key', key: 'email' }, { kind: 'undecided' }] },
 })
 
 // The import's page for a Member holding permissions, its Workspace with no Custom field.
-async function renderImport(permissions: Permission[]) {
+async function renderImport(permissions: Permission[], sent: ContactImportMappingInput[] = []) {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions })] }),
     handleSiteContactImportsGet({ body: UPLOADED }),
     handleSiteCustomFieldsList({ body: page([]) }),
+    handleSiteContactImportsPreview(() =>
+      HttpResponse.json({
+        rows: [],
+        totalRows: 2,
+        rowsWithoutKey: 0,
+        malformedRows: 0,
+        distinctTags: 0,
+        newCustomFields: 0,
+        optOuts: sent.length,
+        suppressions: 0,
+      }),
+    ),
   )
   return renderWithRouter(
     <ContactImportPage />,
@@ -39,21 +52,13 @@ async function renderImport(permissions: Permission[]) {
 test('maps a status column as refusals, and the preview counts them with the warning', async () => {
   const sent: ContactImportMappingInput[] = []
   worker.use(
-    handleSiteContactImportsSaveMapping(recording(sent, UPLOADED)),
-    handleSiteContactImportsPreview({
-      body: {
-        rows: [],
-        totalRows: 2,
-        rowsWithoutKey: 0,
-        malformedRows: 0,
-        distinctTags: 0,
-        newCustomFields: 0,
-        optOuts: 1,
-        suppressions: 0,
-      },
-    }),
+    handleSiteContactImportsSaveMapping(
+      recording(sent, () =>
+        HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: sent.at(-1) }),
+      ),
+    ),
   )
-  const { screen } = await renderImport(['contacts:import'])
+  const { screen } = await renderImport(['contacts:import'], sent)
 
   await screen.getByRole('combobox', { name: 'What Status imports as' }).click()
   await screen.getByRole('option', { name: 'Refusal (unsubscribe, bounce)' }).click()
@@ -85,10 +90,6 @@ test('offers no suppression to a Member who cannot manage suppressions', async (
     .element(screen.getByRole('option', { name: 'A suppression (bounced, complained)' }))
     .toBeDisabled()
   await expect
-    .element(
-      screen.getByText(
-        'Recording a suppression needs a role that manages suppressions: a column of them is left out',
-      ),
-    )
+    .element(screen.getByText('Recording a suppression needs a role that manages suppressions.'))
     .toBeVisible()
 })

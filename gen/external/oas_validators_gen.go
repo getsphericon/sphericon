@@ -1236,6 +1236,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "contact.import":
 		return nil
+	case "segment.erasure":
+		return nil
 	case "contact.export":
 		return nil
 	case "audit_log.export":

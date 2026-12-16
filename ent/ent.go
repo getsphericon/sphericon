@@ -94,6 +94,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -265,6 +267,8 @@ func checkColumn(t, c string) error {
 			secondfactor.Table:                  secondfactor.ValidColumn,
 			segment.Table:                       segment.ValidColumn,
 			segmentauthor.Table:                 segmentauthor.ValidColumn,
+			segmenterasure.Table:                segmenterasure.ValidColumn,
+			segmenterasurecandidate.Table:       segmenterasurecandidate.ValidColumn,
 			sendcaplimiter.Table:                sendcaplimiter.ValidColumn,
 			sendingdomain.Table:                 sendingdomain.ValidColumn,
 			sendingdomainenvelope.Table:         sendingdomainenvelope.ValidColumn,

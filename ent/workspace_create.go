@@ -72,6 +72,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -659,6 +661,36 @@ func (_c *WorkspaceCreate) AddSegmentAuthors(v ...*SegmentAuthor) *WorkspaceCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddSegmentAuthorIDs(ids...)
+}
+
+// AddSegmentErasureIDs adds the "segment_erasures" edge to the SegmentErasure entity by IDs.
+func (_c *WorkspaceCreate) AddSegmentErasureIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddSegmentErasureIDs(ids...)
+	return _c
+}
+
+// AddSegmentErasures adds the "segment_erasures" edges to the SegmentErasure entity.
+func (_c *WorkspaceCreate) AddSegmentErasures(v ...*SegmentErasure) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddSegmentErasureIDs(ids...)
+}
+
+// AddSegmentErasureCandidateIDs adds the "segment_erasure_candidates" edge to the SegmentErasureCandidate entity by IDs.
+func (_c *WorkspaceCreate) AddSegmentErasureCandidateIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddSegmentErasureCandidateIDs(ids...)
+	return _c
+}
+
+// AddSegmentErasureCandidates adds the "segment_erasure_candidates" edges to the SegmentErasureCandidate entity.
+func (_c *WorkspaceCreate) AddSegmentErasureCandidates(v ...*SegmentErasureCandidate) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddSegmentErasureCandidateIDs(ids...)
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
@@ -2252,6 +2284,38 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(segmentauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SegmentErasuresIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SegmentErasuresTable,
+			Columns: []string{workspace.SegmentErasuresColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmenterasure.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SegmentErasureCandidatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.SegmentErasureCandidatesTable,
+			Columns: []string{workspace.SegmentErasureCandidatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(segmenterasurecandidate.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

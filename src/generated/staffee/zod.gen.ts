@@ -64,6 +64,7 @@ export const zAuditAction = z.enum([
   'workspace.sending_rules_change',
   'workspace.control_group_change',
   'contact.import',
+  'segment.erasure',
   'contact.export',
   'audit_log.export',
   'webhook_endpoint.test',

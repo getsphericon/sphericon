@@ -27,8 +27,10 @@ const (
 	KindNewCustomField Kind = "newCustomField"
 	// KindTags adds the Tags its cell names.
 	KindTags Kind = "tags"
-	// KindIgnore is not read.
+	// KindIgnore skips the column.
 	KindIgnore Kind = "ignore"
+	// KindUndecided is a proposed column that needs a mapping decision before Run.
+	KindUndecided Kind = "undecided"
 	// KindRefusal records the refusals its cells name on a Channel (Fact.Channel), at the row's
 	// Destination there: an Unsubscribe or a Suppression (Fact.Refusals).
 	KindRefusal Kind = "refusal"

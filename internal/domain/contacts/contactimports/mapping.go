@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
@@ -29,6 +30,8 @@ import (
 var (
 	// ErrColumnCount means the mapping has another number of columns than the file.
 	ErrColumnCount = validation.RefuseField(fieldname.Columns, "contactimports: the mapping has another number of columns than the file", i18n.ErrorsContactImportColumnCount)
+	// ErrColumnUndecided means a column needs a target or an explicit skip.
+	ErrColumnUndecided = validation.RefuseField(fieldname.Columns, "contactimports: a column still needs a decision", i18n.ErrorsContactImportColumnUndecided)
 	// ErrUnknownTarget means a column names a key, an attribute or a kind no import writes.
 	ErrUnknownTarget = validation.RefuseField(fieldname.Columns, "contactimports: a column names nothing an import writes", i18n.ErrorsContactImportUnknownTarget)
 	// ErrUnknownCustomField means a column names a Custom field the Workspace has not.
@@ -214,6 +217,8 @@ func checkedColumn(col csvimport.Column, fields map[string]customfield.Type) (cs
 		return out, "customField:" + col.Key, nil
 	case csvimport.KindNewCustomField:
 		return checkedNewCustomField(col, fields)
+	case csvimport.KindUndecided:
+		return col, "", ErrColumnUndecided
 	case csvimport.KindTags, csvimport.KindIgnore:
 		return csvimport.Column{Kind: col.Kind}, "", nil
 	case csvimport.KindRefusal, csvimport.KindTime:
@@ -249,9 +254,10 @@ const sampleRows = 20
 // without spaces, dashes or underscores), or Tags, is mapped to it, each target once, the first
 // header that names it; a header of a CSV export of Contacts is mapped as the export means it
 // (exported), so a Workspace's export imports into another as it is, but for a column the import's
-// Member's Role may not save (a new Custom field, a Suppression), which is ignored; a blank or repeated header and
-// any other is ignored. A date column gets the one format its sample's cells all read in (read
-// back as written, csvfile.Unguarded), none when several do or none does: the Member chooses then;
+// Member's Role may not save (a new Custom field, a Suppression). Such columns, blank headers,
+// repeated headers and unrecognized headers need a decision (ADR 0288). A date column gets the one
+// format its sample's cells all read in (read back as written, csvfile.Unguarded), none when
+// several do or none does: the Member chooses then;
 // a column whose sample is blank gets the format the export writes (ISO for a date, RFC 3339 for a
 // time). Numbers are proposed with a point, a comma in a file separated by semicolons; the Tag for
 // every row is "Imported" and the date.
@@ -297,16 +303,22 @@ func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImp
 	if ms != nil {
 		export.role = ms.Role
 	}
+	headers := lo.CountValuesBy(imp.Header, proposalHeaderKey)
 	used := map[string]bool{}
 	for at, h := range imp.Header {
-		cells := lo.Map(sample, func(cells []string, _ int) string { return csvfile.Unguarded(cellAt(cells, at)) })
-		col, ok := targets[headerKey(h)]
-		if !ok {
-			col, ok = export.column(h, at, cells)
+		key := headerKey(h)
+		if key == "" || headers[proposalHeaderKey(h)] > 1 {
+			mapping.Columns = append(mapping.Columns, csvimport.Column{Kind: csvimport.KindUndecided})
+			continue
 		}
-		target := lo.CoalesceOrEmpty(targetOf(col), "header:"+headerKey(h))
-		if !ok || headerKey(h) == "" || used[target] {
-			mapping.Columns = append(mapping.Columns, csvimport.Column{Kind: csvimport.KindIgnore})
+		cells := lo.Map(sample, func(cells []string, _ int) string { return csvfile.Unguarded(cellAt(cells, at)) })
+		col, ok := export.column(h, at, cells)
+		if !ok {
+			col, ok = targets[key]
+		}
+		target := lo.CoalesceOrEmpty(targetOf(col), "header:"+proposalHeaderKey(h))
+		if !ok || used[target] {
+			mapping.Columns = append(mapping.Columns, csvimport.Column{Kind: csvimport.KindUndecided})
 			continue
 		}
 		used[target] = true
@@ -337,9 +349,18 @@ func targetOf(col csvimport.Column) string {
 		return "tags"
 	case csvimport.KindConsent:
 		return "consent:" + string(col.Fact.Channel)
-	case csvimport.KindRefusal, csvimport.KindTime, csvimport.KindEngagementTracking, csvimport.KindIgnore:
+	case csvimport.KindRefusal, csvimport.KindTime, csvimport.KindEngagementTracking, csvimport.KindIgnore, csvimport.KindUndecided:
 	}
 	return ""
+}
+
+// proposalHeaderKey preserves exact application-export headers before generic alias matching.
+func proposalHeaderKey(header string) string {
+	exact := strings.TrimSpace(header)
+	if _, channelPart := channelParts[exact]; channelPart || strings.HasPrefix(exact, contactsexport.CustomFieldPrefix) {
+		return exact
+	}
+	return headerKey(header)
 }
 
 // headerKey is a header as a proposal matches it: lower case, without spaces, dashes and

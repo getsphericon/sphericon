@@ -120,9 +120,14 @@ model ContactImportTagsColumn {
   kind: "tags";
 }
 
-/** A column the import does not read */
+/** A column skipped by the mapping */
 model ContactImportIgnoreColumn {
   kind: "ignore";
+}
+
+/** A column whose mapping decision is still required */
+model ContactImportUndecidedColumn {
+  kind: "undecided";
 }
 
 /** The Channel of a refusal column: its Destination is the row's email address or phone, or on Telegram the users of the Contact's Bindings */
@@ -292,6 +297,7 @@ model ContactImportNewCustomFieldColumnInput
   is ContactImportNewCustomFieldColumn;
 model ContactImportTagsColumnInput is ContactImportTagsColumn;
 model ContactImportIgnoreColumnInput is ContactImportIgnoreColumn;
+model ContactImportUndecidedColumnInput is ContactImportUndecidedColumn;
 
 /** What a column of the file is, by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
@@ -302,6 +308,7 @@ union ContactImportColumn {
   newCustomField: ContactImportNewCustomFieldColumn,
   tags: ContactImportTagsColumn,
   ignore: ContactImportIgnoreColumn,
+  undecided: ContactImportUndecidedColumn,
   refusal: ContactImportRefusalColumn,
   consent: ContactImportConsentColumn,
   engagementTracking: ContactImportEngagementTrackingColumn,
@@ -317,6 +324,7 @@ union ContactImportColumnInput {
   newCustomField: ContactImportNewCustomFieldColumnInput,
   tags: ContactImportTagsColumnInput,
   ignore: ContactImportIgnoreColumnInput,
+  undecided: ContactImportUndecidedColumnInput,
   refusal: ContactImportRefusalColumnInput,
   consent: ContactImportConsentColumnInput,
   engagementTracking: ContactImportEngagementTrackingColumnInput,
