@@ -1,4 +1,4 @@
-import { Badge, Button, Code, Group, Modal, Stack, Tabs, Text } from '@mantine/core'
+import { Anchor, Badge, Button, Code, Group, Modal, Stack, Tabs, Text } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +10,7 @@ import type {
   SendingDomainResource,
 } from '../../generated/site/types.gen.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
+import { docsLink } from '../../utils/docs.ts'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
 // ReadOnlyValue is a value to copy, in HighlightedCode: selectable, with its copy button
@@ -32,11 +33,13 @@ function DnsRecord({
   label,
   record,
   hint,
+  guide,
   status,
 }: {
   label: string
   record: { type: string; host: string; value: string }
   hint?: string
+  guide?: ReactNode
   status?: ReactNode
 }) {
   const { t } = useTranslation()
@@ -54,6 +57,7 @@ function DnsRecord({
             {hint}
           </Text>
         ) : null}
+        {guide}
       </div>
       <Group gap="xs" wrap="wrap">
         <Text c="dimmed" size="xs">
@@ -227,6 +231,16 @@ function SendingDomainRecords({ record }: { record: SendingDomainResource }) {
       <DnsRecord
         label={t(($) => $.settings.sendingDomains.dmarc)}
         hint={t(($) => $.settings.sendingDomains.dmarcHint)}
+        guide={
+          <Anchor
+            href={docsLink('guide-deliverability')}
+            target="_blank"
+            rel="noreferrer"
+            size="xs"
+          >
+            {t(($) => $.settings.sendingDomains.dmarcGuideLink)}
+          </Anchor>
+        }
         record={record.dmarcRecord}
         status={<BulkReady record={record} />}
       />
@@ -260,6 +274,8 @@ function agentPrompt(record: SendingDomainResource): string {
   })
   return [
     `Set up the Sending domain ${record.domain} (id ${record.id}) in sphericon.`,
+    '',
+    'The DMARC record below collects no reports as it is. If the domain has no DMARC record yet, first ask the sender for the address their DMARC report service gives. Add rua=mailto: with that address only when they give one; otherwise publish the record as shown. Never invent an address.',
     '',
     'Publish these DNS records at the DNS provider of the domain (create the ones that are missing, leave the others alone):',
     ...[record.dkimRecord, record.dmarcRecord].map((r) => recordLine(r)),
