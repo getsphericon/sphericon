@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 )
@@ -41,7 +42,10 @@ func notifyStepSum(v automations.NotifyView) externalapi.AutomationStepSum {
 // optOutStepIn is a Record opt-out step (ADR 0277) as a request wrote it. A kind and an Automation that
 // do not go together name no source (the zero Source), which the save refuses, naming the Step.
 func optOutStepIn(c Inputs, o externalapi.RecordOptOutStepInput) automationstep.Step {
-	source, _ := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
+	source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
+	if err != nil {
+		source = sendingsource.Source{}
+	}
 	return automationstep.Step{ID: stepIDIn(o.ID), Payload: automationstep.OptOut{Channel: c.ChannelStateChannelIn(o.Channel), SendingSource: source}}
 }
 

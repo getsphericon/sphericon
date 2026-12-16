@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -623,7 +624,9 @@ func (m *StepExecution) optOutStep(ctx context.Context, s *ent.Scoped, run *ent.
 		return err
 	}
 	if out.NoDestination {
-		return m.advance(ctx, s, run.ID, at, stepMove{leaving: leaving{skipped: automationstep.SkipNoDestination}})
+		var skip stepMove
+		skip.skipped = automationstep.SkipNoDestination
+		return m.advance(ctx, s, run.ID, at, skip)
 	}
 	current, err := s.AutomationRun().Get(ctx, run.ID)
 	if ent.IsNotFound(err) {
@@ -647,10 +650,17 @@ func (m *StepExecution) endOnOptOut(ctx context.Context, s *ent.Scoped, runID in
 		if err := exitRun(ctx, m.bus, ts, runID, m.now()); err != nil && !stale(err) {
 			return err
 		}
-		return ts.AutomationStepRecord().Update().
-			Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(at.step), automationsteprecord.OutcomeIsNil()).
-			SetOutcome(automationsteprecord.OutcomeDone).
-			Exec(ctx)
+		err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+			n, err := ts.AutomationStepRecord().Update().
+				Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(at.step), automationsteprecord.OutcomeIsNil()).
+				SetOutcome(automationsteprecord.OutcomeDone).
+				Save(ctx)
+			return n > 0, err
+		})
+		if errors.Is(err, lifecycle.ErrInvalidTransition) {
+			return nil // the Step's record carries its outcome already
+		}
+		return err
 	})
 }
 

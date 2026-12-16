@@ -43,6 +43,7 @@ func selfOptOutAutomation(t *testing.T, env *testhelper.TestEnv, after ...automa
 	})
 	require.NoError(t, err)
 	steps := append([]automationstep.Step{optOutStep(channels.Email, sendingsource.Automation(created.ID))}, after...)
+	// test writes: the steps the Automation under test runs, which name its own id
 	_, err = m.Update(ctx, s, created.ID, automations.UpdateInput{Steps: new(automationstep.Root(steps...))})
 	require.NoError(t, err)
 	// test writes: the Publish arms the Automation so that the Event enrolls the Contact

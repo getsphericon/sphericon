@@ -63,8 +63,12 @@ func validateOptOut(st *automationstep.Step, s automationstep.OptOut) error {
 	if sendingsource.Required(s.SendingSource) != nil {
 		return refuse(st, "a record opt-out step names a Sending source: everything, broadcasts or an automation")
 	}
-	if s.Channel != channels.Email && s.SendingSource != sendingsource.Everything() {
-		return refuse(st, fmt.Sprintf("an %s opt-out is for everything", s.Channel))
+	switch s.Channel {
+	case channels.SMS, channels.Telegram:
+		if s.SendingSource != sendingsource.Everything() {
+			return refuse(st, fmt.Sprintf("an %s opt-out is for everything", s.Channel))
+		}
+	case channels.Email:
 	}
 	return nil
 }
