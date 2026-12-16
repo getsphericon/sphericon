@@ -135,6 +135,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
             'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([AutomationVersion::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
+            'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
     }
@@ -188,6 +189,18 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the topicId property value. The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
+     * @return EntityId|null
+    */
+    public function getTopicId(): ?EntityId {
+        $val = $this->getBackingStore()->get('topicId');
+        if (is_null($val) || $val instanceof EntityId) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'topicId'");
+    }
+
+    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return DateTime|null
     */
@@ -213,6 +226,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('live', $this->getLive());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeIntegerValue('revision', $this->getRevision());
+        $writer->writeObjectValue('topicId', $this->getTopicId());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -303,6 +317,14 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setRevision(?int $value): void {
         $this->getBackingStore()->set('revision', $value);
+    }
+
+    /**
+     * Sets the topicId property value. The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
+     * @param EntityId|null $value Value to set for the topicId property.
+    */
+    public function setTopicId(?EntityId $value): void {
+        $this->getBackingStore()->set('topicId', $value);
     }
 
     /**

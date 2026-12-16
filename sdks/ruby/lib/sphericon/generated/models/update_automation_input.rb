@@ -49,6 +49,15 @@ module Sphericon
           @backing_store.set("steps", value)
         end
 
+        # The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
+        def topic_id
+          @backing_store.get("topicId")
+        end
+
+        def topic_id=(value)
+          @backing_store.set("topicId", value)
+        end
+
         # What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown andEnrollment key with it, and omitted keeps it
         def trigger
           @backing_store.get("trigger")
@@ -81,6 +90,7 @@ module Sphericon
             "goalEvent" => ->(n) { @backing_store.set("goalEvent", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventMatcherInput.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "steps" => ->(n) { @backing_store.set("steps", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationPathInput.create_from_discriminator_value(pn) })) },
+            "topicId" => ->(n) { @backing_store.set("topicId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "trigger" => ->(n) { @backing_store.set("trigger", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationTriggerInput.create_from_discriminator_value(pn) })) }
           }
         end
@@ -95,6 +105,7 @@ module Sphericon
           writer.write_object_value("goalEvent", @backing_store.get("goalEvent"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_object_value("steps", @backing_store.get("steps"))
+          writer.write_object_value("topicId", @backing_store.get("topicId"))
           writer.write_object_value("trigger", @backing_store.get("trigger"))
         end
       end

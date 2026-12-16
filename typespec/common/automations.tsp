@@ -1218,6 +1218,9 @@ model AutomationVersion {
 model CreateAutomationInput {
   name: Name;
 
+  /** The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given. */
+  topicId?: EntityId | null;
+
   /** What enrolls a contact */
   trigger: AutomationTriggerInput;
 
@@ -1239,6 +1242,9 @@ model CreateAutomationInput {
 @example(#{ name: "Welcome series" })
 model UpdateAutomationInput {
   name?: Name;
+
+  /** The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given. */
+  topicId?: EntityId | null;
 
   /** What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
    * Enrollment key with it, and omitted keeps it */

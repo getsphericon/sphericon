@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
@@ -29,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // RunStepArgs is the job that executes one step of one Enrollment. StepID is the id of the Step
@@ -612,8 +614,9 @@ var errNoOptOuter = errors.New("automations: a record opt-out step has no opt-ou
 // in transactions of its own, which the Enrollment's move comes after: the opt-out is idempotent, so
 // a Step run again after a failure records nothing twice. A Contact with no Destination on the
 // Channel is a skip with `no_destination`, and the Enrollment goes on. An opt-out that covers the
-// Enrollment's own Automation has ended it as exited by then, or ends it here when it already stood
-// (endOnOptOut): the Step completes and no later Step runs. The Event it records carries the
+// Enrollment's own Automation, its own source or the Topic it belongs to (ADR 0276), has ended it as
+// exited by then, or ends it here when it already stood (endOnOptOut): the Step completes and no
+// later Step runs. The Event it records carries the
 // Enrollment's chain, so it may fire a Rule, once: an opt-out publishes only when it is new.
 func (m *StepExecution) optOutStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.OptOut) error {
 	if m.optOuter == nil {
@@ -635,11 +638,35 @@ func (m *StepExecution) optOutStep(ctx context.Context, s *ent.Scoped, run *ent.
 	if err != nil {
 		return err
 	}
-	ownAutomation, _ := p.SendingSource.AutomationID()
-	if current.ProgressState != automationrun.ProgressStateActive || ownAutomation == run.AutomationID {
+	if current.ProgressState != automationrun.ProgressStateActive {
+		return m.endOnOptOut(ctx, s, run.ID, at)
+	}
+	covers, err := coversAutomation(ctx, s, run.AutomationID, p.SendingSource)
+	if err != nil {
+		return err
+	}
+	if covers {
 		return m.endOnOptOut(ctx, s, run.ID, at)
 	}
 	return m.advance(ctx, s, run.ID, at, stepMove{})
+}
+
+// coversAutomation reports whether an opt-out of the source covers the Automation's own messages: the
+// Automation itself, or the Topic it belongs to (ADR 0276). `everything` and `broadcasts` are about
+// no Enrollment (ADR 0127), so a Record opt-out of them leaves the Enrollment running.
+func coversAutomation(ctx context.Context, s *ent.Scoped, automationID int64, source sendingsource.Source) (bool, error) {
+	if own, isAutomation := source.AutomationID(); isAutomation {
+		return own == automationID, nil
+	}
+	topicID, isTopic := source.TopicID()
+	if !isTopic {
+		return false, nil
+	}
+	row, err := s.Automation().QueryWithArchived().Where(automation.ID(automationID)).Select(automation.FieldTopicID).Only(ctx)
+	if err != nil {
+		return false, err
+	}
+	return row.TopicID != nil && *row.TopicID == topicID, nil
 }
 
 // endOnOptOut ends the Enrollment as exited on the Record opt-out step it stands on, which it

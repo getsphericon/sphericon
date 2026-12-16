@@ -1712,6 +1712,10 @@ export type AutomationResource = {
    */
   name: string;
   /**
+   * The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
+   */
+  topicId: EntityId | null;
+  /**
    * Whether it acts: active enrolls Contacts, inactive enrolls nobody
    */
   activityState: AutomationActivityState;
@@ -5102,6 +5106,10 @@ export type CreateApiTokenResponse = {
  */
 export type CreateAutomationInput = {
   name: Name;
+  /**
+   * The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+   */
+  topicId?: EntityId | null;
   /**
    * What enrolls a contact
    */
@@ -10643,7 +10651,8 @@ export const ProblemCode = {
   LOCAL_TIME_PASSED: 'local_time_passed',
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
-  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
+  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
+  TOPIC_FIXED: 'topic_fixed'
 } as const;
 
 /**
@@ -15255,6 +15264,10 @@ export type UnsubscribeResource = {
  */
 export type UpdateAutomationInput = {
   name?: Name;
+  /**
+   * The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
+   */
+  topicId?: EntityId | null;
   /**
    * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
    * Enrollment key with it, and omitted keeps it

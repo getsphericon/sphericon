@@ -219,6 +219,12 @@ type EditInput[E any] struct {
 	Revision *int64
 	Name     *string
 	Edit     E
+	// Within, when it is not nil, is the kind's own write of the object's row that belongs to no
+	// version (an Automation's Topic, which needs no Publish): it runs in the transaction of the
+	// edit, under the Workspace lock, once the edit's checks have passed and its move is written, or
+	// when the edit moves nothing. It takes the row's lock itself, since an edit that changed
+	// nothing has not. Its error rolls the whole edit back, so one save is one write.
+	Within func(ctx context.Context, wl *ent.WorkspaceLocked) error
 }
 
 // Edit writes the edit to the object's draft (ADR 0065): the fields it leaves out keep the
@@ -250,9 +256,15 @@ func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int6
 		if in.Name != nil && *in.Name != st.Name {
 			rename = *in.Name
 		}
+		within := func() error {
+			if in.Within == nil {
+				return nil
+			}
+			return in.Within(ctx, wl)
+		}
 		unchanged := l.def.Equal(base, body)
 		if unchanged && rename == "" {
-			return nil
+			return within()
 		}
 		draftID := st.DraftID
 		if !unchanged && st.Draft == nil {
@@ -279,7 +291,7 @@ func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int6
 				return err
 			}
 		}
-		return nil
+		return within()
 	})
 	if err != nil {
 		return nil, err

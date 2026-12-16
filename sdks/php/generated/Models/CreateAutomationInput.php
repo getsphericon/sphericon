@@ -69,6 +69,7 @@ class CreateAutomationInput implements BackedModel, Parsable
             'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPathInput::class, 'createFromDiscriminatorValue'])),
+            'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'trigger' => fn(ParseNode $n) => $o->setTrigger($n->getObjectValue([AutomationTriggerInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -110,6 +111,18 @@ class CreateAutomationInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * @return EntityId|null
+    */
+    public function getTopicId(): ?EntityId {
+        $val = $this->getBackingStore()->get('topicId');
+        if (is_null($val) || $val instanceof EntityId) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'topicId'");
+    }
+
+    /**
      * Gets the trigger property value. What enrolls a contact
      * @return AutomationTriggerInput|null
     */
@@ -130,6 +143,7 @@ class CreateAutomationInput implements BackedModel, Parsable
         $writer->writeObjectValue('goalEvent', $this->getGoalEvent());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeObjectValue('steps', $this->getSteps());
+        $writer->writeObjectValue('topicId', $this->getTopicId());
         $writer->writeObjectValue('trigger', $this->getTrigger());
     }
 
@@ -171,6 +185,14 @@ class CreateAutomationInput implements BackedModel, Parsable
     */
     public function setSteps(?AutomationPathInput $value): void {
         $this->getBackingStore()->set('steps', $value);
+    }
+
+    /**
+     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * @param EntityId|null $value Value to set for the topicId property.
+    */
+    public function setTopicId(?EntityId $value): void {
+        $this->getBackingStore()->set('topicId', $value);
     }
 
     /**

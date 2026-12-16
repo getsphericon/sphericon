@@ -85,7 +85,8 @@ func (c capturer) Capture(ctx context.Context, captured messaging.Captured) erro
 		create.SetFromName(msg.FromName)
 	}
 	if !origin.Source.IsZero() {
-		create.SetSendingSource(origin.Source.Kind()).SetNillableAutomationID(origin.Source.AutomationRef())
+		create.SetSendingSource(origin.Source.Kind()).SetNillableAutomationID(origin.Source.AutomationRef()).
+			SetNillableTopicID(origin.Source.TopicRef())
 	}
 	if origin.OutboundMessageID != 0 {
 		create.SetOutboundMessageID(origin.OutboundMessageID)

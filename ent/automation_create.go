@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -112,6 +113,20 @@ func (_c *AutomationCreate) SetName(v string) *AutomationCreate {
 	return _c
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_c *AutomationCreate) SetTopicID(v int64) *AutomationCreate {
+	_c.mutation.SetTopicID(v)
+	return _c
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_c *AutomationCreate) SetNillableTopicID(v *int64) *AutomationCreate {
+	if v != nil {
+		_c.SetTopicID(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *AutomationCreate) SetID(v int64) *AutomationCreate {
 	_c.mutation.SetID(v)
@@ -136,6 +151,11 @@ func (_c *AutomationCreate) AddVersions(v ...*AutomationVersion) *AutomationCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddVersionIDs(ids...)
+}
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_c *AutomationCreate) SetTopic(v *Topic) *AutomationCreate {
+	return _c.SetTopicID(v.ID)
 }
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
@@ -350,6 +370,23 @@ func (_c *AutomationCreate) createSpec() (*Automation, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automation.TopicTable,
+			Columns: []string{automation.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.TopicID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.RunsIDs(); len(nodes) > 0 {

@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -69,6 +70,8 @@ type Shared struct {
 	SegmentPreview *segmentpreview.UseCase
 	// Topics are the subjects a person can leave as a whole (ADR 0276).
 	Topics *topics.Module
+	// TopicArchiving archives a Topic unless an Automation still sends under it (a use case, ADR 0276).
+	TopicArchiving *topicarchiving.UseCase
 	// EmailPreview renders an email's editor Preview as a send shows it (ADR 0256).
 	EmailPreview *emailpreview.UseCase
 	Tags         *tags.Module

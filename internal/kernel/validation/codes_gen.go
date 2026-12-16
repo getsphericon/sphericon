@@ -48,6 +48,7 @@ const (
 	CodeConfirmationEmailRequired       Code = "confirmation_email_required"
 	CodeUnsubscribeNotLiftable          Code = "unsubscribe_not_liftable"
 	CodeImageStorageNotConfigured       Code = "image_storage_not_configured"
+	CodeTopicFixed                      Code = "topic_fixed"
 )
 
 // Codes is every Code, in the contract's order.
@@ -92,4 +93,5 @@ var Codes = []Code{
 	CodeConfirmationEmailRequired,
 	CodeUnsubscribeNotLiftable,
 	CodeImageStorageNotConfigured,
+	CodeTopicFixed,
 }

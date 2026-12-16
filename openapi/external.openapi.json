@@ -17400,6 +17400,7 @@
               {
                 "id": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
                 "name": "Welcome",
+                "topicId": null,
                 "activityState": "active",
                 "live": {
                   "number": 1,
@@ -17913,6 +17914,7 @@
         "required": [
           "id",
           "name",
+          "topicId",
           "activityState",
           "live",
           "draft",
@@ -17929,6 +17931,17 @@
           "name": {
             "type": "string",
             "description": "Automation name"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent."
           },
           "activityState": {
             "$ref": "#/components/schemas/AutomationActivityState",
@@ -17990,6 +18003,7 @@
           {
             "id": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
             "name": "Welcome",
+            "topicId": null,
             "activityState": "active",
             "live": {
               "number": 1,
@@ -23865,6 +23879,17 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given."
           },
           "trigger": {
             "$ref": "#/components/schemas/AutomationTriggerInput",
@@ -32270,7 +32295,8 @@
           "local_time_passed",
           "unverified_from",
           "confirmation_email_required",
-          "image_storage_not_configured"
+          "image_storage_not_configured",
+          "topic_fixed"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
@@ -32385,6 +32411,10 @@
           },
           {
             "code": "local_time_passed",
+            "status": 409
+          },
+          {
+            "code": "topic_fixed",
             "status": 409
           }
         ]
@@ -39643,6 +39673,17 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given."
           },
           "trigger": {
             "$ref": "#/components/schemas/AutomationTriggerInput",

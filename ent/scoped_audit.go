@@ -266,6 +266,7 @@ func (e *Automation) auditFields() map[string]any {
 		"activity_state": e.ActivityState,
 		"activated_at":   derefAudit(e.ActivatedAt),
 		"name":           e.Name,
+		"topic_id":       derefAudit(e.TopicID),
 	}
 }
 

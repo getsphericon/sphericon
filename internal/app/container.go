@@ -163,6 +163,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
@@ -1292,6 +1293,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*topicarchiving.UseCase, error) {
+		return topicarchiving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*topics.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*customfieldretyping.UseCase, error) {
 		return customfieldretyping.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*contacts.Module](i)), nil
 	}),
@@ -1487,6 +1491,7 @@ func linksSurface(i do.Injector) http.Handler {
 		Tracker:     do.MustInvoke[*messagetoken.Tracker](i),
 		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
 		Workspaces:  do.MustInvoke[*workspaces.Module](i),
+		Topics:      do.MustInvoke[*topics.Module](i),
 		Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
 		AppURL:      do.MustInvoke[*config.Config](i).AppURL,
 	})
@@ -1514,6 +1519,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		SegmentSaving:        do.MustInvoke[*segmentsaving.UseCase](i),
 		SegmentPreview:       do.MustInvoke[*segmentpreview.UseCase](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
+		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
 		EmailPreview:         do.MustInvoke[*emailpreview.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),
