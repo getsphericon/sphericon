@@ -25,6 +25,9 @@ type Mutation struct {
 	name                                     *string
 	collect_key                              *string
 	require_confirmed_opt_in                 *bool
+	consent_stated_at                        *time.Time
+	consent_stated_by                        *int64
+	addconsent_stated_by                     *int64
 	confirmation_from_email                  *emailaddress.Address
 	confirmation_from_name                   *string
 	confirmation_subject                     *string
@@ -485,6 +488,91 @@ func (m *Mutation) RequireConfirmedOptIn() (r bool, exists bool) {
 // ResetRequireConfirmedOptIn resets all changes to the "require_confirmed_opt_in" field.
 func (m *Mutation) ResetRequireConfirmedOptIn() {
 	m.require_confirmed_opt_in = nil
+}
+
+// SetConsentStatedAt sets the "consent_stated_at" field.
+func (m *Mutation) SetConsentStatedAt(t time.Time) {
+	m.consent_stated_at = &t
+}
+
+// ConsentStatedAt returns the value of the "consent_stated_at" field in the mutation.
+func (m *Mutation) ConsentStatedAt() (r time.Time, exists bool) {
+	v := m.consent_stated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConsentStatedAt clears the value of the "consent_stated_at" field.
+func (m *Mutation) ClearConsentStatedAt() {
+	m.consent_stated_at = nil
+	m.clearedFields[FieldConsentStatedAt] = struct{}{}
+}
+
+// ConsentStatedAtCleared returns if the "consent_stated_at" field was cleared in this mutation.
+func (m *Mutation) ConsentStatedAtCleared() bool {
+	_, ok := m.clearedFields[FieldConsentStatedAt]
+	return ok
+}
+
+// ResetConsentStatedAt resets all changes to the "consent_stated_at" field.
+func (m *Mutation) ResetConsentStatedAt() {
+	m.consent_stated_at = nil
+	delete(m.clearedFields, FieldConsentStatedAt)
+}
+
+// SetConsentStatedBy sets the "consent_stated_by" field.
+func (m *Mutation) SetConsentStatedBy(i int64) {
+	m.consent_stated_by = &i
+	m.addconsent_stated_by = nil
+}
+
+// ConsentStatedBy returns the value of the "consent_stated_by" field in the mutation.
+func (m *Mutation) ConsentStatedBy() (r int64, exists bool) {
+	v := m.consent_stated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddConsentStatedBy adds i to the "consent_stated_by" field.
+func (m *Mutation) AddConsentStatedBy(i int64) {
+	if m.addconsent_stated_by != nil {
+		*m.addconsent_stated_by += i
+	} else {
+		m.addconsent_stated_by = &i
+	}
+}
+
+// AddedConsentStatedBy returns the value that was added to the "consent_stated_by" field in this mutation.
+func (m *Mutation) AddedConsentStatedBy() (r int64, exists bool) {
+	v := m.addconsent_stated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConsentStatedBy clears the value of the "consent_stated_by" field.
+func (m *Mutation) ClearConsentStatedBy() {
+	m.consent_stated_by = nil
+	m.addconsent_stated_by = nil
+	m.clearedFields[FieldConsentStatedBy] = struct{}{}
+}
+
+// ConsentStatedByCleared returns if the "consent_stated_by" field was cleared in this mutation.
+func (m *Mutation) ConsentStatedByCleared() bool {
+	_, ok := m.clearedFields[FieldConsentStatedBy]
+	return ok
+}
+
+// ResetConsentStatedBy resets all changes to the "consent_stated_by" field.
+func (m *Mutation) ResetConsentStatedBy() {
+	m.consent_stated_by = nil
+	m.addconsent_stated_by = nil
+	delete(m.clearedFields, FieldConsentStatedBy)
 }
 
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
@@ -5861,7 +5949,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 36)
+	fields := make([]string, 0, 38)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -5882,6 +5970,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.require_confirmed_opt_in != nil {
 		fields = append(fields, FieldRequireConfirmedOptIn)
+	}
+	if m.consent_stated_at != nil {
+		fields = append(fields, FieldConsentStatedAt)
+	}
+	if m.consent_stated_by != nil {
+		fields = append(fields, FieldConsentStatedBy)
 	}
 	if m.confirmation_from_email != nil {
 		fields = append(fields, FieldConfirmationFromEmail)
@@ -5992,6 +6086,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.CollectKey()
 	case FieldRequireConfirmedOptIn:
 		return m.RequireConfirmedOptIn()
+	case FieldConsentStatedAt:
+		return m.ConsentStatedAt()
+	case FieldConsentStatedBy:
+		return m.ConsentStatedBy()
 	case FieldConfirmationFromEmail:
 		return m.ConfirmationFromEmail()
 	case FieldConfirmationFromName:
@@ -6114,6 +6212,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequireConfirmedOptIn(v)
+		return nil
+	case FieldConsentStatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsentStatedAt(v)
+		return nil
+	case FieldConsentStatedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConsentStatedBy(v)
 		return nil
 	case FieldConfirmationFromEmail:
 		v, ok := value.(emailaddress.Address)
@@ -6329,6 +6441,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addrevision != nil {
 		fields = append(fields, FieldRevision)
 	}
+	if m.addconsent_stated_by != nil {
+		fields = append(fields, FieldConsentStatedBy)
+	}
 	if m.addretention_days != nil {
 		fields = append(fields, FieldRetentionDays)
 	}
@@ -6348,6 +6463,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldRevision:
 		return m.AddedRevision()
+	case FieldConsentStatedBy:
+		return m.AddedConsentStatedBy()
 	case FieldRetentionDays:
 		return m.AddedRetentionDays()
 	case FieldAttributionWindowDays:
@@ -6369,6 +6486,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRevision(v)
+		return nil
+	case FieldConsentStatedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConsentStatedBy(v)
 		return nil
 	case FieldRetentionDays:
 		v, ok := value.(int)
@@ -6401,6 +6525,12 @@ func (m *Mutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(FieldDiscardedAt) {
 		fields = append(fields, FieldDiscardedAt)
+	}
+	if m.FieldCleared(FieldConsentStatedAt) {
+		fields = append(fields, FieldConsentStatedAt)
+	}
+	if m.FieldCleared(FieldConsentStatedBy) {
+		fields = append(fields, FieldConsentStatedBy)
 	}
 	if m.FieldCleared(FieldConfirmationFromEmail) {
 		fields = append(fields, FieldConfirmationFromEmail)
@@ -6487,6 +6617,12 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldDiscardedAt:
 		m.ClearDiscardedAt()
+		return nil
+	case FieldConsentStatedAt:
+		m.ClearConsentStatedAt()
+		return nil
+	case FieldConsentStatedBy:
+		m.ClearConsentStatedBy()
 		return nil
 	case FieldConfirmationFromEmail:
 		m.ClearConfirmationFromEmail()
@@ -6585,6 +6721,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldRequireConfirmedOptIn:
 		m.ResetRequireConfirmedOptIn()
+		return nil
+	case FieldConsentStatedAt:
+		m.ResetConsentStatedAt()
+		return nil
+	case FieldConsentStatedBy:
+		m.ResetConsentStatedBy()
 		return nil
 	case FieldConfirmationFromEmail:
 		m.ResetConfirmationFromEmail()

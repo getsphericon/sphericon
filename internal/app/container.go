@@ -1039,6 +1039,12 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (providerlimit.SendCaps, error) {
 		return providerlimit.SendCaps(do.MustInvoke[*config.Config](i).Mode.SaaS()), nil
 	}),
+	// Whether the Instance asks a Workspace for a Consent statement before its marketing email is
+	// armed (ADR 0268): the saas Mode does. It is decided here, once, and every module that decides
+	// whether the statement is required takes this one value.
+	do.Lazy(func(i do.Injector) (workspaces.ConsentAsked, error) {
+		return workspaces.ConsentAsked(do.MustInvoke[*config.Config](i).Mode.SaaS()), nil
+	}),
 	// The Provider limit's reads (ADR 0067): an Integration's 24-hour usage and a Send cap's drain,
 	// at the Instance clock.
 	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
@@ -1061,7 +1067,8 @@ var sendingPackage = do.Package(
 		}
 		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
 			do.MustInvoke[outboundmessages.Modules](i), deps, outboundmessages.Config{
-				SendCaps: do.MustInvoke[providerlimit.SendCaps](i),
+				SendCaps:     do.MustInvoke[providerlimit.SendCaps](i),
+				ConsentAsked: do.MustInvoke[workspaces.ConsentAsked](i),
 			}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The Confirmation requests (ADR 0013): their limit is the throttle's, their emails the

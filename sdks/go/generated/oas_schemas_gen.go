@@ -46490,6 +46490,7 @@ const (
 	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeConsentStatementRequired        ProblemCode = "consent_statement_required"
 	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
@@ -46534,6 +46535,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodeUnknownAPIVersion,
 		ProblemCodePostalAddressRequired,
+		ProblemCodeConsentStatementRequired,
 		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
@@ -46612,6 +46614,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeUnknownAPIVersion:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
+		return []byte(s), nil
+	case ProblemCodeConsentStatementRequired:
 		return []byte(s), nil
 	case ProblemCodeLocalTimePassed:
 		return []byte(s), nil
@@ -46732,6 +46736,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
+		return nil
+	case ProblemCodeConsentStatementRequired:
+		*s = ProblemCodeConsentStatementRequired
 		return nil
 	case ProblemCodeLocalTimePassed:
 		*s = ProblemCodeLocalTimePassed
@@ -68400,6 +68407,12 @@ type WorkspaceResource struct {
 	// email send step are a 409 postal_address_required. Read-only: only a person sets it, in the
 	// console's Workspace settings.
 	PostalAddress NilPostalAddress `json:"postalAddress"`
+	// Whether a Consent statement (ADR 0268) is still required before marketing email is armed: true while
+	// the Instance asks for one, the Workspace does not require confirmed opt-in and no person has stated,
+	// in the console's Workspace settings, that its list agreed to receive its marketing. While true,
+	// Schedule and Send of an email Broadcast and Publish of an Automation with an email send step are a
+	// 409 consent_statement_required. Read-only: only a person states it.
+	ConsentStatementRequired bool `json:"consentStatementRequired"`
 	// Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR 0013);
 	// off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it on, in the
 	// console's Workspace settings, affirming that the current mailable list consented.
@@ -68436,6 +68449,11 @@ func (s *WorkspaceResource) GetName() string {
 // GetPostalAddress returns the value of PostalAddress.
 func (s *WorkspaceResource) GetPostalAddress() NilPostalAddress {
 	return s.PostalAddress
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *WorkspaceResource) GetConsentStatementRequired() bool {
+	return s.ConsentStatementRequired
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -68486,6 +68504,11 @@ func (s *WorkspaceResource) SetName(val string) {
 // SetPostalAddress sets the value of PostalAddress.
 func (s *WorkspaceResource) SetPostalAddress(val NilPostalAddress) {
 	s.PostalAddress = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *WorkspaceResource) SetConsentStatementRequired(val bool) {
+	s.ConsentStatementRequired = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.

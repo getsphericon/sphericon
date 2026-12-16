@@ -48,6 +48,8 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	_, refusedErr := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))), Schedule: at}, params)
 	_, err := setPostalAddress(t, c, testhelper.EID[siteapi.EntityId](fixtures.PostlessID), &siteapi.PostalAddressInput{Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("  Markt 1  "), Locality: siteapi.NewOptString("Berlin"), PostalCode: siteapi.NewOptString("10115")})
 	require.NoError(t, err)
+	_, err = stateConsent(t, c, fixtures.PostlessID) // a saas Instance also asks for the Consent statement (ADR 0268)
+	require.NoError(t, err)
 	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastPostlessDraftID))), Schedule: at}, params)
 
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusConflict)

@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
 import { EventActionBadge } from '../../components/EventActionName.tsx'
+import { MarketingEmailNotices } from '../../components/MarketingEmailNotices.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -237,7 +237,7 @@ function AutomationReportContent() {
       </AutomationHeader>
 
       {sendsEmail && !automation.archivedAt ? (
-        <PostalAddressNotice workspaceId={workspaceId} />
+        <MarketingEmailNotices workspaceId={workspaceId} />
       ) : null}
 
       <AutomationReport

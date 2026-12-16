@@ -1356,6 +1356,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeUnknownAPIVersion
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
+	case ProblemCodeConsentStatementRequired:
+		*s = ProblemCodeConsentStatementRequired
 	case ProblemCodeLocalTimePassed:
 		*s = ProblemCodeLocalTimePassed
 	case ProblemCodeUnverifiedFrom:

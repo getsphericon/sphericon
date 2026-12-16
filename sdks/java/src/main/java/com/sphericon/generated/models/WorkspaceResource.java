@@ -59,6 +59,14 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
         return this.backingStore;
     }
     /**
+     * Gets the consentStatementRequired property value. Whether a Consent statement (ADR 0268) is still required before marketing email is armed:true while the Instance asks for one, the Workspace does not require confirmed opt-in and noperson has stated, in the console&apos;s Workspace settings, that its list agreed to receive itsmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation withan email send step are a 409 consent_statement_required. Read-only: only a person states it.
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getConsentStatementRequired() {
+        return this.backingStore.get("consentStatementRequired");
+    }
+    /**
      * Gets the engagementTrackingDefault property value. The Engagement tracking default (ADR 0120): whether a Destination with no Engagement trackingconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in theconsole&apos;s Workspace settings.
      * @return a {@link EngagementTrackingDecision}
      */
@@ -72,7 +80,8 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
+        deserializerMap.put("consentStatementRequired", (n) -> { this.setConsentStatementRequired(n.getBooleanValue()); });
         deserializerMap.put("engagementTrackingDefault", (n) -> { this.setEngagementTrackingDefault(n.getEnumValue(EngagementTrackingDecision::forValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("linkIdentityEnabled", (n) -> { this.setLinkIdentityEnabled(n.getBooleanValue()); });
@@ -163,6 +172,7 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeBooleanValue("consentStatementRequired", this.getConsentStatementRequired());
         writer.writeEnumValue("engagementTrackingDefault", this.getEngagementTrackingDefault());
         writer.writeStringValue("id", this.getId());
         writer.writeBooleanValue("linkIdentityEnabled", this.getLinkIdentityEnabled());
@@ -189,6 +199,13 @@ public class WorkspaceResource implements AdditionalDataHolder, BackedModel, Par
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the consentStatementRequired property value. Whether a Consent statement (ADR 0268) is still required before marketing email is armed:true while the Instance asks for one, the Workspace does not require confirmed opt-in and noperson has stated, in the console&apos;s Workspace settings, that its list agreed to receive itsmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation withan email send step are a 409 consent_statement_required. Read-only: only a person states it.
+     * @param value Value to set for the consentStatementRequired property.
+     */
+    public void setConsentStatementRequired(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("consentStatementRequired", value);
     }
     /**
      * Sets the engagementTrackingDefault property value. The Engagement tracking default (ADR 0120): whether a Destination with no Engagement trackingconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in theconsole&apos;s Workspace settings.

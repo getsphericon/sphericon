@@ -69439,6 +69439,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeUnknownAPIVersion
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
+	case ProblemCodeConsentStatementRequired:
+		*s = ProblemCodeConsentStatementRequired
 	case ProblemCodeLocalTimePassed:
 		*s = ProblemCodeLocalTimePassed
 	case ProblemCodeUnverifiedFrom:
@@ -106156,6 +106158,10 @@ func (s *WorkspaceResource) encodeFields(e *jx.Encoder) {
 		s.PostalAddress.Encode(e)
 	}
 	{
+		e.FieldStart("consentStatementRequired")
+		e.Bool(s.ConsentStatementRequired)
+	}
+	{
 		e.FieldStart("requireConfirmedOptIn")
 		e.Bool(s.RequireConfirmedOptIn)
 	}
@@ -106189,17 +106195,18 @@ func (s *WorkspaceResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfWorkspaceResource = [10]string{
-	0: "id",
-	1: "name",
-	2: "postalAddress",
-	3: "requireConfirmedOptIn",
-	4: "engagementTrackingDefault",
-	5: "linkIdentityEnabled",
-	6: "linkIdentityHosts",
-	7: "timezone",
-	8: "sendCap",
-	9: "revision",
+var jsonFieldsNameOfWorkspaceResource = [11]string{
+	0:  "id",
+	1:  "name",
+	2:  "postalAddress",
+	3:  "consentStatementRequired",
+	4:  "requireConfirmedOptIn",
+	5:  "engagementTrackingDefault",
+	6:  "linkIdentityEnabled",
+	7:  "linkIdentityHosts",
+	8:  "timezone",
+	9:  "sendCap",
+	10: "revision",
 }
 
 // Decode decodes WorkspaceResource from json.
@@ -106243,8 +106250,20 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"postalAddress\"")
 			}
-		case "requireConfirmedOptIn":
+		case "consentStatementRequired":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Bool()
+				s.ConsentStatementRequired = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"consentStatementRequired\"")
+			}
+		case "requireConfirmedOptIn":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Bool()
 				s.RequireConfirmedOptIn = bool(v)
@@ -106256,7 +106275,7 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"requireConfirmedOptIn\"")
 			}
 		case "engagementTrackingDefault":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.EngagementTrackingDefault.Decode(d); err != nil {
 					return err
@@ -106266,7 +106285,7 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"engagementTrackingDefault\"")
 			}
 		case "linkIdentityEnabled":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.LinkIdentityEnabled = bool(v)
@@ -106278,7 +106297,7 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"linkIdentityEnabled\"")
 			}
 		case "linkIdentityHosts":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				s.LinkIdentityHosts = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -106298,7 +106317,7 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"linkIdentityHosts\"")
 			}
 		case "timezone":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Timezone.Decode(d); err != nil {
 					return err
@@ -106308,7 +106327,7 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"timezone\"")
 			}
 		case "sendCap":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.SendCap.Decode(d); err != nil {
 					return err
@@ -106318,7 +106337,7 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sendCap\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -106338,7 +106357,7 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -4252,6 +4252,33 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 									}
 
+								case 's': // Prefix: "sent-statement"
+
+									if l := len("sent-statement"); len(elem) >= l && elem[0:l] == "sent-statement" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "PUT":
+											s.handleSiteWorkspacesStateConsentRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "PUT",
+												allowedHeaders: nil,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
 								case 't': // Prefix: "t"
 
 									if l := len("t"); len(elem) >= l && elem[0:l] == "t" {
@@ -11861,6 +11888,31 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											}
 										}
 
+									}
+
+								case 's': // Prefix: "sent-statement"
+
+									if l := len("sent-statement"); len(elem) >= l && elem[0:l] == "sent-statement" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "PUT":
+											r.name = SiteWorkspacesStateConsentOperation
+											r.summary = ""
+											r.operationID = "SiteWorkspaces_stateConsent"
+											r.operationGroup = ""
+											r.pathPattern = "/workspaces/{workspaceId}/consent-statement"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
 									}
 
 								case 't': // Prefix: "t"

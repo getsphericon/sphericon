@@ -60,6 +60,18 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the consentStatementRequired property value. Whether a Consent statement (ADR 0268) is still required before marketing email is armed:true while the Instance asks for one, the Workspace does not require confirmed opt-in and noperson has stated, in the console's Workspace settings, that its list agreed to receive itsmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation withan email send step are a 409 consent_statement_required. Read-only: only a person states it.
+     * @return bool|null
+    */
+    public function getConsentStatementRequired(): ?bool {
+        $val = $this->getBackingStore()->get('consentStatementRequired');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'consentStatementRequired'");
+    }
+
+    /**
      * Gets the engagementTrackingDefault property value. The Engagement tracking default (ADR 0120): whether a Destination with no Engagement trackingconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in theconsole's Workspace settings.
      * @return EngagementTrackingDecision|null
     */
@@ -78,6 +90,7 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'consentStatementRequired' => fn(ParseNode $n) => $o->setConsentStatementRequired($n->getBooleanValue()),
             'engagementTrackingDefault' => fn(ParseNode $n) => $o->setEngagementTrackingDefault($n->getEnumValue(EngagementTrackingDecision::class)),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'linkIdentityEnabled' => fn(ParseNode $n) => $o->setLinkIdentityEnabled($n->getBooleanValue()),
@@ -213,6 +226,7 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeBooleanValue('consentStatementRequired', $this->getConsentStatementRequired());
         $writer->writeEnumValue('engagementTrackingDefault', $this->getEngagementTrackingDefault());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeBooleanValue('linkIdentityEnabled', $this->getLinkIdentityEnabled());
@@ -240,6 +254,14 @@ class WorkspaceResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the consentStatementRequired property value. Whether a Consent statement (ADR 0268) is still required before marketing email is armed:true while the Instance asks for one, the Workspace does not require confirmed opt-in and noperson has stated, in the console's Workspace settings, that its list agreed to receive itsmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation withan email send step are a 409 consent_statement_required. Read-only: only a person states it.
+     * @param bool|null $value Value to set for the consentStatementRequired property.
+    */
+    public function setConsentStatementRequired(?bool $value): void {
+        $this->getBackingStore()->set('consentStatementRequired', $value);
     }
 
     /**

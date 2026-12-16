@@ -42,6 +42,7 @@ const (
 	CodeIdempotencyKeyInUse             Code = "idempotency_key_in_use"
 	CodeUnknownApiVersion               Code = "unknown_api_version"
 	CodePostalAddressRequired           Code = "postal_address_required"
+	CodeConsentStatementRequired        Code = "consent_statement_required"
 	CodeLocalTimePassed                 Code = "local_time_passed"
 	CodeUnverifiedFrom                  Code = "unverified_from"
 	CodeConfirmationEmailRequired       Code = "confirmation_email_required"
@@ -85,6 +86,7 @@ var Codes = []Code{
 	CodeIdempotencyKeyInUse,
 	CodeUnknownApiVersion,
 	CodePostalAddressRequired,
+	CodeConsentStatementRequired,
 	CodeLocalTimePassed,
 	CodeUnverifiedFrom,
 	CodeConfirmationEmailRequired,

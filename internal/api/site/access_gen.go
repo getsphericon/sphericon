@@ -281,6 +281,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteWorkspacesSetEngagementTrackingDefaultOperation: {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
 	siteapi.SiteWorkspacesSetLinkIdentityOperation:              {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
 	siteapi.SiteWorkspacesSetTimezoneOperation:                  {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceTimezone}},
+	siteapi.SiteWorkspacesStateConsentOperation:                 {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
 	siteapi.SiteWorkspacesUpdateConfirmationEmailOperation:      {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},
 	siteapi.SiteWorkspacesUpdateControlGroupOperation:           {workspace: true, permissions: []memberships.Permission{memberships.PermRevenueConfigure}},
 	siteapi.SiteWorkspacesUpdateOperation:                       {workspace: true, permissions: []memberships.Permission{memberships.PermWorkspaceUpdate}},

@@ -29,6 +29,10 @@ const (
 	FieldCollectKey = "collect_key"
 	// FieldRequireConfirmedOptIn holds the string denoting the require_confirmed_opt_in field in the database.
 	FieldRequireConfirmedOptIn = "require_confirmed_opt_in"
+	// FieldConsentStatedAt holds the string denoting the consent_stated_at field in the database.
+	FieldConsentStatedAt = "consent_stated_at"
+	// FieldConsentStatedBy holds the string denoting the consent_stated_by field in the database.
+	FieldConsentStatedBy = "consent_stated_by"
 	// FieldConfirmationFromEmail holds the string denoting the confirmation_from_email field in the database.
 	FieldConfirmationFromEmail = "confirmation_from_email"
 	// FieldConfirmationFromName holds the string denoting the confirmation_from_name field in the database.
@@ -848,6 +852,8 @@ var Columns = []string{
 	FieldName,
 	FieldCollectKey,
 	FieldRequireConfirmedOptIn,
+	FieldConsentStatedAt,
+	FieldConsentStatedBy,
 	FieldConfirmationFromEmail,
 	FieldConfirmationFromName,
 	FieldConfirmationSubject,
@@ -1036,6 +1042,16 @@ func ByCollectKey(opts ...sql.OrderTermOption) OrderOption {
 // ByRequireConfirmedOptIn orders the results by the require_confirmed_opt_in field.
 func ByRequireConfirmedOptIn(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequireConfirmedOptIn, opts...).ToFunc()
+}
+
+// ByConsentStatedAt orders the results by the consent_stated_at field.
+func ByConsentStatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConsentStatedAt, opts...).ToFunc()
+}
+
+// ByConsentStatedBy orders the results by the consent_stated_by field.
+func ByConsentStatedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConsentStatedBy, opts...).ToFunc()
 }
 
 // ByConfirmationFromEmail orders the results by the confirmation_from_email field.

@@ -20,6 +20,8 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # Whether a Consent statement (ADR 0268) is still required before marketing email is armed:true while the Instance asks for one, the Workspace does not require confirmed opt-in and noperson has stated, in the console's Workspace settings, that its list agreed to receive itsmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation withan email send step are a 409 consent_statement_required. Read-only: only a person states it.
+    consent_statement_required: Optional[bool] = None
     # The Engagement tracking default (ADR 0120): whether a Destination with no Engagement trackingconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in theconsole's Workspace settings.
     engagement_tracking_default: Optional[EngagementTrackingDecision] = None
     # The Workspace id: its short opaque public address
@@ -66,6 +68,7 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
         from .send_cap import SendCap
 
         fields: dict[str, Callable[[Any], None]] = {
+            "consentStatementRequired": lambda n : setattr(self, 'consent_statement_required', n.get_bool_value()),
             "engagementTrackingDefault": lambda n : setattr(self, 'engagement_tracking_default', n.get_enum_value(EngagementTrackingDecision)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "linkIdentityEnabled": lambda n : setattr(self, 'link_identity_enabled', n.get_bool_value()),
@@ -87,6 +90,7 @@ class WorkspaceResource(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_bool_value("consentStatementRequired", self.consent_statement_required)
         writer.write_enum_value("engagementTrackingDefault", self.engagement_tracking_default)
         writer.write_str_value("id", self.id)
         writer.write_bool_value("linkIdentityEnabled", self.link_identity_enabled)

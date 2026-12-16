@@ -2648,6 +2648,7 @@ export const zProblemCode = z.enum([
   'idempotency_key_in_use',
   'unknown_api_version',
   'postal_address_required',
+  'consent_statement_required',
   'local_time_passed',
   'unverified_from',
   'confirmation_email_required',
@@ -4730,6 +4731,8 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
@@ -5211,6 +5214,8 @@ export const zSiteSetConfirmedOptInInput = z.strictObject({
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
@@ -5255,6 +5260,8 @@ export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
   linkIdentityHosts: z.unknown().exactOptional(),
@@ -5291,6 +5298,8 @@ export const zSiteSetLinkIdentityInput = z.strictObject({
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   role: z.unknown().exactOptional(),
@@ -5798,6 +5807,8 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   id: z.unknown().exactOptional(),
   collectKey: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
@@ -7375,6 +7386,8 @@ export const zSiteWorkspaceTimezoneInput = z.strictObject({
   name: z.unknown().exactOptional(),
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
@@ -8273,6 +8286,14 @@ export const zSiteCapturedMessageSummary = z.object({
 });
 
 /**
+ * A Consent statement (ADR 0268): when it was stated and by whom
+ */
+export const zSiteConsentStatement = z.object({
+  statedAt: zTimestamp,
+  statedBy: zEmailAddress.nullable()
+});
+
+/**
  * A one-time link to the file: it works once, for the session that asked for it, within a minute
  */
 export const zSiteContactCsvExportLink = z.object({
@@ -8960,6 +8981,8 @@ export const zSiteWorkspaceResource = z.object({
   collectKey: z.string(),
   postalAddress: zSitePostalAddress.nullable(),
   timezone: zTimeZoneName,
+  consentStatement: zSiteConsentStatement.nullable(),
+  consentStatementRequired: z.boolean(),
   requireConfirmedOptIn: z.boolean(),
   engagementTrackingDefault: zEngagementTrackingDecision,
   linkIdentityEnabled: z.boolean(),
@@ -13297,6 +13320,15 @@ export const zSiteWorkspacesSetConfirmedOptInPath = z.object({
  * The request has succeeded.
  */
 export const zSiteWorkspacesSetConfirmedOptInResponse = zSiteWorkspaceResource;
+
+export const zSiteWorkspacesStateConsentPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspacesStateConsentResponse = zSiteWorkspaceResource;
 
 export const zSiteContactCsvExportsCreateBody = zSiteContactCsvExportInput;
 

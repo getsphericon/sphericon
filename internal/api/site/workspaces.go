@@ -247,6 +247,16 @@ func (h *Handlers) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *sit
 	return new(h.workspaceResource(v)), nil
 }
 
+// SiteWorkspacesStateConsent records that the Workspace's list agreed to receive its marketing
+// (Permission workspace:update, ADR 0268): stated once by the caller, never withdrawn.
+func (h *Handlers) SiteWorkspacesStateConsent(ctx context.Context, _ siteapi.SiteWorkspacesStateConsentParams) (*siteapi.SiteWorkspaceResource, error) {
+	v, err := h.WorkspaceView.StateConsent(ctx, workspaceScope(ctx), callerOf(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return new(h.workspaceResource(v)), nil
+}
+
 // SiteWorkspacesGetConfirmationEmail reads the confirmation email's settings (Permission
 // workspace:update, ADR 0013).
 func (h *Handlers) SiteWorkspacesGetConfirmationEmail(ctx context.Context, _ siteapi.SiteWorkspacesGetConfirmationEmailParams) (*siteapi.SiteConfirmationEmailResource, error) {

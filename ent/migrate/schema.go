@@ -5273,6 +5273,8 @@ var (
 		{Name: "name", Type: field.TypeString},
 		{Name: "collect_key", Type: field.TypeString, Unique: true},
 		{Name: "require_confirmed_opt_in", Type: field.TypeBool, Default: false},
+		{Name: "consent_stated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "consent_stated_by", Type: field.TypeInt64, Nullable: true},
 		{Name: "confirmation_from_email", Type: field.TypeString, Nullable: true},
 		{Name: "confirmation_from_name", Type: field.TypeString, Nullable: true},
 		{Name: "confirmation_subject", Type: field.TypeString, Nullable: true},

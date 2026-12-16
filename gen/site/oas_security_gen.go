@@ -276,6 +276,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteWorkspacesSetEngagementTrackingDefaultOperation: []string{},
 	SiteWorkspacesSetLinkIdentityOperation:              []string{},
 	SiteWorkspacesSetTimezoneOperation:                  []string{},
+	SiteWorkspacesStateConsentOperation:                 []string{},
 	SiteWorkspacesUpdateOperation:                       []string{},
 	SiteWorkspacesUpdateConfirmationEmailOperation:      []string{},
 	SiteWorkspacesUpdateControlGroupOperation:           []string{},

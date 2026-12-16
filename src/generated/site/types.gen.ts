@@ -8323,6 +8323,7 @@ export const ProblemCode = {
   IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
   UNKNOWN_API_VERSION: 'unknown_api_version',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
+  CONSENT_STATEMENT_REQUIRED: 'consent_statement_required',
   LOCAL_TIME_PASSED: 'local_time_passed',
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
@@ -12197,6 +12198,20 @@ export type SiteConfirmationPage = {
 };
 
 /**
+ * A Consent statement (ADR 0268): when it was stated and by whom
+ */
+export type SiteConsentStatement = {
+  /**
+   * When an Owner or Admin stated it
+   */
+  statedAt: Timestamp;
+  /**
+   * The email address of the User who stated it; null once that User is deleted
+   */
+  statedBy: EmailAddress | null;
+};
+
+/**
  * What to export: a segment's contacts, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does
  */
 export type SiteContactCsvExportInput = {
@@ -15430,6 +15445,14 @@ export type SiteRequireSecondFactorInput = {
    */
   timezone?: unknown;
   /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -16719,6 +16742,14 @@ export type SiteSetConfirmedOptInInput = {
    */
   timezone?: unknown;
   /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -16861,6 +16892,14 @@ export type SiteSetEngagementTrackingDefaultInput = {
    */
   timezone?: unknown;
   /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -16989,6 +17028,14 @@ export type SiteSetLinkIdentityInput = {
    * The resource's `timezone` as read: taken and ignored
    */
   timezone?: unknown;
+  /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
   /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
@@ -19202,6 +19249,14 @@ export type SiteUpdateWorkspaceInput = {
    */
   timezone?: unknown;
   /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -19506,6 +19561,18 @@ export type SiteWorkspaceResource = {
    */
   timezone: TimeZoneName;
   /**
+   * The Consent statement (ADR 0268): that the people the Workspace mails agreed to receive its
+   * marketing, stated once by an Owner or Admin and never withdrawn. Null until stated.
+   */
+  consentStatement: SiteConsentStatement | null;
+  /**
+   * Whether the Consent statement is still required before marketing email is armed: the Instance
+   * asks for it, the Workspace does not require confirmed opt-in and none is stated. While true,
+   * Schedule and Send of an email Broadcast and Publish of an Automation with an email send step
+   * are a 409 consent_statement_required.
+   */
+  consentStatementRequired: boolean;
+  /**
    * Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation
    * email set up.
@@ -19660,6 +19727,14 @@ export type SiteWorkspaceTimezoneInput = {
    * The resource's `postalAddress` as read: taken and ignored
    */
   postalAddress?: unknown;
+  /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
   /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
@@ -27144,6 +27219,38 @@ export type SiteWorkspacesSetConfirmedOptInResponses = {
 };
 
 export type SiteWorkspacesSetConfirmedOptInResponse = SiteWorkspacesSetConfirmedOptInResponses[keyof SiteWorkspacesSetConfirmedOptInResponses];
+
+export type SiteWorkspacesStateConsentData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/consent-statement';
+};
+
+export type SiteWorkspacesStateConsentErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesStateConsentError = SiteWorkspacesStateConsentErrors[keyof SiteWorkspacesStateConsentErrors];
+
+export type SiteWorkspacesStateConsentResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteWorkspaceResource;
+};
+
+export type SiteWorkspacesStateConsentResponse = SiteWorkspacesStateConsentResponses[keyof SiteWorkspacesStateConsentResponses];
 
 export type SiteContactCsvExportsCreateData = {
   body: SiteContactCsvExportInput;

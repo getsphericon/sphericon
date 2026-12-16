@@ -49,6 +49,19 @@ func (Workspace) Fields() []ent.Field {
 		field.Bool("require_confirmed_opt_in").
 			Annotations(Attribute(reasonSetting)).
 			Default(false),
+		// The Consent statement (ADR 0268): when an Owner or Admin stated that the people the Workspace
+		// mails agreed to receive its marketing, and the User who did. Stated once and never
+		// withdrawn, so the first moment and User are kept; NULL until then.
+		field.Time("consent_stated_at").
+			Annotations(Latch()).
+			Optional().
+			Nillable(),
+		field.Int64("consent_stated_by").
+			Optional().
+			Nillable().
+			Annotations(NoKey{
+				Reason: "the id of the User who stated it, read to show their email: a deleted User leaves an id that resolves to none, and the statement stands",
+			}),
 		// The confirmation email's settings (ADR 0013): the From, an address on a verified Sending
 		// domain (checked when it is saved), which marks the email set up, its name, the subject
 		// and the introductory paragraph. The rest of the email is fixed by sphericon. A NULL name,

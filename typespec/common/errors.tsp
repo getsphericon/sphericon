@@ -187,6 +187,12 @@ enum ProblemCode {
    * step are refused until a person sets one in the Workspace settings */
   postalAddressRequired: "postal_address_required",
 
+  /** A Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent
+   * statement (ADR 0268): Schedule and Send of an email Broadcast and Publish and Activate of an
+   * Automation with an email send step are refused until an Owner or Admin states, in the
+   * Workspace settings, that the people on the list agreed to receive its marketing */
+  consentStatementRequired: "consent_statement_required",
+
   /** The local time of a Local-time schedule has already come in UTC+14, the first time zone to
    * reach it (ADR 0157): Schedule is refused, so no zone is sent late or skipped, and the broadcast
    * stays as it was. The detail names the earliest date the time of day can still take */

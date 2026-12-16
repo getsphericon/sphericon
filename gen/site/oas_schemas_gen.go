@@ -28088,6 +28088,72 @@ func (o NilSiteBroadcastProgress) Ptr() *SiteBroadcastProgress {
 	return &v
 }
 
+// NewNilSiteConsentStatement returns new NilSiteConsentStatement with value set to v.
+func NewNilSiteConsentStatement(v SiteConsentStatement) NilSiteConsentStatement {
+	return NilSiteConsentStatement{
+		Value: v,
+	}
+}
+
+// NilSiteConsentStatement is nullable SiteConsentStatement.
+type NilSiteConsentStatement struct {
+	Value SiteConsentStatement
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteConsentStatement) SetTo(v SiteConsentStatement) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteConsentStatement) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteConsentStatement) SetToNull() {
+	o.Null = true
+	var v SiteConsentStatement
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteConsentStatement) Get() (v SiteConsentStatement, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteConsentStatement) Or(d SiteConsentStatement) SiteConsentStatement {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteConsentStatementFromPtr returns new NilSiteConsentStatement with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteConsentStatementFromPtr(v *SiteConsentStatement) NilSiteConsentStatement {
+	if v == nil {
+		return NilSiteConsentStatement{
+			Null: true,
+		}
+	}
+	return NewNilSiteConsentStatement(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteConsentStatement) Ptr() *SiteConsentStatement {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteEventBroadcastReference returns new NilSiteEventBroadcastReference with value set to v.
 func NewNilSiteEventBroadcastReference(v SiteEventBroadcastReference) NilSiteEventBroadcastReference {
 	return NilSiteEventBroadcastReference{
@@ -39179,6 +39245,7 @@ const (
 	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeConsentStatementRequired        ProblemCode = "consent_statement_required"
 	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
@@ -39223,6 +39290,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodeUnknownAPIVersion,
 		ProblemCodePostalAddressRequired,
+		ProblemCodeConsentStatementRequired,
 		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
@@ -39301,6 +39369,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeUnknownAPIVersion:
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
+		return []byte(s), nil
+	case ProblemCodeConsentStatementRequired:
 		return []byte(s), nil
 	case ProblemCodeLocalTimePassed:
 		return []byte(s), nil
@@ -39421,6 +39491,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
+		return nil
+	case ProblemCodeConsentStatementRequired:
+		*s = ProblemCodeConsentStatementRequired
 		return nil
 	case ProblemCodeLocalTimePassed:
 		*s = ProblemCodeLocalTimePassed
@@ -50701,6 +50774,35 @@ func (*SiteConfirmationRequestsCreateAccepted) siteConfirmationRequestsCreateRes
 type SiteConfirmationRequestsCreateOK ConfirmationRequestResult
 
 func (*SiteConfirmationRequestsCreateOK) siteConfirmationRequestsCreateRes() {}
+
+// A Consent statement (ADR 0268): when it was stated and by whom.
+// Ref: #/components/schemas/SiteConsentStatement
+type SiteConsentStatement struct {
+	// When an Owner or Admin stated it.
+	StatedAt Timestamp `json:"statedAt"`
+	// The email address of the User who stated it; null once that User is deleted.
+	StatedBy NilEmailAddress `json:"statedBy"`
+}
+
+// GetStatedAt returns the value of StatedAt.
+func (s *SiteConsentStatement) GetStatedAt() Timestamp {
+	return s.StatedAt
+}
+
+// GetStatedBy returns the value of StatedBy.
+func (s *SiteConsentStatement) GetStatedBy() NilEmailAddress {
+	return s.StatedBy
+}
+
+// SetStatedAt sets the value of StatedAt.
+func (s *SiteConsentStatement) SetStatedAt(val Timestamp) {
+	s.StatedAt = val
+}
+
+// SetStatedBy sets the value of StatedBy.
+func (s *SiteConsentStatement) SetStatedBy(val NilEmailAddress) {
+	s.StatedBy = val
+}
 
 // What to export: a segment's contacts, or all of them, with the columns chosen; the request's query
 // narrows them as the Contacts list's does.
@@ -62099,6 +62201,10 @@ type SiteRequireSecondFactorInput struct {
 	PostalAddress jx.Raw `json:"postalAddress"`
 	// The resource's `timezone` as read: taken and ignored.
 	Timezone jx.Raw `json:"timezone"`
+	// The resource's `consentStatement` as read: taken and ignored.
+	ConsentStatement jx.Raw `json:"consentStatement"`
+	// The resource's `consentStatementRequired` as read: taken and ignored.
+	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -62172,6 +62278,16 @@ func (s *SiteRequireSecondFactorInput) GetPostalAddress() jx.Raw {
 // GetTimezone returns the value of Timezone.
 func (s *SiteRequireSecondFactorInput) GetTimezone() jx.Raw {
 	return s.Timezone
+}
+
+// GetConsentStatement returns the value of ConsentStatement.
+func (s *SiteRequireSecondFactorInput) GetConsentStatement() jx.Raw {
+	return s.ConsentStatement
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *SiteRequireSecondFactorInput) GetConsentStatementRequired() jx.Raw {
+	return s.ConsentStatementRequired
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -62317,6 +62433,16 @@ func (s *SiteRequireSecondFactorInput) SetPostalAddress(val jx.Raw) {
 // SetTimezone sets the value of Timezone.
 func (s *SiteRequireSecondFactorInput) SetTimezone(val jx.Raw) {
 	s.Timezone = val
+}
+
+// SetConsentStatement sets the value of ConsentStatement.
+func (s *SiteRequireSecondFactorInput) SetConsentStatement(val jx.Raw) {
+	s.ConsentStatement = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *SiteRequireSecondFactorInput) SetConsentStatementRequired(val jx.Raw) {
+	s.ConsentStatementRequired = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
@@ -66093,6 +66219,10 @@ type SiteSetConfirmedOptInInput struct {
 	PostalAddress jx.Raw `json:"postalAddress"`
 	// The resource's `timezone` as read: taken and ignored.
 	Timezone jx.Raw `json:"timezone"`
+	// The resource's `consentStatement` as read: taken and ignored.
+	ConsentStatement jx.Raw `json:"consentStatement"`
+	// The resource's `consentStatementRequired` as read: taken and ignored.
+	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -66171,6 +66301,16 @@ func (s *SiteSetConfirmedOptInInput) GetPostalAddress() jx.Raw {
 // GetTimezone returns the value of Timezone.
 func (s *SiteSetConfirmedOptInInput) GetTimezone() jx.Raw {
 	return s.Timezone
+}
+
+// GetConsentStatement returns the value of ConsentStatement.
+func (s *SiteSetConfirmedOptInInput) GetConsentStatement() jx.Raw {
+	return s.ConsentStatement
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *SiteSetConfirmedOptInInput) GetConsentStatementRequired() jx.Raw {
+	return s.ConsentStatementRequired
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -66321,6 +66461,16 @@ func (s *SiteSetConfirmedOptInInput) SetPostalAddress(val jx.Raw) {
 // SetTimezone sets the value of Timezone.
 func (s *SiteSetConfirmedOptInInput) SetTimezone(val jx.Raw) {
 	s.Timezone = val
+}
+
+// SetConsentStatement sets the value of ConsentStatement.
+func (s *SiteSetConfirmedOptInInput) SetConsentStatement(val jx.Raw) {
+	s.ConsentStatement = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *SiteSetConfirmedOptInInput) SetConsentStatementRequired(val jx.Raw) {
+	s.ConsentStatementRequired = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
@@ -66489,6 +66639,10 @@ type SiteSetEngagementTrackingDefaultInput struct {
 	PostalAddress jx.Raw `json:"postalAddress"`
 	// The resource's `timezone` as read: taken and ignored.
 	Timezone jx.Raw `json:"timezone"`
+	// The resource's `consentStatement` as read: taken and ignored.
+	ConsentStatement jx.Raw `json:"consentStatement"`
+	// The resource's `consentStatementRequired` as read: taken and ignored.
+	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `linkIdentityEnabled` as read: taken and ignored.
@@ -66565,6 +66719,16 @@ func (s *SiteSetEngagementTrackingDefaultInput) GetPostalAddress() jx.Raw {
 // GetTimezone returns the value of Timezone.
 func (s *SiteSetEngagementTrackingDefaultInput) GetTimezone() jx.Raw {
 	return s.Timezone
+}
+
+// GetConsentStatement returns the value of ConsentStatement.
+func (s *SiteSetEngagementTrackingDefaultInput) GetConsentStatement() jx.Raw {
+	return s.ConsentStatement
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *SiteSetEngagementTrackingDefaultInput) GetConsentStatementRequired() jx.Raw {
+	return s.ConsentStatementRequired
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -66712,6 +66876,16 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetTimezone(val jx.Raw) {
 	s.Timezone = val
 }
 
+// SetConsentStatement sets the value of ConsentStatement.
+func (s *SiteSetEngagementTrackingDefaultInput) SetConsentStatement(val jx.Raw) {
+	s.ConsentStatement = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *SiteSetEngagementTrackingDefaultInput) SetConsentStatementRequired(val jx.Raw) {
+	s.ConsentStatementRequired = val
+}
+
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
 func (s *SiteSetEngagementTrackingDefaultInput) SetRequireConfirmedOptIn(val jx.Raw) {
 	s.RequireConfirmedOptIn = val
@@ -66847,6 +67021,10 @@ type SiteSetLinkIdentityInput struct {
 	PostalAddress jx.Raw `json:"postalAddress"`
 	// The resource's `timezone` as read: taken and ignored.
 	Timezone jx.Raw `json:"timezone"`
+	// The resource's `consentStatement` as read: taken and ignored.
+	ConsentStatement jx.Raw `json:"consentStatement"`
+	// The resource's `consentStatementRequired` as read: taken and ignored.
+	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -66926,6 +67104,16 @@ func (s *SiteSetLinkIdentityInput) GetPostalAddress() jx.Raw {
 // GetTimezone returns the value of Timezone.
 func (s *SiteSetLinkIdentityInput) GetTimezone() jx.Raw {
 	return s.Timezone
+}
+
+// GetConsentStatement returns the value of ConsentStatement.
+func (s *SiteSetLinkIdentityInput) GetConsentStatement() jx.Raw {
+	return s.ConsentStatement
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *SiteSetLinkIdentityInput) GetConsentStatementRequired() jx.Raw {
+	return s.ConsentStatementRequired
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -67071,6 +67259,16 @@ func (s *SiteSetLinkIdentityInput) SetPostalAddress(val jx.Raw) {
 // SetTimezone sets the value of Timezone.
 func (s *SiteSetLinkIdentityInput) SetTimezone(val jx.Raw) {
 	s.Timezone = val
+}
+
+// SetConsentStatement sets the value of ConsentStatement.
+func (s *SiteSetLinkIdentityInput) SetConsentStatement(val jx.Raw) {
+	s.ConsentStatement = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *SiteSetLinkIdentityInput) SetConsentStatementRequired(val jx.Raw) {
+	s.ConsentStatementRequired = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
@@ -74108,6 +74306,10 @@ type SiteUpdateWorkspaceInput struct {
 	CollectKey jx.Raw `json:"collectKey"`
 	// The resource's `timezone` as read: taken and ignored.
 	Timezone jx.Raw `json:"timezone"`
+	// The resource's `consentStatement` as read: taken and ignored.
+	ConsentStatement jx.Raw `json:"consentStatement"`
+	// The resource's `consentStatementRequired` as read: taken and ignored.
+	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -74181,6 +74383,16 @@ func (s *SiteUpdateWorkspaceInput) GetCollectKey() jx.Raw {
 // GetTimezone returns the value of Timezone.
 func (s *SiteUpdateWorkspaceInput) GetTimezone() jx.Raw {
 	return s.Timezone
+}
+
+// GetConsentStatement returns the value of ConsentStatement.
+func (s *SiteUpdateWorkspaceInput) GetConsentStatement() jx.Raw {
+	return s.ConsentStatement
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *SiteUpdateWorkspaceInput) GetConsentStatementRequired() jx.Raw {
+	return s.ConsentStatementRequired
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -74326,6 +74538,16 @@ func (s *SiteUpdateWorkspaceInput) SetCollectKey(val jx.Raw) {
 // SetTimezone sets the value of Timezone.
 func (s *SiteUpdateWorkspaceInput) SetTimezone(val jx.Raw) {
 	s.Timezone = val
+}
+
+// SetConsentStatement sets the value of ConsentStatement.
+func (s *SiteUpdateWorkspaceInput) SetConsentStatement(val jx.Raw) {
+	s.ConsentStatement = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *SiteUpdateWorkspaceInput) SetConsentStatementRequired(val jx.Raw) {
+	s.ConsentStatementRequired = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
@@ -75120,6 +75342,14 @@ type SiteWorkspaceResource struct {
 	// The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days in. UTC
 	// until an Owner or Admin sets it.
 	Timezone TimeZoneName `json:"timezone"`
+	// The Consent statement (ADR 0268): that the people the Workspace mails agreed to receive its
+	// marketing, stated once by an Owner or Admin and never withdrawn. Null until stated.
+	ConsentStatement NilSiteConsentStatement `json:"consentStatement"`
+	// Whether the Consent statement is still required before marketing email is armed: the Instance asks
+	// for it, the Workspace does not require confirmed opt-in and none is stated. While true, Schedule and
+	// Send of an email Broadcast and Publish of an Automation with an email send step are a 409
+	// consent_statement_required.
+	ConsentStatementRequired bool `json:"consentStatementRequired"`
 	// Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR 0013). Off
 	// until an Owner or Admin turns it on in the console, which needs the confirmation email set up.
 	RequireConfirmedOptIn bool `json:"requireConfirmedOptIn"`
@@ -75225,6 +75455,16 @@ func (s *SiteWorkspaceResource) GetPostalAddress() NilSitePostalAddress {
 // GetTimezone returns the value of Timezone.
 func (s *SiteWorkspaceResource) GetTimezone() TimeZoneName {
 	return s.Timezone
+}
+
+// GetConsentStatement returns the value of ConsentStatement.
+func (s *SiteWorkspaceResource) GetConsentStatement() NilSiteConsentStatement {
+	return s.ConsentStatement
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *SiteWorkspaceResource) GetConsentStatementRequired() bool {
+	return s.ConsentStatementRequired
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -75372,6 +75612,16 @@ func (s *SiteWorkspaceResource) SetTimezone(val TimeZoneName) {
 	s.Timezone = val
 }
 
+// SetConsentStatement sets the value of ConsentStatement.
+func (s *SiteWorkspaceResource) SetConsentStatement(val NilSiteConsentStatement) {
+	s.ConsentStatement = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *SiteWorkspaceResource) SetConsentStatementRequired(val bool) {
+	s.ConsentStatementRequired = val
+}
+
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
 func (s *SiteWorkspaceResource) SetRequireConfirmedOptIn(val bool) {
 	s.RequireConfirmedOptIn = val
@@ -75505,6 +75755,10 @@ type SiteWorkspaceTimezoneInput struct {
 	CollectKey jx.Raw `json:"collectKey"`
 	// The resource's `postalAddress` as read: taken and ignored.
 	PostalAddress jx.Raw `json:"postalAddress"`
+	// The resource's `consentStatement` as read: taken and ignored.
+	ConsentStatement jx.Raw `json:"consentStatement"`
+	// The resource's `consentStatementRequired` as read: taken and ignored.
+	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -75578,6 +75832,16 @@ func (s *SiteWorkspaceTimezoneInput) GetCollectKey() jx.Raw {
 // GetPostalAddress returns the value of PostalAddress.
 func (s *SiteWorkspaceTimezoneInput) GetPostalAddress() jx.Raw {
 	return s.PostalAddress
+}
+
+// GetConsentStatement returns the value of ConsentStatement.
+func (s *SiteWorkspaceTimezoneInput) GetConsentStatement() jx.Raw {
+	return s.ConsentStatement
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *SiteWorkspaceTimezoneInput) GetConsentStatementRequired() jx.Raw {
+	return s.ConsentStatementRequired
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -75723,6 +75987,16 @@ func (s *SiteWorkspaceTimezoneInput) SetCollectKey(val jx.Raw) {
 // SetPostalAddress sets the value of PostalAddress.
 func (s *SiteWorkspaceTimezoneInput) SetPostalAddress(val jx.Raw) {
 	s.PostalAddress = val
+}
+
+// SetConsentStatement sets the value of ConsentStatement.
+func (s *SiteWorkspaceTimezoneInput) SetConsentStatement(val jx.Raw) {
+	s.ConsentStatement = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *SiteWorkspaceTimezoneInput) SetConsentStatementRequired(val jx.Raw) {
+	s.ConsentStatementRequired = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.

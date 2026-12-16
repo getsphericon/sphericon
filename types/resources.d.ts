@@ -1405,6 +1405,11 @@ export default interface Resources {
         "refused_send": "Refused by Twilio"
       }
     },
+    "consentStatementNotice": {
+      "link": "State it in the workspace settings",
+      "loadError": "Could not read the consent statement",
+      "text": "This workspace has not stated that the people on its list agreed to receive its marketing: it can't be scheduled, sent or published until an owner or admin does. A test send still goes out."
+    },
     "console": {
       "account": {
         "authenticator": "Two-step verification",
@@ -3230,6 +3235,20 @@ export default interface Resources {
         "subjectLabel": "Subject",
         "switchLabel": "Require confirmed opt-in",
         "title": "Confirmed opt-in"
+      },
+      "consentStatement": {
+        "confirm": "State",
+        "confirmDescription": "You affirm that the people on this workspace's list agreed to receive its marketing. It is stated once and cannot be withdrawn. It records no consent for any one contact.",
+        "confirmTitle": "State that your list agreed to your marketing?",
+        "description": "Marketing email is sent only after an owner or admin states that the people on the workspace's list agreed to receive its marketing. A workspace that requires confirmed opt-in is not asked.",
+        "errorTitle": "Could not record the statement",
+        "notStated": "Not stated yet: marketing email can't be scheduled, sent or published.",
+        "saved": "Statement recorded",
+        "state": "State that the list agreed",
+        "stated": "Stated on {{at}}.",
+        "statedBy": "Stated by {{email}} on {{at}}.",
+        "title": "Consent statement",
+        "whoCan": "Only an owner or admin of this workspace can state it."
       },
       "controlGroup": {
         "changeShare": "Change share",

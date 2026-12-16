@@ -34,6 +34,10 @@ type Workspace struct {
 	CollectKey string `json:"-"`
 	// RequireConfirmedOptIn holds the value of the "require_confirmed_opt_in" field.
 	RequireConfirmedOptIn bool `json:"require_confirmed_opt_in,omitempty"`
+	// ConsentStatedAt holds the value of the "consent_stated_at" field.
+	ConsentStatedAt *time.Time `json:"consent_stated_at,omitempty"`
+	// ConsentStatedBy holds the value of the "consent_stated_by" field.
+	ConsentStatedBy *int64 `json:"consent_stated_by,omitempty"`
 	// ConfirmationFromEmail holds the value of the "confirmation_from_email" field.
 	ConfirmationFromEmail *emailaddress.Address `json:"confirmation_from_email,omitempty"`
 	// ConfirmationFromName holds the value of the "confirmation_from_name" field.
@@ -1029,11 +1033,11 @@ func (*Workspace) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case workspace.FieldRequireConfirmedOptIn, workspace.FieldDomainJoinEnabled, workspace.FieldLinkIdentityEnabled, workspace.FieldAbuseExempt:
 			values[i] = new(sql.NullBool)
-		case workspace.FieldID, workspace.FieldRevision, workspace.FieldRetentionDays, workspace.FieldAttributionWindowDays, workspace.FieldSendCap:
+		case workspace.FieldID, workspace.FieldRevision, workspace.FieldConsentStatedBy, workspace.FieldRetentionDays, workspace.FieldAttributionWindowDays, workspace.FieldSendCap:
 			values[i] = new(sql.NullInt64)
 		case workspace.FieldName, workspace.FieldCollectKey, workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject, workspace.FieldConfirmationIntro, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2, workspace.FieldPostalLine3, workspace.FieldPostalSublocality, workspace.FieldPostalLocality, workspace.FieldPostalRegion, workspace.FieldPostalPostalCode, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault, workspace.FieldReportingCurrency, workspace.FieldSuspendedByKind, workspace.FieldSuspendedByID, workspace.FieldSuspensionReason:
 			values[i] = new(sql.NullString)
-		case workspace.FieldCreatedAt, workspace.FieldUpdatedAt, workspace.FieldDiscardedAt, workspace.FieldSecondFactorRequiredAt, workspace.FieldErasedAt, workspace.FieldSuspendedAt, workspace.FieldClearedAt:
+		case workspace.FieldCreatedAt, workspace.FieldUpdatedAt, workspace.FieldDiscardedAt, workspace.FieldConsentStatedAt, workspace.FieldSecondFactorRequiredAt, workspace.FieldErasedAt, workspace.FieldSuspendedAt, workspace.FieldClearedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -1098,6 +1102,20 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field require_confirmed_opt_in", values[i])
 			} else if value.Valid {
 				_m.RequireConfirmedOptIn = value.Bool
+			}
+		case workspace.FieldConsentStatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field consent_stated_at", values[i])
+			} else if value.Valid {
+				_m.ConsentStatedAt = new(time.Time)
+				*_m.ConsentStatedAt = value.Time
+			}
+		case workspace.FieldConsentStatedBy:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field consent_stated_by", values[i])
+			} else if value.Valid {
+				_m.ConsentStatedBy = new(int64)
+				*_m.ConsentStatedBy = value.Int64
 			}
 		case workspace.FieldConfirmationFromEmail:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -1770,6 +1788,16 @@ func (_m *Workspace) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("require_confirmed_opt_in=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RequireConfirmedOptIn))
+	builder.WriteString(", ")
+	if v := _m.ConsentStatedAt; v != nil {
+		builder.WriteString("consent_stated_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.ConsentStatedBy; v != nil {
+		builder.WriteString("consent_stated_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.ConfirmationFromEmail; v != nil {
 		builder.WriteString("confirmation_from_email=")

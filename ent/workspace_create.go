@@ -185,6 +185,34 @@ func (_c *WorkspaceCreate) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceC
 	return _c
 }
 
+// SetConsentStatedAt sets the "consent_stated_at" field.
+func (_c *WorkspaceCreate) SetConsentStatedAt(v time.Time) *WorkspaceCreate {
+	_c.mutation.SetConsentStatedAt(v)
+	return _c
+}
+
+// SetNillableConsentStatedAt sets the "consent_stated_at" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableConsentStatedAt(v *time.Time) *WorkspaceCreate {
+	if v != nil {
+		_c.SetConsentStatedAt(*v)
+	}
+	return _c
+}
+
+// SetConsentStatedBy sets the "consent_stated_by" field.
+func (_c *WorkspaceCreate) SetConsentStatedBy(v int64) *WorkspaceCreate {
+	_c.mutation.SetConsentStatedBy(v)
+	return _c
+}
+
+// SetNillableConsentStatedBy sets the "consent_stated_by" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableConsentStatedBy(v *int64) *WorkspaceCreate {
+	if v != nil {
+		_c.SetConsentStatedBy(*v)
+	}
+	return _c
+}
+
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
 func (_c *WorkspaceCreate) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceCreate {
 	_c.mutation.SetConfirmationFromEmail(v)
@@ -2078,6 +2106,14 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.RequireConfirmedOptIn(); ok {
 		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
 		_node.RequireConfirmedOptIn = value
+	}
+	if value, ok := _c.mutation.ConsentStatedAt(); ok {
+		_spec.SetField(workspace.FieldConsentStatedAt, field.TypeTime, value)
+		_node.ConsentStatedAt = &value
+	}
+	if value, ok := _c.mutation.ConsentStatedBy(); ok {
+		_spec.SetField(workspace.FieldConsentStatedBy, field.TypeInt64, value)
+		_node.ConsentStatedBy = &value
 	}
 	if value, ok := _c.mutation.ConfirmationFromEmail(); ok {
 		_spec.SetField(workspace.FieldConfirmationFromEmail, field.TypeString, value)

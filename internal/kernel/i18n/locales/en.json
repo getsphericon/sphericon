@@ -494,6 +494,7 @@
   "errors.sending_held": "the message was not sent",
   "errors.unverified_from": "a send step sends from an address on no verified sending domain: verify its domain in Domains",
   "errors.postal_address_required": "the workspace has no postal address, which every marketing email carries in its footer: set one in the workspace settings",
+  "errors.consent_statement_required": "the workspace has not stated that the people on its list agreed to receive its marketing: an owner or admin states it in the workspace settings",
   "errors.confirmation_email_required": "the workspace has no confirmation email set up: set its From address in the workspace settings first",
   "errors.confirmation_request_suppressed": "the address is suppressed: no confirmation email is sent to it",
   "errors.confirmation_request_unsubscribed_everything": "the address opted out of everything: only the person can return, through a form or the preference page",

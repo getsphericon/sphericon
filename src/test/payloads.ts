@@ -301,6 +301,8 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     name: 'Acme',
     collectKey: 'omck_test_key',
     revision: 1,
+    consentStatement: null,
+    consentStatementRequired: false,
     postalAddress: {
       country: 'DE',
       line1: '1 Test Street',

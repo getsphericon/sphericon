@@ -42,6 +42,7 @@ public enum ProblemCode implements ValuedEnum {
     Idempotency_key_in_use("idempotency_key_in_use"),
     Unknown_api_version("unknown_api_version"),
     Postal_address_required("postal_address_required"),
+    Consent_statement_required("consent_statement_required"),
     Local_time_passed("local_time_passed"),
     Unverified_from("unverified_from"),
     Confirmation_email_required("confirmation_email_required"),
@@ -91,6 +92,7 @@ public enum ProblemCode implements ValuedEnum {
             case "idempotency_key_in_use": return Idempotency_key_in_use;
             case "unknown_api_version": return Unknown_api_version;
             case "postal_address_required": return Postal_address_required;
+            case "consent_statement_required": return Consent_statement_required;
             case "local_time_passed": return Local_time_passed;
             case "unverified_from": return Unverified_from;
             case "confirmation_email_required": return Confirmation_email_required;

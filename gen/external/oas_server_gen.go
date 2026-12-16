@@ -109,10 +109,11 @@ type Handler interface {
 	// for the step's channel): a draft may name such an integration, only publishing it is refused. 409
 	// for an archived automation too, and 409 postal_address_required when the version has an email send
 	// step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the
-	// console, ADR 0156). 409 unverified_from when a send step sends from a From on no verified sending
-	// domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the
-	// integration and the From; a step through a test inbox is never refused. Needs the
-	// automations:publish scope.
+	// console, ADR 0156), and 409 consent_statement_required when the version has an email send step and
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409
+	// unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step
+	// has none of its own, so it is its integration's, and the detail names the integration and the From;
+	// a step through a test inbox is never refused. Needs the automations:publish scope.
 	//
 	// POST /automations/{id}/publish
 	AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (*AutomationsGetOKHeaders, error)
@@ -233,14 +234,16 @@ type Handler interface {
 	// integration it sends through cannot send (disabled or archived, or no default): a draft may name
 	// such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
 	// draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
-	// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). An email
-	// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
-	// naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local
-	// time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send
-	// starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at
-	// the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has
-	// already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still
-	// take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+	// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409
+	// consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only
+	// in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no
+	// verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment
+	// (`{kind: "moment", at}`) or a local time reached in each recipient's time zone
+	// (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and
+	// ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's,
+	// else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409
+	// local_time_passed naming the earliest date the time of day can still take. Send-class: needs the
+	// broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/schedule
 	BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
@@ -1002,12 +1005,14 @@ type Handler interface {
 	//
 	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
 	// tracking default, Link identity token settings, time zone and Send cap. Read the postal address
-	// before arming marketing email: an empty one refuses it, and only a person can set it. Read the Send
-	// cap to explain a slow send or to plan one: a send larger than what remains of it in the last 24
-	// hours goes out over more than a day. Read confirmed opt-in to know whether a Contact needs a
-	// Confirmation before email reaches it. Read the Engagement tracking default to know whether a
-	// Destination with no consent recorded is tracked. Read-only: no operation changes the Send cap, the
-	// postal address, confirmed opt-in or the Engagement tracking default.
+	// before arming marketing email: an empty one refuses it, and only a person can set it. Read
+	// `consentStatementRequired` too: while true, marketing email is refused until a person states the
+	// Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send
+	// larger than what remains of it in the last 24 hours goes out over more than a day. Read confirmed
+	// opt-in to know whether a Contact needs a Confirmation before email reaches it. Read the Engagement
+	// tracking default to know whether a Destination with no consent recorded is tracked. Read-only: no
+	// operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
+	// default.
 	//
 	// GET /workspace
 	WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error)

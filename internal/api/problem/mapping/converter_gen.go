@@ -31,6 +31,8 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeBotCheckUnavailable
 	case validation.CodeConfirmationEmailRequired:
 		siteapiProblemCode = site.ProblemCodeConfirmationEmailRequired
+	case validation.CodeConsentStatementRequired:
+		siteapiProblemCode = site.ProblemCodeConsentStatementRequired
 	case validation.CodeEmailVerificationRequired:
 		siteapiProblemCode = site.ProblemCodeEmailVerificationRequired
 	case validation.CodeForbidden:
@@ -151,6 +153,8 @@ func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode
 		collectapiProblemCode = collect.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		collectapiProblemCode = collect.ProblemCodeConfirmationEmailRequired
+	case site.ProblemCodeConsentStatementRequired:
+		collectapiProblemCode = collect.ProblemCodeConsentStatementRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		collectapiProblemCode = collect.ProblemCodeEmailVerificationRequired
 	case site.ProblemCodeForbidden:
@@ -289,6 +293,8 @@ func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCo
 		externalapiProblemCode = external.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		externalapiProblemCode = external.ProblemCodeConfirmationEmailRequired
+	case site.ProblemCodeConsentStatementRequired:
+		externalapiProblemCode = external.ProblemCodeConsentStatementRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		externalapiProblemCode = external.ProblemCodeEmailVerificationRequired
 	case site.ProblemCodeForbidden:
@@ -427,6 +433,8 @@ func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode
 		serviceapiProblemCode = service.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		serviceapiProblemCode = service.ProblemCodeConfirmationEmailRequired
+	case site.ProblemCodeConsentStatementRequired:
+		serviceapiProblemCode = service.ProblemCodeConsentStatementRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		serviceapiProblemCode = service.ProblemCodeEmailVerificationRequired
 	case site.ProblemCodeForbidden:
@@ -581,6 +589,8 @@ func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		staffapiProblemCode = staff.ProblemCodeConfirmationEmailRequired
+	case site.ProblemCodeConsentStatementRequired:
+		staffapiProblemCode = staff.ProblemCodeConsentStatementRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		staffapiProblemCode = staff.ProblemCodeEmailVerificationRequired
 	case site.ProblemCodeForbidden:
@@ -719,6 +729,8 @@ func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode
 		staffeeapiProblemCode = staffee.ProblemCodeBotCheckUnavailable
 	case site.ProblemCodeConfirmationEmailRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeConfirmationEmailRequired
+	case site.ProblemCodeConsentStatementRequired:
+		staffeeapiProblemCode = staffee.ProblemCodeConsentStatementRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeEmailVerificationRequired
 	case site.ProblemCodeForbidden:

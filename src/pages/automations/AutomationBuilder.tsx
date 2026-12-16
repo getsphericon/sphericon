@@ -7,7 +7,7 @@ import * as z from 'zod'
 
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
-import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
+import { MarketingEmailNotices } from '../../components/MarketingEmailNotices.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -555,9 +555,9 @@ function EditorNotices({
             {t(($) => $.automations.keptReadOnly)}
           </Alert>
         )}
-        {/* Publish is refused until the Workspace has a postal address (ADR 0156) while the
-            flow holds an email step, saved or not. */}
-        {sendsEmail && <PostalAddressNotice workspaceId={workspaceId} />}
+        {/* Publish is refused until the Workspace has a postal address (ADR 0156) and, where asked, a
+            Consent statement (ADR 0268) while the flow holds an email step, saved or not. */}
+        {sendsEmail && <MarketingEmailNotices workspaceId={workspaceId} />}
       </Stack>
     </ScrollArea.Autosize>
   )

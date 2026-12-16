@@ -34,6 +34,7 @@ import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/s
 import { TIME_ZONES } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
 import { SendCapSection } from '../SendCapSection.tsx'
+import { ConsentStatementSection } from './ConsentStatementSection.tsx'
 import { ControlGroupSection } from './ControlGroupSection.tsx'
 import { DangerZoneSection } from './DangerZoneSection.tsx'
 import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
@@ -278,6 +279,7 @@ export function GeneralPage() {
           </QueryBoundary>
           <RevenueSettingsSection workspace={workspace} />
           <ControlGroupSection workspace={workspace} />
+          <ConsentStatementSection workspace={workspace} />
           <EngagementTrackingDefaultSection workspace={workspace} />
           <SendingRulesSection workspace={workspace} />
           {/* The Send cap counts the sends of every Channel (ADR 0067), so it sits beside the

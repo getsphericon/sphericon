@@ -10525,6 +10525,7 @@ export const ProblemCode = {
   IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
   UNKNOWN_API_VERSION: 'unknown_api_version',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
+  CONSENT_STATEMENT_REQUIRED: 'consent_statement_required',
   LOCAL_TIME_PASSED: 'local_time_passed',
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
@@ -16247,6 +16248,14 @@ export type WorkspaceResource = {
    * sets it, in the console's Workspace settings.
    */
   postalAddress: PostalAddress | null;
+  /**
+   * Whether a Consent statement (ADR 0268) is still required before marketing email is armed:
+   * true while the Instance asks for one, the Workspace does not require confirmed opt-in and no
+   * person has stated, in the console's Workspace settings, that its list agreed to receive its
+   * marketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with
+   * an email send step are a 409 consent_statement_required. Read-only: only a person states it.
+   */
+  consentStatementRequired: boolean;
   /**
    * Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it

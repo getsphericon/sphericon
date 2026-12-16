@@ -189,6 +189,7 @@ var (
 	ErrorsConfirmationRequestUnsubscribedEverything       = ID{key: "errors.confirmation_request_unsubscribed_everything"}
 	ErrorsConsentBrandEmpty                               = ID{key: "errors.consent_brand_empty"}
 	ErrorsConsentSourceEmpty                              = ID{key: "errors.consent_source_empty"}
+	ErrorsConsentStatementRequired                        = ID{key: "errors.consent_statement_required"}
 	ErrorsConsentSuperseded                               = ID{key: "errors.consent_superseded"}
 	ErrorsConsentWordingEmpty                             = ID{key: "errors.consent_wording_empty"}
 	ErrorsContactDestinationMissing                       = ID{key: "errors.contact_destination_missing"}

@@ -36,6 +36,15 @@ model SiteWorkspaceUpdateResult {
   warnings: Record<string>;
 }
 
+/** A Consent statement (ADR 0268): when it was stated and by whom */
+model SiteConsentStatement {
+  /** When an Owner or Admin stated it */
+  statedAt: Timestamp;
+
+  /** The email address of the User who stated it; null once that User is deleted */
+  statedBy: EmailAddress | null;
+}
+
 /** Workspace the current user belongs to */
 @resource("workspaces")
 @segment("workspaces")
@@ -59,6 +68,16 @@ model SiteWorkspaceResource {
   /** The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days
    * in. UTC until an Owner or Admin sets it. */
   timezone: TimeZoneName;
+
+  /** The Consent statement (ADR 0268): that the people the Workspace mails agreed to receive its
+   * marketing, stated once by an Owner or Admin and never withdrawn. Null until stated. */
+  consentStatement: SiteConsentStatement | null;
+
+  /** Whether the Consent statement is still required before marketing email is armed: the Instance
+   * asks for it, the Workspace does not require confirmed opt-in and none is stated. While true,
+   * Schedule and Send of an email Broadcast and Publish of an Automation with an email send step
+   * are a 409 consent_statement_required. */
+  consentStatementRequired: boolean;
 
   /** Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation
@@ -615,6 +634,18 @@ namespace SiteWorkspaces {
     @path workspaceId: EntityId,
     @body body: SiteSetConfirmedOptInInput,
   ): SiteWorkspaceResource | Problem;
+
+  /** State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
+   * ADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by
+   * which User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a
+   * `saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is
+   * refused with 409 `consent_statement_required`. Stating it again changes nothing and keeps the
+   * first record. The first statement is recorded as an Audit entry. It records no Confirmation
+   * and changes no Contact. */
+  @put
+  @route("/{workspaceId}/consent-statement")
+  @requiresPermissions(#[Permission.workspaceUpdate])
+  op stateConsent(@path workspaceId: EntityId): SiteWorkspaceResource | Problem;
 
   /** Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
    * Engagement tracking consent recorded is tracked. Only a person changes it, here: neither `/api`

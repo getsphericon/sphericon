@@ -3322,6 +3322,7 @@
           "idempotency_key_in_use",
           "unknown_api_version",
           "postal_address_required",
+          "consent_statement_required",
           "local_time_passed",
           "unverified_from",
           "confirmation_email_required",

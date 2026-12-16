@@ -395,6 +395,9 @@ func (m *WorkspaceMutation) ifChanged() (func(context.Context) (Value, error), b
 			return nil, false
 		}
 	}
+	if v, ok := m.AddedConsentStatedBy(); ok && v != 0 {
+		return nil, false
+	}
 	if v, ok := m.AddedRetentionDays(); ok && v != 0 {
 		return nil, false
 	}

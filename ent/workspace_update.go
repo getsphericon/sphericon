@@ -202,6 +202,53 @@ func (_u *WorkspaceUpdate) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceU
 	return _u
 }
 
+// SetConsentStatedAt sets the "consent_stated_at" field.
+func (_u *WorkspaceUpdate) SetConsentStatedAt(v time.Time) *WorkspaceUpdate {
+	_u.mutation.SetConsentStatedAt(v)
+	return _u
+}
+
+// SetNillableConsentStatedAt sets the "consent_stated_at" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableConsentStatedAt(v *time.Time) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetConsentStatedAt(*v)
+	}
+	return _u
+}
+
+// ClearConsentStatedAt clears the value of the "consent_stated_at" field.
+func (_u *WorkspaceUpdate) ClearConsentStatedAt() *WorkspaceUpdate {
+	_u.mutation.ClearConsentStatedAt()
+	return _u
+}
+
+// SetConsentStatedBy sets the "consent_stated_by" field.
+func (_u *WorkspaceUpdate) SetConsentStatedBy(v int64) *WorkspaceUpdate {
+	_u.mutation.ResetConsentStatedBy()
+	_u.mutation.SetConsentStatedBy(v)
+	return _u
+}
+
+// SetNillableConsentStatedBy sets the "consent_stated_by" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableConsentStatedBy(v *int64) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetConsentStatedBy(*v)
+	}
+	return _u
+}
+
+// AddConsentStatedBy adds value to the "consent_stated_by" field.
+func (_u *WorkspaceUpdate) AddConsentStatedBy(v int64) *WorkspaceUpdate {
+	_u.mutation.AddConsentStatedBy(v)
+	return _u
+}
+
+// ClearConsentStatedBy clears the value of the "consent_stated_by" field.
+func (_u *WorkspaceUpdate) ClearConsentStatedBy() *WorkspaceUpdate {
+	_u.mutation.ClearConsentStatedBy()
+	return _u
+}
+
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
 func (_u *WorkspaceUpdate) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceUpdate {
 	_u.mutation.SetConfirmationFromEmail(v)
@@ -3898,6 +3945,21 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.RequireConfirmedOptIn(); ok {
 		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ConsentStatedAt(); ok {
+		_spec.SetField(workspace.FieldConsentStatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ConsentStatedAtCleared() {
+		_spec.ClearField(workspace.FieldConsentStatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ConsentStatedBy(); ok {
+		_spec.SetField(workspace.FieldConsentStatedBy, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedConsentStatedBy(); ok {
+		_spec.AddField(workspace.FieldConsentStatedBy, field.TypeInt64, value)
+	}
+	if _u.mutation.ConsentStatedByCleared() {
+		_spec.ClearField(workspace.FieldConsentStatedBy, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.ConfirmationFromEmail(); ok {
 		_spec.SetField(workspace.FieldConfirmationFromEmail, field.TypeString, value)
@@ -7854,6 +7916,53 @@ func (_u *WorkspaceUpdateOne) SetNillableRequireConfirmedOptIn(v *bool) *Workspa
 	return _u
 }
 
+// SetConsentStatedAt sets the "consent_stated_at" field.
+func (_u *WorkspaceUpdateOne) SetConsentStatedAt(v time.Time) *WorkspaceUpdateOne {
+	_u.mutation.SetConsentStatedAt(v)
+	return _u
+}
+
+// SetNillableConsentStatedAt sets the "consent_stated_at" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableConsentStatedAt(v *time.Time) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetConsentStatedAt(*v)
+	}
+	return _u
+}
+
+// ClearConsentStatedAt clears the value of the "consent_stated_at" field.
+func (_u *WorkspaceUpdateOne) ClearConsentStatedAt() *WorkspaceUpdateOne {
+	_u.mutation.ClearConsentStatedAt()
+	return _u
+}
+
+// SetConsentStatedBy sets the "consent_stated_by" field.
+func (_u *WorkspaceUpdateOne) SetConsentStatedBy(v int64) *WorkspaceUpdateOne {
+	_u.mutation.ResetConsentStatedBy()
+	_u.mutation.SetConsentStatedBy(v)
+	return _u
+}
+
+// SetNillableConsentStatedBy sets the "consent_stated_by" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableConsentStatedBy(v *int64) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetConsentStatedBy(*v)
+	}
+	return _u
+}
+
+// AddConsentStatedBy adds value to the "consent_stated_by" field.
+func (_u *WorkspaceUpdateOne) AddConsentStatedBy(v int64) *WorkspaceUpdateOne {
+	_u.mutation.AddConsentStatedBy(v)
+	return _u
+}
+
+// ClearConsentStatedBy clears the value of the "consent_stated_by" field.
+func (_u *WorkspaceUpdateOne) ClearConsentStatedBy() *WorkspaceUpdateOne {
+	_u.mutation.ClearConsentStatedBy()
+	return _u
+}
+
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
 func (_u *WorkspaceUpdateOne) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceUpdateOne {
 	_u.mutation.SetConfirmationFromEmail(v)
@@ -11580,6 +11689,21 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	}
 	if value, ok := _u.mutation.RequireConfirmedOptIn(); ok {
 		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ConsentStatedAt(); ok {
+		_spec.SetField(workspace.FieldConsentStatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ConsentStatedAtCleared() {
+		_spec.ClearField(workspace.FieldConsentStatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ConsentStatedBy(); ok {
+		_spec.SetField(workspace.FieldConsentStatedBy, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedConsentStatedBy(); ok {
+		_spec.AddField(workspace.FieldConsentStatedBy, field.TypeInt64, value)
+	}
+	if _u.mutation.ConsentStatedByCleared() {
+		_spec.ClearField(workspace.FieldConsentStatedBy, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.ConfirmationFromEmail(); ok {
 		_spec.SetField(workspace.FieldConfirmationFromEmail, field.TypeString, value)

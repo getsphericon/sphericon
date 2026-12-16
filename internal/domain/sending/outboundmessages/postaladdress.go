@@ -48,18 +48,22 @@ func (m *Module) PostalAddressMissing(ctx context.Context, s *ent.Scoped, ws *en
 
 // Armable refuses to arm marketing sends on the Channel ch through the Integration integrationID
 // (nil: the Channel's default) that could not go out: email while the Workspace has no postal
-// address for its footer (RequirePostalAddress, ADR 0156), or a Send route that cannot send
+// address for its footer (RequirePostalAddress, ADR 0156) or no Consent statement where one is
+// required (RequireConsentStatement, ADR 0268), or a Send route that cannot send
 // (Route.Armable). What each message says is its content's to check (Content.CheckWritten).
 func (m *Module) Armable(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) error {
 	if err := m.RequirePostalAddress(ctx, s, ch); err != nil {
+		return err
+	}
+	if err := m.RequireConsentStatement(ctx, s, ch); err != nil {
 		return err
 	}
 	return m.RequireSendableRoute(ctx, s, ch, integrationID)
 }
 
 // RequireSendableRoute refuses a Send route on ch through the Integration integrationID (nil: the
-// Channel's default) that cannot send (Route.Armable), the half of Armable that is not the postal
-// address.
+// Channel's default) that cannot send (Route.Armable), the half of Armable that is neither the
+// postal address nor the Consent statement.
 func (m *Module) RequireSendableRoute(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) error {
 	route, err := m.Route(ctx, s, ch, integrationID)
 	if err != nil {

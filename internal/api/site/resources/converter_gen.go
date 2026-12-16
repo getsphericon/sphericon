@@ -6530,6 +6530,8 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 		pString3 = source.Summary.Workspace.Timezone
 	}
 	siteapiSiteWorkspaceResource.Timezone = workspaceTimezone(pString3)
+	siteapiSiteWorkspaceResource.ConsentStatement = consentStatement(c, source.Summary)
+	siteapiSiteWorkspaceResource.ConsentStatementRequired = source.Summary.ConsentStatementRequired
 	var pBool *bool
 	if source.Summary.Workspace != nil {
 		pBool = &source.Summary.Workspace.RequireConfirmedOptIn

@@ -4379,6 +4379,7 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) extern
 		externalapiWorkspaceResource.Name = *pString
 	}
 	externalapiWorkspaceResource.PostalAddress = workspaceAddress(c, source.Workspace)
+	externalapiWorkspaceResource.ConsentStatementRequired = source.ConsentStatementRequired
 	var pBool *bool
 	if source.Workspace != nil {
 		pBool = &source.Workspace.RequireConfirmedOptIn

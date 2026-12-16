@@ -1,6 +1,7 @@
 # Each Workspace has its standing in workspace_standing.yml (ADR 0168): a new one here takes a row
 # there.
-# A Workspace has a postal address, so its marketing email can be armed (ADR 0156). Sandbox has none
+# A Workspace has a postal address and a Consent statement, so its marketing email can be armed (ADR 0156,
+# ADR 0268). Sandbox has none
 # because it is a Workspace as its creation leaves it; the Postless ones because their tests are the
 # gate's; the deleted ones and Shredder and Keeper because no test sends from them.
 - id: 1 # fixture: Acme
@@ -12,6 +13,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -32,6 +34,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -48,6 +51,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -66,6 +70,7 @@
   postal_locality: Raccoon City
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   second_factor_required_at: '2026-03-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -82,6 +87,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '2026-02-01 00:00:00'
   suspended_by_kind: staff
   suspended_by_id: op-fixture
@@ -104,6 +110,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -120,6 +127,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -134,6 +142,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   abuse_exempt: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -150,6 +159,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -166,6 +176,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 5000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -180,6 +191,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 5000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -197,6 +209,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   discarded_at: '{{daysAgo 5}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -214,6 +227,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 5000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -230,6 +244,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   reporting_currency: USD
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 120}}'
@@ -248,6 +263,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '{{daysAgo 90}}'
   updated_at: '{{daysAgo 90}}'
   engagement_tracking_default: track
@@ -261,6 +277,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
   engagement_tracking_default: track
@@ -284,6 +301,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   require_confirmed_opt_in: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -299,6 +317,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -313,6 +332,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -327,6 +347,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -341,6 +362,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -355,6 +377,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -370,6 +393,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '{{monthAgo 22 1 0 0}}'
   updated_at: '{{monthAgo 22 1 0 0}}'
   engagement_tracking_default: track
@@ -387,6 +411,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: America/New_York
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
@@ -403,6 +428,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -418,6 +444,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -433,6 +460,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -447,6 +475,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -464,6 +493,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -479,6 +509,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -493,6 +524,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -509,6 +541,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -525,6 +558,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -540,6 +574,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -556,6 +591,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   attribution_window_days: 7
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -573,6 +609,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 1}}'
   suspended_by_kind: system
   suspension_reason: complaint rate
@@ -589,6 +626,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 1}}'
   suspended_by_kind: cli
   suspension_reason: complaint rate
@@ -605,6 +643,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 1}}'
   suspended_by_kind: staff
   suspended_by_id: op-7
@@ -623,6 +662,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -639,6 +679,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -654,6 +695,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -669,6 +711,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -684,6 +727,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -702,6 +746,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -718,6 +763,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -731,6 +777,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -747,6 +794,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -763,6 +811,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -779,6 +828,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -795,6 +845,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -811,6 +862,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   require_confirmed_opt_in: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -872,6 +924,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -887,6 +940,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -902,6 +956,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -917,6 +972,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -932,6 +988,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -947,6 +1004,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -961,6 +1019,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -975,6 +1034,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -989,6 +1049,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1004,6 +1065,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   confirmation_from_email: hello@mail.optin.test
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1020,6 +1082,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1036,6 +1099,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1051,6 +1115,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1066,6 +1131,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1081,6 +1147,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1096,6 +1163,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 3}}'
   suspended_by_kind: staff
   suspended_by_id: op-fixture
@@ -1115,6 +1183,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   discarded_at: '{{daysAgo 1}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1157,6 +1226,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   discarded_at: '{{daysAgo 40}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1195,6 +1265,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1210,6 +1281,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 3}}'
   suspended_by_kind: staff
   suspended_by_id: op-fixture
@@ -1229,6 +1301,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1243,6 +1316,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1259,6 +1333,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1274,6 +1349,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1290,6 +1366,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   discarded_at: '{{daysAgo 5}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1307,6 +1384,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1322,6 +1400,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1336,6 +1415,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 1}}'
   suspended_by_kind: system
   suspension_reason: complaint rate
@@ -1353,6 +1433,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1367,6 +1448,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: UTC
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
@@ -1415,6 +1497,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1430,6 +1513,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1444,6 +1528,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1459,6 +1544,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1475,6 +1561,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1489,6 +1576,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1504,6 +1592,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1519,6 +1608,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1533,6 +1623,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1551,6 +1642,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1567,6 +1659,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1582,6 +1675,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1598,6 +1692,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1614,6 +1709,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1630,6 +1726,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1646,6 +1743,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1662,6 +1760,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1677,6 +1776,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1692,6 +1792,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1707,6 +1808,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1722,6 +1824,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1739,6 +1842,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1756,6 +1860,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1772,6 +1877,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1789,6 +1895,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1804,6 +1911,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   second_factor_required_at: '2025-06-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1820,6 +1928,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   second_factor_required_at: '2026-06-01 12:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1836,6 +1945,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1850,6 +1960,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   retention_days: 7
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1865,6 +1976,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   retention_days: 7
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1880,6 +1992,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1895,6 +2008,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: Asia/Tokyo
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -1911,6 +2025,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1927,6 +2042,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1942,6 +2058,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1957,6 +2074,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1972,6 +2090,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1986,6 +2105,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2000,6 +2120,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2014,6 +2135,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2028,6 +2150,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2043,6 +2166,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2056,6 +2180,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2071,6 +2196,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2084,6 +2210,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2098,6 +2225,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2113,6 +2241,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2127,6 +2256,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2142,6 +2272,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2156,6 +2287,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2170,6 +2302,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2186,6 +2319,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2199,6 +2333,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2212,6 +2347,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2225,6 +2361,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2239,6 +2376,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2254,6 +2392,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2271,6 +2410,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   require_confirmed_opt_in: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2285,6 +2425,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2299,6 +2440,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2314,6 +2456,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2329,6 +2472,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2344,6 +2488,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2359,6 +2504,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2373,6 +2519,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2388,6 +2535,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2402,6 +2550,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2416,6 +2565,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2430,6 +2580,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2444,6 +2595,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2458,6 +2610,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2472,6 +2625,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   send_cap: 1
@@ -2487,6 +2641,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   send_cap: 1
@@ -2502,6 +2657,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   send_cap: 2
@@ -2517,6 +2673,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   send_cap: 5000
@@ -2532,6 +2689,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2546,6 +2704,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2560,6 +2719,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   timezone: Asia/Tokyo
@@ -2575,6 +2735,7 @@
   postal_locality: Springfield
   postal_region: XX
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2589,6 +2750,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2603,6 +2765,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2617,6 +2780,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2631,6 +2795,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2645,6 +2810,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2659,6 +2825,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   require_confirmed_opt_in: true
@@ -2674,6 +2841,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2688,6 +2856,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2702,6 +2871,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   send_cap: 1
@@ -2717,6 +2887,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2731,6 +2902,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2745,6 +2917,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2759,6 +2932,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2773,6 +2947,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2787,6 +2962,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 3}}'
   suspended_by_kind: system
   suspension_reason: complaint rate
@@ -2808,6 +2984,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2823,6 +3000,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2839,6 +3017,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   discarded_at: '{{daysAgo 40}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2908,6 +3087,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   send_cap: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2929,6 +3109,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2945,6 +3126,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2960,6 +3142,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2975,6 +3158,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -2990,6 +3174,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3005,6 +3190,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3020,6 +3206,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3035,6 +3222,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3050,6 +3238,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3064,6 +3253,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3080,6 +3270,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3095,6 +3286,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3109,6 +3301,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3124,6 +3317,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3140,6 +3334,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3155,6 +3350,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 3}}'
   suspended_by_kind: system
   suspension_reason: test
@@ -3173,6 +3369,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3187,6 +3384,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3201,6 +3399,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: dont_track
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3215,6 +3414,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3229,6 +3429,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3246,6 +3447,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3261,6 +3463,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 1}}'
   suspended_by_kind: system
   suspension_reason: complaint rate
@@ -3281,6 +3484,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3297,6 +3501,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3313,6 +3518,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   domain_join_enabled: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3331,6 +3537,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3345,6 +3552,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   reporting_currency: JPY
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3360,6 +3568,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3374,6 +3583,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: Asia/Tokyo
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
@@ -3390,6 +3600,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3404,6 +3615,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3419,6 +3631,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   require_confirmed_opt_in: true
   confirmation_from_email: hello@codebasics.dev
   created_at: '2026-01-01 00:00:00'
@@ -3436,6 +3649,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3451,6 +3665,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 1}}'
   suspended_by_kind: system
   suspension_reason: test
@@ -3469,6 +3684,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3485,6 +3701,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: UTC
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3501,6 +3718,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: America/New_York
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3516,6 +3734,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: Europe/Berlin
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3532,6 +3751,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: America/New_York
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3548,6 +3768,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: UTC
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3563,6 +3784,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3577,6 +3799,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3591,6 +3814,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3605,6 +3829,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3619,6 +3844,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3635,6 +3861,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3670,6 +3897,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3684,6 +3912,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 3}}'
   suspended_by_kind: system
   suspension_reason: abuse
@@ -3701,6 +3930,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3715,6 +3945,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3729,6 +3960,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: dont_track
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3743,6 +3975,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3757,6 +3990,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3771,6 +4005,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3785,6 +4020,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3856,6 +4092,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3870,6 +4107,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3885,6 +4123,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3899,6 +4138,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   suspended_at: '{{daysAgo 3}}'
   suspended_by_kind: staff
   suspended_by_id: op-fixture
@@ -3917,6 +4157,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3931,6 +4172,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3945,6 +4187,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3959,6 +4202,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3973,6 +4217,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3987,6 +4232,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4001,6 +4247,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4015,6 +4262,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4029,6 +4277,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4043,6 +4292,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4057,6 +4307,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4071,6 +4322,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4085,6 +4337,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4099,6 +4352,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4115,6 +4369,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4130,6 +4385,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4145,6 +4401,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4161,6 +4418,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4177,6 +4435,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4193,6 +4452,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4209,6 +4469,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4225,6 +4486,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4241,6 +4503,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4257,6 +4520,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4273,6 +4537,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4289,6 +4554,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4305,6 +4571,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4321,6 +4588,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4337,6 +4605,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4353,6 +4622,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4369,6 +4639,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4384,6 +4655,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -4401,6 +4673,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4417,6 +4690,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4432,6 +4706,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4447,6 +4722,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4462,6 +4738,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4477,6 +4754,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   attribution_window_days: 7
   reporting_currency: EUR
   created_at: '2026-01-01 00:00:00'
@@ -4491,6 +4769,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   attribution_window_days: 7
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
@@ -4507,6 +4786,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -4523,6 +4803,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4538,6 +4819,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4566,6 +4848,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4581,6 +4864,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4597,6 +4881,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   link_identity_enabled: true
   link_identity_hosts: '["dest.test"]'
   created_at: '2026-01-01 00:00:00'
@@ -4612,6 +4897,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4625,6 +4911,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: dont_track
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -4638,6 +4925,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: dont_track
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -4653,6 +4941,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4668,6 +4957,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4683,6 +4973,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4698,6 +4989,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4714,6 +5006,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4730,6 +5023,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4746,6 +5040,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   second_factor_required_at: '2026-03-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -4762,6 +5057,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4777,6 +5073,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4793,6 +5090,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4808,6 +5106,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4823,6 +5122,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4840,6 +5140,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   reporting_currency: USD
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -4857,6 +5158,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4872,6 +5174,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4887,6 +5190,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4903,6 +5207,7 @@
   postal_locality: Chiyoda-ku
   postal_region: '13'
   postal_postal_code: 100-0001
+  consent_stated_at: '2026-01-01 00:00:00'
   confirmation_from_email: hello@kanto.test
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -4919,6 +5224,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -4934,6 +5240,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: Europe/Berlin
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -4949,6 +5256,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: Europe/Berlin
   send_cap: 1000
   created_at: '2026-01-01 00:00:00'
@@ -4966,6 +5274,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   timezone: Asia/Beirut
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

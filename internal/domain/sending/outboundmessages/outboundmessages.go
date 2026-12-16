@@ -60,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -287,8 +288,10 @@ type Module struct {
 	// sendCaps is whether the Instance has Send caps at all (ADR 0067); without them a
 	// Workspace's stored Send cap is ignored.
 	sendCaps providerlimit.SendCaps
-	lease    time.Duration
-	holds    *holds.Holds
+	// consentAsked is whether the Instance asks for a Consent statement (ADR 0268).
+	consentAsked workspaces.ConsentAsked
+	lease        time.Duration
+	holds        *holds.Holds
 	// buckets spends the Provider limit and the Send cap, limits reads them: both at now.
 	buckets *providerlimit.Buckets
 	limits  *providerlimit.Module
@@ -369,6 +372,9 @@ type Config struct {
 	// Workspace that has one also spends from its 24-hour bucket. Without (the zero value), a
 	// stored Send cap has no effect.
 	SendCaps providerlimit.SendCaps
+	// ConsentAsked says whether the Instance asks for a Consent statement before marketing email
+	// is armed (ADR 0268): the saas Mode does. The zero value asks none.
+	ConsentAsked workspaces.ConsentAsked
 	// Lease is how long a pending claim blocks other attempts; zero is DefaultLease (tests use a
 	// tiny one to exercise takeover).
 	Lease time.Duration
@@ -384,7 +390,7 @@ func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoke
 		bus: bus, holds: hs, senders: senders, tracker: tracker,
 		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget,
 		users: mods.Users, integrations: mods.Integrations, trackingDomains: mods.TrackingDomains, sendingDomains: mods.SendingDomains,
-		sendCaps: cfg.SendCaps, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
+		sendCaps: cfg.SendCaps, consentAsked: cfg.ConsentAsked, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,
 		standing: mods.Standing, chats: mods.Chats,
 		eligibility: eligibility.New(), contacts: mods.Contacts, consents: mods.Consents, caps: mods.Caps,

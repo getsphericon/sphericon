@@ -39,6 +39,7 @@ module Sphericon
         Idempotency_key_in_use: "idempotency_key_in_use",
         Unknown_api_version: "unknown_api_version",
         Postal_address_required: "postal_address_required",
+        Consent_statement_required: "consent_statement_required",
         Local_time_passed: "local_time_passed",
         Unverified_from: "unverified_from",
         Confirmation_email_required: "confirmation_email_required",

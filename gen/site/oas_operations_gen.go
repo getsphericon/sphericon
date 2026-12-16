@@ -275,6 +275,7 @@ const (
 	SiteWorkspacesSetEngagementTrackingDefaultOperation OperationName = "SiteWorkspacesSetEngagementTrackingDefault"
 	SiteWorkspacesSetLinkIdentityOperation              OperationName = "SiteWorkspacesSetLinkIdentity"
 	SiteWorkspacesSetTimezoneOperation                  OperationName = "SiteWorkspacesSetTimezone"
+	SiteWorkspacesStateConsentOperation                 OperationName = "SiteWorkspacesStateConsent"
 	SiteWorkspacesUpdateOperation                       OperationName = "SiteWorkspacesUpdate"
 	SiteWorkspacesUpdateConfirmationEmailOperation      OperationName = "SiteWorkspacesUpdateConfirmationEmail"
 	SiteWorkspacesUpdateControlGroupOperation           OperationName = "SiteWorkspacesUpdateControlGroup"

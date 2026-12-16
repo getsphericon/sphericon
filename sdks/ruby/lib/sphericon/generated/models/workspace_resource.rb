@@ -23,6 +23,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # Whether a Consent statement (ADR 0268) is still required before marketing email is armed:true while the Instance asks for one, the Workspace does not require confirmed opt-in and noperson has stated, in the console's Workspace settings, that its list agreed to receive itsmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation withan email send step are a 409 consent_statement_required. Read-only: only a person states it.
+        def consent_statement_required
+          @backing_store.get("consentStatementRequired")
+        end
+
+        def consent_statement_required=(value)
+          @backing_store.set("consentStatementRequired", value)
+        end
+
         # The Engagement tracking default (ADR 0120): whether a Destination with no Engagement trackingconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in theconsole's Workspace settings.
         def engagement_tracking_default
           @backing_store.get("engagementTrackingDefault")
@@ -133,6 +142,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "consentStatementRequired" => ->(n) { @backing_store.set("consentStatementRequired", n.get_boolean_value) },
             "engagementTrackingDefault" => ->(n) { @backing_store.set("engagementTrackingDefault", n.get_enum_value(Sphericon::Generated::Models::EngagementTrackingDecision)) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "linkIdentityEnabled" => ->(n) { @backing_store.set("linkIdentityEnabled", n.get_boolean_value) },
@@ -152,6 +162,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_boolean_value("consentStatementRequired", @backing_store.get("consentStatementRequired"))
           writer.write_enum_value("engagementTrackingDefault", @backing_store.get("engagementTrackingDefault"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_boolean_value("linkIdentityEnabled", @backing_store.get("linkIdentityEnabled"))
