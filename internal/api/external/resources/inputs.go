@@ -473,14 +473,14 @@ func consentIn(c Inputs, o externalapi.OptImportedConsentEvidence) *confirmation
 }
 
 // sendingSourceIn is the Sending source a request names, the zero Source when it names none (the
-// Channel's default), or validation.ErrSendingSourceInvalid for an `automation` source without its
-// Automation or another kind with one.
+// Channel's default), or validation.ErrSendingSourceInvalid for an `automation` or `topic` source
+// without its Automation or Topic or another kind with one.
 func sendingSourceIn(c Inputs, o externalapi.OptSendingSourceInput) (sendingsource.Source, error) {
 	v, ok := o.Get()
 	if !ok {
 		return sendingsource.Source{}, nil
 	}
-	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId), entityIDPtrIn(v.TopicId))
 }
 
 // engagementTrackingIn is the Engagement tracking consent a batch item carries, none when it
@@ -899,9 +899,9 @@ func ruleActionIn(c Inputs, a *externalapi.RuleActionInputSum) ruleaction.Action
 		return ruleaction.Action{Type: ruleaction.SetField, Field: f.Field, Value: setFieldValueIn(f.Value)}
 	case externalapi.RecordOptOutActionInputRuleActionInputSum:
 		o := a.RecordOptOutActionInput
-		// A kind and an Automation that do not go together name no source (the zero Source), which the
-		// rules module refuses, naming the field.
-		source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
+		// A kind and an Automation or a Topic that do not go together name no source (the zero Source),
+		// which the rules module refuses, naming the field.
+		source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId), entityIDPtrIn(o.SendingSource.TopicId))
 		if err != nil {
 			source = sendingsource.Source{}
 		}

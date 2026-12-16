@@ -1713,6 +1713,14 @@ func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.Histo
 	}
 	return siteapiConsentHistoryKind
 }
+func (c *ConverterImpl) ConsentTopicToResource(source *ent.Topic) site.ConsentTopic {
+	var siteapiConsentTopic site.ConsentTopic
+	if source != nil {
+		siteapiConsentTopic.ID = EntityID((*source).ID)
+		siteapiConsentTopic.Name = (*source).Name
+	}
+	return siteapiConsentTopic
+}
 func (c *ConverterImpl) ContactConsentToResource(source consentview.View) site.ContactConsent {
 	var siteapiContactConsent site.ContactConsent
 	siteapiContactConsent.Channels = make([]site.ChannelConsent, len(source.Consent.Channels))
@@ -1726,6 +1734,10 @@ func (c *ConverterImpl) ContactConsentToResource(source consentview.View) site.C
 	siteapiContactConsent.Broadcasts = make([]site.ConsentBroadcast, len(source.Broadcasts))
 	for k := 0; k < len(source.Broadcasts); k++ {
 		siteapiContactConsent.Broadcasts[k] = c.ConsentBroadcastToResource(source.Broadcasts[k])
+	}
+	siteapiContactConsent.Topics = make([]site.ConsentTopic, len(source.Topics))
+	for l := 0; l < len(source.Topics); l++ {
+		siteapiContactConsent.Topics[l] = c.ConsentTopicToResource(source.Topics[l])
 	}
 	return siteapiContactConsent
 }
@@ -3006,6 +3018,7 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 	siteapiSiteEventResource.Tag = nilEventReference(c, source.Tag)
 	siteapiSiteEventResource.CustomField = nilEventReference(c, source.CustomField)
 	siteapiSiteEventResource.Automation = nilEventReference(c, source.Automation)
+	siteapiSiteEventResource.Topic = nilEventReference(c, source.Topic)
 	siteapiSiteEventResource.Broadcast = nilEventBroadcastReference(c, source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Event != nil {
@@ -3151,6 +3164,7 @@ func (c *ConverterImpl) HeldOptOutToResource(source *ent.Unsubscribe) site.SiteH
 		siteapiSiteHeldOptOut.Channel = c.ChannelStateChannelToResource((*source).Channel)
 		siteapiSiteHeldOptOut.SendingSource = unsubscribeSendingSource(c, source)
 		siteapiSiteHeldOptOut.AutomationName = heldAutomationName((*source).Edges.Automation)
+		siteapiSiteHeldOptOut.TopicName = heldTopicName((*source).Edges.Topic)
 		siteapiSiteHeldOptOut.Via = nilOptOutVia(c, (*source).Via)
 		siteapiSiteHeldOptOut.OptedOutAt = timestamp((*source).CreatedAt)
 	}
@@ -5142,6 +5156,8 @@ func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) s
 		siteapiSendingSourceKind = site.SendingSourceKindBroadcasts
 	case sendingsource.KindEverything:
 		siteapiSendingSourceKind = site.SendingSourceKindEverything
+	case sendingsource.KindTopic:
+		siteapiSendingSourceKind = site.SendingSourceKindTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

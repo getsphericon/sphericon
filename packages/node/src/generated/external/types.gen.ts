@@ -3420,6 +3420,10 @@ export type CarriedSourceWebhookData = {
    * The Automation of an `automation` source; null on every other kind
    */
   automationId: EntityId | null;
+  /**
+   * The Topic of a `topic` source; null on every other kind
+   */
+  topicId: EntityId | null;
 };
 
 /**
@@ -3917,6 +3921,20 @@ export type ConsentSupersededWebhookData = {
 };
 
 /**
+ * A Topic the consent read names, archived or not
+ */
+export type ConsentTopic = {
+  /**
+   * The Topic
+   */
+  id: EntityId;
+  /**
+   * Its name
+   */
+  name: string;
+};
+
+/**
  * A text attribute of a Contact
  */
 export const ContactAttribute = {
@@ -4018,6 +4036,10 @@ export type ContactConsent = {
    * Every Broadcast a message of the read names, by id
    */
   broadcasts: Array<ConsentBroadcast>;
+  /**
+   * Every Topic a Sending source of the read names, by id, with the name it has now
+   */
+  topics: Array<ConsentTopic>;
 };
 
 /**
@@ -5695,7 +5717,7 @@ export type CreateUnsubscribeInput = {
    */
   destination: string;
   /**
-   * The sending source to opt out of: `broadcasts`, an Automation of the Workspace, archived or not, or `everything` (leave entirely). Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel
+   * The sending source to opt out of: `broadcasts`, an Automation or a Topic of the Workspace, archived or not, or `everything` (leave entirely). On a Topic, `sendingSource` is `{ "kind": "topic", "topicId": "…" }`. Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel
    */
   sendingSource?: SendingSourceInput;
 };
@@ -6875,7 +6897,7 @@ export type EmailEngagementTrackingGrantedWebhookEvent = {
 };
 
 /**
- * The data of `email.sent`, `email.opened`, `email.clicked` and `email.unsubscribed`
+ * The data of `email.sent`, `email.opened` and `email.clicked`, which `email.unsubscribed` extends
  */
 export type EmailEngagementWebhookData = {
   /**
@@ -6981,6 +7003,10 @@ export type EmailResubscribedWebhookData = {
    * The Sending source the address returned to
    */
   source: SendingSourceKind;
+  /**
+   * The Topic of a `topic` source; null on every other kind
+   */
+  topicId: EntityId | null;
   /**
    * How it returned: `confirmation`
    */
@@ -7148,6 +7174,73 @@ export type EmailStepInput = {
 };
 
 /**
+ * The data of `email.unsubscribed`: an email's data, which names the Topic when the address left one (ADR 0276). `sendingSource` is then `topic`, and `broadcastId` and `automationId` go on naming the message whose link was used, when there was one
+ */
+export type EmailUnsubscribedWebhookData = {
+  /**
+   * When the provider or the tracker observed it; null when it was not observed apart from the event
+   */
+  observedAt: Timestamp | null;
+  contactId: EntityId | null;
+  /**
+   * The address the email went to
+   */
+  email: string;
+  /**
+   * The Broadcast the email came from; null for any other email
+   */
+  broadcastId: EntityId | null;
+  /**
+   * The Automation the email came from; null for any other email
+   */
+  automationId: EntityId | null;
+  /**
+   * The Automation message's version and Step; null for any other email
+   */
+  automationStep: WebhookAutomationStep | null;
+  /**
+   * The Message the event is about
+   */
+  outboundMessageId: EntityId | null;
+  /**
+   * The provider's id of the message
+   */
+  providerMessageId: string | null;
+  /**
+   * The link of a click; null for any other event
+   */
+  url: string | null;
+  /**
+   * Whether software, not the person, opened or clicked
+   */
+  machine: boolean;
+  /**
+   * The surface that sent the email
+   */
+  surface: string | null;
+  /**
+   * The kind of the Sending source the email was sent under
+   */
+  sendingSource: SendingSourceKind | null;
+  /**
+   * The Sending domain the email was sent from
+   */
+  sendingDomain: string | null;
+  /**
+   * Whether the email went to a sender that delivers nowhere outside (a Test inbox)
+   */
+  captured: boolean;
+  /**
+   * How the person unsubscribed, on `email.unsubscribed`; null on every other event
+   */
+  via: OptOutVia | null;
+  /**
+   * The Topic of a `topic` Sending source; null on every other kind
+   */
+  topicId: EntityId | null;
+};
+
+/**
  * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
  */
 export type EmailUnsubscribedWebhookEvent = {
@@ -7178,7 +7271,7 @@ export type EmailUnsubscribedWebhookEvent = {
   /**
    * What happened, shaped by `type`
    */
-  data: EmailEngagementWebhookData;
+  data: EmailUnsubscribedWebhookData;
 };
 
 /**
@@ -10828,7 +10921,7 @@ export type RecordOptOutAction = {
 };
 
 /**
- * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
  */
 export type RecordOptOutActionInput = {
   type: 'record_opt_out';
@@ -11986,7 +12079,7 @@ export type SendingRules = {
 };
 
 /**
- * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id
  */
 export type SendingSource = {
   kind: SendingSourceKind;
@@ -11994,6 +12087,10 @@ export type SendingSource = {
    * The Automation of an `automation` source; absent on every other kind
    */
   automationId?: EntityId;
+  /**
+   * The Topic of a `topic` source; absent on every other kind
+   */
+  topicId?: EntityId;
 };
 
 /**
@@ -12005,14 +12102,25 @@ export type SendingSourceInput = {
    * The Automation of an `automation` source; absent on every other kind
    */
   automationId?: EntityId;
+  /**
+   * The Topic of a `topic` source; absent on every other kind
+   */
+  topicId?: EntityId;
 };
 
+/**
+ * What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
+ */
 export const SendingSourceKind = {
   EVERYTHING: 'everything',
   BROADCASTS: 'broadcasts',
-  AUTOMATION: 'automation'
+  AUTOMATION: 'automation',
+  TOPIC: 'topic'
 } as const;
 
+/**
+ * What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
+ */
 export type SendingSourceKind = typeof SendingSourceKind[keyof typeof SendingSourceKind];
 
 /**

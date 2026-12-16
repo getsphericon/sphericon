@@ -3,12 +3,16 @@ package site_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // An update writes the form whole (ADR 0203): an empty text clears a field, and a field written
@@ -166,4 +170,37 @@ func TestSiteContactsCarryTheirTags(t *testing.T) {
 	got, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	require.NoError(t, err)
 	assert.Empty(t, got.Tags)
+}
+
+// The list filters by the Topic an email address left, exactly it (ADR 0276): a contact that left
+// another Topic, or everything, is not listed, and a Topic given twice lists the contacts of either.
+func TestSiteContactsListFiltersByTheTopicLeft(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	writer := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	ctx := t.Context()
+	leave := func(email string, source sendingsource.Source) {
+		// test writes: the opt-out of a Topic is the input of the list filter under test, and no fixture holds one
+		_, err := writer.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
+			Destination: email, SendingSource: testhelper.SendingSourceIn(source),
+		}, externalapi.UnsubscribesCreateParams{})
+		require.NoError(t, err)
+	}
+	leave(fixtures.ContactAliceEmail, sendingsource.Topic(fixtures.TopicPromotionsID))
+	leave(fixtures.ContactBobEmail, sendingsource.Topic(fixtures.TopicProductUpdatesID))
+	leave(fixtures.ContactCarolEmail, sendingsource.Everything())
+
+	listed := func(topics ...int64) []string {
+		res, err := c.SiteContactsList(ctx, siteapi.SiteContactsListParams{
+			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+			LeftTopic:   lo.Map(topics, func(id int64, _ int) siteapi.EntityId { return testhelper.EID[siteapi.EntityId](id) }),
+		})
+		require.NoError(t, err)
+		return lo.Map(res.Items, func(item siteapi.SiteContactListItem, _ int) string { return item.Email })
+	}
+
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, listed(fixtures.TopicPromotionsID))
+	assert.Equal(t, []string{fixtures.ContactBobEmail}, listed(fixtures.TopicProductUpdatesID))
+	assert.ElementsMatch(t, []string{fixtures.ContactAliceEmail, fixtures.ContactBobEmail}, listed(fixtures.TopicPromotionsID, fixtures.TopicProductUpdatesID))
+	assert.Empty(t, listed(fixtures.TopicGlobexID), "a Topic of another Workspace keeps nobody")
 }

@@ -42,7 +42,7 @@ func notifyStepSum(v automations.NotifyView) externalapi.AutomationStepSum {
 // optOutStepIn is a Record opt-out step (ADR 0277) as a request wrote it. A kind and an Automation that
 // do not go together name no source (the zero Source), which the save refuses, naming the Step.
 func optOutStepIn(c Inputs, o externalapi.RecordOptOutStepInput) automationstep.Step {
-	source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
+	source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId), entityIDPtrIn(o.SendingSource.TopicId))
 	if err != nil {
 		source = sendingsource.Source{}
 	}
@@ -53,7 +53,7 @@ func optOutStepIn(c Inputs, o externalapi.RecordOptOutStepInput) automationstep.
 func optOutStepSum(c Converter, v automations.OptOutView) externalapi.AutomationStepSum {
 	return externalapi.NewRecordOptOutStepAutomationStepSum(externalapi.RecordOptOutStep{
 		ID: externalapi.StepId(v.ID), Type: externalapi.RecordOptOutStepTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(v.Channel),
-		SendingSource: sendingSource(c, v.SendingSource.Kind(), v.SendingSource.AutomationRef())})
+		SendingSource: sendingSource(c, v.SendingSource.Kind(), v.SendingSource.AutomationRef(), v.SendingSource.TopicRef())})
 }
 
 // stepSetFieldValueIn is what a Set field step writes, by the member of the union its `kind` selects.

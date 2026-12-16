@@ -132,11 +132,13 @@ export interface StepDrafts {
   // without them) and the text of the Notice.
   notify: { membershipIds: string[]; text: string }
   // The Channel whose Destination opts out, what the Contact leaves (SMS and Telegram take
-  // `everything` only) and, for an `automation` source, the Automation ('' while none is picked).
+  // `everything` only) and, for an `automation` or a `topic` source, the Automation or the Topic ('' while
+  // none is picked).
   record_opt_out: {
     channel: ChannelStateChannel
     sourceKind: SendingSourceKind
     automationId: string
+    topicId: string
   }
 }
 
@@ -382,6 +384,7 @@ function flowStepOf(step: AutomationStep): FlowStep {
           channel: step.channel,
           sourceKind: step.sendingSource.kind,
           automationId: step.sendingSource.automationId ?? '',
+          topicId: step.sendingSource.topicId ?? '',
         },
       }
   }
@@ -770,6 +773,7 @@ function stepInputOf(step: EditedStep): AutomationStepInput | null {
         sendingSource: {
           kind: step.draft.sourceKind,
           ...(step.draft.sourceKind === 'automation' && { automationId: step.draft.automationId }),
+          ...(step.draft.sourceKind === 'topic' && { topicId: step.draft.topicId }),
         },
       }
     case 'apply_tag':

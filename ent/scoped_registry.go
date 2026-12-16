@@ -1643,6 +1643,15 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetAutomationID(to)
 					}
 				}
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
 				b.SetRecipient(src.Recipient)
 				b.SetFromEmail(src.FromEmail)
 				if src.FromName != nil {
@@ -1801,6 +1810,15 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					if to := remap("automation", "Automation", stored); to != 0 {
 						b.SetAutomationID(to)
+					}
+				}
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
 					}
 				}
 				if src.OptOutOccurredAt != nil {
@@ -4420,6 +4438,15 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				{
 					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
+				{
+					var stored int64
 					if src.AutomationVersionID != nil {
 						stored = *src.AutomationVersionID
 					}
@@ -6122,6 +6149,15 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetAutomationID(to)
 					}
 				}
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
 				if src.Via != nil {
 					b.SetVia(*src.Via)
 				}
@@ -6165,6 +6201,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "automation", Target: "Automation", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Unsubscribe().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "topic", Target: "Topic", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Unsubscribe().UpdateOneID(id).SetTopicID(target).Exec(ctx)
 					},
 				},
 			},

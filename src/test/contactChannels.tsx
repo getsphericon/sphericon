@@ -2,11 +2,12 @@ import {
   handleSiteContactsGet,
   handleSiteIntegrationsList,
   handleSiteTelegramListBindings,
+  handleSiteTopicsList,
 } from '../generated/site/msw.gen.ts'
 import type { SiteContactResource } from '../generated/site/types.gen.ts'
 import { ContactChannelsPage } from '../pages/contacts/detail.tsx'
 import { Route as channelsRoute } from '../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
-import { NO_CONTACT_FIELDS, testId, TIMESTAMPS } from './payloads.ts'
+import { NO_CONTACT_FIELDS, page, testId, TIMESTAMPS } from './payloads.ts'
 import { renderWithRouter } from './renderWithRouter.tsx'
 import { routeMount } from './routeMount.ts'
 import { worker } from './worker.ts'
@@ -36,6 +37,8 @@ export function serveContactChannels(contact: SiteContactResource = ADA) {
     handleSiteContactsGet({ body: contact }),
     handleSiteTelegramListBindings({ body: [] }),
     handleSiteIntegrationsList({ body: [] }),
+    // The Topics the Record opt-out menu offers: the Workspace has none until a test says so.
+    handleSiteTopicsList({ body: page([]) }),
   )
 }
 

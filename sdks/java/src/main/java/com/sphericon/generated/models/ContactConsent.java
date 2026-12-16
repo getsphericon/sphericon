@@ -88,11 +88,20 @@ public class ContactConsent implements AdditionalDataHolder, BackedModel, Parsab
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("automations", (n) -> { this.setAutomations(n.getCollectionOfObjectValues(ConsentAutomation::createFromDiscriminatorValue)); });
         deserializerMap.put("broadcasts", (n) -> { this.setBroadcasts(n.getCollectionOfObjectValues(ConsentBroadcast::createFromDiscriminatorValue)); });
         deserializerMap.put("channels", (n) -> { this.setChannels(n.getCollectionOfObjectValues(ChannelConsent::createFromDiscriminatorValue)); });
+        deserializerMap.put("topics", (n) -> { this.setTopics(n.getCollectionOfObjectValues(ConsentTopic::createFromDiscriminatorValue)); });
         return deserializerMap;
+    }
+    /**
+     * Gets the topics property value. Every Topic a Sending source of the read names, by id, with the name it has now
+     * @return a {@link java.util.List<ConsentTopic>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<ConsentTopic> getTopics() {
+        return this.backingStore.get("topics");
     }
     /**
      * Serializes information the current object
@@ -103,6 +112,7 @@ public class ContactConsent implements AdditionalDataHolder, BackedModel, Parsab
         writer.writeCollectionOfObjectValues("automations", this.getAutomations());
         writer.writeCollectionOfObjectValues("broadcasts", this.getBroadcasts());
         writer.writeCollectionOfObjectValues("channels", this.getChannels());
+        writer.writeCollectionOfObjectValues("topics", this.getTopics());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -140,5 +150,12 @@ public class ContactConsent implements AdditionalDataHolder, BackedModel, Parsab
      */
     public void setChannels(@jakarta.annotation.Nullable final java.util.List<ChannelConsent> value) {
         this.backingStore.set("channels", value);
+    }
+    /**
+     * Sets the topics property value. Every Topic a Sending source of the read names, by id, with the name it has now
+     * @param value Value to set for the topics property.
+     */
+    public void setTopics(@jakarta.annotation.Nullable final java.util.List<ConsentTopic> value) {
+        this.backingStore.set("topics", value);
     }
 }

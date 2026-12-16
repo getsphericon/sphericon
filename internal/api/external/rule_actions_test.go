@@ -23,7 +23,7 @@ func applyTagAction(tag string) externalapi.RuleActionInput {
 }
 
 // applyTagOf is the Tag of a Rule's apply_tag Action as the API reads it.
-func applyTagOf(t *testing.T, a externalapi.RuleAction) string {
+func applyTagOf(t *testing.T, a *externalapi.RuleAction) string {
 	t.Helper()
 	tag, ok := a.OneOf.GetApplyTagAction()
 	require.True(t, ok, "an apply_tag Action, by its type")

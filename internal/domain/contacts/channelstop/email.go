@@ -22,7 +22,7 @@ import (
 // EmailStop is an opt-out of an email address from a sending source, with the ids of the link it
 // was made by for email.unsubscribed to carry: the Contact, the Broadcast and the Outbound message
 // the link names. An opt-out made by hand or brought by an import names the Contact whose address
-// it is, if any, and nothing else. The Automation email.unsubscribed names is the source's.
+// it is, if any, and nothing else. The Automation and the Topic email.unsubscribed names are the source's.
 type EmailStop struct {
 	// Destination is the address, parsed into its Email case.
 	Destination emailaddress.Address
@@ -94,9 +94,10 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 	}
 	st := d.stop
 	automationID, _ := st.Source.AutomationID()
+	topicID, _ := st.Source.TopicID()
 	return m.bus.PublishIn(ctx, s, &contactevents.EmailUnsubscribed{
 		WorkspaceID: s.WorkspaceID(), ContactID: st.ContactID,
-		Email: st.Destination.String(), BroadcastID: st.BroadcastID, SendingSource: st.Source.Kind(), AutomationID: automationID,
+		Email: st.Destination.String(), BroadcastID: st.BroadcastID, SendingSource: st.Source.Kind(), AutomationID: automationID, TopicID: topicID,
 		OutboundMessageID: st.OutboundMessageID, Via: st.Via, ObservedAt: st.At,
 	})
 }

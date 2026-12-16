@@ -150,13 +150,15 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		event.FieldEmailInComplaintRate,
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
 		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt)
-	// The Automation an opt-out names is exported inside its sendingSource, not as a field of its own.
+	// The Automation or the Topic an opt-out names is exported inside its sendingSource, not as a field of its own.
 	covered(reflect.TypeFor[externalapi.ContactExportUnsubscribe](), unsubscribe.Columns, "workspace_id", "contact_id", "updated_at",
-		unsubscribe.FieldAutomationID)
+		unsubscribe.FieldAutomationID, unsubscribe.FieldTopicID)
 	covered(reflect.TypeFor[externalapi.ContactExportSuppression](), suppression.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportConfirmation](), confirmation.Columns, "workspace_id", "contact_id", "updated_at")
 	covered(reflect.TypeFor[externalapi.ContactExportOutboundMessage](), outboundmessage.Columns,
 		"workspace_id", "contact_id", "updated_at", "idempotency_key", "broadcast_recipient_id", "automation_run_id", "automation_version_id", "integration_id", "app_origin",
+		// The Topic a message was sent for is exported inside its sendingSource, as the Automation is.
+		outboundmessage.FieldTopicID,
 		// The rendered subject (#899) is kept for the feeds only: #899 leaves the export as it was.
 		outboundmessage.FieldSubject,
 		// Since when and why a send waited (ADR 0178) is the pace of the Workspace's sending, nothing

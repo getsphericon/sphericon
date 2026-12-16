@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -33,7 +34,7 @@ func (env *TestEnv) UnsubscribeTokenOf(tb testing.TB, messageID int64) string {
 	require.NoError(tb, err)
 	var source sendingsource.Source
 	if msg.SendingSource != nil {
-		source, err = validation.SendingSourceOf(*msg.SendingSource, msg.AutomationID)
+		source, err = validation.SendingSourceOf(*msg.SendingSource, outboundmessages.SourceAutomationID(msg), outboundmessages.SourceTopicID(msg))
 		require.NoError(tb, err)
 	}
 	target := linktarget.UnsubscribeOf(msg.Channel, source, msg.Destination, msg.WorkspaceID, lo.FromPtr(msg.ContactID), lo.FromPtr(msg.BroadcastID), msg.ID)

@@ -22,13 +22,22 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The kind property
+        # What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
         def kind
           @backing_store.get("kind")
         end
 
         def kind=(value)
           @backing_store.set("kind", value)
+        end
+
+        # The Topic of a `topic` source; absent on every other kind
+        def topic_id
+          @backing_store.get("topicId")
+        end
+
+        def topic_id=(value)
+          @backing_store.set("topicId", value)
         end
 
         # Instantiates a new SendingSourceInput and sets the default values.
@@ -51,7 +60,8 @@ module Sphericon
         def get_field_deserializers
           {
             "automationId" => ->(n) { @backing_store.set("automationId", n.get_string_value) },
-            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SendingSourceKind)) }
+            "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SendingSourceKind)) },
+            "topicId" => ->(n) { @backing_store.set("topicId", n.get_string_value) }
           }
         end
 
@@ -63,6 +73,7 @@ module Sphericon
 
           writer.write_string_value("automationId", @backing_store.get("automationId"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
+          writer.write_string_value("topicId", @backing_store.get("topicId"))
         end
       end
     end

@@ -20981,7 +20981,7 @@
       },
       "CarriedSourceWebhookData": {
         "type": "object",
-        "required": ["kind", "automationId"],
+        "required": ["kind", "automationId", "topicId"],
         "properties": {
           "kind": {
             "$ref": "#/components/schemas/SendingSourceKind"
@@ -20996,6 +20996,17 @@
               }
             ],
             "description": "The Automation of an `automation` source; null on every other kind"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic of a `topic` source; null on every other kind"
           }
         },
         "description": "A Sending source whose Unsubscribe was carried"
@@ -21677,6 +21688,21 @@
         },
         "description": "The data of `contact.consent_superseded`"
       },
+      "ConsentTopic": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Topic"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          }
+        },
+        "description": "A Topic the consent read names, archived or not"
+      },
       "ContactAttribute": {
         "type": "string",
         "enum": [
@@ -21752,7 +21778,7 @@
       },
       "ContactConsent": {
         "type": "object",
-        "required": ["channels", "automations", "broadcasts"],
+        "required": ["channels", "automations", "broadcasts", "topics"],
         "properties": {
           "channels": {
             "type": "array",
@@ -21774,6 +21800,13 @@
               "$ref": "#/components/schemas/ConsentBroadcast"
             },
             "description": "Every Broadcast a message of the read names, by id"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentTopic"
+            },
+            "description": "Every Topic a Sending source of the read names, by id, with the name it has now"
           }
         },
         "description": "A Contact's consent on every Channel it has, or had, a Destination on",
@@ -21799,7 +21832,8 @@
               }
             ],
             "automations": [],
-            "broadcasts": []
+            "broadcasts": [],
+            "topics": []
           }
         ]
       },
@@ -24983,7 +25017,7 @@
           },
           "sendingSource": {
             "$ref": "#/components/schemas/SendingSourceInput",
-            "description": "The sending source to opt out of: `broadcasts`, an Automation of the Workspace, archived or not, or `everything` (leave entirely). Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel"
+            "description": "The sending source to opt out of: `broadcasts`, an Automation or a Topic of the Workspace, archived or not, or `everything` (leave entirely). On a Topic, `sendingSource` is `{ \"kind\": \"topic\", \"topicId\": \"…\" }`. Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel"
           }
         },
         "description": "Request body for recording an unsubscribe",
@@ -27108,7 +27142,7 @@
             "description": "How the person unsubscribed, on `email.unsubscribed`; null on every other event"
           }
         },
-        "description": "The data of `email.sent`, `email.opened`, `email.clicked` and `email.unsubscribed`"
+        "description": "The data of `email.sent`, `email.opened` and `email.clicked`, which `email.unsubscribed` extends"
       },
       "EmailOpenedWebhookEvent": {
         "type": "object",
@@ -27162,7 +27196,7 @@
       },
       "EmailResubscribedWebhookData": {
         "type": "object",
-        "required": ["contactId", "email", "source", "via", "observedAt"],
+        "required": ["contactId", "email", "source", "topicId", "via", "observedAt"],
         "properties": {
           "contactId": {
             "$ref": "#/components/schemas/EntityId"
@@ -27173,6 +27207,17 @@
           "source": {
             "$ref": "#/components/schemas/SendingSourceKind",
             "description": "The Sending source the address returned to"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic of a `topic` source; null on every other kind"
           },
           "via": {
             "type": "string",
@@ -27453,6 +27498,184 @@
         "description": "A Step that sends an email, as a request writes it",
         "additionalProperties": false
       },
+      "EmailUnsubscribedWebhookData": {
+        "type": "object",
+        "required": [
+          "observedAt",
+          "contactId",
+          "email",
+          "broadcastId",
+          "automationId",
+          "automationStep",
+          "outboundMessageId",
+          "providerMessageId",
+          "url",
+          "machine",
+          "surface",
+          "sendingSource",
+          "sendingDomain",
+          "captured",
+          "via",
+          "topicId"
+        ],
+        "properties": {
+          "observedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the provider or the tracker observed it; null when it was not observed apart from the event"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "email": {
+            "type": "string",
+            "description": "The address the email went to"
+          },
+          "broadcastId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Broadcast the email came from; null for any other email"
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation the email came from; null for any other email"
+          },
+          "automationStep": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WebhookAutomationStep"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation message's version and Step; null for any other email"
+          },
+          "outboundMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Message the event is about"
+          },
+          "providerMessageId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The provider's id of the message"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The link of a click; null for any other event"
+          },
+          "machine": {
+            "type": "boolean",
+            "description": "Whether software, not the person, opened or clicked"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The surface that sent the email"
+          },
+          "sendingSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SendingSourceKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The kind of the Sending source the email was sent under"
+          },
+          "sendingDomain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Sending domain the email was sent from"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Whether the email went to a sender that delivers nowhere outside (a Test inbox)"
+          },
+          "via": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptOutVia"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the person unsubscribed, on `email.unsubscribed`; null on every other event"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic of a `topic` Sending source; null on every other kind"
+          }
+        },
+        "description": "The data of `email.unsubscribed`: an email's data, which names the Topic when the address left one (ADR 0276). `sendingSource` is then `topic`, and `broadcastId` and `automationId` go on naming the message whose link was used, when there was one"
+      },
       "EmailUnsubscribedWebhookEvent": {
         "type": "object",
         "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
@@ -27497,7 +27720,7 @@
             "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
           },
           "data": {
-            "$ref": "#/components/schemas/EmailEngagementWebhookData",
+            "$ref": "#/components/schemas/EmailUnsubscribedWebhookData",
             "description": "What happened, shaped by `type`"
           }
         },
@@ -32549,7 +32772,7 @@
             "description": "What the Contact leaves"
           }
         },
-        "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.",
+        "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.",
         "additionalProperties": false
       },
       "RecordOptOutStep": {
@@ -34516,9 +34739,13 @@
           "automationId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The Automation of an `automation` source; absent on every other kind"
+          },
+          "topicId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Topic of a `topic` source; absent on every other kind"
           }
         },
-        "description": "A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id"
+        "description": "A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id"
       },
       "SendingSourceInput": {
         "type": "object",
@@ -34530,6 +34757,10 @@
           "automationId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The Automation of an `automation` source; absent on every other kind"
+          },
+          "topicId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Topic of a `topic` source; absent on every other kind"
           }
         },
         "description": "A Sending source a request names (ADR 0148)",
@@ -34537,7 +34768,8 @@
       },
       "SendingSourceKind": {
         "type": "string",
-        "enum": ["everything", "broadcasts", "automation"]
+        "enum": ["everything", "broadcasts", "automation", "topic"],
+        "description": "What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)"
       },
       "SendingWindow": {
         "type": "object",

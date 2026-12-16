@@ -45,6 +45,8 @@ export function StandingRefusals({
     broadcasts: () => t(($) => $.settings.privacy.optedOutOfBroadcasts),
     automation: (optOut) =>
       t(($) => $.settings.privacy.optedOutOfAutomation, { name: optOut.automationName ?? '-' }),
+    topic: (optOut) =>
+      t(($) => $.settings.privacy.optedOutOfTopic, { name: optOut.topicName ?? '-' }),
   }
 
   const rows: Row[] = [

@@ -447,14 +447,17 @@ func match(r ref, st store, channel channels.Channel, where ...func(sub *sql.Sel
 }
 
 // fromSource matches the opt-outs of the Sending source src: its kind, and the Automation of an
-// `automation` source or none of any other.
+// `automation` source, the Topic of a `topic` one, or none of any other.
 func fromSource(src sendingsource.Source) func(sub *sql.Selector) *sql.Predicate {
 	return func(sub *sql.Selector) *sql.Predicate {
 		kind := sql.EQ(sub.C(unsubscribe.FieldSendingSource), string(src.Kind()))
 		if id, ok := src.AutomationID(); ok {
-			return sql.And(kind, sql.EQ(sub.C(unsubscribe.FieldAutomationID), id))
+			return sql.And(kind, sql.EQ(sub.C(unsubscribe.FieldAutomationID), id), sql.IsNull(sub.C(unsubscribe.FieldTopicID)))
 		}
-		return sql.And(kind, sql.IsNull(sub.C(unsubscribe.FieldAutomationID)))
+		if id, ok := src.TopicID(); ok {
+			return sql.And(kind, sql.IsNull(sub.C(unsubscribe.FieldAutomationID)), sql.EQ(sub.C(unsubscribe.FieldTopicID), id))
+		}
+		return sql.And(kind, sql.IsNull(sub.C(unsubscribe.FieldAutomationID)), sql.IsNull(sub.C(unsubscribe.FieldTopicID)))
 	}
 }
 

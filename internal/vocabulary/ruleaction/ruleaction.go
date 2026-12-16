@@ -124,14 +124,14 @@ type OptOutMember struct {
 // Problem is what keeps an Unsubscribe from being recorded for the member, by the rules the API's
 // create of one has, for a Rule's Action and an Automation's Step alike (ADR 0277): the request
 // field it is about (`channel`, `sendingSource`) and why, in words; "" for none. A known Channel and
-// a Sending source are required, and SMS and Telegram take `everything` only. That an Automation it
+// a Sending source are required, and SMS and Telegram take `everything` only. That an Automation or a Topic it
 // names is the Workspace's is the caller's to check against the Workspace.
 func (m OptOutMember) Problem() (field, why string) {
 	if !m.Channel.Valid() {
 		return "channel", fmt.Sprintf("unknown channel %q", m.Channel)
 	}
 	if sendingsource.Required(m.SendingSource) != nil {
-		return "sendingSource", "name a Sending source: everything, broadcasts or an automation"
+		return "sendingSource", "name a Sending source: everything, broadcasts, an automation or a topic"
 	}
 	switch m.Channel {
 	case channels.SMS, channels.Telegram:

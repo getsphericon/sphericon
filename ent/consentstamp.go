@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -35,6 +36,8 @@ type ConsentStamp struct {
 	SendingSource sendingsource.Kind `json:"sending_source,omitempty"`
 	// AutomationID holds the value of the "automation_id" field.
 	AutomationID *int64 `json:"automation_id,omitempty"`
+	// TopicID holds the value of the "topic_id" field.
+	TopicID *int64 `json:"topic_id,omitempty"`
 	// OptOutOccurredAt holds the value of the "opt_out_occurred_at" field.
 	OptOutOccurredAt *time.Time `json:"opt_out_occurred_at,omitempty"`
 	// OptOutIntegrationID holds the value of the "opt_out_integration_id" field.
@@ -57,9 +60,11 @@ type ConsentStampEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Automation holds the value of the automation edge.
 	Automation *Automation `json:"automation,omitempty"`
+	// Topic holds the value of the topic edge.
+	Topic *Topic `json:"topic,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -84,12 +89,23 @@ func (e ConsentStampEdges) AutomationOrErr() (*Automation, error) {
 	return nil, &NotLoadedError{edge: "automation"}
 }
 
+// TopicOrErr returns the Topic value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ConsentStampEdges) TopicOrErr() (*Topic, error) {
+	if e.Topic != nil {
+		return e.Topic, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: topic.Label}
+	}
+	return nil, &NotLoadedError{edge: "topic"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*ConsentStamp) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case consentstamp.FieldID, consentstamp.FieldWorkspaceID, consentstamp.FieldAutomationID, consentstamp.FieldOptOutIntegrationID, consentstamp.FieldOptOutSequence:
+		case consentstamp.FieldID, consentstamp.FieldWorkspaceID, consentstamp.FieldAutomationID, consentstamp.FieldTopicID, consentstamp.FieldOptOutIntegrationID, consentstamp.FieldOptOutSequence:
 			values[i] = new(sql.NullInt64)
 		case consentstamp.FieldChannel, consentstamp.FieldDestination, consentstamp.FieldSendingSource:
 			values[i] = new(sql.NullString)
@@ -159,6 +175,13 @@ func (_m *ConsentStamp) assignValues(columns []string, values []any) error {
 				_m.AutomationID = new(int64)
 				*_m.AutomationID = value.Int64
 			}
+		case consentstamp.FieldTopicID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field topic_id", values[i])
+			} else if value.Valid {
+				_m.TopicID = new(int64)
+				*_m.TopicID = value.Int64
+			}
 		case consentstamp.FieldOptOutOccurredAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field opt_out_occurred_at", values[i])
@@ -217,6 +240,11 @@ func (_m *ConsentStamp) QueryAutomation() *AutomationQuery {
 	return NewConsentStampClient(_m.config).QueryAutomation(_m)
 }
 
+// QueryTopic queries the "topic" edge of the ConsentStamp entity.
+func (_m *ConsentStamp) QueryTopic() *TopicQuery {
+	return NewConsentStampClient(_m.config).QueryTopic(_m)
+}
+
 // Update returns a builder for updating this ConsentStamp.
 // Note that you need to call ConsentStamp.Unwrap() before calling this method if this ConsentStamp
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -260,6 +288,11 @@ func (_m *ConsentStamp) String() string {
 	builder.WriteString(", ")
 	if v := _m.AutomationID; v != nil {
 		builder.WriteString("automation_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.TopicID; v != nil {
+		builder.WriteString("topic_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

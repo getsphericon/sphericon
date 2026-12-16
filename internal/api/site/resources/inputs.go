@@ -404,11 +404,13 @@ type Inputs interface {
 	// The Contacts list's filter: the Channel states member by member (ChannelStateIn).
 	// goverter:map Country Countries
 	// goverter:map . States | listStatesIn
+	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
 	// The Contacts list's filter a CSV export's query carries: the list's own parameters, read as
 	// ContactsListFilter reads them.
 	// goverter:map Country Countries
 	// goverter:map . States | exportStatesIn
+	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
@@ -696,6 +698,11 @@ func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return (
 func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (*string)(o.Ptr()) }
 func nilCountryPtrIn(o siteapi.OptNilCountryCode) *string             { return (*string)(o.Ptr()) }
 func nilTimeZonePtrIn(o siteapi.OptNilTimeZoneName) *string           { return (*string)(o.Ptr()) }
+
+// leftTopicsIn is the Topics the Contacts list keeps the contacts that left, none for no narrowing.
+func leftTopicsIn(ids []siteapi.EntityId) []int64 {
+	return convert.Keys(ids)
+}
 
 // listStatesIn is the Channel states the Contacts list keeps on each Channel it names states of.
 func listStatesIn(c Inputs, p siteapi.SiteContactsListParams) map[channels.Channel][]eligibility.State {
@@ -1037,14 +1044,14 @@ func ruleSetFieldEditIn(a siteapi.SiteRuleActionEdit) ruleaction.SetFieldMember 
 func ruleOptOutIn(a siteapi.SiteRuleActionInput) ruleaction.OptOutMember {
 	return ruleaction.OptOutMember{
 		Channel:       optOutChannelIn(a.OptOutChannel.Or(siteapi.ChannelStateChannelEmail)),
-		SendingSource: optOutSourceIn(a.OptOutSourceKind.Or(siteapi.SendingSourceKindEverything), ruleAutomationIn(a.OptOutAutomationId)),
+		SendingSource: optOutSourceIn(a.OptOutSourceKind.Or(siteapi.SendingSourceKindEverything), ruleAutomationIn(a.OptOutAutomationId), ruleAutomationIn(a.OptOutTopicId)),
 	}
 }
 
 // ruleOptOutEditIn is ruleOptOutIn for an update, which gives every field: null names no Automation.
 func ruleOptOutEditIn(a siteapi.SiteRuleActionEdit) ruleaction.OptOutMember {
 	return ruleaction.OptOutMember{
-		Channel: optOutChannelIn(a.OptOutChannel), SendingSource: optOutSourceIn(a.OptOutSourceKind, ruleAutomationEditIn(a.OptOutAutomationId)),
+		Channel: optOutChannelIn(a.OptOutChannel), SendingSource: optOutSourceIn(a.OptOutSourceKind, ruleAutomationEditIn(a.OptOutAutomationId), ruleAutomationEditIn(a.OptOutTopicId)),
 	}
 }
 
@@ -1060,14 +1067,20 @@ func optOutChannelIn(c siteapi.ChannelStateChannel) channels.Channel {
 }
 
 // optOutSourceIn is the Sending source of a flat Action: its kind and, for `automation`, the
-// Automation; the zero Source, which names none, for an `automation` kind without one.
-func optOutSourceIn(kind siteapi.SendingSourceKind, automationID int64) sendingsource.Source {
+// Automation, for `topic`, the Topic; the zero Source, which names none, for a kind without the one
+// it needs.
+func optOutSourceIn(kind siteapi.SendingSourceKind, automationID, topicID int64) sendingsource.Source {
 	switch kind {
 	case siteapi.SendingSourceKindBroadcasts:
 		return sendingsource.Broadcasts()
 	case siteapi.SendingSourceKindAutomation:
 		if automationID > 0 {
 			return sendingsource.Automation(automationID)
+		}
+		return sendingsource.Source{}
+	case siteapi.SendingSourceKindTopic:
+		if topicID > 0 {
+			return sendingsource.Topic(topicID)
 		}
 		return sendingsource.Source{}
 	case siteapi.SendingSourceKindEverything:
@@ -1605,9 +1618,9 @@ func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Fie
 }
 
 // requiredSendingSourceIn is the Sending source a request must name: its kind and, for an
-// Automation, its id; sendingsource.Of refuses a kind and an id that do not go together.
+// Automation or a Topic, its id; sendingsource.Of refuses a kind and an id that do not go together.
 func requiredSendingSourceIn(c Inputs, v siteapi.SendingSourceInput) (sendingsource.Source, error) {
-	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId), entityIDPtrIn(v.TopicId))
 }
 
 // reportVersionIn is the version number a report names, nil for the live version.

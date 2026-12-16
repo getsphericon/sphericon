@@ -35,6 +35,7 @@ const event = (
   tag: null,
   customField: null,
   automation: null,
+  topic: null,
   broadcast: null,
   action,
   properties,

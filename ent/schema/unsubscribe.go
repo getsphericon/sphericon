@@ -25,7 +25,8 @@ const UnsubscribeSourceIndex = "unsubscribes_ws_channel_dest_source"
 //
 // The sending source (sendingsource.Source) is automatic, never hand-authored — it IS the sender:
 // `broadcasts` (shared by every broadcast), `automation` with the Automation's id (one per
-// automation), and the reserved `everything` scope (the deliberate "leave entirely" opt-out). A per-source unsubscribe never silently loses the whole
+// automation), `topic` with the Topic's id (the subject several senders share, ADR 0276), and the
+// reserved `everything` scope (the deliberate "leave entirely" opt-out). A per-source unsubscribe never silently loses the whole
 // contact. Distinct from Suppression: an unsubscribe is per-source and
 // toggleable, where Suppression is global and a compliance ratchet.
 type Unsubscribe struct {
@@ -54,14 +55,20 @@ func (Unsubscribe) Fields() []ent.Field {
 		// Contact whose phone it was is erased (ADR 0021).
 		field.String("destination").
 			NotEmpty(),
-		// The kind of the sending source the destination opted out of: `broadcasts`, `automation`, or
-		// the reserved `everything`; an `automation` source names its Automation in automation_id,
-		// and no other kind does (sendingsource.Of, the one way a row is read back).
+		// The kind of the sending source the destination opted out of: `broadcasts`, `automation`,
+		// `topic`, or the reserved `everything`; an `automation` source names its Automation in
+		// automation_id and a `topic` source its Topic in topic_id, and no other kind names either
+		// (sendingsource.Of, the one way a row is read back).
 		field.Enum("sending_source").
 			GoType(sendingsource.Kind("")),
 		// The Automation of an `automation` sending source; nil on every other kind. Automations
 		// are archived, never deleted (ADR 0100), so the reference outlives nothing.
 		field.Int64("automation_id").
+			Optional().
+			Nillable(),
+		// The Topic of a `topic` sending source; nil on every other kind. Topics are archived, never
+		// deleted (ADR 0276), so the reference outlives nothing.
+		field.Int64("topic_id").
 			Optional().
 			Nillable(),
 		// How the person stopped, on every Channel: a STOP keyword (or `/stop`), a message's
@@ -92,6 +99,8 @@ func (Unsubscribe) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.SetNull)),
 		edge.To("automation", Automation.Type).Field("automation_id").Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
+		edge.To("topic", Topic.Type).Field("topic_id").Unique().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }
 
@@ -103,8 +112,8 @@ func (Unsubscribe) Indexes() []ent.Index {
 		// lets the unsubscribe link upsert idempotently. Its leading columns also
 		// serve the layered eligibility check and display by (channel, destination).
 		// Its NULLs count as one value (NULLS NOT DISTINCT): every source but an Automation's
-		// has no automation_id.
-		index.Fields("workspace_id", "channel", "destination", "sending_source", "automation_id").
+		// has no automation_id, and every one but a Topic's no topic_id.
+		index.Fields("workspace_id", "channel", "destination", "sending_source", "automation_id", "topic_id").
 			Unique().
 			Annotations(entsql.IndexNullsNotDistinct()).
 			StorageKey(UnsubscribeSourceIndex),
@@ -115,5 +124,8 @@ func (Unsubscribe) Indexes() []ent.Index {
 		// The Automation foreign key's index.
 		index.Fields("workspace_id", "automation_id").
 			StorageKey("unsubscribes_workspace_id_automation_id"),
+		// The Topic foreign key's index.
+		index.Fields("workspace_id", "topic_id").
+			StorageKey("unsubscribes_workspace_id_topic_id"),
 	}
 }

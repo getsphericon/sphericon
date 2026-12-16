@@ -521,15 +521,15 @@ func init() {
 	// capturedmessage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	capturedmessage.UpdateDefaultUpdatedAt = capturedmessageDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// capturedmessageDescRecipient is the schema descriptor for recipient field.
-	capturedmessageDescRecipient := capturedmessageFields[6].Descriptor()
+	capturedmessageDescRecipient := capturedmessageFields[7].Descriptor()
 	// capturedmessage.RecipientValidator is a validator for the "recipient" field. It is called by the builders before save.
 	capturedmessage.RecipientValidator = capturedmessageDescRecipient.Validators[0].(func(string) error)
 	// capturedmessageDescFromEmail is the schema descriptor for from_email field.
-	capturedmessageDescFromEmail := capturedmessageFields[7].Descriptor()
+	capturedmessageDescFromEmail := capturedmessageFields[8].Descriptor()
 	// capturedmessage.FromEmailValidator is a validator for the "from_email" field. It is called by the builders before save.
 	capturedmessage.FromEmailValidator = capturedmessageDescFromEmail.Validators[0].(func(string) error)
 	// capturedmessageDescFromUnverified is the schema descriptor for from_unverified field.
-	capturedmessageDescFromUnverified := capturedmessageFields[14].Descriptor()
+	capturedmessageDescFromUnverified := capturedmessageFields[15].Descriptor()
 	// capturedmessage.DefaultFromUnverified holds the default value on creation for the from_unverified field.
 	capturedmessage.DefaultFromUnverified = capturedmessageDescFromUnverified.Default.(bool)
 	confirmationMixin := schema.Confirmation{}.Mixin()

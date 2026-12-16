@@ -111,7 +111,22 @@ class ContactConsent implements AdditionalDataHolder, BackedModel, Parsable
             'automations' => fn(ParseNode $n) => $o->setAutomations($n->getCollectionOfObjectValues([ConsentAutomation::class, 'createFromDiscriminatorValue'])),
             'broadcasts' => fn(ParseNode $n) => $o->setBroadcasts($n->getCollectionOfObjectValues([ConsentBroadcast::class, 'createFromDiscriminatorValue'])),
             'channels' => fn(ParseNode $n) => $o->setChannels($n->getCollectionOfObjectValues([ChannelConsent::class, 'createFromDiscriminatorValue'])),
+            'topics' => fn(ParseNode $n) => $o->setTopics($n->getCollectionOfObjectValues([ConsentTopic::class, 'createFromDiscriminatorValue'])),
         ];
+    }
+
+    /**
+     * Gets the topics property value. Every Topic a Sending source of the read names, by id, with the name it has now
+     * @return array<ConsentTopic>|null
+    */
+    public function getTopics(): ?array {
+        $val = $this->getBackingStore()->get('topics');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, ConsentTopic::class);
+            /** @var array<ConsentTopic>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'topics'");
     }
 
     /**
@@ -122,6 +137,7 @@ class ContactConsent implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('automations', $this->getAutomations());
         $writer->writeCollectionOfObjectValues('broadcasts', $this->getBroadcasts());
         $writer->writeCollectionOfObjectValues('channels', $this->getChannels());
+        $writer->writeCollectionOfObjectValues('topics', $this->getTopics());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -163,6 +179,14 @@ class ContactConsent implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setChannels(?array $value): void {
         $this->getBackingStore()->set('channels', $value);
+    }
+
+    /**
+     * Sets the topics property value. Every Topic a Sending source of the read names, by id, with the name it has now
+     * @param array<ConsentTopic>|null $value Value to set for the topics property.
+    */
+    public function setTopics(?array $value): void {
+        $this->getBackingStore()->set('topics', $value);
     }
 
 }

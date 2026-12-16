@@ -161,6 +161,15 @@ model ConsentAutomation {
   name: string;
 }
 
+/** A Topic the consent read names, archived or not */
+model ConsentTopic {
+  /** The Topic */
+  id: EntityId;
+
+  /** Its name */
+  name: string;
+}
+
 /** A Broadcast the consent read names, archived or not */
 model ConsentBroadcast {
   /** The Broadcast */
@@ -196,6 +205,7 @@ model ConsentBroadcast {
   ],
   automations: #[],
   broadcasts: #[],
+  topics: #[],
 })
 model ContactConsent {
   /** One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history */
@@ -206,4 +216,7 @@ model ContactConsent {
 
   /** Every Broadcast a message of the read names, by id */
   broadcasts: ConsentBroadcast[];
+
+  /** Every Topic a Sending source of the read names, by id, with the name it has now */
+  topics: ConsentTopic[];
 }

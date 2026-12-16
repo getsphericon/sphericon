@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
@@ -607,8 +608,8 @@ func checkOptOut(i int, a ruleaction.OptOutMember) error {
 	return nil
 }
 
-// requireOptOutSources refuses a Record opt-out whose Sending source is an Automation the Workspace
-// does not have, naming it (UnknownOptOutAutomation).
+// requireOptOutSources refuses a Record opt-out whose Sending source is an Automation or a Topic the
+// Workspace does not have, naming it (UnknownOptOutAutomation).
 func (m *Module) requireOptOutSources(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
 	sources := lo.Map(actions, func(a ruleaction.Action, _ int) sendingsource.Source {
 		if a.Type != ruleaction.RecordOptOut {
@@ -620,34 +621,50 @@ func (m *Module) requireOptOutSources(ctx context.Context, s *ent.Scoped, action
 	if err != nil || unknown == nil {
 		return err
 	}
-	return refuseAction(unknown.Index, "sendingSource", fmt.Sprintf("automation %d not found", unknown.AutomationID))
+	return refuseAction(unknown.Index, "sendingSource", unknown.Reason())
 }
 
-// UnknownSource is a Sending source that names an Automation the Workspace does not have: the
-// source's index among those checked and the Automation's id.
+// UnknownSource is a Sending source that names an Automation or a Topic the Workspace does not have:
+// the source's index among those checked and the id of the Automation or of the Topic.
 type UnknownSource struct {
 	Index        int
 	AutomationID int64
+	TopicID      int64
 }
 
-// UnknownOptOutAutomation finds the first of the Sending sources that is an Automation the Workspace
-// does not have, nil when there is none. One archived is still a
-// source to leave, as the API's create of an Unsubscribe has it. It is the one check of a Record
-// opt-out's source against the Workspace, a Rule's Action and an Automation's Step alike.
-func (m *Module) UnknownOptOutAutomation(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (*UnknownSource, error) {
-	named := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) {
-		return src.AutomationID()
-	})
-	if len(named) == 0 {
-		return nil, nil
+// Reason says which record the Workspace does not have.
+func (u UnknownSource) Reason() string {
+	if u.TopicID != 0 {
+		return fmt.Sprintf("topic %d not found", u.TopicID)
 	}
-	found, err := s.Automation().Query().Where(automation.IDIn(lo.Uniq(named)...)).IDs(ctx)
-	if err != nil {
-		return nil, err
+	return fmt.Sprintf("automation %d not found", u.AutomationID)
+}
+
+// UnknownOptOutAutomation finds the first of the Sending sources that is an Automation or a Topic the
+// Workspace does not have, nil when there is none. One archived is still a source to leave, as the
+// API's create of an Unsubscribe has it. It is the one check of a Record opt-out's source against
+// the Workspace, a Rule's Action and an Automation's Step alike.
+func (m *Module) UnknownOptOutAutomation(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (*UnknownSource, error) {
+	automationIDs := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) { return src.AutomationID() })
+	topicIDs := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) { return src.TopicID() })
+	var foundAutomations, foundTopics []int64
+	var err error
+	if len(automationIDs) > 0 {
+		if foundAutomations, err = s.Automation().Query().Where(automation.IDIn(lo.Uniq(automationIDs)...)).IDs(ctx); err != nil {
+			return nil, err
+		}
+	}
+	if len(topicIDs) > 0 {
+		if foundTopics, err = s.Topic().QueryWithArchived().Where(topic.IDIn(lo.Uniq(topicIDs)...)).IDs(ctx); err != nil {
+			return nil, err
+		}
 	}
 	for i, src := range sources {
-		if id, isAutomation := src.AutomationID(); isAutomation && !slices.Contains(found, id) {
+		if id, isAutomation := src.AutomationID(); isAutomation && !slices.Contains(foundAutomations, id) {
 			return &UnknownSource{Index: i, AutomationID: id}, nil
+		}
+		if id, isTopic := src.TopicID(); isTopic && !slices.Contains(foundTopics, id) {
+			return &UnknownSource{Index: i, TopicID: id}, nil
 		}
 	}
 	return nil, nil
