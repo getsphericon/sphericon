@@ -55,13 +55,38 @@ model StaffWorkspaceResource {
   /** Exempt from the abuse detector (set by a Staff member) */
   exempt: boolean;
 
-  /** The owners were warned and the Workspace has not left the warning tier since */
+  /** The owners were warned of the deliverability warning (ADR 0273) and the Workspace has not left it since */
   warned: boolean;
+
+  /** The signs of trouble the Workspace shows now, each with when it last occurred (ADR 0273): one
+   * entry per reason, newest first. Empty for a Workspace that shows none, or one the list does not
+   * surface (exempt, suspended, deleted). Computed from what is recorded; nothing is stored. */
+  reasons: StaffWorkspaceReason[];
+}
+
+/** A sign of trouble at any volume, for 7 days after it last occurred (ADR 0273) */
+enum StaffWorkspaceReasonKind {
+  /** A Broadcast was held for its bounces (ADR 0269), also when it has been continued or cancelled since */
+  bounceHeld,
+
+  /** A Mailbox provider rejects a Sending domain's mail, by the limits of the Needs attention item (ADR 0267) */
+  senderRejections,
+
+  /** A Sending domain sent more than 1,000 messages in 24 hours and more than twice its busiest day of the 90 before (ADR 0272) */
+  volumeJump,
+}
+
+/** One reason a Workspace is worth a look, and when it last occurred */
+model StaffWorkspaceReason {
+  kind: StaffWorkspaceReasonKind;
+
+  /** When it last occurred */
+  at: Timestamp;
 }
 
 /** A Workspace's standing with the abuse detector (ADR 0026) */
 model StaffAbuse {
-  /** Exempt from the detector: neither warned nor frozen automatically */
+  /** Exempt from the detector: neither warned of its rates nor frozen automatically */
   exempt: boolean;
 
   /** When a Staff member last lifted a suspension; the detector counts only Events after it */
@@ -73,7 +98,7 @@ model StaffAbuse {
   /** When the owners were last told of a suspension */
   freezeNotifiedAt: Timestamp | null;
 
-  /** Present while the Workspace is in the warning tier, computed now */
+  /** The first Sending domain over a limit of the deliverability warning, computed now; null when none is */
   warning: AbuseWarning | null;
 }
 
@@ -193,7 +218,7 @@ model StaffSendCapInput {
 
 /** Which Workspaces the list surfaces for review */
 enum StaffWorkspaceReview {
-  /** The owners were warned and are still in the warning tier */
+  /** The owners were warned of the deliverability warning and the Workspace is still in it */
   warned,
 
   /** Suspended by the abuse detector (actor `system`) */
@@ -201,6 +226,15 @@ enum StaffWorkspaceReview {
 
   /** In the deletion window or erased (ADR 0043); the default list hides them */
   deleted,
+
+  /** A Broadcast was held for its bounces in the last 7 days (ADR 0273) */
+  bounceHeld,
+
+  /** A Mailbox provider rejected a Sending domain's mail over the Needs attention item's limits in the last 7 days (ADR 0273) */
+  senderRejections,
+
+  /** A Sending domain's volume jumped in the last 7 days (ADR 0273) */
+  volumeJump,
 }
 
 /** Search filter of the Workspace list */

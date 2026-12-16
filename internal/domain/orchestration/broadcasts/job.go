@@ -17,7 +17,8 @@ const inProgressRetryDelay = 30 * time.Second
 
 // RunQueued runs a queued plan job: the delivery sequence of a Broadcast that was claimed for the
 // job (Send or Schedule). Its plan may not claim a draft, so a Broadcast unscheduled since the job
-// was queued stays one. A delayed job whose schedule was superseded, and a stale job, whose
+// was queued stays one. A wake of a Continue (args.Resume) plans nothing: it schedules the sends of the
+// Recipients the Broadcast has. A delayed job whose schedule was superseded, and a stale job, whose
 // Broadcast is past its plan or back in draft, are done with nothing planned.
 func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) jobrun.Outcome {
 	c := change{trigger: triggerResume}
@@ -26,7 +27,12 @@ func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) 
 		at := args.ScheduledAt.Truncate(time.Microsecond)
 		c.scheduledAt = &at
 	}
-	err := d.run(ctx, s, args.BroadcastID, c)
+	var err error
+	if args.Resume {
+		err = d.resume(ctx, s, args.BroadcastID)
+	} else {
+		err = d.run(ctx, s, args.BroadcastID, c)
+	}
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return jobrun.Outcome{} // stale: unscheduled, sent or failed since the job was queued
 	}

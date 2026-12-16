@@ -1010,11 +1010,11 @@
       "AbuseMetric": {
         "type": "string",
         "enum": ["complaint", "bounce"],
-        "description": "The metric of a Sending domain that is over a warning limit of the abuse detector"
+        "description": "The metric of a Sending domain that is over a limit of the deliverability warning"
       },
       "AbuseWarning": {
         "type": "object",
-        "required": ["domain", "metric", "rate"],
+        "required": ["domain", "metric", "rate", "count", "total"],
         "properties": {
           "domain": {
             "type": "string",
@@ -1028,9 +1028,41 @@
             "type": "number",
             "format": "double",
             "description": "The rate, 0–1"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The hard bounces, or the complaints, behind the rate"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "What the rate is over: the messages sent, or the deliveries to the Mailbox providers that\nreport complaints"
           }
         },
-        "description": "A Sending domain in the warning tier of the abuse detector (ADR 0026): its rate is\nover the warning limit but under the freeze limit. Computed live from the trailing\n24 hours since any clearance, never stored."
+        "description": "A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard\nbounces that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined,\nover the last 7 days. Computed live, never stored."
+      },
+      "AttentionBounces": {
+        "type": "object",
+        "required": ["hardBounces", "sent", "left"],
+        "properties": {
+          "hardBounces": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Broadcast's messages that bounced hard"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The messages the Broadcast has sent"
+          },
+          "left": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Recipients not sent to yet"
+          }
+        },
+        "description": "The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read"
       },
       "AuditAction": {
         "type": "string",
@@ -1660,7 +1692,7 @@
         "properties": {
           "exempt": {
             "type": "boolean",
-            "description": "Exempt from the detector: neither warned nor frozen automatically"
+            "description": "Exempt from the detector: neither warned of its rates nor frozen automatically"
           },
           "clearedAt": {
             "anyOf": [
@@ -1704,7 +1736,7 @@
                 "type": "null"
               }
             ],
-            "description": "Present while the Workspace is in the warning tier, computed now"
+            "description": "The first Sending domain over a limit of the deliverability warning, computed now; null when none is"
           }
         },
         "description": "A Workspace's standing with the abuse detector (ADR 0026)"
@@ -2406,6 +2438,7 @@
           "suspension",
           "exempt",
           "warned",
+          "reasons",
           "holds",
           "deliverability",
           "abuse"
@@ -2461,7 +2494,14 @@
           },
           "warned": {
             "type": "boolean",
-            "description": "The owners were warned and the Workspace has not left the warning tier since"
+            "description": "The owners were warned of the deliverability warning (ADR 0273) and the Workspace has not left it since"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffWorkspaceReason"
+            },
+            "description": "The signs of trouble the Workspace shows now, each with when it last occurred (ADR 0273): one\nentry per reason, newest first. Empty for a Workspace that shows none, or one the list does not\nsurface (exempt, suspended, deleted). Computed from what is recorded; nothing is stored."
           },
           "holds": {
             "type": "array",
@@ -2483,6 +2523,25 @@
         },
         "description": "A Workspace with its deliverability and active holds, as the detail page shows it"
       },
+      "StaffWorkspaceReason": {
+        "type": "object",
+        "required": ["kind", "at"],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/StaffWorkspaceReasonKind"
+          },
+          "at": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When it last occurred"
+          }
+        },
+        "description": "One reason a Workspace is worth a look, and when it last occurred"
+      },
+      "StaffWorkspaceReasonKind": {
+        "type": "string",
+        "enum": ["bounceHeld", "senderRejections", "volumeJump"],
+        "description": "A sign of trouble at any volume, for 7 days after it last occurred (ADR 0273)"
+      },
       "StaffWorkspaceResource": {
         "type": "object",
         "required": [
@@ -2493,7 +2552,8 @@
           "erasedAt",
           "suspension",
           "exempt",
-          "warned"
+          "warned",
+          "reasons"
         ],
         "properties": {
           "id": {
@@ -2546,14 +2606,28 @@
           },
           "warned": {
             "type": "boolean",
-            "description": "The owners were warned and the Workspace has not left the warning tier since"
+            "description": "The owners were warned of the deliverability warning (ADR 0273) and the Workspace has not left it since"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffWorkspaceReason"
+            },
+            "description": "The signs of trouble the Workspace shows now, each with when it last occurred (ADR 0273): one\nentry per reason, newest first. Empty for a Workspace that shows none, or one the list does not\nsurface (exempt, suspended, deleted). Computed from what is recorded; nothing is stored."
           }
         },
         "description": "A Workspace as the Staff console sees it: metadata only, never Contacts,\ncontent or Events (ADR 0026)."
       },
       "StaffWorkspaceReview": {
         "type": "string",
-        "enum": ["warned", "systemFrozen", "deleted"],
+        "enum": [
+          "warned",
+          "systemFrozen",
+          "deleted",
+          "bounceHeld",
+          "senderRejections",
+          "volumeJump"
+        ],
         "description": "Which Workspaces the list surfaces for review"
       },
       "TimeZoneName": {

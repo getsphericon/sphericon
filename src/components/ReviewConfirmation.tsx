@@ -8,8 +8,9 @@ import { QueryBoundary } from './QueryBoundary.tsx'
 // Schedule or Send now, an Automation's or a Rule's Publish. It shows what confirming does, what the
 // move reaches (`summary`: a Broadcast's recipients), the review (`review`, a component that reads
 // it and renders ReviewBlock) under a boundary of its own, then whatever else warns (`children`: the
-// Content checks, ADR 0188). Nothing in it blocks: confirm and Cancel stay outside every boundary,
-// so a slow or failed read never holds the confirm button back.
+// Content checks, ADR 0188). A slow or failed read never holds the confirm button back: confirm and
+// Cancel stay outside every boundary. Only a move the review says would be refused (`confirmDisabled`,
+// ADR 0272) is not offered.
 export function ReviewConfirmation({
   consequence,
   summary,
@@ -17,6 +18,7 @@ export function ReviewConfirmation({
   children,
   confirmLabel,
   pending = false,
+  confirmDisabled = false,
   onConfirm,
   onCancel,
 }: {
@@ -27,6 +29,8 @@ export function ReviewConfirmation({
   confirmLabel: string
   // The move is under way: the confirm button waits, so it is not made twice.
   pending?: boolean
+  // The move would be refused as it is (a Broadcast's review lists why): confirm is not offered.
+  confirmDisabled?: boolean
   onConfirm: () => void
   onCancel: () => void
 }) {
@@ -43,7 +47,7 @@ export function ReviewConfirmation({
         <Button variant="default" onClick={onCancel}>
           {t(($) => $.actions.cancel)}
         </Button>
-        <Button loading={pending} onClick={onConfirm}>
+        <Button loading={pending} disabled={confirmDisabled} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </Group>

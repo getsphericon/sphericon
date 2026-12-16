@@ -2,53 +2,55 @@ package broadcasts
 
 import (
 	"context"
+	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
 )
 
-// Review is what a Schedule or a Send of a Broadcast would approve (ADR 0132): every author of a
-// change to it since it was last scheduled or sent, earliest first, the hosts its messages reach
-// with the new ones marked, the revision that was read on, and who decided who receives it: the
-// author of its Segment with the latest write, nil when it goes to every Contact or nobody wrote
-// the Segment. Neither Schedule nor Send needs it read, but it refuses what they would refuse for
-// the audience, the From and the text: a draft whose audience is not chosen has no review
-// (ErrAudienceNotChosen), nor has an email Broadcast whose From is on no verified Sending domain
-// (ErrFromNotVerified, ADR 0233), nor one whose text its Channel cannot send (ErrTextBlank,
-// ErrTextTooLong).
+// Review is what a Schedule or a Send of a Broadcast would approve and answer (ADR 0132, ADR 0272):
+// every author of a change to it since it was last scheduled or sent, earliest first, the hosts its
+// messages reach with the new ones marked, the revision that was read on, who decided who receives
+// it (the author of its Segment with the latest write, nil when it goes to every Contact or nobody
+// wrote the Segment), the Recipients it would take now (nil while its audience is not chosen or
+// cannot be counted), every refusal Schedule would answer it with, all at once, and what it warns of:
+// the Content checks, the Send cap and a jump in volume, none of which blocks. Neither Schedule
+// nor Send needs it read, and a Broadcast that cannot be sent is still reviewed.
 type Review struct {
 	Revision      int64
 	Authors       []ent.AuthorRecord
 	SegmentAuthor *ent.AuthorRecord
 	Hosts         []knownhosts.Reviewed
+	Recipients    *int
+	Refusals      []Refusal
+	// Warnings are what the Broadcast would go out with that deserves a look and blocks nothing.
+	Warnings []Warning
 }
 
-// Review reads the review of the Broadcast id; ErrNotFound for an unknown id, and
-// ErrAudienceNotChosen for a draft with no Segment, ErrFromNotVerified for a From on no verified
-// Sending domain, ErrTextBlank or ErrTextTooLong for a text its Channel cannot send. The Broadcast is read
-// before its authors, so a write that commits in between can only add an author the revision does
-// not hold yet, never hide one it does.
+// Refusal is one reason Schedule would refuse a Broadcast: the refusal itself, which the surface
+// words, codes and places on its field as it does the answer of Schedule.
+type Refusal struct{ Err error }
+
+// Review reads the review of the Broadcast id; ErrNotFound for an unknown id, and no other refusal:
+// what Schedule would refuse the Broadcast for is listed in Refusals. The Broadcast is read before
+// its authors, so a write that commits in between can only add an author the revision does not hold
+// yet, never hide one it does.
 func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
 	b, err := m.Get(ctx, s, id)
 	if err != nil {
 		return Review{}, err
 	}
-	// The review is what Send and Schedule are confirmed on: a draft they would refuse for its
-	// audience is refused here, before the confirmation opens (ADR 0203).
-	if b.SegmentID == nil {
-		return Review{}, ErrAudienceNotChosen
-	}
-	// The From is refused with the review too, so the console learns it before the confirmation
-	// opens and places it on the From field (ADR 0233).
-	if err := m.requireVerifiedFrom(ctx, s, b); err != nil {
+	refusals, recipients, err := m.refusalsAndCount(ctx, s, b)
+	if err != nil {
 		return Review{}, err
 	}
-	// So is a text its Channel cannot send, placed on the text input (ADR 0203).
-	if err := checkWritten(b); err != nil {
+	warnings, err := m.warningsOf(ctx, s, b, recipients)
+	if err != nil {
 		return Review{}, err
 	}
 	authors, err := s.BroadcastAuthor().Unapproved(ctx, id)
@@ -67,7 +69,55 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, e
 	if err != nil {
 		return Review{}, err
 	}
-	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, Hosts: hosts}, nil
+	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, Hosts: hosts, Recipients: recipients, Refusals: refusals, Warnings: warnings}, nil
+}
+
+// refusalsAndCount gathers what Schedule would stop at: the rules it and Send ask, each deciding its
+// own refusal (keptAudience, armingRules), and the Recipients Schedule would answer. A rule that
+// fails for any reason but a refusal is the review's error.
+func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]Refusal, *int, error) {
+	var refusals []Refusal
+	refuse := func(err error) error {
+		if err == nil {
+			return nil
+		}
+		if !validation.IsRefusal(err) {
+			return err
+		}
+		refusals = append(refusals, Refusal{Err: err})
+		return nil
+	}
+	// A Broadcast past draft holds the copy of the Condition it was armed with; a draft is counted on
+	// its Segment's, the one Schedule would copy.
+	counted := *b
+	var recipients *int
+	if b.Condition == nil {
+		seg, err := keptAudience(ctx, s, b)
+		if err := refuse(err); err != nil {
+			return nil, nil, err
+		}
+		if seg != nil {
+			counted.Condition = &seg.Condition
+		}
+	}
+	if counted.Condition != nil {
+		n, err := m.AudienceSize(ctx, s, &counted)
+		if errors.Is(err, ErrNoAudience) {
+			err = ErrAudienceUncountable.With(err.Error())
+		}
+		if err := refuse(err); err != nil {
+			return nil, nil, err
+		}
+		if err == nil {
+			recipients = &n
+		}
+	}
+	for _, check := range m.armingRules(ctx, s, b) {
+		if err := refuse(check()); err != nil {
+			return nil, nil, err
+		}
+	}
+	return refusals, recipients, nil
 }
 
 // lastSegmentAuthor is the author of the Segment id with the latest write: nil without a Segment

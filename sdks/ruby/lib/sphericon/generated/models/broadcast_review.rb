@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none.
+      # What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
       class BroadcastReview
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -41,6 +41,24 @@ module Sphericon
           @backing_store.set("hosts", value)
         end
 
+        # The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted
+        def recipients
+          @backing_store.get("recipients")
+        end
+
+        def recipients=(value)
+          @backing_store.set("recipients", value)
+        end
+
+        # Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready
+        def refusals
+          @backing_store.get("refusals")
+        end
+
+        def refusals=(value)
+          @backing_store.set("refusals", value)
+        end
+
         # The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve
         def revision
           @backing_store.get("revision")
@@ -57,6 +75,15 @@ module Sphericon
 
         def segment_author=(value)
           @backing_store.set("segmentAuthor", value)
+        end
+
+        # Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
+        def warnings
+          @backing_store.get("warnings")
+        end
+
+        def warnings=(value)
+          @backing_store.set("warnings", value)
         end
 
         # Instantiates a new BroadcastReview and sets the default values.
@@ -81,8 +108,11 @@ module Sphericon
           {
             "authors" => ->(n) { @backing_store.set("authors", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::Author.create_from_discriminator_value(pn) })) },
             "hosts" => ->(n) { @backing_store.set("hosts", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ReviewHost.create_from_discriminator_value(pn) })) },
+            "recipients" => ->(n) { @backing_store.set("recipients", n.get_number_value) },
+            "refusals" => ->(n) { @backing_store.set("refusals", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ReviewRefusal.create_from_discriminator_value(pn) })) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
-            "segmentAuthor" => ->(n) { @backing_store.set("segmentAuthor", n.get_object_value(->(pn) { Sphericon::Generated::Models::Author.create_from_discriminator_value(pn) })) }
+            "segmentAuthor" => ->(n) { @backing_store.set("segmentAuthor", n.get_object_value(->(pn) { Sphericon::Generated::Models::Author.create_from_discriminator_value(pn) })) },
+            "warnings" => ->(n) { @backing_store.set("warnings", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ReviewWarning.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -94,8 +124,11 @@ module Sphericon
 
           writer.write_collection_of_object_values("authors", @backing_store.get("authors"))
           writer.write_collection_of_object_values("hosts", @backing_store.get("hosts"))
+          writer.write_number_value("recipients", @backing_store.get("recipients"))
+          writer.write_collection_of_object_values("refusals", @backing_store.get("refusals"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_object_value("segmentAuthor", @backing_store.get("segmentAuthor"))
+          writer.write_collection_of_object_values("warnings", @backing_store.get("warnings"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

@@ -4971,3 +4971,33 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# Bounced: sending email Broadcasts whose sent messages bounce, for the hold for bounces (ADR 0269;
+# broadcasts bounce_hold_test).
+- id: 903500 # fixture: Bounced
+  revision: 1
+  name: Bounced
+  collect_key: omck_test_bounced_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Surge: a Workspace whose email audiences are the size the volume warning's limits are tested at
+# (ADR 0272; the review warnings test): a Sending domain with a busiest day and one without.
+- id: 903800 # fixture: Surge
+  revision: 1
+  name: Surge
+  collect_key: omck_test_surge_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

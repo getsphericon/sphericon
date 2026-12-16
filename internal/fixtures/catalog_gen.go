@@ -195,6 +195,12 @@ const (
 	AutomationBirthdayGreetingName = "Birthday greeting"
 	// AutomationBirthdayGreetingVersionID is from fixtures/automation_versions.
 	AutomationBirthdayGreetingVersionID = 1713
+	// AutomationBouncedDemoID is from fixtures/automations.
+	AutomationBouncedDemoID = 903500
+	// AutomationBouncedDemoName is from fixtures/automations.
+	AutomationBouncedDemoName = "Bounced demo"
+	// AutomationBouncedDemoVersionID is from fixtures/automation_versions.
+	AutomationBouncedDemoVersionID = 903500
 	// AutomationBrokenOptOutID is from fixtures/automations.
 	AutomationBrokenOptOutID = 950013
 	// AutomationBrokenOptOutName is from fixtures/automations.
@@ -2921,6 +2927,12 @@ const (
 	BluthName = "Bluth"
 	// BobSurveyResponseID is from fixtures/signup_survey_responses.
 	BobSurveyResponseID = 2
+	// BouncedCollectKey is from fixtures/workspaces.
+	BouncedCollectKey = "omck_test_bounced_collect_key"
+	// BouncedID is from fixtures/workspaces.
+	BouncedID = 903500
+	// BouncedName is from fixtures/workspaces.
+	BouncedName = "Bounced"
 	// BrandKitAcmeID is from fixtures/brand_kits.
 	BrandKitAcmeID = 1
 	// BrandKitGlobexID is from fixtures/brand_kits.
@@ -3011,6 +3023,18 @@ const (
 	BroadcastBcCap2Slow1PastName = "BcCap2 slow past"
 	// BroadcastBcCap2Slow1PastSubject is from fixtures/broadcasts.
 	BroadcastBcCap2Slow1PastSubject = "Hello from BcCap2"
+	// BroadcastBcCap2SpentDraftAliceID is from fixtures/broadcasts.
+	BroadcastBcCap2SpentDraftAliceID = 920442
+	// BroadcastBcCap2SpentDraftAliceName is from fixtures/broadcasts.
+	BroadcastBcCap2SpentDraftAliceName = "BcCap2Spent draft to Alice"
+	// BroadcastBcCap2SpentDraftAliceSubject is from fixtures/broadcasts.
+	BroadcastBcCap2SpentDraftAliceSubject = "Hello from BcCap2Spent"
+	// BroadcastBcCap2SpentDraftAllID is from fixtures/broadcasts.
+	BroadcastBcCap2SpentDraftAllID = 920443
+	// BroadcastBcCap2SpentDraftAllName is from fixtures/broadcasts.
+	BroadcastBcCap2SpentDraftAllName = "BcCap2Spent draft to all"
+	// BroadcastBcCap2SpentDraftAllSubject is from fixtures/broadcasts.
+	BroadcastBcCap2SpentDraftAllSubject = "Hello from BcCap2Spent"
 	// BroadcastBcCap2SpentPending3ID is from fixtures/broadcasts.
 	BroadcastBcCap2SpentPending3ID = 920441
 	// BroadcastBcCap2SpentPending3Name is from fixtures/broadcasts.
@@ -3347,6 +3371,18 @@ const (
 	BroadcastBcZonedSpringName = "BcZoned Spring"
 	// BroadcastBcZonedSpringSubject is from fixtures/broadcasts.
 	BroadcastBcZonedSpringSubject = "Hello from BcZoned"
+	// BroadcastBouncedLargeID is from fixtures/broadcasts.
+	BroadcastBouncedLargeID = 903501
+	// BroadcastBouncedLargeName is from fixtures/broadcasts.
+	BroadcastBouncedLargeName = "Bounced large"
+	// BroadcastBouncedLargeSubject is from fixtures/broadcasts.
+	BroadcastBouncedLargeSubject = "Hello from Bounced"
+	// BroadcastBouncedSmallID is from fixtures/broadcasts.
+	BroadcastBouncedSmallID = 903500
+	// BroadcastBouncedSmallName is from fixtures/broadcasts.
+	BroadcastBouncedSmallName = "Bounced small"
+	// BroadcastBouncedSmallSubject is from fixtures/broadcasts.
+	BroadcastBouncedSmallSubject = "Hello from Bounced"
 	// BroadcastCancelledID is from fixtures/broadcasts.
 	BroadcastCancelledID = 113
 	// BroadcastCancelledName is from fixtures/broadcasts.
@@ -4185,6 +4221,12 @@ const (
 	BroadcastPostlessSmsDraftID = 900300
 	// BroadcastPostlessSmsDraftName is from fixtures/broadcasts.
 	BroadcastPostlessSmsDraftName = "Postless SMS news"
+	// BroadcastPostlessUnreadyDraftID is from fixtures/broadcasts.
+	BroadcastPostlessUnreadyDraftID = 900101
+	// BroadcastPostlessUnreadyDraftName is from fixtures/broadcasts.
+	BroadcastPostlessUnreadyDraftName = "Postless unready draft"
+	// BroadcastPostlessUnreadyDraftSubject is from fixtures/broadcasts.
+	BroadcastPostlessUnreadyDraftSubject = "Hello from Postless"
 	// BroadcastPostmasterID is from fixtures/broadcasts.
 	BroadcastPostmasterID = 980020
 	// BroadcastPostmasterName is from fixtures/broadcasts.
@@ -4501,6 +4543,30 @@ const (
 	BroadcastSqWithdrawUsageName = "Withdraw news"
 	// BroadcastSqWithdrawUsageSubject is from fixtures/broadcasts.
 	BroadcastSqWithdrawUsageSubject = "Withdraw news"
+	// BroadcastSurgeFresh1000ID is from fixtures/broadcasts.
+	BroadcastSurgeFresh1000ID = 903802
+	// BroadcastSurgeFresh1000Name is from fixtures/broadcasts.
+	BroadcastSurgeFresh1000Name = "Surge 1000"
+	// BroadcastSurgeFresh1000Subject is from fixtures/broadcasts.
+	BroadcastSurgeFresh1000Subject = "Hello from Surge"
+	// BroadcastSurgeFresh1001ID is from fixtures/broadcasts.
+	BroadcastSurgeFresh1001ID = 903803
+	// BroadcastSurgeFresh1001Name is from fixtures/broadcasts.
+	BroadcastSurgeFresh1001Name = "Surge 1001"
+	// BroadcastSurgeFresh1001Subject is from fixtures/broadcasts.
+	BroadcastSurgeFresh1001Subject = "Hello from Surge"
+	// BroadcastSurgeHistory1200ID is from fixtures/broadcasts.
+	BroadcastSurgeHistory1200ID = 903800
+	// BroadcastSurgeHistory1200Name is from fixtures/broadcasts.
+	BroadcastSurgeHistory1200Name = "Surge 1200"
+	// BroadcastSurgeHistory1200Subject is from fixtures/broadcasts.
+	BroadcastSurgeHistory1200Subject = "Hello from Surge"
+	// BroadcastSurgeHistory1201ID is from fixtures/broadcasts.
+	BroadcastSurgeHistory1201ID = 903801
+	// BroadcastSurgeHistory1201Name is from fixtures/broadcasts.
+	BroadcastSurgeHistory1201Name = "Surge 1201"
+	// BroadcastSurgeHistory1201Subject is from fixtures/broadcasts.
+	BroadcastSurgeHistory1201Subject = "Hello from Surge"
 	// BroadcastTelegramArchivedID is from fixtures/broadcasts.
 	BroadcastTelegramArchivedID = 114
 	// BroadcastTelegramArchivedName is from fixtures/broadcasts.
@@ -4589,6 +4655,12 @@ const (
 	BroadcastUnroutedTelegramID = 946002
 	// BroadcastUnroutedTelegramName is from fixtures/broadcasts.
 	BroadcastUnroutedTelegramName = "Unrouted on Telegram"
+	// BroadcastVandelayContinuedID is from fixtures/broadcasts.
+	BroadcastVandelayContinuedID = 7350
+	// BroadcastVandelayContinuedName is from fixtures/broadcasts.
+	BroadcastVandelayContinuedName = "Vandelay continued"
+	// BroadcastVandelayContinuedSubject is from fixtures/broadcasts.
+	BroadcastVandelayContinuedSubject = "Vandelay continued"
 	// BroadcastWithoutTelegramID is from fixtures/broadcasts.
 	BroadcastWithoutTelegramID = 7410
 	// BroadcastWithoutTelegramName is from fixtures/broadcasts.
@@ -5227,6 +5299,10 @@ const (
 	ContactBouncedEmail = "ethan.data@codebasics.dev"
 	// ContactBouncedID is from fixtures/contacts.
 	ContactBouncedID = 104
+	// ContactBouncedLateEmail is from fixtures/contacts.
+	ContactBouncedLateEmail = "late@bounced.example.com"
+	// ContactBouncedLateID is from fixtures/contacts.
+	ContactBouncedLateID = 903500
 	// ContactBystanderEmail is from fixtures/contacts.
 	ContactBystanderEmail = "ben@initech.test"
 	// ContactBystanderID is from fixtures/contacts.
@@ -10179,6 +10255,14 @@ const (
 	IntegrationBenchedDisabledBotName = "Benched disabled bot"
 	// IntegrationBenchedDisabledBotProvider is from fixtures/integrations.
 	IntegrationBenchedDisabledBotProvider = "telegram"
+	// IntegrationBouncedDefaultID is from fixtures/integrations.
+	IntegrationBouncedDefaultID = 903500
+	// IntegrationBouncedDefaultIngestKey is from fixtures/integrations.
+	IntegrationBouncedDefaultIngestKey = "omik_test_integrationbounceddefault"
+	// IntegrationBouncedDefaultName is from fixtures/integrations.
+	IntegrationBouncedDefaultName = "Bounced SES"
+	// IntegrationBouncedDefaultProvider is from fixtures/integrations.
+	IntegrationBouncedDefaultProvider = "ses"
 	// IntegrationBygoneSesID is from fixtures/integrations.
 	IntegrationBygoneSesID = 950043
 	// IntegrationBygoneSesIngestKey is from fixtures/integrations.
@@ -11555,6 +11639,14 @@ const (
 	IntegrationStrainedDefaultName = "Strained SMTP"
 	// IntegrationStrainedDefaultProvider is from fixtures/integrations.
 	IntegrationStrainedDefaultProvider = "smtp"
+	// IntegrationSurgeDefaultID is from fixtures/integrations.
+	IntegrationSurgeDefaultID = 903800
+	// IntegrationSurgeDefaultIngestKey is from fixtures/integrations.
+	IntegrationSurgeDefaultIngestKey = "omik_test_integrationsurgedefault"
+	// IntegrationSurgeDefaultName is from fixtures/integrations.
+	IntegrationSurgeDefaultName = "Surge SES"
+	// IntegrationSurgeDefaultProvider is from fixtures/integrations.
+	IntegrationSurgeDefaultProvider = "ses"
 	// IntegrationTestInboxDraftInboxID is from fixtures/integrations.
 	IntegrationTestInboxDraftInboxID = 1000000
 	// IntegrationTestInboxDraftInboxIngestKey is from fixtures/integrations.
@@ -14799,6 +14891,10 @@ const (
 	SegmentBlackFridayID = 102
 	// SegmentBlackFridayName is from fixtures/segments.
 	SegmentBlackFridayName = "Black Friday 2026 audience"
+	// SegmentBouncedAllID is from fixtures/segments.
+	SegmentBouncedAllID = 903500
+	// SegmentBouncedAllName is from fixtures/segments.
+	SegmentBouncedAllName = "All contacts"
 	// SegmentCapEmail1AllID is from fixtures/segments.
 	SegmentCapEmail1AllID = 998000
 	// SegmentCapEmail1AllName is from fixtures/segments.
@@ -15071,6 +15167,10 @@ const (
 	SegmentSpellingVipsID = 950016
 	// SegmentSpellingVipsName is from fixtures/segments.
 	SegmentSpellingVipsName = "VIPs"
+	// SegmentSurgeFirstTwoID is from fixtures/segments.
+	SegmentSurgeFirstTwoID = 903800
+	// SegmentSurgeFirstTwoName is from fixtures/segments.
+	SegmentSurgeFirstTwoName = "First two groups"
 	// SegmentTestInboxDraftAllID is from fixtures/segments.
 	SegmentTestInboxDraftAllID = 1000000
 	// SegmentTestInboxDraftAllName is from fixtures/segments.
@@ -15119,6 +15219,8 @@ const (
 	SendCapLimiterAcmeID = 1
 	// SendCapLimiterBcCap2SpentID is from fixtures/send_cap_limiters.
 	SendCapLimiterBcCap2SpentID = 920440
+	// SendCapLimiterBouncedID is from fixtures/send_cap_limiters.
+	SendCapLimiterBouncedID = 903500
 	// SendCapLimiterCappedID is from fixtures/send_cap_limiters.
 	SendCapLimiterCappedID = 910200
 	// SendCapLimiterCeilingID is from fixtures/send_cap_limiters.
@@ -15199,6 +15301,10 @@ const (
 	SendingDomainBluthDomain = "mail.bluth.test"
 	// SendingDomainBluthID is from fixtures/sending_domains.
 	SendingDomainBluthID = 7101
+	// SendingDomainBouncedDomain is from fixtures/sending_domains.
+	SendingDomainBouncedDomain = "mail.bounced.test"
+	// SendingDomainBouncedID is from fixtures/sending_domains.
+	SendingDomainBouncedID = 903500
 	// SendingDomainBrokenFallbackDomain is from fixtures/sending_domains.
 	SendingDomainBrokenFallbackDomain = "mail.brokenfallback.test"
 	// SendingDomainBrokenFallbackID is from fixtures/sending_domains.
@@ -15557,6 +15663,14 @@ const (
 	SendingDomainStrictDomain = "mail.strict.test"
 	// SendingDomainStrictID is from fixtures/sending_domains.
 	SendingDomainStrictID = 980090
+	// SendingDomainSurgeDomain is from fixtures/sending_domains.
+	SendingDomainSurgeDomain = "mail.surge.test"
+	// SendingDomainSurgeFreshDomain is from fixtures/sending_domains.
+	SendingDomainSurgeFreshDomain = "fresh.surge.test"
+	// SendingDomainSurgeFreshID is from fixtures/sending_domains.
+	SendingDomainSurgeFreshID = 903801
+	// SendingDomainSurgeID is from fixtures/sending_domains.
+	SendingDomainSurgeID = 903800
 	// SendingDomainThrottledDomain is from fixtures/sending_domains.
 	SendingDomainThrottledDomain = "mail.throttled.test"
 	// SendingDomainThrottledID is from fixtures/sending_domains.
@@ -16357,6 +16471,12 @@ const (
 	SuppressionTyrellTransactionalDestination = "txn-both@tyrell.test"
 	// SuppressionTyrellTransactionalID is from fixtures/suppressions.
 	SuppressionTyrellTransactionalID = 5507
+	// SurgeCollectKey is from fixtures/workspaces.
+	SurgeCollectKey = "omck_test_surge_collect_key"
+	// SurgeID is from fixtures/workspaces.
+	SurgeID = 903800
+	// SurgeName is from fixtures/workspaces.
+	SurgeName = "Surge"
 	// SurveyAnsweredAnnEmail is from fixtures/users.
 	SurveyAnsweredAnnEmail = "ann@survey.test"
 	// SurveyAnsweredAnnID is from fixtures/users.
@@ -16871,6 +16991,12 @@ const (
 	TemplateAuthoredName = "Product update"
 	// TemplateAuthoredSubject is from fixtures/email_templates.
 	TemplateAuthoredSubject = "What is new at CodeBasics"
+	// TemplateBouncedReceiptID is from fixtures/email_templates.
+	TemplateBouncedReceiptID = 903500
+	// TemplateBouncedReceiptName is from fixtures/email_templates.
+	TemplateBouncedReceiptName = "Order receipt"
+	// TemplateBouncedReceiptSubject is from fixtures/email_templates.
+	TemplateBouncedReceiptSubject = "{{`Hello {{ name }}`}}"
 	// TemplateBrokenSubjectID is from fixtures/email_templates.
 	TemplateBrokenSubjectID = 7400
 	// TemplateBrokenSubjectName is from fixtures/email_templates.

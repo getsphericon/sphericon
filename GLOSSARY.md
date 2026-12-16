@@ -2114,8 +2114,8 @@ navigation counts its rows, and says nothing while there is none. Its items are 
 console shows severity by that order alone: blocked, some mail does not go out (a Sending domain that
 lost its DKIM record, an Integration whose provider stopped the account, a Broadcast held by a check
 of its own, an active Automation whose email steps a send would hold now, a Workspace without a
-postal address); degraded, mail goes out later, in part or at risk (the abuse detector's warning
-tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
+postal address); degraded, mail goes out later, in part or at risk (the **Abuse warning**,
+a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
 sandbox, a Sending domain without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender
 rejection**), an email Integration with no Inbound adapter, so no bounce or

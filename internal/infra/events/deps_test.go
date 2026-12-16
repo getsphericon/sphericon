@@ -29,8 +29,7 @@ func TestTheBusDependsOnNoCatalogue(t *testing.T) {
 // isEventPackage reports whether the import path is a context's event package (ADR 0263).
 func isEventPackage(path string) bool {
 	rest, inBus := strings.CutPrefix(path, "github.com/getsphericon/sphericon/internal/infra/events/")
-	return (inBus && strings.HasSuffix(rest, "events") && !strings.Contains(rest, "/")) ||
-		strings.HasPrefix(path, "github.com/getsphericon/sphericon/ee/insightevents")
+	return inBus && strings.HasSuffix(rest, "events") && !strings.Contains(rest, "/")
 }
 
 // A package that uses only the machinery of the bus is rebuilt by no context's event package: its

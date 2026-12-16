@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
+	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 
@@ -76,6 +77,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
@@ -686,7 +688,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*events.Bus](injector), do.MustInvoke[*orderrecording.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*outboundmessages.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*messageobservation.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewSendConfirmationWorker(client, do.MustInvoke[*confirmationrequests.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewTrackingWithdrawalWorker(client, do.MustInvoke[*trackingwithdrawal.UseCase](injector)))
@@ -981,6 +983,10 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.EraseWorkspacesArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Deletion: do.MustInvoke[*workspacedeletion.UseCase](injector)}))
 	// The Mailbox providers' lookup (ADR 0185), which LookUpMailboxProviders runs.
 	add(tb, p, sqlDB, cfg, jobs.NewLookUpRecipientDomainsWorker(do.MustInvoke[*mailboxproviders.Module](injector)))
+	// The deliverability warning's tick and the job it fans out into (ADR 0273).
+	warnings := do.MustInvoke[*deliverabilitywarning.UseCase](injector)
+	add(tb, p, sqlDB, cfg, jobs.NewDeliverabilityWarningWorker(warnings))
+	add(tb, p, sqlDB, cfg, jobs.NewWorkspaceDeliverabilityWarningWorker(warnings))
 	// The Edition's ticks over every Workspace and the job each fans out into (ADR 0144).
 	edition := do.MustInvoke[*ee.Edition](injector)
 	auditRetention := do.MustInvoke[*auditlogretention.UseCase](injector)

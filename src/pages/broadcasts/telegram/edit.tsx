@@ -96,7 +96,6 @@ function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroad
       submits={submits}
       saving={update.isPending}
       testSend={null}
-      confirmationNotes={null}
     >
       {(checklist) => <TelegramBroadcastForm form={form} {...checklist} />}
     </BroadcastEditor>

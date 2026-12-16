@@ -46,6 +46,7 @@ type Mutation struct {
 	sent_at                      *time.Time
 	delivered_at                 *time.Time
 	bounced_at                   *time.Time
+	hard_bounced_at              *time.Time
 	complained_at                *time.Time
 	undelivered_at               *time.Time
 	undelivered_code             *string
@@ -807,6 +808,38 @@ func (m *Mutation) BouncedAtCleared() bool {
 func (m *Mutation) ResetBouncedAt() {
 	m.bounced_at = nil
 	delete(m.clearedFields, FieldBouncedAt)
+}
+
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (m *Mutation) SetHardBouncedAt(t time.Time) {
+	m.hard_bounced_at = &t
+}
+
+// HardBouncedAt returns the value of the "hard_bounced_at" field in the mutation.
+func (m *Mutation) HardBouncedAt() (r time.Time, exists bool) {
+	v := m.hard_bounced_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
+func (m *Mutation) ClearHardBouncedAt() {
+	m.hard_bounced_at = nil
+	m.clearedFields[FieldHardBouncedAt] = struct{}{}
+}
+
+// HardBouncedAtCleared returns if the "hard_bounced_at" field was cleared in this mutation.
+func (m *Mutation) HardBouncedAtCleared() bool {
+	_, ok := m.clearedFields[FieldHardBouncedAt]
+	return ok
+}
+
+// ResetHardBouncedAt resets all changes to the "hard_bounced_at" field.
+func (m *Mutation) ResetHardBouncedAt() {
+	m.hard_bounced_at = nil
+	delete(m.clearedFields, FieldHardBouncedAt)
 }
 
 // SetComplainedAt sets the "complained_at" field.
@@ -1861,7 +1894,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 46)
+	fields := make([]string, 0, 47)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1936,6 +1969,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.bounced_at != nil {
 		fields = append(fields, FieldBouncedAt)
+	}
+	if m.hard_bounced_at != nil {
+		fields = append(fields, FieldHardBouncedAt)
 	}
 	if m.complained_at != nil {
 		fields = append(fields, FieldComplainedAt)
@@ -2058,6 +2094,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.DeliveredAt()
 	case FieldBouncedAt:
 		return m.BouncedAt()
+	case FieldHardBouncedAt:
+		return m.HardBouncedAt()
 	case FieldComplainedAt:
 		return m.ComplainedAt()
 	case FieldUndeliveredAt:
@@ -2290,6 +2328,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetBouncedAt(v)
+		return nil
+	case FieldHardBouncedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHardBouncedAt(v)
 		return nil
 	case FieldComplainedAt:
 		v, ok := value.(time.Time)
@@ -2540,6 +2585,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldBouncedAt) {
 		fields = append(fields, FieldBouncedAt)
 	}
+	if m.FieldCleared(FieldHardBouncedAt) {
+		fields = append(fields, FieldHardBouncedAt)
+	}
 	if m.FieldCleared(FieldComplainedAt) {
 		fields = append(fields, FieldComplainedAt)
 	}
@@ -2655,6 +2703,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldBouncedAt:
 		m.ClearBouncedAt()
+		return nil
+	case FieldHardBouncedAt:
+		m.ClearHardBouncedAt()
 		return nil
 	case FieldComplainedAt:
 		m.ClearComplainedAt()
@@ -2795,6 +2846,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldBouncedAt:
 		m.ResetBouncedAt()
+		return nil
+	case FieldHardBouncedAt:
+		m.ResetHardBouncedAt()
 		return nil
 	case FieldComplainedAt:
 		m.ResetComplainedAt()

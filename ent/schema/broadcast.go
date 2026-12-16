@@ -194,6 +194,23 @@ func (Broadcast) Fields() []ent.Field {
 			GoType(holdreason.Reason("")).
 			Optional().
 			Nillable(),
+		// When the Broadcast was last held for its bounces (ADR 0269, hold reason high_bounces), kept
+		// after Continue or Cancel so a later read can say when it happened. Written with the hold
+		// by the check that holds it; the hold reason itself is the state.
+		field.Time("bounce_held_at").
+			Annotations(Attribute("a fact of the last hold for bounces, written once with the hold reason")).
+			Optional().
+			Nillable(),
+		// When a person accepted the Broadcast's bounces by continuing it (ADR 0269), and who: the
+		// User's id, which the Broadcast outlives (the key sets it null with the User). A Broadcast with
+		// it set is not held for its bounces again: a latch, never cleared.
+		field.Time("bounces_accepted_at").
+			Annotations(Latch()).
+			Optional().
+			Nillable(),
+		field.Int64("bounces_accepted_by").
+			Optional().
+			Nillable(),
 		// When the last paced recipient job is scheduled (ADR 0023): the planner spreads
 		// recipient jobs at one over the Integration's effective rate, and the ETA is
 		// derived from this and the recipients still pending. Nil when the plan was not
@@ -229,6 +246,11 @@ func (Broadcast) Edges() []ent.Edge {
 			Field("integration_id").
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
+		// The Broadcast is a fact that outlives the User who continued it.
+		edge.To("bounces_accepter", User.Type).
+			Field("bounces_accepted_by").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 	}
 }
 
@@ -238,5 +260,7 @@ func (Broadcast) Indexes() []ent.Index {
 		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id", "segment_id"),
 		index.Fields("workspace_id", "integration_id"),
+		// Backs the key to the User who accepted the bounces.
+		index.Fields("bounces_accepted_by"),
 	}
 }

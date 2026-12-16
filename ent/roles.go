@@ -1017,6 +1017,9 @@ const (
 	RoleOf_BroadcastClient_QueryIntegration      = RoleRead
 	RoleOf_Broadcast_QueryIntegration            = RoleRead
 	RoleOf_BroadcastQuery_QueryIntegration       = RoleRead
+	RoleOf_BroadcastClient_QueryBouncesAccepter  = RoleRead
+	RoleOf_Broadcast_QueryBouncesAccepter        = RoleRead
+	RoleOf_BroadcastQuery_QueryBouncesAccepter   = RoleRead
 	RoleOf_Broadcast_Update                      = RoleStart
 	RoleOf_BroadcastCreate_OnConflict            = RoleStart
 	RoleOf_BroadcastCreate_OnConflictColumns     = RoleStart

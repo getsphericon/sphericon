@@ -82,6 +82,8 @@ type OutboundMessage struct {
 	DeliveredAt *time.Time `json:"delivered_at,omitempty"`
 	// BouncedAt holds the value of the "bounced_at" field.
 	BouncedAt *time.Time `json:"bounced_at,omitempty"`
+	// HardBouncedAt holds the value of the "hard_bounced_at" field.
+	HardBouncedAt *time.Time `json:"hard_bounced_at,omitempty"`
 	// ComplainedAt holds the value of the "complained_at" field.
 	ComplainedAt *time.Time `json:"complained_at,omitempty"`
 	// UndeliveredAt holds the value of the "undelivered_at" field.
@@ -291,7 +293,7 @@ func (*OutboundMessage) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldSubject, outboundmessage.FieldAppOrigin:
 			values[i] = new(sql.NullString)
-		case outboundmessage.FieldCreatedAt, outboundmessage.FieldUpdatedAt, outboundmessage.FieldDeferredSince, outboundmessage.FieldClaimedAt, outboundmessage.FieldLeaseEndsAt, outboundmessage.FieldHandedOverAt, outboundmessage.FieldSentAt, outboundmessage.FieldDeliveredAt, outboundmessage.FieldBouncedAt, outboundmessage.FieldComplainedAt, outboundmessage.FieldUndeliveredAt, outboundmessage.FieldOpenedAt, outboundmessage.FieldClickedAt, outboundmessage.FieldUnsubscribedAt, outboundmessage.FieldTrackingDecidedAt, outboundmessage.FieldTrackingWithdrawnAt:
+		case outboundmessage.FieldCreatedAt, outboundmessage.FieldUpdatedAt, outboundmessage.FieldDeferredSince, outboundmessage.FieldClaimedAt, outboundmessage.FieldLeaseEndsAt, outboundmessage.FieldHandedOverAt, outboundmessage.FieldSentAt, outboundmessage.FieldDeliveredAt, outboundmessage.FieldBouncedAt, outboundmessage.FieldHardBouncedAt, outboundmessage.FieldComplainedAt, outboundmessage.FieldUndeliveredAt, outboundmessage.FieldOpenedAt, outboundmessage.FieldClickedAt, outboundmessage.FieldUnsubscribedAt, outboundmessage.FieldTrackingDecidedAt, outboundmessage.FieldTrackingWithdrawnAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -478,6 +480,13 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.BouncedAt = new(time.Time)
 				*_m.BouncedAt = value.Time
+			}
+		case outboundmessage.FieldHardBouncedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field hard_bounced_at", values[i])
+			} else if value.Valid {
+				_m.HardBouncedAt = new(time.Time)
+				*_m.HardBouncedAt = value.Time
 			}
 		case outboundmessage.FieldComplainedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -813,6 +822,11 @@ func (_m *OutboundMessage) String() string {
 	builder.WriteString(", ")
 	if v := _m.BouncedAt; v != nil {
 		builder.WriteString("bounced_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.HardBouncedAt; v != nil {
+		builder.WriteString("hard_bounced_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

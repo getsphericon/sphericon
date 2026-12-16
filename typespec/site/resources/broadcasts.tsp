@@ -459,6 +459,21 @@ interface SiteBroadcasts {
     | Problem;
 
   /**
+   * Continue a broadcast held for its hard bounces (`high_bounces`, ADR 0269): the hold is lifted,
+   * the broadcast records that the member accepted its bounces and who, an Audit entry is written and
+   * its pending recipients are sent to. It is not held for its bounces again. It names the
+   * `revision` the member saw, and a changed one is a 409 revision_changed. A broadcast that is not
+   * held for its bounces is a 409. The console's only: `/api` and MCP cannot continue a broadcast.
+   */
+  @action("continue")
+  @autoRoute
+  @requiresPermissions(#[])
+  continue(
+    ...ResourceParameters<SiteBroadcastSummary>,
+    @body body: RevisionInput,
+  ): SiteBroadcastSummary | Problem;
+
+  /**
    * The share of a broadcast's audience its Sending window would hold if it were sent at
    * `scheduledAt` (ADR 0134): how many of the recipients the segment preview counts for the Channel
    * and Integration would wait for their window, judged in every zone their number may be in and
@@ -474,12 +489,12 @@ interface SiteBroadcasts {
   ): SiteBroadcastOutsideWindowResult | Problem;
 
   /**
-   * What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to
-   * it since it was last scheduled or sent, and the revision that was read on. Send and Schedule do
-   * not need it read, but it refuses what they would refuse for the audience and the From, before
-   * the confirmation opens: a draft whose audience is not chosen is a 400 naming `segmentId`
-   * (ADR 0203), and an email broadcast whose From (its own, else the integration's) is on no
-   * verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).
+   * What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
+   * change to it since it was last scheduled or sent, and the revision that was read on, the
+   * `recipients` it would take now (absent while no audience is chosen) and every reason Schedule
+   * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
+   * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+   * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
    */
   @action("review")
   @get

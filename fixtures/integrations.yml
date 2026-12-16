@@ -3665,3 +3665,32 @@
   workspace_id: 920730
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bounced: its Integration, whose Delivery notices the tests work as an SES topic's.
+- id: 903500 # fixture: IntegrationBouncedDefault
+  revision: 1
+  ingest_key: omik_test_integrationbounceddefault
+  name: Bounced SES
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@mail.bounced.test\"}" }}'
+  inbound_adapter: ses
+  inbound_form: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:bounced-ses-events\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 903500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Surge: its Integration.
+- id: 903800 # fixture: IntegrationSurgeDefault
+  revision: 1
+  ingest_key: omik_test_integrationsurgedefault
+  name: Surge SES
+  channel: email
+  provider: ses
+  config_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"from\":\"hello@mail.surge.test\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

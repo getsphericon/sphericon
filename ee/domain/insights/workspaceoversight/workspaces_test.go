@@ -29,7 +29,7 @@ func requireMetadataOnly(t *testing.T, w map[string]any) {
 	t.Helper()
 	// The keys a staff Workspace response may carry, and the ones every response carries: the
 	// metadata this test pins, independently of the contract that could grow.
-	allowed := strings.Fields("id name createdAt suspension deliverability holds exempt warned abuse discardedAt erasedAt sendCap")
+	allowed := strings.Fields("id name createdAt suspension deliverability holds exempt warned reasons abuse discardedAt erasedAt sendCap")
 	for k := range w {
 		assert.Contains(t, allowed, k)
 	}

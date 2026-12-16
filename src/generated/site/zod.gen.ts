@@ -9,19 +9,21 @@ import * as z from 'zod';
 export const zAbsentFigureReason = z.enum(['no_goal', 'paths_unlike']);
 
 /**
- * The metric of a Sending domain that is over a warning limit of the abuse detector
+ * The metric of a Sending domain that is over a limit of the deliverability warning
  */
 export const zAbuseMetric = z.enum(['complaint', 'bounce']);
 
 /**
- * A Sending domain in the warning tier of the abuse detector (ADR 0026): its rate is
- * over the warning limit but under the freeze limit. Computed live from the trailing
- * 24 hours since any clearance, never stored.
+ * A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard
+ * bounces that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined,
+ * over the last 7 days. Computed live, never stored.
  */
 export const zAbuseWarning = z.object({
   domain: z.string(),
   metric: zAbuseMetric,
-  rate: z.number()
+  rate: z.number(),
+  count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  total: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -84,6 +86,15 @@ export const zApplyTagAction = z.object({
 export const zApplyTagActionInput = z.object({
   type: z.enum(['apply_tag']),
   tag: z.string()
+});
+
+/**
+ * The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read
+ */
+export const zAttentionBounces = z.object({
+  hardBounces: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  left: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -1523,7 +1534,8 @@ export const zHoldReason = z.enum([
   'no_integration',
   'unverified_domain',
   'provider_stopped',
-  'provider_refused'
+  'provider_refused',
+  'high_bounces'
 ]);
 
 /**
@@ -2679,6 +2691,24 @@ export const zReviewHost = z.object({
   uses: z.array(zHostUse),
   url: z.string().exactOptional()
 });
+
+/**
+ * One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the field at fault they refuse with
+ */
+export const zReviewRefusal = z.object({
+  code: zProblemCode,
+  message: z.string(),
+  field: z.string().exactOptional()
+});
+
+/**
+ * What a review warns of (ADR 0272)
+ */
+export const zReviewWarningCode = z.enum([
+  'content',
+  'send_cap',
+  'volume_jump'
+]);
 
 /**
  * The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it
@@ -7232,16 +7262,6 @@ export const zBroadcastDue = z.object({
 });
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none.
- */
-export const zBroadcastReview = z.object({
-  revision: zRevision,
-  authors: z.array(zAuthor),
-  segmentAuthor: zAuthor.exactOptional(),
-  hosts: z.array(zReviewHost)
-});
-
-/**
  * One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest
  */
 export const zConsentHistoryEntry = z.object({
@@ -7613,6 +7633,40 @@ export const zAutomationReport = z.object({
 });
 
 /**
+ * The figures behind a warning; each is present for the warnings it is about
+ */
+export const zReviewWarningFigures = z.object({
+  recipients: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  perDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  finishesAt: zTimestamp.exactOptional(),
+  sendingDomain: z.string().exactOptional(),
+  busiestDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional()
+});
+
+/**
+ * One thing a review warns of (ADR 0272). A warning never blocks a schedule or a send.
+ */
+export const zReviewWarning = z.object({
+  code: zReviewWarningCode,
+  message: z.string(),
+  finding: zLintFinding.exactOptional(),
+  figures: zReviewWarningFigures
+});
+
+/**
+ * What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
+ */
+export const zBroadcastReview = z.object({
+  revision: zRevision,
+  authors: z.array(zAuthor),
+  segmentAuthor: zAuthor.exactOptional(),
+  hosts: z.array(zReviewHost),
+  recipients: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  refusals: z.array(zReviewRefusal),
+  warnings: z.array(zReviewWarning)
+});
+
+/**
  * What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks.
  */
 export const zRuleDraftReview = z.object({
@@ -7803,6 +7857,7 @@ export const zSiteAttentionItem = z.object({
   count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   since: zTimestamp.nullable(),
   holdReason: zHoldReason.nullable(),
+  bounces: zAttentionBounces.nullable(),
   abuse: zAbuseWarning.nullable(),
   mailboxProvider: zMailboxProvider.nullable(),
   statusCode: z.string().nullable(),
@@ -8158,6 +8213,7 @@ export const zSiteEmailBroadcastFigures = z.object({
   machineOpenedCount: zOpenCount,
   deliveredCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   bouncedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  hardBouncedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   complainedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   capturedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   deliveryRate: z.number(),
@@ -12676,6 +12732,18 @@ export const zSiteBroadcastsCancelPath = z.object({
  * The request has succeeded.
  */
 export const zSiteBroadcastsCancelResponse = zSiteBroadcastSummary;
+
+export const zSiteBroadcastsContinueBody = zRevisionInput;
+
+export const zSiteBroadcastsContinuePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteBroadcastsContinueResponse = zSiteBroadcastSummary;
 
 export const zSiteBroadcastsReviewPath = z.object({
   workspaceId: zEntityId,

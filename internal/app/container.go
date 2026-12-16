@@ -148,12 +148,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
+	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/emailpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
@@ -505,46 +507,48 @@ var infraPackage = do.Package(
 		edition := do.MustInvoke[*ee.Edition](i)
 		pool := do.MustInvoke[*riverPool](i)
 		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
-			Ent:                  do.MustInvoke[*ent.Client](i),
-			Unscoped:             do.MustInvoke[*ent.Unscoped](i),
-			Outbound:             do.MustInvoke[*outboundmessages.Module](i),
-			Broadcasts:           do.MustInvoke[*broadcasts.Module](i),
-			BroadcastDelivery:    do.MustInvoke[*broadcasts.Delivery](i),
-			ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
-			Images:               do.MustInvoke[*images.Module](i),
-			SystemSender:         do.MustInvoke[SystemSender](i).EmailSender,
-			Notices:              do.MustInvoke[*noticedelivery.Module](i),
-			Staff:                do.MustInvoke[*staffmembers.Module](i),
-			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
-			Rules:                do.MustInvoke[*rules.Module](i),
-			Users:                do.MustInvoke[*users.Module](i),
-			UnverifiedPrune:      do.MustInvoke[*unverifieduserprune.UseCase](i),
-			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),
-			Passkeys:             do.MustInvoke[*passkeys.Module](i),
-			Idempotency:          do.MustInvoke[*idempotencykeys.Module](i),
-			Orders:               do.MustInvoke[*orderrecording.UseCase](i),
-			Bus:                  do.MustInvoke[*events.Bus](i),
-			InstanceActivity:     do.MustInvoke[*instanceactivity.UseCase](i),
-			ContactImports:       do.MustInvoke[*contactimports.Module](i),
-			CapturedMessages:     do.MustInvoke[*capturedmessages.Module](i),
-			Deletion:             do.MustInvoke[*workspacedeletion.UseCase](i),
-			Workspaces:           do.MustInvoke[*workspaces.Module](i),
-			Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
-			Endpoints:            do.MustInvoke[*webhookendpoints.Module](i),
-			TrackingWithdrawal:   do.MustInvoke[*trackingwithdrawal.UseCase](i),
-			SendingDomains:       do.MustInvoke[*sendingdomains.Module](i),
-			StepExecution:        do.MustInvoke[*automations.StepExecution](i),
-			Automations:          do.MustInvoke[*automations.Module](i),
-			FrequencyCaps:        do.MustInvoke[*frequencycap.Module](i),
-			JoinDomains:          do.MustInvoke[*joindomains.Module](i),
-			Integrations:         do.MustInvoke[*integrations.Module](i),
-			Chats:                do.MustInvoke[*bindings.Chats](i),
-			TrackingDomains:      do.MustInvoke[*trackingdomains.Module](i),
-			Machine:              do.MustInvoke[*privaterelayranges.Detector](i),
-			MailboxProviders:     do.MustInvoke[*mailboxproviders.Module](i),
-			Clock:                do.MustInvoke[Clock](i),
-			Retention:            jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
-			Webhooks:             edition.Webhooks,
+			Ent:                   do.MustInvoke[*ent.Client](i),
+			Unscoped:              do.MustInvoke[*ent.Unscoped](i),
+			Outbound:              do.MustInvoke[*outboundmessages.Module](i),
+			Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
+			BroadcastDelivery:     do.MustInvoke[*broadcasts.Delivery](i),
+			ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),
+			Images:                do.MustInvoke[*images.Module](i),
+			SystemSender:          do.MustInvoke[SystemSender](i).EmailSender,
+			Notices:               do.MustInvoke[*noticedelivery.Module](i),
+			Staff:                 do.MustInvoke[*staffmembers.Module](i),
+			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
+			Rules:                 do.MustInvoke[*rules.Module](i),
+			Users:                 do.MustInvoke[*users.Module](i),
+			UnverifiedPrune:       do.MustInvoke[*unverifieduserprune.UseCase](i),
+			SecondFactor:          do.MustInvoke[*secondfactors.Module](i),
+			Passkeys:              do.MustInvoke[*passkeys.Module](i),
+			Idempotency:           do.MustInvoke[*idempotencykeys.Module](i),
+			Orders:                do.MustInvoke[*orderrecording.UseCase](i),
+			MessageObservations:   do.MustInvoke[*messageobservation.UseCase](i),
+			Bus:                   do.MustInvoke[*events.Bus](i),
+			InstanceActivity:      do.MustInvoke[*instanceactivity.UseCase](i),
+			ContactImports:        do.MustInvoke[*contactimports.Module](i),
+			CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
+			Deletion:              do.MustInvoke[*workspacedeletion.UseCase](i),
+			Workspaces:            do.MustInvoke[*workspaces.Module](i),
+			Attention:             do.MustInvoke[*needsattentionreport.UseCase](i),
+			DeliverabilityWarning: do.MustInvoke[*deliverabilitywarning.UseCase](i),
+			Endpoints:             do.MustInvoke[*webhookendpoints.Module](i),
+			TrackingWithdrawal:    do.MustInvoke[*trackingwithdrawal.UseCase](i),
+			SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
+			StepExecution:         do.MustInvoke[*automations.StepExecution](i),
+			Automations:           do.MustInvoke[*automations.Module](i),
+			FrequencyCaps:         do.MustInvoke[*frequencycap.Module](i),
+			JoinDomains:           do.MustInvoke[*joindomains.Module](i),
+			Integrations:          do.MustInvoke[*integrations.Module](i),
+			Chats:                 do.MustInvoke[*bindings.Chats](i),
+			TrackingDomains:       do.MustInvoke[*trackingdomains.Module](i),
+			Machine:               do.MustInvoke[*privaterelayranges.Detector](i),
+			MailboxProviders:      do.MustInvoke[*mailboxproviders.Module](i),
+			Clock:                 do.MustInvoke[Clock](i),
+			Retention:             jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
+			Webhooks:              edition.Webhooks,
 		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Module](i)), eejobs.Extension(eejobs.Deps{
 			Retention: do.MustInvoke[*auditlogretention.UseCase](i),
 			Detector:  do.MustInvoke[*abusedetector.Detector](i),
@@ -625,7 +629,7 @@ var editionPackage = do.Package(
 			ConsentRecords: do.MustInvoke[*consentrecords.Module](i),
 			ProviderLimits: do.MustInvoke[*providerlimit.Module](i),
 		}, workspaceoversight.Config{
-			Abuse:         abusedetector.LimitsFromPercent(cfg.AbuseVolumeFloor, cfg.AbuseWarnComplaintPercent, cfg.AbuseWarnBouncePercent, cfg.AbuseFreezeComplaintPercent, cfg.AbuseFreezeBouncePercent),
+			Abuse:         abusedetector.LimitsFromPercent(cfg.AbuseVolumeFloor, cfg.AbuseFreezeComplaintPercent, cfg.AbuseFreezeBouncePercent),
 			SupportEmail:  cfg.SupportEmail,
 			HoldMaxExpiry: cfg.StaffHoldMaxExpiry,
 			Clock:         do.MustInvoke[Clock](i),
@@ -1146,7 +1150,7 @@ var orchestrationPackage = do.Package(
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*orders.Revenues](i)), nil
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[*reputation.Module](i)), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
@@ -1202,6 +1206,9 @@ var instancePackage = do.Package(
 
 // usecasePackage provides the use cases (ADR 0111), each over the modules it coordinates.
 var usecasePackage = do.Package(
+	do.Lazy(func(i do.Injector) (*messageobservation.UseCase, error) {
+		return messageobservation.New(do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
 		return orderrecording.New(do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
@@ -1283,9 +1290,11 @@ var usecasePackage = do.Package(
 		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
 			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*deliverabilitywarning.UseCase, error) {
+		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
-		watch := do.MustInvoke[*ee.Edition](i).AbuseWatch()
-		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), watch, do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[Clock](i)), nil
+		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
 	// (a use case, ADR 0111), creating a Verified User's Workspace among them: on an Instance that

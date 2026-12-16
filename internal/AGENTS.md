@@ -182,7 +182,7 @@ while each owner tests the rule of its own attention read (`broadcasts` which Br
 or failed and the pacing of the scheduled ones against the Send cap, `automations` which Automations
 cannot send and their failed runs, `sendingdomains` which domains are not bulk-ready and which
 envelopes are broken, `integrations` the provider standings and limits, `abusedetector` what the
-warning tier judges), `internal/usecase/orderrecording` the window an Order's credit is looked for
+freeze tier judges), `internal/usecase/orderrecording` the window an Order's credit is looked for
 over, the Order it is stored on and what the reports make of it, while which click earns the credit
 is tested in `internal/domain/sending/outboundmessages` (`LastClick`) and the window's start, the
 Reporting currency the first Order sets, what each order Event moves and what the revenue of a

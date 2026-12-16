@@ -302,10 +302,11 @@ func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCapture
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id,
 	})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id})
+	review, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ID: id})
 
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/fromEmail", "the refusal is placed on the From")
-	testhelper.SiteRefusal(t, reviewErr, http.StatusBadRequest)
+	require.NoError(t, reviewErr, "the review lists the refusal, it does not answer it")
+	assert.Contains(t, lo.Map(review.Refusals, func(r siteapi.ReviewRefusal, _ int) string { return r.Field.Value }), "/content/fromEmail")
 	delivered := env.TryDeliverQueuedBroadcasts(t)
 	captured := newGlobexCaptures(t, env)
 	require.NoError(t, delivered, "nothing was queued")

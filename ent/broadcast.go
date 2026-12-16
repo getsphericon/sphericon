@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -91,6 +92,12 @@ type Broadcast struct {
 	CancelledAt *time.Time `json:"cancelled_at,omitempty"`
 	// HoldReason holds the value of the "hold_reason" field.
 	HoldReason *holdreason.Reason `json:"hold_reason,omitempty"`
+	// BounceHeldAt holds the value of the "bounce_held_at" field.
+	BounceHeldAt *time.Time `json:"bounce_held_at,omitempty"`
+	// BouncesAcceptedAt holds the value of the "bounces_accepted_at" field.
+	BouncesAcceptedAt *time.Time `json:"bounces_accepted_at,omitempty"`
+	// BouncesAcceptedBy holds the value of the "bounces_accepted_by" field.
+	BouncesAcceptedBy *int64 `json:"bounces_accepted_by,omitempty"`
 	// LastScheduledAt holds the value of the "last_scheduled_at" field.
 	LastScheduledAt *time.Time `json:"last_scheduled_at,omitempty"`
 	// FirstDueAt holds the value of the "first_due_at" field.
@@ -113,9 +120,11 @@ type BroadcastEdges struct {
 	Segment *Segment `json:"segment,omitempty"`
 	// Integration holds the value of the integration edge.
 	Integration *Integration `json:"integration,omitempty"`
+	// BouncesAccepter holds the value of the bounces_accepter edge.
+	BouncesAccepter *User `json:"bounces_accepter,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -160,6 +169,17 @@ func (e BroadcastEdges) IntegrationOrErr() (*Integration, error) {
 	return nil, &NotLoadedError{edge: "integration"}
 }
 
+// BouncesAccepterOrErr returns the BouncesAccepter value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e BroadcastEdges) BouncesAccepterOrErr() (*User, error) {
+	if e.BouncesAccepter != nil {
+		return e.BouncesAccepter, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "bounces_accepter"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Broadcast) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -169,11 +189,11 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case broadcast.FieldLinkPreview, broadcast.FieldLinkTracking:
 			values[i] = new(sql.NullBool)
-		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldIntegrationID:
+		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy:
 			values[i] = new(sql.NullInt64)
 		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
-		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldLastScheduledAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
+		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldBounceHeldAt, broadcast.FieldBouncesAcceptedAt, broadcast.FieldLastScheduledAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -415,6 +435,27 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				_m.HoldReason = new(holdreason.Reason)
 				*_m.HoldReason = holdreason.Reason(value.String)
 			}
+		case broadcast.FieldBounceHeldAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field bounce_held_at", values[i])
+			} else if value.Valid {
+				_m.BounceHeldAt = new(time.Time)
+				*_m.BounceHeldAt = value.Time
+			}
+		case broadcast.FieldBouncesAcceptedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field bounces_accepted_at", values[i])
+			} else if value.Valid {
+				_m.BouncesAcceptedAt = new(time.Time)
+				*_m.BouncesAcceptedAt = value.Time
+			}
+		case broadcast.FieldBouncesAcceptedBy:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field bounces_accepted_by", values[i])
+			} else if value.Valid {
+				_m.BouncesAcceptedBy = new(int64)
+				*_m.BouncesAcceptedBy = value.Int64
+			}
 		case broadcast.FieldLastScheduledAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field last_scheduled_at", values[i])
@@ -467,6 +508,11 @@ func (_m *Broadcast) QuerySegment() *SegmentQuery {
 // QueryIntegration queries the "integration" edge of the Broadcast entity.
 func (_m *Broadcast) QueryIntegration() *IntegrationQuery {
 	return NewBroadcastClient(_m.config).QueryIntegration(_m)
+}
+
+// QueryBouncesAccepter queries the "bounces_accepter" edge of the Broadcast entity.
+func (_m *Broadcast) QueryBouncesAccepter() *UserQuery {
+	return NewBroadcastClient(_m.config).QueryBouncesAccepter(_m)
 }
 
 // Update returns a builder for updating this Broadcast.
@@ -623,6 +669,21 @@ func (_m *Broadcast) String() string {
 	builder.WriteString(", ")
 	if v := _m.HoldReason; v != nil {
 		builder.WriteString("hold_reason=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.BounceHeldAt; v != nil {
+		builder.WriteString("bounce_held_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.BouncesAcceptedAt; v != nil {
+		builder.WriteString("bounces_accepted_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.BouncesAcceptedBy; v != nil {
+		builder.WriteString("bounces_accepted_by=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

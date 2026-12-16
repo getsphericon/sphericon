@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -121,15 +122,33 @@ func TestTheListSurfacesWarnedAndSystemFrozenWorkspaces(t *testing.T) {
 	assert.True(t, soylent.Warned)
 }
 
-func TestTheDetailShowsTheDetectorsStandingAndLastNotices(t *testing.T) {
-	h := newHarness(t, testhelper.WithStaffVolumeFloor(8)) // Soylent: 8 sent, 1 hard bounce, 1 complaint
+// The "warned" filter reads the core's warning (ADR 0273): the hourly job marks the episode of a
+// Workspace with a Sending domain over a limit, and the list then names it. Vandelay's last 7 days
+// hold 19 hard bounces of 19 sent (fixtures/events.yml).
+func TestTheWarnedFilterListsAWorkspaceTheCoreWarnsOf(t *testing.T) {
+	h := newHarness(t)
+	c, _ := h.staffSession(t)
+	before := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: []staffeeapi.StaffWorkspaceReview{staffeeapi.StaffWorkspaceReviewWarned}})
+	require.NotContains(t, names(before.Items), fixtures.VandelayName)
+
+	h.env.EnqueueJob(t, jobs.DeliverabilityWarningArgs{})
+	h.env.PerformEnqueuedJobs(t, jobs.DeliverabilityWarningArgs{}, jobs.WorkspaceDeliverabilityWarningArgs{})
+	after := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Review: []staffeeapi.StaffWorkspaceReview{staffeeapi.StaffWorkspaceReviewWarned}})
+
+	assert.Contains(t, names(after.Items), fixtures.VandelayName)
+}
+
+func TestTheDetailShowsTheWarningAndTheStandingWithTheDetector(t *testing.T) {
+	h := newHarness(t, testhelper.WithStaffVolumeFloor(8), testhelper.WithComplaintRateFloor(6)) // Soylent: 8 sent, 6 delivered, 1 hard bounce, 1 complaint
 	c, _ := h.staffSession(t)
 	notified := h.env.FixturesNow().Add(-time.Hour) // the fixture's warning notice of Soylent, an hour before the fixtures load
 
 	detail := h.workspaceDetail(t, c, fixtures.SoylentID)
 
-	require.False(t, detail.Abuse.Warning.Null, "its rates are over the limits")
+	require.False(t, detail.Abuse.Warning.Null, "its Complaint rate is over the warning limit")
 	assert.Equal(t, "mail.soylent.test", detail.Abuse.Warning.Value.Domain)
+	assert.EqualValues(t, 1, detail.Abuse.Warning.Value.Count)
+	assert.EqualValues(t, 6, detail.Abuse.Warning.Value.Total)
 	assert.WithinDuration(t, notified, time.Time(detail.Abuse.WarningNotifiedAt.Value), time.Second)
 	assert.True(t, detail.Abuse.FreezeNotifiedAt.Null)
 	assert.False(t, detail.Abuse.Exempt)

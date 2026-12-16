@@ -1403,3 +1403,41 @@
   workspace_id: 920730
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bounced: the Sending domain.
+- id: 903500 # fixture: SendingDomainBounced
+  domain: mail.bounced.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 903500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Surge: the Sending domain with a busiest day of history, and one that sent nothing.
+- id: 903800 # fixture: SendingDomainSurge
+  domain: mail.surge.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 903801 # fixture: SendingDomainSurgeFresh
+  domain: fresh.surge.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

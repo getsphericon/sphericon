@@ -1,8 +1,8 @@
-import { Alert, Skeleton, Text } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { Alert, List, Skeleton, Text } from '@mantine/core'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
@@ -10,10 +10,11 @@ import {
   siteBroadcastsOutsideWindowOptions,
   siteBroadcastsReviewOptions,
   siteSegmentsGetOptions,
-  siteSegmentsPreviewOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   BroadcastChannel,
+  ReviewRefusal,
+  ReviewWarning,
   SiteBroadcastFields,
   SiteBroadcastOutsideWindowInput,
   SiteBroadcastScheduleInput,
@@ -21,6 +22,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { formatDateTime as formatInZone } from '../../utils/datetime.ts'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 
@@ -29,19 +31,22 @@ type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id'> &
   Pick<SiteBroadcastFields, 'segmentId' | 'integrationId'>
 
 // What Schedule or Send now arms, shown before it does: the Recipients the saved Broadcast would
-// take now (ADR 0149), whether or not a Send cap applies, and on SMS how many of them the Sending
+// take now (ADR 0149) and every refusal Schedule would answer it with, both from its review
+// (ADR 0272, read afresh by the editor), and on SMS how many of them the Sending
 // window would hold when it goes out (ADR 0134): at the schedule Schedule names, a local date and
 // time on the Workspace's clock (ADR 0206), which it repeats with the zone, or a local time in each
 // Recipient's zone (ADR 0157), whose start and end the server answers and it shows in the User's
 // zone, or now for Send now (null); its review, who wrote it
-// and where it links (ADR 0132); and what its Channel's page adds under them (`notes`: email's lint
-// warnings of the saved message, ADR 0188). The count and the review are two reads, each under its
-// own boundary, and neither holds the confirm button back: the review and the notes warn. Nothing
-// is armed until the person confirms.
+// and where it links (ADR 0132); and what the review warns of (Content checks, the Send cap, a jump
+// in volume, ADR 0272). The count and the review are two reads, each under its
+// own boundary, and neither holds the confirm button back: the review and the warnings inform. Nothing
+// is armed until the person confirms, and a review that lists refusals offers no confirm.
 export function DeliveryConfirmation({
   broadcast,
   channel,
-  notes,
+  recipients,
+  refusals,
+  warnings,
   schedule,
   consequence,
   confirmLabel,
@@ -52,7 +57,12 @@ export function DeliveryConfirmation({
 }: {
   broadcast: ConfirmedBroadcast
   channel: BroadcastChannel
-  notes: ReactNode
+  // The Recipients the review counted; undefined while no audience is chosen.
+  recipients: number | undefined
+  // Every reason Schedule would refuse the Broadcast, which the editor also placed on their fields.
+  refusals: readonly ReviewRefusal[]
+  // What the review warns of; none of it blocks.
+  warnings: readonly ReviewWarning[]
   schedule: SiteBroadcastScheduleInput | null
   // What confirming does, when the title does not say it all (Send now starts at once).
   consequence?: string
@@ -70,17 +80,19 @@ export function DeliveryConfirmation({
     <ReviewConfirmation
       {...(consequence !== undefined && { consequence })}
       pending={pending}
+      confirmDisabled={refusals.length > 0}
       summary={
         <QueryBoundary
           fallback={<Skeleton height={40} />}
           errorTitle={t(($) => $.broadcasts.scheduleConfirm.countError)}
         >
           {schedule?.kind === 'moment' && <Moment at={schedule.at} />}
-          {broadcast.segmentId ? (
+          {broadcast.segmentId && recipients !== undefined ? (
             <Recipients
               broadcast={broadcast}
               channel={channel}
               segmentId={broadcast.segmentId}
+              recipients={recipients}
               schedule={schedule}
             />
           ) : null}
@@ -91,12 +103,21 @@ export function DeliveryConfirmation({
       onConfirm={onConfirm}
       onCancel={onCancel}
     >
+      {refusals.length > 0 && (
+        <Alert color="red" title={t(($) => $.broadcasts.scheduleConfirm.refusals)}>
+          <List>
+            {refusals.map((r) => (
+              <List.Item key={`${r.code}${r.field ?? ''}${r.message}`}>{r.message}</List.Item>
+            ))}
+          </List>
+        </Alert>
+      )}
+      <Warnings warnings={warnings} />
       {refusal !== null && (
         <Alert color="red" title={t(($) => $.alerts.broadcastSendErrorTitle)}>
           {refusal}
         </Alert>
       )}
-      {notes}
     </ReviewConfirmation>
   )
 }
@@ -112,18 +133,20 @@ function Review({ broadcastId }: { broadcastId: string }) {
   )
 }
 
-// The count is the segment preview's recipients on the Broadcast's Channel and Integration, by its
-// Segment's condition as it is now (the one Schedule copies): the figure Schedule answers too. It is
-// the count at Schedule; who receives it is settled when it sends.
+// The count is the review's: the figure Schedule answers too. It is the count at Schedule; who
+// receives it is settled when it sends. The Segment's condition, as it is now, is only what the
+// Sending window question is asked of.
 function Recipients({
   broadcast,
   channel,
   segmentId,
+  recipients,
   schedule,
 }: {
   broadcast: ConfirmedBroadcast
   channel: BroadcastChannel
   segmentId: string
+  recipients: number
   schedule: SiteBroadcastScheduleInput | null
 }) {
   const { t } = useTranslation()
@@ -136,10 +159,6 @@ function Recipients({
     channel,
     ...(broadcast.integrationId ? { integrationId: broadcast.integrationId } : {}),
   }
-  const { data } = useSuspenseQuery(
-    siteSegmentsPreviewOptions({ path: { workspaceId }, body: audience }),
-  )
-  const recipients = data.recipients ?? data.count
   return (
     <>
       <Text>{t(($) => $.broadcasts.scheduleConfirm.recipients, { count: recipients })}</Text>
@@ -220,6 +239,66 @@ function OutsideWindow({
           })}
         </Text>
       )}
+    </>
+  )
+}
+
+// What the review warns of (ADR 0272), none of which blocks the move: each Content check as the
+// lint words it, and the Send cap and a jump in volume worded here from their figures, the time in
+// the Workspace's time zone, as the server's message is worded for an agent. Nothing renders without
+// a warning.
+function Warnings({ warnings }: { warnings: readonly ReviewWarning[] }) {
+  const { t } = useTranslation()
+  const { locale } = useFormat()
+  const { workspaceId } = workspaceRoute.useParams()
+  const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+  const content = warnings.flatMap((w) => (w.finding === undefined ? [] : [w.finding]))
+  const others = warnings.flatMap((w): { code: string; text: string }[] => {
+    if (w.code === 'send_cap') {
+      const { perDay = 0, recipients = 0, finishesAt } = w.figures
+      return [
+        {
+          code: w.code,
+          text: t(($) => $.broadcasts.scheduleConfirm.sendCap, {
+            perDay,
+            recipients,
+            finishesAt:
+              finishesAt === undefined ? '' : formatInZone(finishesAt, locale, workspace?.timezone),
+          }),
+        },
+      ]
+    }
+    if (w.code === 'volume_jump') {
+      const { recipients = 0, sendingDomain = '', busiestDay = 0 } = w.figures
+      return [
+        {
+          code: w.code,
+          text: t(($) => $.broadcasts.scheduleConfirm.volumeJump, {
+            recipients,
+            domain: sendingDomain,
+            busiestDay,
+          }),
+        },
+      ]
+    }
+    return [] // a Content check is listed by its lint finding
+  })
+  return (
+    <>
+      {others.length > 0 && (
+        <Alert
+          color="yellow"
+          variant="light"
+          title={t(($) => $.broadcasts.scheduleConfirm.warnings)}
+        >
+          <List>
+            {others.map((w) => (
+              <List.Item key={w.code}>{w.text}</List.Item>
+            ))}
+          </List>
+        </Alert>
+      )}
+      <LintWarnings warnings={content} />
     </>
   )
 }

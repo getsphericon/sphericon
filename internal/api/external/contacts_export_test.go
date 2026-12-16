@@ -169,7 +169,10 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		// The attempt number and the lease end of a claim (ADR 0245) are the send's machinery.
 		outboundmessage.FieldAttempt, outboundmessage.FieldLeaseEndsAt,
 		// When a send was handed to the provider (ADR 0245) is the send's machinery, as the claim is.
-		outboundmessage.FieldHandedOverAt)
+		outboundmessage.FieldHandedOverAt,
+		// The earliest hard bounce (ADR 0269) is what a Broadcast's check reads to hold itself; the bounce
+		// itself, whatever its kind, is exported as bouncedAt.
+		outboundmessage.FieldHardBouncedAt)
 	covered(reflect.TypeFor[externalapi.ContactExportBroadcastRecipient](), broadcastrecipient.Columns,
 		"workspace_id", "contact_id", "updated_at", "outbound_message_id", "deferred_until", broadcastrecipient.FieldDeferralCause,
 		broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldDueAt)

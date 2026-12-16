@@ -23,7 +23,7 @@ enum AttentionKind {
    * verified, or its provider stopped the account. `holdReason` says which. */
   automationCannotSend,
 
-  /** A Sending domain is in the abuse detector's warning tier (ADR 0026); only where it runs */
+  /** A Sending domain is over a limit of the deliverability warning (ADR 0273), in every install */
   deliverabilityWarning,
 
   /** The Workspace sent its Send cap over the last 24 hours: sending is deferred until it refills */

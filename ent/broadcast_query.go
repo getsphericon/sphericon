@@ -18,21 +18,23 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // BroadcastQuery is the builder for querying Broadcast entities.
 type BroadcastQuery struct {
 	config
-	ctx             *QueryContext
-	order           []broadcast.OrderOption
-	inters          []Interceptor
-	predicates      []predicate.Broadcast
-	withWorkspace   *WorkspaceQuery
-	withRecipients  *BroadcastRecipientQuery
-	withSegment     *SegmentQuery
-	withIntegration *IntegrationQuery
-	modifiers       []func(*sql.Selector)
+	ctx                 *QueryContext
+	order               []broadcast.OrderOption
+	inters              []Interceptor
+	predicates          []predicate.Broadcast
+	withWorkspace       *WorkspaceQuery
+	withRecipients      *BroadcastRecipientQuery
+	withSegment         *SegmentQuery
+	withIntegration     *IntegrationQuery
+	withBouncesAccepter *UserQuery
+	modifiers           []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -150,6 +152,28 @@ func (_q *BroadcastQuery) QueryIntegration() *IntegrationQuery {
 			sqlgraph.From(broadcast.Table, broadcast.FieldID, selector),
 			sqlgraph.To(integration.Table, integration.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, broadcast.IntegrationTable, broadcast.IntegrationColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryBouncesAccepter chains the current query on the "bounces_accepter" edge.
+func (_q *BroadcastQuery) QueryBouncesAccepter() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcast.Table, broadcast.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcast.BouncesAccepterTable, broadcast.BouncesAccepterColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -344,15 +368,16 @@ func (_q *BroadcastQuery) Clone() *BroadcastQuery {
 		return nil
 	}
 	return &BroadcastQuery{
-		config:          _q.config,
-		ctx:             _q.ctx.Clone(),
-		order:           append([]broadcast.OrderOption{}, _q.order...),
-		inters:          append([]Interceptor{}, _q.inters...),
-		predicates:      append([]predicate.Broadcast{}, _q.predicates...),
-		withWorkspace:   _q.withWorkspace.Clone(),
-		withRecipients:  _q.withRecipients.Clone(),
-		withSegment:     _q.withSegment.Clone(),
-		withIntegration: _q.withIntegration.Clone(),
+		config:              _q.config,
+		ctx:                 _q.ctx.Clone(),
+		order:               append([]broadcast.OrderOption{}, _q.order...),
+		inters:              append([]Interceptor{}, _q.inters...),
+		predicates:          append([]predicate.Broadcast{}, _q.predicates...),
+		withWorkspace:       _q.withWorkspace.Clone(),
+		withRecipients:      _q.withRecipients.Clone(),
+		withSegment:         _q.withSegment.Clone(),
+		withIntegration:     _q.withIntegration.Clone(),
+		withBouncesAccepter: _q.withBouncesAccepter.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -401,6 +426,17 @@ func (_q *BroadcastQuery) WithIntegration(opts ...func(*IntegrationQuery)) *Broa
 		opt(query)
 	}
 	_q.withIntegration = query
+	return _q
+}
+
+// WithBouncesAccepter tells the query-builder to eager-load the nodes that are connected to
+// the "bounces_accepter" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *BroadcastQuery) WithBouncesAccepter(opts ...func(*UserQuery)) *BroadcastQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBouncesAccepter = query
 	return _q
 }
 
@@ -482,11 +518,12 @@ func (_q *BroadcastQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Br
 	var (
 		nodes       = []*Broadcast{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withWorkspace != nil,
 			_q.withRecipients != nil,
 			_q.withSegment != nil,
 			_q.withIntegration != nil,
+			_q.withBouncesAccepter != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -532,6 +569,12 @@ func (_q *BroadcastQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Br
 	if query := _q.withIntegration; query != nil {
 		if err := _q.loadIntegration(ctx, query, nodes, nil,
 			func(n *Broadcast, e *Integration) { n.Edges.Integration = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBouncesAccepter; query != nil {
+		if err := _q.loadBouncesAccepter(ctx, query, nodes, nil,
+			func(n *Broadcast, e *User) { n.Edges.BouncesAccepter = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -661,6 +704,38 @@ func (_q *BroadcastQuery) loadIntegration(ctx context.Context, query *Integratio
 	}
 	return nil
 }
+func (_q *BroadcastQuery) loadBouncesAccepter(ctx context.Context, query *UserQuery, nodes []*Broadcast, init func(*Broadcast), assign func(*Broadcast, *User)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Broadcast)
+	for i := range nodes {
+		if nodes[i].BouncesAcceptedBy == nil {
+			continue
+		}
+		fk := *nodes[i].BouncesAcceptedBy
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "bounces_accepted_by" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *BroadcastQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -698,6 +773,9 @@ func (_q *BroadcastQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withIntegration != nil {
 			_spec.Node.AddColumnOnce(broadcast.FieldIntegrationID)
+		}
+		if _q.withBouncesAccepter != nil {
+			_spec.Node.AddColumnOnce(broadcast.FieldBouncesAcceptedBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

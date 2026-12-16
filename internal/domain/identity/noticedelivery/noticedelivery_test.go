@@ -284,16 +284,3 @@ func TestADisabledEndpointNoticeOfAVersion1EventIsSentWithoutTheNumbers(t *testi
 	assert.NotContains(t, msgs[0].Text, "0s")
 	assert.NotContains(t, msgs[0].Text, "<no value>")
 }
-
-// abuseWarning stands for the Enterprise Edition's Abuse warning (ee/insightevents), which the core
-// reads by its method alone.
-type abuseWarning struct{ events.DomainEvent }
-
-func (abuseWarning) Workspace() int64 { return 1 }
-
-func (abuseWarning) AbuseWarning() map[string]any { return map[string]any{"Domain": "example.com"} }
-
-// An event that carries an Abuse warning calls for a Notice, whoever declares its type.
-func TestAnAbuseWarningCallsForANotice(t *testing.T) {
-	assert.True(t, noticedelivery.CallsForNotices(abuseWarning{}))
-}

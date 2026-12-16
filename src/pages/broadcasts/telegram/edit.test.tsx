@@ -10,7 +10,6 @@ import {
   handleSiteTelegramBroadcastsUpdate,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
-import type { SendCap } from '../../../generated/site/types.gen.ts'
 import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
 import {
   broadcastReads,
@@ -56,10 +55,10 @@ const BLANK = telegramBroadcast({ content: { ...telegramBroadcast().content, tex
 
 // Serves the Telegram draft through Telegram's endpoints, its Saves recorded, and what the editor
 // reads beside it: nobody counted and nothing held unless a test says so.
-function serve(stored: object = BLANK, sendCap: SendCap | null = null) {
+function serve(stored: object = BLANK) {
   const saved: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [{ ...WORKSPACE, sendCap }] }),
+    handleSiteWorkspacesList({ body: [WORKSPACE] }),
     handleSiteTelegramBroadcastsGet(() => HttpResponse.json(stored)),
     handleSiteTelegramBroadcastsUpdate(recording(saved, stored)),
     handleSiteIntegrationsList({
@@ -202,47 +201,6 @@ test('editing a Telegram draft loads its message content and clears what is empt
   await expect
     .poll(() => saved)
     .toEqual([{ ...read, content: { ...read.content, imageUrl: '', buttons: [] } }])
-})
-
-// Only the Contacts with a Binding on the bot are reached, so the Send cap is compared with the
-// recipients the preview counts for the Channel and Integration, not with every matching Contact.
-test('a Telegram broadcast is warned about by its recipients, not by every contact', async () => {
-  const previews: unknown[] = []
-  // The recipients counted for each Integration: none chosen yet, then the News bot.
-  const recipients = new Map([
-    ['', 100],
-    [TELEGRAM_INTEGRATION.id, 12_000],
-  ])
-  serve(BLANK, { perDay: 5000, sentLast24h: 0 })
-  worker.use(
-    handleSiteSegmentsPreview(async ({ request }) => {
-      const body = await request.json()
-      previews.push(body)
-      return HttpResponse.json({
-        count: 50_000,
-        recipients: recipients.get(body.integrationId ?? ''),
-      })
-    }),
-  )
-  const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
-
-  await openRow(screen, 'To')
-  await expect
-    .poll(() => previews)
-    .toEqual([{ condition: EVERYONE.condition, channel: 'telegram' }])
-  await expect.element(screen.getByText(/Send cap/)).not.toBeInTheDocument()
-  await openRow(screen, 'From')
-  await screen.getByRole('combobox', { name: 'Send through' }).click()
-  await screen.getByRole('option', { name: 'News bot' }).click()
-  await openRow(screen, 'To')
-
-  await expect
-    .element(screen.getByText(/12,000 contacts.*Send cap.*about 2 days/))
-    .toBeInTheDocument()
-  expect(previews).toEqual([
-    { condition: EVERYONE.condition, channel: 'telegram' },
-    { condition: EVERYONE.condition, channel: 'telegram', integrationId: testId(2) },
-  ])
 })
 
 // Telegram has no Test send (ADR 0080): the action is not offered, and scheduling is.

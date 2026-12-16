@@ -49,7 +49,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
+	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
@@ -116,6 +118,8 @@ type Deps struct {
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).
 	Passkeys *passkeys.Module
 	Orders   *orderrecording.UseCase
+	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
+	MessageObservations *messageobservation.UseCase
 	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
 	Bus *events.Bus
 	// InstanceActivity records the facts of the Instance activity (ADR 0231).
@@ -128,6 +132,8 @@ type Deps struct {
 	// Workspaces tells the job runner that a job's Workspace is erased (WorkerConfig).
 	Workspaces *workspaces.Module
 	Attention  *needsattentionreport.UseCase
+	// DeliverabilityWarning warns the Owners once per episode of the deliverability warning (ADR 0273).
+	DeliverabilityWarning *deliverabilitywarning.UseCase
 	// Endpoints delivers the queued webhook deliveries (the one module the test sends use too) and
 	// lists the Workspaces whose endpoints ask for a Needs attention transition.
 	Endpoints *webhookendpoints.Module
@@ -167,7 +173,7 @@ type Deps struct {
 // connection that tells the client of a new job, a cancellation or a paused queue at once, and
 // built with riverdatabasesql.New (tests on one transaction) the client only polls.
 func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.Extension) (*Client, error) {
-	entClient, mod, systemSender := deps.Ent, deps.Outbound, deps.SystemSender
+	entClient, systemSender := deps.Ent, deps.SystemSender
 	unscoped := deps.Unscoped
 	now := deps.Clock
 	if now == nil {
@@ -204,12 +210,13 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewReleaseWebhookWorker(unscoped, deps.Integrations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(unscoped, stepper))
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
+	river.AddWorker(workers, NewWorkspaceDeliverabilityWarningWorker(deps.DeliverabilityWarning))
 	// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
 	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, deps.TrackingWithdrawal))
 	// The consumers of the domain events (EventConsumers). Those that queue the work an event
 	// calls for queue it through the client itself, which exists once the workers are registered.
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
-	river.AddWorker(workers, NewMessageObservationWorker(entClient, mod))
+	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Bus, deps.Orders))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
@@ -393,6 +400,9 @@ func corePeriodic(deps Deps) []periodic {
 		// Decide the occurrences of the date Triggers, within a minute of their local time (ADR 0126).
 		scheduled[DateTickArgs](every(time.Minute), NewDateTickWorker(unscoped, deps.Automations)),
 		scheduled[AttentionTickArgs](every(5*time.Minute), NewAttentionTickWorker(unscoped, deps.Endpoints)),
+		// Warn the Owners of a Sending domain over a limit of the deliverability warning, once per
+		// episode (ADR 0273).
+		scheduled[DeliverabilityWarningArgs](every(deliverabilitywarning.Interval), NewDeliverabilityWarningWorker(deps.DeliverabilityWarning)),
 		// SES send quota discovery (ADR 0023): refreshed hourly because quotas grow as an
 		// account matures.
 		scheduled[RefreshSendQuotasArgs](every(time.Hour), NewRefreshSendQuotasWorker(unscoped, deps.Integrations)),

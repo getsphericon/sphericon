@@ -2922,3 +2922,11 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Bounced: an active Automation of one email, for the send that goes out while a Broadcast is held.
+- id: 903500 # fixture: AutomationBouncedDemo
+  revision: 1
+  name: Bounced demo
+  activity_state: active
+  workspace_id: 903500
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

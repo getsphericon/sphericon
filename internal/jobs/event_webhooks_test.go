@@ -213,11 +213,11 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 		byName[d.EventName] = append(byName[d.EventName], body["data"])
 	}
 	assert.Equal(t, []any{map[string]any{
-		"kind": "workspaceSuspended", "object": object,
+		"kind": "workspaceSuspended", "object": object, "bounces": nil,
 		"startedAt": start.Format(time.RFC3339), "resolvedAt": resolved.Format(time.RFC3339),
 	}}, byName["needs_attention.resolved"])
 	assert.ElementsMatch(t, []any{
-		map[string]any{"kind": "workspaceSuspended", "object": object, "startedAt": start.Format(time.RFC3339), "resolvedAt": nil},
-		map[string]any{"kind": "workspaceSuspended", "object": object, "startedAt": reopened.Format(time.RFC3339), "resolvedAt": nil},
+		map[string]any{"kind": "workspaceSuspended", "object": object, "bounces": nil, "startedAt": start.Format(time.RFC3339), "resolvedAt": nil},
+		map[string]any{"kind": "workspaceSuspended", "object": object, "bounces": nil, "startedAt": reopened.Format(time.RFC3339), "resolvedAt": nil},
 	}, byName["needs_attention.opened"])
 }

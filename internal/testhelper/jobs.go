@@ -218,13 +218,27 @@ func (env *TestEnv) TryDeliverQueuedBroadcasts(t *testing.T) error {
 // (ErrBroadcastWaits) and at a plan job's error.
 func (env *TestEnv) DeliverQueuedBroadcastsThrough(t *testing.T, mod *outboundmessages.Module) error {
 	t.Helper()
+	return env.deliverQueuedBroadcasts(t, mod, broadcasts.SendArgs{}.Kind(), jobs.SendRecipientArgs{}.Kind())
+}
+
+// PlanQueuedBroadcastsThrough works only the queued plan jobs of the Broadcasts through mod (a plan,
+// or the wake of a Continue) and leaves the jobs of the recipients they queue, and those already
+// queued, waiting, so a test can read what the plan scheduled before anything is sent.
+func (env *TestEnv) PlanQueuedBroadcastsThrough(t *testing.T, mod *outboundmessages.Module) {
+	t.Helper()
+	err := env.deliverQueuedBroadcasts(t, mod, broadcasts.SendArgs{}.Kind())
+	require.NoError(t, err)
+}
+
+func (env *TestEnv) deliverQueuedBroadcasts(t *testing.T, mod *outboundmessages.Module, kinds ...string) error {
+	t.Helper()
 	del := broadcasts.NewDelivery(env.Bus, mod, jobs.RecipientJobs{})
 	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
 	workers := performers{}
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendBroadcastWorker(env.Unscoped, del))
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendRecipientWorker(env.Unscoped, del))
 	for range maxBroadcastJobRuns {
-		job := env.oldestWaiting(t, broadcasts.SendArgs{}.Kind(), jobs.SendRecipientArgs{}.Kind())
+		job := env.oldestWaiting(t, kinds...)
 		if job == nil {
 			return nil
 		}

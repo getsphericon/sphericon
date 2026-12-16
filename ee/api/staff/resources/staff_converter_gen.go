@@ -12,7 +12,6 @@ import (
 	workspace "github.com/getsphericon/sphericon/ent/workspace"
 	staffee "github.com/getsphericon/sphericon/gen/staffee"
 	signupsurveyresponses "github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
-	abusewarning "github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -21,12 +20,12 @@ import (
 
 type StaffConverterImpl struct{}
 
-func (c *StaffConverterImpl) AbuseMetricToResource(source abusewarning.Metric) staffee.AbuseMetric {
+func (c *StaffConverterImpl) AbuseMetricToResource(source reputation.Metric) staffee.AbuseMetric {
 	var staffeeapiAbuseMetric staffee.AbuseMetric
 	switch source {
-	case abusewarning.MetricBounce:
+	case reputation.MetricBounce:
 		staffeeapiAbuseMetric = staffee.AbuseMetricBounce
-	case abusewarning.MetricComplaint:
+	case reputation.MetricComplaint:
 		staffeeapiAbuseMetric = staffee.AbuseMetricComplaint
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
@@ -49,7 +48,7 @@ func (c *StaffConverterImpl) AbuseToResource(source workspaceoversight.Workspace
 	staffeeapiStaffAbuse.ClearedAt = nilTimestamp(pTimeTime)
 	staffeeapiStaffAbuse.WarningNotifiedAt = abuseWarningNotifiedAt(source.Workspace)
 	staffeeapiStaffAbuse.FreezeNotifiedAt = abuseFreezeNotifiedAt(source.Workspace)
-	staffeeapiStaffAbuse.Warning = abuseWarning(c, source.Breach)
+	staffeeapiStaffAbuse.Warning = abuseWarning(c, source.Warning)
 	return staffeeapiStaffAbuse
 }
 func (c *StaffConverterImpl) AuditActorToResource(source auditlog.View) staffee.StaffAuditActor {
@@ -96,13 +95,6 @@ func (c *StaffConverterImpl) AuditTargetToResource(source auditlog.View) staffee
 	staffeeapiAuditTarget.ID = staffee.NewNilStringFromPtr(source.TargetID)
 	staffeeapiAuditTarget.Name = staffee.NewNilStringFromPtr(source.TargetName)
 	return staffeeapiAuditTarget
-}
-func (c *StaffConverterImpl) BreachToWarning(source abusedetector.Breach) staffee.AbuseWarning {
-	var staffeeapiAbuseWarning staffee.AbuseWarning
-	staffeeapiAbuseWarning.Domain = source.Domain
-	staffeeapiAbuseWarning.Metric = c.AbuseMetricToResource(source.Metric)
-	staffeeapiAbuseWarning.Rate = breachRate(source)
-	return staffeeapiAbuseWarning
 }
 func (c *StaffConverterImpl) DeliverabilityToResource(source abusedetector.Deliverability) staffee.StaffDeliverability {
 	var staffeeapiStaffDeliverability staffee.StaffDeliverability
@@ -298,6 +290,26 @@ func (c *StaffConverterImpl) SignupSurveyResponseToResource(source *ent.SignupSu
 	}
 	return staffeeapiStaffSignupSurveyResponseResource
 }
+func (c *StaffConverterImpl) StaffReasonKindToResource(source workspaceoversight.ReasonKind) staffee.StaffWorkspaceReasonKind {
+	var staffeeapiStaffWorkspaceReasonKind staffee.StaffWorkspaceReasonKind
+	switch source {
+	case workspaceoversight.ReasonBounceHeld:
+		staffeeapiStaffWorkspaceReasonKind = staffee.StaffWorkspaceReasonKindBounceHeld
+	case workspaceoversight.ReasonSenderRejections:
+		staffeeapiStaffWorkspaceReasonKind = staffee.StaffWorkspaceReasonKindSenderRejections
+	case workspaceoversight.ReasonVolumeJump:
+		staffeeapiStaffWorkspaceReasonKind = staffee.StaffWorkspaceReasonKindVolumeJump
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return staffeeapiStaffWorkspaceReasonKind
+}
+func (c *StaffConverterImpl) StaffReasonToResource(source workspaceoversight.Reason) staffee.StaffWorkspaceReason {
+	var staffeeapiStaffWorkspaceReason staffee.StaffWorkspaceReason
+	staffeeapiStaffWorkspaceReason.Kind = c.StaffReasonKindToResource(source.Kind)
+	staffeeapiStaffWorkspaceReason.At = staffTimestamp(source.At)
+	return staffeeapiStaffWorkspaceReason
+}
 func (c *StaffConverterImpl) SuspensionActorKindToResource(source workspace.SuspendedByKind) staffee.StaffSuspensionActorKind {
 	var staffeeapiStaffSuspensionActorKind staffee.StaffSuspensionActorKind
 	switch source {
@@ -311,6 +323,15 @@ func (c *StaffConverterImpl) SuspensionActorKindToResource(source workspace.Susp
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffeeapiStaffSuspensionActorKind
+}
+func (c *StaffConverterImpl) WarningToResource(source reputation.Warning) staffee.AbuseWarning {
+	var staffeeapiAbuseWarning staffee.AbuseWarning
+	staffeeapiAbuseWarning.Domain = source.Domain
+	staffeeapiAbuseWarning.Metric = c.AbuseMetricToResource(source.Metric)
+	staffeeapiAbuseWarning.Rate = warningRate(source)
+	staffeeapiAbuseWarning.Count = narrowCount(source.Numerator)
+	staffeeapiAbuseWarning.Total = narrowCount(source.Denominator)
+	return staffeeapiAbuseWarning
 }
 func (c *StaffConverterImpl) WorkspaceChangeToResult(source WorkspaceChange) staffee.StaffWorkspaceChange {
 	var staffeeapiStaffWorkspaceChange staffee.StaffWorkspaceChange
@@ -357,27 +378,67 @@ func (c *StaffConverterImpl) WorkspaceDetailToResource(source workspaceoversight
 		staffeeapiStaffWorkspaceDetailResource.Exempt = *pBool
 	}
 	staffeeapiStaffWorkspaceDetailResource.Warned = abuseWarned(source.Workspace)
+	if source.Reasons != nil {
+		staffeeapiStaffWorkspaceDetailResource.Reasons = make([]staffee.StaffWorkspaceReason, len(source.Reasons))
+		for i := 0; i < len(source.Reasons); i++ {
+			staffeeapiStaffWorkspaceDetailResource.Reasons[i] = c.StaffReasonToResource(source.Reasons[i])
+		}
+	}
 	staffeeapiStaffWorkspaceDetailResource.Holds = c.HoldsToResources(source.Holds, context)
 	staffeeapiStaffWorkspaceDetailResource.Deliverability = c.DeliverabilityToResource(source.Deliverability)
 	staffeeapiStaffWorkspaceDetailResource.Abuse = c.AbuseToResource(source)
 	staffeeapiStaffWorkspaceDetailResource.SendCap = optSendCap(c, source)
 	return staffeeapiStaffWorkspaceDetailResource
 }
-func (c *StaffConverterImpl) WorkspaceToResource(source *ent.Workspace) staffee.StaffWorkspaceResource {
+func (c *StaffConverterImpl) WorkspaceToResource(source workspaceoversight.WorkspaceListing) staffee.StaffWorkspaceResource {
 	var staffeeapiStaffWorkspaceResource staffee.StaffWorkspaceResource
-	if source != nil {
-		staffeeapiStaffWorkspaceResource.ID = StaffeeEntityID((*source).ID)
-		staffeeapiStaffWorkspaceResource.Name = (*source).Name
-		staffeeapiStaffWorkspaceResource.CreatedAt = staffTimestamp((*source).CreatedAt)
-		staffeeapiStaffWorkspaceResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
-		staffeeapiStaffWorkspaceResource.ErasedAt = nilTimestamp((*source).ErasedAt)
-		staffeeapiStaffWorkspaceResource.Suspension = workspaceSuspension(c, source)
-		staffeeapiStaffWorkspaceResource.Exempt = (*source).AbuseExempt
-		staffeeapiStaffWorkspaceResource.Warned = abuseWarned(source)
+	var pInt64 *int64
+	if source.Workspace != nil {
+		pInt64 = &source.Workspace.ID
+	}
+	if pInt64 != nil {
+		staffeeapiStaffWorkspaceResource.ID = StaffeeEntityID(*pInt64)
+	}
+	var pString *string
+	if source.Workspace != nil {
+		pString = &source.Workspace.Name
+	}
+	if pString != nil {
+		staffeeapiStaffWorkspaceResource.Name = *pString
+	}
+	var pTimeTime *time.Time
+	if source.Workspace != nil {
+		pTimeTime = &source.Workspace.CreatedAt
+	}
+	staffeeapiStaffWorkspaceResource.CreatedAt = c.pTimeTimeToStaffeeapiTimestamp(pTimeTime)
+	var pTimeTime2 *time.Time
+	if source.Workspace != nil {
+		pTimeTime2 = source.Workspace.DiscardedAt
+	}
+	staffeeapiStaffWorkspaceResource.DiscardedAt = nilTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Workspace != nil {
+		pTimeTime3 = source.Workspace.ErasedAt
+	}
+	staffeeapiStaffWorkspaceResource.ErasedAt = nilTimestamp(pTimeTime3)
+	staffeeapiStaffWorkspaceResource.Suspension = workspaceSuspension(c, source.Workspace)
+	var pBool *bool
+	if source.Workspace != nil {
+		pBool = &source.Workspace.AbuseExempt
+	}
+	if pBool != nil {
+		staffeeapiStaffWorkspaceResource.Exempt = *pBool
+	}
+	staffeeapiStaffWorkspaceResource.Warned = abuseWarned(source.Workspace)
+	if source.Reasons != nil {
+		staffeeapiStaffWorkspaceResource.Reasons = make([]staffee.StaffWorkspaceReason, len(source.Reasons))
+		for i := 0; i < len(source.Reasons); i++ {
+			staffeeapiStaffWorkspaceResource.Reasons[i] = c.StaffReasonToResource(source.Reasons[i])
+		}
 	}
 	return staffeeapiStaffWorkspaceResource
 }
-func (c *StaffConverterImpl) WorkspacesListPage(source pagination.Page[*ent.Workspace]) *staffee.StaffWorkspacesListOK {
+func (c *StaffConverterImpl) WorkspacesListPage(source pagination.Page[workspaceoversight.WorkspaceListing]) *staffee.StaffWorkspacesListOK {
 	var staffeeapiStaffWorkspacesListOK staffee.StaffWorkspacesListOK
 	staffeeapiStaffWorkspacesListOK.Items = make([]staffee.StaffWorkspaceResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {

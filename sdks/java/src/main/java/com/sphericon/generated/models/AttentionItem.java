@@ -40,6 +40,14 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         return new AttentionItem();
     }
     /**
+     * Gets the abuse property value. The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate.
+     * @return a {@link AbuseWarning}
+     */
+    @jakarta.annotation.Nullable
+    public AbuseWarning getAbuse() {
+        return this.backingStore.get("abuse");
+    }
+    /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
      * @return a {@link Map<String, Object>}
      */
@@ -61,6 +69,14 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         return this.backingStore;
     }
     /**
+     * Gets the bounces property value. The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.
+     * @return a {@link AttentionBounces}
+     */
+    @jakarta.annotation.Nullable
+    public AttentionBounces getBounces() {
+        return this.backingStore.get("bounces");
+    }
+    /**
      * Gets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
      * @return a {@link Integer}
      */
@@ -74,7 +90,9 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
+        deserializerMap.put("abuse", (n) -> { this.setAbuse(n.getObjectValue(AbuseWarning::createFromDiscriminatorValue)); });
+        deserializerMap.put("bounces", (n) -> { this.setBounces(n.getObjectValue(AttentionBounces::createFromDiscriminatorValue)); });
         deserializerMap.put("count", (n) -> { this.setCount(n.getIntegerValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(AttentionKind::forValue)); });
         deserializerMap.put("mailboxProvider", (n) -> { this.setMailboxProvider(n.getEnumValue(MailboxProvider::forValue)); });
@@ -138,6 +156,8 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeObjectValue("abuse", this.getAbuse());
+        writer.writeObjectValue("bounces", this.getBounces());
         writer.writeIntegerValue("count", this.getCount());
         writer.writeEnumValue("kind", this.getKind());
         writer.writeEnumValue("mailboxProvider", this.getMailboxProvider());
@@ -146,6 +166,13 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         writer.writeObjectValue("since", this.getSince());
         writer.writeObjectValue("statusCode", this.getStatusCode());
         writer.writeAdditionalData(this.getAdditionalData());
+    }
+    /**
+     * Sets the abuse property value. The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate.
+     * @param value Value to set for the abuse property.
+     */
+    public void setAbuse(@jakarta.annotation.Nullable final AbuseWarning value) {
+        this.backingStore.set("abuse", value);
     }
     /**
      * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
@@ -161,6 +188,13 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the bounces property value. The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.
+     * @param value Value to set for the bounces property.
+     */
+    public void setBounces(@jakarta.annotation.Nullable final AttentionBounces value) {
+        this.backingStore.set("bounces", value);
     }
     /**
      * Sets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.

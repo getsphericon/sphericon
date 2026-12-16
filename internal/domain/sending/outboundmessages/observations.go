@@ -18,6 +18,14 @@ type Observation struct {
 	MessageID  int64     `json:"messageId"`
 	Action     string    `json:"action"`
 	ObservedAt time.Time `json:"observedAt"`
+	// BounceKind is the kind of a bounce (systemevent.BounceKindHard, Soft or Sender), "" for any
+	// other observation.
+	BounceKind string `json:"bounceKind,omitempty"`
+}
+
+// HardBounce reports whether the observation is a hard bounce (ADR 0269).
+func (o Observation) HardBounce() bool {
+	return o.Action == systemevent.EmailBounced && o.BounceKind == systemevent.BounceKindHard
 }
 
 // ObservationOf selects lasting report measurements (an unsubscribe by a message's link among them), excluding machine engagement and SMS's
@@ -34,7 +42,7 @@ func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, boo
 		if e.Action != systemevent.EmailDelivered && e.Action != systemevent.EmailBounced && e.Action != systemevent.EmailComplained {
 			return o, false
 		}
-		o.MessageID, o.Action = e.OutboundMessageID, e.Action
+		o.MessageID, o.Action, o.BounceKind = e.OutboundMessageID, e.Action, e.BounceKind
 	case *sendingevents.SmsClicked:
 		if e.Machine {
 			return o, false
@@ -74,7 +82,13 @@ func (m *Module) RecordObservation(ctx context.Context, s *ent.Scoped, o Observa
 	case systemevent.EmailDelivered:
 		return stampDelivery(ctx, s, o.MessageID, ResultDelivered, o.ObservedAt)
 	case systemevent.EmailBounced:
-		return stampDelivery(ctx, s, o.MessageID, ResultBounced, o.ObservedAt)
+		if err := stampDelivery(ctx, s, o.MessageID, ResultBounced, o.ObservedAt); err != nil {
+			return err
+		}
+		if o.HardBounce() {
+			return stampHardBounce(ctx, s, o.MessageID, o.ObservedAt)
+		}
+		return nil
 	case systemevent.EmailComplained:
 		return stampDelivery(ctx, s, o.MessageID, ResultComplained, o.ObservedAt)
 	default:

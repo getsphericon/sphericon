@@ -14,7 +14,7 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
-// The metric of a Sending domain that is over a warning limit of the abuse detector.
+// The metric of a Sending domain that is over a limit of the deliverability warning.
 // Ref: #/components/schemas/AbuseMetric
 type AbuseMetric string
 
@@ -57,9 +57,9 @@ func (s *AbuseMetric) UnmarshalText(data []byte) error {
 	}
 }
 
-// A Sending domain in the warning tier of the abuse detector (ADR 0026): its rate is over the warning
-// limit but under the freeze limit. Computed live from the trailing 24 hours since any clearance,
-// never stored.
+// A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard bounces
+// that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined, over the last
+// 7 days. Computed live, never stored.
 // Ref: #/components/schemas/AbuseWarning
 type AbuseWarning struct {
 	// The Sending domain over the limit.
@@ -68,6 +68,11 @@ type AbuseWarning struct {
 	Metric AbuseMetric `json:"metric"`
 	// The rate, 0–1.
 	Rate float64 `json:"rate"`
+	// The hard bounces, or the complaints, behind the rate.
+	Count int32 `json:"count"`
+	// What the rate is over: the messages sent, or the deliveries to the Mailbox providers that report
+	// complaints.
+	Total int32 `json:"total"`
 }
 
 // GetDomain returns the value of Domain.
@@ -85,6 +90,16 @@ func (s *AbuseWarning) GetRate() float64 {
 	return s.Rate
 }
 
+// GetCount returns the value of Count.
+func (s *AbuseWarning) GetCount() int32 {
+	return s.Count
+}
+
+// GetTotal returns the value of Total.
+func (s *AbuseWarning) GetTotal() int32 {
+	return s.Total
+}
+
 // SetDomain sets the value of Domain.
 func (s *AbuseWarning) SetDomain(val string) {
 	s.Domain = val
@@ -98,6 +113,16 @@ func (s *AbuseWarning) SetMetric(val AbuseMetric) {
 // SetRate sets the value of Rate.
 func (s *AbuseWarning) SetRate(val float64) {
 	s.Rate = val
+}
+
+// SetCount sets the value of Count.
+func (s *AbuseWarning) SetCount(val int32) {
+	s.Count = val
+}
+
+// SetTotal sets the value of Total.
+func (s *AbuseWarning) SetTotal(val int32) {
+	s.Total = val
 }
 
 type ApiKeyAuth struct {
@@ -3104,7 +3129,7 @@ func (s *SoleOwnedWorkspace) SetName(val string) {
 // A Workspace's standing with the abuse detector (ADR 0026).
 // Ref: #/components/schemas/StaffAbuse
 type StaffAbuse struct {
-	// Exempt from the detector: neither warned nor frozen automatically.
+	// Exempt from the detector: neither warned of its rates nor frozen automatically.
 	Exempt bool `json:"exempt"`
 	// When a Staff member last lifted a suspension; the detector counts only Events after it.
 	ClearedAt NilTimestamp `json:"clearedAt"`
@@ -3112,7 +3137,7 @@ type StaffAbuse struct {
 	WarningNotifiedAt NilTimestamp `json:"warningNotifiedAt"`
 	// When the owners were last told of a suspension.
 	FreezeNotifiedAt NilTimestamp `json:"freezeNotifiedAt"`
-	// Present while the Workspace is in the warning tier, computed now.
+	// The first Sending domain over a limit of the deliverability warning, computed now; null when none is.
 	Warning NilAbuseWarning `json:"warning"`
 }
 
@@ -4297,8 +4322,13 @@ type StaffWorkspaceDetailResource struct {
 	Suspension NilStaffSuspension `json:"suspension"`
 	// Exempt from the abuse detector (set by a Staff member).
 	Exempt bool `json:"exempt"`
-	// The owners were warned and the Workspace has not left the warning tier since.
+	// The owners were warned of the deliverability warning (ADR 0273) and the Workspace has not left it
+	// since.
 	Warned bool `json:"warned"`
+	// The signs of trouble the Workspace shows now, each with when it last occurred (ADR 0273): one entry
+	// per reason, newest first. Empty for a Workspace that shows none, or one the list does not surface
+	// (exempt, suspended, deleted). Computed from what is recorded; nothing is stored.
+	Reasons []StaffWorkspaceReason `json:"reasons"`
 	// Active Staff holds by key; a lapsed hold is not listed.
 	Holds          []StaffHold         `json:"holds"`
 	Deliverability StaffDeliverability `json:"deliverability"`
@@ -4345,6 +4375,11 @@ func (s *StaffWorkspaceDetailResource) GetExempt() bool {
 // GetWarned returns the value of Warned.
 func (s *StaffWorkspaceDetailResource) GetWarned() bool {
 	return s.Warned
+}
+
+// GetReasons returns the value of Reasons.
+func (s *StaffWorkspaceDetailResource) GetReasons() []StaffWorkspaceReason {
+	return s.Reasons
 }
 
 // GetHolds returns the value of Holds.
@@ -4407,6 +4442,11 @@ func (s *StaffWorkspaceDetailResource) SetWarned(val bool) {
 	s.Warned = val
 }
 
+// SetReasons sets the value of Reasons.
+func (s *StaffWorkspaceDetailResource) SetReasons(val []StaffWorkspaceReason) {
+	s.Reasons = val
+}
+
 // SetHolds sets the value of Holds.
 func (s *StaffWorkspaceDetailResource) SetHolds(val []StaffHold) {
 	s.Holds = val
@@ -4427,6 +4467,84 @@ func (s *StaffWorkspaceDetailResource) SetSendCap(val OptStaffSendCap) {
 	s.SendCap = val
 }
 
+// One reason a Workspace is worth a look, and when it last occurred.
+// Ref: #/components/schemas/StaffWorkspaceReason
+type StaffWorkspaceReason struct {
+	Kind StaffWorkspaceReasonKind `json:"kind"`
+	// When it last occurred.
+	At Timestamp `json:"at"`
+}
+
+// GetKind returns the value of Kind.
+func (s *StaffWorkspaceReason) GetKind() StaffWorkspaceReasonKind {
+	return s.Kind
+}
+
+// GetAt returns the value of At.
+func (s *StaffWorkspaceReason) GetAt() Timestamp {
+	return s.At
+}
+
+// SetKind sets the value of Kind.
+func (s *StaffWorkspaceReason) SetKind(val StaffWorkspaceReasonKind) {
+	s.Kind = val
+}
+
+// SetAt sets the value of At.
+func (s *StaffWorkspaceReason) SetAt(val Timestamp) {
+	s.At = val
+}
+
+// A sign of trouble at any volume, for 7 days after it last occurred (ADR 0273).
+// Ref: #/components/schemas/StaffWorkspaceReasonKind
+type StaffWorkspaceReasonKind string
+
+const (
+	StaffWorkspaceReasonKindBounceHeld       StaffWorkspaceReasonKind = "bounceHeld"
+	StaffWorkspaceReasonKindSenderRejections StaffWorkspaceReasonKind = "senderRejections"
+	StaffWorkspaceReasonKindVolumeJump       StaffWorkspaceReasonKind = "volumeJump"
+)
+
+// AllValues returns all StaffWorkspaceReasonKind values.
+func (StaffWorkspaceReasonKind) AllValues() []StaffWorkspaceReasonKind {
+	return []StaffWorkspaceReasonKind{
+		StaffWorkspaceReasonKindBounceHeld,
+		StaffWorkspaceReasonKindSenderRejections,
+		StaffWorkspaceReasonKindVolumeJump,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StaffWorkspaceReasonKind) MarshalText() ([]byte, error) {
+	switch s {
+	case StaffWorkspaceReasonKindBounceHeld:
+		return []byte(s), nil
+	case StaffWorkspaceReasonKindSenderRejections:
+		return []byte(s), nil
+	case StaffWorkspaceReasonKindVolumeJump:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StaffWorkspaceReasonKind) UnmarshalText(data []byte) error {
+	switch StaffWorkspaceReasonKind(data) {
+	case StaffWorkspaceReasonKindBounceHeld:
+		*s = StaffWorkspaceReasonKindBounceHeld
+		return nil
+	case StaffWorkspaceReasonKindSenderRejections:
+		*s = StaffWorkspaceReasonKindSenderRejections
+		return nil
+	case StaffWorkspaceReasonKindVolumeJump:
+		*s = StaffWorkspaceReasonKindVolumeJump
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Workspace as the Staff console sees it: metadata only, never Contacts, content or Events (ADR
 // 0026).
 // Ref: #/components/schemas/StaffWorkspaceResource
@@ -4444,8 +4562,13 @@ type StaffWorkspaceResource struct {
 	Suspension NilStaffSuspension `json:"suspension"`
 	// Exempt from the abuse detector (set by a Staff member).
 	Exempt bool `json:"exempt"`
-	// The owners were warned and the Workspace has not left the warning tier since.
+	// The owners were warned of the deliverability warning (ADR 0273) and the Workspace has not left it
+	// since.
 	Warned bool `json:"warned"`
+	// The signs of trouble the Workspace shows now, each with when it last occurred (ADR 0273): one entry
+	// per reason, newest first. Empty for a Workspace that shows none, or one the list does not surface
+	// (exempt, suspended, deleted). Computed from what is recorded; nothing is stored.
+	Reasons []StaffWorkspaceReason `json:"reasons"`
 }
 
 // GetID returns the value of ID.
@@ -4488,6 +4611,11 @@ func (s *StaffWorkspaceResource) GetWarned() bool {
 	return s.Warned
 }
 
+// GetReasons returns the value of Reasons.
+func (s *StaffWorkspaceResource) GetReasons() []StaffWorkspaceReason {
+	return s.Reasons
+}
+
 // SetID sets the value of ID.
 func (s *StaffWorkspaceResource) SetID(val EntityId) {
 	s.ID = val
@@ -4528,14 +4656,22 @@ func (s *StaffWorkspaceResource) SetWarned(val bool) {
 	s.Warned = val
 }
 
+// SetReasons sets the value of Reasons.
+func (s *StaffWorkspaceResource) SetReasons(val []StaffWorkspaceReason) {
+	s.Reasons = val
+}
+
 // Which Workspaces the list surfaces for review.
 // Ref: #/components/schemas/StaffWorkspaceReview
 type StaffWorkspaceReview string
 
 const (
-	StaffWorkspaceReviewWarned       StaffWorkspaceReview = "warned"
-	StaffWorkspaceReviewSystemFrozen StaffWorkspaceReview = "systemFrozen"
-	StaffWorkspaceReviewDeleted      StaffWorkspaceReview = "deleted"
+	StaffWorkspaceReviewWarned           StaffWorkspaceReview = "warned"
+	StaffWorkspaceReviewSystemFrozen     StaffWorkspaceReview = "systemFrozen"
+	StaffWorkspaceReviewDeleted          StaffWorkspaceReview = "deleted"
+	StaffWorkspaceReviewBounceHeld       StaffWorkspaceReview = "bounceHeld"
+	StaffWorkspaceReviewSenderRejections StaffWorkspaceReview = "senderRejections"
+	StaffWorkspaceReviewVolumeJump       StaffWorkspaceReview = "volumeJump"
 )
 
 // AllValues returns all StaffWorkspaceReview values.
@@ -4544,6 +4680,9 @@ func (StaffWorkspaceReview) AllValues() []StaffWorkspaceReview {
 		StaffWorkspaceReviewWarned,
 		StaffWorkspaceReviewSystemFrozen,
 		StaffWorkspaceReviewDeleted,
+		StaffWorkspaceReviewBounceHeld,
+		StaffWorkspaceReviewSenderRejections,
+		StaffWorkspaceReviewVolumeJump,
 	}
 }
 
@@ -4555,6 +4694,12 @@ func (s StaffWorkspaceReview) MarshalText() ([]byte, error) {
 	case StaffWorkspaceReviewSystemFrozen:
 		return []byte(s), nil
 	case StaffWorkspaceReviewDeleted:
+		return []byte(s), nil
+	case StaffWorkspaceReviewBounceHeld:
+		return []byte(s), nil
+	case StaffWorkspaceReviewSenderRejections:
+		return []byte(s), nil
+	case StaffWorkspaceReviewVolumeJump:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -4572,6 +4717,15 @@ func (s *StaffWorkspaceReview) UnmarshalText(data []byte) error {
 		return nil
 	case StaffWorkspaceReviewDeleted:
 		*s = StaffWorkspaceReviewDeleted
+		return nil
+	case StaffWorkspaceReviewBounceHeld:
+		*s = StaffWorkspaceReviewBounceHeld
+		return nil
+	case StaffWorkspaceReviewSenderRejections:
+		*s = StaffWorkspaceReviewSenderRejections
+		return nil
+	case StaffWorkspaceReviewVolumeJump:
+		*s = StaffWorkspaceReviewVolumeJump
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

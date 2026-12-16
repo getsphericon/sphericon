@@ -2,6 +2,7 @@ package broadcasts_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
@@ -21,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -35,6 +37,11 @@ type mailbox struct {
 	sent []messaging.EmailMessage
 	err  error
 	from string // the From the provider defaults to, on the Workspace's verified domain
+	// numbered makes the provider answer each message with an id of its own, which a Delivery notice names.
+	numbered bool
+	// whileSending runs when a message is handed to the provider, after its claim: what happens to
+	// the Broadcast while a send is in flight.
+	whileSending func()
 }
 
 func (m *mailbox) DefaultFrom() (address emailaddress.Address, name string) {
@@ -47,7 +54,13 @@ func (m *mailbox) Send(_ context.Context, msg messaging.EmailMessage) (messaging
 	if m.err != nil {
 		return messaging.Receipt{}, m.err
 	}
+	if m.whileSending != nil {
+		m.whileSending()
+	}
 	m.sent = append(m.sent, msg)
+	if m.numbered {
+		return messaging.Receipt{MessageID: fmt.Sprintf("provider-%d", len(m.sent))}, nil
+	}
 	return messaging.Receipt{}, nil
 }
 
@@ -105,6 +118,7 @@ func newRelayDelivery(t *testing.T, now func() time.Time) *delivery {
 // providerFrom is the From the provider of a scenario Workspace defaults to, on its verified domain.
 var providerFrom = map[int64]string{
 	fixtures.DispatchID:   "hello@mail.dispatch.test",
+	fixtures.BouncedID:    "hello@mail.bounced.test",
 	fixtures.BcRelayID:    "hello@" + fixtures.SendingDomainBcRelayDomain,
 	fixtures.BcThrottleID: "hello@" + fixtures.SendingDomainBcThrottleDomain,
 	fixtures.BcPacerID:    "hello@" + fixtures.SendingDomainBcPacerDomain,
@@ -149,7 +163,7 @@ func newFrozenDelivery(t *testing.T) *delivery {
 
 // broadcasts is the Broadcasts module over the delivery's Outbound send, whose clock it reads.
 func (d *delivery) broadcasts() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*orders.Revenues](d.env))
+	return broadcasts.New(d.env.Bus, d.out, linkclick.New(), testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*orders.Revenues](d.env), testhelper.Module[*reputation.Module](d.env))
 }
 
 // detail is the sending Broadcast's figures and progress at now on the clock of the delivery's

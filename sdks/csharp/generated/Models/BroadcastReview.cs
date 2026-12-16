@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none.
+    /// What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class BroadcastReview : IAdditionalDataHolder, IBackedModel, IParsable
@@ -54,6 +54,28 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("hosts", value); }
         }
 #endif
+        /// <summary>The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted</summary>
+        public int? Recipients
+        {
+            get { return BackingStore?.Get<int?>("recipients"); }
+            set { BackingStore?.Set("recipients", value); }
+        }
+        /// <summary>Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.ReviewRefusal>? Refusals
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ReviewRefusal>?>("refusals"); }
+            set { BackingStore?.Set("refusals", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.ReviewRefusal> Refusals
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ReviewRefusal>>("refusals"); }
+            set { BackingStore?.Set("refusals", value); }
+        }
+#endif
         /// <summary>The broadcast&apos;s revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve</summary>
         public int? Revision
         {
@@ -74,6 +96,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.Author>("segmentAuthor"); }
             set { BackingStore?.Set("segmentAuthor", value); }
+        }
+#endif
+        /// <summary>Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain&apos;s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.ReviewWarning>? Warnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ReviewWarning>?>("warnings"); }
+            set { BackingStore?.Set("warnings", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.ReviewWarning> Warnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ReviewWarning>>("warnings"); }
+            set { BackingStore?.Set("warnings", value); }
         }
 #endif
         /// <summary>
@@ -104,8 +142,11 @@ namespace Sphericon.Generated.Models
             {
                 { "authors", n => { Authors = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.Author>(global::Sphericon.Generated.Models.Author.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "hosts", n => { Hosts = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewHost>(global::Sphericon.Generated.Models.ReviewHost.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "recipients", n => { Recipients = n.GetIntValue(); } },
+                { "refusals", n => { Refusals = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewRefusal>(global::Sphericon.Generated.Models.ReviewRefusal.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "segmentAuthor", n => { SegmentAuthor = n.GetObjectValue<global::Sphericon.Generated.Models.Author>(global::Sphericon.Generated.Models.Author.CreateFromDiscriminatorValue); } },
+                { "warnings", n => { Warnings = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewWarning>(global::Sphericon.Generated.Models.ReviewWarning.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -117,8 +158,11 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.Author>("authors", Authors);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewHost>("hosts", Hosts);
+            writer.WriteIntValue("recipients", Recipients);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewRefusal>("refusals", Refusals);
             writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Author>("segmentAuthor", SegmentAuthor);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewWarning>("warnings", Warnings);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

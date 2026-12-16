@@ -86,7 +86,7 @@ func (s *AbsentFigureReason) UnmarshalText(data []byte) error {
 	}
 }
 
-// The metric of a Sending domain that is over a warning limit of the abuse detector.
+// The metric of a Sending domain that is over a limit of the deliverability warning.
 // Ref: #/components/schemas/AbuseMetric
 type AbuseMetric string
 
@@ -129,9 +129,9 @@ func (s *AbuseMetric) UnmarshalText(data []byte) error {
 	}
 }
 
-// A Sending domain in the warning tier of the abuse detector (ADR 0026): its rate is over the warning
-// limit but under the freeze limit. Computed live from the trailing 24 hours since any clearance,
-// never stored.
+// A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard bounces
+// that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined, over the last
+// 7 days. Computed live, never stored.
 // Ref: #/components/schemas/AbuseWarning
 type AbuseWarning struct {
 	// The Sending domain over the limit.
@@ -140,6 +140,11 @@ type AbuseWarning struct {
 	Metric AbuseMetric `json:"metric"`
 	// The rate, 0–1.
 	Rate float64 `json:"rate"`
+	// The hard bounces, or the complaints, behind the rate.
+	Count int32 `json:"count"`
+	// What the rate is over: the messages sent, or the deliveries to the Mailbox providers that report
+	// complaints.
+	Total int32 `json:"total"`
 }
 
 // GetDomain returns the value of Domain.
@@ -157,6 +162,16 @@ func (s *AbuseWarning) GetRate() float64 {
 	return s.Rate
 }
 
+// GetCount returns the value of Count.
+func (s *AbuseWarning) GetCount() int32 {
+	return s.Count
+}
+
+// GetTotal returns the value of Total.
+func (s *AbuseWarning) GetTotal() int32 {
+	return s.Total
+}
+
 // SetDomain sets the value of Domain.
 func (s *AbuseWarning) SetDomain(val string) {
 	s.Domain = val
@@ -170,6 +185,16 @@ func (s *AbuseWarning) SetMetric(val AbuseMetric) {
 // SetRate sets the value of Rate.
 func (s *AbuseWarning) SetRate(val float64) {
 	s.Rate = val
+}
+
+// SetCount sets the value of Count.
+func (s *AbuseWarning) SetCount(val int32) {
+	s.Count = val
+}
+
+// SetTotal sets the value of Total.
+func (s *AbuseWarning) SetTotal(val int32) {
+	s.Total = val
 }
 
 type ApiKeyAuth struct {
@@ -669,6 +694,47 @@ func (s *ApplyTagStepType) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read.
+// Ref: #/components/schemas/AttentionBounces
+type AttentionBounces struct {
+	// The Broadcast's messages that bounced hard.
+	HardBounces int32 `json:"hardBounces"`
+	// The messages the Broadcast has sent.
+	Sent int32 `json:"sent"`
+	// The Recipients not sent to yet.
+	Left int32 `json:"left"`
+}
+
+// GetHardBounces returns the value of HardBounces.
+func (s *AttentionBounces) GetHardBounces() int32 {
+	return s.HardBounces
+}
+
+// GetSent returns the value of Sent.
+func (s *AttentionBounces) GetSent() int32 {
+	return s.Sent
+}
+
+// GetLeft returns the value of Left.
+func (s *AttentionBounces) GetLeft() int32 {
+	return s.Left
+}
+
+// SetHardBounces sets the value of HardBounces.
+func (s *AttentionBounces) SetHardBounces(val int32) {
+	s.HardBounces = val
+}
+
+// SetSent sets the value of Sent.
+func (s *AttentionBounces) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetLeft sets the value of Left.
+func (s *AttentionBounces) SetLeft(val int32) {
+	s.Left = val
 }
 
 // What a Needs attention item is about.
@@ -8388,10 +8454,10 @@ func (s *BroadcastFigures) SetFailureRate(val float32) {
 	s.FailureRate = val
 }
 
-// What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was
-// last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would
-// refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast
-// whose From is on no verified sending domain, has none.
+// What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it
+// since it was last scheduled or sent, who last changed its segment, how many recipients it would take
+// and every reason Schedule would refuse it now. It is answered for any broadcast that can be read,
+// ready or not, and sends nothing.
 // Ref: #/components/schemas/BroadcastReview
 type BroadcastReview struct {
 	// The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision
@@ -8405,6 +8471,16 @@ type BroadcastReview struct {
 	// Every host the broadcast's links and images reach, each once and by name, then the links whose host
 	// is decided per recipient.
 	Hosts []ReviewHost `json:"hosts"`
+	// The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no
+	// audience is chosen or the audience cannot be counted.
+	Recipients OptInt32 `json:"recipients"`
+	// Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses
+	// with; empty for a broadcast that is ready.
+	Refusals []ReviewRefusal `json:"refusals"`
+	// Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the
+	// content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a
+	// broadcast with none, and always for a channel other than email beyond the send cap.
+	Warnings []ReviewWarning `json:"warnings"`
 }
 
 // GetRevision returns the value of Revision.
@@ -8427,6 +8503,21 @@ func (s *BroadcastReview) GetHosts() []ReviewHost {
 	return s.Hosts
 }
 
+// GetRecipients returns the value of Recipients.
+func (s *BroadcastReview) GetRecipients() OptInt32 {
+	return s.Recipients
+}
+
+// GetRefusals returns the value of Refusals.
+func (s *BroadcastReview) GetRefusals() []ReviewRefusal {
+	return s.Refusals
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *BroadcastReview) GetWarnings() []ReviewWarning {
+	return s.Warnings
+}
+
 // SetRevision sets the value of Revision.
 func (s *BroadcastReview) SetRevision(val Revision) {
 	s.Revision = val
@@ -8445,6 +8536,21 @@ func (s *BroadcastReview) SetSegmentAuthor(val OptAuthor) {
 // SetHosts sets the value of Hosts.
 func (s *BroadcastReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
+}
+
+// SetRecipients sets the value of Recipients.
+func (s *BroadcastReview) SetRecipients(val OptInt32) {
+	s.Recipients = val
+}
+
+// SetRefusals sets the value of Refusals.
+func (s *BroadcastReview) SetRefusals(val []ReviewRefusal) {
+	s.Refusals = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *BroadcastReview) SetWarnings(val []ReviewWarning) {
+	s.Warnings = val
 }
 
 // A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each
@@ -20859,6 +20965,7 @@ const (
 	HoldReasonUnverifiedDomain         HoldReason = "unverified_domain"
 	HoldReasonProviderStopped          HoldReason = "provider_stopped"
 	HoldReasonProviderRefused          HoldReason = "provider_refused"
+	HoldReasonHighBounces              HoldReason = "high_bounces"
 )
 
 // AllValues returns all HoldReason values.
@@ -20871,6 +20978,7 @@ func (HoldReason) AllValues() []HoldReason {
 		HoldReasonUnverifiedDomain,
 		HoldReasonProviderStopped,
 		HoldReasonProviderRefused,
+		HoldReasonHighBounces,
 	}
 }
 
@@ -20890,6 +20998,8 @@ func (s HoldReason) MarshalText() ([]byte, error) {
 	case HoldReasonProviderStopped:
 		return []byte(s), nil
 	case HoldReasonProviderRefused:
+		return []byte(s), nil
+	case HoldReasonHighBounces:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -20919,6 +21029,9 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 		return nil
 	case HoldReasonProviderRefused:
 		*s = HoldReasonProviderRefused
+		return nil
+	case HoldReasonHighBounces:
+		*s = HoldReasonHighBounces
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -23903,6 +24016,72 @@ func NewNilAbuseWarningFromPtr(v *AbuseWarning) NilAbuseWarning {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilAbuseWarning) Ptr() *AbuseWarning {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilAttentionBounces returns new NilAttentionBounces with value set to v.
+func NewNilAttentionBounces(v AttentionBounces) NilAttentionBounces {
+	return NilAttentionBounces{
+		Value: v,
+	}
+}
+
+// NilAttentionBounces is nullable AttentionBounces.
+type NilAttentionBounces struct {
+	Value AttentionBounces
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAttentionBounces) SetTo(v AttentionBounces) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAttentionBounces) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAttentionBounces) SetToNull() {
+	o.Null = true
+	var v AttentionBounces
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAttentionBounces) Get() (v AttentionBounces, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAttentionBounces) Or(d AttentionBounces) AttentionBounces {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAttentionBouncesFromPtr returns new NilAttentionBounces with value set to *v.
+//
+// A nil v is null.
+func NewNilAttentionBouncesFromPtr(v *AttentionBounces) NilAttentionBounces {
+	if v == nil {
+		return NilAttentionBounces{
+			Null: true,
+		}
+	}
+	return NewNilAttentionBounces(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAttentionBounces) Ptr() *AttentionBounces {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -29974,6 +30153,71 @@ func NewOptLineFilterInputFromPtr(v *LineFilterInput) OptLineFilterInput {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptLineFilterInput) Ptr() *LineFilterInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptLintFinding returns new OptLintFinding with value set to v.
+func NewOptLintFinding(v LintFinding) OptLintFinding {
+	return OptLintFinding{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLintFinding is optional LintFinding.
+type OptLintFinding struct {
+	Value LintFinding
+	Set   bool
+}
+
+// IsSet returns true if OptLintFinding was set.
+func (o OptLintFinding) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLintFinding) Reset() {
+	var v LintFinding
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLintFinding) SetTo(v LintFinding) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLintFinding) Get() (v LintFinding, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLintFinding) Or(d LintFinding) LintFinding {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLintFindingFromPtr returns new OptLintFinding with value set to *v.
+//
+// A nil v is not set.
+func NewOptLintFindingFromPtr(v *LintFinding) OptLintFinding {
+	if v == nil {
+		return OptLintFinding{}
+	}
+	return NewOptLintFinding(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptLintFinding) Ptr() *LintFinding {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -38381,6 +38625,218 @@ func (s *ReviewHost) SetURL(val OptString) {
 	s.URL = val
 }
 
+// One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the
+// field at fault they refuse with.
+// Ref: #/components/schemas/ReviewRefusal
+type ReviewRefusal struct {
+	// The code Schedule refuses with.
+	Code ProblemCode `json:"code"`
+	// What is wrong, as Schedule words it.
+	Message string `json:"message"`
+	// A JSON Pointer (RFC 6901) to the field of the broadcast's body at fault; absent when the refusal is
+	// about no one field.
+	Field OptString `json:"field"`
+}
+
+// GetCode returns the value of Code.
+func (s *ReviewRefusal) GetCode() ProblemCode {
+	return s.Code
+}
+
+// GetMessage returns the value of Message.
+func (s *ReviewRefusal) GetMessage() string {
+	return s.Message
+}
+
+// GetField returns the value of Field.
+func (s *ReviewRefusal) GetField() OptString {
+	return s.Field
+}
+
+// SetCode sets the value of Code.
+func (s *ReviewRefusal) SetCode(val ProblemCode) {
+	s.Code = val
+}
+
+// SetMessage sets the value of Message.
+func (s *ReviewRefusal) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetField sets the value of Field.
+func (s *ReviewRefusal) SetField(val OptString) {
+	s.Field = val
+}
+
+// One thing a review warns of (ADR 0272). A warning never blocks a schedule or a send.
+// Ref: #/components/schemas/ReviewWarning
+type ReviewWarning struct {
+	// What the warning is.
+	Code ReviewWarningCode `json:"code"`
+	// What to know, in the server's words.
+	Message string `json:"message"`
+	// The lint finding behind a `content` warning.
+	Finding OptLintFinding `json:"finding"`
+	// The figures behind the warning.
+	Figures ReviewWarningFigures `json:"figures"`
+}
+
+// GetCode returns the value of Code.
+func (s *ReviewWarning) GetCode() ReviewWarningCode {
+	return s.Code
+}
+
+// GetMessage returns the value of Message.
+func (s *ReviewWarning) GetMessage() string {
+	return s.Message
+}
+
+// GetFinding returns the value of Finding.
+func (s *ReviewWarning) GetFinding() OptLintFinding {
+	return s.Finding
+}
+
+// GetFigures returns the value of Figures.
+func (s *ReviewWarning) GetFigures() ReviewWarningFigures {
+	return s.Figures
+}
+
+// SetCode sets the value of Code.
+func (s *ReviewWarning) SetCode(val ReviewWarningCode) {
+	s.Code = val
+}
+
+// SetMessage sets the value of Message.
+func (s *ReviewWarning) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetFinding sets the value of Finding.
+func (s *ReviewWarning) SetFinding(val OptLintFinding) {
+	s.Finding = val
+}
+
+// SetFigures sets the value of Figures.
+func (s *ReviewWarning) SetFigures(val ReviewWarningFigures) {
+	s.Figures = val
+}
+
+// What a review warns of (ADR 0272).
+// Ref: #/components/schemas/ReviewWarningCode
+type ReviewWarningCode string
+
+const (
+	ReviewWarningCodeContent    ReviewWarningCode = "content"
+	ReviewWarningCodeSendCap    ReviewWarningCode = "send_cap"
+	ReviewWarningCodeVolumeJump ReviewWarningCode = "volume_jump"
+)
+
+// AllValues returns all ReviewWarningCode values.
+func (ReviewWarningCode) AllValues() []ReviewWarningCode {
+	return []ReviewWarningCode{
+		ReviewWarningCodeContent,
+		ReviewWarningCodeSendCap,
+		ReviewWarningCodeVolumeJump,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ReviewWarningCode) MarshalText() ([]byte, error) {
+	switch s {
+	case ReviewWarningCodeContent:
+		return []byte(s), nil
+	case ReviewWarningCodeSendCap:
+		return []byte(s), nil
+	case ReviewWarningCodeVolumeJump:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ReviewWarningCode) UnmarshalText(data []byte) error {
+	switch ReviewWarningCode(data) {
+	case ReviewWarningCodeContent:
+		*s = ReviewWarningCodeContent
+		return nil
+	case ReviewWarningCodeSendCap:
+		*s = ReviewWarningCodeSendCap
+		return nil
+	case ReviewWarningCodeVolumeJump:
+		*s = ReviewWarningCodeVolumeJump
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The figures behind a warning; each is present for the warnings it is about.
+// Ref: #/components/schemas/ReviewWarningFigures
+type ReviewWarningFigures struct {
+	// The recipients the broadcast would take now (`send_cap`, `volume_jump`).
+	Recipients OptInt32 `json:"recipients"`
+	// The messages per 24 hours the send cap lets out (`send_cap`).
+	PerDay OptInt32 `json:"perDay"`
+	// When the send cap would have let the broadcast out in full (`send_cap`).
+	FinishesAt OptTimestamp `json:"finishesAt"`
+	// The sending domain the broadcast goes out from (`volume_jump`).
+	SendingDomain OptString `json:"sendingDomain"`
+	// The most messages the sending domain sent in one day over the last 90 days, in the workspace's time
+	// zone, test sends left out; zero without history (`volume_jump`).
+	BusiestDay OptInt32 `json:"busiestDay"`
+}
+
+// GetRecipients returns the value of Recipients.
+func (s *ReviewWarningFigures) GetRecipients() OptInt32 {
+	return s.Recipients
+}
+
+// GetPerDay returns the value of PerDay.
+func (s *ReviewWarningFigures) GetPerDay() OptInt32 {
+	return s.PerDay
+}
+
+// GetFinishesAt returns the value of FinishesAt.
+func (s *ReviewWarningFigures) GetFinishesAt() OptTimestamp {
+	return s.FinishesAt
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *ReviewWarningFigures) GetSendingDomain() OptString {
+	return s.SendingDomain
+}
+
+// GetBusiestDay returns the value of BusiestDay.
+func (s *ReviewWarningFigures) GetBusiestDay() OptInt32 {
+	return s.BusiestDay
+}
+
+// SetRecipients sets the value of Recipients.
+func (s *ReviewWarningFigures) SetRecipients(val OptInt32) {
+	s.Recipients = val
+}
+
+// SetPerDay sets the value of PerDay.
+func (s *ReviewWarningFigures) SetPerDay(val OptInt32) {
+	s.PerDay = val
+}
+
+// SetFinishesAt sets the value of FinishesAt.
+func (s *ReviewWarningFigures) SetFinishesAt(val OptTimestamp) {
+	s.FinishesAt = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *ReviewWarningFigures) SetSendingDomain(val OptString) {
+	s.SendingDomain = val
+}
+
+// SetBusiestDay sets the value of BusiestDay.
+func (s *ReviewWarningFigures) SetBusiestDay(val OptInt32) {
+	s.BusiestDay = val
+}
+
 type Revision int
 
 // The body of an editor's operation on stored content (Publish, Revert): the revision of what the
@@ -45847,7 +46303,10 @@ type SiteAttentionItem struct {
 	// `automationCannotSend` item (what a send of the Automation would be held for now) only. Only a
 	// reason of the object's own source makes an item: a Workspace-level hold is the layout's banner.
 	HoldReason NilHoldReason `json:"holdReason"`
-	// The rate behind a deliverability warning.
+	// The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set
+	// on a `broadcastHeld` item whose `holdReason` is `high_bounces` only.
+	Bounces NilAttentionBounces `json:"bounces"`
+	// The rate behind a deliverability warning, with the counts: one item per Sending domain and rate.
 	Abuse NilAbuseWarning `json:"abuse"`
 	// The Mailbox provider that rejects the Sending domain's mail, set on a
 	// `mailboxProviderRejectsSendingDomain` item only.
@@ -45892,6 +46351,11 @@ func (s *SiteAttentionItem) GetSince() NilTimestamp {
 // GetHoldReason returns the value of HoldReason.
 func (s *SiteAttentionItem) GetHoldReason() NilHoldReason {
 	return s.HoldReason
+}
+
+// GetBounces returns the value of Bounces.
+func (s *SiteAttentionItem) GetBounces() NilAttentionBounces {
+	return s.Bounces
 }
 
 // GetAbuse returns the value of Abuse.
@@ -45947,6 +46411,11 @@ func (s *SiteAttentionItem) SetSince(val NilTimestamp) {
 // SetHoldReason sets the value of HoldReason.
 func (s *SiteAttentionItem) SetHoldReason(val NilHoldReason) {
 	s.HoldReason = val
+}
+
+// SetBounces sets the value of Bounces.
+func (s *SiteAttentionItem) SetBounces(val NilAttentionBounces) {
+	s.Bounces = val
 }
 
 // SetAbuse sets the value of Abuse.
@@ -52662,6 +53131,10 @@ type SiteEmailBroadcastFigures struct {
 	DeliveredCount int32 `json:"deliveredCount"`
 	// Messages the provider reported bounced, read from the delivery result stamped on each message.
 	BouncedCount int32 `json:"bouncedCount"`
+	// Messages the provider reported bounced hard, read from the delivery result stamped on each message:
+	// a Soft bounce and a Sender rejection are not among them. The figure a held broadcast's hard bounces
+	// are judged by (ADR 0269).
+	HardBouncedCount int32 `json:"hardBouncedCount"`
 	// Messages a recipient complained about, read from the delivery result stamped on each message.
 	ComplainedCount int32 `json:"complainedCount"`
 	// Messages that went through a Test inbox: captured, not delivered; they count as delivered too.
@@ -52797,6 +53270,11 @@ func (s *SiteEmailBroadcastFigures) GetDeliveredCount() int32 {
 // GetBouncedCount returns the value of BouncedCount.
 func (s *SiteEmailBroadcastFigures) GetBouncedCount() int32 {
 	return s.BouncedCount
+}
+
+// GetHardBouncedCount returns the value of HardBouncedCount.
+func (s *SiteEmailBroadcastFigures) GetHardBouncedCount() int32 {
+	return s.HardBouncedCount
 }
 
 // GetComplainedCount returns the value of ComplainedCount.
@@ -52947,6 +53425,11 @@ func (s *SiteEmailBroadcastFigures) SetDeliveredCount(val int32) {
 // SetBouncedCount sets the value of BouncedCount.
 func (s *SiteEmailBroadcastFigures) SetBouncedCount(val int32) {
 	s.BouncedCount = val
+}
+
+// SetHardBouncedCount sets the value of HardBouncedCount.
+func (s *SiteEmailBroadcastFigures) SetHardBouncedCount(val int32) {
+	s.HardBouncedCount = val
 }
 
 // SetComplainedCount sets the value of ComplainedCount.

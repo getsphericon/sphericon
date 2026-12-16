@@ -11,6 +11,15 @@ module Sphericon
         include MicrosoftKiotaAbstractions::BackedModel
         include MicrosoftKiotaAbstractions::AdditionalDataHolder
 
+        # The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate.
+        def abuse
+          @backing_store.get("abuse")
+        end
+
+        def abuse=(value)
+          @backing_store.set("abuse", value)
+        end
+
         # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
         def additional_data
           @backing_store.get("AdditionalData")
@@ -22,6 +31,15 @@ module Sphericon
 
         # Stores model information.
         attr_accessor :backing_store
+
+        # The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.
+        def bounces
+          @backing_store.get("bounces")
+        end
+
+        def bounces=(value)
+          @backing_store.set("bounces", value)
+        end
 
         # How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
         def count
@@ -106,6 +124,8 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "abuse" => ->(n) { @backing_store.set("abuse", n.get_object_value(->(pn) { Sphericon::Generated::Models::AbuseWarning.create_from_discriminator_value(pn) })) },
+            "bounces" => ->(n) { @backing_store.set("bounces", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionBounces.create_from_discriminator_value(pn) })) },
             "count" => ->(n) { @backing_store.set("count", n.get_number_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::AttentionKind)) },
             "mailboxProvider" => ->(n) { @backing_store.set("mailboxProvider", n.get_enum_value(Sphericon::Generated::Models::MailboxProvider)) },
@@ -122,6 +142,8 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_object_value("abuse", @backing_store.get("abuse"))
+          writer.write_object_value("bounces", @backing_store.get("bounces"))
           writer.write_number_value("count", @backing_store.get("count"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_enum_value("mailboxProvider", @backing_store.get("mailboxProvider"))

@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"net/http"
 	"testing"
 	"time"
 
@@ -219,4 +220,47 @@ func TestAGoneUserAndARevokedTokenStillShow(t *testing.T) {
 		{Kind: siteapi.AuthorKindUser, UserName: fixtures.MemberMaryName},
 		{Kind: siteapi.AuthorKindUser, UserName: fixtures.AdminAliceName},
 	}, got)
+}
+
+// A draft with no audience and a From on no verified Sending domain is reviewed with both refusals,
+// the same ones over /site and /api, which a token that only reads Broadcasts may read; Schedule
+// still refuses it by itself (ADR 0272).
+func TestTheReviewListsEveryRefusalTheSameOnBothSurfaces(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	id := int64(fixtures.BroadcastDraftFromLostDomainID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: the unchosen audience is the draft whose refusals both surfaces list
+	_, err := john.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, john, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.SegmentId = siteapi.NilEntityId{Null: true}
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+	require.NoError(t, err)
+
+	site := reviewOf(t, env, id)
+	api, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: testhelper.EID[externalapi.EntityId](id)})
+	require.NoError(t, err)
+	_, scheduleErr := john.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: site.Revision, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](id)})
+
+	type listed struct{ Code, Field string }
+	want := []listed{{"invalid_request", "/segmentId"}, {"invalid_request", "/content/fromEmail"}}
+	assert.Equal(t, want, lo.Map(site.Refusals, func(r siteapi.ReviewRefusal, _ int) listed { return listed{string(r.Code), r.Field.Value} }))
+	assert.Equal(t, want, lo.Map(api.Refusals, func(r externalapi.ReviewRefusal, _ int) listed { return listed{string(r.Code), r.Field.Value} }))
+	assert.False(t, site.Recipients.Set)
+	assert.False(t, api.Recipients.Set)
+	testhelper.SiteRefusal(t, scheduleErr, http.StatusBadRequest)
+}
+
+// A ready draft's review has no refusal and the count of Recipients Schedule answers.
+func TestAReadyDraftsReviewCarriesTheCountScheduleAnswers(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	review := reviewOf(t, env, fixtures.BroadcastDraftID)
+
+	scheduled, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: review.Revision, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
+
+	require.NoError(t, err)
+	assert.Empty(t, review.Refusals)
+	assert.Equal(t, scheduled.Recipients, review.Recipients)
 }

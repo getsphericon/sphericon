@@ -168,6 +168,7 @@ var (
 	ErrorsBroadcastNotArchivable                          = ID{key: "errors.broadcast_not_archivable"}
 	ErrorsBroadcastNotDraft                               = ID{key: "errors.broadcast_not_draft"}
 	ErrorsBroadcastNotFound                               = ID{key: "errors.broadcast_not_found"}
+	ErrorsBroadcastNotHeldForBounces                      = ID{key: "errors.broadcast_not_held_for_bounces"}
 	ErrorsBroadcastNotScheduled                           = ID{key: "errors.broadcast_not_scheduled"}
 	ErrorsBroadcastNotSendable                            = ID{key: "errors.broadcast_not_sendable"}
 	ErrorsBroadcastNotSending                             = ID{key: "errors.broadcast_not_sending"}

@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -137,4 +138,26 @@ func TestSuccessfulDeliveryCanFinishDuringAttentionObservation(t *testing.T) {
 		return mod.RecordDelivery(t.Context(), s, e.WebhookEndpoint, nil)
 	})
 	require.NoError(t, err)
+}
+
+// An opening of a held Broadcast carries the hard bounces, the messages sent and the Recipients left
+// as they stood when it opened (ADR 0269); a resolution keeps no figures.
+func TestTheOpeningOfABroadcastHeldForItsBouncesCarriesTheirFigures(t *testing.T) {
+	r := newAttentionRecording(t)
+
+	r.observeAttention(webhookendpoints.BlockedItem{
+		Kind: orchestrationevents.AttentionBroadcastHeld, ObjectType: orchestrationevents.AttentionObjectBroadcast, ObjectID: "2001",
+		Bounces: &orchestrationevents.AttentionBounces{HardBounces: 12, Sent: 100, Left: 40},
+	})
+	r.observeAttention()
+
+	opened := testhelper.Queued[*orchestrationevents.AttentionChange](t, r.env, orchestrationevents.NameAttentionOpened)
+	resolved := testhelper.Queued[*orchestrationevents.AttentionChange](t, r.env, orchestrationevents.NameAttentionResolved)
+	openedBounces := lo.Map(opened, func(c *orchestrationevents.AttentionChange, _ int) *orchestrationevents.AttentionBounces {
+		return c.Bounces
+	})
+	assert.Equal(t, []*orchestrationevents.AttentionBounces{{HardBounces: 12, Sent: 100, Left: 40}}, openedBounces)
+	for _, change := range resolved {
+		assert.Nil(t, change.Bounces)
+	}
 }

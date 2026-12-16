@@ -172,6 +172,9 @@ func (OutboundMessage) Fields() []ent.Field {
 		// delivered_at once, through the latch of undelivered_at below.
 		field.Time("delivered_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		field.Time("bounced_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
+		// The earliest hard bounce among them (ADR 0269): bounced_at counts every kind, a Sender
+		// rejection and a Soft bounce included, and a Broadcast's check reads only this one.
+		field.Time("hard_bounced_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		field.Time("complained_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		// A report that the message did not reach the person, on a Channel whose provider reports
 		// it (SMS, ADR 0079), with the provider's error code (Twilio's ErrorCode), nil when it gave

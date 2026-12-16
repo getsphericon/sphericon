@@ -4,19 +4,30 @@
 import * as z from 'zod';
 
 /**
- * The metric of a Sending domain that is over a warning limit of the abuse detector
+ * The metric of a Sending domain that is over a limit of the deliverability warning
  */
 export const zAbuseMetric = z.enum(['complaint', 'bounce']);
 
 /**
- * A Sending domain in the warning tier of the abuse detector (ADR 0026): its rate is
- * over the warning limit but under the freeze limit. Computed live from the trailing
- * 24 hours since any clearance, never stored.
+ * A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard
+ * bounces that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined,
+ * over the last 7 days. Computed live, never stored.
  */
 export const zAbuseWarning = z.object({
   domain: z.string(),
   metric: zAbuseMetric,
-  rate: z.number()
+  rate: z.number(),
+  count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  total: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read
+ */
+export const zAttentionBounces = z.object({
+  hardBounces: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  left: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -554,12 +565,24 @@ export const zStaffWorkspaceChange = z.object({
 });
 
 /**
+ * A sign of trouble at any volume, for 7 days after it last occurred (ADR 0273)
+ */
+export const zStaffWorkspaceReasonKind = z.enum([
+  'bounceHeld',
+  'senderRejections',
+  'volumeJump'
+]);
+
+/**
  * Which Workspaces the list surfaces for review
  */
 export const zStaffWorkspaceReview = z.enum([
   'warned',
   'systemFrozen',
-  'deleted'
+  'deleted',
+  'bounceHeld',
+  'senderRejections',
+  'volumeJump'
 ]);
 
 export const zTimeZoneName = z.string();
@@ -652,6 +675,14 @@ export const zStaffSuspension = z.object({
 });
 
 /**
+ * One reason a Workspace is worth a look, and when it last occurred
+ */
+export const zStaffWorkspaceReason = z.object({
+  kind: zStaffWorkspaceReasonKind,
+  at: zTimestamp
+});
+
+/**
  * A Workspace with its deliverability and active holds, as the detail page shows it
  */
 export const zStaffWorkspaceDetailResource = z.object({
@@ -663,6 +694,7 @@ export const zStaffWorkspaceDetailResource = z.object({
   suspension: zStaffSuspension.nullable(),
   exempt: z.boolean(),
   warned: z.boolean(),
+  reasons: z.array(zStaffWorkspaceReason),
   holds: z.array(zStaffHold),
   deliverability: zStaffDeliverability,
   abuse: zStaffAbuse,
@@ -681,7 +713,8 @@ export const zStaffWorkspaceResource = z.object({
   erasedAt: zTimestamp.nullable(),
   suspension: zStaffSuspension.nullable(),
   exempt: z.boolean(),
-  warned: z.boolean()
+  warned: z.boolean(),
+  reasons: z.array(zStaffWorkspaceReason)
 });
 
 /**

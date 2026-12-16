@@ -73,6 +73,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteBroadcastLinksListOperation:                     []string{},
 	SiteBroadcastsArchiveOperation:                      []string{},
 	SiteBroadcastsCancelOperation:                       []string{},
+	SiteBroadcastsContinueOperation:                     []string{},
 	SiteBroadcastsGetOperation:                          []string{},
 	SiteBroadcastsListOperation:                         []string{},
 	SiteBroadcastsOutsideWindowOperation:                []string{},

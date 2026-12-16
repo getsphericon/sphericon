@@ -14,7 +14,8 @@ public enum HoldReason implements ValuedEnum {
     No_integration("no_integration"),
     Unverified_domain("unverified_domain"),
     Provider_stopped("provider_stopped"),
-    Provider_refused("provider_refused");
+    Provider_refused("provider_refused"),
+    High_bounces("high_bounces");
     public final String value;
     HoldReason(final String value) {
         this.value = value;
@@ -32,6 +33,7 @@ public enum HoldReason implements ValuedEnum {
             case "unverified_domain": return Unverified_domain;
             case "provider_stopped": return Provider_stopped;
             case "provider_refused": return Provider_refused;
+            case "high_bounces": return High_bounces;
             default: return null;
         }
     }

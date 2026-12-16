@@ -4,8 +4,6 @@
 package resources
 
 import (
-	"fmt"
-	abusedetector "github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	workspaceoversight "github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	staffee "github.com/getsphericon/sphericon/gen/staffee"
 	holds "github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -50,20 +48,6 @@ func (c *StaffInputsImpl) HoldSet(source *staffee.HoldInput) holds.Input {
 	}
 	return holdsInput
 }
-func (c *StaffInputsImpl) ReviewIn(source staffee.StaffWorkspaceReview) abusedetector.Review {
-	var abusedetectorReview abusedetector.Review
-	switch source {
-	case staffee.StaffWorkspaceReviewDeleted:
-		abusedetectorReview = abusedetector.ReviewDeleted
-	case staffee.StaffWorkspaceReviewSystemFrozen:
-		abusedetectorReview = abusedetector.ReviewSystemFrozen
-	case staffee.StaffWorkspaceReviewWarned:
-		abusedetectorReview = abusedetector.ReviewWarned
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return abusedetectorReview
-}
 func (c *StaffInputsImpl) SendCapClear(source staffee.StaffWorkspacesClearSendCapParams) workspaceoversight.SetSendCapInput {
 	var workspaceoversightSetSendCapInput workspaceoversight.SetSendCapInput
 	// workspaceoversightSetSendCapInput.By: ignore
@@ -98,12 +82,8 @@ func (c *StaffInputsImpl) WorkspaceSuspend(source *staffee.StaffSuspendInput) wo
 }
 func (c *StaffInputsImpl) WorkspacesList(source staffee.StaffWorkspacesListParams) workspaceoversight.ListWorkspacesInput {
 	var workspaceoversightListWorkspacesInput workspaceoversight.ListWorkspacesInput
-	if source.Review != nil {
-		workspaceoversightListWorkspacesInput.Reviews = make([]abusedetector.Review, len(source.Review))
-		for i := 0; i < len(source.Review); i++ {
-			workspaceoversightListWorkspacesInput.Reviews[i] = c.ReviewIn(source.Review[i])
-		}
-	}
+	workspaceoversightListWorkspacesInput.Reviews = staffReviewsIn(source.Review)
+	workspaceoversightListWorkspacesInput.Reasons = staffReasonsIn(source.Review)
 	workspaceoversightListWorkspacesInput.Search = staffSearchIn(source.Search)
 	return workspaceoversightListWorkspacesInput
 }

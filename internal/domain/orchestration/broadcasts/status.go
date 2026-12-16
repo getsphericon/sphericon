@@ -126,10 +126,7 @@ func copyCondition(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, from, t
 	}
 	// The write also matches the Segment read here, so a draft re-targeted meanwhile loses the race
 	// instead of pairing one Segment's copy with another as provenance.
-	if b.SegmentID == nil {
-		return ErrAudienceNotChosen
-	}
-	seg, err := keptSegment(ctx, s, *b.SegmentID)
+	seg, err := keptAudience(ctx, s, b)
 	if err != nil {
 		return err
 	}

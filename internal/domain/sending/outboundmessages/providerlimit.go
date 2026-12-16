@@ -103,6 +103,8 @@ type SendCapWait struct {
 	// Capped is false when no Send cap applies (none is set, or the Instance has none), so nothing
 	// but the Provider limit paces the Workspace's sends.
 	Capped bool
+	// PerDay is the Send cap in messages per 24 hours, zero when none applies.
+	PerDay int
 }
 
 // SendCapDrain is how long the Workspace's Send cap (ADR 0067) takes, from the module's clock, to
@@ -120,5 +122,5 @@ func (m *Module) SendCapDrain(ctx context.Context, s *ent.Scoped, n int) (SendCa
 	if err != nil {
 		return SendCapWait{}, fmt.Errorf("outbound: read the send cap bucket: %w", err)
 	}
-	return SendCapWait{Wait: wait, Capped: true}, nil
+	return SendCapWait{Wait: wait, Capped: true, PerDay: *sendCap}, nil
 }

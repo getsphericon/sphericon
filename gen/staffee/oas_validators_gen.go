@@ -1598,6 +1598,34 @@ func (s *StaffWorkspaceDetailResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if s.Reasons == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Reasons {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "reasons",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Holds == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -1671,6 +1699,42 @@ func (s *StaffWorkspaceDetailResource) Validate() error {
 	return nil
 }
 
+func (s *StaffWorkspaceReason) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s StaffWorkspaceReasonKind) Validate() error {
+	switch s {
+	case "bounceHeld":
+		return nil
+	case "senderRejections":
+		return nil
+	case "volumeJump":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *StaffWorkspaceResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -1706,6 +1770,34 @@ func (s *StaffWorkspaceResource) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if s.Reasons == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Reasons {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "reasons",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -1719,6 +1811,12 @@ func (s StaffWorkspaceReview) Validate() error {
 	case "systemFrozen":
 		return nil
 	case "deleted":
+		return nil
+	case "bounceHeld":
+		return nil
+	case "senderRejections":
+		return nil
+	case "volumeJump":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

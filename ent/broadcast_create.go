@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -401,6 +402,48 @@ func (_c *BroadcastCreate) SetNillableHoldReason(v *holdreason.Reason) *Broadcas
 	return _c
 }
 
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (_c *BroadcastCreate) SetBounceHeldAt(v time.Time) *BroadcastCreate {
+	_c.mutation.SetBounceHeldAt(v)
+	return _c
+}
+
+// SetNillableBounceHeldAt sets the "bounce_held_at" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableBounceHeldAt(v *time.Time) *BroadcastCreate {
+	if v != nil {
+		_c.SetBounceHeldAt(*v)
+	}
+	return _c
+}
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (_c *BroadcastCreate) SetBouncesAcceptedAt(v time.Time) *BroadcastCreate {
+	_c.mutation.SetBouncesAcceptedAt(v)
+	return _c
+}
+
+// SetNillableBouncesAcceptedAt sets the "bounces_accepted_at" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableBouncesAcceptedAt(v *time.Time) *BroadcastCreate {
+	if v != nil {
+		_c.SetBouncesAcceptedAt(*v)
+	}
+	return _c
+}
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (_c *BroadcastCreate) SetBouncesAcceptedBy(v int64) *BroadcastCreate {
+	_c.mutation.SetBouncesAcceptedBy(v)
+	return _c
+}
+
+// SetNillableBouncesAcceptedBy sets the "bounces_accepted_by" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableBouncesAcceptedBy(v *int64) *BroadcastCreate {
+	if v != nil {
+		_c.SetBouncesAcceptedBy(*v)
+	}
+	return _c
+}
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (_c *BroadcastCreate) SetLastScheduledAt(v time.Time) *BroadcastCreate {
 	_c.mutation.SetLastScheduledAt(v)
@@ -477,6 +520,25 @@ func (_c *BroadcastCreate) SetSegment(v *Segment) *BroadcastCreate {
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (_c *BroadcastCreate) SetIntegration(v *Integration) *BroadcastCreate {
 	return _c.SetIntegrationID(v.ID)
+}
+
+// SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
+func (_c *BroadcastCreate) SetBouncesAccepterID(id int64) *BroadcastCreate {
+	_c.mutation.SetBouncesAccepterID(id)
+	return _c
+}
+
+// SetNillableBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableBouncesAccepterID(id *int64) *BroadcastCreate {
+	if id != nil {
+		_c = _c.SetBouncesAccepterID(*id)
+	}
+	return _c
+}
+
+// SetBouncesAccepter sets the "bounces_accepter" edge to the User entity.
+func (_c *BroadcastCreate) SetBouncesAccepter(v *User) *BroadcastCreate {
+	return _c.SetBouncesAccepterID(v.ID)
 }
 
 // Mutation returns the BroadcastMutation object of the builder.
@@ -739,6 +801,14 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 		_spec.SetField(broadcast.FieldHoldReason, field.TypeEnum, value)
 		_node.HoldReason = &value
 	}
+	if value, ok := _c.mutation.BounceHeldAt(); ok {
+		_spec.SetField(broadcast.FieldBounceHeldAt, field.TypeTime, value)
+		_node.BounceHeldAt = &value
+	}
+	if value, ok := _c.mutation.BouncesAcceptedAt(); ok {
+		_spec.SetField(broadcast.FieldBouncesAcceptedAt, field.TypeTime, value)
+		_node.BouncesAcceptedAt = &value
+	}
 	if value, ok := _c.mutation.LastScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldLastScheduledAt, field.TypeTime, value)
 		_node.LastScheduledAt = &value
@@ -816,6 +886,23 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.IntegrationID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BouncesAccepterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.BouncesAccepterTable,
+			Columns: []string{broadcast.BouncesAccepterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.BouncesAcceptedBy = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -1359,6 +1446,60 @@ func (u *BroadcastUpsert) UpdateHoldReason() *BroadcastUpsert {
 // ClearHoldReason clears the value of the "hold_reason" field.
 func (u *BroadcastUpsert) ClearHoldReason() *BroadcastUpsert {
 	u.SetNull(broadcast.FieldHoldReason)
+	return u
+}
+
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (u *BroadcastUpsert) SetBounceHeldAt(v time.Time) *BroadcastUpsert {
+	u.Set(broadcast.FieldBounceHeldAt, v)
+	return u
+}
+
+// UpdateBounceHeldAt sets the "bounce_held_at" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateBounceHeldAt() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldBounceHeldAt)
+	return u
+}
+
+// ClearBounceHeldAt clears the value of the "bounce_held_at" field.
+func (u *BroadcastUpsert) ClearBounceHeldAt() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldBounceHeldAt)
+	return u
+}
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (u *BroadcastUpsert) SetBouncesAcceptedAt(v time.Time) *BroadcastUpsert {
+	u.Set(broadcast.FieldBouncesAcceptedAt, v)
+	return u
+}
+
+// UpdateBouncesAcceptedAt sets the "bounces_accepted_at" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateBouncesAcceptedAt() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldBouncesAcceptedAt)
+	return u
+}
+
+// ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
+func (u *BroadcastUpsert) ClearBouncesAcceptedAt() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldBouncesAcceptedAt)
+	return u
+}
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (u *BroadcastUpsert) SetBouncesAcceptedBy(v int64) *BroadcastUpsert {
+	u.Set(broadcast.FieldBouncesAcceptedBy, v)
+	return u
+}
+
+// UpdateBouncesAcceptedBy sets the "bounces_accepted_by" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateBouncesAcceptedBy() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldBouncesAcceptedBy)
+	return u
+}
+
+// ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
+func (u *BroadcastUpsert) ClearBouncesAcceptedBy() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldBouncesAcceptedBy)
 	return u
 }
 
@@ -2044,6 +2185,69 @@ func (u *BroadcastUpsertOne) UpdateHoldReason() *BroadcastUpsertOne {
 func (u *BroadcastUpsertOne) ClearHoldReason() *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearHoldReason()
+	})
+}
+
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (u *BroadcastUpsertOne) SetBounceHeldAt(v time.Time) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetBounceHeldAt(v)
+	})
+}
+
+// UpdateBounceHeldAt sets the "bounce_held_at" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateBounceHeldAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateBounceHeldAt()
+	})
+}
+
+// ClearBounceHeldAt clears the value of the "bounce_held_at" field.
+func (u *BroadcastUpsertOne) ClearBounceHeldAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearBounceHeldAt()
+	})
+}
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (u *BroadcastUpsertOne) SetBouncesAcceptedAt(v time.Time) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetBouncesAcceptedAt(v)
+	})
+}
+
+// UpdateBouncesAcceptedAt sets the "bounces_accepted_at" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateBouncesAcceptedAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateBouncesAcceptedAt()
+	})
+}
+
+// ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
+func (u *BroadcastUpsertOne) ClearBouncesAcceptedAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearBouncesAcceptedAt()
+	})
+}
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (u *BroadcastUpsertOne) SetBouncesAcceptedBy(v int64) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetBouncesAcceptedBy(v)
+	})
+}
+
+// UpdateBouncesAcceptedBy sets the "bounces_accepted_by" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateBouncesAcceptedBy() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateBouncesAcceptedBy()
+	})
+}
+
+// ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
+func (u *BroadcastUpsertOne) ClearBouncesAcceptedBy() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearBouncesAcceptedBy()
 	})
 }
 
@@ -2904,6 +3108,69 @@ func (u *BroadcastUpsertBulk) UpdateHoldReason() *BroadcastUpsertBulk {
 func (u *BroadcastUpsertBulk) ClearHoldReason() *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearHoldReason()
+	})
+}
+
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (u *BroadcastUpsertBulk) SetBounceHeldAt(v time.Time) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetBounceHeldAt(v)
+	})
+}
+
+// UpdateBounceHeldAt sets the "bounce_held_at" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateBounceHeldAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateBounceHeldAt()
+	})
+}
+
+// ClearBounceHeldAt clears the value of the "bounce_held_at" field.
+func (u *BroadcastUpsertBulk) ClearBounceHeldAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearBounceHeldAt()
+	})
+}
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (u *BroadcastUpsertBulk) SetBouncesAcceptedAt(v time.Time) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetBouncesAcceptedAt(v)
+	})
+}
+
+// UpdateBouncesAcceptedAt sets the "bounces_accepted_at" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateBouncesAcceptedAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateBouncesAcceptedAt()
+	})
+}
+
+// ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
+func (u *BroadcastUpsertBulk) ClearBouncesAcceptedAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearBouncesAcceptedAt()
+	})
+}
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (u *BroadcastUpsertBulk) SetBouncesAcceptedBy(v int64) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetBouncesAcceptedBy(v)
+	})
+}
+
+// UpdateBouncesAcceptedBy sets the "bounces_accepted_by" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateBouncesAcceptedBy() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateBouncesAcceptedBy()
+	})
+}
+
+// ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
+func (u *BroadcastUpsertBulk) ClearBouncesAcceptedBy() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearBouncesAcceptedBy()
 	})
 }
 

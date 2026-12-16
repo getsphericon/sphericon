@@ -1,7 +1,6 @@
 package app
 
 import (
-	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -20,8 +19,5 @@ func EventRegistry() *events.Registry {
 	contactevents.Register(r)
 	orchestrationevents.Register(r)
 	identityevents.Register(r)
-	// The Enterprise Edition's events: only its detector publishes the Abuse warning, and the core
-	// declares none (ADR 0263). An edition built without ee drops this line with the rest of ee.
-	ee.RegisterEvents(r)
 	return r
 }

@@ -53,7 +53,6 @@ export const TelegramBroadcastForm = withForm({
         form={form}
         fields={BASICS}
         {...checklist}
-        reach="telegram"
         note={t(($) => $.broadcasts.segmentNoteTelegram)}
         from={{
           summary:

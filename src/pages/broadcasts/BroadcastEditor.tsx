@@ -26,6 +26,8 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   BroadcastChannel,
+  ReviewRefusal,
+  ReviewWarning,
   SiteBroadcastFields,
   SiteBroadcastScheduleInput,
   SiteBroadcastState,
@@ -36,7 +38,11 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { getProblemMessage, isLocalTimePassedError } from '../../utils/apiErrors.ts'
+import {
+  getProblemMessage,
+  isLocalTimePassedError,
+  refusedAtFields,
+} from '../../utils/apiErrors.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import type { ChecklistProps } from './BroadcastForm.tsx'
@@ -58,6 +64,11 @@ export type BroadcastSubmits = ReturnType<typeof useSubmitActions<BroadcastActio
 type ScheduleAction = SiteScheduleBroadcastInput & { action: 'schedule' }
 type Confirming = Omit<SiteScheduleBroadcastInput, 'schedule'> & {
   schedule: SiteBroadcastScheduleInput | null
+  // What the review read: the Recipients it counted and every refusal it lists (ADR 0272).
+  recipients: number | undefined
+  refusals: readonly ReviewRefusal[]
+  // What the review warns of: the Content checks, the Send cap, a jump in volume.
+  warnings: readonly ReviewWarning[]
 }
 
 // No time picked yet: Schedule's form starts blank.
@@ -69,7 +80,6 @@ function DeliveryModal({
   confirming,
   broadcast,
   channel,
-  notes,
   pending,
   refusal,
   onClose,
@@ -78,7 +88,6 @@ function DeliveryModal({
   confirming: Confirming | null
   broadcast: SiteBroadcastState & SiteBroadcastFields
   channel: BroadcastChannel
-  notes: ReactNode
   pending: boolean
   refusal: string | null
   onClose: () => void
@@ -100,7 +109,9 @@ function DeliveryModal({
         <DeliveryConfirmation
           broadcast={broadcast}
           channel={channel}
-          notes={notes}
+          recipients={confirming.recipients}
+          refusals={confirming.refusals}
+          warnings={confirming.warnings}
           schedule={confirming.schedule}
           {...(now && { consequence: t(($) => $.broadcasts.sendConfirm.consequence) })}
           confirmLabel={
@@ -135,7 +146,6 @@ export function BroadcastEditor({
   submits,
   saving,
   testSend,
-  confirmationNotes,
   children,
 }: {
   broadcast: SiteBroadcastState & SiteBroadcastFields
@@ -145,9 +155,6 @@ export function BroadcastEditor({
   submits: BroadcastSubmits
   saving: boolean
   testSend: ReactNode
-  // What the Channel's page shows under the review in the confirmation (email's lint warnings of
-  // the saved message); null on a Channel with nothing to add.
-  confirmationNotes: ReactNode
   children: (checklist: ChecklistProps) => ReactNode
 }) {
   const { t } = useTranslation()
@@ -201,7 +208,7 @@ export function BroadcastEditor({
           ...siteBroadcastsReviewOptions({ path }),
           staleTime: 0,
         })
-        return reviewed.revision
+        return reviewed
       },
     },
     invalidate: false,
@@ -237,7 +244,19 @@ export function BroadcastEditor({
   // What each action of the Broadcast's submit does, besides its Save (the page's).
   submits.handle(async (meta) => {
     if (meta.action === 'review') {
-      setConfirming({ schedule: meta.schedule, revision: await review.mutateAsync() })
+      const reviewed = await review.mutateAsync()
+      setConfirming({
+        schedule: meta.schedule,
+        revision: reviewed.revision,
+        recipients: reviewed.recipients,
+        refusals: reviewed.refusals,
+        warnings: reviewed.warnings,
+      })
+      // The dialog lists every refusal; each about a field is placed on it too, as a refused Save's is.
+      const refusedFields = reviewed.refusals.filter((r) => r.field !== undefined)
+      if (refusedFields.length > 0) {
+        throw refusedAtFields(refusedFields)
+      }
       return
     }
     await send.mutateAsync({ path, body: { revision: meta.revision } })
@@ -253,7 +272,6 @@ export function BroadcastEditor({
       confirming={confirming}
       broadcast={broadcast}
       channel={channel}
-      notes={confirmationNotes}
       pending={schedule.isPending}
       refusal={passed}
       onClose={() => {

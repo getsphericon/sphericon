@@ -198,3 +198,16 @@ func stampDelivery(ctx context.Context, s *ent.Scoped, id int64, result Delivery
 	}
 	return nil
 }
+
+// stampHardBounce keeps the earliest hard bounce of a message (ADR 0269), as stampDelivery keeps
+// each result: bounced_at counts a bounce of any kind, and a Broadcast's hold reads this one.
+func stampHardBounce(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
+	_, err := s.OutboundMessage().Update().
+		Where(outboundmessage.ID(id), outboundmessage.Or(outboundmessage.HardBouncedAtIsNil(), outboundmessage.HardBouncedAtGT(at))).
+		SetHardBouncedAt(at).
+		Save(ctx)
+	if err != nil {
+		return fmt.Errorf("stamp message %d hard bounce: %w", id, err)
+	}
+	return nil
+}

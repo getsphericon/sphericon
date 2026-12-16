@@ -7,7 +7,6 @@ import {
   handleSiteBroadcastsReview,
   handleSiteBroadcastsSchedule,
   handleSiteIntegrationsList,
-  handleSiteSegmentsPreview,
   handleSiteSmsBroadcastsGet,
   handleSiteSmsBroadcastsTestSend,
   handleSiteSmsBroadcastsUpdate,
@@ -169,7 +168,16 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
   const asked: unknown[] = []
   serve()
   worker.use(
-    handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
+    handleSiteBroadcastsReview({
+      body: {
+        revision: REVIEWED,
+        authors: [],
+        hosts: [],
+        recipients: 10,
+        refusals: [],
+        warnings: [],
+      },
+    }),
     handleSiteBroadcastsOutsideWindow(
       recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
@@ -202,7 +210,16 @@ test('scheduling an SMS broadcast for a local time asks the Sending window share
   const asked: unknown[] = []
   serve()
   worker.use(
-    handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
+    handleSiteBroadcastsReview({
+      body: {
+        revision: REVIEWED,
+        authors: [],
+        hosts: [],
+        recipients: 10,
+        refusals: [],
+        warnings: [],
+      },
+    }),
     handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0, schedule: null })),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
@@ -226,7 +243,16 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
   const asked: unknown[] = []
   serve()
   worker.use(
-    handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
+    handleSiteBroadcastsReview({
+      body: {
+        revision: REVIEWED,
+        authors: [],
+        hosts: [],
+        recipients: 10,
+        refusals: [],
+        warnings: [],
+      },
+    }),
     handleSiteBroadcastsOutsideWindow(
       recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
     ),
@@ -242,30 +268,35 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
   expect(asked).toEqual([{ condition: EVERYONE.condition, channel: 'sms' }])
 })
 
-// Send now asks the server first, through the review its confirmation shows (ADR 0203): a text it
-// cannot send is refused at content.text, shown at the text input, and nothing opens.
-test('Send now on an SMS broadcast whose review refuses its text shows it at the text and opens nothing', async () => {
+// Send now asks the server first, through the review its confirmation shows (ADR 0203, ADR 0272):
+// a text it cannot send is listed in the confirmation, which offers no confirm, and shown at the
+// text input as well.
+test('Send now on an SMS broadcast whose review refuses its text lists it and shows it at the text', async () => {
+  const message = 'the text is empty: write what the message says first'
   serve()
   worker.use(
-    handleSiteBroadcastsReview(() =>
-      problem(400, {
-        errors: { 'content.text': ['the text is empty: write what the message says first'] },
-      }),
-    ),
+    handleSiteBroadcastsReview({
+      body: {
+        revision: REVIEWED,
+        authors: [],
+        hosts: [],
+        warnings: [],
+        refusals: [{ code: 'invalid_request', message, field: '/content/text' }],
+      },
+    }),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('button', { name: 'Send now…' }).click()
 
-  await expect
-    .element(screen.getByText('the text is empty: write what the message says first'))
-    .toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
+  await expect.element(dialog.getByText(message)).toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: 'Send broadcast' })).toBeDisabled()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(screen.getByText(message)).toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: /^Message/ }))
     .toHaveAttribute('aria-invalid', 'true')
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Send this broadcast now?' }))
-    .not.toBeInTheDocument()
 })
 
 // SMS's endpoint finds no Broadcast of another Channel (ADR 0210): an email Broadcast's id at the

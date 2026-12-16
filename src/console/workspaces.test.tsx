@@ -32,6 +32,7 @@ function workspace(over: Partial<StaffWorkspaceResource> = {}): StaffWorkspaceRe
     createdAt: '2026-01-01T00:00:00Z',
     exempt: false,
     warned: false,
+    reasons: [],
     discardedAt: null,
     erasedAt: null,
     suspension: null,
@@ -115,6 +116,50 @@ test('choosing a review state sends it to the API', async () => {
   await screen.getByRole('checkbox', { name: 'Frozen by the detector' }).click()
 
   await expect.poll(() => reviews).toContain('systemFrozen')
+})
+
+test('a listed workspace names each reason and when it last happened', async () => {
+  worker.use(
+    handleStaffWorkspacesList({
+      body: page([
+        workspace({
+          id: '2',
+          name: 'Globex',
+          reasons: [
+            { kind: 'volumeJump', at: '2026-02-03T10:00:00Z' },
+            { kind: 'bounceHeld', at: '2026-02-01T10:00:00Z' },
+          ],
+        }),
+        workspace({ id: '3', name: 'Initech' }),
+      ]),
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
+
+  const row = screen.getByRole('row', { name: /Globex/ })
+  await expect.element(row.getByText("A jump in a sending domain's volume")).toBeInTheDocument()
+  await expect.element(row.getByText('A broadcast held for its bounces')).toBeInTheDocument()
+  await expect
+    .element(
+      screen.getByRole('row', { name: /Initech/ }).getByText('A broadcast held for its bounces'),
+    )
+    .not.toBeInTheDocument()
+})
+
+test('choosing a reason filter sends it to the API', async () => {
+  const reviews: (string | null)[] = []
+  worker.use(
+    handleStaffWorkspacesList(({ request }) => {
+      reviews.push(new URL(request.url).searchParams.get('review'))
+      return HttpResponse.json(page([workspace()]))
+    }),
+  )
+  const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
+
+  await screen.getByRole('button', { name: 'Review', exact: true }).click()
+  await screen.getByRole('checkbox', { name: 'Sender rejections' }).click()
+
+  await expect.poll(() => reviews).toContain('senderRejections')
 })
 
 test('opening a row navigates to the workspace', async () => {

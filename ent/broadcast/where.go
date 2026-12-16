@@ -184,6 +184,21 @@ func CancelledAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldCancelledAt, v))
 }
 
+// BounceHeldAt applies equality check predicate on the "bounce_held_at" field. It's identical to BounceHeldAtEQ.
+func BounceHeldAt(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldBounceHeldAt, v))
+}
+
+// BouncesAcceptedAt applies equality check predicate on the "bounces_accepted_at" field. It's identical to BouncesAcceptedAtEQ.
+func BouncesAcceptedAt(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldBouncesAcceptedAt, v))
+}
+
+// BouncesAcceptedBy applies equality check predicate on the "bounces_accepted_by" field. It's identical to BouncesAcceptedByEQ.
+func BouncesAcceptedBy(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldBouncesAcceptedBy, v))
+}
+
 // LastScheduledAt applies equality check predicate on the "last_scheduled_at" field. It's identical to LastScheduledAtEQ.
 func LastScheduledAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldLastScheduledAt, v))
@@ -1658,6 +1673,136 @@ func HoldReasonNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldHoldReason))
 }
 
+// BounceHeldAtEQ applies the EQ predicate on the "bounce_held_at" field.
+func BounceHeldAtEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldBounceHeldAt, v))
+}
+
+// BounceHeldAtNEQ applies the NEQ predicate on the "bounce_held_at" field.
+func BounceHeldAtNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldBounceHeldAt, v))
+}
+
+// BounceHeldAtIn applies the In predicate on the "bounce_held_at" field.
+func BounceHeldAtIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldBounceHeldAt, vs...))
+}
+
+// BounceHeldAtNotIn applies the NotIn predicate on the "bounce_held_at" field.
+func BounceHeldAtNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldBounceHeldAt, vs...))
+}
+
+// BounceHeldAtGT applies the GT predicate on the "bounce_held_at" field.
+func BounceHeldAtGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldBounceHeldAt, v))
+}
+
+// BounceHeldAtGTE applies the GTE predicate on the "bounce_held_at" field.
+func BounceHeldAtGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldBounceHeldAt, v))
+}
+
+// BounceHeldAtLT applies the LT predicate on the "bounce_held_at" field.
+func BounceHeldAtLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldBounceHeldAt, v))
+}
+
+// BounceHeldAtLTE applies the LTE predicate on the "bounce_held_at" field.
+func BounceHeldAtLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldBounceHeldAt, v))
+}
+
+// BounceHeldAtIsNil applies the IsNil predicate on the "bounce_held_at" field.
+func BounceHeldAtIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldBounceHeldAt))
+}
+
+// BounceHeldAtNotNil applies the NotNil predicate on the "bounce_held_at" field.
+func BounceHeldAtNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldBounceHeldAt))
+}
+
+// BouncesAcceptedAtEQ applies the EQ predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldBouncesAcceptedAt, v))
+}
+
+// BouncesAcceptedAtNEQ applies the NEQ predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldBouncesAcceptedAt, v))
+}
+
+// BouncesAcceptedAtIn applies the In predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldBouncesAcceptedAt, vs...))
+}
+
+// BouncesAcceptedAtNotIn applies the NotIn predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldBouncesAcceptedAt, vs...))
+}
+
+// BouncesAcceptedAtGT applies the GT predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldBouncesAcceptedAt, v))
+}
+
+// BouncesAcceptedAtGTE applies the GTE predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldBouncesAcceptedAt, v))
+}
+
+// BouncesAcceptedAtLT applies the LT predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldBouncesAcceptedAt, v))
+}
+
+// BouncesAcceptedAtLTE applies the LTE predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldBouncesAcceptedAt, v))
+}
+
+// BouncesAcceptedAtIsNil applies the IsNil predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldBouncesAcceptedAt))
+}
+
+// BouncesAcceptedAtNotNil applies the NotNil predicate on the "bounces_accepted_at" field.
+func BouncesAcceptedAtNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldBouncesAcceptedAt))
+}
+
+// BouncesAcceptedByEQ applies the EQ predicate on the "bounces_accepted_by" field.
+func BouncesAcceptedByEQ(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldBouncesAcceptedBy, v))
+}
+
+// BouncesAcceptedByNEQ applies the NEQ predicate on the "bounces_accepted_by" field.
+func BouncesAcceptedByNEQ(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldBouncesAcceptedBy, v))
+}
+
+// BouncesAcceptedByIn applies the In predicate on the "bounces_accepted_by" field.
+func BouncesAcceptedByIn(vs ...int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldBouncesAcceptedBy, vs...))
+}
+
+// BouncesAcceptedByNotIn applies the NotIn predicate on the "bounces_accepted_by" field.
+func BouncesAcceptedByNotIn(vs ...int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldBouncesAcceptedBy, vs...))
+}
+
+// BouncesAcceptedByIsNil applies the IsNil predicate on the "bounces_accepted_by" field.
+func BouncesAcceptedByIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldBouncesAcceptedBy))
+}
+
+// BouncesAcceptedByNotNil applies the NotNil predicate on the "bounces_accepted_by" field.
+func BouncesAcceptedByNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldBouncesAcceptedBy))
+}
+
 // LastScheduledAtEQ applies the EQ predicate on the "last_scheduled_at" field.
 func LastScheduledAtEQ(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldLastScheduledAt, v))
@@ -1892,6 +2037,29 @@ func HasIntegration() predicate.Broadcast {
 func HasIntegrationWith(preds ...predicate.Integration) predicate.Broadcast {
 	return predicate.Broadcast(func(s *sql.Selector) {
 		step := newIntegrationStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasBouncesAccepter applies the HasEdge predicate on the "bounces_accepter" edge.
+func HasBouncesAccepter() predicate.Broadcast {
+	return predicate.Broadcast(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, BouncesAccepterTable, BouncesAccepterColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBouncesAccepterWith applies the HasEdge predicate on the "bounces_accepter" edge with a given conditions (other predicates).
+func HasBouncesAccepterWith(preds ...predicate.User) predicate.Broadcast {
+	return predicate.Broadcast(func(s *sql.Selector) {
+		step := newBouncesAccepterStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

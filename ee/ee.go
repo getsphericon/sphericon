@@ -7,7 +7,6 @@
 package ee
 
 import (
-	"context"
 	"errors"
 	"net/http"
 	"time"
@@ -20,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/auditentries"
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
-	"github.com/getsphericon/sphericon/ee/insightevents"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
@@ -30,19 +28,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
-
-// RegisterEvents adds the event types only the Edition publishes to r (ADR 0263): the Abuse
-// warning. The composition root calls it beside the core's registration, so an edition built
-// without ee registers none.
-func RegisterEvents(r *events.Registry) {
-	insightevents.Register(r)
-}
 
 // Edition is the Enterprise surface of one running instance.
 type Edition struct {
@@ -126,7 +116,7 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 	// One Holds for the send path and the console's Enterprise sections: Staff holds count under
 	// the `staff` license, which the console checks before every call.
 	e.holds = holds.New(deps.Unscoped, e.HoldsHonoured, staffCfg.HoldMaxExpiry, now)
-	e.Staff = workspaceoversight.New(deps.Client, deps.Bus, lic, auditLog, usage, deps.Suspender, deps.Workspaces, deps.Reputation, deps.Memberships, deps.ConsentRecords, e.holds, deps.ProviderLimits, staffCfg)
+	e.Staff = workspaceoversight.New(deps.Client, deps.Unscoped, deps.Bus, lic, auditLog, usage, deps.Suspender, deps.Workspaces, deps.Reputation, deps.Memberships, deps.ConsentRecords, e.holds, deps.ProviderLimits, staffCfg)
 	if lic.Has(licensekey.FeatureStaff) {
 		if staffSessions == nil {
 			return nil, errors.New("SPHERICON_STAFF_JWT_SECRET is required with the staff license: the console's Enterprise sections need the Staff member's sign-in")
@@ -189,25 +179,7 @@ func (e *Edition) LicenseLapsedAt() (time.Time, bool) { return e.lic.LapsedAt() 
 // a Workspace's standing. It suspends through the core Suspender and tells owners through
 // the system (platform) sender. Unlicensed it does nothing.
 func (e *Edition) Abuse() *abusedetector.Detector {
-	return abusedetector.NewDetector(e.client, e.bus, e.Staff.Watch(), e.suspend, e.workspaces)
-}
-
-// AbuseWatch is the read side of the detector for /site: the Workspace's warning, none
-// without the `staff` license.
-func (e *Edition) AbuseWatch() abusewarning.Watch { return abuseWatchAdapter{e.Staff.Watch()} }
-
-type abuseWatchAdapter struct{ watch *abusedetector.Watch }
-
-func (w abuseWatchAdapter) Warning(ctx context.Context, s *ent.Scoped) (*abusewarning.Warning, error) {
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return nil, err
-	}
-	b, err := w.watch.Warning(ctx, s, ws)
-	if err != nil || b.Tier == abusedetector.TierNone {
-		return nil, err
-	}
-	return &abusewarning.Warning{Domain: b.Domain, Metric: b.Metric, Rate: b.Rate()}, nil
+	return abusedetector.NewDetector(e.client, e.Staff.Watch(), e.suspend, e.workspaces)
 }
 
 // Webhooks gates the webhook dispatcher by license: `audit.entry` is forwarded to

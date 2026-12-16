@@ -38,6 +38,18 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the abuse property value. The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate.
+     * @return AbuseWarning|null
+    */
+    public function getAbuse(): ?AbuseWarning {
+        $val = $this->getBackingStore()->get('abuse');
+        if (is_null($val) || $val instanceof AbuseWarning) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'abuse'");
+    }
+
+    /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
      * @return array<string, mixed>|null
     */
@@ -56,6 +68,18 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function getBackingStore(): BackingStore {
         return $this->backingStore;
+    }
+
+    /**
+     * Gets the bounces property value. The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.
+     * @return AttentionBounces|null
+    */
+    public function getBounces(): ?AttentionBounces {
+        $val = $this->getBackingStore()->get('bounces');
+        if (is_null($val) || $val instanceof AttentionBounces) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'bounces'");
     }
 
     /**
@@ -89,6 +113,8 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'abuse' => fn(ParseNode $n) => $o->setAbuse($n->getObjectValue([AbuseWarning::class, 'createFromDiscriminatorValue'])),
+            'bounces' => fn(ParseNode $n) => $o->setBounces($n->getObjectValue([AttentionBounces::class, 'createFromDiscriminatorValue'])),
             'count' => fn(ParseNode $n) => $o->setCount($n->getIntegerValue()),
             'object' => fn(ParseNode $n) => $o->setEscapedObject($n->getObjectValue([AttentionObject::class, 'createFromDiscriminatorValue'])),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AttentionKind::class)),
@@ -164,6 +190,8 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeObjectValue('abuse', $this->getAbuse());
+        $writer->writeObjectValue('bounces', $this->getBounces());
         $writer->writeIntegerValue('count', $this->getCount());
         $writer->writeObjectValue('object', $this->getEscapedObject());
         $writer->writeEnumValue('kind', $this->getKind());
@@ -172,6 +200,14 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('since', $this->getSince());
         $writer->writeObjectValue('statusCode', $this->getStatusCode());
         $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the abuse property value. The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate.
+     * @param AbuseWarning|null $value Value to set for the abuse property.
+    */
+    public function setAbuse(?AbuseWarning $value): void {
+        $this->getBackingStore()->set('abuse', $value);
     }
 
     /**
@@ -188,6 +224,14 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the bounces property value. The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.
+     * @param AttentionBounces|null $value Value to set for the bounces property.
+    */
+    public function setBounces(?AttentionBounces $value): void {
+        $this->getBackingStore()->set('bounces', $value);
     }
 
     /**

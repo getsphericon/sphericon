@@ -68,6 +68,7 @@ function EmailBroadcastReport() {
       broadcast={broadcast}
       channel={broadcast.content.channel}
       stats={broadcast.stats}
+      hardBounces={broadcast.stats.hardBouncedCount}
       figures={useEmailFigures(broadcast.stats)}
       tabs={useProviderTabs(broadcast.stats)}
       details={

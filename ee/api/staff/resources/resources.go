@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -59,10 +58,11 @@ const PeriodLayout = "2006-01"
 type StaffConverter interface {
 	// The console's view of a Workspace: metadata and suspension state only. The Staff
 	// member sees the real actor id, which a customer never does.
-	// goverter:map AbuseExempt Exempt
-	// goverter:map . Warned | abuseWarned
-	// goverter:map . Suspension | workspaceSuspension
-	WorkspaceToResource(source *ent.Workspace) staffeeapi.StaffWorkspaceResource
+	// goverter:autoMap Workspace
+	// goverter:map Workspace.AbuseExempt Exempt
+	// goverter:map Workspace Warned | abuseWarned
+	// goverter:map Workspace Suspension | workspaceSuspension
+	WorkspaceToResource(source workspaceoversight.WorkspaceListing) staffeeapi.StaffWorkspaceResource
 
 	// The detail page is the metadata of WorkspaceToResource plus figures read through other
 	// modules (the active holds, the abuse state, the deliverability counts), all of the
@@ -95,10 +95,12 @@ type StaffConverter interface {
 	// goverter:map Workspace.AbuseExempt Exempt
 	// goverter:map Workspace WarningNotifiedAt | abuseWarningNotifiedAt
 	// goverter:map Workspace FreezeNotifiedAt | abuseFreezeNotifiedAt
-	// goverter:map Breach Warning | abuseWarning
+	// goverter:map Warning Warning | abuseWarning
 	AbuseToResource(source workspaceoversight.WorkspaceDetail) staffeeapi.StaffAbuse
-	// goverter:map . Rate | breachRate
-	BreachToWarning(source abusedetector.Breach) staffeeapi.AbuseWarning
+	// goverter:map . Rate | warningRate
+	// goverter:map Numerator Count | narrowCount
+	// goverter:map Denominator Total | narrowCount
+	WarningToResource(source reputation.Warning) staffeeapi.AbuseWarning
 
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate
@@ -142,12 +144,18 @@ type StaffConverter interface {
 
 	// Pages: a list response is the module's pagination.Page mapped whole.
 	// goverter:useEmptyOnNil:slice
-	WorkspacesListPage(source pagination.Page[*ent.Workspace]) *staffeeapi.StaffWorkspacesListOK
+	WorkspacesListPage(source pagination.Page[workspaceoversight.WorkspaceListing]) *staffeeapi.StaffWorkspacesListOK
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
 	// goverter:enum:transform value
-	AbuseMetricToResource(source abusewarning.Metric) staffeeapi.AbuseMetric
+	AbuseMetricToResource(source reputation.Metric) staffeeapi.AbuseMetric
+	// The reason's kind is worded in the console's camel case.
+	// goverter:enum:map ReasonBounceHeld StaffWorkspaceReasonKindBounceHeld
+	// goverter:enum:map ReasonSenderRejections StaffWorkspaceReasonKindSenderRejections
+	// goverter:enum:map ReasonVolumeJump StaffWorkspaceReasonKindVolumeJump
+	StaffReasonKindToResource(source workspaceoversight.ReasonKind) staffeeapi.StaffWorkspaceReasonKind
+	StaffReasonToResource(source workspaceoversight.Reason) staffeeapi.StaffWorkspaceReason
 	// goverter:enum:transform value
 	SignupCompanySizeToResource(source signupsurveyresponse.CompanySize) staffeeapi.SignupCompanySize
 	// goverter:enum:transform value
@@ -276,12 +284,12 @@ func sentCount(n *int) int32 {
 	return narrow.Int32(*n)
 }
 
-// abuseWarning is the abuse detector's warning now: null when the Workspace is under none.
-func abuseWarning(c StaffConverter, b abusedetector.Breach) staffeeapi.NilAbuseWarning {
-	if b.Tier == abusedetector.TierNone {
+// abuseWarning is the core's deliverability warning now: null when the Workspace is under none.
+func abuseWarning(c StaffConverter, w *reputation.Warning) staffeeapi.NilAbuseWarning {
+	if w == nil {
 		return staffeeapi.NilAbuseWarning{Null: true}
 	}
-	return staffeeapi.NewNilAbuseWarning(c.BreachToWarning(b))
+	return staffeeapi.NewNilAbuseWarning(c.WarningToResource(*w))
 }
 
 func staffTimestamp(t time.Time) staffeeapi.Timestamp { return staffeeapi.Timestamp(t) }
@@ -373,7 +381,9 @@ func abuseFreezeNotifiedAt(w *ent.Workspace) staffeeapi.NilTimestamp {
 	return nilTimestamp(workspaces.StandingOf(w).AbuseFreezeNotifiedAt)
 }
 
-func breachRate(b abusedetector.Breach) float64 { return b.Rate() }
+func warningRate(w reputation.Warning) float64 { return w.Rate() }
+
+func narrowCount(n int) int32 { return narrow.Int32(n) }
 
 func periodString(t time.Time) string { return t.Format(PeriodLayout) }
 

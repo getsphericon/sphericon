@@ -169,6 +169,17 @@ func (m *Module) ClearAbuseWarnings(ctx context.Context, c *ent.Client, which ..
 		Exec(ctx)
 }
 
+// AbuseWatched matches the Workspaces the deliverability warning is about (ADR 0273): live, not
+// suspended (its owners are told of that) and not exempt.
+func AbuseWatched() predicate.Workspace {
+	return workspace.And(Live(), workspace.SuspendedAtIsNil(), workspace.AbuseExempt(false))
+}
+
+// IsAbuseWatched is AbuseWatched for one loaded Workspace.
+func IsAbuseWatched(ws *ent.Workspace) bool {
+	return ws.DiscardedAt == nil && ws.SuspendedAt == nil && !ws.AbuseExempt
+}
+
 // AbuseWarned matches the Workspaces whose Owners were warned of the current breach.
 func AbuseWarned() predicate.Workspace {
 	return workspace.HasStandingWith(workspacestanding.AbuseWarningNotifiedAtNotNil())

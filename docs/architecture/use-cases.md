@@ -69,6 +69,7 @@ table at a time, each batch of listed ids deleted by itself through `*ent.Scoped
 Workspace row on through
 `TombstoneIn` (the table of the cycle's moves is `workspaces.DeletionCycle`), with every
 job of the Workspace left in the queue by the bus (`events.Bus.WithinWorkspacePurgeTx`, [Async jobs](events-and-jobs.md#async-jobs)) in the tombstone's transaction; the
+deliverability warning (`internal/usecase/deliverabilitywarning`), which once an hour judges each Workspace's Sending domains against the warning's limits over 7 days (`reputation.Module.Warnings`) and publishes one warning to the Owners per episode, the episode's marker written in the same bus transaction; the
 Workspace view (`internal/usecase/workspaceview`), the operations of the Workspace screens, each answering with the Workspace summary as the caller sees it (ADR 0111, amended by #1218): it creates a Workspace for a Verified User
 through `memberships.Module.CreateWorkspaceIn`, which writes it with its Owner Membership, the Send cap it
 starts with (which the use case reads in the same transaction, `suspension.DefaultSendCap.StartingIn`,

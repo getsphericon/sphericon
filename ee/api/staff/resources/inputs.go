@@ -42,7 +42,8 @@ type StaffInputs interface {
 	ClearHold(source staffeeapi.StaffWorkspacesClearHoldParams) workspaceoversight.ClearStaffHoldInput
 
 	// goverter:map Search | staffSearchIn
-	// goverter:map Review Reviews
+	// goverter:map Review Reviews | staffReviewsIn
+	// goverter:map Review Reasons | staffReasonsIn
 	WorkspacesList(source staffeeapi.StaffWorkspacesListParams) workspaceoversight.ListWorkspacesInput
 	AuditEntries(source staffeeapi.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput
 
@@ -61,11 +62,42 @@ type StaffInputs interface {
 	AbuseExempt(source staffeeapi.StaffWorkspacesExemptParams) workspaceoversight.SetAbuseExemptInput
 	// goverter:ignore By Exempt
 	AbuseUnexempt(source staffeeapi.StaffWorkspacesUnexemptParams) workspaceoversight.SetAbuseExemptInput
+}
 
-	// The review state a list is filtered by, the one enum the console sends.
-	// goverter:enum:transform value
-	// goverter:enum:map StaffWorkspaceReviewSystemFrozen ReviewSystemFrozen
-	ReviewIn(source staffeeapi.StaffWorkspaceReview) abusedetector.Review
+// staffReviewsIn is the review states of the filter a list is narrowed by, and staffReasonsIn the
+// reasons: the console sends them as one enum, which the module takes apart by what each reads.
+func staffReviewsIn(source []staffeeapi.StaffWorkspaceReview) []abusedetector.Review {
+	var out []abusedetector.Review
+	for _, r := range source {
+		switch r {
+		case staffeeapi.StaffWorkspaceReviewWarned:
+			out = append(out, abusedetector.ReviewWarned)
+		case staffeeapi.StaffWorkspaceReviewSystemFrozen:
+			out = append(out, abusedetector.ReviewSystemFrozen)
+		case staffeeapi.StaffWorkspaceReviewDeleted:
+			out = append(out, abusedetector.ReviewDeleted)
+		case staffeeapi.StaffWorkspaceReviewBounceHeld, staffeeapi.StaffWorkspaceReviewSenderRejections, staffeeapi.StaffWorkspaceReviewVolumeJump:
+			// a reason: staffReasonsIn
+		}
+	}
+	return out
+}
+
+func staffReasonsIn(source []staffeeapi.StaffWorkspaceReview) []workspaceoversight.ReasonKind {
+	var out []workspaceoversight.ReasonKind
+	for _, r := range source {
+		switch r {
+		case staffeeapi.StaffWorkspaceReviewBounceHeld:
+			out = append(out, workspaceoversight.ReasonBounceHeld)
+		case staffeeapi.StaffWorkspaceReviewSenderRejections:
+			out = append(out, workspaceoversight.ReasonSenderRejections)
+		case staffeeapi.StaffWorkspaceReviewVolumeJump:
+			out = append(out, workspaceoversight.ReasonVolumeJump)
+		case staffeeapi.StaffWorkspaceReviewWarned, staffeeapi.StaffWorkspaceReviewSystemFrozen, staffeeapi.StaffWorkspaceReviewDeleted:
+			// a review state: staffReviewsIn
+		}
+	}
+	return out
 }
 
 func staffStringIn(o staffeeapi.OptString) string { return o.Or("") }

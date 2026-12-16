@@ -70,6 +70,9 @@ type Stats struct {
 	// Delivered, Undelivered, Bounced and Complained count the messages whose delivery result is
 	// stamped (ADR 0053, ADR 0079). They are read from the stamps, never from Events.
 	Delivered, Undelivered, Bounced, Complained int
+	// HardBounced counts the messages whose bounce was a hard one (ADR 0269): Bounced counts every
+	// kind, a Soft bounce and a Sender rejection included, and the Broadcast's hold is judged by this.
+	HardBounced int
 	// Captured counts the messages that went through a sender delivering nowhere outside (a
 	// Test inbox): captured, not delivered. They are stamped delivered too, so a reader
 	// can tell them apart from a real delivery.
@@ -89,7 +92,7 @@ type Figures struct {
 	SkippedByReason []closedset.Count[skipreason.Reason]
 	WaitingByCause  []closedset.Count[deferralcause.Cause]
 
-	Opened, Delivered, Undelivered, Bounced, Complained, Captured, SingleZone *int
+	Opened, Delivered, Undelivered, Bounced, HardBounced, Complained, Captured, SingleZone *int
 
 	DeliveryRate, DeliveredRate, OpenRate, ClickToOpenRate *float32
 	ClickRate, UnsubscribeRate, FailureRate                float32
@@ -111,7 +114,7 @@ func (st Stats) Figures() Figures {
 		// on them, and has a Test inbox that captures its messages.
 		f.Opened, f.OpenRate, f.ClickToOpenRate = &st.Opened, new(st.OpenRate()), new(st.ClickToOpenRate())
 		f.Delivered = &st.Delivered
-		f.Bounced, f.Complained, f.DeliveryRate = &st.Bounced, &st.Complained, new(st.DeliveryRate())
+		f.Bounced, f.HardBounced, f.Complained, f.DeliveryRate = &st.Bounced, &st.HardBounced, &st.Complained, new(st.DeliveryRate())
 		f.Captured = &st.Captured
 	case channels.SMS:
 		// SMS's provider reports a delivery and a message it could not deliver (ADR 0079), and the
@@ -272,6 +275,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		Delivered     int                           `json:"delivered"`
 		Undelivered   int                           `json:"undelivered"`
 		Bounced       int                           `json:"bounced"`
+		HardBounced   int                           `json:"hard_bounced"`
 		Complained    int                           `json:"complained"`
 		Captured      int                           `json:"captured"`
 		SingleZone    int                           `json:"single_zone"`
@@ -284,6 +288,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 			aggregates.CountSet(outboundmessage.FieldDeliveredAt, "delivered"),
 			aggregates.CountSet(outboundmessage.FieldUndeliveredAt, "undelivered"),
 			aggregates.CountSet(outboundmessage.FieldBouncedAt, "bounced"),
+			aggregates.CountSet(outboundmessage.FieldHardBouncedAt, "hard_bounced"),
 			aggregates.CountSet(outboundmessage.FieldComplainedAt, "complained"),
 			aggregates.CountTrue(outboundmessage.FieldCaptured, "captured"),
 			aggregates.CountEQ(outboundmessage.FieldWindowZones, string(outboundmessage.WindowZonesOneZone), "single_zone"),
@@ -296,6 +301,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		st.Delivered += row.Delivered
 		st.Undelivered += row.Undelivered
 		st.Bounced += row.Bounced
+		st.HardBounced += row.HardBounced
 		st.Complained += row.Complained
 		st.Captured += row.Captured
 		switch row.DeliveryState {

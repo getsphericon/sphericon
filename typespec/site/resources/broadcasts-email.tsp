@@ -28,6 +28,9 @@ model SiteEmailBroadcastFigures {
   /** Messages the provider reported bounced, read from the delivery result stamped on each message */
   bouncedCount: int32;
 
+  /** Messages the provider reported bounced hard, read from the delivery result stamped on each message: a Soft bounce and a Sender rejection are not among them. The figure a held broadcast's hard bounces are judged by (ADR 0269) */
+  hardBouncedCount: int32;
+
   /** Messages a recipient complained about, read from the delivery result stamped on each message */
   complainedCount: int32;
 
