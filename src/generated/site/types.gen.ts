@@ -372,6 +372,7 @@ export const AuditAction = {
   TAG_DELETE: 'tag.delete',
   TOPIC_CREATE: 'topic.create',
   TOPIC_UPDATE: 'topic.update',
+  TOPIC_DELETE: 'topic.delete',
   TOPIC_ARCHIVE: 'topic.archive',
   TOPIC_UNARCHIVE: 'topic.unarchive',
   TRACKING_DOMAIN_CREATE: 'tracking_domain.create',

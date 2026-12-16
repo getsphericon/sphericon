@@ -395,6 +395,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         TopicUpdate,
         #pragma warning restore CS1591
+        [EnumMember(Value = "topic.delete")]
+        #pragma warning disable CS1591
+        TopicDelete,
+        #pragma warning restore CS1591
         [EnumMember(Value = "topic.archive")]
         #pragma warning disable CS1591
         TopicArchive,

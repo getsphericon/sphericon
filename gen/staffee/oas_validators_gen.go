@@ -250,6 +250,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "topic.update":
 		return nil
+	case "topic.delete":
+		return nil
 	case "topic.archive":
 		return nil
 	case "topic.unarchive":

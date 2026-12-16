@@ -2369,6 +2369,7 @@ const (
 	AuditActionTagDelete                   AuditAction = "tag.delete"
 	AuditActionTopicCreate                 AuditAction = "topic.create"
 	AuditActionTopicUpdate                 AuditAction = "topic.update"
+	AuditActionTopicDelete                 AuditAction = "topic.delete"
 	AuditActionTopicArchive                AuditAction = "topic.archive"
 	AuditActionTopicUnarchive              AuditAction = "topic.unarchive"
 	AuditActionTrackingDomainCreate        AuditAction = "tracking_domain.create"
@@ -2479,6 +2480,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionTagDelete,
 		AuditActionTopicCreate,
 		AuditActionTopicUpdate,
+		AuditActionTopicDelete,
 		AuditActionTopicArchive,
 		AuditActionTopicUnarchive,
 		AuditActionTrackingDomainCreate,
@@ -2686,6 +2688,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionTopicCreate:
 		return []byte(s), nil
 	case AuditActionTopicUpdate:
+		return []byte(s), nil
+	case AuditActionTopicDelete:
 		return []byte(s), nil
 	case AuditActionTopicArchive:
 		return []byte(s), nil
@@ -3001,6 +3005,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionTopicUpdate:
 		*s = AuditActionTopicUpdate
+		return nil
+	case AuditActionTopicDelete:
+		*s = AuditActionTopicDelete
 		return nil
 	case AuditActionTopicArchive:
 		*s = AuditActionTopicArchive

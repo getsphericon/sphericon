@@ -105,6 +105,7 @@ public enum AuditAction implements ValuedEnum {
     TagDelete("tag.delete"),
     TopicCreate("topic.create"),
     TopicUpdate("topic.update"),
+    TopicDelete("topic.delete"),
     TopicArchive("topic.archive"),
     TopicUnarchive("topic.unarchive"),
     Tracking_domainCreate("tracking_domain.create"),
@@ -220,6 +221,7 @@ public enum AuditAction implements ValuedEnum {
             case "tag.delete": return TagDelete;
             case "topic.create": return TopicCreate;
             case "topic.update": return TopicUpdate;
+            case "topic.delete": return TopicDelete;
             case "topic.archive": return TopicArchive;
             case "topic.unarchive": return TopicUnarchive;
             case "tracking_domain.create": return Tracking_domainCreate;

@@ -102,6 +102,7 @@ module Sphericon
         TagDelete: "tag.delete",
         TopicCreate: "topic.create",
         TopicUpdate: "topic.update",
+        TopicDelete: "topic.delete",
         TopicArchive: "topic.archive",
         TopicUnarchive: "topic.unarchive",
         Tracking_domainCreate: "tracking_domain.create",

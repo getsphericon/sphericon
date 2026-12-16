@@ -121,6 +121,7 @@ export const zAuditAction = z.enum([
   'tag.delete',
   'topic.create',
   'topic.update',
+  'topic.delete',
   'topic.archive',
   'topic.unarchive',
   'tracking_domain.create',

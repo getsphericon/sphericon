@@ -391,6 +391,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionTopicCreate
 	case AuditActionTopicUpdate:
 		*s = AuditActionTopicUpdate
+	case AuditActionTopicDelete:
+		*s = AuditActionTopicDelete
 	case AuditActionTopicArchive:
 		*s = AuditActionTopicArchive
 	case AuditActionTopicUnarchive:
