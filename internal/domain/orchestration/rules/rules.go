@@ -599,47 +599,51 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 }
 
 // checkOptOut refuses a Record opt-out of the Action at index i that no Unsubscribe can be recorded
-// for, by the rules the API's create of one has: a known Channel and a Sending source, which sms and
-// telegram take as `everything` only.
+// for (ruleaction.OptOutMember.Problem).
 func checkOptOut(i int, a ruleaction.OptOutMember) error {
-	if !a.Channel.Valid() {
-		return refuseAction(i, "channel", fmt.Sprintf("unknown channel %q", a.Channel))
-	}
-	if sendingsource.Required(a.SendingSource) != nil {
-		return refuseAction(i, "sendingSource", "name a Sending source: everything, broadcasts or an automation")
-	}
-	switch a.Channel {
-	case channels.SMS, channels.Telegram:
-		if a.SendingSource != sendingsource.Everything() {
-			return refuseAction(i, "sendingSource", fmt.Sprintf("a %s opt-out is for everything", a.Channel))
-		}
-	case channels.Email:
+	if field, why := a.Problem(); field != "" {
+		return refuseAction(i, field, why)
 	}
 	return nil
 }
 
 // requireOptOutSources refuses a Record opt-out whose Sending source is an Automation the Workspace
-// does not have, naming it, as the API's create of an Unsubscribe does: one archived is still a
-// source to leave.
+// does not have, naming it (UnknownOptOutAutomation).
 func requireOptOutSources(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
-	named := lo.FilterMap(actions, func(a ruleaction.Action, _ int) (int64, bool) {
-		id, isAutomation := a.SendingSource.AutomationID()
-		return id, a.Type == ruleaction.RecordOptOut && isAutomation
+	sources := lo.Map(actions, func(a ruleaction.Action, _ int) sendingsource.Source {
+		if a.Type != ruleaction.RecordOptOut {
+			return sendingsource.Source{}
+		}
+		return a.SendingSource
+	})
+	i, id, err := UnknownOptOutAutomation(ctx, s, sources)
+	if err != nil || i < 0 {
+		return err
+	}
+	return refuseAction(i, "sendingSource", fmt.Sprintf("automation %d not found", id))
+}
+
+// UnknownOptOutAutomation finds the first of the Sending sources that is an Automation the Workspace
+// does not have: its index and the Automation's id, -1 when there is none. One archived is still a
+// source to leave, as the API's create of an Unsubscribe has it. It is the one check of a Record
+// opt-out's source against the Workspace, a Rule's Action and an Automation's Step alike.
+func UnknownOptOutAutomation(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (index int, id int64, err error) {
+	named := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) {
+		return src.AutomationID()
 	})
 	if len(named) == 0 {
-		return nil
+		return -1, 0, nil
 	}
 	found, err := s.Automation().Query().Where(automation.IDIn(lo.Uniq(named)...)).IDs(ctx)
 	if err != nil {
-		return err
+		return -1, 0, err
 	}
-	for i := range actions {
-		a := &actions[i]
-		if id, isAutomation := a.SendingSource.AutomationID(); a.Type == ruleaction.RecordOptOut && isAutomation && !slices.Contains(found, id) {
-			return refuseAction(i, "sendingSource", fmt.Sprintf("automation %d not found", id))
+	for i, src := range sources {
+		if id, isAutomation := src.AutomationID(); isAutomation && !slices.Contains(found, id) {
+			return i, id, nil
 		}
 	}
-	return nil
+	return -1, 0, nil
 }
 
 // checkSetFieldValue refuses what a Set field of the Action at index i writes when a Rule cannot run

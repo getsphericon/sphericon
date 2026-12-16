@@ -4,17 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -53,52 +51,31 @@ func validateSetField(st *automationstep.Step, s automationstep.SetField) error 
 	return nil
 }
 
-// validateOptOut checks a Record opt-out on its own, by the rules the API's create of an Unsubscribe
-// and a Rule's Action have (ADR 0277): a known Channel and a Sending source, which sms and telegram
-// take as `everything` only. That an Automation it names is the Workspace's is checkEffects'.
+// validateOptOut checks a Record opt-out on its own, by the one check a Rule's Action has
+// (ruleaction.OptOutMember.Problem, ADR 0277). That an Automation it names is the Workspace's is
+// checkEffects'.
 func validateOptOut(st *automationstep.Step, s automationstep.OptOut) error {
-	if !s.Channel.Valid() {
-		return refuse(st, fmt.Sprintf("unknown channel %q", s.Channel))
-	}
-	if sendingsource.Required(s.SendingSource) != nil {
-		return refuse(st, "a record opt-out step names a Sending source: everything, broadcasts or an automation")
-	}
-	switch s.Channel {
-	case channels.SMS, channels.Telegram:
-		if s.SendingSource != sendingsource.Everything() {
-			return refuse(st, fmt.Sprintf("an %s opt-out is for everything", s.Channel))
-		}
-	case channels.Email:
+	if _, why := ruleaction.OptOutMember(s).Problem(); why != "" {
+		return refuse(st, why)
 	}
 	return nil
 }
 
 // checkOptOutSources refuses a Record opt-out whose Sending source is an Automation the Workspace
-// does not have, as the API's create of an Unsubscribe does: one archived is still a source to leave.
+// does not have, by the one check a Rule's Action has (rules.UnknownOptOutAutomation).
 func checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
-	var named []int64
+	var sources []sendingsource.Source
+	var places []*automationstep.Step
 	for _, st := range automationstep.All(steps) {
 		if p, ok := st.Payload.(automationstep.OptOut); ok {
-			if id, isAutomation := p.SendingSource.AutomationID(); isAutomation {
-				named = append(named, id)
-			}
+			sources, places = append(sources, p.SendingSource), append(places, st)
 		}
 	}
-	if len(named) == 0 {
-		return nil
-	}
-	found, err := s.Automation().Query().Where(automation.IDIn(lo.Uniq(named)...)).IDs(ctx)
-	if err != nil {
+	i, id, err := rules.UnknownOptOutAutomation(ctx, s, sources)
+	if err != nil || i < 0 {
 		return err
 	}
-	for _, st := range automationstep.All(steps) {
-		if p, ok := st.Payload.(automationstep.OptOut); ok {
-			if id, isAutomation := p.SendingSource.AutomationID(); isAutomation && !slices.Contains(found, id) {
-				return refuse(st, fmt.Sprintf("automation %d not found", id))
-			}
-		}
-	}
-	return nil
+	return refuse(places[i], fmt.Sprintf("automation %d not found", id))
 }
 
 // checkEffects refuses a Set field the Workspace's catalogue cannot take (contacts.CheckFieldWrite,

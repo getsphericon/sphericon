@@ -121,6 +121,28 @@ type OptOutMember struct {
 	SendingSource sendingsource.Source `json:"sendingSource,omitzero"`
 }
 
+// Problem is what keeps an Unsubscribe from being recorded for the member, by the rules the API's
+// create of one has, for a Rule's Action and an Automation's Step alike (ADR 0277): the request
+// field it is about (`channel`, `sendingSource`) and why, in words; "" for none. A known Channel and
+// a Sending source are required, and SMS and Telegram take `everything` only. That an Automation it
+// names is the Workspace's is the caller's to check against the Workspace.
+func (m OptOutMember) Problem() (field, why string) {
+	if !m.Channel.Valid() {
+		return "channel", fmt.Sprintf("unknown channel %q", m.Channel)
+	}
+	if sendingsource.Required(m.SendingSource) != nil {
+		return "sendingSource", "name a Sending source: everything, broadcasts or an automation"
+	}
+	switch m.Channel {
+	case channels.SMS, channels.Telegram:
+		if m.SendingSource != sendingsource.Everything() {
+			return "sendingSource", fmt.Sprintf("a %s opt-out is for everything", m.Channel)
+		}
+	case channels.Email:
+	}
+	return "", ""
+}
+
 // Action is one Action of a Rule as stored: its type and the parameters of that type.
 type Action struct {
 	// Call is the call of an http Action (ADR 0039), its Body a Liquid JSON template that sees the
