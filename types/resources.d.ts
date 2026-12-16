@@ -684,6 +684,13 @@ export default interface Resources {
         "description": "Some of its email steps have content warnings. They do not stop it from being published.",
         "title": "Publish this automation?"
       },
+      "recordOptOut": {
+        "channelLabel": "Channel",
+        "everythingOnly": "SMS and Telegram take everything only",
+        "sourceHint": "What the contact leaves. Choose this automation to end the contact's enrollment in it. Nothing an automation does lifts an opt-out: only the person does.",
+        "sourceLabel": "Leaves"
+      },
+      "recordOptOutNodeDescription": "Opt the contact out of a sending source, then go on to the next step",
       "removeConfirm": "Remove",
       "removePath": "Remove path",
       "removeStep": "Remove step",
@@ -833,6 +840,7 @@ export default interface Resources {
       },
       "stepHttp": "Call a URL",
       "stepNotify": "Notify the team",
+      "stepRecordOptOut": "Record opt-out",
       "stepRemoveTag": "Remove tag",
       "stepSetField": "Set a field",
       "stepSms": "Send SMS",
