@@ -31,15 +31,21 @@ type narrowingClaims struct {
 // 0278). It names the Workspace, the Channel and the Destination, and no message, source or action.
 // It is never proof of the address: ReadPreference marks what it opens as Narrowing, which no
 // widening reads as proof.
-func (t *Tracker) NarrowingURL(target linktarget.Preference) (url string, expiresAt time.Time, err error) {
-	expiresAt = t.now().Add(NarrowingLinkTTL)
+func (t *Tracker) NarrowingURL(target linktarget.Preference) (NarrowingLink, error) {
+	expiresAt := time.Unix(t.now().Add(NarrowingLinkTTL).Unix(), 0).UTC()
 	token, err := t.sealDestination(narrowingPurpose, narrowingClaims{
 		ExpiresAt: expiresAt.Unix(), WorkspaceID: target.WorkspaceID, Channel: channels.Email, Destination: target.Destination,
 	})
 	if err != nil {
-		return "", time.Time{}, err
+		return NarrowingLink{}, err
 	}
-	return paths.UnsubscribeEndpoint.Link(token).On(t.base), time.Unix(expiresAt.Unix(), 0).UTC(), nil
+	return NarrowingLink{URL: paths.UnsubscribeEndpoint.Link(token).On(t.base), ExpiresAt: expiresAt}, nil
+}
+
+// NarrowingLink is the link of the external API and when it stops opening the page.
+type NarrowingLink struct {
+	URL       string
+	ExpiresAt time.Time
 }
 
 type preferenceClaims struct {
@@ -92,10 +98,16 @@ func (t *Tracker) ReadPreference(token string) (UnsubLink, error) {
 // it came from, and none is sent from here.
 func (t *Tracker) readNarrowing(token string) (link UnsubLink, ok bool, err error) {
 	var c narrowingClaims
-	if t.openDestination(narrowingPurpose, token, &c) != nil {
-		return UnsubLink{}, false, nil
+	if err := t.openDestination(narrowingPurpose, token, &c); err != nil {
+		// Not a token of this kind: the next reader decides.
+		return UnsubLink{}, false, nil //nolint:nilerr // the token is another kind's, not a failure
 	}
-	if c.ExpiresAt == 0 || c.WorkspaceID <= 0 || c.Destination == "" || c.Channel != channels.Email || t.now().Unix() >= c.ExpiresAt {
+	if c.ExpiresAt == 0 || c.WorkspaceID <= 0 || c.Destination == "" || !c.Channel.Valid() || t.now().Unix() >= c.ExpiresAt {
+		return UnsubLink{}, true, ErrLinkInvalid
+	}
+	switch c.Channel {
+	case channels.Email:
+	case channels.SMS, channels.Telegram:
 		return UnsubLink{}, true, ErrLinkInvalid
 	}
 	return UnsubLink{

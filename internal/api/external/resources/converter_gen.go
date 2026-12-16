@@ -46,6 +46,7 @@ import (
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
+	messagetoken "github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -63,7 +64,6 @@ import (
 	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
-	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -2941,7 +2941,7 @@ func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) exte
 	}
 	return externalapiPathStepSumType
 }
-func (c *ConverterImpl) PreferenceLinkToResource(source unsubscriberecording.PreferenceLink) external.PreferenceLinkResource {
+func (c *ConverterImpl) PreferenceLinkToResource(source messagetoken.NarrowingLink) external.PreferenceLinkResource {
 	var externalapiPreferenceLinkResource external.PreferenceLinkResource
 	externalapiPreferenceLinkResource.URL = source.URL
 	externalapiPreferenceLinkResource.ExpiresAt = timestamp(source.ExpiresAt)

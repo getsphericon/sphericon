@@ -3,12 +3,12 @@ package outboundmessages
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -65,19 +65,19 @@ func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, req Request, 
 
 // NarrowingLink is the link a customer's server gets for the Preference page of an email address
 // (ADR 0278), on the Workspace's Tracking domain as its messages' links are, and when it expires.
-func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (url string, expiresAt time.Time, err error) {
+func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (messagetoken.NarrowingLink, error) {
 	if m.tracker == nil {
-		return "", time.Time{}, ErrNoTracker
+		return messagetoken.NarrowingLink{}, ErrNoTracker
 	}
 	tr, err := m.trackerFor(ctx, s)
 	if err != nil {
-		return "", time.Time{}, err
+		return messagetoken.NarrowingLink{}, err
 	}
-	url, expiresAt, err = tr.NarrowingURL(linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: channels.Email, Destination: address.String()})
+	link, err := tr.NarrowingURL(linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: channels.Email, Destination: address.String()})
 	if err != nil {
-		return "", time.Time{}, fmt.Errorf("outbound: narrowing preference link: %w", err)
+		return messagetoken.NarrowingLink{}, fmt.Errorf("outbound: narrowing preference link: %w", err)
 	}
-	return url, expiresAt, nil
+	return link, nil
 }
 
 func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, req Request, dest string) (messaging.EmailMessage, error) {

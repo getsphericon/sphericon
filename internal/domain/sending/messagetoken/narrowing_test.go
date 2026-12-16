@@ -24,10 +24,11 @@ func narrowingTracker(t *testing.T, now *time.Time) *messagetoken.Tracker {
 func TestNarrowingLinkNamesOnlyItsDestinationAndLapsesAfterADay(t *testing.T) {
 	now := time.Date(2026, time.January, 1, 12, 0, 0, 0, time.UTC)
 	tr := narrowingTracker(t, &now)
-	link, expiresAt, err := tr.NarrowingURL(linktarget.Preference{WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactAliceEmail})
+	made, err := tr.NarrowingURL(linktarget.Preference{WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactAliceEmail})
 	require.NoError(t, err)
+	expiresAt := made.ExpiresAt
 	assert.True(t, now.Add(24*time.Hour).Equal(expiresAt))
-	token := tokenOf(t, link, "/e/u/")
+	token := tokenOf(t, made.URL, "/e/u/")
 
 	read, err := tr.ReadPreference(token)
 	require.NoError(t, err)
@@ -48,9 +49,9 @@ func TestNarrowingLinkNamesOnlyItsDestinationAndLapsesAfterADay(t *testing.T) {
 func TestEveryOtherReaderRefusesTheNarrowingLink(t *testing.T) {
 	now := time.Now()
 	tr := narrowingTracker(t, &now)
-	link, _, err := tr.NarrowingURL(linktarget.Preference{WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactAliceEmail})
+	made, err := tr.NarrowingURL(linktarget.Preference{WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactAliceEmail})
 	require.NoError(t, err)
-	token := tokenOf(t, link, "/e/u/")
+	token := tokenOf(t, made.URL, "/e/u/")
 
 	_, err = tr.ReadUnsub(token)
 	require.ErrorIs(t, err, messagetoken.ErrLinkInvalid, "the one-click POST")

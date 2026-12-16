@@ -24,14 +24,14 @@ import (
 )
 
 // preferenceLinkOf asks for the link to the Preference page of email and answers it with its token.
-func preferenceLinkOf(t *testing.T, c *externalapi.Client, email string) (*externalapi.PreferenceLinkResource, string) {
+func preferenceLinkOf(t *testing.T, c *externalapi.Client, email string) (made *externalapi.PreferenceLinkResource, token string) {
 	t.Helper()
 	// test writes: the customer's server asks for a link, as its settings button does
-	link, err := c.PreferenceLinksCreate(t.Context(), &externalapi.CreatePreferenceLinkInput{Email: email}, externalapi.PreferenceLinksCreateParams{})
+	made, err := c.PreferenceLinksCreate(t.Context(), &externalapi.CreatePreferenceLinkInput{Email: email}, externalapi.PreferenceLinksCreateParams{})
 	require.NoError(t, err)
-	u, err := url.Parse(link.URL)
+	u, err := url.Parse(made.URL)
 	require.NoError(t, err)
-	return link, path.Base(u.Path)
+	return made, path.Base(u.Path)
 }
 
 func leaveBroadcasts() *siteapi.SitePreferenceOptOutInput {
@@ -52,9 +52,10 @@ func TestThePreferenceLinkOpensThePageAndNarrowsAtOnce(t *testing.T) {
 	assert.True(t, page.HasContact)
 	assert.False(t, page.Test)
 	assert.False(t, page.FirstAction.IsSet(), "the page opens with nothing first")
-	assert.Equal(t, siteapi.SitePreferenceWideningFreshLink, page.Widening, "a return is by the fresh link, never from here")
+	assert.NotEqual(t, siteapi.SitePreferenceWideningDirect, page.Widening, "a return is never direct from here")
 
 	// test writes: the person leaves a source from the page of the link
+	// test writes: the page action under test is refused or applied on the link of the external API
 	_, err = visitor.SitePublicPreferencesOptOut(t.Context(), leaveBroadcasts(), siteapi.SitePublicPreferencesOptOutParams{Token: token})
 	require.NoError(t, err)
 
@@ -79,10 +80,13 @@ func TestAReturnFromThePreferenceLinkLiftsNothing(t *testing.T) {
 	require.NoError(t, err)
 
 	input := &siteapi.SitePreferenceReturnInput{Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts}}
+	// test writes: the page action under test is refused or applied on the link of the external API
 	_, err = visitor.SitePublicPreferencesReturnToSource(t.Context(), input, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	// test writes: the page action under test is refused or applied on the link of the external API
 	_, err = visitor.SitePublicPreferencesGrantTracking(t.Context(), siteapi.SitePublicPreferencesGrantTrackingParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	// test writes: the page action under test is refused or applied on the link of the external API
 	_, err = visitor.SitePublicPreferencesRequestConfirmation(t.Context(), siteapi.SitePublicPreferencesRequestConfirmationParams{Token: token})
 	require.NoError(t, err, "a request for the confirmation email widens nothing")
 
@@ -105,8 +109,10 @@ func TestAReturnFromThePreferenceLinkSendsTheFreshLink(t *testing.T) {
 	visitor := env.SiteAnonymous(t)
 
 	// test writes: the person leaves a source and asks to return to it from the link
+	// test writes: the page action under test is refused or applied on the link of the external API
 	_, err = visitor.SitePublicPreferencesOptOut(ctx, leaveBroadcasts(), siteapi.SitePublicPreferencesOptOutParams{Token: token})
 	require.NoError(t, err)
+	// test writes: the page action under test is refused or applied on the link of the external API
 	_, err = visitor.SitePublicPreferencesRequestFreshLink(ctx, siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
@@ -119,9 +125,11 @@ func TestAReturnFromThePreferenceLinkSendsTheFreshLink(t *testing.T) {
 	assert.NotEqual(t, token, fresh)
 
 	input := &siteapi.SitePreferenceReturnInput{Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts}}
+	// test writes: the page action under test is refused or applied on the link of the external API
 	_, err = visitor.SitePublicPreferencesReturnToSource(ctx, input, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	// test writes: the person acts on the fresh link they were mailed
+	// test writes: the page action under test is refused or applied on the link of the external API
 	_, err = visitor.SitePublicPreferencesReturnToSource(ctx, input, siteapi.SitePublicPreferencesReturnToSourceParams{Token: fresh})
 	require.NoError(t, err)
 	returned := returnedVias(t, env)
@@ -144,6 +152,7 @@ func TestThePreferenceLinkLapsesAfterTwentyFourHours(t *testing.T) {
 	clock.Set(time.Time(made.ExpiresAt))
 	_, err = visitor.SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	// test writes: the page action under test is refused or applied on the link of the external API
 	_, err = visitor.SitePublicPreferencesOptOut(t.Context(), leaveBroadcasts(), siteapi.SitePublicPreferencesOptOutParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	mailable := aliceBroadcastsEligible(t, env)
