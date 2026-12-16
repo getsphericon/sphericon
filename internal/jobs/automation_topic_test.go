@@ -78,7 +78,7 @@ func TestAnOptOutOfTheTopicOrOfTheAutomationSkipsTheEmailOfAnAutomationUnderTheT
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			leoInTopic(t, env)
-			leo := env.Unscoped.Contact.GetX(t.Context(), 128)
+			leo := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactOptedOutOfWelcomeID)
 			// test writes: the opt-out is the condition under test: the send reads it when it runs
 			env.Unscoped.Unsubscribe.Create().SetWorkspaceID(fixtures.AcmeID).SetDestination(leo.Email.String()).SetContactID(leo.ID).
 				SetSendingSource(source().Kind()).SetNillableAutomationID(source().AutomationRef()).SetNillableTopicID(source().TopicRef()).
@@ -100,7 +100,7 @@ func TestAnOptOutOfTheTopicOrOfTheAutomationSkipsTheEmailOfAnAutomationUnderTheT
 func TestAnEnrollmentThatStandsAtAnEmailAfterTheTopicWasLeftMovesOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	leoInTopic(t, env)
-	leo := env.Unscoped.Contact.GetX(t.Context(), 128)
+	leo := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactOptedOutOfWelcomeID)
 	// test writes: the opt-out of the Topic stood before the Enrollment reached its email
 	env.Unscoped.Unsubscribe.Create().SetWorkspaceID(fixtures.AcmeID).SetDestination(leo.Email.String()).SetContactID(leo.ID).
 		SetSendingSource(sendingsource.KindTopic).SetTopicID(fixtures.TopicPromotionsID).SetChannel("email").ExecX(t.Context())
@@ -116,7 +116,7 @@ func TestATopicOptOutCarriedToAChangedAddressSkipsTheEmailAndContinues(t *testin
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	leoInTopic(t, env)
-	leo := env.Unscoped.Contact.GetX(ctx, 128)
+	leo := env.Unscoped.Contact.GetX(ctx, fixtures.ContactOptedOutOfWelcomeID)
 	// test writes: Leo's standing opt-out of the Topic on his old address is what the change carries
 	env.Unscoped.Unsubscribe.Create().SetWorkspaceID(fixtures.AcmeID).SetDestination(leo.Email.String()).SetContactID(leo.ID).
 		SetSendingSource(sendingsource.KindTopic).SetTopicID(fixtures.TopicPromotionsID).SetChannel("email").ExecX(ctx)

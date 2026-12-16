@@ -459,7 +459,7 @@ func checkedTopics(ctx context.Context, s *ent.Scoped, columns []csvimport.Colum
 	if len(ids) == 0 {
 		return nil
 	}
-	offered, err := topics.New(nil).ByIDs(ctx, s, lo.Uniq(ids))
+	offered, err := topics.ByIDs(ctx, s, lo.Uniq(ids))
 	if err != nil {
 		return err
 	}

@@ -61,7 +61,7 @@ func validateOptOut(st *automationstep.Step, s automationstep.OptOut) error {
 }
 
 // checkOptOutSources refuses a Record opt-out whose Sending source is an Automation or a Topic the
-// Workspace does not have, by the one check a Rule's Action has (rules.Module.UnknownOptOutAutomation).
+// Workspace does not have, by the one check a Rule's Action has (rules.Module.UnknownOptOutSource).
 func (m *Module) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	var sources []sendingsource.Source
 	var places []*automationstep.Step
@@ -70,7 +70,7 @@ func (m *Module) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps au
 			sources, places = append(sources, p.SendingSource), append(places, st)
 		}
 	}
-	unknown, err := m.rules.UnknownOptOutAutomation(ctx, s, sources)
+	unknown, err := m.rules.UnknownOptOutSource(ctx, s, sources)
 	if err != nil || unknown == nil {
 		return err
 	}
