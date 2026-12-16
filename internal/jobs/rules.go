@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -11,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
 
 // EvaluateRulesArgs is the evaluation of one Event against the Workspace's Rules (ADR 0054): the
@@ -74,9 +76,9 @@ type RunRuleActionsWorker struct {
 }
 
 // NewRunRuleActionsWorker builds the worker that runs the Firings of mod (rules.Runner.Run),
-// enrolling through steps (RuleEnroller).
-func NewRunRuleActionsWorker(unscoped *ent.Unscoped, mod *rules.Module, steps *automations.StepExecution) *RunRuleActionsWorker {
-	return &RunRuleActionsWorker{ent: unscoped, runner: rules.NewRunner(mod, RuleEnroller(steps))}
+// enrolling through steps (RuleEnroller) and recording opt-outs through unsubscribes (RuleOptOuter).
+func NewRunRuleActionsWorker(unscoped *ent.Unscoped, mod *rules.Module, steps *automations.StepExecution, unsubscribes *unsubscriberecording.UseCase) *RunRuleActionsWorker {
+	return &RunRuleActionsWorker{ent: unscoped, runner: rules.NewRunner(mod, RuleEnroller(steps), RuleOptOuter(unsubscribes))}
 }
 
 func (w *RunRuleActionsWorker) Work(ctx context.Context, job *river.Job[rules.ActionsArgs]) error {
@@ -114,4 +116,25 @@ func (e ruleEnroller) Enroll(ctx context.Context, s *ent.Scoped, in rules.Enroll
 		Chain: events.AutomationsOf(ctx),
 	})
 	return rules.Enrollment{Enrolled: made.Enrolled, SkipDetail: made.SkipDetail()}, err
+}
+
+// RuleOptOuter is the OptOuter of a Rule's Record opt-out Actions (rules.OptOuter): the Rules sit
+// below the use case that records an Unsubscribe, so the job runner hands it to the Rules' Runner.
+func RuleOptOuter(unsubscribes *unsubscriberecording.UseCase) rules.OptOuter {
+	return ruleOptOuter{unsubscribes: unsubscribes}
+}
+
+// ruleOptOuter records the opt-out through the use case that records one by hand, as `action`
+// (unsubscriberecording.UseCase.OptOutByAction). A Contact with no Destination on the Channel is the
+// Action's skip, not a failure.
+type ruleOptOuter struct {
+	unsubscribes *unsubscriberecording.UseCase
+}
+
+func (o ruleOptOuter) OptOut(ctx context.Context, s *ent.Scoped, in rules.OptOutInput) (rules.OptOutOutcome, error) {
+	err := o.unsubscribes.OptOutByAction(ctx, s, unsubscriberecording.ActionOptOutInput{ContactID: in.ContactID, Channel: in.Channel, Source: in.Source})
+	if errors.Is(err, unsubscriberecording.ErrNoDestination) {
+		return rules.OptOutOutcome{NoDestination: true}, nil
+	}
+	return rules.OptOutOutcome{}, err
 }

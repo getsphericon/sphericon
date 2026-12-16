@@ -46,12 +46,18 @@ func (ConsentStamp) Fields() []ent.Field {
 		field.String("destination").
 			NotEmpty(),
 		// The kind of the Sending source; an `automation` source names its Automation in
-		// automation_id, and no other kind does (sendingsource.Of).
+		// automation_id and a `topic` source its Topic in topic_id, and no other kind names either
+		// (sendingsource.Of).
 		field.Enum("sending_source").
 			GoType(sendingsource.Kind("")).
 			Immutable(),
 		// The Automation of an `automation` Sending source; nil on every other kind.
 		field.Int64("automation_id").
+			Optional().
+			Nillable().
+			Immutable(),
+		// The Topic of a `topic` Sending source; nil on every other kind.
+		field.Int64("topic_id").
 			Optional().
 			Nillable().
 			Immutable(),
@@ -90,20 +96,25 @@ func (ConsentStamp) Fields() []ent.Field {
 func (ConsentStamp) Indexes() []ent.Index {
 	return []ent.Index{
 		// Its NULLs count as one value (NULLS NOT DISTINCT): every source but an Automation's
-		// has no automation_id.
-		index.Fields("workspace_id", "channel", "destination", "sending_source", "automation_id").
+		// has no automation_id, and every one but a Topic's no topic_id.
+		index.Fields("workspace_id", "channel", "destination", "sending_source", "automation_id", "topic_id").
 			Unique().
 			Annotations(entsql.IndexNullsNotDistinct()).
 			StorageKey(ConsentStampSourceIndex),
 		// The Automation foreign key's index.
 		index.Fields("workspace_id", "automation_id").
 			StorageKey("consent_stamps_workspace_id_automation_id"),
+		// The Topic foreign key's index.
+		index.Fields("workspace_id", "topic_id").
+			StorageKey("consent_stamps_workspace_id_topic_id"),
 	}
 }
 
 func (ConsentStamp) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("automation", Automation.Type).Field("automation_id").Unique().Immutable().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
+		edge.To("topic", Topic.Type).Field("topic_id").Unique().Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }

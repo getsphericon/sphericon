@@ -824,6 +824,54 @@ type TemplatesUpdateParams struct {
 	IfMatch string
 }
 
+// TopicsArchiveParams is parameters of Topics_archive operation.
+type TopicsArchiveParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
+	ID EntityId
+}
+
+// TopicsCreateParams is parameters of Topics_create operation.
+type TopicsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// TopicsGetParams is parameters of Topics_get operation.
+type TopicsGetParams struct {
+	// Unique identifier.
+	ID EntityId
+}
+
+// TopicsListParams is parameters of Topics_list operation.
+type TopicsListParams struct {
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
+	// True lists the archived resources instead of the kept ones; the default hides them.
+	Archived OptBool `json:",omitempty,omitzero"`
+}
+
+// TopicsUnarchiveParams is parameters of Topics_unarchive operation.
+type TopicsUnarchiveParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
+	ID EntityId
+}
+
+// TopicsUpdateParams is parameters of Topics_update operation.
+type TopicsUpdateParams struct {
+	// Unique identifier.
+	ID EntityId
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
 // TrackingDomainsCreateParams is parameters of TrackingDomains_create operation.
 type TrackingDomainsCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.

@@ -72,6 +72,8 @@ type Mutation struct {
 	clearedsegment          bool
 	integration             *int64
 	clearedintegration      bool
+	topic                   *int64
+	clearedtopic            bool
 	bounces_accepter        *int64
 	clearedbounces_accepter bool
 	predicates              []predicate.Broadcast
@@ -709,6 +711,38 @@ func (m *Mutation) SegmentIDCleared() bool {
 func (m *Mutation) ResetSegmentID() {
 	m.segment = nil
 	delete(m.clearedFields, FieldSegmentID)
+}
+
+// SetTopicID sets the "topic_id" field.
+func (m *Mutation) SetTopicID(i int64) {
+	m.topic = &i
+}
+
+// TopicID returns the value of the "topic_id" field in the mutation.
+func (m *Mutation) TopicID() (r int64, exists bool) {
+	v := m.topic
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (m *Mutation) ClearTopicID() {
+	m.topic = nil
+	m.clearedFields[FieldTopicID] = struct{}{}
+}
+
+// TopicIDCleared returns if the "topic_id" field was cleared in this mutation.
+func (m *Mutation) TopicIDCleared() bool {
+	_, ok := m.clearedFields[FieldTopicID]
+	return ok
+}
+
+// ResetTopicID resets all changes to the "topic_id" field.
+func (m *Mutation) ResetTopicID() {
+	m.topic = nil
+	delete(m.clearedFields, FieldTopicID)
 }
 
 // SetCondition sets the "condition" field.
@@ -1441,6 +1475,33 @@ func (m *Mutation) ResetIntegration() {
 	m.clearedintegration = false
 }
 
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (m *Mutation) ClearTopic() {
+	m.clearedtopic = true
+	m.clearedFields[FieldTopicID] = struct{}{}
+}
+
+// TopicCleared reports if the "topic" edge to the Topic entity was cleared.
+func (m *Mutation) TopicCleared() bool {
+	return m.TopicIDCleared() || m.clearedtopic
+}
+
+// TopicIDs returns the "topic" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// TopicID instead. It exists only for internal usage by the builders.
+func (m *Mutation) TopicIDs() (ids []int64) {
+	if id := m.topic; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetTopic resets all changes to the "topic" edge.
+func (m *Mutation) ResetTopic() {
+	m.topic = nil
+	m.clearedtopic = false
+}
+
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by id.
 func (m *Mutation) SetBouncesAccepterID(id int64) {
 	m.bounces_accepter = &id
@@ -1515,7 +1576,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 40)
+	fields := make([]string, 0, 41)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1578,6 +1639,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.segment != nil {
 		fields = append(fields, FieldSegmentID)
+	}
+	if m.topic != nil {
+		fields = append(fields, FieldTopicID)
 	}
 	if m.condition != nil {
 		fields = append(fields, FieldCondition)
@@ -1686,6 +1750,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Doc()
 	case FieldSegmentID:
 		return m.SegmentID()
+	case FieldTopicID:
+		return m.TopicID()
 	case FieldCondition:
 		return m.Condition()
 	case FieldIntegrationID:
@@ -1886,6 +1952,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSegmentID(v)
+		return nil
+	case FieldTopicID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTopicID(v)
 		return nil
 	case FieldCondition:
 		v, ok := value.(*conditiontree.Segment)
@@ -2104,6 +2177,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSegmentID) {
 		fields = append(fields, FieldSegmentID)
 	}
+	if m.FieldCleared(FieldTopicID) {
+		fields = append(fields, FieldTopicID)
+	}
 	if m.FieldCleared(FieldCondition) {
 		fields = append(fields, FieldCondition)
 	}
@@ -2210,6 +2286,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldSegmentID:
 		m.ClearSegmentID()
+		return nil
+	case FieldTopicID:
+		m.ClearTopicID()
 		return nil
 	case FieldCondition:
 		m.ClearCondition()
@@ -2336,6 +2415,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldSegmentID:
 		m.ResetSegmentID()
 		return nil
+	case FieldTopicID:
+		m.ResetTopicID()
+		return nil
 	case FieldCondition:
 		m.ResetCondition()
 		return nil
@@ -2399,7 +2481,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -2411,6 +2493,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.integration != nil {
 		edges = append(edges, EdgeIntegration)
+	}
+	if m.topic != nil {
+		edges = append(edges, EdgeTopic)
 	}
 	if m.bounces_accepter != nil {
 		edges = append(edges, EdgeBouncesAccepter)
@@ -2440,6 +2525,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.integration; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeTopic:
+		if id := m.topic; id != nil {
+			return []ent.Value{*id}
+		}
 	case EdgeBouncesAccepter:
 		if id := m.bounces_accepter; id != nil {
 			return []ent.Value{*id}
@@ -2450,7 +2539,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.removedrecipients != nil {
 		edges = append(edges, EdgeRecipients)
 	}
@@ -2473,7 +2562,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -2485,6 +2574,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedintegration {
 		edges = append(edges, EdgeIntegration)
+	}
+	if m.clearedtopic {
+		edges = append(edges, EdgeTopic)
 	}
 	if m.clearedbounces_accepter {
 		edges = append(edges, EdgeBouncesAccepter)
@@ -2504,6 +2596,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsegment
 	case EdgeIntegration:
 		return m.clearedintegration
+	case EdgeTopic:
+		return m.clearedtopic
 	case EdgeBouncesAccepter:
 		return m.clearedbounces_accepter
 	}
@@ -2522,6 +2616,9 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeIntegration:
 		m.ClearIntegration()
+		return nil
+	case EdgeTopic:
+		m.ClearTopic()
 		return nil
 	case EdgeBouncesAccepter:
 		m.ClearBouncesAccepter()
@@ -2545,6 +2642,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeIntegration:
 		m.ResetIntegration()
+		return nil
+	case EdgeTopic:
+		m.ResetTopic()
 		return nil
 	case EdgeBouncesAccepter:
 		m.ResetBouncesAccepter()

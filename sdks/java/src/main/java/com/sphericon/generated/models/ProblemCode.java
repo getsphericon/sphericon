@@ -47,7 +47,8 @@ public enum ProblemCode implements ValuedEnum {
     Unverified_from("unverified_from"),
     Confirmation_email_required("confirmation_email_required"),
     Unsubscribe_not_liftable("unsubscribe_not_liftable"),
-    Image_storage_not_configured("image_storage_not_configured");
+    Image_storage_not_configured("image_storage_not_configured"),
+    Topic_fixed("topic_fixed");
     public final String value;
     ProblemCode(final String value) {
         this.value = value;
@@ -98,6 +99,7 @@ public enum ProblemCode implements ValuedEnum {
             case "confirmation_email_required": return Confirmation_email_required;
             case "unsubscribe_not_liftable": return Unsubscribe_not_liftable;
             case "image_storage_not_configured": return Image_storage_not_configured;
+            case "topic_fixed": return Topic_fixed;
             default: return null;
         }
     }

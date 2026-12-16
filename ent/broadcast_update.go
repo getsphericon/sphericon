@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -354,6 +355,26 @@ func (_u *BroadcastUpdate) SetNillableSegmentID(v *int64) *BroadcastUpdate {
 // ClearSegmentID clears the value of the "segment_id" field.
 func (_u *BroadcastUpdate) ClearSegmentID() *BroadcastUpdate {
 	_u.mutation.ClearSegmentID()
+	return _u
+}
+
+// SetTopicID sets the "topic_id" field.
+func (_u *BroadcastUpdate) SetTopicID(v int64) *BroadcastUpdate {
+	_u.mutation.SetTopicID(v)
+	return _u
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableTopicID(v *int64) *BroadcastUpdate {
+	if v != nil {
+		_u.SetTopicID(*v)
+	}
+	return _u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (_u *BroadcastUpdate) ClearTopicID() *BroadcastUpdate {
+	_u.mutation.ClearTopicID()
 	return _u
 }
 
@@ -748,6 +769,11 @@ func (_u *BroadcastUpdate) SetIntegration(v *Integration) *BroadcastUpdate {
 	return _u.SetIntegrationID(v.ID)
 }
 
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_u *BroadcastUpdate) SetTopic(v *Topic) *BroadcastUpdate {
+	return _u.SetTopicID(v.ID)
+}
+
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (_u *BroadcastUpdate) SetBouncesAccepterID(id int64) *BroadcastUpdate {
 	_u.mutation.SetBouncesAccepterID(id)
@@ -802,6 +828,12 @@ func (_u *BroadcastUpdate) ClearSegment() *BroadcastUpdate {
 // ClearIntegration clears the "integration" edge to the Integration entity.
 func (_u *BroadcastUpdate) ClearIntegration() *BroadcastUpdate {
 	_u.mutation.ClearIntegration()
+	return _u
+}
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (_u *BroadcastUpdate) ClearTopic() *BroadcastUpdate {
+	_u.mutation.ClearTopic()
 	return _u
 }
 
@@ -1200,6 +1232,35 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.TopicCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.TopicTable,
+			Columns: []string{broadcast.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.TopicTable,
+			Columns: []string{broadcast.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.BouncesAccepterCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -1565,6 +1626,26 @@ func (_u *BroadcastUpdateOne) SetNillableSegmentID(v *int64) *BroadcastUpdateOne
 // ClearSegmentID clears the value of the "segment_id" field.
 func (_u *BroadcastUpdateOne) ClearSegmentID() *BroadcastUpdateOne {
 	_u.mutation.ClearSegmentID()
+	return _u
+}
+
+// SetTopicID sets the "topic_id" field.
+func (_u *BroadcastUpdateOne) SetTopicID(v int64) *BroadcastUpdateOne {
+	_u.mutation.SetTopicID(v)
+	return _u
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableTopicID(v *int64) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetTopicID(*v)
+	}
+	return _u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (_u *BroadcastUpdateOne) ClearTopicID() *BroadcastUpdateOne {
+	_u.mutation.ClearTopicID()
 	return _u
 }
 
@@ -1959,6 +2040,11 @@ func (_u *BroadcastUpdateOne) SetIntegration(v *Integration) *BroadcastUpdateOne
 	return _u.SetIntegrationID(v.ID)
 }
 
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_u *BroadcastUpdateOne) SetTopic(v *Topic) *BroadcastUpdateOne {
+	return _u.SetTopicID(v.ID)
+}
+
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (_u *BroadcastUpdateOne) SetBouncesAccepterID(id int64) *BroadcastUpdateOne {
 	_u.mutation.SetBouncesAccepterID(id)
@@ -2013,6 +2099,12 @@ func (_u *BroadcastUpdateOne) ClearSegment() *BroadcastUpdateOne {
 // ClearIntegration clears the "integration" edge to the Integration entity.
 func (_u *BroadcastUpdateOne) ClearIntegration() *BroadcastUpdateOne {
 	_u.mutation.ClearIntegration()
+	return _u
+}
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (_u *BroadcastUpdateOne) ClearTopic() *BroadcastUpdateOne {
+	_u.mutation.ClearTopic()
 	return _u
 }
 
@@ -2434,6 +2526,35 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TopicCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.TopicTable,
+			Columns: []string{broadcast.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.TopicTable,
+			Columns: []string{broadcast.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

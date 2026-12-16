@@ -10,6 +10,7 @@ import type {
   AutomationStepInput,
   BranchConditionInput,
   AutomationTriggerInput,
+  ChannelStateChannel,
   AutomationVersion,
   DateFieldInput,
   DateOccurrence,
@@ -22,6 +23,7 @@ import type {
   IntegrationChannel,
   MessageEngagement,
   MessageStyle,
+  SendingSourceKind,
   SetFieldStepPropertyInput,
   SetFieldStepValue,
   SetFieldStepValueInput,
@@ -129,6 +131,15 @@ export interface StepDrafts {
   // The Memberships to mail (none while blank; one who left stays listed until the Step is saved
   // without them) and the text of the Notice.
   notify: { membershipIds: string[]; text: string }
+  // The Channel whose Destination opts out, what the Contact leaves (SMS and Telegram take
+  // `everything` only) and, for an `automation` or a `topic` source, the Automation or the Topic ('' while
+  // none is picked).
+  record_opt_out: {
+    channel: ChannelStateChannel
+    sourceKind: SendingSourceKind
+    automationId: string
+    topicId: string
+  }
 }
 
 // The kinds the side panel edits in a form of their own: those it has a draft of.
@@ -364,6 +375,17 @@ function flowStepOf(step: AutomationStep): FlowStep {
         id,
         kind: 'notify',
         draft: { membershipIds: step.membershipIds, text: step.text },
+      }
+    case 'record_opt_out':
+      return {
+        id,
+        kind: 'record_opt_out',
+        draft: {
+          channel: step.channel,
+          sourceKind: step.sendingSource.kind,
+          automationId: step.sendingSource.automationId ?? '',
+          topicId: step.sendingSource.topicId ?? '',
+        },
       }
   }
   return { id, kind: 'kept', step }
@@ -615,6 +637,7 @@ export function sendsMessage(
     case 'enroll':
     case 'set_field':
     case 'notify':
+    case 'record_opt_out':
     case 'branch':
     case 'split':
     case 'wait_for_event':
@@ -742,6 +765,17 @@ function stepInputOf(step: EditedStep): AutomationStepInput | null {
       return { id, type: 'set_field', field: step.draft.field, value: setFieldValueOf(step.draft) }
     case 'notify':
       return { id, type: 'notify', ...step.draft }
+    case 'record_opt_out':
+      return {
+        id,
+        type: 'record_opt_out',
+        channel: step.draft.channel,
+        sendingSource: {
+          kind: step.draft.sourceKind,
+          ...(step.draft.sourceKind === 'automation' && { automationId: step.draft.automationId }),
+          ...(step.draft.sourceKind === 'topic' && { topicId: step.draft.topicId }),
+        },
+      }
     case 'apply_tag':
     case 'remove_tag':
       return { id, type: step.kind, tag: step.draft.tag }
@@ -985,6 +1019,8 @@ const DRAFT_NAMES: Record<NodeKind, DraftNames> = {
   // A Set field's write is under `value`, which is its kind, its literal and its source.
   set_field: { heldUnder: 'value', names: { kind: 'write', value: 'literal', subject: 'source' } },
   notify: {},
+  // A Record opt-out's Sending source is the draft's kind and Automation.
+  record_opt_out: { names: { sendingSource: 'sourceKind' } },
   // An Event Trigger's controls are the draft's own parts, named as the body names them.
   event: {},
   date: { names: { offsetDays: 'days' } },

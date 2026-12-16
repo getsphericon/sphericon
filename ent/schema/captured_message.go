@@ -49,8 +49,8 @@ func (CapturedMessage) Fields() []ent.Field {
 			Values("broadcast", "automation", "transactional", "confirmation", "test").
 			Immutable(),
 		// The kind of the Sending source of a marketing send; nil for transactional (it carries
-		// none). An `automation` source names its Automation in automation_id, and no other kind
-		// does (sendingsource.Of).
+		// none). An `automation` source names its Automation in automation_id and a `topic` source
+		// its Topic in topic_id, and no other kind names either (sendingsource.Of).
 		field.Enum("sending_source").
 			GoType(sendingsource.Kind("")).
 			Optional().
@@ -58,6 +58,11 @@ func (CapturedMessage) Fields() []ent.Field {
 			Immutable(),
 		// The Automation of an `automation` Sending source; nil on every other.
 		field.Int64("automation_id").
+			Optional().
+			Nillable().
+			Immutable(),
+		// The Topic of a `topic` Sending source; nil on every other.
+		field.Int64("topic_id").
 			Optional().
 			Nillable().
 			Immutable(),
@@ -112,6 +117,11 @@ func (CapturedMessage) Edges() []ent.Edge {
 			Unique().
 			Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
+		edge.To("topic", Topic.Type).
+			Field("topic_id").
+			Unique().
+			Immutable().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }
 
@@ -128,5 +138,7 @@ func (CapturedMessage) Indexes() []ent.Index {
 			StorageKey("captured_messages_workspace_id_outbound_message_id"),
 		index.Fields("workspace_id", "automation_id").
 			StorageKey("captured_messages_workspace_id_automation_id"),
+		index.Fields("workspace_id", "topic_id").
+			StorageKey("captured_messages_workspace_id_topic_id"),
 	}
 }

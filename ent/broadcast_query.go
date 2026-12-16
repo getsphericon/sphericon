@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -33,6 +34,7 @@ type BroadcastQuery struct {
 	withRecipients      *BroadcastRecipientQuery
 	withSegment         *SegmentQuery
 	withIntegration     *IntegrationQuery
+	withTopic           *TopicQuery
 	withBouncesAccepter *UserQuery
 	modifiers           []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -152,6 +154,28 @@ func (_q *BroadcastQuery) QueryIntegration() *IntegrationQuery {
 			sqlgraph.From(broadcast.Table, broadcast.FieldID, selector),
 			sqlgraph.To(integration.Table, integration.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, broadcast.IntegrationTable, broadcast.IntegrationColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTopic chains the current query on the "topic" edge.
+func (_q *BroadcastQuery) QueryTopic() *TopicQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcast.Table, broadcast.FieldID, selector),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcast.TopicTable, broadcast.TopicColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -377,6 +401,7 @@ func (_q *BroadcastQuery) Clone() *BroadcastQuery {
 		withRecipients:      _q.withRecipients.Clone(),
 		withSegment:         _q.withSegment.Clone(),
 		withIntegration:     _q.withIntegration.Clone(),
+		withTopic:           _q.withTopic.Clone(),
 		withBouncesAccepter: _q.withBouncesAccepter.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -426,6 +451,17 @@ func (_q *BroadcastQuery) WithIntegration(opts ...func(*IntegrationQuery)) *Broa
 		opt(query)
 	}
 	_q.withIntegration = query
+	return _q
+}
+
+// WithTopic tells the query-builder to eager-load the nodes that are connected to
+// the "topic" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *BroadcastQuery) WithTopic(opts ...func(*TopicQuery)) *BroadcastQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTopic = query
 	return _q
 }
 
@@ -518,11 +554,12 @@ func (_q *BroadcastQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Br
 	var (
 		nodes       = []*Broadcast{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [6]bool{
 			_q.withWorkspace != nil,
 			_q.withRecipients != nil,
 			_q.withSegment != nil,
 			_q.withIntegration != nil,
+			_q.withTopic != nil,
 			_q.withBouncesAccepter != nil,
 		}
 	)
@@ -569,6 +606,12 @@ func (_q *BroadcastQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Br
 	if query := _q.withIntegration; query != nil {
 		if err := _q.loadIntegration(ctx, query, nodes, nil,
 			func(n *Broadcast, e *Integration) { n.Edges.Integration = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTopic; query != nil {
+		if err := _q.loadTopic(ctx, query, nodes, nil,
+			func(n *Broadcast, e *Topic) { n.Edges.Topic = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -704,6 +747,38 @@ func (_q *BroadcastQuery) loadIntegration(ctx context.Context, query *Integratio
 	}
 	return nil
 }
+func (_q *BroadcastQuery) loadTopic(ctx context.Context, query *TopicQuery, nodes []*Broadcast, init func(*Broadcast), assign func(*Broadcast, *Topic)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Broadcast)
+	for i := range nodes {
+		if nodes[i].TopicID == nil {
+			continue
+		}
+		fk := *nodes[i].TopicID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(topic.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "topic_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *BroadcastQuery) loadBouncesAccepter(ctx context.Context, query *UserQuery, nodes []*Broadcast, init func(*Broadcast), assign func(*Broadcast, *User)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*Broadcast)
@@ -773,6 +848,9 @@ func (_q *BroadcastQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withIntegration != nil {
 			_spec.Node.AddColumnOnce(broadcast.FieldIntegrationID)
+		}
+		if _q.withTopic != nil {
+			_spec.Node.AddColumnOnce(broadcast.FieldTopicID)
 		}
 		if _q.withBouncesAccepter != nil {
 			_spec.Node.AddColumnOnce(broadcast.FieldBouncesAcceptedBy)

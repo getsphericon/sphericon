@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -340,7 +341,9 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 
 	server := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	// test writes: the opt-out the customer's server lifts is the setup of the one explicit path it audits
-	_, err = server.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesCreateParams{})
+	_, err = server.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
+		Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts()),
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 	// test writes: the lift is the operation under test: it is the explicit path that writes the entry
 	_, err = server.UnsubscribesLift(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesLiftParams{}) // unsubscribe.lift

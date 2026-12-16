@@ -18,6 +18,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts/')({
     emailState: z.array(zChannelState).optional().catch(undefined),
     smsState: z.array(zChannelState).optional().catch(undefined),
     telegramState: z.array(zChannelState).optional().catch(undefined),
+    leftTopic: z.array(z.coerce.string()).optional().catch(undefined),
     page: pageParam,
     importId: z.coerce.string().optional().catch(undefined),
   }),

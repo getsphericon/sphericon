@@ -28,6 +28,8 @@ class UpdateEmailBroadcastInput(BackedModel, Parsable):
     name: Optional[str] = None
     # The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not.
     segment_id: Optional[str] = None
+    # The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+    topic_id: Optional[EntityId] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> UpdateEmailBroadcastInput:
@@ -59,6 +61,7 @@ class UpdateEmailBroadcastInput(BackedModel, Parsable):
             "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_str_value()),
+            "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
         }
         return fields
     
@@ -75,5 +78,6 @@ class UpdateEmailBroadcastInput(BackedModel, Parsable):
         writer.write_object_value("integrationId", self.integration_id)
         writer.write_str_value("name", self.name)
         writer.write_str_value("segmentId", self.segment_id)
+        writer.write_object_value("topicId", self.topic_id)
     
 

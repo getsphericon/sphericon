@@ -135,6 +135,14 @@ function refsInCondition(value: unknown): string[] {
   return Object.values(value).flatMap((item) => refsInCondition(item))
 }
 
+// A Set field copying a property of an awaited Event or an HTTP step's response reads it.
+function setFieldRefs({
+  write,
+  source,
+}: Extract<FlowStep, { kind: 'set_field' }>['draft']): string[] {
+  return write === 'property' && source.kind !== 'trigger' ? [`${source.kind}.${source.name}`] : []
+}
+
 // refsUsed are what a Step reads of what earlier Steps kept: in the content a send or HTTP step
 // renders, in a Branch path's Condition and in a Wait for event's own, each once, in the order it
 // first appears.
@@ -160,18 +168,13 @@ function refsUsed(step: FlowStep): string[] {
     case 'notify':
       names = refsInText(step.draft.text)
       break
-    // A Set field copying a property of an awaited Event or an HTTP step's response reads it.
-    case 'set_field': {
-      const { source } = step.draft
-      names =
-        step.draft.write === 'property' && source.kind !== 'trigger'
-          ? [`${source.kind}.${source.name}`]
-          : []
+    case 'set_field':
+      names = setFieldRefs(step.draft)
       break
-    }
     case 'wait':
     case 'wait_until':
     case 'enroll':
+    case 'record_opt_out':
     case 'apply_tag':
     case 'remove_tag':
     case 'split':

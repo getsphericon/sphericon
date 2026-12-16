@@ -34,6 +34,7 @@ const blankTelegram: TelegramBroadcastValues = {
     unsubscribeButton: '',
   },
   segmentId: null,
+  topicId: null,
   integrationId: null,
 }
 

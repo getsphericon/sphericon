@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from .channel_consent import ChannelConsent
     from .consent_automation import ConsentAutomation
     from .consent_broadcast import ConsentBroadcast
+    from .consent_topic import ConsentTopic
 
 @dataclass
 class ContactConsent(AdditionalDataHolder, BackedModel, Parsable):
@@ -26,6 +27,8 @@ class ContactConsent(AdditionalDataHolder, BackedModel, Parsable):
     broadcasts: Optional[list[ConsentBroadcast]] = None
     # One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history
     channels: Optional[list[ChannelConsent]] = None
+    # Every Topic a Sending source of the read names, by id, with the name it has now
+    topics: Optional[list[ConsentTopic]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> ContactConsent:
@@ -46,15 +49,18 @@ class ContactConsent(AdditionalDataHolder, BackedModel, Parsable):
         from .channel_consent import ChannelConsent
         from .consent_automation import ConsentAutomation
         from .consent_broadcast import ConsentBroadcast
+        from .consent_topic import ConsentTopic
 
         from .channel_consent import ChannelConsent
         from .consent_automation import ConsentAutomation
         from .consent_broadcast import ConsentBroadcast
+        from .consent_topic import ConsentTopic
 
         fields: dict[str, Callable[[Any], None]] = {
             "automations": lambda n : setattr(self, 'automations', n.get_collection_of_object_values(ConsentAutomation)),
             "broadcasts": lambda n : setattr(self, 'broadcasts', n.get_collection_of_object_values(ConsentBroadcast)),
             "channels": lambda n : setattr(self, 'channels', n.get_collection_of_object_values(ChannelConsent)),
+            "topics": lambda n : setattr(self, 'topics', n.get_collection_of_object_values(ConsentTopic)),
         }
         return fields
     
@@ -69,6 +75,7 @@ class ContactConsent(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("automations", self.automations)
         writer.write_collection_of_object_values("broadcasts", self.broadcasts)
         writer.write_collection_of_object_values("channels", self.channels)
+        writer.write_collection_of_object_values("topics", self.topics)
         writer.write_additional_data_value(self.additional_data)
     
 

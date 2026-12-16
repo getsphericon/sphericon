@@ -105,7 +105,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
         deserializerMap.put("activityState", (n) -> { this.setActivityState(n.getEnumValue(AutomationActivityState::forValue)); });
         deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
@@ -115,6 +115,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("live", (n) -> { this.setLive(n.getObjectValue(AutomationVersion::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
+        deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
@@ -151,6 +152,14 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("revision");
     }
     /**
+     * Gets the topicId property value. The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
+     * @return a {@link EntityId}
+     */
+    @jakarta.annotation.Nullable
+    public EntityId getTopicId() {
+        return this.backingStore.get("topicId");
+    }
+    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return a {@link OffsetDateTime}
      */
@@ -173,6 +182,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeObjectValue("live", this.getLive());
         writer.writeStringValue("name", this.getName());
         writer.writeIntegerValue("revision", this.getRevision());
+        writer.writeObjectValue("topicId", this.getTopicId());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -253,6 +263,13 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setRevision(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("revision", value);
+    }
+    /**
+     * Sets the topicId property value. The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
+     * @param value Value to set for the topicId property.
+     */
+    public void setTopicId(@jakarta.annotation.Nullable final EntityId value) {
+        this.backingStore.set("topicId", value);
     }
     /**
      * Sets the updatedAt property value. Last update timestamp

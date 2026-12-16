@@ -24,11 +24,11 @@ import (
 // Channel's (ADR 0078), exactly that Channel's columns set: on email
 // a subject, a preview text, a style and a document of Email blocks with the body rendered from
 // them (ADR 0218), whose plain-text part is derived from the final HTML of
-// each send and never stored (ADR 0056). Its Segment is the one named by
+// each send and never stored (ADR 0056). Its Topic (ADR 0276) is the one named by topic_id, or none. Its Segment is the one named by
 // segment_id, or all contacts in the workspace when it is unset; leaving draft takes a copy of the
 // Segment's Condition, which the plan resolves (ADR 0065).
 // Its figures are read from its recipients and their Outbound messages (ADR 0015), at any age (ADR
-// 0215). Its content, name, Segment and
+// 0215). Its content, name, Segment, Topic and
 // Integration are Authored: who changes them is kept in BroadcastAuthor until a Schedule or Send
 // approves it (ADR 0132); its lifecycle fields (send state, schedule, the copied Condition, archive) are
 // not.
@@ -125,6 +125,13 @@ func (Broadcast) Fields() []ent.Field {
 		// The Segment the Broadcast goes to; nil while its audience is not chosen (ADR 0202), which
 		// only a draft may be. All contacts is a Segment like any other, whose Condition is empty.
 		field.Int64("segment_id").
+			Annotations(Authored{}).
+			Optional().
+			Nillable(),
+		// The Topic the Broadcast belongs to (ADR 0276), nil for none: an opt-out of it stops the
+		// Broadcast's email with `broadcasts`. Chosen while the Broadcast is a draft and fixed with its
+		// content once it leaves draft.
+		field.Int64("topic_id").
 			Annotations(Authored{}).
 			Optional().
 			Nillable(),
@@ -253,6 +260,11 @@ func (Broadcast) Edges() []ent.Edge {
 			Field("integration_id").
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
+		// A Topic is archived, never deleted (ADR 0276), so the reference outlives nothing.
+		edge.To("topic", Topic.Type).
+			Field("topic_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 		// The Broadcast is a fact that outlives the User who continued it.
 		edge.To("bounces_accepter", User.Type).
 			Field("bounces_accepted_by").
@@ -267,6 +279,10 @@ func (Broadcast) Indexes() []ent.Index {
 		index.Fields("workspace_id", "created_at", "id"),
 		index.Fields("workspace_id", "segment_id"),
 		index.Fields("workspace_id", "integration_id"),
+		// The Topic foreign key's index, which the Broadcasts of a Topic are read by (the Topic's page,
+		// its archive's check).
+		index.Fields("workspace_id", "topic_id").
+			StorageKey("broadcasts_workspace_id_topic_id"),
 		// Backs the key to the User who accepted the bounces.
 		index.Fields("bounces_accepted_by"),
 	}

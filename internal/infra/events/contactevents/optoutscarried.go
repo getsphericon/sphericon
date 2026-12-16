@@ -14,10 +14,11 @@ import (
 const CarriedByAddressChange = "address_change"
 
 // CarriedSource is a Sending source whose Unsubscribe was carried: its kind and, for an Automation's,
-// the Automation.
+// the Automation, for a Topic's, the Topic.
 type CarriedSource struct {
 	Kind         sendingsource.Kind `json:"kind"`
 	AutomationID int64              `json:"automationId,omitempty"`
+	TopicID      int64              `json:"topicId,omitempty"`
 }
 
 // OptOutsCarried is the Unsubscribes of a Contact's old email or phone recorded for the new one
@@ -60,6 +61,7 @@ func (e *OptOutsCarried) Project() events.Projection {
 	for i, src := range e.Sources {
 		item := map[string]any{"kind": string(src.Kind)}
 		events.SetNonZero(item, "automationId", src.AutomationID)
+		events.SetNonZero(item, events.TopicIDProperty, src.TopicID)
 		sources[i] = item
 	}
 	return events.Projection{

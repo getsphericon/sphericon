@@ -42,12 +42,12 @@ import type { StaffLicense, StaffMeResource } from '../generated/staff/types.gen
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
-// A Contact's consent read of the Channels given, naming the Automations and Broadcasts given.
+// A Contact's consent read of the Channels given, naming the Automations, Broadcasts and Topics given.
 export function contactConsent(
   channels: ChannelConsent[],
-  names: Partial<Pick<ContactConsent, 'automations' | 'broadcasts'>> = {},
+  names: Partial<Pick<ContactConsent, 'automations' | 'broadcasts' | 'topics'>> = {},
 ): ContactConsent {
-  return { channels, automations: [], broadcasts: [], ...names }
+  return { channels, automations: [], broadcasts: [], topics: [], ...names }
 }
 
 // A Contact's consent read with no Channel: a Contact without any Destination.
@@ -190,6 +190,10 @@ export function ruleAction(
     field: '',
     valueKind: 'literal',
     propertyKey: '',
+    optOutChannel: 'email',
+    optOutSourceKind: 'everything',
+    optOutAutomationId: null,
+    optOutTopicId: null,
     id: '',
     url: '',
     headers: [],
@@ -473,6 +477,7 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   enrollSteps: [],
   setFieldSteps: [],
   notifySteps: [],
+  optOutSteps: [],
   splits: [],
   results: NO_AUTOMATION_RESULTS,
 }
@@ -595,6 +600,7 @@ export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): Si
     name: 'Launch',
     channel: 'email',
     segmentId: null,
+    topicId: null,
     sendState: 'draft',
     holdReason: null,
     schedule: null,
@@ -626,6 +632,7 @@ function broadcastRead(stats: object, content: object, fields: Record<string, un
     ...TIMESTAMPS,
     content,
     segmentId: testId(8),
+    topicId: null,
     integrationId: null,
     ...fields,
   }
@@ -742,6 +749,7 @@ export function liveAutomation(
     id: testId(6),
     name: 'Welcome series',
     activityState: 'active',
+    topicId: null,
     live: {
       number: 1,
       trigger: eventTrigger('contact.created'),

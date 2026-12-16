@@ -154,7 +154,7 @@ type Change struct {
 // the Erasure's step (unsubscribesunchecked) rekeys to a hash only where no opt-out holds it.
 var _ = db.Declare(
 	db.Fault("unsubscribes_ws_channel_dest_source",
-		"Add and AddSMS insert ON CONFLICT (workspace_id, channel, destination, sending_source, automation_id) DO NOTHING, and unsubscribesunchecked.EraseSMS rekeys a number to its hash under the Contact's Erasure only where no opt-out holds the hash"),
+		"Add and AddSMS insert ON CONFLICT (workspace_id, channel, destination, sending_source, automation_id, topic_id) DO NOTHING, and unsubscribesunchecked.EraseSMS rekeys a number to its hash under the Contact's Erasure only where no opt-out holds the hash"),
 )
 
 // Add writes o unless it stands already, and returns the id of the row it wrote, 0 when it wrote
@@ -185,7 +185,8 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 		SetDestination(o.Destination).
 		SetVia(o.Via).
 		SetSendingSource(o.Source.Kind()).
-		SetNillableAutomationID(o.Source.AutomationRef())
+		SetNillableAutomationID(o.Source.AutomationRef()).
+		SetNillableTopicID(o.Source.TopicRef())
 	contactID, err := m.locks.Referenced(ctx, s, o.ContactID)
 	if err != nil {
 		return Change{}, fmt.Errorf("lock the opt-out's contact: %w", err)
@@ -291,7 +292,7 @@ func (m *Module) LiftRecorded(ctx context.Context, s *ent.Scoped, in LiftInput) 
 // row it wrote, 0 when it wrote none.
 func insert(ctx context.Context, create *ent.UnsubscribeScopedCreate) (int64, error) {
 	id, err := create.
-		OnConflictColumns(unsubscribe.FieldWorkspaceID, unsubscribe.FieldChannel, unsubscribe.FieldDestination, unsubscribe.FieldSendingSource, unsubscribe.FieldAutomationID).
+		OnConflictColumns(unsubscribe.FieldWorkspaceID, unsubscribe.FieldChannel, unsubscribe.FieldDestination, unsubscribe.FieldSendingSource, unsubscribe.FieldAutomationID, unsubscribe.FieldTopicID).
 		DoNothing().
 		ID(ctx)
 	added, err := db.Inserted(err)
@@ -342,18 +343,22 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Unsubs
 }
 
 // FromSource matches the opt-outs of the Sending source src: its kind, and the Automation of an
-// `automation` source or none of any other.
+// `automation` source, the Topic of a `topic` one, or none of any other.
 func FromSource(src sendingsource.Source) predicate.Unsubscribe {
+	kind := unsubscribe.SendingSourceEQ(src.Kind())
 	if id, ok := src.AutomationID(); ok {
-		return unsubscribe.And(unsubscribe.SendingSourceEQ(src.Kind()), unsubscribe.AutomationID(id))
+		return unsubscribe.And(kind, unsubscribe.AutomationID(id), unsubscribe.TopicIDIsNil())
 	}
-	return unsubscribe.And(unsubscribe.SendingSourceEQ(src.Kind()), unsubscribe.AutomationIDIsNil())
+	if id, ok := src.TopicID(); ok {
+		return unsubscribe.And(kind, unsubscribe.AutomationIDIsNil(), unsubscribe.TopicID(id))
+	}
+	return unsubscribe.And(kind, unsubscribe.AutomationIDIsNil(), unsubscribe.TopicIDIsNil())
 }
 
 // SourceOf is the Sending source u opted out of, or validation.ErrSendingSourceInvalid for a row whose kind
-// and Automation disagree, which no write of this module makes.
+// and Automation or Topic disagree, which no write of this module makes.
 func SourceOf(u *ent.Unsubscribe) (sendingsource.Source, error) {
-	return validation.SendingSourceOf(u.SendingSource, u.AutomationID)
+	return validation.SendingSourceOf(u.SendingSource, u.AutomationID, u.TopicID)
 }
 
 // AddSMSInput is a stop of a phone number from every text of the Workspace.

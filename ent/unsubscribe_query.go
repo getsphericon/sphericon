@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -29,6 +30,7 @@ type UnsubscribeQuery struct {
 	withWorkspace  *WorkspaceQuery
 	withContact    *ContactQuery
 	withAutomation *AutomationQuery
+	withTopic      *TopicQuery
 	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -125,6 +127,28 @@ func (_q *UnsubscribeQuery) QueryAutomation() *AutomationQuery {
 			sqlgraph.From(unsubscribe.Table, unsubscribe.FieldID, selector),
 			sqlgraph.To(automation.Table, automation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, unsubscribe.AutomationTable, unsubscribe.AutomationColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTopic chains the current query on the "topic" edge.
+func (_q *UnsubscribeQuery) QueryTopic() *TopicQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(unsubscribe.Table, unsubscribe.FieldID, selector),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, unsubscribe.TopicTable, unsubscribe.TopicColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -327,6 +351,7 @@ func (_q *UnsubscribeQuery) Clone() *UnsubscribeQuery {
 		withWorkspace:  _q.withWorkspace.Clone(),
 		withContact:    _q.withContact.Clone(),
 		withAutomation: _q.withAutomation.Clone(),
+		withTopic:      _q.withTopic.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -364,6 +389,17 @@ func (_q *UnsubscribeQuery) WithAutomation(opts ...func(*AutomationQuery)) *Unsu
 		opt(query)
 	}
 	_q.withAutomation = query
+	return _q
+}
+
+// WithTopic tells the query-builder to eager-load the nodes that are connected to
+// the "topic" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *UnsubscribeQuery) WithTopic(opts ...func(*TopicQuery)) *UnsubscribeQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTopic = query
 	return _q
 }
 
@@ -445,10 +481,11 @@ func (_q *UnsubscribeQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	var (
 		nodes       = []*Unsubscribe{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [4]bool{
 			_q.withWorkspace != nil,
 			_q.withContact != nil,
 			_q.withAutomation != nil,
+			_q.withTopic != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -487,6 +524,12 @@ func (_q *UnsubscribeQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	if query := _q.withAutomation; query != nil {
 		if err := _q.loadAutomation(ctx, query, nodes, nil,
 			func(n *Unsubscribe, e *Automation) { n.Edges.Automation = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTopic; query != nil {
+		if err := _q.loadTopic(ctx, query, nodes, nil,
+			func(n *Unsubscribe, e *Topic) { n.Edges.Topic = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -586,6 +629,38 @@ func (_q *UnsubscribeQuery) loadAutomation(ctx context.Context, query *Automatio
 	}
 	return nil
 }
+func (_q *UnsubscribeQuery) loadTopic(ctx context.Context, query *TopicQuery, nodes []*Unsubscribe, init func(*Unsubscribe), assign func(*Unsubscribe, *Topic)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Unsubscribe)
+	for i := range nodes {
+		if nodes[i].TopicID == nil {
+			continue
+		}
+		fk := *nodes[i].TopicID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(topic.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "topic_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *UnsubscribeQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -623,6 +698,9 @@ func (_q *UnsubscribeQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withAutomation != nil {
 			_spec.Node.AddColumnOnce(unsubscribe.FieldAutomationID)
+		}
+		if _q.withTopic != nil {
+			_spec.Node.AddColumnOnce(unsubscribe.FieldTopicID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

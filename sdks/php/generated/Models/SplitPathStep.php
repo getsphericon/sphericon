@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
+ * Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RecordOptOutStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
 */
 class SplitPathStep implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -51,6 +51,8 @@ class SplitPathStep implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setHttpStep(new HttpStep());
             } else if ('notify' === $mappingValue) {
                 $result->setNotifyStep(new NotifyStep());
+            } else if ('record_opt_out' === $mappingValue) {
+                $result->setRecordOptOutStep(new RecordOptOutStep());
             } else if ('remove_tag' === $mappingValue) {
                 $result->setRemoveTagStep(new RemoveTagStep());
             } else if ('set_field' === $mappingValue) {
@@ -159,6 +161,8 @@ class SplitPathStep implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getHttpStep()->getFieldDeserializers();
         } else if ($this->getNotifyStep() !== null) {
             return $this->getNotifyStep()->getFieldDeserializers();
+        } else if ($this->getRecordOptOutStep() !== null) {
+            return $this->getRecordOptOutStep()->getFieldDeserializers();
         } else if ($this->getRemoveTagStep() !== null) {
             return $this->getRemoveTagStep()->getFieldDeserializers();
         } else if ($this->getSetFieldStep() !== null) {
@@ -201,6 +205,18 @@ class SplitPathStep implements BackedModel, ComposedTypeWrapper, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'notifyStep'");
+    }
+
+    /**
+     * Gets the RecordOptOutStep property value. Composed type representation for type RecordOptOutStep
+     * @return RecordOptOutStep|null
+    */
+    public function getRecordOptOutStep(): ?RecordOptOutStep {
+        $val = $this->getBackingStore()->get('recordOptOutStep');
+        if (is_null($val) || $val instanceof RecordOptOutStep) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'recordOptOutStep'");
     }
 
     /**
@@ -318,6 +334,8 @@ class SplitPathStep implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getHttpStep());
         } else if ($this->getNotifyStep() !== null) {
             $writer->writeObjectValue(null, $this->getNotifyStep());
+        } else if ($this->getRecordOptOutStep() !== null) {
+            $writer->writeObjectValue(null, $this->getRecordOptOutStep());
         } else if ($this->getRemoveTagStep() !== null) {
             $writer->writeObjectValue(null, $this->getRemoveTagStep());
         } else if ($this->getSetFieldStep() !== null) {
@@ -399,6 +417,14 @@ class SplitPathStep implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setNotifyStep(?NotifyStep $value): void {
         $this->getBackingStore()->set('notifyStep', $value);
+    }
+
+    /**
+     * Sets the RecordOptOutStep property value. Composed type representation for type RecordOptOutStep
+     * @param RecordOptOutStep|null $value Value to set for the RecordOptOutStep property.
+    */
+    public function setRecordOptOutStep(?RecordOptOutStep $value): void {
+        $this->getBackingStore()->set('recordOptOutStep', $value);
     }
 
     /**

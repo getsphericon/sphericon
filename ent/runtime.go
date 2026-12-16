@@ -103,6 +103,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -471,7 +472,7 @@ func init() {
 	// broadcast.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	broadcast.NameValidator = broadcastDescName.Validators[0].(func(string) error)
 	// broadcastDescLocalTime is the schema descriptor for local_time field.
-	broadcastDescLocalTime := broadcastFields[22].Descriptor()
+	broadcastDescLocalTime := broadcastFields[23].Descriptor()
 	// broadcast.LocalTimeValidator is a validator for the "local_time" field. It is called by the builders before save.
 	broadcast.LocalTimeValidator = broadcastDescLocalTime.Validators[0].(func(string) error)
 	broadcastauthorMixin := schema.BroadcastAuthor{}.Mixin()
@@ -520,15 +521,15 @@ func init() {
 	// capturedmessage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	capturedmessage.UpdateDefaultUpdatedAt = capturedmessageDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// capturedmessageDescRecipient is the schema descriptor for recipient field.
-	capturedmessageDescRecipient := capturedmessageFields[6].Descriptor()
+	capturedmessageDescRecipient := capturedmessageFields[7].Descriptor()
 	// capturedmessage.RecipientValidator is a validator for the "recipient" field. It is called by the builders before save.
 	capturedmessage.RecipientValidator = capturedmessageDescRecipient.Validators[0].(func(string) error)
 	// capturedmessageDescFromEmail is the schema descriptor for from_email field.
-	capturedmessageDescFromEmail := capturedmessageFields[7].Descriptor()
+	capturedmessageDescFromEmail := capturedmessageFields[8].Descriptor()
 	// capturedmessage.FromEmailValidator is a validator for the "from_email" field. It is called by the builders before save.
 	capturedmessage.FromEmailValidator = capturedmessageDescFromEmail.Validators[0].(func(string) error)
 	// capturedmessageDescFromUnverified is the schema descriptor for from_unverified field.
-	capturedmessageDescFromUnverified := capturedmessageFields[14].Descriptor()
+	capturedmessageDescFromUnverified := capturedmessageFields[15].Descriptor()
 	// capturedmessage.DefaultFromUnverified holds the default value on creation for the from_unverified field.
 	capturedmessage.DefaultFromUnverified = capturedmessageDescFromUnverified.Default.(bool)
 	confirmationMixin := schema.Confirmation{}.Mixin()
@@ -2398,6 +2399,33 @@ func init() {
 	testsendreceiptDescProviderIDDigest := testsendreceiptFields[3].Descriptor()
 	// testsendreceipt.ProviderIDDigestValidator is a validator for the "provider_id_digest" field. It is called by the builders before save.
 	testsendreceipt.ProviderIDDigestValidator = testsendreceiptDescProviderIDDigest.Validators[0].(func(string) error)
+	topicMixin := schema.Topic{}.Mixin()
+	topicMixinFields0 := topicMixin[0].Fields()
+	_ = topicMixinFields0
+	topicMixinFields3 := topicMixin[3].Fields()
+	_ = topicMixinFields3
+	topicFields := schema.Topic{}.Fields()
+	_ = topicFields
+	// topicDescCreatedAt is the schema descriptor for created_at field.
+	topicDescCreatedAt := topicMixinFields0[0].Descriptor()
+	// topic.DefaultCreatedAt holds the default value on creation for the created_at field.
+	topic.DefaultCreatedAt = topicDescCreatedAt.Default.(func() time.Time)
+	// topicDescUpdatedAt is the schema descriptor for updated_at field.
+	topicDescUpdatedAt := topicMixinFields0[1].Descriptor()
+	// topic.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	topic.DefaultUpdatedAt = topicDescUpdatedAt.Default.(func() time.Time)
+	// topic.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	topic.UpdateDefaultUpdatedAt = topicDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// topicDescRevision is the schema descriptor for revision field.
+	topicDescRevision := topicMixinFields3[0].Descriptor()
+	// topic.DefaultRevision holds the default value on creation for the revision field.
+	topic.DefaultRevision = topicDescRevision.Default.(func() int64)
+	// topic.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	topic.RevisionValidator = topicDescRevision.Validators[0].(func(int64) error)
+	// topicDescName is the schema descriptor for name field.
+	topicDescName := topicFields[1].Descriptor()
+	// topic.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	topic.NameValidator = topicDescName.Validators[0].(func(string) error)
 	trackedlinkMixin := schema.TrackedLink{}.Mixin()
 	trackedlinkMixinFields0 := trackedlinkMixin[0].Fields()
 	_ = trackedlinkMixinFields0

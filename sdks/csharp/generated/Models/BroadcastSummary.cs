@@ -186,6 +186,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("stats", value); }
         }
 #endif
+        /// <summary>The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast&apos;s email with an opt-out of all broadcasts, and the broadcast&apos;s unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EntityId? TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EntityId TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#endif
         /// <summary>The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.</summary>
         public int? Unsent
         {
@@ -238,6 +254,7 @@ namespace Sphericon.Generated.Models
                 { "sendState", n => { SendState = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>(); } },
                 { "sentAt", n => { SentAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "stats", n => { Stats = n.GetObjectValue<global::Sphericon.Generated.Models.BroadcastFigures>(global::Sphericon.Generated.Models.BroadcastFigures.CreateFromDiscriminatorValue); } },
+                { "topicId", n => { TopicId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "unsent", n => { Unsent = n.GetIntValue(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -263,6 +280,7 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastSendState>("sendState", SendState);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("sentAt", SentAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BroadcastFigures>("stats", Stats);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("topicId", TopicId);
             writer.WriteIntValue("unsent", Unsent);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);

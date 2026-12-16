@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -115,6 +116,20 @@ func (_c *CapturedMessageCreate) SetNillableAutomationID(v *int64) *CapturedMess
 	return _c
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_c *CapturedMessageCreate) SetTopicID(v int64) *CapturedMessageCreate {
+	_c.mutation.SetTopicID(v)
+	return _c
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_c *CapturedMessageCreate) SetNillableTopicID(v *int64) *CapturedMessageCreate {
+	if v != nil {
+		_c.SetTopicID(*v)
+	}
+	return _c
+}
+
 // SetRecipient sets the "recipient" field.
 func (_c *CapturedMessageCreate) SetRecipient(v string) *CapturedMessageCreate {
 	_c.mutation.SetRecipient(v)
@@ -209,6 +224,11 @@ func (_c *CapturedMessageCreate) SetOutboundMessage(v *OutboundMessage) *Capture
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_c *CapturedMessageCreate) SetAutomation(v *Automation) *CapturedMessageCreate {
 	return _c.SetAutomationID(v.ID)
+}
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_c *CapturedMessageCreate) SetTopic(v *Topic) *CapturedMessageCreate {
+	return _c.SetTopicID(v.ID)
 }
 
 // Mutation returns the CapturedMessageMutation object of the builder.
@@ -477,6 +497,23 @@ func (_c *CapturedMessageCreate) createSpec() (*CapturedMessage, *sqlgraph.Creat
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.AutomationID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   capturedmessage.TopicTable,
+			Columns: []string{capturedmessage.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.TopicID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

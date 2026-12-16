@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/topic"
 )
 
 // AutomationUpdate is the builder for updating Automation entities.
@@ -127,6 +128,26 @@ func (_u *AutomationUpdate) SetNillableName(v *string) *AutomationUpdate {
 	return _u
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_u *AutomationUpdate) SetTopicID(v int64) *AutomationUpdate {
+	_u.mutation.SetTopicID(v)
+	return _u
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_u *AutomationUpdate) SetNillableTopicID(v *int64) *AutomationUpdate {
+	if v != nil {
+		_u.SetTopicID(*v)
+	}
+	return _u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (_u *AutomationUpdate) ClearTopicID() *AutomationUpdate {
+	_u.mutation.ClearTopicID()
+	return _u
+}
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (_u *AutomationUpdate) AddVersionIDs(ids ...int64) *AutomationUpdate {
 	_u.mutation.AddVersionIDs(ids...)
@@ -140,6 +161,11 @@ func (_u *AutomationUpdate) AddVersions(v ...*AutomationVersion) *AutomationUpda
 		ids[i] = v[i].ID
 	}
 	return _u.AddVersionIDs(ids...)
+}
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_u *AutomationUpdate) SetTopic(v *Topic) *AutomationUpdate {
+	return _u.SetTopicID(v.ID)
 }
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
@@ -200,6 +226,12 @@ func (_u *AutomationUpdate) RemoveVersions(v ...*AutomationVersion) *AutomationU
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveVersionIDs(ids...)
+}
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (_u *AutomationUpdate) ClearTopic() *AutomationUpdate {
+	_u.mutation.ClearTopic()
+	return _u
 }
 
 // ClearRuns clears all "runs" edges to the AutomationRun entity.
@@ -371,6 +403,35 @@ func (_u *AutomationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TopicCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automation.TopicTable,
+			Columns: []string{automation.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automation.TopicTable,
+			Columns: []string{automation.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -569,6 +630,26 @@ func (_u *AutomationUpdateOne) SetNillableName(v *string) *AutomationUpdateOne {
 	return _u
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_u *AutomationUpdateOne) SetTopicID(v int64) *AutomationUpdateOne {
+	_u.mutation.SetTopicID(v)
+	return _u
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_u *AutomationUpdateOne) SetNillableTopicID(v *int64) *AutomationUpdateOne {
+	if v != nil {
+		_u.SetTopicID(*v)
+	}
+	return _u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (_u *AutomationUpdateOne) ClearTopicID() *AutomationUpdateOne {
+	_u.mutation.ClearTopicID()
+	return _u
+}
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (_u *AutomationUpdateOne) AddVersionIDs(ids ...int64) *AutomationUpdateOne {
 	_u.mutation.AddVersionIDs(ids...)
@@ -582,6 +663,11 @@ func (_u *AutomationUpdateOne) AddVersions(v ...*AutomationVersion) *AutomationU
 		ids[i] = v[i].ID
 	}
 	return _u.AddVersionIDs(ids...)
+}
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_u *AutomationUpdateOne) SetTopic(v *Topic) *AutomationUpdateOne {
+	return _u.SetTopicID(v.ID)
 }
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
@@ -642,6 +728,12 @@ func (_u *AutomationUpdateOne) RemoveVersions(v ...*AutomationVersion) *Automati
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveVersionIDs(ids...)
+}
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (_u *AutomationUpdateOne) ClearTopic() *AutomationUpdateOne {
+	_u.mutation.ClearTopic()
+	return _u
 }
 
 // ClearRuns clears all "runs" edges to the AutomationRun entity.
@@ -843,6 +935,35 @@ func (_u *AutomationUpdateOne) sqlSave(ctx context.Context) (_node *Automation, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TopicCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automation.TopicTable,
+			Columns: []string{automation.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automation.TopicTable,
+			Columns: []string{automation.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

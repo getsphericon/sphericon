@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -70,6 +71,8 @@ type Broadcast struct {
 	Doc json.RawMessage `json:"doc,omitempty"`
 	// SegmentID holds the value of the "segment_id" field.
 	SegmentID *int64 `json:"segment_id,omitempty"`
+	// TopicID holds the value of the "topic_id" field.
+	TopicID *int64 `json:"topic_id,omitempty"`
 	// Condition holds the value of the "condition" field.
 	Condition *conditiontree.Segment `json:"condition,omitempty"`
 	// IntegrationID holds the value of the "integration_id" field.
@@ -124,11 +127,13 @@ type BroadcastEdges struct {
 	Segment *Segment `json:"segment,omitempty"`
 	// Integration holds the value of the integration edge.
 	Integration *Integration `json:"integration,omitempty"`
+	// Topic holds the value of the topic edge.
+	Topic *Topic `json:"topic,omitempty"`
 	// BouncesAccepter holds the value of the bounces_accepter edge.
 	BouncesAccepter *User `json:"bounces_accepter,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [6]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -173,12 +178,23 @@ func (e BroadcastEdges) IntegrationOrErr() (*Integration, error) {
 	return nil, &NotLoadedError{edge: "integration"}
 }
 
+// TopicOrErr returns the Topic value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e BroadcastEdges) TopicOrErr() (*Topic, error) {
+	if e.Topic != nil {
+		return e.Topic, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: topic.Label}
+	}
+	return nil, &NotLoadedError{edge: "topic"}
+}
+
 // BouncesAccepterOrErr returns the BouncesAccepter value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e BroadcastEdges) BouncesAccepterOrErr() (*User, error) {
 	if e.BouncesAccepter != nil {
 		return e.BouncesAccepter, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[5] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "bounces_accepter"}
@@ -193,7 +209,7 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case broadcast.FieldLinkPreview, broadcast.FieldLinkTracking:
 			values[i] = new(sql.NullBool)
-		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy:
+		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldIntegrationID, broadcast.FieldBouncesAcceptedBy:
 			values[i] = new(sql.NullInt64)
 		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
@@ -362,6 +378,13 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				_m.SegmentID = new(int64)
 				*_m.SegmentID = value.Int64
 			}
+		case broadcast.FieldTopicID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field topic_id", values[i])
+			} else if value.Valid {
+				_m.TopicID = new(int64)
+				*_m.TopicID = value.Int64
+			}
 		case broadcast.FieldCondition:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field condition", values[i])
@@ -528,6 +551,11 @@ func (_m *Broadcast) QueryIntegration() *IntegrationQuery {
 	return NewBroadcastClient(_m.config).QueryIntegration(_m)
 }
 
+// QueryTopic queries the "topic" edge of the Broadcast entity.
+func (_m *Broadcast) QueryTopic() *TopicQuery {
+	return NewBroadcastClient(_m.config).QueryTopic(_m)
+}
+
 // QueryBouncesAccepter queries the "bounces_accepter" edge of the Broadcast entity.
 func (_m *Broadcast) QueryBouncesAccepter() *UserQuery {
 	return NewBroadcastClient(_m.config).QueryBouncesAccepter(_m)
@@ -636,6 +664,11 @@ func (_m *Broadcast) String() string {
 	builder.WriteString(", ")
 	if v := _m.SegmentID; v != nil {
 		builder.WriteString("segment_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.TopicID; v != nil {
+		builder.WriteString("topic_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

@@ -137,6 +137,20 @@ func (s *SiteRuleActionInput) setDefaults() {
 		s.PropertyKey.SetTo(val)
 	}
 	{
+		val := ChannelStateChannel("email")
+		s.OptOutChannel.SetTo(val)
+	}
+	{
+		val := SendingSourceKind("everything")
+		s.OptOutSourceKind.SetTo(val)
+	}
+	{
+		s.OptOutAutomationId.Null = true
+	}
+	{
+		s.OptOutTopicId.Null = true
+	}
+	{
 		val := string("")
 		s.ID.SetTo(val)
 	}

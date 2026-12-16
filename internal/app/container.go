@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -162,6 +163,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
+	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
@@ -454,6 +457,8 @@ var infraPackage = do.Package(
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
+		// A Contact leaving a Topic by any route ends its Enrollments in the Topic's Automations (ADR 0276).
+		bus.UseSubscribers(automations.TopicOptOutSubscriber(bus, clock))
 		// The consumers of the domain events: a publish inserts a job for each that wants it.
 		bus.UseConsumers(append(jobs.EventConsumers(), eejobs.EventConsumers()...)...)
 		// A provider's bounce or complaint counts on the send-outcome counter once it is stored.
@@ -520,6 +525,7 @@ var infraPackage = do.Package(
 			Staff:                 do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
+			Unsubscribes:          do.MustInvoke[*unsubscriberecording.UseCase](i),
 			Users:                 do.MustInvoke[*users.Module](i),
 			UnverifiedPrune:       do.MustInvoke[*unverifieduserprune.UseCase](i),
 			SecondFactor:          do.MustInvoke[*secondfactors.Module](i),
@@ -869,6 +875,9 @@ var contactsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
 		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*topics.Module, error) {
+		return topics.New(do.MustInvoke[Clock](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*contactsexport.Module, error) {
 		return contactsexport.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i), eligibility.New(),
 			do.MustInvoke[*downloadlinks.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1153,8 +1162,11 @@ var orchestrationPackage = do.Package(
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the Unscoped.
 	do.Lazy(func(i do.Injector) (*automations.StepExecution, error) {
-		return automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)),
-			do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+		steps := automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)),
+			do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i))
+		// A Record opt-out step records its Unsubscribe through the use case above the Automations (ADR 0277).
+		steps.UseOptOuter(jobs.RuleOptOuter(do.MustInvoke[*unsubscriberecording.UseCase](i)))
+		return steps, nil
 	}),
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
@@ -1255,7 +1267,7 @@ var usecasePackage = do.Package(
 		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
 			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
 			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1284,6 +1296,12 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*topicarchiving.UseCase, error) {
+		return topicarchiving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*topics.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*topicreading.UseCase, error) {
+		return topicreading.New(do.MustInvoke[*topics.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*customfieldretyping.UseCase, error) {
 		return customfieldretyping.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*contacts.Module](i)), nil
 	}),
@@ -1293,11 +1311,11 @@ var usecasePackage = do.Package(
 			do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*consentview.UseCase, error) {
-		return consentview.New(do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
+		return consentview.New(do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*topics.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
 		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*deliverabilitywarning.UseCase, error) {
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
@@ -1323,6 +1341,7 @@ var usecasePackage = do.Package(
 		return eventlog.New(eventlog.Modules{
 			Outbound: do.MustInvoke[*outboundmessages.Module](i), Tags: do.MustInvoke[*tags.Module](i), Contacts: do.MustInvoke[*contacts.Module](i),
 			Automations: do.MustInvoke[*automations.Module](i), Broadcasts: do.MustInvoke[*broadcasts.Module](i),
+			Topics: do.MustInvoke[*topics.Module](i),
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*analyticsreport.UseCase, error) {
@@ -1478,6 +1497,7 @@ func linksSurface(i do.Injector) http.Handler {
 		Tracker:     do.MustInvoke[*messagetoken.Tracker](i),
 		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
 		Workspaces:  do.MustInvoke[*workspaces.Module](i),
+		Topics:      do.MustInvoke[*topics.Module](i),
 		Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
 		AppURL:      do.MustInvoke[*config.Config](i).AppURL,
 	})
@@ -1504,6 +1524,9 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Segments:             do.MustInvoke[*segments.Module](i),
 		SegmentSaving:        do.MustInvoke[*segmentsaving.UseCase](i),
 		SegmentPreview:       do.MustInvoke[*segmentpreview.UseCase](i),
+		Topics:               do.MustInvoke[*topics.Module](i),
+		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
+		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
 		EmailPreview:         do.MustInvoke[*emailpreview.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),

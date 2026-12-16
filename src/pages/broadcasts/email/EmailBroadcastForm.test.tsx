@@ -10,6 +10,7 @@ import {
   handleSiteSendingDomainsList,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
+  handleSiteTopicsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -48,6 +49,7 @@ const DRAFT = {
   sendState: 'draft',
   revision: 1,
   segmentId: EVERYONE.id,
+  topicId: null,
   integrationId: null,
   content: {
     channel: 'email',
@@ -149,6 +151,7 @@ function serve({
       HttpResponse.json(templates.find((tpl) => tpl.id === params.id)),
     ),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
+    handleSiteTopicsList({ body: page([]) }),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
   )
   return bodies

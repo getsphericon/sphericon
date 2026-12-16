@@ -69,6 +69,7 @@ class UpdateAutomationInput implements BackedModel, Parsable
             'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcherInput::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPathInput::class, 'createFromDiscriminatorValue'])),
+            'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'trigger' => fn(ParseNode $n) => $o->setTrigger($n->getObjectValue([AutomationTriggerInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -110,6 +111,18 @@ class UpdateAutomationInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the topicId property value. The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
+     * @return EntityId|null
+    */
+    public function getTopicId(): ?EntityId {
+        $val = $this->getBackingStore()->get('topicId');
+        if (is_null($val) || $val instanceof EntityId) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'topicId'");
+    }
+
+    /**
      * Gets the trigger property value. What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown andEnrollment key with it, and omitted keeps it
      * @return AutomationTriggerInput|null
     */
@@ -130,6 +143,7 @@ class UpdateAutomationInput implements BackedModel, Parsable
         $writer->writeObjectValue('goalEvent', $this->getGoalEvent());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeObjectValue('steps', $this->getSteps());
+        $writer->writeObjectValue('topicId', $this->getTopicId());
         $writer->writeObjectValue('trigger', $this->getTrigger());
     }
 
@@ -171,6 +185,14 @@ class UpdateAutomationInput implements BackedModel, Parsable
     */
     public function setSteps(?AutomationPathInput $value): void {
         $this->getBackingStore()->set('steps', $value);
+    }
+
+    /**
+     * Sets the topicId property value. The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
+     * @param EntityId|null $value Value to set for the topicId property.
+    */
+    public function setTopicId(?EntityId $value): void {
+        $this->getBackingStore()->set('topicId', $value);
     }
 
     /**

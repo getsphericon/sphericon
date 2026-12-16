@@ -187,6 +187,7 @@ func authoredBroadcast(before, after *Broadcast) bool {
 		!reflect.DeepEqual(before.Body, after.Body) ||
 		!reflect.DeepEqual(before.Doc, after.Doc) ||
 		!reflect.DeepEqual(before.SegmentID, after.SegmentID) ||
+		!reflect.DeepEqual(before.TopicID, after.TopicID) ||
 		!reflect.DeepEqual(before.IntegrationID, after.IntegrationID)
 }
 

@@ -104,7 +104,7 @@ func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testin
 	firedRules := lo.Map(fired, func(id int64, _ int) int64 { return env.Unscoped.RuleFiring.GetX(ctx, id).RuleID })
 	require.Equal(t, []int64{fixtures.RuleEnrollmentCompletedID}, firedRules)
 	// test writes: running the Firing's actions is the operation under test: the Tag it applies must fire no Rule, Rules never chain
-	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, acme, fired[0]))
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, acme, fired[0]))
 	tagged := onlyEnvelope(t, env, systemevent.ContactTagged)
 	taggedEvaluations := lo.Filter(queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind),
 		func(args jobs.EvaluateRulesArgs, _ int) bool { return args.Action == systemevent.ContactTagged })

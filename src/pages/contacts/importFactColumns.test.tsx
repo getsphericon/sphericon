@@ -141,6 +141,6 @@ test('adds and removes the values of a refusal column', async () => {
     .toEqual({
       kind: 'refusal',
       channel: 'email',
-      values: [{ value: 'bounced', refusal: 'suppression' }],
+      values: [{ value: 'bounced', refusal: 'suppression', topicId: null }],
     })
 })

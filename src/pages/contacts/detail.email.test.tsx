@@ -7,6 +7,7 @@ import {
   handleSiteContactConsentsGet,
   handleSiteContactOptOutsCreate,
   handleSiteContactsGet,
+  handleSiteTopicsList,
 } from '../../generated/site/msw.gen.ts'
 import type { ChannelConsent, StandingOptOut } from '../../generated/site/types.gen.ts'
 import { ADA, renderChannels, serveContactChannels } from '../../test/contactChannels.tsx'
@@ -29,11 +30,13 @@ import type { ConsentNames } from './consentNames.tsx'
 
 const AUTOMATION_ID = testId(6)
 const BROADCAST_ID = testId(5)
+const TOPIC_ID = testId(8)
 
 // The names the consent read gives the Workspace's Automation and Broadcast an opt-out names.
 const SENDERS: ConsentNames = {
   automations: [{ id: AUTOMATION_ID, name: 'Welcome series' }],
   broadcasts: [{ id: BROADCAST_ID, name: 'Spring sale', channel: 'email' }],
+  topics: [{ id: TOPIC_ID, name: 'Promotions' }],
 }
 
 beforeEach(() => {
@@ -324,7 +327,7 @@ test('an Automation the read does not name (gone since) shows a dash', async () 
         state: 'may_receive',
         optOuts: [optOut({ kind: 'automation', automationId: AUTOMATION_ID }, { via: 'link' })],
       },
-      { automations: [], broadcasts: [] },
+      { automations: [], broadcasts: [], topics: [] },
     ),
   )
 
@@ -384,6 +387,38 @@ test('Record opt-out offers each scope, asks first, and the new row appears in t
   expect(new Set(targets)).toEqual(
     new Set(['GET /site/workspaces/101/automations?sendsEmail=true&pageSize=100']),
   )
+})
+
+test('an opt-out of a Topic is recorded as one, named by the Topic, and leaves the address able to receive', async () => {
+  const { bodies } = recordingOptOut(optOut({ kind: 'topic', topicId: TOPIC_ID }))
+  worker.use(
+    handleSiteTopicsList({
+      body: page([
+        {
+          id: TOPIC_ID,
+          name: 'Promotions',
+          archivedAt: null,
+          automations: [],
+          broadcasts: [],
+          revision: 1,
+          ...TIMESTAMPS,
+        },
+      ]),
+    }),
+  )
+
+  const { screen } = await renderChannels()
+
+  await screen.getByRole('button', { name: 'Record opt-out' }).click()
+  await screen.getByRole('menuitem', { name: 'Promotions' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
+
+  await expect
+    .element(screen.getByRole('row', { name: /^Promotions .* Recorded by hand -$/ }))
+    .toBeVisible()
+  expect(bodies).toEqual([
+    { channel: 'email', sendingSource: { kind: 'topic', topicId: TOPIC_ID } },
+  ])
 })
 
 test('an opt-out of all broadcasts is recorded as one, after its confirmation', async () => {

@@ -225,6 +225,11 @@ func AutomationRunID(v int64) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldAutomationRunID, v))
 }
 
+// TopicID applies equality check predicate on the "topic_id" field. It's identical to TopicIDEQ.
+func TopicID(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldTopicID, v))
+}
+
 // AutomationVersionID applies equality check predicate on the "automation_version_id" field. It's identical to AutomationVersionIDEQ.
 func AutomationVersionID(v int64) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldAutomationVersionID, v))
@@ -2020,6 +2025,36 @@ func AutomationRunIDNotNil() predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldNotNull(FieldAutomationRunID))
 }
 
+// TopicIDEQ applies the EQ predicate on the "topic_id" field.
+func TopicIDEQ(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldTopicID, v))
+}
+
+// TopicIDNEQ applies the NEQ predicate on the "topic_id" field.
+func TopicIDNEQ(v int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldTopicID, v))
+}
+
+// TopicIDIn applies the In predicate on the "topic_id" field.
+func TopicIDIn(vs ...int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldTopicID, vs...))
+}
+
+// TopicIDNotIn applies the NotIn predicate on the "topic_id" field.
+func TopicIDNotIn(vs ...int64) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldTopicID, vs...))
+}
+
+// TopicIDIsNil applies the IsNil predicate on the "topic_id" field.
+func TopicIDIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldTopicID))
+}
+
+// TopicIDNotNil applies the NotNil predicate on the "topic_id" field.
+func TopicIDNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldTopicID))
+}
+
 // AutomationVersionIDEQ applies the EQ predicate on the "automation_version_id" field.
 func AutomationVersionIDEQ(v int64) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldAutomationVersionID, v))
@@ -2490,6 +2525,29 @@ func HasAutomationVersion() predicate.OutboundMessage {
 func HasAutomationVersionWith(preds ...predicate.AutomationVersion) predicate.OutboundMessage {
 	return predicate.OutboundMessage(func(s *sql.Selector) {
 		step := newAutomationVersionStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTopic applies the HasEdge predicate on the "topic" edge.
+func HasTopic() predicate.OutboundMessage {
+	return predicate.OutboundMessage(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, TopicTable, TopicColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTopicWith applies the HasEdge predicate on the "topic" edge with a given conditions (other predicates).
+func HasTopicWith(preds ...predicate.Topic) predicate.OutboundMessage {
+	return predicate.OutboundMessage(func(s *sql.Selector) {
+		step := newTopicStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

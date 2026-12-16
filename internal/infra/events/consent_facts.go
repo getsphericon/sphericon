@@ -87,11 +87,9 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 		// The return's way is a vocabulary of its own (ResubscribedVia*): the history shows it where it
 		// is also an opt-out's way (`api`, the customer's server) and shows none for the others.
 		f.Channel, f.Kind = channels.Email, ConsentReturned
-		src, err := sendingsource.Of(sendingsource.Kind(text("source")), e.AutomationID)
+		src, err := sourceOf(e, text("source"))
 		if err != nil {
-			// email.resubscribed carries the kind alone and names no Automation (a return to
-			// everything is the one recorded, ADR 0013): a source it does not say in full is none,
-			// as SendingSource allows, rather than a failed read of the whole history.
+			// Keep the history readable if the Event lacks the ID required by its Sending source.
 			break
 		}
 		f.SendingSource = &src

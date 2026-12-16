@@ -15,4 +15,5 @@ class OptOutVia extends Enum {
     public const API = "api";
     public const IMPORTED = "imported";
     public const ADDRESS_CHANGE = "address_change";
+    public const ACTION = "action";
 }

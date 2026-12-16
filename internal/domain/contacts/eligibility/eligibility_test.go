@@ -403,7 +403,7 @@ func TestZeroModeFailsClosed(t *testing.T) {
 // broadcastReach is the Contacts of a Workspace the Broadcast audience of a Channel keeps, in order.
 func broadcastReach(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, integrationID int64) []int64 {
 	t.Helper()
-	reached, err := eligibility.BroadcastAudience(ch, integrationID)
+	reached, err := eligibility.BroadcastAudience(ch, integrationID, 0)
 	require.NoError(t, err)
 	ids, err := env.DB.Scoped(ws).Contact().Query().Where(reached).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
@@ -430,7 +430,7 @@ func TestTheBroadcastAudienceOfEachChannelReachesItsEligibleContacts(t *testing.
 
 // A Channel with no Destination of its own has no Broadcast audience.
 func TestTheBroadcastAudienceOfAChannelWithoutADestinationIsRefused(t *testing.T) {
-	audience, err := eligibility.BroadcastAudience(channels.Channel("fax"), 0)
+	audience, err := eligibility.BroadcastAudience(channels.Channel("fax"), 0, 0)
 
 	require.Error(t, err)
 	assert.Nil(t, audience)
@@ -507,4 +507,52 @@ func TestUnconfirmedMailableKeepsTheControlGroup(t *testing.T) {
 // The module is built.
 func TestNewBuildsTheModule(t *testing.T) {
 	assert.NotNil(t, eligibility.New())
+}
+
+// A marketing message may be covered by several Sending sources (ADR 0276): an opt-out of any of
+// them blocks it and an opt-out of another does not, and the point Check and the batch audience
+// agree on every row, with one source and with two.
+func TestAnOptOutOfAnySourceCoveringTheMessageBlocks(t *testing.T) {
+	env := testhelper.Setup(t)
+	matrix := sendingsource.Automation(fixtures.AutomationTyrellMatrixID)
+	third := sendingsource.Automation(fixtures.AutomationTyrellMatrixID + 1)
+
+	for name, tc := range map[string]struct {
+		mode eligibility.Mode
+		want []string
+	}{
+		"broadcasts alone": {eligibility.Marketing(sendingsource.Broadcasts()), []string{
+			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubAutomationEmail, fixtures.TyrellMatrixConfirmedEmail,
+		}},
+		"the automation alone": {eligibility.Marketing(matrix), []string{
+			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubBroadcastsEmail, fixtures.TyrellMatrixConfirmedEmail,
+		}},
+		"broadcasts and the automation": {eligibility.Marketing(sendingsource.Broadcasts(), matrix), []string{
+			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixConfirmedEmail,
+		}},
+		"the automation and broadcasts": {eligibility.Marketing(matrix, sendingsource.Broadcasts()), []string{
+			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixConfirmedEmail,
+		}},
+		"broadcasts and a third source": {eligibility.Marketing(sendingsource.Broadcasts(), third), []string{
+			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubAutomationEmail, fixtures.TyrellMatrixConfirmedEmail,
+		}},
+	} {
+		byCheck, byPredicate := matrixEligibility(t, env, fixtures.TyrellID, tc.mode)
+		assert.ElementsMatch(t, tc.want, byCheck, "%s: point Check", name)
+		assert.ElementsMatch(t, tc.want, byPredicate, "%s: batch Predicate", name)
+	}
+}
+
+// A marketing check needs a source: none, or a zero one among those given, is an error.
+func TestAMarketingCheckWithNoSourceIsAnError(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	for name, mode := range map[string]eligibility.Mode{
+		"none":                   eligibility.Marketing(sendingsource.Source{}),
+		"a zero one beside real": eligibility.Marketing(sendingsource.Broadcasts(), sendingsource.Source{}),
+	} {
+		_, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.TyrellID),
+			eligibility.CheckInput{Channel: channels.Email, Destination: fixtures.TyrellMatrixCleanEmail, Mode: mode})
+		require.Error(t, err, name)
+	}
 }

@@ -91,6 +91,7 @@ import { Route as WorkspacesWorkspaceIdSuppressionsIndexRouteImport } from './ro
 import { Route as WorkspacesWorkspaceIdTagsIndexRouteImport } from './routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesIndexRouteImport } from './routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesNewRouteImport } from './routes/workspaces/$workspaceId/templates/new.tsx'
+import { Route as WorkspacesWorkspaceIdTopicsIndexRouteImport } from './routes/workspaces/$workspaceId/topics/index.tsx'
 import { Route as WorkspacesWorkspaceIdTransactionalEmailsIndexRouteImport } from './routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { Route as ConsoleAuthedEnterpriseWorkspacesIndexRouteImport } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { Route as ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRouteImport } from './routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
@@ -817,6 +818,16 @@ const WorkspacesWorkspaceIdTemplatesNewRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdTopicsIndexRoute =
+  WorkspacesWorkspaceIdTopicsIndexRouteImport.update({
+    id: '/topics/',
+    path: '/topics/',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/topics/index.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdTransactionalEmailsIndexRoute =
   WorkspacesWorkspaceIdTransactionalEmailsIndexRouteImport.update({
     id: '/transactional-emails/',
@@ -1211,6 +1222,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/suppressions/': typeof WorkspacesWorkspaceIdSuppressionsIndexRoute
   '/workspaces/$workspaceId/tags/': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
+  '/workspaces/$workspaceId/topics/': typeof WorkspacesWorkspaceIdTopicsIndexRoute
   '/workspaces/$workspaceId/transactional-emails/': typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
   '/console/workspaces/$workspaceId': typeof ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
@@ -1317,6 +1329,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/suppressions': typeof WorkspacesWorkspaceIdSuppressionsIndexRoute
   '/workspaces/$workspaceId/tags': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
+  '/workspaces/$workspaceId/topics': typeof WorkspacesWorkspaceIdTopicsIndexRoute
   '/workspaces/$workspaceId/transactional-emails': typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
   '/console/workspaces/$workspaceId': typeof ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
@@ -1433,6 +1446,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/suppressions/': typeof WorkspacesWorkspaceIdSuppressionsIndexRoute
   '/workspaces/$workspaceId/tags/': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
+  '/workspaces/$workspaceId/topics/': typeof WorkspacesWorkspaceIdTopicsIndexRoute
   '/workspaces/$workspaceId/transactional-emails/': typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
   '/console/_authed/_enterprise/workspaces/$workspaceId': typeof ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
@@ -1548,6 +1562,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/suppressions/'
     | '/workspaces/$workspaceId/tags/'
     | '/workspaces/$workspaceId/templates/'
+    | '/workspaces/$workspaceId/topics/'
     | '/workspaces/$workspaceId/transactional-emails/'
     | '/console/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
@@ -1654,6 +1669,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/suppressions'
     | '/workspaces/$workspaceId/tags'
     | '/workspaces/$workspaceId/templates'
+    | '/workspaces/$workspaceId/topics'
     | '/workspaces/$workspaceId/transactional-emails'
     | '/console/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
@@ -1769,6 +1785,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/suppressions/'
     | '/workspaces/$workspaceId/tags/'
     | '/workspaces/$workspaceId/templates/'
+    | '/workspaces/$workspaceId/topics/'
     | '/workspaces/$workspaceId/transactional-emails/'
     | '/console/_authed/_enterprise/workspaces/$workspaceId'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
@@ -2405,6 +2422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdTemplatesNewRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/topics/': {
+      id: '/workspaces/$workspaceId/topics/'
+      path: '/topics'
+      fullPath: '/workspaces/$workspaceId/topics/'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdTopicsIndexRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
     '/workspaces/$workspaceId/transactional-emails/': {
       id: '/workspaces/$workspaceId/transactional-emails/'
       path: '/transactional-emails'
@@ -2869,6 +2893,7 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdSuppressionsIndexRoute: typeof WorkspacesWorkspaceIdSuppressionsIndexRoute
   WorkspacesWorkspaceIdTagsIndexRoute: typeof WorkspacesWorkspaceIdTagsIndexRoute
   WorkspacesWorkspaceIdTemplatesIndexRoute: typeof WorkspacesWorkspaceIdTemplatesIndexRoute
+  WorkspacesWorkspaceIdTopicsIndexRoute: typeof WorkspacesWorkspaceIdTopicsIndexRoute
   WorkspacesWorkspaceIdTransactionalEmailsIndexRoute: typeof WorkspacesWorkspaceIdTransactionalEmailsIndexRoute
   WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute
   WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute
@@ -2926,6 +2951,8 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
     WorkspacesWorkspaceIdTagsIndexRoute: WorkspacesWorkspaceIdTagsIndexRoute,
     WorkspacesWorkspaceIdTemplatesIndexRoute:
       WorkspacesWorkspaceIdTemplatesIndexRoute,
+    WorkspacesWorkspaceIdTopicsIndexRoute:
+      WorkspacesWorkspaceIdTopicsIndexRoute,
     WorkspacesWorkspaceIdTransactionalEmailsIndexRoute:
       WorkspacesWorkspaceIdTransactionalEmailsIndexRoute,
     WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute:

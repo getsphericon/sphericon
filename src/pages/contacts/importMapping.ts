@@ -105,7 +105,7 @@ export function columnFor(
       return {
         kind: 'refusal',
         channel: 'email',
-        values: [{ value: '', refusal: 'unsubscribeEverything' }],
+        values: [{ value: '', refusal: 'unsubscribeEverything', topicId: null }],
       }
     case consent:
       return {

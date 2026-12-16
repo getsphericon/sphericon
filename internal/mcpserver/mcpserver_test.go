@@ -81,25 +81,25 @@ var (
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "events_actions_list",
 		"integrations_get", "integrations_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
-		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "tracking_domains_get", "tracking_domains_list",
+		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
 		"automations_dry_run_http_step", "contact_exports_create", "destinations_lookup", "email_lint", "rules_dry_run", "segments_preview",
 	}
 	createTools = []string{
 		"automations_create", "broadcasts_create", "broadcasts_test_send", "confirmations_create", "contacts_create",
 		"events_record", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
-		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_test",
+		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_test",
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
 		"broadcasts_archive", "broadcasts_cancel", "broadcasts_set_segment", "broadcasts_unarchive", "contact_erasures_create", "contacts_upsert_batch", "engagement_tracking_create",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
-		"tracking_domains_verify", "webhooks_regenerate_secret",
+		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
 	changeViaPatch = []string{
 		"automations_update", "broadcasts_update", "contacts_update", "custom_fields_update", "integrations_update",
-		"rules_update", "segments_update", "sending_domains_update", "templates_update", "webhooks_update",
+		"rules_update", "segments_update", "sending_domains_update", "templates_update", "topics_update", "webhooks_update",
 	}
 	removeTools = []string{
 		"captured_messages_delete", "contacts_delete", "integrations_delete", "rules_delete",
@@ -737,6 +737,12 @@ func TestMCPConsentOnlyNarrows(t *testing.T) {
 	}
 
 	res := call(t, s, "unsubscribes_create", map[string]any{"destination": fixtures.ContactAliceEmail})
+	assert.True(t, res.IsError, "on email the Sending source has no default (ADR 0277)")
+	assert.Contains(t, res.Text, "sendingSource")
+
+	res = call(t, s, "unsubscribes_create", map[string]any{
+		"destination": fixtures.ContactAliceEmail, "sendingSource": map[string]any{"kind": "broadcasts"},
+	})
 	require.False(t, res.IsError, res.Text)
 	assert.Contains(t, res.Text, `"sendingSource":{"kind":"broadcasts"}`)
 

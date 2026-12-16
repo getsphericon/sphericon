@@ -50,12 +50,20 @@ func stampRef(c *ent.OutboundMessageScopedCreate, ref Ref) {
 type BroadcastRef struct {
 	BroadcastID int64
 	RecipientID int64
+	// TopicID is the Topic the Broadcast belongs to (ADR 0276), 0 for none, and only an email's: the
+	// message is then sent under the Topic, whose opt-out stops it with `broadcasts`: the Topic is its
+	// Sending source, stamped on it and signed into its unsubscribe link, and it goes on naming the
+	// Broadcast, whose report counts the unsubscribe.
+	TopicID int64
 }
 
 func (BroadcastRef) Kind() outboundmessage.Kind { return outboundmessage.KindBroadcast }
 
 func (r BroadcastRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	c.SetBroadcastID(r.BroadcastID)
+	if r.TopicID != 0 {
+		c.SetTopicID(r.TopicID)
+	}
 	if r.RecipientID != 0 {
 		c.SetBroadcastRecipientID(r.RecipientID)
 	}
@@ -70,9 +78,10 @@ func (r BroadcastRef) check() error {
 	return nil
 }
 
-// mode: all Broadcasts share one Sending source.
-func (BroadcastRef) mode() eligibility.Mode {
-	return eligibility.Marketing(sendingsource.Broadcasts())
+// mode: all Broadcasts share one Sending source, and an email of one with a Topic is sent under the
+// Topic (ADR 0276), which the audience of its plan reads through the same mode (eligibility.BroadcastMode).
+func (r BroadcastRef) mode() eligibility.Mode {
+	return eligibility.BroadcastMode(r.TopicID)
 }
 
 // policy: marketing, so it counts and waits under the limits of its recipient (ADR 0178), and the
@@ -85,8 +94,13 @@ func (BroadcastRef) policy() kindPolicy {
 // number, and the Step id that sent it (ADR 0122), and the run, 0 for none.
 type AutomationRef struct {
 	AutomationID int64
-	Step         automationstep.Sent
-	RunID        int64
+	// TopicID is the Topic the Automation belongs to at the time of the send (ADR 0276), 0 for none.
+	// The message is then sent under the Topic, whose opt-out stops it with the Automation's: the
+	// Topic is its Sending source, stamped on it and signed into its unsubscribe link, and it goes
+	// on naming the Automation.
+	TopicID int64
+	Step    automationstep.Sent
+	RunID   int64
 }
 
 func (AutomationRef) Kind() outboundmessage.Kind { return outboundmessage.KindAutomation }
@@ -94,6 +108,9 @@ func (AutomationRef) Kind() outboundmessage.Kind { return outboundmessage.KindAu
 func (r AutomationRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	c.SetAutomationID(r.AutomationID).SetAutomationVersionID(r.Step.VersionID).
 		SetAutomationVersionNumber(r.Step.Version).SetAutomationStepID(r.Step.StepID)
+	if r.TopicID != 0 {
+		c.SetTopicID(r.TopicID)
+	}
 	if r.RunID != 0 {
 		c.SetAutomationRunID(r.RunID)
 	}
@@ -108,8 +125,13 @@ func (r AutomationRef) check() error {
 	return nil
 }
 
-// mode: each Automation is its own Sending source.
+// mode: each Automation is its own Sending source, and under its Topic when it has one (ADR 0276):
+// the Topic is then the message's own source, which its link scopes, and the Automation covers it
+// too, so an opt-out of either stops it.
 func (r AutomationRef) mode() eligibility.Mode {
+	if r.TopicID != 0 {
+		return eligibility.Marketing(sendingsource.Topic(r.TopicID), sendingsource.Automation(r.AutomationID))
+	}
 	return eligibility.Marketing(sendingsource.Automation(r.AutomationID))
 }
 

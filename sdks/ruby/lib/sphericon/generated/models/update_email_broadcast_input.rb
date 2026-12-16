@@ -58,6 +58,15 @@ module Sphericon
           @backing_store.set("segmentId", value)
         end
 
+        # The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+        def topic_id
+          @backing_store.get("topicId")
+        end
+
+        def topic_id=(value)
+          @backing_store.set("topicId", value)
+        end
+
         # Instantiates a new UpdateEmailBroadcastInput and sets the default values.
         # @return a void
         def initialize
@@ -81,7 +90,8 @@ module Sphericon
             "content" => ->(n) { @backing_store.set("content", n.get_object_value(->(pn) { Sphericon::Generated::Models::EmailBroadcastContentInput.create_from_discriminator_value(pn) })) },
             "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
-            "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_string_value) }
+            "segmentId" => ->(n) { @backing_store.set("segmentId", n.get_string_value) },
+            "topicId" => ->(n) { @backing_store.set("topicId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -96,6 +106,7 @@ module Sphericon
           writer.write_object_value("integrationId", @backing_store.get("integrationId"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_string_value("segmentId", @backing_store.get("segmentId"))
+          writer.write_object_value("topicId", @backing_store.get("topicId"))
         end
       end
     end

@@ -167,6 +167,9 @@ model SiteHeldOptOut {
   /** The name of the Automation of an `automation` source, archived or not; null on every other kind */
   automationName: string | null;
 
+  /** The name of the Topic of a `topic` source, archived or not; null on every other kind */
+  topicName: string | null;
+
   /** How the person stopped; null on an opt-out recorded before every opt-out said how */
   via: OptOutVia | null;
 
@@ -222,6 +225,9 @@ model SiteContactsListFilter {
 
   /** Keeps the contacts whose `telegramState` is one of these; every state when absent */
   @query(#{ explode: true }) telegramState?: ChannelState[];
+
+  /** Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent */
+  @query(#{ explode: true }) leftTopic?: EntityId[];
 }
 
 /** A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by */

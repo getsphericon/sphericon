@@ -6,11 +6,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// ErrSendingSourceInvalid refuses a Sending source that is none of `everything`, `broadcasts` and an
-// Automation: a text other than `everything`, `broadcasts` and `automation:<id>`, a stored kind
-// without its Automation or with one it does not take, or no source where one must be named.
+// ErrSendingSourceInvalid refuses a Sending source that is none of `everything`, `broadcasts`, an
+// Automation and a Topic: a text other than `everything`, `broadcasts`, `automation:<id>` and
+// `topic:<id>`, a stored kind without its Automation or Topic or with one it does not take, or no
+// source where one must be named.
 var ErrSendingSourceInvalid = RefuseField(fieldname.SendingSource,
-	"consent: sendingSource must be everything, broadcasts or an automation", i18n.ErrorsSendingSourceInvalid)
+	"consent: sendingSource must be everything, broadcasts, an automation or a topic", i18n.ErrorsSendingSourceInvalid)
 
 // refuseSendingSource turns any error of the sendingsource package into the field's refusal.
 func refuseSendingSource(err error) error {
@@ -21,8 +22,8 @@ func refuseSendingSource(err error) error {
 }
 
 // SendingSourceOf is sendingsource.Of with its error as ErrSendingSourceInvalid.
-func SendingSourceOf(kind sendingsource.Kind, automationID *int64) (sendingsource.Source, error) {
-	src, err := sendingsource.Of(kind, automationID)
+func SendingSourceOf(kind sendingsource.Kind, automationID, topicID *int64) (sendingsource.Source, error) {
+	src, err := sendingsource.Of(kind, automationID, topicID)
 	return src, refuseSendingSource(err)
 }
 

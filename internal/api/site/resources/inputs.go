@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -271,6 +272,7 @@ type Inputs interface {
 	// goverter:map Name | nameSet
 	// goverter:map Content | emailContentPatch
 	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map TopicId TopicID | nilEntityIDSet
 	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
 	EmailBroadcastUpdate(source *siteapi.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput
 
@@ -286,6 +288,7 @@ type Inputs interface {
 	// goverter:map Name | nameSet
 	// goverter:map Content | smsContentPatch
 	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map TopicId TopicID | nilEntityIDSet
 	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
 	SmsBroadcastUpdate(source *siteapi.SiteUpdateSmsBroadcastInput) broadcasts.UpdateInput
 	// A new Telegram Broadcast (ADR 0210): its content is Telegram's, an omitted one an empty text
@@ -296,6 +299,7 @@ type Inputs interface {
 	// goverter:map Name | nameSet
 	// goverter:map Content | telegramContentPatch
 	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map TopicId TopicID | nilEntityIDSet
 	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
 	TelegramBroadcastUpdate(source *siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput
 
@@ -335,6 +339,8 @@ type Inputs interface {
 	TemplatesListFilter(source siteapi.SiteTemplatesListParams) emailtemplates.ListFilter
 	// The lists of Segments and Suppressions: the kept ones or the archived (lifted) ones, and a search.
 	SegmentsListFilter(source siteapi.SiteSegmentsListParams) segments.ListFilter
+	// The list of Topics: the kept ones or the archived ones, and a search.
+	TopicsListFilter(source siteapi.SiteTopicsListParams) topics.ListFilter
 	SuppressionsListFilter(source siteapi.SiteSuppressionsListParams) suppressions.ListFilter
 	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map . Filter
@@ -401,11 +407,13 @@ type Inputs interface {
 	// The Contacts list's filter: the Channel states member by member (ChannelStateIn).
 	// goverter:map Country Countries
 	// goverter:map . States | listStatesIn
+	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	ContactsListFilter(source siteapi.SiteContactsListParams) contacts.Filter
 	// The Contacts list's filter a CSV export's query carries: the list's own parameters, read as
 	// ContactsListFilter reads them.
 	// goverter:map Country Countries
 	// goverter:map . States | exportStatesIn
+	// goverter:map LeftTopic LeftTopicIDs | leftTopicsIn
 	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) contacts.Filter
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
@@ -481,6 +489,9 @@ type Inputs interface {
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
 
+	TopicCreate(source *siteapi.CreateTopicInput) topics.CreateInput
+	TopicUpdate(source *siteapi.SiteUpdateTopicInput) topics.UpdateInput
+
 	// A Step of a fork's path as a Step of the root's union: the two unions have the same arms, so
 	// an arm one of them lacks fails generation (pathStepsIn).
 	// goverter:skipCopySameType
@@ -527,6 +538,7 @@ type Inputs interface {
 	// goverter:map Trigger Entry | automationEntryPtrIn
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
+	// goverter:map TopicId Topic | nilEntityIDPatch
 	AutomationUpdate(source *siteapi.SiteUpdateAutomationInput) (automations.UpdateInput, error)
 
 	// An Action carries the fields of every kind; the rules module reads its kind's (ADR 0206).
@@ -535,12 +547,14 @@ type Inputs interface {
 	// goverter:map . EnrollMember | ruleEnrollIn
 	// goverter:map . NotifyMember | ruleNotifyIn
 	// goverter:map . SetFieldMember | ruleSetFieldIn
+	// goverter:map . OptOutMember | ruleOptOutIn
 	RuleAction(source siteapi.SiteRuleActionInput) ruleaction.Action
 	RuleEditActions(source []siteapi.SiteRuleActionEdit) []ruleaction.Action
 	// goverter:map . Call
 	// goverter:map . EnrollMember | ruleEnrollEditIn
 	// goverter:map . NotifyMember | ruleNotifyEditIn
 	// goverter:map . SetFieldMember | ruleSetFieldEditIn
+	// goverter:map . OptOutMember | ruleOptOutEditIn
 	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
@@ -689,6 +703,11 @@ func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (
 func nilCountryPtrIn(o siteapi.OptNilCountryCode) *string             { return (*string)(o.Ptr()) }
 func nilTimeZonePtrIn(o siteapi.OptNilTimeZoneName) *string           { return (*string)(o.Ptr()) }
 
+// leftTopicsIn is the Topics the Contacts list keeps the contacts that left, none for no narrowing.
+func leftTopicsIn(ids []siteapi.EntityId) []int64 {
+	return convert.Keys(ids)
+}
+
 // listStatesIn is the Channel states the Contacts list keeps on each Channel it names states of.
 func listStatesIn(c Inputs, p siteapi.SiteContactsListParams) map[channels.Channel][]eligibility.State {
 	return statesIn(c, p.EmailState, p.SmsState, p.TelegramState)
@@ -717,6 +736,11 @@ func frequencyCapPeriodMinutesIn(o siteapi.NilFrequencyCapPeriodMinutes) *int {
 	return intPtr(o)
 }
 func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return convert.KeyPtr[siteapi.EntityId](o) }
+
+// nilEntityIDPatch is a reference of an update that may leave it, set it or clear it.
+func nilEntityIDPatch(o siteapi.OptNilEntityId) patch.Field[int64] {
+	return convert.KeyPatch[siteapi.EntityId](o)
+}
 
 func boolIn(o siteapi.OptBool) bool                       { return o.Or(false) }
 func boolPtrIn(o siteapi.OptBool) *bool                   { return o.Ptr() }
@@ -851,6 +875,8 @@ func automationStepIn(c Inputs, s *siteapi.AutomationStepInputSum) (automationst
 		return setFieldStepIn(s.SetFieldStepInput), nil
 	case siteapi.NotifyStepInputAutomationStepInputSum:
 		return notifyStepIn(s.NotifyStepInput), nil
+	case siteapi.RecordOptOutStepInputAutomationStepInputSum:
+		return optOutStepIn(c, s.RecordOptOutStepInput), nil
 	case siteapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case siteapi.BranchStepInputAutomationStepInputSum:
@@ -1019,6 +1045,56 @@ func ruleSetFieldIn(a siteapi.SiteRuleActionInput) ruleaction.SetFieldMember {
 // ruleSetFieldEditIn is ruleSetFieldIn for an update, which gives every field.
 func ruleSetFieldEditIn(a siteapi.SiteRuleActionEdit) ruleaction.SetFieldMember {
 	return ruleaction.SetFieldMember{Field: a.Field, Value: setValueIn(a.ValueKind, a.Literal, a.PropertyKey)}
+}
+
+// ruleOptOutIn is what a record_opt_out Action of a request does: the Channel and the Sending source the
+// console chose. A kind and an Automation that do not go together name no source, which the rules
+// module refuses for a record_opt_out Action and ignores for another kind.
+func ruleOptOutIn(a siteapi.SiteRuleActionInput) ruleaction.OptOutMember {
+	return ruleaction.OptOutMember{
+		Channel:       optOutChannelIn(a.OptOutChannel.Or(siteapi.ChannelStateChannelEmail)),
+		SendingSource: optOutSourceIn(a.OptOutSourceKind.Or(siteapi.SendingSourceKindEverything), ruleAutomationIn(a.OptOutAutomationId), ruleAutomationIn(a.OptOutTopicId)),
+	}
+}
+
+// ruleOptOutEditIn is ruleOptOutIn for an update, which gives every field: null names no Automation.
+func ruleOptOutEditIn(a siteapi.SiteRuleActionEdit) ruleaction.OptOutMember {
+	return ruleaction.OptOutMember{
+		Channel: optOutChannelIn(a.OptOutChannel), SendingSource: optOutSourceIn(a.OptOutSourceKind, ruleAutomationEditIn(a.OptOutAutomationId), ruleAutomationEditIn(a.OptOutTopicId)),
+	}
+}
+
+func optOutChannelIn(c siteapi.ChannelStateChannel) channels.Channel {
+	switch c {
+	case siteapi.ChannelStateChannelSMS:
+		return channels.SMS
+	case siteapi.ChannelStateChannelTelegram:
+		return channels.Telegram
+	case siteapi.ChannelStateChannelEmail:
+	}
+	return channels.Email
+}
+
+// optOutSourceIn is the Sending source of a flat Action: its kind and, for `automation`, the
+// Automation, for `topic`, the Topic; the zero Source, which names none, for a kind without the one
+// it needs.
+func optOutSourceIn(kind siteapi.SendingSourceKind, automationID, topicID int64) sendingsource.Source {
+	switch kind {
+	case siteapi.SendingSourceKindBroadcasts:
+		return sendingsource.Broadcasts()
+	case siteapi.SendingSourceKindAutomation:
+		if automationID > 0 {
+			return sendingsource.Automation(automationID)
+		}
+		return sendingsource.Source{}
+	case siteapi.SendingSourceKindTopic:
+		if topicID > 0 {
+			return sendingsource.Topic(topicID)
+		}
+		return sendingsource.Source{}
+	case siteapi.SendingSourceKindEverything:
+	}
+	return sendingsource.Everything()
 }
 
 func setValueIn(kind siteapi.SetFieldValueKind, literal jx.Raw, key string) ruleaction.Value {
@@ -1551,9 +1627,9 @@ func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Fie
 }
 
 // requiredSendingSourceIn is the Sending source a request must name: its kind and, for an
-// Automation, its id; sendingsource.Of refuses a kind and an id that do not go together.
+// Automation or a Topic, its id; sendingsource.Of refuses a kind and an id that do not go together.
 func requiredSendingSourceIn(c Inputs, v siteapi.SendingSourceInput) (sendingsource.Source, error) {
-	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId), entityIDPtrIn(v.TopicId))
 }
 
 // reportVersionIn is the version number a report names, nil for the live version.

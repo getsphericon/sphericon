@@ -150,6 +150,15 @@ module Sphericon
           @backing_store.set("stats", value)
         end
 
+        # The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.
+        def topic_id
+          @backing_store.get("topicId")
+        end
+
+        def topic_id=(value)
+          @backing_store.set("topicId", value)
+        end
+
         # The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
         def unsent
           @backing_store.get("unsent")
@@ -202,6 +211,7 @@ module Sphericon
             "sendState" => ->(n) { @backing_store.set("sendState", n.get_enum_value(Sphericon::Generated::Models::BroadcastSendState)) },
             "sentAt" => ->(n) { @backing_store.set("sentAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "stats" => ->(n) { @backing_store.set("stats", n.get_object_value(->(pn) { Sphericon::Generated::Models::BroadcastFigures.create_from_discriminator_value(pn) })) },
+            "topicId" => ->(n) { @backing_store.set("topicId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "unsent" => ->(n) { @backing_store.set("unsent", n.get_number_value) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
@@ -227,6 +237,7 @@ module Sphericon
           writer.write_enum_value("sendState", @backing_store.get("sendState"))
           writer.write_object_value("sentAt", @backing_store.get("sentAt"))
           writer.write_object_value("stats", @backing_store.get("stats"))
+          writer.write_object_value("topicId", @backing_store.get("topicId"))
           writer.write_number_value("unsent", @backing_store.get("unsent"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

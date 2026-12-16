@@ -141,6 +141,11 @@ export const zAuditAction = z.enum([
   'tag.create',
   'tag.update',
   'tag.delete',
+  'topic.create',
+  'topic.update',
+  'topic.delete',
+  'topic.archive',
+  'topic.unarchive',
   'tracking_domain.create',
   'tracking_domain.update',
   'tracking_domain.delete',
@@ -279,7 +284,8 @@ export const zProblemCode = z.enum([
   'unverified_from',
   'confirmation_email_required',
   'unsubscribe_not_liftable',
-  'image_storage_not_configured'
+  'image_storage_not_configured',
+  'topic_fixed'
 ]);
 
 /**

@@ -69,7 +69,7 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 	if !workspaces.HasSendingWindow(in.Channel) {
 		return out, nil
 	}
-	audience, err := m.audiences.matching(ctx, s, in.Channel, in.IntegrationID, in.Condition)
+	audience, err := m.audiences.matching(ctx, s, in.Channel, in.IntegrationID, 0, in.Condition) // only an SMS has a window, which no Topic changes
 	if errors.Is(err, ErrNoAudience) {
 		return OutsideWindow{}, ErrAudienceUncountable.With(err.Error())
 	}

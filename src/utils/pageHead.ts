@@ -146,6 +146,7 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/settings/webhooks': i18n.t(($) => $.settings.nav.webhooks),
   '/workspaces/$workspaceId/suppressions': i18n.t(($) => $.nav.suppressions),
   '/workspaces/$workspaceId/tags': i18n.t(($) => $.nav.tags),
+  '/workspaces/$workspaceId/topics': i18n.t(($) => $.nav.topics),
   '/workspaces/$workspaceId/templates': i18n.t(($) => $.nav.templates),
   '/workspaces/$workspaceId/templates/$templateId/edit': i18n.t(($) => $.templates.editTitle),
   '/workspaces/$workspaceId/templates/new': i18n.t(($) => $.templates.createTitle),

@@ -102,6 +102,11 @@ class AuditAction extends Enum {
     public const TAG_CREATE = "tag.create";
     public const TAG_UPDATE = "tag.update";
     public const TAG_DELETE = "tag.delete";
+    public const TOPIC_CREATE = "topic.create";
+    public const TOPIC_UPDATE = "topic.update";
+    public const TOPIC_DELETE = "topic.delete";
+    public const TOPIC_ARCHIVE = "topic.archive";
+    public const TOPIC_UNARCHIVE = "topic.unarchive";
     public const TRACKING_DOMAIN_CREATE = "tracking_domain.create";
     public const TRACKING_DOMAIN_UPDATE = "tracking_domain.update";
     public const TRACKING_DOMAIN_DELETE = "tracking_domain.delete";

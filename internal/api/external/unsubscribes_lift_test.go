@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -109,6 +110,35 @@ func TestTheServerLiftsTheOptOutItRecorded(t *testing.T) {
 	assert.True(t, sayServer, "the return says the server made it")
 }
 
+func TestTheServerLiftRecordsTheTopicReturnedTo(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
+	topic := sendingsource.Topic(fixtures.TopicPromotionsID)
+	optOutByAPI(t, c, topic)
+	optOutByAPI(t, c, sendingsource.Topic(fixtures.TopicProductUpdatesID))
+
+	lifted, err := c.UnsubscribesLift(t.Context(), liftBody(topic), externalapi.UnsubscribesLiftParams{})
+	require.NoError(t, err)
+	require.True(t, lifted.Lifted)
+
+	type returnedTo struct {
+		source  sendingsource.Kind
+		topicID int64
+		via     string
+	}
+	returned := testhelper.Queued[*contactevents.EmailResubscribed](t, env, systemevent.EmailResubscribed)
+	assert.Equal(t, []returnedTo{{sendingsource.KindTopic, fixtures.TopicPromotionsID, events.ResubscribedViaAPI}},
+		lo.Map(returned, func(event *contactevents.EmailResubscribed, _ int) returnedTo {
+			return returnedTo{event.Source, event.TopicID, event.Via}
+		}))
+
+	left := channelOf(t, consentOf(t, c, fixtures.ContactAliceID), externalapi.ChannelStateChannelEmail).OptOuts
+	assert.Equal(t, []externalapi.EntityId{entityIDString(fixtures.TopicProductUpdatesID)},
+		lo.Map(left, func(optOut externalapi.StandingOptOut, _ int) externalapi.EntityId {
+			return optOut.SendingSource.TopicId.Value
+		}))
+}
+
 // The lift is in the Audit log under the token that asked, naming what it lifted and never the address;
 // a lift that finds nothing to lift records nothing.
 func TestALiftIsAuditedWithoutTheAddress(t *testing.T) {
@@ -183,7 +213,7 @@ func aliceOptsOutBy(t *testing.T, env *testhelper.TestEnv, via string) {
 		require.NoError(t, u.RecordOneClick(t.Context(), s, target))
 	case events.UnsubscribedByManual:
 		// test writes: the opt-out a Member records by hand is the fact the lift is refused over
-		_, err := u.OptOut(t.Context(), s, unsubscriberecording.OptOutInput{Channel: channels.Email, Destination: fixtures.ContactAliceEmail})
+		_, err := u.OptOut(t.Context(), s, unsubscriberecording.OptOutInput{Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts()})
 		require.NoError(t, err)
 	case events.UnsubscribedByImported:
 		// test writes: the opt-out an import brings is the fact the lift is refused over
@@ -301,7 +331,9 @@ func TestTheLiftNeedsTheWriteScopeAndAnAgentsOptOutIsManual(t *testing.T) {
 
 	// Mel's Agent connection in Vehement, which holds contacts:write.
 	agent := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.VehementMemberAgentConnectionPrefix, fixtures.VehementMemberAgentConnectionSecret))
-	_, err = agent.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactVehementVicEmail}, externalapi.UnsubscribesCreateParams{})
+	_, err = agent.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+		Destination: fixtures.ContactVehementVicEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts()),
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 	vias, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactVehementVicEmail)).Select(unsubscribe.FieldVia).Strings(t.Context())
 	require.NoError(t, err)

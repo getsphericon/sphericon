@@ -64,15 +64,22 @@ import type { ForkControls } from './StepPanel.tsx'
 import { PanelNode } from './stepValidator.ts'
 import type { PanelNodeValue } from './stepValidator.ts'
 import { StructuralWarnings, StructuralWarningsNotice } from './StructuralWarnings.tsx'
-import { automationSubmission, editedFlow, flowSnapshot, isUnsaved } from './submission.ts'
+import {
+  automationSubmission,
+  editedFlow,
+  flowSnapshot,
+  isUnsaved,
+  storedOf,
+} from './submission.ts'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useRefusedNodes } from './useRefusedNodes.ts'
+import { useTopicOptions } from './useTopicOptions.ts'
 import { useUnknownPaths } from './useUnknownPaths.ts'
 
 // The bar's name, checked as the Save's body checks it; a blank one is refused by the server, under
 // the field.
-const automationName = z.object({ name: zName })
+const automationName = z.object({ name: zName, topicId: z.string().nullable() })
 
 interface AutomationBuilderProps {
   workspaceId: string
@@ -128,6 +135,7 @@ export function AutomationBuilder({
     siteAutomationReportsGetOptions({ path: { workspaceId, automationId: automation.id } }),
   )
   const report = reportQuery.data
+  const topicOptions = useTopicOptions(workspaceId)
   const figures = useMemo(() => (report === undefined ? null : canvasFigures(report)), [report])
 
   // The body the last Save sent with the flow it was read off, and the nodes a refusal of it is
@@ -137,11 +145,11 @@ export function AutomationBuilder({
 
   // The bar's name is a form of its own, whose submit is the canvas's Save.
   const form = useAppForm({
-    defaultValues: { name: automation.name },
+    defaultValues: { name: automation.name, topicId: automation.topicId },
     validators: {
       onDynamic: automationName,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, send(value.name)),
+        refusedBy(formApi, send(value.name, value.topicId)),
     },
   })
 
@@ -149,7 +157,7 @@ export function AutomationBuilder({
   const reset = (answered: SiteAutomationResource) => {
     setSaved(answered)
     setFlow(editedFlow(answered))
-    form.reset({ name: answered.name })
+    form.reset({ name: answered.name, topicId: answered.topicId })
     setTouched(new Set())
     setSaveTried(false)
   }
@@ -206,8 +214,10 @@ export function AutomationBuilder({
 
   // The Save, once the name passed its form: the flow as it stands, unless a part of it is still
   // being typed.
-  async function send(name: string) {
-    const body = automationSubmission(name, flow)
+  // The Topic as stored: the one a Save sends only when it changed.
+  const currentTopicId = storedOf(saved, automation).topicId
+  async function send(name: string, topicId: string | null) {
+    const body = automationSubmission(name, flow, topicId === currentTopicId ? undefined : topicId)
     if (body === null) {
       return
     }
@@ -223,14 +233,12 @@ export function AutomationBuilder({
   }
 
   const name = useSelector(form.store, (state) => state.values.name)
-  const { storedName, storedSnapshot, flowShown, structuralWarnings } = useStoredDefinition(
-    automation,
-    saved,
-    flow,
-  )
+  const topicId = useSelector(form.store, (state) => state.values.topicId)
+  const { storedName, storedTopicId, storedSnapshot, flowShown, structuralWarnings } =
+    useStoredDefinition(automation, saved, flow)
   const unsaved = isUnsaved(
-    { name, snapshot: flowShown },
-    { name: storedName, snapshot: storedSnapshot },
+    { name, topicId, snapshot: flowShown },
+    { name: storedName, topicId: storedTopicId, snapshot: storedSnapshot },
   )
   const writing = update.isPending || publish.isPending || revert.isPending
   // A picture still uploading has no address in its step's message yet: Save and Publish wait.
@@ -423,6 +431,23 @@ export function AutomationBuilder({
                     />
                   )}
                 </form.AppField>
+                {/* The Topic the Automation belongs to (ADR 0276): outside the versions, so a Save
+                    writes it at once; once the Automation has sent it is fixed, which the server
+                    refuses with its own code. */}
+                <form.AppField name="topicId">
+                  {(field) => (
+                    <field.SelectField
+                      aria-label={t(($) => $.automations.topicLabel)}
+                      placeholder={t(($) => $.automations.topicPlaceholder)}
+                      title={t(($) => $.automations.topicDescription)}
+                      searchable
+                      clearable
+                      data={topicOptions}
+                      maw={220}
+                      disabled={!editable}
+                    />
+                  )}
+                </form.AppField>
               </Group>
               <Group wrap="nowrap" flex="none">
                 <FailedEnrollments workspaceId={workspaceId} automationId={automation.id} />
@@ -501,13 +526,19 @@ function useStoredDefinition(
   saved: SiteAutomationResource,
   flow: Flow,
 ) {
-  const stored = saved.revision >= automation.revision ? saved : automation
+  const stored = storedOf(saved, automation)
   // Compare definitions separately from the name so warnings only follow the saved definition.
   const storedSnapshot = useMemo(() => flowSnapshot(editedFlow(stored)), [stored])
   const flowShown = useMemo(() => flowSnapshot(flow), [flow])
   const structuralWarnings =
     flowShown === storedSnapshot ? ((stored.draft ?? stored.live)?.structuralWarnings ?? []) : []
-  return { storedName: stored.name, storedSnapshot, flowShown, structuralWarnings }
+  return {
+    storedName: stored.name,
+    storedTopicId: stored.topicId,
+    storedSnapshot,
+    flowShown,
+    structuralWarnings,
+  }
 }
 
 function EditorNotices({

@@ -8,9 +8,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // A stored path is written with each Step's id and kind beside the fields of its kind only, and
@@ -207,4 +209,21 @@ func TestAStoredWaitUntilOnADateRefusesAnUnknownField(t *testing.T) {
 		`{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00","weekdays":[]}}`), &st)
 
 	assert.Error(t, err)
+}
+
+// A Record opt-out is stored beside its Step's id and kind (ADR 0277), with the member the Rule Action of
+// the same type takes: the Sending source in its text form. It reads back as it was, and a field of
+// another kind beside it is refused.
+func TestAStoredRecordOptOutRoundTripsAndRefusesAnotherKindsField(t *testing.T) {
+	stored := `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a08","type":"record_opt_out","channel":"email","sendingSource":"automation:7"}`
+	var st, extra automationstep.Step
+	require.NoError(t, json.Unmarshal([]byte(stored), &st))
+	written, err := json.Marshal(st)
+	require.NoError(t, err)
+	refused := json.Unmarshal([]byte(`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a08","type":"record_opt_out","channel":"email","sendingSource":"everything","tag":"vip"}`), &extra)
+
+	assert.Equal(t, automationstep.KindOptOut, st.Kind())
+	assert.Equal(t, automationstep.OptOut{Channel: channels.Email, SendingSource: sendingsource.Automation(7)}, st.Payload)
+	assert.JSONEq(t, stored, string(written))
+	assert.Error(t, refused)
 }

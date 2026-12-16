@@ -53,6 +53,8 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
     sent_at: Optional[Timestamp] = None
     # The delivery figures every Channel reports; the report adds the rest
     stats: Optional[BroadcastFigures] = None
+    # The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.
+    topic_id: Optional[EntityId] = None
     # The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
     unsent: Optional[int] = None
     # Last update timestamp
@@ -105,6 +107,7 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
             "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
             "stats": lambda n : setattr(self, 'stats', n.get_object_value(BroadcastFigures)),
+            "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "unsent": lambda n : setattr(self, 'unsent', n.get_int_value()),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
@@ -132,6 +135,7 @@ class BroadcastSummary(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("sendState", self.send_state)
         writer.write_object_value("sentAt", self.sent_at)
         writer.write_object_value("stats", self.stats)
+        writer.write_object_value("topicId", self.topic_id)
         writer.write_int_value("unsent", self.unsent)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)

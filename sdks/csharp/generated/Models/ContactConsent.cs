@@ -70,6 +70,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("channels", value); }
         }
 #endif
+        /// <summary>Every Topic a Sending source of the read names, by id, with the name it has now</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.ConsentTopic>? Topics
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ConsentTopic>?>("topics"); }
+            set { BackingStore?.Set("topics", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.ConsentTopic> Topics
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.ConsentTopic>>("topics"); }
+            set { BackingStore?.Set("topics", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactConsent"/> and sets the default values.
         /// </summary>
@@ -99,6 +115,7 @@ namespace Sphericon.Generated.Models
                 { "automations", n => { Automations = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ConsentAutomation>(global::Sphericon.Generated.Models.ConsentAutomation.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "broadcasts", n => { Broadcasts = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ConsentBroadcast>(global::Sphericon.Generated.Models.ConsentBroadcast.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "channels", n => { Channels = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ChannelConsent>(global::Sphericon.Generated.Models.ChannelConsent.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "topics", n => { Topics = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ConsentTopic>(global::Sphericon.Generated.Models.ConsentTopic.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -111,6 +128,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ConsentAutomation>("automations", Automations);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ConsentBroadcast>("broadcasts", Broadcasts);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ChannelConsent>("channels", Channels);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ConsentTopic>("topics", Topics);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -112,3 +112,31 @@ func TestTheServerLiftingItsOwnOptOutBringsTheNextBroadcastBack(t *testing.T) {
 	w.SendBroadcast(Broadcast{Subject: back, Doc: Paragraph("The box is ticked")})
 	w.Inbox.Wait(Match{To: person, Subject: back})
 }
+
+// One-click on an email of an Automation with a Topic leaves the Topic (ADR 0276): a second
+// Automation of it is Skipped for that address and a Broadcast of it is not planned for it (the plan
+// takes the Topic), while a Broadcast without the Topic still arrives.
+func TestAOneClickOnAnAutomationOfATopicStopsItsBroadcastsAndAutomations(t *testing.T) {
+	t.Parallel()
+	w := env.NewWorkspace(t).Ready()
+	leaver := w.NewRecipient()
+	w.ImportContacts(leaver)
+	topic := w.CreateTopic()
+	w.PublishAutomation(Automation{TriggerEvent: "e2e.first_signal", Subject: "First of the topic " + uniq(), Text: "One", Topic: topic})
+	second := "Second of the topic " + uniq()
+	w.PublishAutomation(Automation{TriggerEvent: "e2e.second_signal", Subject: second, Text: "Two", Topic: topic})
+
+	w.RecordEvent(leaver, "e2e.first_signal")
+	first := w.Inbox.Wait(Match{To: leaver})
+	w.OneClickUnsubscribe(first, OneClickMultipart)
+
+	w.RecordEvent(leaver, "e2e.second_signal")
+	inTopic := "Broadcast of the topic " + uniq()
+	w.SendBroadcast(Broadcast{Subject: inTopic, Doc: Paragraph("Of the topic"), Topic: topic})
+	w.RequireSkippedSendsUnderTopic(leaver, topic, externalapi.SkippedReasonUnsubscribedSource, 1)
+	plain := "Broadcast without a topic " + uniq()
+	w.SendBroadcast(Broadcast{Subject: plain, Doc: Paragraph("Of none")})
+
+	w.Inbox.Wait(Match{To: leaver, Subject: plain})
+	w.Inbox.RequireNone(Match{To: leaver, Subject: inTopic}, Match{To: leaver, Subject: second})
+}

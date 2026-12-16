@@ -31,6 +31,8 @@ const (
 	FieldSendingSource = "sending_source"
 	// FieldAutomationID holds the string denoting the automation_id field in the database.
 	FieldAutomationID = "automation_id"
+	// FieldTopicID holds the string denoting the topic_id field in the database.
+	FieldTopicID = "topic_id"
 	// FieldOptOutOccurredAt holds the string denoting the opt_out_occurred_at field in the database.
 	FieldOptOutOccurredAt = "opt_out_occurred_at"
 	// FieldOptOutIntegrationID holds the string denoting the opt_out_integration_id field in the database.
@@ -45,6 +47,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeAutomation holds the string denoting the automation edge name in mutations.
 	EdgeAutomation = "automation"
+	// EdgeTopic holds the string denoting the topic edge name in mutations.
+	EdgeTopic = "topic"
 	// Table holds the table name of the consentstamp in the database.
 	Table = "consent_stamps"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -61,6 +65,13 @@ const (
 	AutomationInverseTable = "automations"
 	// AutomationColumn is the table column denoting the automation relation/edge.
 	AutomationColumn = "automation_id"
+	// TopicTable is the table that holds the topic relation/edge.
+	TopicTable = "consent_stamps"
+	// TopicInverseTable is the table name for the Topic entity.
+	// It exists in this package in order to avoid circular dependency with the "topic" package.
+	TopicInverseTable = "topics"
+	// TopicColumn is the table column denoting the topic relation/edge.
+	TopicColumn = "topic_id"
 )
 
 // Columns holds all SQL columns for consentstamp fields.
@@ -73,6 +84,7 @@ var Columns = []string{
 	FieldDestination,
 	FieldSendingSource,
 	FieldAutomationID,
+	FieldTopicID,
 	FieldOptOutOccurredAt,
 	FieldOptOutIntegrationID,
 	FieldOptOutSequence,
@@ -114,7 +126,7 @@ func ChannelValidator(c channels.Channel) error {
 // SendingSourceValidator is a validator for the "sending_source" field enum values. It is called by the builders before save.
 func SendingSourceValidator(ss sendingsource.Kind) error {
 	switch ss {
-	case "everything", "broadcasts", "automation":
+	case "everything", "broadcasts", "automation", "topic":
 		return nil
 	default:
 		return fmt.Errorf("consentstamp: invalid enum value for sending_source field: %q", ss)
@@ -164,6 +176,11 @@ func ByAutomationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAutomationID, opts...).ToFunc()
 }
 
+// ByTopicID orders the results by the topic_id field.
+func ByTopicID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTopicID, opts...).ToFunc()
+}
+
 // ByOptOutOccurredAt orders the results by the opt_out_occurred_at field.
 func ByOptOutOccurredAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOptOutOccurredAt, opts...).ToFunc()
@@ -202,6 +219,13 @@ func ByAutomationField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAutomationStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByTopicField orders the results by topic field.
+func ByTopicField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTopicStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -216,6 +240,13 @@ func newAutomationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, AutomationTable, AutomationColumn),
 	)
 }
+func newTopicStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TopicInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, TopicTable, TopicColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -226,4 +257,7 @@ const (
 	ReadsOf_HasAutomation     = ""
 	ReadsOf_HasAutomationWith = "Automation"
 	ReadsOf_ByAutomationField = "Automation"
+	ReadsOf_HasTopic          = ""
+	ReadsOf_HasTopicWith      = "Topic"
+	ReadsOf_ByTopicField      = "Topic"
 )

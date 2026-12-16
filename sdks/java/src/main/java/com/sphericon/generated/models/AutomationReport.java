@@ -80,11 +80,12 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
         deserializerMap.put("channels", (n) -> { this.setChannels(n.getCollectionOfObjectValues(AutomationChannelFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("enrollSteps", (n) -> { this.setEnrollSteps(n.getCollectionOfObjectValues(AutomationEnrollFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("links", (n) -> { this.setLinks(n.getCollectionOfObjectValues(LinkClicks::createFromDiscriminatorValue)); });
         deserializerMap.put("notifySteps", (n) -> { this.setNotifySteps(n.getCollectionOfObjectValues(AutomationNotifyFigures::createFromDiscriminatorValue)); });
+        deserializerMap.put("optOutSteps", (n) -> { this.setOptOutSteps(n.getCollectionOfObjectValues(AutomationOptOutFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("paths", (n) -> { this.setPaths(n.getCollectionOfObjectValues(AutomationPathFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("results", (n) -> { this.setResults(n.getObjectValue(AutomationResults::createFromDiscriminatorValue)); });
         deserializerMap.put("revenue", (n) -> { this.setRevenue(n.getObjectValue(MessageRevenue::createFromDiscriminatorValue)); });
@@ -111,6 +112,14 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
     @jakarta.annotation.Nullable
     public java.util.List<AutomationNotifyFigures> getNotifySteps() {
         return this.backingStore.get("notifySteps");
+    }
+    /**
+     * Gets the optOutSteps property value. Each Record opt-out step by its Step id, summed over every version that had it: the Enrollmentswhose Contact it opted out, or found opted out already, and those it skipped, by reason,counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step idorder: one entry per Record opt-out step any Enrollment left in the period.
+     * @return a {@link java.util.List<AutomationOptOutFigures>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<AutomationOptOutFigures> getOptOutSteps() {
+        return this.backingStore.get("optOutSteps");
     }
     /**
      * Gets the paths property value. Each path of a Branch (its unknown path included), of a Split and of a Wait for event by itsfork&apos;s Step id and its own id: the enrollments that took it and how many of them reached thegoal, over the automation&apos;s whole history, each summed over every version that had the path.Sorted by the newest of those versions, then by the fork&apos;s place there and the path&apos;s place inthe fork: one entry per path an enrollment took, so a path none took has none
@@ -194,6 +203,7 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         writer.writeCollectionOfObjectValues("enrollSteps", this.getEnrollSteps());
         writer.writeCollectionOfObjectValues("links", this.getLinks());
         writer.writeCollectionOfObjectValues("notifySteps", this.getNotifySteps());
+        writer.writeCollectionOfObjectValues("optOutSteps", this.getOptOutSteps());
         writer.writeCollectionOfObjectValues("paths", this.getPaths());
         writer.writeObjectValue("results", this.getResults());
         writer.writeObjectValue("revenue", this.getRevenue());
@@ -247,6 +257,13 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     public void setNotifySteps(@jakarta.annotation.Nullable final java.util.List<AutomationNotifyFigures> value) {
         this.backingStore.set("notifySteps", value);
+    }
+    /**
+     * Sets the optOutSteps property value. Each Record opt-out step by its Step id, summed over every version that had it: the Enrollmentswhose Contact it opted out, or found opted out already, and those it skipped, by reason,counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step idorder: one entry per Record opt-out step any Enrollment left in the period.
+     * @param value Value to set for the optOutSteps property.
+     */
+    public void setOptOutSteps(@jakarta.annotation.Nullable final java.util.List<AutomationOptOutFigures> value) {
+        this.backingStore.set("optOutSteps", value);
     }
     /**
      * Sets the paths property value. Each path of a Branch (its unknown path included), of a Split and of a Wait for event by itsfork&apos;s Step id and its own id: the enrollments that took it and how many of them reached thegoal, over the automation&apos;s whole history, each summed over every version that had the path.Sorted by the newest of those versions, then by the fork&apos;s place there and the path&apos;s place inthe fork: one entry per path an enrollment took, so a path none took has none

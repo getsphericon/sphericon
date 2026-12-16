@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 )
 
 func TestCollectedEventTagsTheContactThroughARule(t *testing.T) {
@@ -80,4 +82,32 @@ func TestARuleBuiltAndEditedInTheConsoleTestsThePropertiesOfTheEventThatFiresIt(
 
 	w.RequireTagged(large, "e2e-qualified")
 	w.RequireNotTagged(small, "e2e-qualified")
+}
+
+// A customer's Event says that a person turned marketing off: a Rule records the opt-out of
+// everything, which the Contact's page shows with its source, and an Automation's next email to the
+// person is Skipped while the others' are unaffected.
+func TestARuleRecordsAnOptOutFromTheCustomersEventAndAnAutomationDoesNotMailThem(t *testing.T) {
+	t.Parallel()
+	w := env.NewWorkspace(t).Ready()
+	leaver, stayer := w.NewRecipient(), w.NewRecipient()
+	contactIDs := w.ImportContacts(leaver, stayer)
+	// Keyed by order (ADR 0165): a second order begins a new Enrollment, so the Automation sends to
+	// the address again unless the opt-out stops it.
+	automationID := w.PublishKeyedAutomation(KeyedAutomation{
+		TriggerEvent: "e2e.order_placed", Key: "order_id", ExitEvent: "e2e.order_cancelled",
+		Subject: "Order {{ event.properties.order_id }} confirmed",
+	})
+	w.PublishRule(Rule{TriggerEvent: "e2e.marketing_off", Tag: "e2e-opted-out", OptOutOfEverything: true})
+
+	w.RecordEventWith(leaver, "e2e.order_placed", map[string]string{"order_id": "A-1"})
+	w.Inbox.Wait(Match{To: leaver, Subject: "Order A-1 confirmed"})
+	w.Visit(leaver, "e2e.marketing_off")
+
+	w.RequireOptedOutByAction(contactIDs[0])
+	w.RecordEventWith(leaver, "e2e.order_placed", map[string]string{"order_id": "B-2"})
+	w.RequireSkippedSend(leaver, automationID, externalapi.SkippedReasonUnsubscribedEverything)
+	w.Inbox.RequireNone(Match{To: leaver, Subject: "Order B-2 confirmed"})
+	w.RecordEventWith(stayer, "e2e.order_placed", map[string]string{"order_id": "C-3"})
+	w.Inbox.Wait(Match{To: stayer, Subject: "Order C-3 confirmed"})
 }

@@ -268,6 +268,7 @@ const automation = (id: string, name: string): SiteAutomationResource => ({
   id,
   name,
   activityState: 'active',
+  topicId: null,
   live: {
     number: 1,
     trigger: {
@@ -445,6 +446,7 @@ const RECORDED_EVENT = {
   tag: null,
   customField: null,
   automation: null,
+  topic: null,
   broadcast: null,
   action: 'signed_up',
   occurredAt: '2026-01-02T00:00:00Z',

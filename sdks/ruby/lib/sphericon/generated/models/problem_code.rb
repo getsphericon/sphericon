@@ -44,7 +44,8 @@ module Sphericon
         Unverified_from: "unverified_from",
         Confirmation_email_required: "confirmation_email_required",
         Unsubscribe_not_liftable: "unsubscribe_not_liftable",
-        Image_storage_not_configured: "image_storage_not_configured"
+        Image_storage_not_configured: "image_storage_not_configured",
+        Topic_fixed: "topic_fixed"
       }.freeze
     end
   end

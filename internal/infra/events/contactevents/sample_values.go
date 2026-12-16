@@ -7,4 +7,5 @@ const (
 	sampleAutomation  = 3001
 	sampleIntegration = 4001
 	sampleMessageID   = 5001
+	sampleTopic       = 6001
 )

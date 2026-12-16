@@ -162,7 +162,8 @@ export const ProblemCode = {
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
   UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
-  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
+  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
+  TOPIC_FIXED: 'topic_fixed'
 } as const;
 
 /**

@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -38,8 +39,8 @@ type BroadcastReference struct {
 // Entry is an Event of the log with what its row names. EmailSubject is the subject its email's
 // Outbound message kept, nil for an Event about no email or a message that kept none. Tag and
 // CustomField are the Tag or the Custom field a change recorded, by the name or the key the Event
-// kept when the record is gone; Automation and Broadcast are those the Event is about while the
-// Workspace has them. Each is nil on an Event that names none.
+// kept when the record is gone; Automation, Broadcast and Topic are those the Event is about while
+// the Workspace has them. Each is nil on an Event that names none.
 type Entry struct {
 	Event        *ent.Event
 	EmailSubject *string
@@ -47,6 +48,7 @@ type Entry struct {
 	CustomField  *Reference
 	Automation   *Reference
 	Broadcast    *BroadcastReference
+	Topic        *Reference
 }
 
 // UseCase lists the Event log. Every call receives the Workspace-scoped client (ADR 0017) built
@@ -57,6 +59,7 @@ type UseCase struct {
 	contacts    *contacts.Module
 	automations *automations.Module
 	broadcasts  *broadcasts.Module
+	topics      *topics.Module
 }
 
 // Modules are the owners of what an Event names, which the Event log reads.
@@ -66,11 +69,12 @@ type Modules struct {
 	Contacts    *contacts.Module
 	Automations *automations.Module
 	Broadcasts  *broadcasts.Module
+	Topics      *topics.Module
 }
 
 // New builds the Event log use case over the owners of what an Event names.
 func New(m Modules) *UseCase {
-	return &UseCase{outbound: m.Outbound, tags: m.Tags, contacts: m.Contacts, automations: m.Automations, broadcasts: m.Broadcasts}
+	return &UseCase{outbound: m.Outbound, tags: m.Tags, contacts: m.Contacts, automations: m.Automations, broadcasts: m.Broadcasts, topics: m.Topics}
 }
 
 // List returns one page of the Workspace's Events matching f, newest first (eventlogpage.ListLog), each
@@ -94,6 +98,7 @@ type names struct {
 	fields      map[string]*ent.CustomField
 	automations map[int64]*ent.Automation
 	broadcasts  map[int64]*ent.Broadcast
+	topics      map[int64]*ent.Topic
 }
 
 // named reads what the Events name, one read per owner.
@@ -101,6 +106,7 @@ func (u *UseCase) named(ctx context.Context, s *ent.Scoped, evs []*ent.Event) (n
 	var (
 		tagNames, fieldKeys         []string
 		automationIDs, broadcastIDs []int64
+		topicIDs                    []int64
 	)
 	for _, e := range evs {
 		if name, ok := events.TagNameOf(e); ok {
@@ -114,6 +120,9 @@ func (u *UseCase) named(ctx context.Context, s *ent.Scoped, evs []*ent.Event) (n
 		}
 		if e.BroadcastID != nil {
 			broadcastIDs = append(broadcastIDs, *e.BroadcastID)
+		}
+		if id, ok := events.TopicOf(e); ok {
+			topicIDs = append(topicIDs, id)
 		}
 	}
 	var (
@@ -133,6 +142,9 @@ func (u *UseCase) named(ctx context.Context, s *ent.Scoped, evs []*ent.Event) (n
 		return names{}, err
 	}
 	if n.broadcasts, err = u.broadcasts.ByIDs(ctx, s, broadcastIDs); err != nil {
+		return names{}, err
+	}
+	if n.topics, err = u.topics.ByIDs(ctx, s, topicIDs); err != nil {
 		return names{}, err
 	}
 	return n, nil
@@ -166,6 +178,11 @@ func (n names) entry(e *ent.Event) Entry {
 	if e.BroadcastID != nil {
 		if b, found := n.broadcasts[*e.BroadcastID]; found {
 			entry.Broadcast = &BroadcastReference{ID: b.ID, Name: b.Name, Channel: b.Channel}
+		}
+	}
+	if id, ok := events.TopicOf(e); ok {
+		if t, found := n.topics[id]; found {
+			entry.Topic = &Reference{ID: &t.ID, Name: t.Name}
 		}
 	}
 	return entry

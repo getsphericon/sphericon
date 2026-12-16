@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -45,6 +46,8 @@ func IfChanged(m Mutation) (reread func(context.Context) (Value, error), ok bool
 	case *IntegrationMutation:
 		return m.ifChanged()
 	case *SegmentMutation:
+		return m.ifChanged()
+	case *TopicMutation:
 		return m.ifChanged()
 	case *WebhookEndpointMutation:
 		return m.ifChanged()
@@ -152,6 +155,7 @@ func (m *BroadcastMutation) ifChanged() (func(context.Context) (Value, error), b
 		case "workspace":
 		case "segment":
 		case "integration":
+		case "topic":
 		case "bounces_accepter":
 		default:
 			return nil, false
@@ -337,6 +341,37 @@ func (m *SegmentMutation) ifChanged() (func(context.Context) (Value, error), boo
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().Segment.Query().Where(segment.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return row, nil
+	}, true
+}
+
+// ifChanged conditions m on changing the Topic it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *TopicMutation) ifChanged() (func(context.Context) (Value, error), bool) {
+	id, ok := m.ID()
+	if !ok || !m.Op().Is(OpUpdateOne) {
+		return nil, false
+	}
+	// An edge that carries a column of the row is compared as that column.
+	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
+		switch e {
+		case "workspace":
+		default:
+			return nil, false
+		}
+	}
+	noise := []string{topic.FieldUpdatedAt, topic.FieldRevision}
+	differ, ok := differs(m, noise)
+	if !ok {
+		return nil, false
+	}
+	preds := slices.Clone(m.Predicates())
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().Topic.Query().Where(topic.ID(id)).Where(preds...).Only(ctx)
 		if err != nil {
 			return nil, err
 		}

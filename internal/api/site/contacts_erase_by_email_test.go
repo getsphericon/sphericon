@@ -43,6 +43,7 @@ func TestSiteContactsEraseByEmailErasesTheContact(t *testing.T) {
 			Channel:        siteapi.ChannelStateChannelEmail,
 			SendingSource:  siteapi.SendingSource{Kind: siteapi.SendingSourceKindBroadcasts},
 			AutomationName: siteapi.NilString{Null: true},
+			TopicName:      siteapi.NilString{Null: true},
 			Via:            siteapi.NilOptOutVia{Null: true},
 			OptedOutAt:     siteapi.Timestamp(time.Date(2026, time.February, 4, 0, 0, 0, 0, time.UTC)),
 		}},

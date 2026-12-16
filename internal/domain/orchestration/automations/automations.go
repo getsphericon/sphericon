@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
@@ -324,6 +325,10 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 		}
 	case automationstep.Notify:
 		// Its Members and text are checked against the Workspace (checkEffects).
+	case automationstep.OptOut:
+		if err := validateOptOut(st, s); err != nil {
+			return err
+		}
 	case automationstep.End:
 	case automationstep.Branch:
 		if err := validateBranch(st, s); err != nil {
@@ -573,6 +578,8 @@ type Module struct {
 	// tags and people read the Tag and Custom field catalogues an Event filter names (checkNamed).
 	tags   *tags.Module
 	people *contacts.Module
+	// topics reads the Topic an Automation is given (checkAssignable).
+	topics *topics.Module
 	// notify checks a Notify step's Members and text and whether the Instance can mail it (checkEffects).
 	notify *notifies.Module
 	// conditions checks a Branch path's Condition (checkBranches).
@@ -600,7 +607,7 @@ type Module struct {
 // is the Instance clock.
 func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, hosts *knownhosts.Module, revenues *orders.Revenues, now func() time.Time) *Module {
 	m := &Module{cipher: cipher, bus: bus, kits: brandkits.New(), out: out, clicks: clicks, rules: enrollers, people: people, notify: notify, now: now,
-		revenues: revenues, tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
+		revenues: revenues, tags: tags.New(), topics: topics.New(now), conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: hosts}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
@@ -1070,6 +1077,8 @@ func sameMatcher(a, b eventmatcher.Matcher) bool {
 // separate, send-class operation (ADR 0065).
 type CreateInput struct {
 	Name string
+	// TopicID is the Topic the Automation belongs to (ADR 0276), nil for none.
+	TopicID *int64
 	// Trigger is what enrolls a Contact: an Event matcher (ADR 0133) or a date (ADR 0126).
 	Trigger Trigger
 	// Entry is an Event Trigger's Entry policy; its zero value is the defaults, and a date Trigger
@@ -1090,6 +1099,9 @@ type UpdateInput struct {
 	// (ADR 0205).
 	Revision *int64
 	Name     *string
+	// Topic is the Topic the Automation belongs to (ADR 0276): outside the versions, so it is written
+	// at once; a clear removes it. It is fixed once the Automation has sent (ErrTopicFixed).
+	Topic patch.Field[int64]
 	// Trigger replaces the Trigger, its filter with it; nil leaves it alone.
 	Trigger Trigger
 	// Entry replaces the Trigger's Entry policy, which a request writes with the Trigger; nil
@@ -1144,7 +1156,12 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 		}
 	}
 	owner := func(ctx context.Context, ts *ent.Scoped) (int64, error) {
-		a, err := ts.Automation().Create().SetName(in.Name).SetActivityState(automation.ActivityStateInactive).Save(ctx)
+		if in.TopicID != nil {
+			if err := m.checkAssignable(ctx, ts, *in.TopicID); err != nil {
+				return 0, err
+			}
+		}
+		a, err := ts.Automation().Create().SetName(in.Name).SetNillableTopicID(in.TopicID).SetActivityState(automation.ActivityStateInactive).Save(ctx)
 		if err != nil {
 			return 0, err
 		}
@@ -1184,7 +1201,10 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		}
 		e.steps = &identified
 	}
-	return m.life.Edit(ctx, s, id, versioneddefinition.EditInput[edit]{Revision: in.Revision, Name: in.Name, Edit: e})
+	return m.life.Edit(ctx, s, id, versioneddefinition.EditInput[edit]{
+		Revision: in.Revision, Name: in.Name, Edit: e,
+		Within: func(ctx context.Context, l *ent.WorkspaceLocked) error { return m.writeTopic(ctx, l, id, in.Topic) },
+	})
 }
 
 // edit is a change of an Automation's definition; nil fields keep the base's. The steps carry their
@@ -1584,6 +1604,9 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 // unknown path exactly when its Conditions can be unknown (checkUnknownPaths).
 func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, version *ent.AutomationVersion) error {
 	ts := l.Scope()
+	if err := v.m.refuseOfArchivedTopic(ctx, ts, version.AutomationID); err != nil {
+		return err
+	}
 	if err := validateEvents(definitionOf(version)); err != nil {
 		return err
 	}

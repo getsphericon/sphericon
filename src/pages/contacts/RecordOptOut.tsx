@@ -9,6 +9,7 @@ import { headerControl } from '../../components/headerControl.ts'
 import {
   siteAutomationsListOptions,
   siteContactOptOutsCreateMutation,
+  siteTopicsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ChannelConsent,
@@ -16,7 +17,7 @@ import type {
   SendingSourceInput,
   StandingOptOut,
 } from '../../generated/site/types.gen.ts'
-import { zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
+import { zSiteAutomationsListQuery, zSiteTopicsListQuery } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
@@ -33,7 +34,8 @@ const banIcon = <IconBan size={14} aria-hidden />
 // RecordOptOut records, from a Channel section's header, an opt-out the person made by another
 // route (a call, a reply), after a confirmation that says only the person can undo it (ADR 0121):
 // nothing here lifts one. On email it offers a scope: all Broadcasts, everything, or one of the
-// Workspace's unarchived Automations that send email, those the list keeps with `sendsEmail`; a
+// Workspace's unarchived Automations that send email, those the list keeps with `sendsEmail`, or
+// one of its kept Topics; a
 // scope already left is not offered. SMS and Telegram take an opt-out of everything alone. The
 // control is given its section's entry of the Contact's consent read and is absent while the
 // Contact has no Destination on the Channel now (an entry of history only) or has opted out of
@@ -108,6 +110,17 @@ function EmailScopes({
     }),
     enabled: opened,
   })
+  // Every kept Topic of the Workspace: an archived one is no longer offered, though the API takes it.
+  const topics = useQuery({
+    ...siteTopicsListOptions({
+      path: { workspaceId },
+      query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
+    }),
+    enabled: opened,
+  })
+  const offeredTopics = (topics.data?.items ?? []).filter(
+    (topic) => !stands(optOuts, { kind: 'topic', topicId: topic.id }),
+  )
   const offered = (automations.data?.items ?? []).filter(
     (a) => !stands(optOuts, { kind: 'automation', automationId: a.id }),
   )
@@ -147,6 +160,25 @@ function EmailScopes({
           >
             {t(($) => $.contacts.sendingSourceEverything)}
           </Menu.Item>
+          {offeredTopics.length > 0 ? (
+            <>
+              <Menu.Divider />
+              <Menu.Label>{t(($) => $.contacts.optOutTopics)}</Menu.Label>
+            </>
+          ) : null}
+          {offeredTopics.map((topic) => (
+            <Menu.Item
+              key={topic.id}
+              onClick={() =>
+                onPick(
+                  { kind: 'topic', topicId: topic.id },
+                  t(($) => $.contacts.optOutConfirmTopic, { name: topic.name }),
+                )
+              }
+            >
+              {topic.name}
+            </Menu.Item>
+          ))}
           {offered.length > 0 ? (
             <>
               <Menu.Divider />
@@ -176,6 +208,8 @@ function EmailScopes({
 function stands(optOuts: StandingOptOut[], source: SendingSourceInput): boolean {
   return optOuts.some(
     (o) =>
-      o.sendingSource.kind === source.kind && o.sendingSource.automationId === source.automationId,
+      o.sendingSource.kind === source.kind &&
+      o.sendingSource.automationId === source.automationId &&
+      o.sendingSource.topicId === source.topicId,
   )
 }

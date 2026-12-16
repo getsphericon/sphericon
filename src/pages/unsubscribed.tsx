@@ -12,7 +12,7 @@ import { Route as unsubscribedRoute } from '../routes/unsubscribed.tsx'
 // nothing here constructs a tracking path.
 export function UnsubscribedPage() {
   const { t } = useTranslation()
-  const { all, channel } = unsubscribedRoute.useSearch()
+  const { all, channel, topic } = unsubscribedRoute.useSearch()
   const copy = useUnsubscribeCopy(channel)
 
   return (
@@ -21,7 +21,7 @@ export function UnsubscribedPage() {
         <Stack align="center" gap="sm">
           <PageHeader title={t(($) => $.unsubscribed.title)} />
           <Text c="dimmed" ta="center">
-            {copy.done}
+            {topic ? t(($) => $.unsubscribed.bodyTopic, { topic }) : copy.done}
           </Text>
           {all ? (
             <Anchor href={all} size="sm" mt="md">

@@ -36,6 +36,7 @@ use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
 use Sphericon\Generated\Suppressions\SuppressionsRequestBuilder;
 use Sphericon\Generated\Tags\TagsRequestBuilder;
 use Sphericon\Generated\Templates\TemplatesRequestBuilder;
+use Sphericon\Generated\Topics\TopicsRequestBuilder;
 use Sphericon\Generated\TrackingDomains\TrackingDomainsRequestBuilder;
 use Sphericon\Generated\Unsubscribes\UnsubscribesRequestBuilder;
 use Sphericon\Generated\Webhooks\WebhooksRequestBuilder;
@@ -198,6 +199,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function templates(): TemplatesRequestBuilder {
         return new TemplatesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The topics property
+    */
+    public function topics(): TopicsRequestBuilder {
+        return new TopicsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

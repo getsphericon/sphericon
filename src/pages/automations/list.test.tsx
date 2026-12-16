@@ -51,6 +51,7 @@ const WELCOME: SiteAutomationResource = {
   id: testId(1),
   name: 'Welcome flow',
   activityState: 'active',
+  topicId: null,
   live: {
     number: 1,
     trigger: {

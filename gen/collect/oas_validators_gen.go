@@ -714,6 +714,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "image_storage_not_configured":
 		return nil
+	case "topic_fixed":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

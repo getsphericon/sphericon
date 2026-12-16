@@ -54,6 +54,12 @@ model SiteEventResource {
   automation: SiteEventReference | null;
 
   /**
+   * The Topic an email opt-out or return is of, by the name the Workspace gives it now, archived or
+   * not (ADR 0276); null for any other event, and for a Topic the Workspace has no record of.
+   */
+  topic: SiteEventReference | null;
+
+  /**
    * The Broadcast whose message the event is about, while the Workspace has it, archived or not;
    * null otherwise.
    */
