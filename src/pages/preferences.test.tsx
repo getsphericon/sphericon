@@ -10,7 +10,11 @@ import {
   handleSitePublicPreferencesRequestFreshLink,
   handleSitePublicPreferencesReturnToSource,
 } from '../generated/site/msw.gen.ts'
-import type { SitePreferencePage, SitePreferenceOptOutInput } from '../generated/site/types.gen.ts'
+import type {
+  SitePreferencePage,
+  SitePreferenceOptOutInput,
+  SitePreferenceSource,
+} from '../generated/site/types.gen.ts'
 import { Route } from '../routes/preferences.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { hex } from '../test/payloads.ts'
@@ -336,7 +340,7 @@ test('an older email link offers confirmation to return from everything', async 
 })
 
 const promotions = { kind: 'topic', topicId: '7' } as const
-const topicPage = (state: 'receiving' | 'opted_out'): SitePreferencePage => ({
+const topicPage = (state: SitePreferenceSource['state']): SitePreferencePage => ({
   ...page,
   firstAction: promotions,
   sources: [
