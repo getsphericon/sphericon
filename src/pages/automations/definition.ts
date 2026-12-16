@@ -992,6 +992,8 @@ const DRAFT_NAMES: Record<NodeKind, DraftNames> = {
   // A Set field's write is under `value`, which is its kind, its literal and its source.
   set_field: { heldUnder: 'value', names: { kind: 'write', value: 'literal', subject: 'source' } },
   notify: {},
+  // A Record opt-out's Sending source is the draft's kind and Automation.
+  record_opt_out: { names: { sendingSource: 'sourceKind' } },
   // An Event Trigger's controls are the draft's own parts, named as the body names them.
   event: {},
   date: { names: { offsetDays: 'days' } },

@@ -309,7 +309,7 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		if err := m.checkSetFields(ctx, s, actions); err != nil {
 			return definition{}, err
 		}
-		if err := requireOptOutSources(ctx, s, actions); err != nil {
+		if err := m.requireOptOutSources(ctx, s, actions); err != nil {
 			return definition{}, err
 		}
 		def.actions = actions
@@ -609,14 +609,14 @@ func checkOptOut(i int, a ruleaction.OptOutMember) error {
 
 // requireOptOutSources refuses a Record opt-out whose Sending source is an Automation the Workspace
 // does not have, naming it (UnknownOptOutAutomation).
-func requireOptOutSources(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
+func (m *Module) requireOptOutSources(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
 	sources := lo.Map(actions, func(a ruleaction.Action, _ int) sendingsource.Source {
 		if a.Type != ruleaction.RecordOptOut {
 			return sendingsource.Source{}
 		}
 		return a.SendingSource
 	})
-	i, id, err := UnknownOptOutAutomation(ctx, s, sources)
+	i, id, err := m.UnknownOptOutAutomation(ctx, s, sources)
 	if err != nil || i < 0 {
 		return err
 	}
@@ -627,7 +627,7 @@ func requireOptOutSources(ctx context.Context, s *ent.Scoped, actions []ruleacti
 // does not have: its index and the Automation's id, -1 when there is none. One archived is still a
 // source to leave, as the API's create of an Unsubscribe has it. It is the one check of a Record
 // opt-out's source against the Workspace, a Rule's Action and an Automation's Step alike.
-func UnknownOptOutAutomation(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (index int, id int64, err error) {
+func (m *Module) UnknownOptOutAutomation(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (index int, id int64, err error) {
 	named := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) {
 		return src.AutomationID()
 	})

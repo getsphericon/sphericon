@@ -62,8 +62,8 @@ func validateOptOut(st *automationstep.Step, s automationstep.OptOut) error {
 }
 
 // checkOptOutSources refuses a Record opt-out whose Sending source is an Automation the Workspace
-// does not have, by the one check a Rule's Action has (rules.UnknownOptOutAutomation).
-func checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
+// does not have, by the one check a Rule's Action has (rules.Module.UnknownOptOutAutomation).
+func (m *Module) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	var sources []sendingsource.Source
 	var places []*automationstep.Step
 	for _, st := range automationstep.All(steps) {
@@ -71,7 +71,7 @@ func checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep
 			sources, places = append(sources, p.SendingSource), append(places, st)
 		}
 	}
-	i, id, err := rules.UnknownOptOutAutomation(ctx, s, sources)
+	i, id, err := m.rules.UnknownOptOutAutomation(ctx, s, sources)
 	if err != nil || i < 0 {
 		return err
 	}
@@ -82,7 +82,7 @@ func checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep
 // the one check of it), and a Notify whose Members or text the Notify module refuses, which at
 // Publish (publish true) is also one on an Instance with no System sender.
 func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automationstep.Path, publish bool) error {
-	if err := checkOptOutSources(ctx, s, steps); err != nil {
+	if err := m.checkOptOutSources(ctx, s, steps); err != nil {
 		return err
 	}
 	var keys []string
