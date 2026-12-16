@@ -210,6 +210,6 @@ func TestThePasswordPathIsUnchangedForAUserWithAPassword(t *testing.T) {
 	withoutPassword := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, session, "", `{}`)
 	withPassword := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, session, "", `{"currentPassword":"`+fixtures.PasskeyPatPassword+`"}`)
 
-	assert.Equal(t, http.StatusForbidden, withoutPassword.Code)
+	assert.Equal(t, http.StatusBadRequest, withoutPassword.Code, "a blank password is refused under its field, uncounted")
 	assert.Equal(t, http.StatusOK, withPassword.Code, withPassword.Body.String())
 }

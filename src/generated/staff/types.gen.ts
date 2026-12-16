@@ -338,6 +338,9 @@ export type SoleOwnedWorkspace = {
 
 export type StaffActivationConfirmInput = {
   challenge: string;
+  /**
+   * A current TOTP code from the authenticator app being enrolled
+   */
   code: string;
 };
 
@@ -809,7 +812,8 @@ export type StaffLicenseFeature = typeof StaffLicenseFeature[keyof typeof StaffL
 
 /**
  * Sign in with an email and password. The email is a plain string: a malformed
- * address must answer like an unknown one.
+ * address must answer like an unknown one. A blank email or password is refused (400) before
+ * the account's login throttle is consulted: it is never an account's, so it costs no attempt.
  */
 export type StaffLoginInput = {
   email: string;

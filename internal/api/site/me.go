@@ -33,7 +33,7 @@ func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdate
 		ClearTimezone:       req.Timezone.IsNull(),
 		RegionalFormat:      (*string)(req.RegionalFormat.Ptr()),
 		ClearRegionalFormat: req.RegionalFormat.IsNull(),
-		NewPassword:         req.NewPassword.Or(""),
+		NewPassword:         req.NewPassword.Ptr(),
 		CurrentPassword:     req.CurrentPassword.Or(""),
 	}
 	changed, err := h.Users.ChangeProfile(ctx, u, change)

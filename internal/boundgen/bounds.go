@@ -37,6 +37,7 @@ const (
 	sesRegionName        = "SesRegion"
 	twilioAccountSidName = "TwilioAccountSid"
 	twilioFromName       = "TwilioFrom"
+	secondFactorCode     = "code"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -620,6 +621,19 @@ var TransportOnly = []TransportBound{
 	{Spec: telemetry, Schema: telemetryReport, Property: "os", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "postgresMajor", Doc: telemetryDoc},
 	{Spec: telemetry, Schema: telemetryReport, Property: "schemaVersion", Doc: telemetryDoc},
+	{Spec: site, Schema: "SiteLoginInput", Property: email, Doc: signInBlankDoc},
+	{Spec: site, Schema: "SiteLoginInput", Property: "password", Doc: signInBlankDoc},
+	{Spec: site, Schema: "SiteLoginSecondFactorInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: site, Schema: "SiteSecondFactorConfirmInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: site, Schema: "SiteSecondFactorDisableInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: staff, Schema: "StaffActivationConfirmInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: staff, Schema: "StaffLoginInput", Property: email, Doc: signInBlankDoc},
+	{Spec: staff, Schema: "StaffLoginInput", Property: "password", Doc: signInBlankDoc},
+	{Spec: staff, Schema: "StaffReconfirmTOTPInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: staff, Schema: "StaffSecondFactorInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: staff, Schema: "StaffChangePasswordInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: staff, Schema: "StaffReplaceAuthenticatorInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: staff, Schema: "StaffReplaceAuthenticatorInput", Property: "newCode", Doc: signInBlankDoc},
 }
 
 // apiKeySidDoc is why only the transport checks that a Twilio API key's SID is not empty: the
@@ -631,3 +645,8 @@ const apiKeySidDoc = "is the API key SID of a twilioApiKey config, which the mod
 // the report and never receives one, and the report's tests hold what it sends to the published
 // schema (internal/telemetryschema).
 const telemetryDoc = "is a field of the Telemetry report, which the Instance sends and never receives."
+
+// signInBlankDoc is why only the transport checks the address, password or code that a sign-in or a
+// Second factor step is sent: the step stores none of them, and a blank one is never an account's,
+// so the contract refuses it before the step checks it or a login throttle counts it.
+const signInBlankDoc = "is what a sign-in or a Second factor step is sent, never stored; a blank one is refused before it is checked or counted."

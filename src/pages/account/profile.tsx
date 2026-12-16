@@ -19,6 +19,7 @@ import {
   siteUserUpdateMeMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
+import { zSiteEmailChangeInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { resolveLocale } from '../../i18n.ts'
@@ -163,6 +164,7 @@ function EmailForm({ onClose }: { onClose: () => void }) {
   const form = useAppForm({
     defaultValues: { newEmail: '', currentPassword: '' },
     validators: {
+      onDynamic: zSiteEmailChangeInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },

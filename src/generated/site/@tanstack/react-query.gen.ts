@@ -813,8 +813,9 @@ export const siteIdentitiesLinkMutationKey = (options?: Partial<Options<SiteIden
  * adds the provider's subject to that User whatever email the provider reports; the owner
  * is then mailed a notice with a link that undoes it. The browser is sent on to
  * `redirectUrl`; the callback lands on the account security page, with the `error` code
- * of a refusal (see SiteSigninError). 403 on a wrong or missing proof (a wrong password
- * feeds the Login throttle: 429 while its delay runs), 404 for a provider that is not
+ * of a refusal (see SiteSigninError). 400 on a blank password of a User who has one, 403 on
+ * a wrong password (it feeds the Login throttle: 429 while its delay runs) or, for a User with
+ * none, no fresh proof, 404 for a provider that is not
  * configured.
  */
 export const siteIdentitiesLinkMutation = (options?: Partial<Options<SiteIdentitiesLinkData>>): UseMutationOptions<SiteIdentitiesLinkResponse, SiteIdentitiesLinkError, Options<SiteIdentitiesLinkData>> => {

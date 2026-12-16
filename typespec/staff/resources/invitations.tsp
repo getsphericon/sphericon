@@ -63,6 +63,9 @@ model StaffActivationStartResult {
 
 model StaffActivationConfirmInput {
   challenge: string;
+
+  /** A current TOTP code from the authenticator app being enrolled */
+  @minLength(1)
   code: string;
 }
 

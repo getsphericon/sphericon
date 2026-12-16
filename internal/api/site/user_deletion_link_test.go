@@ -63,7 +63,7 @@ func TestAProviderOnlyUserWithASecondFactorNeedsTheCodeToo(t *testing.T) {
 	token := requestLink(t, env, pax, fixtures.ProviderOnlyPaxEmail)
 
 	missing := deleteUser(t, pax, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPaxEmail, Token: siteapi.NewOptString(token)})
-	testhelper.SiteRefusal(t, missing, http.StatusForbidden)
+	testhelper.SiteRefusal(t, missing, http.StatusBadRequest)
 	exists := userExists(t, env, fixtures.ProviderOnlyPaxEmail)
 	assert.True(t, exists, "the link alone does not delete")
 

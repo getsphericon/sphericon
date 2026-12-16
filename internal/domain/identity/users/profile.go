@@ -15,7 +15,7 @@ import (
 
 // ProfileChange is what a User asks to change on their own profile. A nil Name keeps the name;
 // a nil Timezone keeps the User time zone (ADR 0068) unless ClearTimezone clears it, and a nil
-// RegionalFormat keeps the Regional format unless ClearRegionalFormat clears it; an empty
+// RegionalFormat keeps the Regional format unless ClearRegionalFormat clears it; a nil
 // NewPassword keeps the password, and then CurrentPassword is not read. The email is the login
 // identity and changes through its own confirmed link, not here.
 type ProfileChange struct {
@@ -25,7 +25,7 @@ type ProfileChange struct {
 	RegionalFormat *string
 	// ClearRegionalFormat clears the Regional format; a RegionalFormat given with it wins.
 	ClearRegionalFormat bool
-	NewPassword         string
+	NewPassword         *string
 	CurrentPassword     string
 }
 
@@ -96,10 +96,6 @@ func (a *Module) ProveIdentity(ctx context.Context, u *ent.User, proof IdentityP
 	return ErrIdentityProofRequired
 }
 
-// ErrCurrentPasswordRequired refuses a new password sent without the current one.
-var ErrCurrentPasswordRequired = validation.RefuseField(fieldname.CurrentPassword, "users: the current password is required",
-	i18n.ErrorsCurrentPasswordRequired)
-
 // ErrNewEmailSame refuses an email change to the address the User already has.
 var ErrNewEmailSame = validation.RefuseField(fieldname.NewEmail, "users: the new email is the current one", i18n.ErrorsNewEmailMustDiffer)
 
@@ -158,17 +154,14 @@ func (a *Module) ChangeProfile(ctx context.Context, u *ent.User, c ProfileChange
 		}
 		w.RegionalFormat = &tag
 	}
-	if c.NewPassword != "" {
-		if err := formLabels.Fields(validation.Password(fieldname.NewPassword, c.NewPassword)); err != nil {
+	if c.NewPassword != nil {
+		if err := formLabels.Fields(validation.Password(fieldname.NewPassword, *c.NewPassword)); err != nil {
 			return ProfileChanged{}, err
-		}
-		if c.CurrentPassword == "" {
-			return ProfileChanged{}, formLabels.Fields(ErrCurrentPasswordRequired)
 		}
 		if err := a.provePassword(ctx, u, c.CurrentPassword); err != nil {
 			return ProfileChanged{}, err
 		}
-		h, err := a.passwords.Hash(c.NewPassword)
+		h, err := a.passwords.Hash(*c.NewPassword)
 		if err != nil {
 			return ProfileChanged{}, err
 		}

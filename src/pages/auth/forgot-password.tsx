@@ -9,6 +9,7 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthForgotPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zSiteForgotPasswordInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useBotCheck } from '../../hooks/useBotCheck.tsx'
 import { Route as checkEmailRoute } from '../../routes/forgot-password_/check-email.tsx'
@@ -33,6 +34,7 @@ export function ForgotPasswordPage() {
   })
   const form = useAppForm({
     defaultValues: { email: '' },
+    validators: { onDynamic: zSiteForgotPasswordInput.pick({ email: true }) },
     onSubmit: ({ value }) =>
       mutation.mutate({
         body: {

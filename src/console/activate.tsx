@@ -22,6 +22,7 @@ import type {
   StaffActivationStartInput,
   StaffActivationStartResult,
 } from '../generated/staff/types.gen.ts'
+import { zStaffActivationConfirmInput } from '../generated/staff/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 import { Route as consoleActivationRoute } from '../routes/console/activate.tsx'
@@ -38,6 +39,7 @@ function ActivateTOTP({
   const form = useAppForm({
     defaultValues: { code: '' },
     validators: {
+      onDynamic: zStaffActivationConfirmInput.pick({ code: true }),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value.code)),
     },

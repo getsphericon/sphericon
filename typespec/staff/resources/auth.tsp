@@ -20,9 +20,13 @@ model StaffMeResource extends StaffResource {
 }
 
 /** Sign in with an email and password. The email is a plain string: a malformed
- * address must answer like an unknown one. */
+ * address must answer like an unknown one. A blank email or password is refused (400) before
+ * the account's login throttle is consulted: it is never an account's, so it costs no attempt. */
 model StaffLoginInput {
+  @minLength(1)
   email: string;
+
+  @minLength(1)
   password: string;
 }
 
@@ -62,11 +66,13 @@ model StaffSecondFactorInput {
   challenge: string;
 
   /** A current TOTP code from the authenticator app */
+  @minLength(1)
   code: string;
 }
 
 /** A current TOTP code from the Staff member's authenticator app. */
 model StaffReconfirmTOTPInput {
+  @minLength(1)
   code: string;
 }
 
@@ -138,6 +144,7 @@ model StaffChangePasswordInput {
   newPassword: string;
 
   /** A fresh code from the current authenticator app */
+  @minLength(1)
   code: string;
 }
 
@@ -153,9 +160,11 @@ model StaffReplaceAuthenticatorInput {
   currentPassword: string;
 
   /** A fresh code from the current authenticator app */
+  @minLength(1)
   code: string;
 
   /** A code from the replacement authenticator app */
+  @minLength(1)
   newCode: string;
 }
 

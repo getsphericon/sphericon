@@ -112,7 +112,7 @@ func TestANewPasswordOutsideTheRuleIsRefusedBeforeAnyProof(t *testing.T) {
 	r := newThrottledProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john,
-		users.ProfileChange{NewPassword: "short", CurrentPassword: fixtures.OwnerJohnPassword})
+		users.ProfileChange{NewPassword: new("short"), CurrentPassword: fixtures.OwnerJohnPassword})
 
 	refused := slices.Sorted(maps.Keys(refusedFields(t, err)))
 	assert.Equal(t, []string{"newPassword"}, refused)
@@ -123,7 +123,7 @@ func TestANewPasswordOutsideTheRuleIsRefusedBeforeAnyProof(t *testing.T) {
 func TestANewPasswordNeedsTheCurrentOne(t *testing.T) {
 	r := newProfileRig(t)
 
-	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{NewPassword: "newsecret123"})
+	_, err := r.acc.ChangeProfile(t.Context(), r.john, users.ProfileChange{NewPassword: new("newsecret123")})
 
 	fields := refusedFields(t, err)
 	assert.Equal(t, map[string][]string{"currentPassword": {i18n.T(i18n.ErrorsCurrentPasswordRequired, nil)}}, fields)
@@ -135,7 +135,7 @@ func TestAWrongCurrentPasswordRefusesTheChangeAndKeepsTheName(t *testing.T) {
 	r := newProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john,
-		users.ProfileChange{Name: new("Mallory"), NewPassword: "newsecret123", CurrentPassword: "wrong"})
+		users.ProfileChange{Name: new("Mallory"), NewPassword: new("newsecret123"), CurrentPassword: "wrong"})
 
 	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
 	stored := r.stored(t)
@@ -149,7 +149,7 @@ func TestAThrottledProofRefusesEvenTheRightPassword(t *testing.T) {
 	r := newThrottledProfileRig(t)
 
 	_, err := r.acc.ChangeProfile(t.Context(), r.john,
-		users.ProfileChange{NewPassword: "newsecret123", CurrentPassword: fixtures.OwnerJohnPassword})
+		users.ProfileChange{NewPassword: new("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
 
 	throttled(t, err)
 	stored := r.stored(t)
@@ -161,7 +161,7 @@ func TestAProvenPasswordChangeEndsEverySession(t *testing.T) {
 	r := newProfileRig(t)
 
 	changed, err := r.acc.ChangeProfile(t.Context(), r.john,
-		users.ProfileChange{NewPassword: "newsecret123", CurrentPassword: fixtures.OwnerJohnPassword})
+		users.ProfileChange{NewPassword: new("newsecret123"), CurrentPassword: fixtures.OwnerJohnPassword})
 
 	require.NoError(t, err)
 	assert.True(t, changed.PasswordChanged)

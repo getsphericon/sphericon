@@ -89,6 +89,26 @@ func TestDeleteRefusesAWrongCode(t *testing.T) {
 	require.NoError(t, err, "the User is not deleted")
 }
 
+// A blank code of a User with a Second factor is refused under its field and costs no attempt: the
+// budget is whole, so the right code then deletes the User.
+func TestDeleteRefusesABlankCodeAndDoesNotCountIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	deletion := testhelper.Module[*userdeletion.UseCase](env)
+	blank := samRequest()
+	blank.Code = ""
+
+	for range 3 {
+		err := deletion.Delete(ctx, blank)
+		require.ErrorIs(t, err, secondfactors.ErrInvalidCode)
+	}
+	err := deletion.Delete(ctx, samRequest())
+
+	require.NoError(t, err, "blank codes leave the budget whole")
+	_, err = env.DB.User.Get(ctx, fixtures.SecondFactorSamID)
+	assert.True(t, ent.IsNotFound(err))
+}
+
 // Two co-Owners deleting themselves at the same moment serialize on the Workspace's Owner
 // rows (ADR 0050): both wait behind a transaction that holds those rows, and once it lets go
 // the first deletion goes through and the second, reading its outcome, is refused as the last Owner.

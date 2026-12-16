@@ -4,12 +4,14 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -48,6 +50,19 @@ func TestProvingAnAccountWithoutAPasswordIsWrongAndCounted(t *testing.T) {
 	err = r.proveErr(t, address, "", "anything")
 	require.ErrorIs(t, err, login.ErrPasswordIncorrect)
 	waitOf(t, r.proveErr(t, address, "", "anything"))
+}
+
+func TestProvingABlankPasswordIsRefusedAndNotCounted(t *testing.T) {
+	r := newRig(t)
+	hash := hashOf(t, fixtures.OwnerJohnPassword)
+	for range 3 {
+		fields, ok := errors.AsType[*validation.FieldsError](r.proveErr(t, fixtures.OwnerJohnEmail, hash, ""))
+		require.True(t, ok)
+		names := lo.Map(fields.Fields, func(f validation.FieldRefusal, _ int) string { return f.Name })
+		assert.Equal(t, []string{"currentPassword"}, names)
+	}
+	err := r.module.ProvePassword(t.Context(), login.ProvePasswordInput{Address: fixtures.OwnerJohnEmail, PasswordHash: hash, Password: fixtures.OwnerJohnPassword})
+	require.NoError(t, err, "blank passwords leave the budget whole")
 }
 
 func hashOf(t *testing.T, password string) string {

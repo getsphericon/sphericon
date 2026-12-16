@@ -60604,7 +60604,8 @@ func (s *SiteLiveEventsListOK) SetTotalPages(val int32) {
 }
 
 // Sign in with an email and password. The email is a plain string: a malformed address must answer
-// like an unknown one.
+// like an unknown one. A blank email or password is refused (400) before the account's login throttle
+// is consulted: it is never an account's, so it costs no attempt.
 // Ref: #/components/schemas/SiteLoginInput
 type SiteLoginInput struct {
 	Email    string `json:"email"`
@@ -76036,7 +76037,7 @@ type SiteUpdateMeInput struct {
 	RegionalFormat OptNilRegionalFormat `json:"regionalFormat"`
 	// Current password — required when changing the password.
 	CurrentPassword OptString `json:"currentPassword"`
-	// New password.
+	// New password; absent keeps the current one, and a blank one is refused (400).
 	NewPassword OptString `json:"newPassword"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`

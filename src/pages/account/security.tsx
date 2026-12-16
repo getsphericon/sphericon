@@ -23,8 +23,13 @@ import type {
   SiteSecondFactorEnrollment,
   SiteSecondFactorStartInput,
 } from '../../generated/site/types.gen.ts'
+import {
+  zSiteSecondFactorConfirmInput,
+  zSiteSecondFactorDisableInput,
+} from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
+import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
 import { Passkeys } from './Passkeys.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
@@ -58,8 +63,8 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 
 // useRecoveryCodes runs the two mutations that issue Recovery codes, Confirm enrollment and
 // Regenerate, and keeps the fresh set in the section's state, not in the modal's forms: a modal
-// closed while its mutation is pending must not lose a set the server never returns again, and a
-// refusal of theirs is a toast.
+// closed while its mutation is pending must not lose a set the server never returns again. A
+// refusal of theirs is a toast, but one of Regenerate's password, which its form shows.
 function useRecoveryCodes() {
   const { t } = useTranslation()
   const [codes, setCodes] = useState<string[] | null>(null)
@@ -74,6 +79,7 @@ function useRecoveryCodes() {
   const regenerate = useResourceMutation({
     mutation: siteSecondFactorRegenerateRecoveryCodesMutation(),
     errorTitle: t(($) => $.security.regenerateErrorTitle),
+    handleError: (error) => getProblemFieldErrors(error)?.currentPassword !== undefined,
     onDone: (data) => setCodes(data.codes),
   })
   return { codes, dismiss: () => setCodes(null), confirm, regenerate }
@@ -101,6 +107,7 @@ function Enrollment({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { code: '' },
+    validators: { onDynamic: zSiteSecondFactorConfirmInput.pick({ code: true }) },
     onSubmit: ({ value }) =>
       confirm.mutate({ body: { ...proof, ...value, enrollmentId: enrollment.enrollmentId } }),
   })
@@ -205,7 +212,10 @@ function Regenerate({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
-    onSubmit: ({ value }) => regenerate.mutate({ body: value }),
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, regenerate.mutateAsync({ body: value })),
+    },
   })
 
   return (
@@ -231,6 +241,11 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '' },
     validators: {
+      // The form holds the password blank for a User who has none, as the server reads it:
+      // `required()` types the contract's optional field as the form holds it and adds no check.
+      onDynamic: zSiteSecondFactorDisableInput
+        .pick({ currentPassword: true, code: true })
+        .required(),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },

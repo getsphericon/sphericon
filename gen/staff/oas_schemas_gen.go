@@ -1914,7 +1914,8 @@ func (s *SoleOwnedWorkspace) SetName(val string) {
 // Ref: #/components/schemas/StaffActivationConfirmInput
 type StaffActivationConfirmInput struct {
 	Challenge string `json:"challenge"`
-	Code      string `json:"code"`
+	// A current TOTP code from the authenticator app being enrolled.
+	Code string `json:"code"`
 }
 
 // GetChallenge returns the value of Challenge.
@@ -3398,7 +3399,8 @@ func (s *StaffLicenseFeature) UnmarshalText(data []byte) error {
 }
 
 // Sign in with an email and password. The email is a plain string: a malformed address must answer
-// like an unknown one.
+// like an unknown one. A blank email or password is refused (400) before the account's login throttle
+// is consulted: it is never an account's, so it costs no attempt.
 // Ref: #/components/schemas/StaffLoginInput
 type StaffLoginInput struct {
 	Email    string `json:"email"`

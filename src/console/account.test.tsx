@@ -59,6 +59,35 @@ test('Staff account settings open directly and confirm a replacement authenticat
   ])
 })
 
+test('a replacement with blank authenticator codes sends nothing', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleStaffMeGet(signedIn),
+    handleStaffInstanceGetLicense({ body: staffLicense() }),
+    handleStaffMeStartAuthenticatorReplacement({
+      body: {
+        challenge: 'staff-replacement',
+        enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
+      },
+    }),
+    handleStaffMeReplaceAuthenticator(recording(bodies)),
+  )
+  const { screen } = await renderApp('/console/account')
+
+  await screen.getByRole('button', { name: 'Replace authenticator' }).click()
+  await screen.getByRole('button', { name: 'Generate setup key' }).click()
+  await screen.getByLabelText(/^Current password/).fill('staff password')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^Current authenticator code/))
+    .toHaveAttribute('aria-invalid', 'true')
+  await expect
+    .element(screen.getByLabelText(/^New authenticator code/))
+    .toHaveAttribute('aria-invalid', 'true')
+  expect(bodies).toEqual([])
+})
+
 test('a Staff session that ended during a write leads to the login', async () => {
   let session = signedIn
   worker.use(

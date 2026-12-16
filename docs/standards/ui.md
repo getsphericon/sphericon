@@ -256,6 +256,12 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   `onSubmitAsync: async ({ value, formApi }): Promise<Refused> => refusedBy(formApi, save(value))`,
   where `save` is the mutation's `mutateAsync`. The page's `useResourceMutation` still gets the form
   as its `form`, which only decides the toast.
+- **The browser checks nothing.** `SaveForm` is `noValidate`: an input's `required` or
+  `type="email"` stays for a screen reader and the keyboard a phone shows, and the form's schema
+  decides. A blank value that would cost an attempt (a password, a second-factor code) is refused
+  by the contract or the server before any throttle counts it, never only by the page. The page
+  checks a value itself only when the server reads it after a step it cannot undo (a Passkey's
+  name, read once the authenticator has made the key), with that reason next to the check.
 - **Every write of a form is its submit.** A form with more than one (a Broadcast's Save, the review
   of its Send and the Send itself) names the action in the submit's meta, `submit(form, { action })`
   of `useSubmitActions`, which also holds it for the validator, since TanStack Form gives the
