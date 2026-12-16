@@ -360,7 +360,8 @@ func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) 
 }
 
 // armingRules are what refuses a claimed Broadcast that cannot go out as written, in the order
-// Schedule meets them: its Workspace has no postal address for an email's footer, its Send route
+// Schedule meets them: its Workspace has no postal address for an email's footer or no Consent
+// statement where one is required (ADR 0268), its Send route
 // cannot send, its From is on no verified Sending domain (ADR 0233), or its content breaks its
 // Channel's written-length rule. Schedule and Send stop at the first; the review gathers them all
 // (ADR 0272), so one rule decides each refusal and the two cannot drift. The Workspace is read in
@@ -368,6 +369,7 @@ func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) 
 func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) []func() error {
 	return []func() error{
 		func() error { return m.out.RequirePostalAddress(ctx, ts, b.Channel) },
+		func() error { return m.out.RequireConsentStatement(ctx, ts, b.Channel) },
 		func() error { return m.out.RequireSendableRoute(ctx, ts, b.Channel, b.IntegrationID) },
 		func() error { return m.requireVerifiedFrom(ctx, ts, b) },
 		func() error { return checkWritten(b) },

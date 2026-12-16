@@ -5306,6 +5306,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
