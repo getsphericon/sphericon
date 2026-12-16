@@ -178,6 +178,24 @@ func TestARecordOptOutStepIsRefusedForASourceTheChannelDoesNotTake(t *testing.T)
 	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Source{})), automations.ErrInvalidStep, "a source is named")
 	require.ErrorIs(t, create(optOutStep("fax", sendingsource.Everything())), automations.ErrInvalidStep, "the Channel is known")
 	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Automation(999999))), automations.ErrInvalidStep, "an Automation the Workspace does not have")
+	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Topic(999999))), automations.ErrInvalidStep, "a Topic the Workspace does not have")
+	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Topic(fixtures.TopicGlobexID))), automations.ErrInvalidStep, "a Topic of another Workspace")
+	require.ErrorIs(t, create(optOutStep(channels.SMS, sendingsource.Topic(fixtures.TopicPromotionsID))), automations.ErrInvalidStep, "sms takes everything only")
+	require.NoError(t, create(optOutStep(channels.Email, sendingsource.Topic(fixtures.TopicArchivedID))), "an archived Topic is still a source to leave")
 	require.NoError(t, create(optOutStep(channels.Email, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))))
 	require.NoError(t, create(optOutStep(channels.Telegram, sendingsource.Everything())))
+}
+
+// A Record opt-out of a Topic is accepted at Publish, and a Contact that reaches the step is opted out
+// of the Topic alone.
+func TestARecordOptOutStepOfATopicIsPublishedAndOptsTheContactOutOfIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	promotions := sendingsource.Topic(fixtures.TopicPromotionsID)
+	effectAutomation(t, env, "Demo requests", optOutStep(channels.Email, promotions))
+	contactID := notifyContact(t, env, "leaver@example.org", "Lena")
+
+	demoRequestedBy(t, env, contactID, nil)
+
+	recorded := actionOptOuts(t, env, contactID)
+	assert.Equal(t, []sendingsource.Source{promotions}, recorded)
 }
