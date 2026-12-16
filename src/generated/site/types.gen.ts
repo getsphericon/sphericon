@@ -15666,7 +15666,14 @@ export type SitePreferencePage = {
   channel?: SitePreferenceChannel;
   destination?: SiteMaskedDestination;
   firstAction?: SendingSource;
+  /**
+   * Everything, all Broadcasts and the Automations in no Topic.
+   */
   sources: Array<SitePreferenceSource>;
+  /**
+   * The Topics, empty on SMS and for a Workspace with none.
+   */
+  topics: Array<SitePreferenceTopic>;
   channelStop?: SitePreferenceChannelStop;
   hasContact: boolean;
   widening: SitePreferenceWidening;
@@ -15696,11 +15703,26 @@ export type SitePreferenceSource = {
    * How the email everything choice returns, when its opt-out stands.
    */
   widening?: SitePreferenceWidening;
+  /**
+   * True for an Automation under a Topic that stands opted out: the Topic already stops it, so it offers no return of its own.
+   */
+  covered: boolean;
 };
 
 export const SitePreferenceSourceState = { RECEIVING: 'receiving', OPTED_OUT: 'opted_out' } as const;
 
 export type SitePreferenceSourceState = typeof SitePreferenceSourceState[keyof typeof SitePreferenceSourceState];
+
+/**
+ * A Topic that is not archived (ADR 0276), whether or not the Destination received from it, with the Automations under it that the page lists.
+ */
+export type SitePreferenceTopic = {
+  /**
+   * The Topic as a source; its publicName is the Topic's name.
+   */
+  source: SitePreferenceSource;
+  automations: Array<SitePreferenceSource>;
+};
 
 /**
  * Engagement tracking consent for the masked Destination and how the recipient can grant it.

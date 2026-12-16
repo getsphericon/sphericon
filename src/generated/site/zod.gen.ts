@@ -4754,7 +4754,16 @@ export const zSitePreferenceSource = z.object({
   source: zSendingSource,
   publicName: z.string().exactOptional(),
   state: zSitePreferenceSourceState,
-  widening: zSitePreferenceWidening.exactOptional()
+  widening: zSitePreferenceWidening.exactOptional(),
+  covered: z.boolean()
+});
+
+/**
+ * A Topic that is not archived (ADR 0276), whether or not the Destination received from it, with the Automations under it that the page lists.
+ */
+export const zSitePreferenceTopic = z.object({
+  source: zSitePreferenceSource,
+  automations: z.array(zSitePreferenceSource)
 });
 
 export const zSitePreferenceWideningReason = z.enum(['cannot_deliver', 'no_sender']);
@@ -4854,6 +4863,7 @@ export const zSitePreferencePage = z.object({
   destination: zSiteMaskedDestination.exactOptional(),
   firstAction: zSendingSource.exactOptional(),
   sources: z.array(zSitePreferenceSource),
+  topics: z.array(zSitePreferenceTopic),
   channelStop: zSitePreferenceChannelStop.exactOptional(),
   hasContact: z.boolean(),
   widening: zSitePreferenceWidening,

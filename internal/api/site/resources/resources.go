@@ -1218,6 +1218,8 @@ type Converter interface {
 	// goverter:map PublicName | optPreferenceName
 	// goverter:map Widening | preferenceWidening
 	PreferenceSourceToResource(source unsubscriberecording.PreferenceSource) siteapi.SitePreferenceSource
+	// goverter:useEmptyOnNil:slice
+	PreferenceTopicToResource(source unsubscriberecording.PreferenceTopic) siteapi.SitePreferenceTopic
 	// goverter:map GrantReason | preferenceReason
 	PreferenceTrackingToResource(source unsubscriberecording.PreferenceTracking) siteapi.SitePreferenceTracking
 	MaskedDestinationToResource(source unsubscriberecording.MaskedDestination) siteapi.SiteMaskedDestination

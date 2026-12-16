@@ -103,6 +103,17 @@ model SitePreferenceSource {
 
   /** How the email everything choice returns, when its opt-out stands. */
   widening?: SitePreferenceWidening;
+
+  /** True for an Automation under a Topic that stands opted out: the Topic already stops it, so it offers no return of its own. */
+  covered: boolean;
+}
+
+/** A Topic that is not archived (ADR 0276), whether or not the Destination received from it, with the Automations under it that the page lists. */
+model SitePreferenceTopic {
+  /** The Topic as a source; its publicName is the Topic's name. */
+  source: SitePreferenceSource;
+
+  automations: SitePreferenceSource[];
 }
 
 enum SitePreferenceChannel {
@@ -151,7 +162,13 @@ model SitePreferencePage {
   channel?: SitePreferenceChannel;
   destination?: SiteMaskedDestination;
   firstAction?: SendingSource;
+
+  /** Everything, all Broadcasts and the Automations in no Topic. */
   sources: SitePreferenceSource[];
+
+  /** The Topics, empty on SMS and for a Workspace with none. */
+  topics: SitePreferenceTopic[];
+
   channelStop?: SitePreferenceChannelStop;
   hasContact: boolean;
   widening: SitePreferenceWidening;

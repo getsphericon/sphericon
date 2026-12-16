@@ -164,6 +164,12 @@ func (m *Module) ByIDs(ctx context.Context, ws *ent.Scoped, ids []int64) (map[in
 	return lo.SliceToMap(rows, func(r *ent.Topic) (int64, *ent.Topic) { return r.ID, r }), nil
 }
 
+// Kept returns every Topic that is not archived, ascending by id: the subjects a Preference page
+// offers (ADR 0276).
+func (m *Module) Kept(ctx context.Context, ws *ent.Scoped) ([]*ent.Topic, error) {
+	return ws.Topic().Query().Order(ent.Asc(topic.FieldID)).All(ctx)
+}
+
 // listQuery is the Topics filter lets through.
 func listQuery(ws *ent.Scoped, filter ListFilter) *ent.TopicQuery {
 	q := ws.Topic().Query()

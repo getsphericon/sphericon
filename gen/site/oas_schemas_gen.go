@@ -64606,13 +64606,16 @@ func (s *SitePreferenceOptOutInput) SetSource(val OptSendingSourceInput) {
 // Ref: #/components/schemas/SitePreferencePage
 type SitePreferencePage struct {
 	// A Test send or Preview link. Test links have no Destination and cannot change anyone's consent.
-	Test           bool                            `json:"test"`
-	WorkspaceName  string                          `json:"workspaceName"`
-	Brand          SitePublicBrand                 `json:"brand"`
-	Channel        OptSitePreferenceChannel        `json:"channel"`
-	Destination    OptSiteMaskedDestination        `json:"destination"`
-	FirstAction    OptSendingSource                `json:"firstAction"`
-	Sources        []SitePreferenceSource          `json:"sources"`
+	Test          bool                     `json:"test"`
+	WorkspaceName string                   `json:"workspaceName"`
+	Brand         SitePublicBrand          `json:"brand"`
+	Channel       OptSitePreferenceChannel `json:"channel"`
+	Destination   OptSiteMaskedDestination `json:"destination"`
+	FirstAction   OptSendingSource         `json:"firstAction"`
+	// Everything, all Broadcasts and the Automations in no Topic.
+	Sources []SitePreferenceSource `json:"sources"`
+	// The Topics, empty on SMS and for a Workspace with none.
+	Topics         []SitePreferenceTopic           `json:"topics"`
 	ChannelStop    OptSitePreferenceChannelStop    `json:"channelStop"`
 	HasContact     bool                            `json:"hasContact"`
 	Widening       SitePreferenceWidening          `json:"widening"`
@@ -64653,6 +64656,11 @@ func (s *SitePreferencePage) GetFirstAction() OptSendingSource {
 // GetSources returns the value of Sources.
 func (s *SitePreferencePage) GetSources() []SitePreferenceSource {
 	return s.Sources
+}
+
+// GetTopics returns the value of Topics.
+func (s *SitePreferencePage) GetTopics() []SitePreferenceTopic {
+	return s.Topics
 }
 
 // GetChannelStop returns the value of ChannelStop.
@@ -64713,6 +64721,11 @@ func (s *SitePreferencePage) SetFirstAction(val OptSendingSource) {
 // SetSources sets the value of Sources.
 func (s *SitePreferencePage) SetSources(val []SitePreferenceSource) {
 	s.Sources = val
+}
+
+// SetTopics sets the value of Topics.
+func (s *SitePreferencePage) SetTopics(val []SitePreferenceTopic) {
+	s.Topics = val
 }
 
 // SetChannelStop sets the value of ChannelStop.
@@ -64779,6 +64792,9 @@ type SitePreferenceSource struct {
 	State      SitePreferenceSourceState `json:"state"`
 	// How the email everything choice returns, when its opt-out stands.
 	Widening OptSitePreferenceWidening `json:"widening"`
+	// True for an Automation under a Topic that stands opted out: the Topic already stops it, so it offers
+	// no return of its own.
+	Covered bool `json:"covered"`
 }
 
 // GetSource returns the value of Source.
@@ -64801,6 +64817,11 @@ func (s *SitePreferenceSource) GetWidening() OptSitePreferenceWidening {
 	return s.Widening
 }
 
+// GetCovered returns the value of Covered.
+func (s *SitePreferenceSource) GetCovered() bool {
+	return s.Covered
+}
+
 // SetSource sets the value of Source.
 func (s *SitePreferenceSource) SetSource(val SendingSource) {
 	s.Source = val
@@ -64819,6 +64840,11 @@ func (s *SitePreferenceSource) SetState(val SitePreferenceSourceState) {
 // SetWidening sets the value of Widening.
 func (s *SitePreferenceSource) SetWidening(val OptSitePreferenceWidening) {
 	s.Widening = val
+}
+
+// SetCovered sets the value of Covered.
+func (s *SitePreferenceSource) SetCovered(val bool) {
+	s.Covered = val
 }
 
 // Ref: #/components/schemas/SitePreferenceSourceState
@@ -64861,6 +64887,35 @@ func (s *SitePreferenceSourceState) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// A Topic that is not archived (ADR 0276), whether or not the Destination received from it, with the
+// Automations under it that the page lists.
+// Ref: #/components/schemas/SitePreferenceTopic
+type SitePreferenceTopic struct {
+	// The Topic as a source; its publicName is the Topic's name.
+	Source      SitePreferenceSource   `json:"source"`
+	Automations []SitePreferenceSource `json:"automations"`
+}
+
+// GetSource returns the value of Source.
+func (s *SitePreferenceTopic) GetSource() SitePreferenceSource {
+	return s.Source
+}
+
+// GetAutomations returns the value of Automations.
+func (s *SitePreferenceTopic) GetAutomations() []SitePreferenceSource {
+	return s.Automations
+}
+
+// SetSource sets the value of Source.
+func (s *SitePreferenceTopic) SetSource(val SitePreferenceSource) {
+	s.Source = val
+}
+
+// SetAutomations sets the value of Automations.
+func (s *SitePreferenceTopic) SetAutomations(val []SitePreferenceSource) {
+	s.Automations = val
 }
 
 // Engagement tracking consent for the masked Destination and how the recipient can grant it.

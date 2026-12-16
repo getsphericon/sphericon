@@ -43681,7 +43681,15 @@
       },
       "SitePreferencePage": {
         "type": "object",
-        "required": ["test", "workspaceName", "brand", "sources", "hasContact", "widening"],
+        "required": [
+          "test",
+          "workspaceName",
+          "brand",
+          "sources",
+          "topics",
+          "hasContact",
+          "widening"
+        ],
         "properties": {
           "test": {
             "type": "boolean",
@@ -43706,7 +43714,15 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SitePreferenceSource"
-            }
+            },
+            "description": "Everything, all Broadcasts and the Automations in no Topic."
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitePreferenceTopic"
+            },
+            "description": "The Topics, empty on SMS and for a Workspace with none."
           },
           "channelStop": {
             "$ref": "#/components/schemas/SitePreferenceChannelStop"
@@ -43747,7 +43763,7 @@
       },
       "SitePreferenceSource": {
         "type": "object",
-        "required": ["source", "state"],
+        "required": ["source", "state", "covered"],
         "properties": {
           "source": {
             "$ref": "#/components/schemas/SendingSource"
@@ -43762,12 +43778,33 @@
           "widening": {
             "$ref": "#/components/schemas/SitePreferenceWidening",
             "description": "How the email everything choice returns, when its opt-out stands."
+          },
+          "covered": {
+            "type": "boolean",
+            "description": "True for an Automation under a Topic that stands opted out: the Topic already stops it, so it offers no return of its own."
           }
         }
       },
       "SitePreferenceSourceState": {
         "type": "string",
         "enum": ["receiving", "opted_out"]
+      },
+      "SitePreferenceTopic": {
+        "type": "object",
+        "required": ["source", "automations"],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/SitePreferenceSource",
+            "description": "The Topic as a source; its publicName is the Topic's name."
+          },
+          "automations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitePreferenceSource"
+            }
+          }
+        },
+        "description": "A Topic that is not archived (ADR 0276), whether or not the Destination received from it, with the Automations under it that the page lists."
       },
       "SitePreferenceTracking": {
         "type": "object",

@@ -2870,6 +2870,7 @@ export default interface Resources {
       "botStart": "Send /start to the bot to receive messages again.",
       "cannotDeliver": "The sender cannot deliver to this address at the moment.",
       "confirmationRequested": "Check your inbox for a confirmation email from this sender.",
+      "covered": "{{source}} · Stopped with the subject above",
       "everything": "Everything",
       "failed": "Could not save your preference",
       "freshLinkRequested": "Check for a new link from this sender.",

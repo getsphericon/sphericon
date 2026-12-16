@@ -108424,6 +108424,14 @@ func (s *SitePreferencePage) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
+		e.FieldStart("topics")
+		e.ArrStart()
+		for _, elem := range s.Topics {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		if s.ChannelStop.Set {
 			e.FieldStart("channelStop")
 			s.ChannelStop.Encode(e)
@@ -108451,7 +108459,7 @@ func (s *SitePreferencePage) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSitePreferencePage = [12]string{
+var jsonFieldsNameOfSitePreferencePage = [13]string{
 	0:  "test",
 	1:  "workspaceName",
 	2:  "brand",
@@ -108459,11 +108467,12 @@ var jsonFieldsNameOfSitePreferencePage = [12]string{
 	4:  "destination",
 	5:  "firstAction",
 	6:  "sources",
-	7:  "channelStop",
-	8:  "hasContact",
-	9:  "widening",
-	10: "wideningReason",
-	11: "tracking",
+	7:  "topics",
+	8:  "channelStop",
+	9:  "hasContact",
+	10: "widening",
+	11: "wideningReason",
+	12: "tracking",
 }
 
 // Decode decodes SitePreferencePage from json.
@@ -108557,6 +108566,24 @@ func (s *SitePreferencePage) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"sources\"")
 			}
+		case "topics":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				s.Topics = make([]SitePreferenceTopic, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SitePreferenceTopic
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Topics = append(s.Topics, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topics\"")
+			}
 		case "channelStop":
 			if err := func() error {
 				s.ChannelStop.Reset()
@@ -108568,7 +108595,7 @@ func (s *SitePreferencePage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"channelStop\"")
 			}
 		case "hasContact":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.HasContact = bool(v)
@@ -108580,7 +108607,7 @@ func (s *SitePreferencePage) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"hasContact\"")
 			}
 		case "widening":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Widening.Decode(d); err != nil {
 					return err
@@ -108619,8 +108646,8 @@ func (s *SitePreferencePage) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b01000111,
-		0b00000011,
+		0b11000111,
+		0b00000110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -108885,13 +108912,18 @@ func (s *SitePreferenceSource) encodeFields(e *jx.Encoder) {
 			s.Widening.Encode(e)
 		}
 	}
+	{
+		e.FieldStart("covered")
+		e.Bool(s.Covered)
+	}
 }
 
-var jsonFieldsNameOfSitePreferenceSource = [4]string{
+var jsonFieldsNameOfSitePreferenceSource = [5]string{
 	0: "source",
 	1: "publicName",
 	2: "state",
 	3: "widening",
+	4: "covered",
 }
 
 // Decode decodes SitePreferenceSource from json.
@@ -108943,6 +108975,18 @@ func (s *SitePreferenceSource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"widening\"")
 			}
+		case "covered":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Bool()
+				s.Covered = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"covered\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -108953,7 +108997,7 @@ func (s *SitePreferenceSource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000101,
+		0b00010101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -109035,6 +109079,127 @@ func (s SitePreferenceSourceState) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SitePreferenceSourceState) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SitePreferenceTopic) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SitePreferenceTopic) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("source")
+		s.Source.Encode(e)
+	}
+	{
+		e.FieldStart("automations")
+		e.ArrStart()
+		for _, elem := range s.Automations {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfSitePreferenceTopic = [2]string{
+	0: "source",
+	1: "automations",
+}
+
+// Decode decodes SitePreferenceTopic from json.
+func (s *SitePreferenceTopic) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SitePreferenceTopic to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "source":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Source.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"source\"")
+			}
+		case "automations":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Automations = make([]SitePreferenceSource, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SitePreferenceSource
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Automations = append(s.Automations, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automations\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SitePreferenceTopic")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSitePreferenceTopic) {
+					name = jsonFieldsNameOfSitePreferenceTopic[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SitePreferenceTopic) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SitePreferenceTopic) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

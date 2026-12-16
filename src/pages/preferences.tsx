@@ -21,6 +21,7 @@ import type {
   SitePreferenceChannel,
   SitePreferenceChannelStop,
   SitePreferenceSource,
+  SitePreferenceTopic,
   SitePreferenceTracking,
   SitePreferenceWidening,
   SitePublicBrand,
@@ -85,11 +86,28 @@ const channelDisplay: Record<
 function Preferences({ token }: { token: string }) {
   const { t } = useTranslation()
   const { data: page } = useSuspenseQuery(sitePublicPreferencesReadOptions({ path: { token } }))
-  const firstKey = page.firstAction && sourceKey(page.firstAction)
-  const first = page.sources.find(({ source }) => sourceKey(source) === firstKey)
-  const others = page.sources.filter(({ source }) => sourceKey(source) !== firstKey)
   const destination = page.destination?.label
   const display = page.channel && channelDisplay[page.channel]
+  const firstKey = page.firstAction && sourceKey(page.firstAction)
+  const firstTopic = page.topics.find(({ source }) => sourceKey(source.source) === firstKey)
+  const first = page.sources.find(({ source }) => sourceKey(source) === firstKey)
+  // A link sent before its Automation joined a Topic names the Automation under that Topic.
+  const firstNested = page.topics
+    .flatMap(({ automations }) => automations)
+    .find(({ source }) => sourceKey(source) === firstKey)
+  const others = page.sources.filter(({ source }) => sourceKey(source) !== firstKey)
+  const topics = page.topics
+    .filter((topic) => topic !== firstTopic)
+    .map((topic) => ({
+      ...topic,
+      automations: topic.automations.filter(({ source }) => sourceKey(source) !== firstKey),
+    }))
+  // Topics stand between the Broadcasts and the Automations on their own and Everything, which stays last.
+  const everythingAt = others.findIndex(({ source }) => source.kind === 'everything')
+  const beforeTopics = everythingAt === -1 ? others : others.slice(0, everythingAt)
+  const afterTopics = everythingAt === -1 ? [] : others.slice(everythingAt)
+  const channelWideStop = display?.channelWideStop ?? false
+  const choiceProps = { brand: page.brand, token, channelWideStop, widening: page.widening }
   return (
     <PublicBrand brand={page.brand}>
       <PageHeader title={t(($) => $.preferences.title)} />
@@ -105,15 +123,9 @@ function Preferences({ token }: { token: string }) {
         <TestOptOut brand={page.brand} token={token} />
       ) : (
         <Stack w="100%">
-          {first ? (
-            <SourceChoice
-              brand={page.brand}
-              token={token}
-              choice={first}
-              channelWideStop={display?.channelWideStop ?? false}
-              widening={page.widening}
-            />
-          ) : null}
+          {first ? <SourceChoice {...choiceProps} choice={first} /> : null}
+          {firstNested ? <SourceChoice {...choiceProps} choice={firstNested} /> : null}
+          {firstTopic ? <TopicChoice {...choiceProps} topic={firstTopic} /> : null}
           <ChannelStop stop={page.channelStop} />
           {page.wideningReason === 'cannot_deliver' ? (
             <Text>{t(($) => $.preferences.cannotDeliver)}</Text>
@@ -121,15 +133,14 @@ function Preferences({ token }: { token: string }) {
           {page.wideningReason === 'no_sender' ? (
             <Text>{t(($) => $.preferences.noSender)}</Text>
           ) : null}
-          {others.map((choice) => (
-            <SourceChoice
-              key={sourceKey(choice.source)}
-              brand={page.brand}
-              token={token}
-              choice={choice}
-              channelWideStop={display?.channelWideStop ?? false}
-              widening={page.widening}
-            />
+          {beforeTopics.map((choice) => (
+            <SourceChoice key={sourceKey(choice.source)} {...choiceProps} choice={choice} />
+          ))}
+          {topics.map((topic) => (
+            <TopicChoice key={sourceKey(topic.source.source)} {...choiceProps} topic={topic} />
+          ))}
+          {afterTopics.map((choice) => (
+            <SourceChoice key={sourceKey(choice.source)} {...choiceProps} choice={choice} />
           ))}
           {page.tracking ? (
             <TrackingChoice
@@ -157,6 +168,31 @@ function ChannelStop({ stop }: { stop: SitePreferenceChannelStop | undefined }) 
   return <Text>{instructions[stop]}</Text>
 }
 
+function TopicChoice({
+  topic,
+  ...props
+}: {
+  brand: SitePublicBrand
+  token: string
+  topic: SitePreferenceTopic
+  channelWideStop: boolean
+  widening: SitePreferenceWidening
+}) {
+  const { automations } = topic
+  return (
+    <Stack gap="xs">
+      <SourceChoice {...props} choice={topic.source} />
+      {automations.length > 0 ? (
+        <Stack gap="xs" pl="md">
+          {automations.map((choice) => (
+            <SourceChoice key={sourceKey(choice.source)} {...props} choice={choice} />
+          ))}
+        </Stack>
+      ) : null}
+    </Stack>
+  )
+}
+
 function SourceChoice({
   brand,
   token,
@@ -173,7 +209,7 @@ function SourceChoice({
   const { t } = useTranslation()
   const perform = useMutation(sitePublicPreferencesOptOutMutation())
   const returnToSource = useMutation(sitePublicPreferencesReturnToSourceMutation())
-  const { source, state, publicName } = choice
+  const { source, state, publicName, covered } = choice
   const returnPath = source.kind === 'everything' ? choice.widening : widening
   const smsStop = channelWideStop && source.kind === 'everything'
   let label = publicName ?? t(($) => $.preferences.automation)
@@ -181,6 +217,9 @@ function SourceChoice({
     label = t(($) => $.preferences.everything)
   } else if (source.kind === 'broadcasts') {
     label = t(($) => $.preferences.allBroadcasts)
+  }
+  if (covered) {
+    return <Text component="output">{t(($) => $.preferences.covered, { source: label })}</Text>
   }
   if (state === 'opted_out') {
     return (

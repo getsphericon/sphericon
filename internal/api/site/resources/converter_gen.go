@@ -4542,6 +4542,10 @@ func (c *ConverterImpl) PreferencePageToResource(source unsubscriberecording.Pre
 	for i := 0; i < len(source.Sources); i++ {
 		siteapiSitePreferencePage.Sources[i] = c.PreferenceSourceToResource(source.Sources[i])
 	}
+	siteapiSitePreferencePage.Topics = make([]site.SitePreferenceTopic, len(source.Topics))
+	for j := 0; j < len(source.Topics); j++ {
+		siteapiSitePreferencePage.Topics[j] = c.PreferenceTopicToResource(source.Topics[j])
+	}
 	siteapiSitePreferencePage.ChannelStop = preferenceStop(source.ChannelStop)
 	siteapiSitePreferencePage.HasContact = source.HasContact
 	siteapiSitePreferencePage.Widening = site.SitePreferenceWidening(source.Widening)
@@ -4555,7 +4559,17 @@ func (c *ConverterImpl) PreferenceSourceToResource(source unsubscriberecording.P
 	siteapiSitePreferenceSource.PublicName = optPreferenceName(source.PublicName)
 	siteapiSitePreferenceSource.State = site.SitePreferenceSourceState(source.State)
 	siteapiSitePreferenceSource.Widening = preferenceWidening(source.Widening)
+	siteapiSitePreferenceSource.Covered = source.Covered
 	return siteapiSitePreferenceSource
+}
+func (c *ConverterImpl) PreferenceTopicToResource(source unsubscriberecording.PreferenceTopic) site.SitePreferenceTopic {
+	var siteapiSitePreferenceTopic site.SitePreferenceTopic
+	siteapiSitePreferenceTopic.Source = c.PreferenceSourceToResource(source.Source)
+	siteapiSitePreferenceTopic.Automations = make([]site.SitePreferenceSource, len(source.Automations))
+	for i := 0; i < len(source.Automations); i++ {
+		siteapiSitePreferenceTopic.Automations[i] = c.PreferenceSourceToResource(source.Automations[i])
+	}
+	return siteapiSitePreferenceTopic
 }
 func (c *ConverterImpl) PreferenceTrackingToResource(source unsubscriberecording.PreferenceTracking) site.SitePreferenceTracking {
 	var siteapiSitePreferenceTracking site.SitePreferenceTracking
