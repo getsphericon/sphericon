@@ -570,6 +570,21 @@ func TestAnOptOutOfAnySourceCoveringTheMessageBlocks(t *testing.T) {
 	}
 }
 
+// The first source scopes the unsubscribe link, and every source can block the email.
+func TestAutomationMarketingUsesTheTopicForLinksAndHonorsBothSources(t *testing.T) {
+	topic := sendingsource.Topic(fixtures.TopicScopedEmailExitID)
+	covered := sendingsource.Automation(fixtures.AutomationScopedExitCoveredID)
+	own := sendingsource.Automation(fixtures.AutomationScopedExitNoTopicID)
+
+	withTopic := eligibility.AutomationMarketing(fixtures.AutomationScopedExitCoveredID, fixtures.TopicScopedEmailExitID)
+	assert.Equal(t, topic, withTopic.Source())
+	assert.Equal(t, []sendingsource.Source{topic, covered}, withTopic.Covering())
+
+	withoutTopic := eligibility.AutomationMarketing(fixtures.AutomationScopedExitNoTopicID, 0)
+	assert.Equal(t, own, withoutTopic.Source())
+	assert.Equal(t, []sendingsource.Source{own}, withoutTopic.Covering())
+}
+
 // A marketing check needs a source: none, or a zero one among those given, is an error.
 func TestAMarketingCheckWithNoSourceIsAnError(t *testing.T) {
 	env := testhelper.Setup(t)
