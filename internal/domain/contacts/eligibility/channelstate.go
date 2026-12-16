@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // StateIn narrows a Contact query to the Contacts whose State on channel is one of states (ADR
@@ -30,6 +31,16 @@ func StateIn(channel channels.Channel, states ...State) predicate.Contact {
 			stateOf(s, channel)(b)
 			b.WriteString(" IN (").Args(lo.ToAnySlice(states)...).WriteString(")")
 		}))
+	}
+}
+
+// EmailOptedOutOf keeps the Contacts whose email address has an opt-out of exactly the Sending source
+// src standing (ADR 0213): the Contacts list's filter by what an address left, an opt-out of another
+// source, of everything included, not keeping a Contact. It is no Channel state, which an opt-out of
+// one source does not change.
+func EmailOptedOutOf(src sendingsource.Source) predicate.Contact {
+	return func(s *sql.Selector) {
+		s.Where(sql.Exists(match(contactRef(s), unsubscribeStore, channels.Email, fromSource(src))))
 	}
 }
 

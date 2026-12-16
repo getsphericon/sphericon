@@ -7085,6 +7085,23 @@ func (m *CapturedMessageMutation) OldAutomationID(ctx context.Context) (v *int64
 	return oldValue.AutomationID, nil
 }
 
+// OldTopicID returns the old "topic_id" field's value of the CapturedMessage entity.
+// If the CapturedMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CapturedMessageMutation) OldTopicID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTopicID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTopicID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopicID: %w", err)
+	}
+	return oldValue.TopicID, nil
+}
+
 // OldRecipient returns the old "recipient" field's value of the CapturedMessage entity.
 // If the CapturedMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -7259,6 +7276,8 @@ func (m *CapturedMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldSendingSource(ctx)
 	case capturedmessage.FieldAutomationID:
 		return m.OldAutomationID(ctx)
+	case capturedmessage.FieldTopicID:
+		return m.OldTopicID(ctx)
 	case capturedmessage.FieldRecipient:
 		return m.OldRecipient(ctx)
 	case capturedmessage.FieldFromEmail:
@@ -8093,6 +8112,23 @@ func (m *ConsentStampMutation) OldAutomationID(ctx context.Context) (v *int64, e
 	return oldValue.AutomationID, nil
 }
 
+// OldTopicID returns the old "topic_id" field's value of the ConsentStamp entity.
+// If the ConsentStamp object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConsentStampMutation) OldTopicID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTopicID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTopicID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopicID: %w", err)
+	}
+	return oldValue.TopicID, nil
+}
+
 // OldOptOutOccurredAt returns the old "opt_out_occurred_at" field's value of the ConsentStamp entity.
 // If the ConsentStamp object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -8197,6 +8233,8 @@ func (m *ConsentStampMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldSendingSource(ctx)
 	case consentstamp.FieldAutomationID:
 		return m.OldAutomationID(ctx)
+	case consentstamp.FieldTopicID:
+		return m.OldTopicID(ctx)
 	case consentstamp.FieldOptOutOccurredAt:
 		return m.OldOptOutOccurredAt(ctx)
 	case consentstamp.FieldOptOutIntegrationID:
@@ -21735,6 +21773,23 @@ func (m *OutboundMessageMutation) OldAutomationRunID(ctx context.Context) (v *in
 	return oldValue.AutomationRunID, nil
 }
 
+// OldTopicID returns the old "topic_id" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldTopicID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTopicID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTopicID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopicID: %w", err)
+	}
+	return oldValue.TopicID, nil
+}
+
 // OldAutomationVersionID returns the old "automation_version_id" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -21941,6 +21996,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldAutomationID(ctx)
 	case outboundmessage.FieldAutomationRunID:
 		return m.OldAutomationRunID(ctx)
+	case outboundmessage.FieldTopicID:
+		return m.OldTopicID(ctx)
 	case outboundmessage.FieldAutomationVersionID:
 		return m.OldAutomationVersionID(ctx)
 	case outboundmessage.FieldAutomationVersionNumber:
@@ -32671,6 +32728,23 @@ func (m *UnsubscribeMutation) OldAutomationID(ctx context.Context) (v *int64, er
 	return oldValue.AutomationID, nil
 }
 
+// OldTopicID returns the old "topic_id" field's value of the Unsubscribe entity.
+// If the Unsubscribe object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UnsubscribeMutation) OldTopicID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTopicID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTopicID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopicID: %w", err)
+	}
+	return oldValue.TopicID, nil
+}
+
 // OldVia returns the old "via" field's value of the Unsubscribe entity.
 // If the Unsubscribe object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -32724,6 +32798,8 @@ func (m *UnsubscribeMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldSendingSource(ctx)
 	case unsubscribe.FieldAutomationID:
 		return m.OldAutomationID(ctx)
+	case unsubscribe.FieldTopicID:
+		return m.OldTopicID(ctx)
 	case unsubscribe.FieldVia:
 		return m.OldVia(ctx)
 	case unsubscribe.FieldContactID:

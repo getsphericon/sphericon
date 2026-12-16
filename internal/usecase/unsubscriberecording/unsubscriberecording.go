@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -39,6 +40,7 @@ type UseCase struct {
 	stops       *channelstop.Module
 	consent     *contactconsent.Module
 	locks       *contactlock.Module
+	topics      *topics.Module
 	now         func() time.Time
 }
 
@@ -46,12 +48,13 @@ type UseCase struct {
 // Automation a text came from, the Automations, whose Enrollment an unsubscribe from one exits,
 // the opt-outs, which an opt-out by hand is read back from, the Channel stops, which record an
 // opt-out on email, telegram and sms with its contacts effects, the consent read, which a
-// Contact's opt-out from its page answers, and the Instance clock.
+// Contact's opt-out from its page answers, the Topics, which a Topic's source is held to, and the
+// Instance clock.
 func New(bus *events.Bus, out *outboundmessages.Module, enrollments *automations.Module, unsubs *unsubscribes.Module,
-	stops *channelstop.Module, consent *contactconsent.Module, now func() time.Time,
+	stops *channelstop.Module, consent *contactconsent.Module, topicsModule *topics.Module, now func() time.Time,
 ) *UseCase {
 	return &UseCase{
-		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, locks: contactlock.New(), now: now,
+		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, locks: contactlock.New(), topics: topicsModule, now: now,
 	}
 }
 

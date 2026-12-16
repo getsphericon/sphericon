@@ -860,6 +860,7 @@ type Converter interface {
 	HoldingsAddressKindToResource(source contacterasure.AddressKind) siteapi.SiteHoldingsAddressKind
 	// goverter:map . SendingSource | unsubscribeSendingSource
 	// goverter:map Edges.Automation AutomationName | heldAutomationName
+	// goverter:map Edges.Topic TopicName | heldTopicName
 	// goverter:map CreatedAt OptedOutAt
 	HeldOptOutToResource(source *ent.Unsubscribe) siteapi.SiteHeldOptOut
 	// goverter:map CreatedAt SuppressedAt
@@ -947,6 +948,7 @@ type Converter interface {
 	ContactConsentToResource(source consentview.View) siteapi.ContactConsent
 	ConsentAutomationToResource(source *ent.Automation) siteapi.ConsentAutomation
 	ConsentBroadcastToResource(source *ent.Broadcast) siteapi.ConsentBroadcast
+	ConsentTopicToResource(source *ent.Topic) siteapi.ConsentTopic
 	// goverter:useEmptyOnNil:slice
 	ChannelConsentToResource(source contactconsent.Channel) siteapi.ChannelConsent
 	// goverter:map At ConfirmedAt
@@ -1605,6 +1607,15 @@ func heldAutomationName(a *ent.Automation) siteapi.NilString {
 		return siteapi.NilString{Null: true}
 	}
 	return siteapi.NewNilString(a.Name)
+}
+
+// heldTopicName is the name of the Topic an opt-out is of, loaded archived or not; null on an
+// opt-out of no Topic.
+func heldTopicName(t *ent.Topic) siteapi.NilString {
+	if t == nil {
+		return siteapi.NilString{Null: true}
+	}
+	return siteapi.NewNilString(t.Name)
 }
 
 // nilEventReference is null on an Event that names no such record.
@@ -2506,12 +2517,16 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 			OptOutChannel:      siteapi.ChannelStateChannelEmail,
 			OptOutSourceKind:   siteapi.SendingSourceKindEverything,
 			OptOutAutomationId: siteapi.NilEntityId{Null: true},
+			OptOutTopicId:      siteapi.NilEntityId{Null: true},
 		}
 		if a.Type == ruleaction.RecordOptOut {
 			out.OptOutChannel = c.ChannelStateChannelToResource(a.Channel)
 			out.OptOutSourceKind = c.SendingSourceKindToResource(a.SendingSource.Kind())
 			if id, isAutomation := a.SendingSource.AutomationID(); isAutomation {
 				out.OptOutAutomationId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](id))
+			}
+			if id, isTopic := a.SendingSource.TopicID(); isTopic {
+				out.OptOutTopicId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](id))
 			}
 		}
 		if a.Type == ruleaction.SetField {
@@ -2767,18 +2782,18 @@ func consentStatement(_ Converter, sum workspaceview.Summary) siteapi.NilSiteCon
 	})
 }
 
-// sendingSource is a Sending source as the contract shows it: its kind, and the Automation of an
-// `automation` source.
-func sendingSource(c Converter, kind sendingsource.Kind, automationID *int64) siteapi.SendingSource {
-	return siteapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID)}
+// sendingSource is a Sending source as the contract shows it: its kind, the Automation of an
+// `automation` source and the Topic of a `topic` one.
+func sendingSource(c Converter, kind sendingsource.Kind, automationID, topicID *int64) siteapi.SendingSource {
+	return siteapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID), TopicId: optEntityID(topicID)}
 }
 
 // nilSendingSource is the Sending source of a message, null for one that carries none.
-func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64) siteapi.NilSendingSource {
+func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID, topicID *int64) siteapi.NilSendingSource {
 	if kind == nil {
 		return siteapi.NilSendingSource{Null: true}
 	}
-	return siteapi.NewNilSendingSource(sendingSource(c, *kind, automationID))
+	return siteapi.NewNilSendingSource(sendingSource(c, *kind, automationID, topicID))
 }
 
 // visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
@@ -2803,18 +2818,18 @@ func eventVisitorNamespace(c Converter, e *ent.Event) siteapi.NilVisitorNamespac
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.
 func unsubscribeSendingSource(c Converter, u *ent.Unsubscribe) siteapi.SendingSource {
-	return sendingSource(c, u.SendingSource, u.AutomationID)
+	return sendingSource(c, u.SendingSource, u.AutomationID, u.TopicID)
 }
 
 // outboundMessageSendingSource is the Sending source of a message, null for one that carries none.
 func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) siteapi.NilSendingSource {
-	return nilSendingSource(c, m.SendingSource, outboundmessages.SourceAutomationID(m))
+	return nilSendingSource(c, m.SendingSource, outboundmessages.SourceAutomationID(m), outboundmessages.SourceTopicID(m))
 }
 
 // capturedMessageSendingSource is the Sending source of a captured message, null for one of a
 // Transactional or Test send.
 func capturedMessageSendingSource(c Converter, m *ent.CapturedMessage) siteapi.NilSendingSource {
-	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+	return nilSendingSource(c, m.SendingSource, m.AutomationID, m.TopicID)
 }
 
 // nilDestinationConfirmation is null exactly when the Destination holds no Confirmation.
@@ -2838,7 +2853,7 @@ func nilOptOutMessage(c Converter, v *contactconsent.Message) siteapi.NilOptOutM
 
 // sourceToResource is a Sending source as the contract shows it.
 func sourceToResource(c Converter, src sendingsource.Source) siteapi.SendingSource {
-	return sendingSource(c, src.Kind(), src.AutomationRef())
+	return sendingSource(c, src.Kind(), src.AutomationRef(), src.TopicRef())
 }
 
 func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) siteapi.NilConfirmationProvenance {

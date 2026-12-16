@@ -72,7 +72,7 @@ model ContactErasedWebhookData {
   phoneHash: string | null;
 }
 
-/** The data of `email.sent`, `email.opened`, `email.clicked` and `email.unsubscribed` */
+/** The data of `email.sent`, `email.opened` and `email.clicked`, which `email.unsubscribed` extends */
 model EmailEngagementWebhookData {
   /** When the provider or the tracker observed it; null when it was not observed apart from the event */
   observedAt: Timestamp | null;
@@ -117,6 +117,14 @@ model EmailEngagementWebhookData {
 
   /** How the person unsubscribed, on `email.unsubscribed`; null on every other event */
   via: OptOutVia | null;
+}
+
+/** The data of `email.unsubscribed`: an email's data, which names the Topic when the address left one (ADR 0276). `sendingSource` is then `topic`, and `broadcastId` and `automationId` go on naming the message whose link was used, when there was one */
+model EmailUnsubscribedWebhookData {
+  ...EmailEngagementWebhookData;
+
+  /** The Topic of a `topic` Sending source; null on every other kind */
+  topicId: EntityId | null;
 }
 
 /** The data of `email.delivered`, `email.delayed`, `email.dropped`, `email.bounced` and `email.complained` */
@@ -382,6 +390,9 @@ model EmailResubscribedWebhookData {
   /** The Automation of an `automation` source; null on every other kind */
   automationId: EntityId | null;
 
+  /** The Topic of a `topic` source; null on every other kind */
+  topicId: EntityId | null;
+
   /** How it returned: `confirmation`, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270) */
   via: string;
 
@@ -428,6 +439,9 @@ model CarriedSourceWebhookData {
 
   /** The Automation of an `automation` source; null on every other kind */
   automationId: EntityId | null;
+
+  /** The Topic of a `topic` source; null on every other kind */
+  topicId: EntityId | null;
 }
 
 /** The data of `contact.opt_outs_carried` */
@@ -505,7 +519,7 @@ model EmailClickedWebhookEvent is WebhookEventOf<
 >;
 model EmailUnsubscribedWebhookEvent is WebhookEventOf<
   "email.unsubscribed",
-  EmailEngagementWebhookData
+  EmailUnsubscribedWebhookData
 >;
 model EmailDeliveredWebhookEvent is WebhookEventOf<
   "email.delivered",

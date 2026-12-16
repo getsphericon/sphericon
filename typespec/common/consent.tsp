@@ -42,18 +42,23 @@ enum OptOutVia {
   action,
 }
 
+/** What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276) */
 enum SendingSourceKind {
   everything,
   broadcasts,
   automation,
+  topic,
 }
 
-/** A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id */
+/** A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id */
 model SendingSource {
   kind: SendingSourceKind;
 
   /** The Automation of an `automation` source; absent on every other kind */
   automationId?: EntityId;
+
+  /** The Topic of a `topic` source; absent on every other kind */
+  topicId?: EntityId;
 }
 
 /** A Sending source a request names (ADR 0148) */

@@ -101,6 +101,8 @@ const (
 	FieldAutomationID = "automation_id"
 	// FieldAutomationRunID holds the string denoting the automation_run_id field in the database.
 	FieldAutomationRunID = "automation_run_id"
+	// FieldTopicID holds the string denoting the topic_id field in the database.
+	FieldTopicID = "topic_id"
 	// FieldAutomationVersionID holds the string denoting the automation_version_id field in the database.
 	FieldAutomationVersionID = "automation_version_id"
 	// FieldAutomationVersionNumber holds the string denoting the automation_version_number field in the database.
@@ -127,6 +129,8 @@ const (
 	EdgeAutomation = "automation"
 	// EdgeAutomationVersion holds the string denoting the automation_version edge name in mutations.
 	EdgeAutomationVersion = "automation_version"
+	// EdgeTopic holds the string denoting the topic edge name in mutations.
+	EdgeTopic = "topic"
 	// EdgeIntegration holds the string denoting the integration edge name in mutations.
 	EdgeIntegration = "integration"
 	// EdgeBroadcastRecipient holds the string denoting the broadcast_recipient edge name in mutations.
@@ -181,6 +185,13 @@ const (
 	AutomationVersionInverseTable = "automation_versions"
 	// AutomationVersionColumn is the table column denoting the automation_version relation/edge.
 	AutomationVersionColumn = "automation_version_id"
+	// TopicTable is the table that holds the topic relation/edge.
+	TopicTable = "outbound_messages"
+	// TopicInverseTable is the table name for the Topic entity.
+	// It exists in this package in order to avoid circular dependency with the "topic" package.
+	TopicInverseTable = "topics"
+	// TopicColumn is the table column denoting the topic relation/edge.
+	TopicColumn = "topic_id"
 	// IntegrationTable is the table that holds the integration relation/edge.
 	IntegrationTable = "outbound_messages"
 	// IntegrationInverseTable is the table name for the Integration entity.
@@ -262,6 +273,7 @@ var Columns = []string{
 	FieldBroadcastRecipientID,
 	FieldAutomationID,
 	FieldAutomationRunID,
+	FieldTopicID,
 	FieldAutomationVersionID,
 	FieldAutomationVersionNumber,
 	FieldAutomationStepID,
@@ -340,7 +352,7 @@ func ChannelValidator(c channels.Channel) error {
 // SendingSourceValidator is a validator for the "sending_source" field enum values. It is called by the builders before save.
 func SendingSourceValidator(ss sendingsource.Kind) error {
 	switch ss {
-	case "everything", "broadcasts", "automation":
+	case "everything", "broadcasts", "automation", "topic":
 		return nil
 	default:
 		return fmt.Errorf("outboundmessage: invalid enum value for sending_source field: %q", ss)
@@ -629,6 +641,11 @@ func ByAutomationRunID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAutomationRunID, opts...).ToFunc()
 }
 
+// ByTopicID orders the results by the topic_id field.
+func ByTopicID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTopicID, opts...).ToFunc()
+}
+
 // ByAutomationVersionID orders the results by the automation_version_id field.
 func ByAutomationVersionID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAutomationVersionID, opts...).ToFunc()
@@ -720,6 +737,13 @@ func ByAutomationVersionField(field string, opts ...sql.OrderTermOption) OrderOp
 	}
 }
 
+// ByTopicField orders the results by topic field.
+func ByTopicField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTopicStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByIntegrationField orders the results by integration field.
 func ByIntegrationField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -796,6 +820,13 @@ func newAutomationVersionStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, AutomationVersionTable, AutomationVersionColumn),
 	)
 }
+func newTopicStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TopicInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, TopicTable, TopicColumn),
+	)
+}
 func newIntegrationStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -855,6 +886,9 @@ const (
 	ReadsOf_HasAutomationVersion      = ""
 	ReadsOf_HasAutomationVersionWith  = "AutomationVersion"
 	ReadsOf_ByAutomationVersionField  = "AutomationVersion"
+	ReadsOf_HasTopic                  = ""
+	ReadsOf_HasTopicWith              = "Topic"
+	ReadsOf_ByTopicField              = "Topic"
 	ReadsOf_HasIntegration            = ""
 	ReadsOf_HasIntegrationWith        = "Integration"
 	ReadsOf_ByIntegrationField        = "Integration"

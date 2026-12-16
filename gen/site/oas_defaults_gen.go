@@ -148,6 +148,9 @@ func (s *SiteRuleActionInput) setDefaults() {
 		s.OptOutAutomationId.Null = true
 	}
 	{
+		s.OptOutTopicId.Null = true
+	}
+	{
 		val := string("")
 		s.ID.SetTo(val)
 	}

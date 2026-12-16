@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -88,6 +89,20 @@ func (_c *ConsentStampCreate) SetAutomationID(v int64) *ConsentStampCreate {
 func (_c *ConsentStampCreate) SetNillableAutomationID(v *int64) *ConsentStampCreate {
 	if v != nil {
 		_c.SetAutomationID(*v)
+	}
+	return _c
+}
+
+// SetTopicID sets the "topic_id" field.
+func (_c *ConsentStampCreate) SetTopicID(v int64) *ConsentStampCreate {
+	_c.mutation.SetTopicID(v)
+	return _c
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_c *ConsentStampCreate) SetNillableTopicID(v *int64) *ConsentStampCreate {
+	if v != nil {
+		_c.SetTopicID(*v)
 	}
 	return _c
 }
@@ -176,6 +191,11 @@ func (_c *ConsentStampCreate) SetWorkspace(v *Workspace) *ConsentStampCreate {
 // SetAutomation sets the "automation" edge to the Automation entity.
 func (_c *ConsentStampCreate) SetAutomation(v *Automation) *ConsentStampCreate {
 	return _c.SetAutomationID(v.ID)
+}
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_c *ConsentStampCreate) SetTopic(v *Topic) *ConsentStampCreate {
+	return _c.SetTopicID(v.ID)
 }
 
 // Mutation returns the ConsentStampMutation object of the builder.
@@ -366,6 +386,23 @@ func (_c *ConsentStampCreate) createSpec() (*ConsentStamp, *sqlgraph.CreateSpec)
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.AutomationID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   consentstamp.TopicTable,
+			Columns: []string{consentstamp.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.TopicID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -577,6 +614,9 @@ func (u *ConsentStampUpsertOne) UpdateNewValues() *ConsentStampUpsertOne {
 		}
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(consentstamp.FieldAutomationID)
+		}
+		if _, exists := u.create.mutation.TopicID(); exists {
+			s.SetIgnore(consentstamp.FieldTopicID)
 		}
 	}))
 	return u
@@ -952,6 +992,9 @@ func (u *ConsentStampUpsertBulk) UpdateNewValues() *ConsentStampUpsertBulk {
 			}
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(consentstamp.FieldAutomationID)
+			}
+			if _, exists := b.mutation.TopicID(); exists {
+				s.SetIgnore(consentstamp.FieldTopicID)
 			}
 		}
 	}))

@@ -687,6 +687,7 @@ func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreat
 		}
 	}
 	contactsFilter.States = exportStatesIn(c, source)
+	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
 	return contactsFilter
 }
 func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) contacts.Filter {
@@ -705,6 +706,7 @@ func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) cont
 		}
 	}
 	contactsFilter.States = listStatesIn(c, source)
+	contactsFilter.LeftTopicIDs = leftTopicsIn(source.LeftTopic)
 	return contactsFilter
 }
 func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) workspaces.SetControlGroupInput {
@@ -1572,6 +1574,8 @@ func (c *InputsImpl) SendingSourceKindIn(source site.SendingSourceKind) sendings
 		sendingsourceKind = sendingsource.KindBroadcasts
 	case site.SendingSourceKindEverything:
 		sendingsourceKind = sendingsource.KindEverything
+	case site.SendingSourceKindTopic:
+		sendingsourceKind = sendingsource.KindTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

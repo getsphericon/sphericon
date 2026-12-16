@@ -1210,6 +1210,7 @@ type Converter interface {
 	ContactConsentToResource(source consentview.View) externalapi.ContactConsent
 	ConsentAutomationToResource(source *ent.Automation) externalapi.ConsentAutomation
 	ConsentBroadcastToResource(source *ent.Broadcast) externalapi.ConsentBroadcast
+	ConsentTopicToResource(source *ent.Topic) externalapi.ConsentTopic
 	// goverter:useEmptyOnNil:slice
 	ChannelConsentToResource(source contactconsent.Channel) externalapi.ChannelConsent
 	// A Channel state is Send eligibility's (ADR 0213): the two enums hold the same members, so one
@@ -2073,7 +2074,7 @@ func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAct
 		case ruleaction.RecordOptOut:
 			return externalapi.RuleAction{OneOf: externalapi.NewRecordOptOutActionRuleActionSum(externalapi.RecordOptOutAction{
 				Type: externalapi.RecordOptOutActionTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(a.Channel),
-				SendingSource: sendingSource(c, a.SendingSource.Kind(), a.SendingSource.AutomationRef())})}
+				SendingSource: sourceToResource(c, a.SendingSource)})}
 		case ruleaction.SetField:
 			return externalapi.RuleAction{OneOf: externalapi.NewSetFieldActionRuleActionSum(externalapi.SetFieldAction{
 				Type: externalapi.SetFieldActionTypeSetField, Field: a.Field, Value: setFieldValue(a.Value)})}
@@ -2397,18 +2398,18 @@ func workspaceAddress(c Converter, ws *ent.Workspace) externalapi.NilPostalAddre
 	return convert.NilVia[externalapi.NilPostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
 }
 
-// sendingSource is a Sending source as the contract shows it: its kind, and the Automation of an
-// `automation` source.
-func sendingSource(c Converter, kind sendingsource.Kind, automationID *int64) externalapi.SendingSource {
-	return externalapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID)}
+// sendingSource is a Sending source as the contract shows it: its kind, the Automation of an
+// `automation` source and the Topic of a `topic` one.
+func sendingSource(c Converter, kind sendingsource.Kind, automationID, topicID *int64) externalapi.SendingSource {
+	return externalapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID), TopicId: optEntityID(topicID)}
 }
 
 // nilSendingSource is the Sending source of a message, null for one that carries none.
-func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64) externalapi.NilSendingSource {
+func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID, topicID *int64) externalapi.NilSendingSource {
 	if kind == nil {
 		return externalapi.NilSendingSource{Null: true}
 	}
-	return externalapi.NewNilSendingSource(sendingSource(c, *kind, automationID))
+	return externalapi.NewNilSendingSource(sendingSource(c, *kind, automationID, topicID))
 }
 
 // visitorNamespace is whose id a Visitor's is: its Event source's platform, the tracker's without one
@@ -2433,18 +2434,18 @@ func eventVisitorNamespace(c Converter, e *ent.Event) externalapi.NilVisitorName
 
 // unsubscribeSendingSource is the Sending source an opt-out is of.
 func unsubscribeSendingSource(c Converter, u *ent.Unsubscribe) externalapi.SendingSource {
-	return sendingSource(c, u.SendingSource, u.AutomationID)
+	return sendingSource(c, u.SendingSource, u.AutomationID, u.TopicID)
 }
 
 // outboundMessageSendingSource is the Sending source of a message, null for one that carries none.
 func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) externalapi.NilSendingSource {
-	return nilSendingSource(c, m.SendingSource, outboundmessages.SourceAutomationID(m))
+	return nilSendingSource(c, m.SendingSource, outboundmessages.SourceAutomationID(m), outboundmessages.SourceTopicID(m))
 }
 
 // capturedMessageSendingSource is the Sending source of a captured message, null for one of a
 // Transactional or Test send.
 func capturedMessageSendingSource(c Converter, m *ent.CapturedMessage) externalapi.NilSendingSource {
-	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+	return nilSendingSource(c, m.SendingSource, m.AutomationID, m.TopicID)
 }
 
 // nilSuppressionResource is null exactly when no Suppression stands on the Destination.
@@ -2485,7 +2486,7 @@ func nilOptOutMessage(c Converter, v *contactconsent.Message) externalapi.NilOpt
 
 // sourceToResource is a Sending source as the contract shows it.
 func sourceToResource(c Converter, src sendingsource.Source) externalapi.SendingSource {
-	return sendingSource(c, src.Kind(), src.AutomationRef())
+	return sendingSource(c, src.Kind(), src.AutomationRef(), src.TopicRef())
 }
 
 func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) externalapi.NilConfirmationProvenance {

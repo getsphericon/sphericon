@@ -60,8 +60,8 @@ func validateOptOut(st *automationstep.Step, s automationstep.OptOut) error {
 	return nil
 }
 
-// checkOptOutSources refuses a Record opt-out whose Sending source is an Automation the Workspace
-// does not have, by the one check a Rule's Action has (rules.Module.UnknownOptOutAutomation).
+// checkOptOutSources refuses a Record opt-out whose Sending source is an Automation or a Topic the
+// Workspace does not have, by the one check a Rule's Action has (rules.Module.UnknownOptOutAutomation).
 func (m *Module) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	var sources []sendingsource.Source
 	var places []*automationstep.Step
@@ -74,7 +74,7 @@ func (m *Module) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps au
 	if err != nil || unknown == nil {
 		return err
 	}
-	return refuse(places[unknown.Index], fmt.Sprintf("automation %d not found", unknown.AutomationID))
+	return refuse(places[unknown.Index], unknown.Reason())
 }
 
 // checkEffects refuses a Set field the Workspace's catalogue cannot take (contacts.CheckFieldWrite,

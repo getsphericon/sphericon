@@ -159,12 +159,13 @@ type emailResubscribedData struct {
 	Source       sendingsource.Kind `json:"source"`
 	AutomationID *string            `json:"automationId"`
 	Via          string             `json:"via"`
+	Via          string             `json:"via"`
 	ObservedAt   time.Time          `json:"observedAt"`
 }
 
 func (e *EmailResubscribed) WebhookShape() any {
 	return emailResubscribedData{
-		ContactID: events.PublicID(e.ContactID), Email: e.Email, Source: e.Source, AutomationID: events.PublicIDOrNull(e.AutomationID),
+		ContactID: events.PublicID(e.ContactID), Email: e.Email, Source: e.Source, AutomationID: events.PublicIDOrNull(e.AutomationID), TopicID: events.PublicIDOrNull(e.TopicID),
 		Via: e.Via, ObservedAt: e.ObservedAt,
 	}
 }
@@ -216,12 +217,13 @@ type optOutsCarriedData struct {
 type carriedSourceData struct {
 	Kind         sendingsource.Kind `json:"kind"`
 	AutomationID *string            `json:"automationId"`
+	TopicID      *string            `json:"topicId"`
 }
 
 func (e *OptOutsCarried) WebhookShape() any {
 	sources := make([]carriedSourceData, len(e.Sources))
 	for i, src := range e.Sources {
-		sources[i] = carriedSourceData{Kind: src.Kind, AutomationID: events.PublicIDOrNull(src.AutomationID)}
+		sources[i] = carriedSourceData{Kind: src.Kind, AutomationID: events.PublicIDOrNull(src.AutomationID), TopicID: events.PublicIDOrNull(src.TopicID)}
 	}
 	return optOutsCarriedData{
 		ContactID: events.PublicID(e.ContactID), Channel: e.Channel, Email: events.TextOrNull(e.Email), Phone: events.TextOrNull(e.Phone),

@@ -2195,6 +2195,7 @@ export default interface Resources {
       "historyTrackingGranted": "Agreed to engagement tracking",
       "historyUnknownTelegramUser": "A Telegram user the contact no longer has a chat with",
       "importCsv": "Import CSV",
+      "leftTopicFilter": "Left topic",
       "moreWaysToAdd": "More ways to add contacts",
       "noRecords": "No contacts yet",
       "optOutAutomations": "Automations",
@@ -2204,8 +2205,10 @@ export default interface Resources {
       "optOutConfirmSms": "The number gets no more texts from this workspace, from any sender. Only the person can undo an opt-out, by texting START.",
       "optOutConfirmTelegram": "The contact's Telegram chats get no more messages from any bot of this workspace. Only the person can undo an opt-out.",
       "optOutConfirmTitle": "Record an opt-out?",
+      "optOutConfirmTopic": "This address gets no more email about {{name}}. Only the person can undo an opt-out.",
       "optOutError": "Could not record the opt-out",
       "optOutRecorded": "Opt-out recorded",
+      "optOutTopics": "Topics",
       "recordOptOut": "Record opt-out",
       "searchNameOrEmail": "Search by name or email",
       "searchPlaceholder": "Search by email",
@@ -3001,8 +3004,10 @@ export default interface Resources {
         "sources": {
           "automation": "One automation",
           "broadcasts": "All broadcasts",
-          "everything": "Everything"
-        }
+          "everything": "Everything",
+          "topic": "One topic"
+        },
+        "topicLabel": "Topic"
       },
       "searchActions": "Search actions",
       "setField": {
@@ -3732,6 +3737,7 @@ export default interface Resources {
         "optedOutOfAutomation": "Opted out of {{name}}",
         "optedOutOfBroadcasts": "Opted out of all Broadcasts",
         "optedOutOfEverything": "Opted out of everything",
+        "optedOutOfTopic": "Opted out of {{name}}",
         "phoneHint": "A phone number is matched as stored and as an erased number is kept. Export and erasure find a person by email address.",
         "refusalColumn": "Refusal",
         "resultTitle": "Held for this address",

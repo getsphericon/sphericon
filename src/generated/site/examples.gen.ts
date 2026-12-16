@@ -294,7 +294,8 @@ export function contactConsentExample() {
       }
     ],
     automations: [],
-    broadcasts: []
+    broadcasts: [],
+    topics: []
   };
 }
 

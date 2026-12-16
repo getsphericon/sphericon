@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -36,6 +37,8 @@ type Unsubscribe struct {
 	SendingSource sendingsource.Kind `json:"sending_source,omitempty"`
 	// AutomationID holds the value of the "automation_id" field.
 	AutomationID *int64 `json:"automation_id,omitempty"`
+	// TopicID holds the value of the "topic_id" field.
+	TopicID *int64 `json:"topic_id,omitempty"`
 	// Via holds the value of the "via" field.
 	Via *unsubscribe.Via `json:"via,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
@@ -54,9 +57,11 @@ type UnsubscribeEdges struct {
 	Contact *Contact `json:"contact,omitempty"`
 	// Automation holds the value of the automation edge.
 	Automation *Automation `json:"automation,omitempty"`
+	// Topic holds the value of the topic edge.
+	Topic *Topic `json:"topic,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -92,12 +97,23 @@ func (e UnsubscribeEdges) AutomationOrErr() (*Automation, error) {
 	return nil, &NotLoadedError{edge: "automation"}
 }
 
+// TopicOrErr returns the Topic value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e UnsubscribeEdges) TopicOrErr() (*Topic, error) {
+	if e.Topic != nil {
+		return e.Topic, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: topic.Label}
+	}
+	return nil, &NotLoadedError{edge: "topic"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Unsubscribe) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case unsubscribe.FieldID, unsubscribe.FieldWorkspaceID, unsubscribe.FieldAutomationID, unsubscribe.FieldContactID:
+		case unsubscribe.FieldID, unsubscribe.FieldWorkspaceID, unsubscribe.FieldAutomationID, unsubscribe.FieldTopicID, unsubscribe.FieldContactID:
 			values[i] = new(sql.NullInt64)
 		case unsubscribe.FieldChannel, unsubscribe.FieldDestination, unsubscribe.FieldSendingSource, unsubscribe.FieldVia:
 			values[i] = new(sql.NullString)
@@ -167,6 +183,13 @@ func (_m *Unsubscribe) assignValues(columns []string, values []any) error {
 				_m.AutomationID = new(int64)
 				*_m.AutomationID = value.Int64
 			}
+		case unsubscribe.FieldTopicID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field topic_id", values[i])
+			} else if value.Valid {
+				_m.TopicID = new(int64)
+				*_m.TopicID = value.Int64
+			}
 		case unsubscribe.FieldVia:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field via", values[i])
@@ -207,6 +230,11 @@ func (_m *Unsubscribe) QueryContact() *ContactQuery {
 // QueryAutomation queries the "automation" edge of the Unsubscribe entity.
 func (_m *Unsubscribe) QueryAutomation() *AutomationQuery {
 	return NewUnsubscribeClient(_m.config).QueryAutomation(_m)
+}
+
+// QueryTopic queries the "topic" edge of the Unsubscribe entity.
+func (_m *Unsubscribe) QueryTopic() *TopicQuery {
+	return NewUnsubscribeClient(_m.config).QueryTopic(_m)
 }
 
 // Update returns a builder for updating this Unsubscribe.
@@ -252,6 +280,11 @@ func (_m *Unsubscribe) String() string {
 	builder.WriteString(", ")
 	if v := _m.AutomationID; v != nil {
 		builder.WriteString("automation_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.TopicID; v != nil {
+		builder.WriteString("topic_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

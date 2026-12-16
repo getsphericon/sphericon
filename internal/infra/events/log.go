@@ -57,9 +57,9 @@ func OutboundMessageID(e *ent.Event) (int64, bool) {
 }
 
 // UnsubscribedSource is the Sending source an email.unsubscribed Event says the address left: its
-// `sendingSource` property, with the Event's Automation for an `automation` source. False for any
-// other Event and for one that names no valid source. sms.unsubscribed and telegram.unsubscribed
-// carry none.
+// `sendingSource` property, with the Event's Automation for an `automation` source and its `topicId`
+// property for a `topic` one. False for any other Event and for one that names no valid source.
+// sms.unsubscribed and telegram.unsubscribed carry none.
 func UnsubscribedSource(e *ent.Event) (sendingsource.Source, bool) {
 	if e.Action != systemevent.EmailUnsubscribed {
 		return sendingsource.Source{}, false
@@ -68,8 +68,28 @@ func UnsubscribedSource(e *ent.Event) (sendingsource.Source, bool) {
 	if !ok {
 		return sendingsource.Source{}, false
 	}
-	src, err := sendingsource.Of(sendingsource.Kind(kind), e.AutomationID)
+	src, err := sourceOf(e, kind)
 	return src, err == nil
+}
+
+// sourceOf is the Sending source of the kind an Event names: its Automation for `automation` and its
+// Topic (the `topicId` property) for `topic`. An Event of a Topic names its own Automation beside
+// it, the Automation of the message the opt-out answered, which is not the source's.
+func sourceOf(e *ent.Event, kind string) (sendingsource.Source, error) {
+	if sendingsource.Kind(kind) == sendingsource.KindTopic {
+		return sendingsource.Of(sendingsource.KindTopic, nil, new(integerOf(e, TopicIDProperty)))
+	}
+	return sendingsource.Of(sendingsource.Kind(kind), e.AutomationID, nil)
+}
+
+// TopicOf is the Topic an email.unsubscribed or email.resubscribed Event names: its `topicId`
+// property. False for any other Event and for one that names none.
+func TopicOf(e *ent.Event) (int64, bool) {
+	if e.Action != systemevent.EmailUnsubscribed && e.Action != systemevent.EmailResubscribed {
+		return 0, false
+	}
+	id := integerOf(e, TopicIDProperty)
+	return id, id > 0
 }
 
 // ClickedMessageID is the Outbound message a click Event (systemevent.ClickActions) was on, from the id the

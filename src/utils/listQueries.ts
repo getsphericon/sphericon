@@ -104,7 +104,7 @@ export const capturedMessagesListQuery = (workspaceId: string, search: TextSearc
 export type ContactsSearch = Filters<
   Pick<
     Query<SiteContactsListData>,
-    'search' | 'tags' | 'country' | 'emailState' | 'smsState' | 'telegramState'
+    'search' | 'tags' | 'country' | 'emailState' | 'smsState' | 'telegramState' | 'leftTopic'
   >
 >
 
@@ -117,6 +117,7 @@ export const contactsFilterQuery = (search: ContactsSearch) => ({
   ...(search.emailState && { emailState: search.emailState }),
   ...(search.smsState && { smsState: search.smsState }),
   ...(search.telegramState && { telegramState: search.telegramState }),
+  ...(search.leftTopic && { leftTopic: search.leftTopic }),
 })
 
 export const contactsListQuery = (workspaceId: string, search: Paged & ContactsSearch) =>

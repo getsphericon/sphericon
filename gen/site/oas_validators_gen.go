@@ -5264,6 +5264,29 @@ func (s ConsentHistoryKind) Validate() error {
 	}
 }
 
+func (s *ConsentTopic) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s ContactAttribute) Validate() error {
 	switch s {
 	case "email":
@@ -5376,6 +5399,34 @@ func (s *ContactConsent) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "broadcasts",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Topics == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Topics {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topics",
 			Error: err,
 		})
 	}
@@ -18411,6 +18462,24 @@ func (s *SendingSource) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -18452,6 +18521,24 @@ func (s *SendingSourceInput) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -18465,6 +18552,8 @@ func (s SendingSourceKind) Validate() error {
 	case "broadcasts":
 		return nil
 	case "automation":
+		return nil
+	case "topic":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -26135,6 +26224,24 @@ func (s *SiteEventResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.Topic.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topic",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.Broadcast.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -29409,6 +29516,24 @@ func (s *SiteRuleAction) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.OptOutTopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutTopicId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Headers == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -29559,6 +29684,24 @@ func (s *SiteRuleActionEdit) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "optOutAutomationId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OptOutTopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutTopicId",
 			Error: err,
 		})
 	}
@@ -29746,6 +29889,24 @@ func (s *SiteRuleActionInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "optOutAutomationId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OptOutTopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutTopicId",
 			Error: err,
 		})
 	}

@@ -31,6 +31,9 @@ import (
 // ErrUnknownAutomation refuses an Automation's source that names no Automation of this Workspace.
 var ErrUnknownAutomation = validation.RefuseField(fieldname.SendingSource, "consent: unknown automation in sendingSource", i18n.ErrorsSendingSourceAutomationUnknown)
 
+// ErrUnknownTopic refuses a Topic's source that names no Topic of this Workspace.
+var ErrUnknownTopic = validation.RefuseField(fieldname.SendingSource, "consent: unknown topic in sendingSource", i18n.ErrorsSendingSourceTopicUnknown)
+
 // OptOutInput is an opt-out recorded by hand: the Channel, the destination that opted out and the
 // sending source it opted out of. The zero Source is `everything` on telegram and sms, the only
 // source they take, and a refusal on email, where the caller names what the person left (ADR 0277).
@@ -94,22 +97,31 @@ func (u *UseCase) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest st
 }
 
 // checkSource holds an Automation's source to an Automation of the Workspace, archived or not
-// (ErrUnknownAutomation), and refuses the zero Source (validation.ErrSendingSourceInvalid): the Automations
-// are above the opt-outs' context, so the use case asks them.
+// (ErrUnknownAutomation), a Topic's to a Topic of the Workspace, archived or not (ErrUnknownTopic: an
+// opt-out of an archived Topic goes on stopping, ADR 0276), and refuses the zero Source
+// (validation.ErrSendingSourceInvalid): the Automations are above the opt-outs' context, so the use
+// case asks them.
 func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
 	if err := validation.RequireSendingSource(source); err != nil {
 		return err
 	}
-	automationID, isAutomation := source.AutomationID()
-	if !isAutomation {
-		return nil
+	if automationID, isAutomation := source.AutomationID(); isAutomation {
+		found, err := u.automations.ByIDs(ctx, s, []int64{automationID})
+		if err != nil {
+			return err
+		}
+		if _, ok := found[automationID]; !ok {
+			return ErrUnknownAutomation
+		}
 	}
-	found, err := u.automations.ByIDs(ctx, s, []int64{automationID})
-	if err != nil {
-		return err
-	}
-	if _, ok := found[automationID]; !ok {
-		return ErrUnknownAutomation
+	if topicID, isTopic := source.TopicID(); isTopic {
+		found, err := u.topics.ByIDs(ctx, s, []int64{topicID})
+		if err != nil {
+			return err
+		}
+		if _, ok := found[topicID]; !ok {
+			return ErrUnknownTopic
+		}
 	}
 	return nil
 }
@@ -117,7 +129,7 @@ func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source sending
 // LiftOptOut lifts, now, the email opt-out of the destination from the source, which an API token
 // recorded (ADR 0270), and reports whether one was lifted: none standing is a success that lifted
 // nothing and publishes nothing. An opt-out with any other `via` is refused with a
-// unsubscribes.NotLiftableError. The zero source is `broadcasts`, as OptOut's. The lift and its
+// unsubscribes.NotLiftableError. The zero source is `broadcasts` for a lift. The lift and its
 // email.resubscribed, with the `via` `api`, are one transaction of s, with one `unsubscribe.lift` Audit entry
 // naming the opt-out lifted and never its address. It enrolls nobody, counts no unsubscribe, lifts no
 // Suppression and records no Confirmation. Idempotent.
@@ -147,10 +159,12 @@ func (u *UseCase) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput)
 			return fmt.Errorf("find the address's contact: %w", err)
 		}
 		automationID, _ := source.AutomationID()
+		topicID, _ := source.TopicID()
 		diff := map[string]any{"channel": string(in.Channel), "sendingSource": string(source.Kind())}
 		if automationID != 0 {
 			diff["automationId"] = automationID
 		}
+		events.SetNonZero(diff, events.TopicIDProperty, topicID)
 		if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       s.Actor(),
@@ -165,7 +179,7 @@ func (u *UseCase) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput)
 		}
 		return pub.Publish(ctx, &contactevents.EmailResubscribed{
 			WorkspaceID: ts.WorkspaceID(), ContactID: contactID, Email: result.Destination, Source: source.Kind(),
-			AutomationID: automationID, Via: events.ResubscribedViaAPI, ObservedAt: at,
+			AutomationID: automationID, TopicID: topicID, Via: events.ResubscribedViaAPI, ObservedAt: at,
 		})
 	})
 	return lifted, err

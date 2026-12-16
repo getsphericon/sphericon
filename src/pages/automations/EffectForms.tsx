@@ -9,6 +9,7 @@ import { SetFieldLiteralInput } from '../../components/SetFieldLiteralInput.tsx'
 import {
   siteAutomationsListOptions,
   siteCustomFieldsListOptions,
+  siteTopicsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
   ChannelStateChannel,
@@ -16,7 +17,11 @@ import {
   SendingSourceKind,
   SetFieldValueKind,
 } from '../../generated/site/types.gen.ts'
-import { zNotifyStepInput, zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
+import {
+  zNotifyStepInput,
+  zSiteAutomationsListQuery,
+  zSiteTopicsListQuery,
+} from '../../generated/site/zod.gen.ts'
 import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { maxItemsOf, maxPageSize } from '../../utils/bounds.ts'
@@ -307,6 +312,13 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
     }),
     enabled: step.draft.sourceKind === SendingSourceKind.AUTOMATION,
   })
+  const topics = useQuery({
+    ...siteTopicsListOptions({
+      path: { workspaceId },
+      query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
+    }),
+    enabled: step.draft.sourceKind === SendingSourceKind.TOPIC,
+  })
   const onEmail = step.draft.channel === ChannelStateChannel.EMAIL
   // One name per value of the contract, so that a value it gains fails the type until it is named.
   const channelNames: Record<ChannelStateChannel, string> = {
@@ -318,6 +330,7 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
     everything: t(($) => $.rules.recordOptOut.sources.everything),
     broadcasts: t(($) => $.rules.recordOptOut.sources.broadcasts),
     automation: t(($) => $.rules.recordOptOut.sources.automation),
+    topic: t(($) => $.rules.recordOptOut.sources.topic),
   }
 
   return (
@@ -330,6 +343,7 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
             if (value !== ChannelStateChannel.EMAIL) {
               form.setFieldValue('sourceKind', SendingSourceKind.EVERYTHING)
               form.setFieldValue('automationId', '')
+              form.setFieldValue('topicId', '')
             }
           },
         }}
@@ -368,6 +382,18 @@ export function RecordOptOutForm({ step, onEdit }: EffectFormProps<'record_opt_o
                 value: id,
                 label: name,
               }))}
+            />
+          )}
+        </form.AppField>
+      ) : null}
+      {step.draft.sourceKind === SendingSourceKind.TOPIC ? (
+        <form.AppField name="topicId">
+          {(field) => (
+            <field.SelectField
+              label={t(($) => $.rules.recordOptOut.topicLabel)}
+              searchable
+              allowDeselect={false}
+              data={(topics.data?.items ?? []).map(({ id, name }) => ({ value: id, label: name }))}
             />
           )}
         </form.AppField>

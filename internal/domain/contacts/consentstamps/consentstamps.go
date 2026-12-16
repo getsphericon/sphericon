@@ -26,9 +26,9 @@ import (
 )
 
 // SourceOf is the Sending source the stamp st is kept for, or validation.ErrSendingSourceInvalid for a row
-// whose kind and Automation disagree, which no write of this module makes.
+// whose kind and Automation or Topic disagree, which no write of this module makes.
 func SourceOf(st *ent.ConsentStamp) (sendingsource.Source, error) {
-	return validation.SendingSourceOf(st.SendingSource, st.AutomationID)
+	return validation.SendingSourceOf(st.SendingSource, st.AutomationID, st.TopicID)
 }
 
 // ErrNoOccurrence refuses an observation applied without the time it occurred, a caller's bug.
@@ -80,7 +80,7 @@ func Everything(channel channels.Channel, destination string) Key {
 // The unique constraint of the stamp's table: one row per key, which Hold inserts ON CONFLICT DO
 // NOTHING before it locks it.
 var _ = db.Declare(
-	db.Fault("consent_stamps_ws_channel_dest_source", "Hold inserts ON CONFLICT (workspace_id, channel, destination, sending_source, automation_id) DO NOTHING"),
+	db.Fault("consent_stamps_ws_channel_dest_source", "Hold inserts ON CONFLICT (workspace_id, channel, destination, sending_source, automation_id, topic_id) DO NOTHING"),
 )
 
 // Module orders the Consent observations. It holds nothing: every call takes the scope whose
@@ -112,7 +112,8 @@ func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*Held, error) 
 		SetDestination(k.Destination).
 		SetSendingSource(k.Source.Kind()).
 		SetNillableAutomationID(k.Source.AutomationRef()).
-		OnConflictColumns(consentstamp.FieldWorkspaceID, consentstamp.FieldChannel, consentstamp.FieldDestination, consentstamp.FieldSendingSource, consentstamp.FieldAutomationID).
+		SetNillableTopicID(k.Source.TopicRef()).
+		OnConflictColumns(consentstamp.FieldWorkspaceID, consentstamp.FieldChannel, consentstamp.FieldDestination, consentstamp.FieldSendingSource, consentstamp.FieldAutomationID, consentstamp.FieldTopicID).
 		DoNothing().
 		Exec(ctx)
 	if _, err := db.Inserted(err); err != nil {
@@ -262,6 +263,7 @@ func of(k Key) []predicate.ConsentStamp {
 		consentstamp.DestinationEQ(k.Destination),
 		consentstamp.SendingSourceEQ(k.Source.Kind()),
 		automationOf(k.Source),
+		topicOf(k.Source),
 	}
 }
 
@@ -272,4 +274,12 @@ func automationOf(src sendingsource.Source) predicate.ConsentStamp {
 		return consentstamp.AutomationID(id)
 	}
 	return consentstamp.AutomationIDIsNil()
+}
+
+// topicOf matches the stamps of src's Topic: its id on a `topic` source, none on any other.
+func topicOf(src sendingsource.Source) predicate.ConsentStamp {
+	if id, ok := src.TopicID(); ok {
+		return consentstamp.TopicID(id)
+	}
+	return consentstamp.TopicIDIsNil()
 }

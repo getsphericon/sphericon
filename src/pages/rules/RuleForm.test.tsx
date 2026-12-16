@@ -55,6 +55,7 @@ const SIGNED_UP: SiteEventResource = {
   tag: null,
   customField: null,
   automation: null,
+  topic: null,
   broadcast: null,
   id: testId(55),
   subjectId: 's',

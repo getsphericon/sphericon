@@ -1428,6 +1428,14 @@ export const zConsentBroadcast = z.object({
 });
 
 /**
+ * A Topic the consent read names, archived or not
+ */
+export const zConsentTopic = z.object({
+  id: zEntityId,
+  name: z.string()
+});
+
+/**
  * Request body for rendering an HTTP step's body for a Contact
  */
 export const zDryRunHttpStepInput = z.strictObject({
@@ -2959,18 +2967,23 @@ export const zSendingDomainMailFrom = z.object({
   onMxFailure: zMxFailureBehavior
 });
 
+/**
+ * What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)
+ */
 export const zSendingSourceKind = z.enum([
   'everything',
   'broadcasts',
-  'automation'
+  'automation',
+  'topic'
 ]);
 
 /**
- * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id
+ * A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id
  */
 export const zSendingSource = z.object({
   kind: zSendingSourceKind,
-  automationId: zEntityId.exactOptional()
+  automationId: zEntityId.exactOptional(),
+  topicId: zEntityId.exactOptional()
 });
 
 /**
@@ -2987,7 +3000,8 @@ export const zRecordOptOutAction = z.object({
  */
 export const zSendingSourceInput = z.strictObject({
   kind: zSendingSourceKind,
-  automationId: zEntityId.exactOptional()
+  automationId: zEntityId.exactOptional(),
+  topicId: zEntityId.exactOptional()
 });
 
 /**
@@ -2999,7 +3013,7 @@ export const zContactOptOutInput = z.strictObject({
 });
 
 /**
- * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not.
  */
 export const zRecordOptOutActionInput = z.object({
   type: z.enum(['record_opt_out']),
@@ -4869,6 +4883,7 @@ export const zSiteRuleAction = z.object({
   optOutChannel: zChannelStateChannel,
   optOutSourceKind: zSendingSourceKind,
   optOutAutomationId: zEntityId.nullable(),
+  optOutTopicId: zEntityId.nullable(),
   id: z.string(),
   url: z.string(),
   body: z.string(),
@@ -4902,6 +4917,7 @@ export const zSiteRuleActionEdit = z.strictObject({
   optOutChannel: zChannelStateChannel,
   optOutSourceKind: zSendingSourceKind,
   optOutAutomationId: zEntityId.nullable(),
+  optOutTopicId: zEntityId.nullable(),
   id: z.string(),
   url: z.string(),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5),
@@ -4932,6 +4948,7 @@ export const zSiteRuleActionFields = z.object({
   optOutChannel: zChannelStateChannel.default('email'),
   optOutSourceKind: zSendingSourceKind.default('everything'),
   optOutAutomationId: zEntityId.nullable().default(null),
+  optOutTopicId: zEntityId.nullable().default(null),
   id: z.string().default(''),
   url: z.string().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).default([]),
@@ -4957,6 +4974,7 @@ export const zSiteRuleActionInput = z.strictObject({
   optOutChannel: zChannelStateChannel.optional().default('email'),
   optOutSourceKind: zSendingSourceKind.optional().default('everything'),
   optOutAutomationId: zEntityId.nullish().default(null),
+  optOutTopicId: zEntityId.nullish().default(null),
   id: z.string().optional().default(''),
   url: z.string().optional().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).optional().default([]),
@@ -8629,6 +8647,7 @@ export const zSiteEventResource = z.object({
   tag: zSiteEventReference.nullable(),
   customField: zSiteEventReference.nullable(),
   automation: zSiteEventReference.nullable(),
+  topic: zSiteEventReference.nullable(),
   broadcast: zSiteEventBroadcastReference.nullable(),
   occurredAt: zTimestamp,
   createdAt: zTimestamp
@@ -8662,6 +8681,7 @@ export const zSiteHeldOptOut = z.object({
   channel: zChannelStateChannel,
   sendingSource: zSendingSource,
   automationName: z.string().nullable(),
+  topicName: z.string().nullable(),
   via: zOptOutVia.nullable(),
   optedOutAt: zTimestamp
 });
@@ -9213,7 +9233,8 @@ export const zChannelConsent = z.object({
 export const zContactConsent = z.object({
   channels: z.array(zChannelConsent),
   automations: z.array(zConsentAutomation),
-  broadcasts: z.array(zConsentBroadcast)
+  broadcasts: z.array(zConsentBroadcast),
+  topics: z.array(zConsentTopic)
 });
 
 /**
@@ -12098,6 +12119,11 @@ export const zSiteContactsListFilterCountry = z.array(zCountryCode);
 export const zSiteContactsListFilterEmailState = z.array(zChannelState);
 
 /**
+ * Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent
+ */
+export const zSiteContactsListFilterLeftTopic = z.array(zEntityId);
+
+/**
  * Keeps the contacts whose email address, first name or last name contains this text, ignoring case
  */
 export const zSiteContactsListFilterSearch = z.string();
@@ -13508,7 +13534,8 @@ export const zSiteContactCsvExportsCreateQuery = z.object({
   country: z.array(zCountryCode).exactOptional(),
   emailState: z.array(zChannelState).exactOptional(),
   smsState: z.array(zChannelState).exactOptional(),
-  telegramState: z.array(zChannelState).exactOptional()
+  telegramState: z.array(zChannelState).exactOptional(),
+  leftTopic: z.array(zEntityId).exactOptional()
 });
 
 /**
@@ -13622,7 +13649,8 @@ export const zSiteContactsListQuery = z.object({
   country: z.array(zCountryCode).exactOptional(),
   emailState: z.array(zChannelState).exactOptional(),
   smsState: z.array(zChannelState).exactOptional(),
-  telegramState: z.array(zChannelState).exactOptional()
+  telegramState: z.array(zChannelState).exactOptional(),
+  leftTopic: z.array(zEntityId).exactOptional()
 });
 
 /**

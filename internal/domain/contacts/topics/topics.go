@@ -10,6 +10,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -142,6 +144,19 @@ func (m *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, 
 // pagination.ErrBadCursor.
 func (m *Module) Page(ctx context.Context, ws *ent.Scoped, p pagination.NewestParams, filter ListFilter) (pagination.NewestPage[*ent.Topic], error) {
 	return pagination.ReadNewest(ctx, listQuery(ws, filter), p, func(r *ent.Topic) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+}
+
+// ByIDs returns the Workspace's Topics of the ids, archived or not, keyed by id. An id with no Topic
+// is left out.
+func (m *Module) ByIDs(ctx context.Context, ws *ent.Scoped, ids []int64) (map[int64]*ent.Topic, error) {
+	if len(ids) == 0 {
+		return map[int64]*ent.Topic{}, nil
+	}
+	rows, err := ws.Topic().QueryWithArchived().Where(topic.IDIn(ids...)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return lo.SliceToMap(rows, func(r *ent.Topic) (int64, *ent.Topic) { return r.ID, r }), nil
 }
 
 // listQuery is the Topics filter lets through.

@@ -5,9 +5,16 @@ import { useTranslation } from 'react-i18next'
 
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { siteAutomationsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteAutomationsListOptions,
+  siteTopicsListOptions,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import { ChannelStateChannel, SendingSourceKind } from '../../generated/site/types.gen.ts'
-import { zSiteAutomationsListQuery, zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
+import {
+  zSiteAutomationsListQuery,
+  zSiteTopicsListQuery,
+  zSiteUpdateRuleInput,
+} from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { blankRule } from './ruleValues.ts'
@@ -35,6 +42,14 @@ export const RecordOptOutActionFields = withForm({
       }),
       enabled: kind === SendingSourceKind.AUTOMATION,
     })
+    // Every Topic is offered, archived ones included: an opt-out of one is accepted (ADR 0276).
+    const topics = useQuery({
+      ...siteTopicsListOptions({
+        path: { workspaceId },
+        query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
+      }),
+      enabled: kind === SendingSourceKind.TOPIC,
+    })
     const onEmail = channel === ChannelStateChannel.EMAIL
     // One name per value of the contract, so that a value it gains fails the type until it is named.
     const channelNames: Record<ChannelStateChannel, string> = {
@@ -46,6 +61,7 @@ export const RecordOptOutActionFields = withForm({
       everything: t(($) => $.rules.recordOptOut.sources.everything),
       broadcasts: t(($) => $.rules.recordOptOut.sources.broadcasts),
       automation: t(($) => $.rules.recordOptOut.sources.automation),
+      topic: t(($) => $.rules.recordOptOut.sources.topic),
     }
 
     return (
@@ -62,6 +78,7 @@ export const RecordOptOutActionFields = withForm({
                     SendingSourceKind.EVERYTHING,
                   )
                   form.setFieldValue(`actions[${index}].optOutAutomationId`, null)
+                  form.setFieldValue(`actions[${index}].optOutTopicId`, null)
                 }
               },
             }}
@@ -100,6 +117,21 @@ export const RecordOptOutActionFields = withForm({
                 data={(automations.data?.items ?? []).map((automation) => ({
                   value: automation.id,
                   label: automation.name,
+                }))}
+              />
+            )}
+          </form.AppField>
+        ) : null}
+        {kind === SendingSourceKind.TOPIC ? (
+          <form.AppField name={`actions[${index}].optOutTopicId`}>
+            {(field) => (
+              <field.SelectField
+                label={t(($) => $.rules.recordOptOut.topicLabel)}
+                searchable
+                allowDeselect={false}
+                data={(topics.data?.items ?? []).map((topic) => ({
+                  value: topic.id,
+                  label: topic.name,
                 }))}
               />
             )}

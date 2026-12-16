@@ -650,7 +650,8 @@ func (m *Module) followDestinations(ctx context.Context, s *ent.Scoped, before, 
 		// It is not an unsubscribe: the person stopped nothing today (ADR 0265).
 		sources := lo.Map(carried, func(src sendingsource.Source, _ int) contactevents.CarriedSource {
 			automationID, _ := src.AutomationID()
-			return contactevents.CarriedSource{Kind: src.Kind(), AutomationID: automationID}
+			topicID, _ := src.TopicID()
+			return contactevents.CarriedSource{Kind: src.Kind(), AutomationID: automationID, TopicID: topicID}
 		})
 		carriedEvent := (&contactevents.OptOutsCarried{
 			WorkspaceID: s.WorkspaceID(), ContactID: after.ID, Sources: sources, Via: contactevents.CarriedByAddressChange, ObservedAt: m.now(),
@@ -1059,6 +1060,10 @@ type Filter struct {
 	// States keeps the Contacts whose Channel state on each Channel it keys is one of its states (ADR
 	// 0213); a Channel it does not key, or keys with no state, keeps every state.
 	States map[channels.Channel][]eligibility.State `json:"states,omitempty"`
+	// LeftTopicIDs keeps the Contacts whose email address has left one of the Topics (ADR 0276),
+	// exactly it: an opt-out of another Topic, of an Automation or of everything keeps nobody. No
+	// Topics keeps every Contact.
+	LeftTopicIDs []int64 `json:"leftTopicIds,omitempty"`
 }
 
 // Where is the filter as the predicates a Contact query takes: the one compile of the Contacts
@@ -1080,6 +1085,11 @@ func (f Filter) Where() []predicate.Contact {
 	}
 	if len(f.Countries) > 0 {
 		out = append(out, contact.CountryIn(f.Countries...))
+	}
+	if len(f.LeftTopicIDs) > 0 {
+		out = append(out, contact.Or(lo.Map(f.LeftTopicIDs, func(id int64, _ int) predicate.Contact {
+			return eligibility.EmailOptedOutOf(sendingsource.Topic(id))
+		})...))
 	}
 	for _, ch := range channels.All() {
 		// No states is no narrowing: StateIn of none keeps nobody.

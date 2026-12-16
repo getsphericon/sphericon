@@ -498,6 +498,15 @@ func SourceAutomationID(m *ent.OutboundMessage) *int64 {
 	return m.AutomationID
 }
 
+// SourceTopicID is the Topic the Sending source of the stored message m names: its own Topic on a
+// `topic` source, nil on any other.
+func SourceTopicID(m *ent.OutboundMessage) *int64 {
+	if m.SendingSource == nil || *m.SendingSource != sendingsource.KindTopic {
+		return nil
+	}
+	return m.TopicID
+}
+
 // broadcastID is the Broadcast the message is sent for, 0 for none.
 func (r Request) broadcastID() int64 {
 	b, _ := r.Ref.owners()
