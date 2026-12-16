@@ -75,6 +75,7 @@ export const zAuditAction = z.enum([
   'contact.import',
   'segment.erasure',
   'contact.export',
+  'unsubscribe.lift',
   'audit_log.export',
   'webhook_endpoint.test',
   'api_token.create',

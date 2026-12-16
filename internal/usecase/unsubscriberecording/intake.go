@@ -4,9 +4,11 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"strconv"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -17,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -108,41 +111,31 @@ func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source sending
 	return nil
 }
 
-// ErrLiftEmailOnly refuses the lift of an opt-out on another Channel than email: a stop on SMS or
-// Telegram is undone in the Channel (ADR 0270).
-var ErrLiftEmailOnly = validation.RefuseField(fieldname.Channel, "consent: only an email opt-out is lifted", i18n.ErrorsUnsubscribeLiftEmailOnly)
-
 // LiftOptOut lifts, now, the email opt-out of the destination from the source, which an API token
 // recorded (ADR 0270), and reports whether one was lifted: none standing is a success that lifted
 // nothing and publishes nothing. An opt-out with any other `via` is refused with a
 // unsubscribes.NotLiftableError. The zero source is `broadcasts`, as OptOut's. The lift and its
-// email.resubscribed, with the `via` `api`, are one transaction of s, which is audited. It enrolls
-// nobody, counts no unsubscribe, lifts no Suppression and records no Confirmation. Idempotent.
+// email.resubscribed, with the `via` `api`, are one transaction of s, with one `unsubscribe.lift` Audit entry
+// naming the opt-out lifted and never its address. It enrolls nobody, counts no unsubscribe, lifts no
+// Suppression and records no Confirmation. Idempotent.
 func (u *UseCase) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (bool, error) {
-	switch in.Channel {
-	case channels.Email:
-	case channels.SMS, channels.Telegram:
-		return false, ErrLiftEmailOnly
-	}
-	address, err := unsubscribes.EmailDestination(in.Destination)
-	if err != nil {
-		return false, err
-	}
 	source := cmp.Or(in.Source, sendingsource.Broadcasts())
 	if err := u.checkSource(ctx, s, source); err != nil {
 		return false, err
 	}
 	var lifted bool
-	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		at := u.now()
-		result, err := u.unsubs.LiftRecorded(ctx, ts, unsubscribes.Key{Channel: channels.Email, Destination: address.String(), Source: source}, consentstamps.At(at))
+		result, err := u.unsubs.LiftRecorded(ctx, ts, unsubscribes.LiftInput{
+			Channel: in.Channel, Destination: in.Destination, Source: source, At: consentstamps.At(at),
+		})
 		if err != nil || !result.Lifted {
 			return err
 		}
 		lifted = true
 		// The Contact whose address it is, else the one the opt-out named; a Contact gone by now
 		// leaves the return with nobody to name.
-		holder, err := u.locks.Reference(ctx, ts, contact.EmailEQ(address))
+		holder, err := u.locks.Reference(ctx, ts, contact.EmailEQ(emailaddress.Address(result.Destination)))
 		contactID := result.ContactID
 		switch {
 		case err == nil:
@@ -151,8 +144,24 @@ func (u *UseCase) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput)
 			return fmt.Errorf("find the address's contact: %w", err)
 		}
 		automationID, _ := source.AutomationID()
+		diff := map[string]any{"channel": string(in.Channel), "sendingSource": string(source.Kind())}
+		if automationID != 0 {
+			diff["automationId"] = automationID
+		}
+		if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
+			WorkspaceID: ts.WorkspaceID(),
+			Actor:       s.Actor(),
+			Action:      events.ActionUnsubscribeLift,
+			TargetType:  unsubscribe.Label,
+			TargetID:    strconv.FormatInt(result.ID, 10),
+			// Names what was lifted, never the address: the opt-out is keyed by it, and the Audit log keeps no
+			// personal data (the Contact import's and export's entries hold counts and names only).
+			Diff: diff,
+		}); err != nil {
+			return err
+		}
 		return pub.Publish(ctx, &contactevents.EmailResubscribed{
-			WorkspaceID: ts.WorkspaceID(), ContactID: contactID, Email: address.String(), Source: source.Kind(),
+			WorkspaceID: ts.WorkspaceID(), ContactID: contactID, Email: result.Destination, Source: source.Kind(),
 			AutomationID: automationID, Via: events.ResubscribedViaAPI, ObservedAt: at,
 		})
 	})

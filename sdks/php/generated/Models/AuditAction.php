@@ -36,6 +36,7 @@ class AuditAction extends Enum {
     public const CONTACT_IMPORT = "contact.import";
     public const SEGMENT_ERASURE = "segment.erasure";
     public const CONTACT_EXPORT = "contact.export";
+    public const UNSUBSCRIBE_LIFT = "unsubscribe.lift";
     public const AUDIT_LOG_EXPORT = "audit_log.export";
     public const WEBHOOK_ENDPOINT_TEST = "webhook_endpoint.test";
     public const API_TOKEN_CREATE = "api_token.create";

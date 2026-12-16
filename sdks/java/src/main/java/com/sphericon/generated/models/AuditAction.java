@@ -39,6 +39,7 @@ public enum AuditAction implements ValuedEnum {
     ContactImport("contact.import"),
     SegmentErasure("segment.erasure"),
     ContactExport("contact.export"),
+    UnsubscribeLift("unsubscribe.lift"),
     Audit_logExport("audit_log.export"),
     Webhook_endpointTest("webhook_endpoint.test"),
     Api_tokenCreate("api_token.create"),
@@ -151,6 +152,7 @@ public enum AuditAction implements ValuedEnum {
             case "contact.import": return ContactImport;
             case "segment.erasure": return SegmentErasure;
             case "contact.export": return ContactExport;
+            case "unsubscribe.lift": return UnsubscribeLift;
             case "audit_log.export": return Audit_logExport;
             case "webhook_endpoint.test": return Webhook_endpointTest;
             case "api_token.create": return Api_tokenCreate;

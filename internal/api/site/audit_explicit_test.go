@@ -17,6 +17,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -337,6 +338,14 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactExportSubjectID))})
 	require.NoError(t, err)
 
+	server := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	// test writes: the opt-out the customer's server lifts is the setup of the one explicit path it audits
+	_, err = server.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesCreateParams{})
+	require.NoError(t, err)
+	// test writes: the lift is the operation under test: it is the explicit path that writes the entry
+	_, err = server.UnsubscribesLift(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesLiftParams{}) // unsubscribe.lift
+	require.NoError(t, err)
+
 	_, err = owner.SiteAuditExport(ctx, siteapi.SiteAuditExportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}) // audit_log.export
 	require.NoError(t, err)
 
@@ -370,7 +379,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	assert.Equal(t, want, seen)
 
 	callSites := recordAuditCallSites(t)
-	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/controlgroup.go", "internal/domain/identity/workspaces/sendingrules.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/workspaceview/confirmedoptin.go"},
+	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/controlgroup.go", "internal/domain/identity/workspaces/sendingrules.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/unsubscriberecording/intake.go", "internal/usecase/workspaceview/confirmedoptin.go"},
 		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
 }
 

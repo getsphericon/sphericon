@@ -51,6 +51,8 @@ export function EventSummary({ workspaceId, event }: Row) {
       return <EnrollmentChange {...row} verb={t(($) => $.eventRows.reachedGoalOf)} />
     case SystemEventAction.AUTOMATION_EXITED:
       return <EnrollmentChange {...row} verb={t(($) => $.eventRows.left)} />
+    case SystemEventAction.EMAIL_RESUBSCRIBED:
+      return <Resubscribed {...row} />
     case PAGE_VIEW_ACTION:
       return <PageView event={event} />
     case SystemEventAction.EMAIL_SENT:
@@ -240,11 +242,12 @@ function Unsubscribed(row: Row) {
   )
 }
 
-// useUnsubscribeScope names what an unsubscribe left. An email opt-out left the Sending source the
-// Event's sendingSource gives, whose Automation is the one the Event names; an SMS or a Telegram
+// useUnsubscribeScope names what an unsubscribe left, or what a return came back to: its property
+// (sendingSource on an unsubscribe, source on email.resubscribed). An email opt-out left the Sending
+// source the Event gives, whose Automation is the one the Event names; an SMS or a Telegram
 // opt-out is always of everything on its Channel. Undefined for a source it cannot name: an unknown
 // kind, or an Automation the Event no longer names.
-function useUnsubscribeScope({ workspaceId, event }: Row) {
+function useUnsubscribeScope({ workspaceId, event }: Row, property = 'sendingSource') {
   const { t } = useTranslation()
   if (event.action === SystemEventAction.SMS_UNSUBSCRIBED) {
     return t(($) => $.eventRows.everythingOnSms)
@@ -252,7 +255,7 @@ function useUnsubscribeScope({ workspaceId, event }: Row) {
   if (event.action === SystemEventAction.TELEGRAM_UNSUBSCRIBED) {
     return t(($) => $.eventRows.everythingOnTelegram)
   }
-  const kind = text(event.properties, 'sendingSource')
+  const kind = text(event.properties, property)
   if (kind === SendingSourceKind.EVERYTHING) {
     return t(($) => $.eventRows.everything)
   }
@@ -264,6 +267,22 @@ function useUnsubscribeScope({ workspaceId, event }: Row) {
     return <AutomationName workspaceId={workspaceId} id={automation.id} name={automation.name} />
   }
   return undefined
+}
+
+// Resubscribed is the row of an email address returning to a Sending source it had left, which
+// the Event's source names: everything by a confirmed link, or the one source the customer's server
+// lifted. Without a source it can name, it shows the action's words.
+function Resubscribed(row: Row) {
+  const { t } = useTranslation()
+  const scope = useUnsubscribeScope(row, 'source')
+  if (scope === undefined) {
+    return <EventActionName action={row.event.action} />
+  }
+  return (
+    <Text span inherit>
+      <ActionName action={row.event.action} label={t(($) => $.eventRows.returnedTo)} /> {scope}
+    </Text>
+  )
 }
 
 // unsubscribeMessage names the message an unsubscribe answered: an email by its subject; a text or a

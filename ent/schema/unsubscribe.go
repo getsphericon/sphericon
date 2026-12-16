@@ -71,7 +71,8 @@ func (Unsubscribe) Fields() []ent.Field {
 		// the app or the API (an off-channel opt-out), by an import from another platform (ADR 0138),
 		// or by following a Contact's changed email or phone (ADR 0265). Every write sets it
 		// (unsubscribes.Add); it is not personal data, so it outlives an Erasure with the row (ADR
-		// 0213). Display only: the opt-out means the same whatever way it was made.
+		// 0213). The opt-out means the same whatever way it was made, but for who may lift it: only an `api` one
+		// is lifted by the customer's server, and a later opt-out by any other way takes it over (ADR 0270, ADR 0277).
 		field.Enum("via").
 			Values("keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change").
 			Optional().

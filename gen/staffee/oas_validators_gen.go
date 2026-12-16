@@ -118,6 +118,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "contact.export":
 		return nil
+	case "unsubscribe.lift":
+		return nil
 	case "audit_log.export":
 		return nil
 	case "webhook_endpoint.test":

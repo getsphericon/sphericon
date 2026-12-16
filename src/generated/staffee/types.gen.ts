@@ -116,6 +116,7 @@ export const AuditAction = {
   CONTACT_IMPORT: 'contact.import',
   SEGMENT_ERASURE: 'segment.erasure',
   CONTACT_EXPORT: 'contact.export',
+  UNSUBSCRIBE_LIFT: 'unsubscribe.lift',
   AUDIT_LOG_EXPORT: 'audit_log.export',
   WEBHOOK_ENDPOINT_TEST: 'webhook_endpoint.test',
   API_TOKEN_CREATE: 'api_token.create',

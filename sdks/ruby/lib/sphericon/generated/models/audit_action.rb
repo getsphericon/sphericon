@@ -36,6 +36,7 @@ module Sphericon
         ContactImport: "contact.import",
         SegmentErasure: "segment.erasure",
         ContactExport: "contact.export",
+        UnsubscribeLift: "unsubscribe.lift",
         Audit_logExport: "audit_log.export",
         Webhook_endpointTest: "webhook_endpoint.test",
         Api_tokenCreate: "api_token.create",
