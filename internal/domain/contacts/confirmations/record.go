@@ -65,8 +65,9 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Confir
 // strength ranks how a Confirmation was obtained, the strongest highest (ADR 0077): the person
 // clicking the double opt-in link, the person texting START, consent an API client or an import
 // collected with its evidence, and last a prior basis an admin asserted when confirmed opt-in was
-// turned on.
+// turned on, and below it the one that followed its Contact to a new address (ADR 0274).
 var strength = map[confirmation.Provenance]int{
+	confirmation.ProvenanceCarried:       0,
 	confirmation.ProvenanceGrandfathered: 1,
 	confirmation.ProvenanceImported:      2,
 	confirmation.ProvenanceKeyword:       3,
@@ -104,6 +105,8 @@ type grant struct {
 	held bool
 	// ip is the confirming client's address, on a double opt-in.
 	ip string
+	// via names the change that brought a carried Confirmation; "" on every other.
+	via string
 	// at is when the consent was given (ADR 0154).
 	at consentstamps.Occurrence
 }
@@ -219,7 +222,7 @@ func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 	case channels.Email:
 		e := &contactevents.MarketingConfirmed{
 			WorkspaceID: workspaceID, ContactID: g.contactID, Email: g.destination,
-			Provenance: string(g.provenance), IP: g.ip,
+			Provenance: string(g.provenance), IP: g.ip, Via: g.via,
 		}
 		if ev := g.evidence; ev != nil {
 			e.Wording, e.Source, e.Brand = ev.Wording, ev.Source, ev.Brand

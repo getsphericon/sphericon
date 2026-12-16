@@ -98,7 +98,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
         deserializerMap.put("code", (n) -> { this.setCode(n.getEnumValue(ProblemCode::forValue)); });
         deserializerMap.put("debug", (n) -> { this.setDebug(n.getObjectValue(ProblemDebug::createFromDiscriminatorValue)); });
         deserializerMap.put("detail", (n) -> { this.setDetail(n.getStringValue()); });
@@ -110,6 +110,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         deserializerMap.put("title", (n) -> { this.setTitle(n.getStringValue()); });
         deserializerMap.put("type", (n) -> { this.setType(n.getStringValue()); });
         deserializerMap.put("usedBy", (n) -> { this.setUsedBy(n.getCollectionOfObjectValues(UsedBy::createFromDiscriminatorValue)); });
+        deserializerMap.put("via", (n) -> { this.setVia(n.getStringValue()); });
         deserializerMap.put("workspaces", (n) -> { this.setWorkspaces(n.getCollectionOfObjectValues(SoleOwnedWorkspace::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -179,6 +180,14 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         return this.backingStore.get("usedBy");
     }
     /**
+     * Gets the via property value. How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getVia() {
+        return this.backingStore.get("via");
+    }
+    /**
      * Gets the workspaces property value. A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, eachhanded over or deleted first; empty when the refusal is another rule&apos;s
      * @return a {@link java.util.List<SoleOwnedWorkspace>}
      */
@@ -203,6 +212,7 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         writer.writeStringValue("title", this.getTitle());
         writer.writeStringValue("type", this.getType());
         writer.writeCollectionOfObjectValues("usedBy", this.getUsedBy());
+        writer.writeStringValue("via", this.getVia());
         writer.writeCollectionOfObjectValues("workspaces", this.getWorkspaces());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -297,6 +307,13 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     public void setUsedBy(@jakarta.annotation.Nullable final java.util.List<UsedBy> value) {
         this.backingStore.set("usedBy", value);
+    }
+    /**
+     * Sets the via property value. How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+     * @param value Value to set for the via property.
+     */
+    public void setVia(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("via", value);
     }
     /**
      * Sets the workspaces property value. A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, eachhanded over or deleted first; empty when the refusal is another rule&apos;s

@@ -380,10 +380,12 @@ type Invoker interface {
 	// going live sends through an integration that cannot send (disabled, archived, of another channel, or
 	// no default for the step's channel): a draft may name such an integration, only publishing it is
 	// refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
-	// email send step and the Workspace has no postal address (ADR 0156), and 409 unverified_from when a
-	// send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so
-	// it is its integration's, and the detail names the integration and the From. A step through a test
-	// inbox is never refused; a publish that changes nothing is not checked again.
+	// email send step and the Workspace has no postal address (ADR 0156), and 409
+	// consent_statement_required when a Workspace of a `saas` Instance that does not require confirmed
+	// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
+	// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
+	// integration's, and the detail names the integration and the From. A step through a test inbox is
+	// never refused; a publish that changes nothing is not checked again.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/publish
 	SiteAutomationsPublish(ctx context.Context, request *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)
@@ -524,8 +526,10 @@ type Invoker interface {
 	// refused. 409 when the integration it sends through cannot send (disabled or archived, or no
 	// default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
 	// is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has
-	// no postal address (postal_address_required, ADR 0156). An email broadcast whose From (its own, else
-	// the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).
+	// no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement
+	// while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email
+	// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+	// naming `content.fromEmail` (ADR 0233).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
 	SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error)
@@ -536,10 +540,11 @@ type Invoker interface {
 	// draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is
 	// sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email
 	// broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a
-	// 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400
-	// naming `content.fromEmail` while its From (its own, else the integration's) is on no verified
-	// sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over
-	// its limit).
+	// 409 consent_statement_required while a Workspace of a `saas` Instance that does not require
+	// confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through
+	// cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From
+	// (its own, else the integration's) is on no verified sending domain, and a 400 for content its
+	// channel cannot send (blank SMS text, Telegram text over its limit).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/send
 	SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
@@ -2050,6 +2055,17 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/timezone
 	SiteWorkspacesSetTimezone(ctx context.Context, request *SiteWorkspaceTimezoneInput, params SiteWorkspacesSetTimezoneParams) (*SiteWorkspaceResource, error)
+	// SiteWorkspacesStateConsent invokes SiteWorkspaces_stateConsent operation.
+	//
+	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
+	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
+	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
+	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
+	// 409 `consent_statement_required`. Stating it again changes nothing and keeps the first record. The
+	// first statement is recorded as an Audit entry. It records no Confirmation and changes no Contact.
+	//
+	// PUT /workspaces/{workspaceId}/consent-statement
+	SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesUpdate invokes SiteWorkspaces_update operation.
 	//
 	// Rename a workspace or change its postal address (Owner and Admin only). The id never changes.
@@ -8411,10 +8427,12 @@ func (c *Client) sendSiteAutomationsList(ctx context.Context, params SiteAutomat
 // going live sends through an integration that cannot send (disabled, archived, of another channel, or
 // no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
-// email send step and the Workspace has no postal address (ADR 0156), and 409 unverified_from when a
-// send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so
-// it is its integration's, and the detail names the integration and the From. A step through a test
-// inbox is never refused; a publish that changes nothing is not checked again.
+// email send step and the Workspace has no postal address (ADR 0156), and 409
+// consent_statement_required when a Workspace of a `saas` Instance that does not require confirmed
+// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
+// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
+// integration's, and the detail names the integration and the From. A step through a test inbox is
+// never refused; a publish that changes nothing is not checked again.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/publish
 func (c *Client) SiteAutomationsPublish(ctx context.Context, request *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error) {
@@ -11147,8 +11165,10 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 // refused. 409 when the integration it sends through cannot send (disabled or archived, or no
 // default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
 // is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has
-// no postal address (postal_address_required, ADR 0156). An email broadcast whose From (its own, else
-// the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).
+// no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement
+// while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `content.fromEmail` (ADR 0233).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
 func (c *Client) SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error) {
@@ -11313,10 +11333,11 @@ func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *SiteSc
 // draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is
 // sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email
 // broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a
-// 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400
-// naming `content.fromEmail` while its From (its own, else the integration's) is on no verified
-// sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over
-// its limit).
+// 409 consent_statement_required while a Workspace of a `saas` Instance that does not require
+// confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through
+// cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From
+// (its own, else the integration's) is on no verified sending domain, and a 400 for content its
+// channel cannot send (blank SMS text, Telegram text over its limit).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/send
 func (c *Client) SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error) {
@@ -42518,6 +42539,146 @@ func (c *Client) sendSiteWorkspacesSetTimezone(ctx context.Context, request *Sit
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteWorkspacesSetTimezoneResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspacesStateConsent invokes SiteWorkspaces_stateConsent operation.
+//
+// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
+// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
+// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
+// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
+// 409 `consent_statement_required`. Stating it again changes nothing and keeps the first record. The
+// first statement is recorded as an Audit entry. It records no Confirmation and changes no Contact.
+//
+// PUT /workspaces/{workspaceId}/consent-statement
+func (c *Client) SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (*SiteWorkspaceResource, error) {
+	res, err := c.sendSiteWorkspacesStateConsent(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (res *SiteWorkspaceResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_stateConsent"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/consent-statement"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesStateConsentOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/consent-statement"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteWorkspacesStateConsentOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesStateConsentResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

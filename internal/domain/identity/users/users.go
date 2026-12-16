@@ -146,6 +146,23 @@ func (a *Module) User(ctx context.Context, id int64) (*ent.User, error) {
 	return a.ent.User.Get(ctx, id)
 }
 
+// EmailsOf is the login email of each of the Users ids name, by id; an id of no User (a deleted one)
+// has none in the answer.
+func (a *Module) EmailsOf(ctx context.Context, ids []int64) (map[int64]emailaddress.Address, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	found, err := a.ent.User.Query().Where(user.IDIn(ids...)).Select(user.FieldID, user.FieldEmail).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	emails := make(map[int64]emailaddress.Address, len(found))
+	for _, u := range found {
+		emails[u.ID] = u.Email
+	}
+	return emails, nil
+}
+
 // UserByEmail loads the User that holds the login email (an ent NotFound error when none). What
 // was typed is put in Email case by the caller (emailaddress.Parse), the case every stored email is
 // in (ADR 0107): text that is no address holds no User, which is the caller's to tell.

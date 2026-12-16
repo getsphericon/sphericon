@@ -78,3 +78,17 @@ func TestASendingDomainWithoutDMARCDeliversNothing(t *testing.T) {
 
 	require.Empty(t, deliveries)
 }
+
+// A Workspace that must still state its Consent statement is about the Workspace itself, as a
+// missing postal address is, and its item is delivered once (ADR 0268). Fixtures: JcStatementObserved
+// has an email Integration and a postal address and no statement: the statement is the one item.
+func TestAMissingConsentStatementDeliversTheWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	tick := attentionObserver(t, env, fixtures.WebhookJcStatementObservedID)
+
+	deliveries := tick()
+
+	opened := deliveryFor(t, deliveries, orchestrationevents.NameAttentionOpened, "consentStatementMissing", testhelper.ID(fixtures.JcStatementObservedID))
+	require.Equal(t, "workspace", opened.Data.Object.Type)
+	require.Empty(t, tick())
+}

@@ -9,4 +9,5 @@ class ConfirmationProvenance extends Enum {
     public const KEYWORD = "keyword";
     public const IMPORTED = "imported";
     public const GRANDFATHERED = "grandfathered";
+    public const CARRIED = "carried";
 }

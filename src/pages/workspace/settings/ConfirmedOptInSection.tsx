@@ -151,10 +151,10 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
   const enabled = workspace.requireConfirmedOptIn
   const blocked = !enabled && !setUp
   const reasonId = useId()
-  const set = (on: boolean) =>
+  const set = (on: boolean, statesConsent?: boolean) =>
     mutation.mutate({
       path: { workspaceId: workspace.id },
-      body: { enabled: on },
+      body: statesConsent === undefined ? { enabled: on } : { enabled: on, statesConsent },
     })
 
   return (
@@ -181,6 +181,17 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
           aria-describedby={blocked ? reasonId : undefined}
           onChange={(event) => {
             if (!event.currentTarget.checked) {
+              // Turning it off can make the Consent statement required (ADR 0268): the same
+              // dialog states it, and only when it is needed.
+              if (workspace.consentStatementRequiredWithoutConfirmedOptIn) {
+                confirm({
+                  title: t(($) => $.settings.confirmedOptIn.stateTitle),
+                  description: t(($) => $.settings.confirmedOptIn.stateDescription),
+                  confirmLabel: t(($) => $.settings.confirmedOptIn.stateConfirm),
+                  onConfirm: () => set(false, true),
+                })
+                return
+              }
               set(false)
               return
             }

@@ -7,6 +7,8 @@ type Item struct {
 	ContactID int64
 	Duplicate bool
 	Committed bool
+	// Note is what Live Events says of the item beyond its outcome: it was stored with a warning.
+	Note string
 }
 
 type Observation struct {
@@ -60,5 +62,12 @@ func Verified(ctx context.Context, success bool) {
 func Attribute(ctx context.Context, id int64) {
 	if it := item(ctx); it != nil {
 		it.ContactID = id
+	}
+}
+
+// Note records what Live Events says of the item beyond its outcome, when it was stored with a warning.
+func Note(ctx context.Context, text string) {
+	if it := item(ctx); it != nil {
+		it.Note = text
 	}
 }

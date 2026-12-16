@@ -51,9 +51,10 @@ func (Confirmation) Fields() []ent.Field {
 		// (the recipient clicked the link); "grandfathered" is written by the
 		// policy-enablement backfill (admin asserts a prior-consent basis);
 		// "imported" is asserted by an API client or an import for consent it collected itself,
-		// with its evidence; "keyword" is a START the person texted (ADR 0077).
+		// with its evidence; "keyword" is a START the person texted (ADR 0077); "carried" is an email
+		// Confirmation that followed its Contact to a new address, the weakest of all (ADR 0274).
 		field.Enum("provenance").
-			Values("double_opt_in", "grandfathered", "imported", "keyword"),
+			Values("double_opt_in", "grandfathered", "imported", "keyword", "carried"),
 		// The evidence of an imported Confirmation, as its marketing.confirmed Event carries it
 		// (ADR 0077): the consent wording the person was shown, where it was collected, and the
 		// brand it was given to. Null on a Confirmation that carries none (a double opt-in, a

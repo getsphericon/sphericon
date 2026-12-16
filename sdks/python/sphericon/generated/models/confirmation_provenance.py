@@ -5,4 +5,5 @@ class ConfirmationProvenance(str, Enum):
     Keyword = "keyword",
     Imported = "imported",
     Grandfathered = "grandfathered",
+    Carried = "carried",
 

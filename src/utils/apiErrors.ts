@@ -190,6 +190,13 @@ export function isPostalAddressRequiredError(error: unknown) {
   return isProblem(error, 409, ProblemCode.POSTAL_ADDRESS_REQUIRED)
 }
 
+// A 409 problem with code consent_statement_required: marketing email was not armed because the
+// Workspace has not stated that its list consented (ADR 0268); the refusal points the person to the
+// setting.
+export function isConsentStatementRequiredError(error: unknown) {
+  return isProblem(error, 409, ProblemCode.CONSENT_STATEMENT_REQUIRED)
+}
+
 // A 409 problem with code local_time_passed: the local time of a Local-time schedule has already come
 // in the first time zone to reach it (ADR 0157); its detail names the earliest date it can still take.
 export function isLocalTimePassedError(error: unknown) {

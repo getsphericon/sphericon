@@ -1584,3 +1584,40 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+
+# Unstated: its Owner.
+- id: 900500 # fixture: UnstatedOwner
+  name: Unstated owner
+  email: owner@unstated.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# UnstatedConfirming: its Owner.
+- id: 900600 # fixture: UnstatedConfirmingOwner
+  name: UnstatedConfirming owner
+  email: owner@unstatedconfirming.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# JcStatementObserved: its Owner.
+- id: 919601 # fixture: JcStatementObservedOwner
+  name: Jc statement observed owner
+  email: owner@jcstatementobserved.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Unstated: an Admin, who states the Consent statement and then deletes their account.
+- id: 900501 # fixture: UnstatedAdmin
+  name: Unstated admin
+  email: admin@unstated.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

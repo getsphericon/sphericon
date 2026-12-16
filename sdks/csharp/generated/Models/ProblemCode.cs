@@ -143,6 +143,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Postal_address_required,
         #pragma warning restore CS1591
+        [EnumMember(Value = "consent_statement_required")]
+        #pragma warning disable CS1591
+        Consent_statement_required,
+        #pragma warning restore CS1591
         [EnumMember(Value = "local_time_passed")]
         #pragma warning disable CS1591
         Local_time_passed,
@@ -154,6 +158,10 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "confirmation_email_required")]
         #pragma warning disable CS1591
         Confirmation_email_required,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "unsubscribe_not_liftable")]
+        #pragma warning disable CS1591
+        Unsubscribe_not_liftable,
         #pragma warning restore CS1591
         [EnumMember(Value = "image_storage_not_configured")]
         #pragma warning disable CS1591

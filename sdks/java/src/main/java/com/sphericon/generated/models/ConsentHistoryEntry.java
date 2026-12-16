@@ -163,7 +163,7 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("trackingProvenance");
     }
     /**
-     * Gets the via property value. How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+     * Gets the via property value. How the person stopped, on an opt-out; on a return `api` where the customer&apos;s server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
      * @return a {@link OptOutVia}
      */
     @jakarta.annotation.Nullable
@@ -284,7 +284,7 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
         this.backingStore.set("trackingProvenance", value);
     }
     /**
-     * Sets the via property value. How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+     * Sets the via property value. How the person stopped, on an opt-out; on a return `api` where the customer&apos;s server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
      * @param value Value to set for the via property.
      */
     public void setVia(@jakarta.annotation.Nullable final OptOutVia value) {

@@ -1373,6 +1373,64 @@ func (x *WorkspaceScopedUpdateOne) SetNillableRequireConfirmedOptIn(v *bool) *Wo
 
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableRequireConfirmedOptIn = RoleStep
 
+// SetConsentStatedAt sets the "consent_stated_at" field.
+func (x *WorkspaceScopedUpdateOne) SetConsentStatedAt(v time.Time) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetConsentStatedAt(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetConsentStatedAt = RoleStep
+
+const SetsState_WorkspaceScopedUpdateOne_SetConsentStatedAt = "ConsentStatedAt"
+
+// SetNillableConsentStatedAt sets the "consent_stated_at" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableConsentStatedAt(v *time.Time) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetConsentStatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableConsentStatedAt = RoleStep
+
+const SetsState_WorkspaceScopedUpdateOne_SetNillableConsentStatedAt = "ConsentStatedAt"
+
+// ClearConsentStatedAt clears the value of the "consent_stated_at" field.
+func (x *WorkspaceScopedUpdateOne) ClearConsentStatedAt() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConsentStatedAt() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearConsentStatedAt = RoleStep
+
+const ClearsState_WorkspaceScopedUpdateOne_ClearConsentStatedAt = "ConsentStatedAt"
+
+// SetConsentStatedBy sets the "consent_stated_by" field.
+func (x *WorkspaceScopedUpdateOne) SetConsentStatedBy(v int64) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetConsentStatedBy(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetConsentStatedBy = RoleStep
+
+// SetNillableConsentStatedBy sets the "consent_stated_by" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableConsentStatedBy(v *int64) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetConsentStatedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableConsentStatedBy = RoleStep
+
+// ClearConsentStatedBy clears the value of the "consent_stated_by" field.
+func (x *WorkspaceScopedUpdateOne) ClearConsentStatedBy() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConsentStatedBy() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearConsentStatedBy = RoleStep
+
 // SetConfirmationFromEmail sets the "confirmation_from_email" field.
 func (x *WorkspaceScopedUpdateOne) SetConfirmationFromEmail(v emailaddress.Address) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetConfirmationFromEmail(v) })

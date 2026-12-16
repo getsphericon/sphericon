@@ -496,10 +496,12 @@ func (UnimplementedHandler) SiteAutomationsList(ctx context.Context, params Site
 // going live sends through an integration that cannot send (disabled, archived, of another channel, or
 // no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
-// email send step and the Workspace has no postal address (ADR 0156), and 409 unverified_from when a
-// send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so
-// it is its integration's, and the detail names the integration and the From. A step through a test
-// inbox is never refused; a publish that changes nothing is not checked again.
+// email send step and the Workspace has no postal address (ADR 0156), and 409
+// consent_statement_required when a Workspace of a `saas` Instance that does not require confirmed
+// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
+// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
+// integration's, and the detail names the integration and the From. A step through a test inbox is
+// never refused; a publish that changes nothing is not checked again.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/publish
 func (UnimplementedHandler) SiteAutomationsPublish(ctx context.Context, req *RevisionInput, params SiteAutomationsPublishParams) (r *SiteAutomationResource, _ error) {
@@ -691,8 +693,10 @@ func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params Sit
 // refused. 409 when the integration it sends through cannot send (disabled or archived, or no
 // default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
 // is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has
-// no postal address (postal_address_required, ADR 0156). An email broadcast whose From (its own, else
-// the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).
+// no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement
+// while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email
+// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
+// naming `content.fromEmail` (ADR 0233).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
 func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (r *SiteBroadcastSummary, _ error) {
@@ -706,10 +710,11 @@ func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *Sit
 // draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is
 // sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email
 // broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a
-// 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400
-// naming `content.fromEmail` while its From (its own, else the integration's) is on no verified
-// sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over
-// its limit).
+// 409 consent_statement_required while a Workspace of a `saas` Instance that does not require
+// confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through
+// cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From
+// (its own, else the integration's) is on no verified sending domain, and a 400 for content its
+// channel cannot send (blank SMS text, Telegram text over its limit).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/send
 func (UnimplementedHandler) SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (r *SiteBroadcastSummary, _ error) {
@@ -2838,6 +2843,20 @@ func (UnimplementedHandler) SiteWorkspacesSetLinkIdentity(ctx context.Context, r
 //
 // PUT /workspaces/{workspaceId}/timezone
 func (UnimplementedHandler) SiteWorkspacesSetTimezone(ctx context.Context, req *SiteWorkspaceTimezoneInput, params SiteWorkspacesSetTimezoneParams) (r *SiteWorkspaceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspacesStateConsent implements SiteWorkspaces_stateConsent operation.
+//
+// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
+// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
+// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
+// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
+// 409 `consent_statement_required`. Stating it again changes nothing and keeps the first record. The
+// first statement is recorded as an Audit entry. It records no Confirmation and changes no Contact.
+//
+// PUT /workspaces/{workspaceId}/consent-statement
+func (UnimplementedHandler) SiteWorkspacesStateConsent(ctx context.Context, params SiteWorkspacesStateConsentParams) (r *SiteWorkspaceResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

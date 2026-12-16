@@ -248,6 +248,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		externalapiAttentionKind = external.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConsentStatementMissing:
+		externalapiAttentionKind = external.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
 		externalapiAttentionKind = external.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:
@@ -1377,6 +1379,8 @@ func (c *ConverterImpl) ConfirmationList(source pagination.NewestPage[*ent.Confi
 func (c *ConverterImpl) ConfirmationProvenanceToResource(source confirmation.Provenance) external.ConfirmationProvenance {
 	var externalapiConfirmationProvenance external.ConfirmationProvenance
 	switch source {
+	case confirmation.ProvenanceCarried:
+		externalapiConfirmationProvenance = external.ConfirmationProvenanceCarried
 	case confirmation.ProvenanceDoubleOptIn:
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceDoubleOptIn
 	case confirmation.ProvenanceGrandfathered:
@@ -1489,6 +1493,8 @@ func (c *ConverterImpl) ContactBatchWarning(source contacts.Warning) external.Co
 		externalapiContactBatchWarning = external.ContactBatchWarningDisposableEmail
 	case contacts.WarningKeysNameTwoContacts:
 		externalapiContactBatchWarning = external.ContactBatchWarningKeysNameTwoContacts
+	case contacts.WarningPhoneConsentNotCarried:
+		externalapiContactBatchWarning = external.ContactBatchWarningPhoneConsentNotCarried
 	case contacts.WarningRoleEmail:
 		externalapiContactBatchWarning = external.ContactBatchWarningRoleEmail
 	default:
@@ -2704,6 +2710,8 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) e
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.OptOutVia {
 	var externalapiOptOutVia external.OptOutVia
 	switch source {
+	case unsubscribe.ViaAPI:
+		externalapiOptOutVia = external.OptOutViaAPI
 	case unsubscribe.ViaAddressChange:
 		externalapiOptOutVia = external.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:
@@ -4373,6 +4381,7 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) extern
 		externalapiWorkspaceResource.Name = *pString
 	}
 	externalapiWorkspaceResource.PostalAddress = workspaceAddress(c, source.Workspace)
+	externalapiWorkspaceResource.ConsentStatementRequired = source.ConsentStatementRequired
 	var pBool *bool
 	if source.Workspace != nil {
 		pBool = &source.Workspace.RequireConfirmedOptIn

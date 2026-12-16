@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -72,7 +73,7 @@ func (u *UseCase) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInp
 	if err != nil {
 		return err
 	}
-	return u.unsubscribeChecked(ctx, s, dest, in.Source)
+	return u.unsubscribeChecked(ctx, s, dest, in.Source, events.UnsubscribedByManual)
 }
 
 // checkOffered holds a source to what the Contact's page offers: never the zero Source, and on email

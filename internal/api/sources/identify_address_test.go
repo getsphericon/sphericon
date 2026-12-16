@@ -3,16 +3,28 @@ package sources_test
 import (
 	"encoding/json"
 	"maps"
+	"strings"
 	"testing"
+	"time"
 
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	collectapi "github.com/getsphericon/sphericon/gen/collect"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
+
+// sqConfirmerRudderKey is the Key of SqConfirmer's server-only RudderStack Event source.
+const sqConfirmerRudderKey = "omes_sqconfirmrud_sq-confirmer-rudder-secret-0000000000000"
 
 // identifyBody is an Identify of user-1 whose traits are the given ones.
 func identifyBody(t *testing.T, traits map[string]any) string {
@@ -116,4 +128,81 @@ func TestAnIdentifyWithTheNewEmailInContextTraitsReplacesTheAddress(t *testing.T
 	moved := optedOutSources(t, env, "context.moved@stark.test")
 	assert.Equal(t, "context.moved@stark.test", c.Email.String())
 	assert.ElementsMatch(t, []string{"broadcasts", "everything"}, moved)
+}
+
+// ADR 0274: an Identify that replaces the address of a Contact who confirmed, in a Workspace that
+// requires confirmed opt-in, leaves the new address mailable.
+func TestAnIdentifyThatReplacesAConfirmedAddressLeavesTheNewOneMailable(t *testing.T) {
+	env := setup(t, mailAt(t, "sqconfirmer.test"))
+	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
+	before, err := eligibility.New().Check(t.Context(), s, check)
+	require.NoError(t, err)
+	require.Equal(t, skipreason.Unconfirmed, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
+
+	deliverOK(t, env, delivery{path: rudderPath, key: sqConfirmerRudderKey, body: identifyOf(t, "sq-confirmed", map[string]any{"traits": map[string]any{"email": "moved@sqconfirmer.test"}})})
+
+	after, err := eligibility.New().Check(t.Context(), s, check)
+	require.NoError(t, err)
+	assert.Equal(t, eligibility.Decision{Eligible: true}, after)
+}
+
+// ADR 0274: consent to texts is for a number. An Identify through a server-only Event source that
+// replaces a confirmed phone is stored and says in Live Events that the new number has no consent; one
+// that replaces an unconfirmed phone says nothing.
+func TestAnIdentifyThatReplacesAConfirmedPhoneWarnsInLiveEvents(t *testing.T) {
+	for name, tc := range map[string]struct {
+		subject string
+		warned  bool
+	}{
+		// vouch-1's phone has a Confirmation (ConfirmationVouched1Phone), vouch-2's has none.
+		"a confirmed phone":  {subject: "vouch-1", warned: true},
+		"an unconfirmed one": {subject: "vouch-2", warned: false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t, mailAt(t, "stark.test"))
+			deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, tc.subject, map[string]any{"traits": map[string]any{"phone": "+14155559997"}})})
+
+			stored := starkContact(t, env, tc.subject)
+			assert.Equal(t, "+14155559997", lo.FromPtr(stored.Phone), "the message is stored")
+			attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, "accepted", attempt.Outcome)
+			assert.Equal(t, tc.warned, strings.Contains(attempt.Reason, "consent to texts"), attempt.Reason)
+		})
+	}
+}
+
+// ADR 0274: the tracker's proven Identify (an Identity token) replaces a phone as a server-only Event source's does,
+// and says so in Live Events in the same words when the number it replaced had consent to texts.
+func TestAProvenTrackerIdentifyThatReplacesAConfirmedPhoneWarnsInLiveEvents(t *testing.T) {
+	for name, tc := range map[string]struct {
+		subject string
+		warned  bool
+	}{
+		// vouch-1's phone has a Confirmation (ConfirmationVouched1Phone), vouch-2's has none.
+		"a confirmed phone":  {subject: "vouch-1", warned: true},
+		"an unconfirmed one": {subject: "vouch-2", warned: false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+				"sub": tc.subject, "phone": "+14155559997", "exp": time.Now().Add(time.Minute).Unix(),
+			}).SignedString([]byte(fixtures.IdentitySecretStarkSecret))
+			require.NoError(t, err)
+
+			// test writes: the proven Identify is the operation under test
+			_, err = env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+				VisitorId: "dev-phone-" + tc.subject, IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
+			})
+			require.NoError(t, err)
+
+			stored := starkContact(t, env, tc.subject)
+			assert.Equal(t, "+14155559997", lo.FromPtr(stored.Phone), "the message is stored")
+			attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, "accepted", attempt.Outcome)
+			assert.Equal(t, tc.warned, strings.Contains(attempt.Reason, "consent to texts"), attempt.Reason)
+		})
+	}
 }

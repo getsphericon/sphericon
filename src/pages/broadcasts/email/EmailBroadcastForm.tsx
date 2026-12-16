@@ -6,7 +6,7 @@ import type * as z from 'zod'
 
 import { EmailContentFields, PreviewTextField } from '../../../components/EmailContentFields.tsx'
 import { InlineHint } from '../../../components/InlineHint.tsx'
-import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx'
+import { MarketingEmailNotices } from '../../../components/MarketingEmailNotices.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { submitRefusals } from '../../../forms/refusals.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
@@ -127,7 +127,7 @@ export const EmailBroadcastForm = withForm({
         fields={BASICS}
         {...props}
         note={t(($) => $.broadcasts.segmentNote)}
-        notice={<PostalAddressNotice workspaceId={workspaceId} />}
+        notice={<MarketingEmailNotices workspaceId={workspaceId} />}
         from={{
           summary: fromSummary(),
           warn: (savedDomain !== '' && !verifiedDomains.includes(savedDomain)) || noDomain,

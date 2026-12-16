@@ -12,9 +12,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // ADR 0072: the upsert overwrites a core attribute it is given and clears one it is given null for.
@@ -108,7 +112,7 @@ func relocationClient(t *testing.T, env *testhelper.TestEnv) *externalapi.Client
 }
 
 // ADR 0265: the Unsubscribes of the address a batch upsert replaces follow the new one, and the
-// consent read says they followed an address change.
+// consent read says how the person stopped, as the old address's did (ADR 0270).
 func TestExternalUpsertCarriesTheUnsubscribesOfAReplacedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := relocationClient(t, env)
@@ -121,6 +125,51 @@ func TestExternalUpsertCarriesTheUnsubscribesOfAReplacedAddress(t *testing.T) {
 
 	email := channelOf(t, consentOf(t, c, fixtures.ContactCarry1ID), externalapi.ChannelStateChannelEmail)
 	assert.Equal(t, externalapi.ChannelStateOptedOut, email.State)
-	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaAddressChange)},
+	assert.Equal(t, []externalapi.NilOptOutVia{externalapi.NewNilOptOutVia(externalapi.OptOutViaLink)},
 		lo.Map(email.OptOuts, func(o externalapi.StandingOptOut, _ int) externalapi.NilOptOutVia { return o.Via }))
+}
+
+// ADR 0274: a batch upsert that replaces the address of a Contact who confirmed, in a Workspace
+// that requires confirmed opt-in, leaves the new address mailable.
+func TestExternalUpsertThatReplacesAConfirmedAddressLeavesTheNewOneMailable(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SqConfirmerID, apitokens.ScopeContactsWrite))
+	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
+	before, err := eligibility.New().Check(t.Context(), s, check)
+	require.NoError(t, err)
+	require.Equal(t, skipreason.Unconfirmed, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
+
+	// test writes: the upsert that replaces the address is the operation under test
+	_, err = c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
+		SubjectId: externalapi.NewOptNilString("sq-confirmed"),
+		Email:     externalapi.NewOptNilEmailAddress("moved@sqconfirmer.test"),
+	}}}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
+
+	after, err := eligibility.New().Check(t.Context(), s, check)
+	require.NoError(t, err)
+	assert.Equal(t, eligibility.Decision{Eligible: true}, after)
+}
+
+// ADR 0274: a batch upsert item that replaces a confirmed phone is written and warns that the new
+// number has no consent; the same item with `smsConsent` for the new number does not.
+func TestExternalUpsertWarnsWhenItReplacesAConfirmedPhoneAndNotWhenItSendsItsConsent(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := relocationClient(t, env)
+	out, err := c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
+		{SubjectId: externalapi.NewOptNilString("vouch-1"), Phone: externalapi.NewOptNilString("+14155572951")},
+		{
+			SubjectId: externalapi.NewOptNilString("vouch-1"), Phone: externalapi.NewOptNilString("+14155572952"),
+			SmsConsent: externalapi.NewOptImportedConsentEvidence(externalapi.ImportedConsentEvidence{Wording: "I agree", Source: "form", Brand: "Stark"}),
+		},
+	}}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
+
+	assert.Equal(t, []externalapi.ContactBatchWarning{externalapi.ContactBatchWarningPhoneConsentNotCarried}, out.Results[0].Warnings)
+	assert.Empty(t, out.Results[1].Warnings, "consent sent with the new number is the new number's own")
+	stored, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactVouched1ID)
+	require.NoError(t, err)
+	assert.Equal(t, "+14155572952", lo.FromPtr(stored.Phone), "the item is written")
 }

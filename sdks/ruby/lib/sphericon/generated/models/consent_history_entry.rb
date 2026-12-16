@@ -114,7 +114,7 @@ module Sphericon
           @backing_store.set("trackingProvenance", value)
         end
 
-        # How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+        # How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
         def via
           @backing_store.get("via")
         end

@@ -3,12 +3,18 @@
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./item/unsubscribes_item_request_builder"
+require_relative "./lift/lift_request_builder"
 
 module Sphericon
   module Generated
     module Unsubscribes
       # Builds and executes requests for operations under #unsubscribes
       class UnsubscribesRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+        # The lift property
+        def lift
+          Sphericon::Generated::Unsubscribes::Lift::LiftRequestBuilder.new(@path_parameters, @request_adapter)
+        end
+
         # Gets an item from the Sphericon::Generated.unsubscribes.item collection
         # @param id The id of the unsubscribe
         # @return a unsubscribes_item_request_builder
@@ -38,7 +44,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::UnsubscribeList.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        # Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         # @param body Request body for recording an unsubscribe
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of unsubscribe_resource
@@ -68,7 +74,7 @@ module Sphericon
           request_info
         end
 
-        # Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        # Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         # @param body Request body for recording an unsubscribe
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information

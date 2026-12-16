@@ -187,6 +187,12 @@ enum ProblemCode {
    * step are refused until a person sets one in the Workspace settings */
   postalAddressRequired: "postal_address_required",
 
+  /** A Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent
+   * statement (ADR 0268): Schedule and Send of an email Broadcast and Publish and Activate of an
+   * Automation with an email send step are refused until an Owner or Admin states, in the
+   * Workspace settings, that the people on the list agreed to receive its marketing */
+  consentStatementRequired: "consent_statement_required",
+
   /** The local time of a Local-time schedule has already come in UTC+14, the first time zone to
    * reach it (ADR 0157): Schedule is refused, so no zone is sent late or skipped, and the broadcast
    * stays as it was. The detail names the earliest date the time of day can still take */
@@ -203,6 +209,13 @@ enum ProblemCode {
    * on, and no confirmation email requested, until a person sets its From in the Workspace
    * settings */
   confirmationEmailRequired: "confirmation_email_required",
+
+  /** The opt-out the customer's server asked to lift was not recorded by an API token (ADR 0270): a
+   * person stopped by a link, at their mailbox provider or in a Channel, or a Member recorded or
+   * imported it. Only the person lifts such a refusal. Nothing was lifted; the problem's `via` says
+   * how the person stopped, so the customer's page can say how to come back */
+  @status(409)
+  unsubscribeNotLiftable: "unsubscribe_not_liftable",
 
   /** The Instance has no storage for uploaded pictures (ADR 0078): its operator has not set
    * `SPHERICON_BLOB_URL`. Nothing was stored; a picture can still be inserted by its URL */
@@ -270,6 +283,9 @@ model ProblemDetails {
   /** When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up
    * address wait of a verification mail request (ADR 0223) */
   nextRequestAt?: Timestamp;
+
+  /** How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts */
+  via?: string;
 
   /** Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`) */
   debug?: ProblemDebug;

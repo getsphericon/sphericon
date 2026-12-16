@@ -34902,6 +34902,40 @@ func (m *WorkspaceMutation) OldRequireConfirmedOptIn(ctx context.Context) (v boo
 	return oldValue.RequireConfirmedOptIn, nil
 }
 
+// OldConsentStatedAt returns the old "consent_stated_at" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldConsentStatedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConsentStatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConsentStatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsentStatedAt: %w", err)
+	}
+	return oldValue.ConsentStatedAt, nil
+}
+
+// OldConsentStatedBy returns the old "consent_stated_by" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldConsentStatedBy(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConsentStatedBy is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConsentStatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConsentStatedBy: %w", err)
+	}
+	return oldValue.ConsentStatedBy, nil
+}
+
 // OldConfirmationFromEmail returns the old "confirmation_from_email" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -35414,6 +35448,10 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldCollectKey(ctx)
 	case workspace.FieldRequireConfirmedOptIn:
 		return m.OldRequireConfirmedOptIn(ctx)
+	case workspace.FieldConsentStatedAt:
+		return m.OldConsentStatedAt(ctx)
+	case workspace.FieldConsentStatedBy:
+		return m.OldConsentStatedBy(ctx)
 	case workspace.FieldConfirmationFromEmail:
 		return m.OldConfirmationFromEmail(ctx)
 	case workspace.FieldConfirmationFromName:

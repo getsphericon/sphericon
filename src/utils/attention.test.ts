@@ -238,6 +238,14 @@ test.each<Row>([
       'It receives no events until it is enabled again. Its status in the list of webhook endpoints says why.',
   },
   {
+    kind: 'consentStatementMissing',
+    severity: 'blocked',
+    names: [''],
+    title: 'This workspace has not stated that its list agreed to its marketing',
+    detail:
+      'Its marketing email cannot be scheduled, sent or published until an owner or admin states that the people on its list agreed to receive it',
+  },
+  {
     kind: 'postalAddressMissing',
     severity: 'blocked',
     names: [''],

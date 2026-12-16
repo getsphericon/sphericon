@@ -154,9 +154,49 @@ test('turning confirmed opt-in on asks the person to affirm the list consented',
     .element(screen.getByText(/every address you can email now agreed to receive your email/))
     .toBeInTheDocument()
   expect(sent).toEqual([])
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Turn on' }).click()
 
   await expect.poll(() => sent).toEqual([{ enabled: true }])
+})
+
+test('turning confirmed opt-in off asks for the Consent statement in the same dialog when it is needed', async () => {
+  const sent: SiteSetConfirmedOptInInput[] = []
+  const on = workspace({
+    requireConfirmedOptIn: true,
+    consentStatementRequiredWithoutConfirmedOptIn: true,
+  })
+  worker.use(
+    handleSiteWorkspacesList({ body: [on] }),
+    handleSiteWorkspacesGetConfirmationEmail({ body: email({ fromEmail: 'hello@mail.acme.com' }) }),
+    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, workspace())),
+  )
+
+  const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={on} />)
+
+  await screen.getByRole('switch', { name: 'Require confirmed opt-in' }).click()
+  await expect.element(screen.getByText(/By turning it off you state it/)).toBeInTheDocument()
+  expect(sent).toEqual([])
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Turn off and state' }).click()
+
+  await expect.poll(() => sent).toEqual([{ enabled: false, statesConsent: true }])
+})
+
+test('turning confirmed opt-in off asks for nothing when no statement is needed', async () => {
+  const sent: SiteSetConfirmedOptInInput[] = []
+  const on = workspace({ requireConfirmedOptIn: true })
+  worker.use(
+    handleSiteWorkspacesList({ body: [on] }),
+    handleSiteWorkspacesGetConfirmationEmail({ body: email({ fromEmail: 'hello@mail.acme.com' }) }),
+    handleSiteWorkspacesSetConfirmedOptIn(recording(sent, workspace())),
+  )
+
+  const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={on} />)
+
+  await screen.getByRole('switch', { name: 'Require confirmed opt-in' }).click()
+
+  await expect.poll(() => sent).toEqual([{ enabled: false }])
 })
 
 test('a member sees whether confirmed opt-in is on and cannot change it', async () => {

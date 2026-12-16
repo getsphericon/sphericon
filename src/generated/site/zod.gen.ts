@@ -128,6 +128,7 @@ export const zAttentionKind = z.enum([
   'sendingDomainNotBulkReady',
   'integrationNoInboundAdapter',
   'postalAddressMissing',
+  'consentStatementMissing',
   'notifyCapReached',
   'mailboxProviderRejectsSendingDomain',
   'eventSourceQuiet'
@@ -185,6 +186,7 @@ export const zAuditAction = z.enum([
   'contact.import',
   'segment.erasure',
   'contact.export',
+  'unsubscribe.lift',
   'audit_log.export',
   'webhook_endpoint.test',
   'api_token.create',
@@ -639,13 +641,14 @@ export const zComparisonStatus = z.enum([
 export const zConditionCombinator = z.enum(['and', 'or']);
 
 /**
- * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A Confirmation is replaced only by a stronger one.
+ * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
  */
 export const zConfirmationProvenance = z.enum([
   'double_opt_in',
   'keyword',
   'imported',
-  'grandfathered'
+  'grandfathered',
+  'carried'
 ]);
 
 /**
@@ -2368,7 +2371,7 @@ export const zOptOutMessage = z.object({
 });
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
  */
 export const zOptOutVia = z.enum([
   'keyword',
@@ -2378,6 +2381,7 @@ export const zOptOutVia = z.enum([
   'one_click',
   'refused_send',
   'manual',
+  'api',
   'imported',
   'address_change'
 ]);
@@ -2646,9 +2650,11 @@ export const zProblemCode = z.enum([
   'idempotency_key_in_use',
   'unknown_api_version',
   'postal_address_required',
+  'consent_statement_required',
   'local_time_passed',
   'unverified_from',
   'confirmation_email_required',
+  'unsubscribe_not_liftable',
   'image_storage_not_configured'
 ]);
 
@@ -4727,6 +4733,9 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
@@ -5203,11 +5212,15 @@ export const zSiteSesInbound = z.object({
  */
 export const zSiteSetConfirmedOptInInput = z.strictObject({
   enabled: z.boolean(),
+  statesConsent: z.boolean().exactOptional(),
   id: z.unknown().exactOptional(),
   name: z.unknown().exactOptional(),
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
@@ -5252,6 +5265,9 @@ export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
   linkIdentityHosts: z.unknown().exactOptional(),
@@ -5288,6 +5304,9 @@ export const zSiteSetLinkIdentityInput = z.strictObject({
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   role: z.unknown().exactOptional(),
@@ -5795,6 +5814,9 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   id: z.unknown().exactOptional(),
   collectKey: z.unknown().exactOptional(),
   timezone: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
@@ -7372,6 +7394,9 @@ export const zSiteWorkspaceTimezoneInput = z.strictObject({
   name: z.unknown().exactOptional(),
   collectKey: z.unknown().exactOptional(),
   postalAddress: z.unknown().exactOptional(),
+  consentStatement: z.unknown().exactOptional(),
+  consentStatementRequired: z.unknown().exactOptional(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.unknown().exactOptional(),
   requireConfirmedOptIn: z.unknown().exactOptional(),
   engagementTrackingDefault: z.unknown().exactOptional(),
   linkIdentityEnabled: z.unknown().exactOptional(),
@@ -8270,6 +8295,14 @@ export const zSiteCapturedMessageSummary = z.object({
 });
 
 /**
+ * A Consent statement (ADR 0268): when it was stated and by whom
+ */
+export const zSiteConsentStatement = z.object({
+  statedAt: zTimestamp,
+  statedBy: zEmailAddress.nullable()
+});
+
+/**
  * A one-time link to the file: it works once, for the session that asked for it, within a minute
  */
 export const zSiteContactCsvExportLink = z.object({
@@ -8957,6 +8990,9 @@ export const zSiteWorkspaceResource = z.object({
   collectKey: z.string(),
   postalAddress: zSitePostalAddress.nullable(),
   timezone: zTimeZoneName,
+  consentStatement: zSiteConsentStatement.nullable(),
+  consentStatementRequired: z.boolean(),
+  consentStatementRequiredWithoutConfirmedOptIn: z.boolean(),
   requireConfirmedOptIn: z.boolean(),
   engagementTrackingDefault: zEngagementTrackingDecision,
   linkIdentityEnabled: z.boolean(),
@@ -9604,6 +9640,7 @@ export const zProblemDetails = z.object({
   errors: z.array(zFieldProblem).exactOptional(),
   retryAfter: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
   nextRequestAt: zTimestamp.exactOptional(),
+  via: z.string().exactOptional(),
   debug: zProblemDebug.exactOptional(),
   usedBy: z.array(zUsedBy).exactOptional(),
   workspaces: z.array(zSoleOwnedWorkspace).exactOptional()
@@ -13293,6 +13330,15 @@ export const zSiteWorkspacesSetConfirmedOptInPath = z.object({
  * The request has succeeded.
  */
 export const zSiteWorkspacesSetConfirmedOptInResponse = zSiteWorkspaceResource;
+
+export const zSiteWorkspacesStateConsentPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteWorkspacesStateConsentResponse = zSiteWorkspaceResource;
 
 export const zSiteContactCsvExportsCreateBody = zSiteContactCsvExportInput;
 

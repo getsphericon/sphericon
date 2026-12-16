@@ -91,6 +91,16 @@ func RequireConfirmedOptIn(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldRequireConfirmedOptIn, v))
 }
 
+// ConsentStatedAt applies equality check predicate on the "consent_stated_at" field. It's identical to ConsentStatedAtEQ.
+func ConsentStatedAt(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldConsentStatedAt, v))
+}
+
+// ConsentStatedBy applies equality check predicate on the "consent_stated_by" field. It's identical to ConsentStatedByEQ.
+func ConsentStatedBy(v int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldConsentStatedBy, v))
+}
+
 // ConfirmationFromEmail applies equality check predicate on the "confirmation_from_email" field. It's identical to ConfirmationFromEmailEQ.
 func ConfirmationFromEmail(v emailaddress.Address) predicate.Workspace {
 	vc := string(v)
@@ -530,6 +540,86 @@ func RequireConfirmedOptInEQ(v bool) predicate.Workspace {
 // RequireConfirmedOptInNEQ applies the NEQ predicate on the "require_confirmed_opt_in" field.
 func RequireConfirmedOptInNEQ(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldNEQ(FieldRequireConfirmedOptIn, v))
+}
+
+// ConsentStatedAtEQ applies the EQ predicate on the "consent_stated_at" field.
+func ConsentStatedAtEQ(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldConsentStatedAt, v))
+}
+
+// ConsentStatedAtNEQ applies the NEQ predicate on the "consent_stated_at" field.
+func ConsentStatedAtNEQ(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldConsentStatedAt, v))
+}
+
+// ConsentStatedAtIn applies the In predicate on the "consent_stated_at" field.
+func ConsentStatedAtIn(vs ...time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldConsentStatedAt, vs...))
+}
+
+// ConsentStatedAtNotIn applies the NotIn predicate on the "consent_stated_at" field.
+func ConsentStatedAtNotIn(vs ...time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldConsentStatedAt, vs...))
+}
+
+// ConsentStatedAtGT applies the GT predicate on the "consent_stated_at" field.
+func ConsentStatedAtGT(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldConsentStatedAt, v))
+}
+
+// ConsentStatedAtGTE applies the GTE predicate on the "consent_stated_at" field.
+func ConsentStatedAtGTE(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldConsentStatedAt, v))
+}
+
+// ConsentStatedAtLT applies the LT predicate on the "consent_stated_at" field.
+func ConsentStatedAtLT(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldConsentStatedAt, v))
+}
+
+// ConsentStatedAtLTE applies the LTE predicate on the "consent_stated_at" field.
+func ConsentStatedAtLTE(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldConsentStatedAt, v))
+}
+
+// ConsentStatedAtIsNil applies the IsNil predicate on the "consent_stated_at" field.
+func ConsentStatedAtIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldConsentStatedAt))
+}
+
+// ConsentStatedAtNotNil applies the NotNil predicate on the "consent_stated_at" field.
+func ConsentStatedAtNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldConsentStatedAt))
+}
+
+// ConsentStatedByEQ applies the EQ predicate on the "consent_stated_by" field.
+func ConsentStatedByEQ(v int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldConsentStatedBy, v))
+}
+
+// ConsentStatedByNEQ applies the NEQ predicate on the "consent_stated_by" field.
+func ConsentStatedByNEQ(v int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldConsentStatedBy, v))
+}
+
+// ConsentStatedByIn applies the In predicate on the "consent_stated_by" field.
+func ConsentStatedByIn(vs ...int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldConsentStatedBy, vs...))
+}
+
+// ConsentStatedByNotIn applies the NotIn predicate on the "consent_stated_by" field.
+func ConsentStatedByNotIn(vs ...int64) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldConsentStatedBy, vs...))
+}
+
+// ConsentStatedByIsNil applies the IsNil predicate on the "consent_stated_by" field.
+func ConsentStatedByIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldConsentStatedBy))
+}
+
+// ConsentStatedByNotNil applies the NotNil predicate on the "consent_stated_by" field.
+func ConsentStatedByNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldConsentStatedBy))
 }
 
 // ConfirmationFromEmailEQ applies the EQ predicate on the "confirmation_from_email" field.
@@ -4072,6 +4162,29 @@ func HasStanding() predicate.Workspace {
 func HasStandingWith(preds ...predicate.WorkspaceStanding) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newStandingStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasConsentStater applies the HasEdge predicate on the "consent_stater" edge.
+func HasConsentStater() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ConsentStaterTable, ConsentStaterColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConsentStaterWith applies the HasEdge predicate on the "consent_stater" edge with a given conditions (other predicates).
+func HasConsentStaterWith(preds ...predicate.User) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newConsentStaterStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

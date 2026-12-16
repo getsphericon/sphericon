@@ -17,6 +17,7 @@ export function useOptOutVias(): Record<OptOutVia, string> {
     link: t(($) => $.consentLabels.vias.link),
     one_click: t(($) => $.consentLabels.vias.one_click),
     manual: t(($) => $.consentLabels.vias.manual),
+    api: t(($) => $.consentLabels.vias.api),
     imported: t(($) => $.consentLabels.vias.imported),
     address_change: t(($) => $.consentLabels.vias.address_change),
     keyword: t(($) => $.consentLabels.vias.keyword),
@@ -34,6 +35,7 @@ export function useConfirmationProvenances(): Record<ConfirmationProvenance, str
     keyword: t(($) => $.consentLabels.provenances.keyword),
     imported: t(($) => $.consentLabels.provenances.imported),
     grandfathered: t(($) => $.consentLabels.provenances.grandfathered),
+    carried: t(($) => $.consentLabels.provenances.carried),
   }
 }
 

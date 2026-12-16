@@ -136,6 +136,7 @@ var operationRolesBearerAuth = map[string][]string{
 	TrackingDomainsVerifyOperation:       []string{},
 	UnsubscribesCreateOperation:          []string{},
 	UnsubscribesGetOperation:             []string{},
+	UnsubscribesLiftOperation:            []string{},
 	UnsubscribesListOperation:            []string{},
 	WebhooksCreateOperation:              []string{},
 	WebhooksDeleteOperation:              []string{},

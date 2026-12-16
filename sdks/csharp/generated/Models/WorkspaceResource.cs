@@ -22,6 +22,12 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>Whether a Consent statement (ADR 0268) is still required before marketing email is armed:true while the Instance asks for one, the Workspace does not require confirmed opt-in and noperson has stated, in the console&apos;s Workspace settings, that its list agreed to receive itsmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation withan email send step are a 409 consent_statement_required. Read-only: only a person states it.</summary>
+        public bool? ConsentStatementRequired
+        {
+            get { return BackingStore?.Get<bool?>("consentStatementRequired"); }
+            set { BackingStore?.Set("consentStatementRequired", value); }
+        }
         /// <summary>The Engagement tracking default (ADR 0120): whether a Destination with no Engagement trackingconsent recorded has its opens and clicks tracked. Read-only: only a person changes it, in theconsole&apos;s Workspace settings.</summary>
         public global::Sphericon.Generated.Models.EngagementTrackingDecision? EngagementTrackingDefault
         {
@@ -168,6 +174,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "consentStatementRequired", n => { ConsentStatementRequired = n.GetBoolValue(); } },
                 { "engagementTrackingDefault", n => { EngagementTrackingDefault = n.GetEnumValue<global::Sphericon.Generated.Models.EngagementTrackingDecision>(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "linkIdentityEnabled", n => { LinkIdentityEnabled = n.GetBoolValue(); } },
@@ -187,6 +194,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("consentStatementRequired", ConsentStatementRequired);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EngagementTrackingDecision>("engagementTrackingDefault", EngagementTrackingDefault);
             writer.WriteStringValue("id", Id);
             writer.WriteBoolValue("linkIdentityEnabled", LinkIdentityEnabled);

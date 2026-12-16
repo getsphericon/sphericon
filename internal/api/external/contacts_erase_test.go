@@ -159,7 +159,7 @@ func TestExternalContactsEraseKeepsHowTheOptOutWasMade(t *testing.T) {
 	vias := lo.SliceToMap(read.OptOuts, func(o externalapi.StandingOptOut) (externalapi.SendingSourceKind, externalapi.NilOptOutVia) {
 		return o.SendingSource.Kind, o.Via
 	})
-	assert.Equal(t, externalapi.NewNilOptOutVia(externalapi.OptOutViaManual), vias[externalapi.SendingSourceKindEverything],
+	assert.Equal(t, externalapi.NewNilOptOutVia(externalapi.OptOutViaAPI), vias[externalapi.SendingSourceKindEverything],
 		"the address's next Contact reads the opt-out the Erasure kept, and how it was made")
 }
 

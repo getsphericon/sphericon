@@ -86,6 +86,13 @@ model CreateUnsubscribeInput {
   sendingSource?: SendingSourceInput;
 }
 
+/** The answer of a lift of an opt-out (ADR 0270) */
+@example(#{ lifted: true })
+model LiftUnsubscribeResult {
+  /** Whether an opt-out was lifted: false when none of that Sending source stood */
+  lifted: boolean;
+}
+
 /** A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one */
 @example(EXAMPLE_CONFIRMATION)
 model ConfirmationResource {
@@ -147,7 +154,8 @@ model CreateConfirmationInput {
 
 // Consent narrows through /api and MCP, and widens only by the evidence of consent the customer
 // collected (ADR 0016, 0077): there is deliberately no operation to resubscribe, to lift an opt-out
-// or to lift a suppression. Do not add one.
+// or to lift a suppression. Do not add one. The one exception is `Unsubscribes.lift` (ADR 0270): it
+// lifts an email opt-out an API token recorded, and it is no MCP tool.
 @route("/suppressions")
 @tag("Consent")
 namespace Suppressions {
@@ -186,14 +194,36 @@ namespace Suppressions {
 namespace Unsubscribes {
   /**
    * Record that a destination unsubscribed from a sending source (default
-   * `broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is not
-   * available through the API.
+   * `broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by an
+   * API token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connection
+   * records is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`
+   * one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
    */
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
   op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
     | Created<UnsubscribeResource>
+    | ApiProblem;
+
+  /**
+   * Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own
+   * account page. The body is create's: the Channel (`email` only; another is refused), the address
+   * and the Sending source, which is lifted alone (lifting `broadcasts` leaves an `everything` opt-out
+   * standing). It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409
+   * `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success
+   * that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no
+   * Confirmation: a Workspace that requires confirmed opt-in still needs one for an address that left
+   * everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
+   * Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
+   * consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+   */
+  @post
+  @route("/lift")
+  @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.change)
+  op lift(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
+    | RateLimited<LiftUnsubscribeResult>
     | ApiProblem;
 
   /** List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destinations/lookup`. */

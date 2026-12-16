@@ -24,6 +24,7 @@ const (
 	AttentionSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionPostalAddressMissing                AttentionKind = "postalAddressMissing"
+	AttentionConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionEventSourceQuiet                    AttentionKind = "eventSourceQuiet"

@@ -189,6 +189,7 @@ var (
 	ErrorsConfirmationRequestUnsubscribedEverything       = ID{key: "errors.confirmation_request_unsubscribed_everything"}
 	ErrorsConsentBrandEmpty                               = ID{key: "errors.consent_brand_empty"}
 	ErrorsConsentSourceEmpty                              = ID{key: "errors.consent_source_empty"}
+	ErrorsConsentStatementRequired                        = ID{key: "errors.consent_statement_required"}
 	ErrorsConsentSuperseded                               = ID{key: "errors.consent_superseded"}
 	ErrorsConsentWordingEmpty                             = ID{key: "errors.consent_wording_empty"}
 	ErrorsContactDestinationMissing                       = ID{key: "errors.contact_destination_missing"}
@@ -525,7 +526,9 @@ var (
 	ErrorsTransactionalTemplateFooterTag                  = ID{key: "errors.transactional_template_footer_tag"}
 	ErrorsTransactionalTemplateMarketing                  = ID{key: "errors.transactional_template_marketing"}
 	ErrorsUnknownApiVersion                               = ID{key: "errors.unknown_api_version"}
+	ErrorsUnsubscribeLiftEmailOnly                        = ID{key: "errors.unsubscribe_lift_email_only"}
 	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}
+	ErrorsUnsubscribeNotLiftable                          = ID{key: "errors.unsubscribe_not_liftable"}
 	ErrorsUnverifiedFrom                                  = ID{key: "errors.unverified_from"}
 	ErrorsVariablesInvalid                                = ID{key: "errors.variables_invalid"}
 	ErrorsVerifyLinkBad                                   = ID{key: "errors.verify_link_bad"}

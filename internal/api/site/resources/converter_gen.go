@@ -523,6 +523,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		siteapiAttentionKind = site.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConsentStatementMissing:
+		siteapiAttentionKind = site.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
 		siteapiAttentionKind = site.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:
@@ -1622,6 +1624,8 @@ func (c *ConverterImpl) ConfirmationPageToResource(source confirmationrequests.P
 func (c *ConverterImpl) ConfirmationProvenanceToResource(source confirmation.Provenance) site.ConfirmationProvenance {
 	var siteapiConfirmationProvenance site.ConfirmationProvenance
 	switch source {
+	case confirmation.ProvenanceCarried:
+		siteapiConfirmationProvenance = site.ConfirmationProvenanceCarried
 	case confirmation.ProvenanceDoubleOptIn:
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceDoubleOptIn
 	case confirmation.ProvenanceGrandfathered:
@@ -2045,6 +2049,8 @@ func (c *ConverterImpl) ContactImportWarning(source contacts.Warning) site.Conta
 	case contacts.WarningDisposableEmail:
 		siteapiContactImportWarning = site.ContactImportWarningDisposableEmail
 	case contacts.WarningKeysNameTwoContacts:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case contacts.WarningPhoneConsentNotCarried:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningRoleEmail:
 		siteapiContactImportWarning = site.ContactImportWarningRoleEmail
@@ -3946,6 +3952,8 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) s
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) site.OptOutVia {
 	var siteapiOptOutVia site.OptOutVia
 	switch source {
+	case unsubscribe.ViaAPI:
+		siteapiOptOutVia = site.OptOutViaAPI
 	case unsubscribe.ViaAddressChange:
 		siteapiOptOutVia = site.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:
@@ -6524,6 +6532,9 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 		pString3 = source.Summary.Workspace.Timezone
 	}
 	siteapiSiteWorkspaceResource.Timezone = workspaceTimezone(pString3)
+	siteapiSiteWorkspaceResource.ConsentStatement = consentStatement(c, source.Summary)
+	siteapiSiteWorkspaceResource.ConsentStatementRequired = source.Summary.ConsentStatementRequired
+	siteapiSiteWorkspaceResource.ConsentStatementRequiredWithoutConfirmedOptIn = source.Summary.ConsentStatementRequiredWithoutConfirmedOptIn
 	var pBool *bool
 	if source.Summary.Workspace != nil {
 		pBool = &source.Summary.Workspace.RequireConfirmedOptIn

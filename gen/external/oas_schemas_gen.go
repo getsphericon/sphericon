@@ -1484,6 +1484,7 @@ const (
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
+	AttentionKindConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionKindEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
@@ -1510,6 +1511,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindPostalAddressMissing,
+		AttentionKindConsentStatementMissing,
 		AttentionKindNotifyCapReached,
 		AttentionKindMailboxProviderRejectsSendingDomain,
 		AttentionKindEventSourceQuiet,
@@ -1554,6 +1556,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindIntegrationNoInboundAdapter:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
+		return []byte(s), nil
+	case AttentionKindConsentStatementMissing:
 		return []byte(s), nil
 	case AttentionKindNotifyCapReached:
 		return []byte(s), nil
@@ -1622,6 +1626,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
+		return nil
+	case AttentionKindConsentStatementMissing:
+		*s = AttentionKindConsentStatementMissing
 		return nil
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
@@ -2463,6 +2470,7 @@ const (
 	AuditActionContactImport               AuditAction = "contact.import"
 	AuditActionSegmentErasure              AuditAction = "segment.erasure"
 	AuditActionContactExport               AuditAction = "contact.export"
+	AuditActionUnsubscribeLift             AuditAction = "unsubscribe.lift"
 	AuditActionAuditLogExport              AuditAction = "audit_log.export"
 	AuditActionWebhookEndpointTest         AuditAction = "webhook_endpoint.test"
 	AuditActionAPITokenCreate              AuditAction = "api_token.create"
@@ -2570,6 +2578,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionContactImport,
 		AuditActionSegmentErasure,
 		AuditActionContactExport,
+		AuditActionUnsubscribeLift,
 		AuditActionAuditLogExport,
 		AuditActionWebhookEndpointTest,
 		AuditActionAPITokenCreate,
@@ -2708,6 +2717,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionSegmentErasure:
 		return []byte(s), nil
 	case AuditActionContactExport:
+		return []byte(s), nil
+	case AuditActionUnsubscribeLift:
 		return []byte(s), nil
 	case AuditActionAuditLogExport:
 		return []byte(s), nil
@@ -2951,6 +2962,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionContactExport:
 		*s = AuditActionContactExport
+		return nil
+	case AuditActionUnsubscribeLift:
+		*s = AuditActionUnsubscribeLift
 		return nil
 	case AuditActionAuditLogExport:
 		*s = AuditActionAuditLogExport
@@ -12750,8 +12764,9 @@ func (s *ConfirmationList) SetNextCursor(val NilString) {
 
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
-// with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A
-// Confirmation is replaced only by a stronger one.
+// with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on),
+// carried (the email Confirmation of the Contact's previous address, which followed it to a new one;
+// the weakest). A Confirmation is replaced only by a stronger one.
 // Ref: #/components/schemas/ConfirmationProvenance
 type ConfirmationProvenance string
 
@@ -12760,6 +12775,7 @@ const (
 	ConfirmationProvenanceKeyword       ConfirmationProvenance = "keyword"
 	ConfirmationProvenanceImported      ConfirmationProvenance = "imported"
 	ConfirmationProvenanceGrandfathered ConfirmationProvenance = "grandfathered"
+	ConfirmationProvenanceCarried       ConfirmationProvenance = "carried"
 )
 
 // AllValues returns all ConfirmationProvenance values.
@@ -12769,6 +12785,7 @@ func (ConfirmationProvenance) AllValues() []ConfirmationProvenance {
 		ConfirmationProvenanceKeyword,
 		ConfirmationProvenanceImported,
 		ConfirmationProvenanceGrandfathered,
+		ConfirmationProvenanceCarried,
 	}
 }
 
@@ -12782,6 +12799,8 @@ func (s ConfirmationProvenance) MarshalText() ([]byte, error) {
 	case ConfirmationProvenanceImported:
 		return []byte(s), nil
 	case ConfirmationProvenanceGrandfathered:
+		return []byte(s), nil
+	case ConfirmationProvenanceCarried:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -12802,6 +12821,9 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 		return nil
 	case ConfirmationProvenanceGrandfathered:
 		*s = ConfirmationProvenanceGrandfathered
+		return nil
+	case ConfirmationProvenanceCarried:
+		*s = ConfirmationProvenanceCarried
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -13148,7 +13170,8 @@ type ConsentHistoryEntry struct {
 	// The Sending source of an opt-out or a return; null on every other kind, and on an email observation
 	// that changed nothing, which does not say which.
 	SendingSource NilSendingSource `json:"sendingSource"`
-	// How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say.
+	// How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the
+	// opt-out (ADR 0270). Null on every other kind and where the Event does not say.
 	Via NilOptOutVia `json:"via"`
 	// The message whose link or button an opt-out used; null when it names none.
 	Message NilOptOutMessage `json:"message"`
@@ -13574,10 +13597,11 @@ func (s *ContactBatchStatus) UnmarshalText(data []byte) error {
 type ContactBatchWarning string
 
 const (
-	ContactBatchWarningDisposableEmail     ContactBatchWarning = "disposable_email"
-	ContactBatchWarningRoleEmail           ContactBatchWarning = "role_email"
-	ContactBatchWarningConsentTimeInFuture ContactBatchWarning = "consent_time_in_future"
-	ContactBatchWarningKeysNameTwoContacts ContactBatchWarning = "keys_name_two_contacts"
+	ContactBatchWarningDisposableEmail        ContactBatchWarning = "disposable_email"
+	ContactBatchWarningRoleEmail              ContactBatchWarning = "role_email"
+	ContactBatchWarningConsentTimeInFuture    ContactBatchWarning = "consent_time_in_future"
+	ContactBatchWarningKeysNameTwoContacts    ContactBatchWarning = "keys_name_two_contacts"
+	ContactBatchWarningPhoneConsentNotCarried ContactBatchWarning = "phone_consent_not_carried"
 )
 
 // AllValues returns all ContactBatchWarning values.
@@ -13587,6 +13611,7 @@ func (ContactBatchWarning) AllValues() []ContactBatchWarning {
 		ContactBatchWarningRoleEmail,
 		ContactBatchWarningConsentTimeInFuture,
 		ContactBatchWarningKeysNameTwoContacts,
+		ContactBatchWarningPhoneConsentNotCarried,
 	}
 }
 
@@ -13600,6 +13625,8 @@ func (s ContactBatchWarning) MarshalText() ([]byte, error) {
 	case ContactBatchWarningConsentTimeInFuture:
 		return []byte(s), nil
 	case ContactBatchWarningKeysNameTwoContacts:
+		return []byte(s), nil
+	case ContactBatchWarningPhoneConsentNotCarried:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -13620,6 +13647,9 @@ func (s *ContactBatchWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ContactBatchWarningKeysNameTwoContacts:
 		*s = ContactBatchWarningKeysNameTwoContacts
+		return nil
+	case ContactBatchWarningPhoneConsentNotCarried:
+		*s = ContactBatchWarningPhoneConsentNotCarried
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -28248,6 +28278,23 @@ func (s *KeptResponse) SetDropped(val OptHttpBodyDropped) {
 
 type KeptSecret string
 
+// The answer of a lift of an opt-out (ADR 0270).
+// Ref: #/components/schemas/LiftUnsubscribeResult
+type LiftUnsubscribeResult struct {
+	// Whether an opt-out was lifted: false when none of that Sending source stood.
+	Lifted bool `json:"lifted"`
+}
+
+// GetLifted returns the value of Lifted.
+func (s *LiftUnsubscribeResult) GetLifted() bool {
+	return s.Lifted
+}
+
+// SetLifted sets the value of Lifted.
+func (s *LiftUnsubscribeResult) SetLifted(val bool) {
+	s.Lifted = val
+}
+
 // The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
 // line of an Order. An Order passes when one of its lines matches.
 // Ref: #/components/schemas/LineFilter
@@ -39501,9 +39548,11 @@ func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
 // message's unsubscribe button (button) or link, on email the page that link leads to (link), a
 // mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked
 // bot (block), a send the provider refused because the person had stopped at the provider
-// (refused_send), an opt-out recorded by hand in the app or through the API, which reached the
-// Workspace by another route (manual), or one brought by an import from another platform (imported),
-// or one carried from the Contact's previous email or phone when it changed (address_change).
+// (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the
+// Workspace by another route (manual), one recorded through the external API by an API token (api),
+// the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another
+// platform (imported), or one carried from the Contact's previous email or phone when it changed
+// (address_change).
 // Ref: #/components/schemas/OptOutVia
 type OptOutVia string
 
@@ -39515,6 +39564,7 @@ const (
 	OptOutViaOneClick      OptOutVia = "one_click"
 	OptOutViaRefusedSend   OptOutVia = "refused_send"
 	OptOutViaManual        OptOutVia = "manual"
+	OptOutViaAPI           OptOutVia = "api"
 	OptOutViaImported      OptOutVia = "imported"
 	OptOutViaAddressChange OptOutVia = "address_change"
 )
@@ -39529,6 +39579,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaOneClick,
 		OptOutViaRefusedSend,
 		OptOutViaManual,
+		OptOutViaAPI,
 		OptOutViaImported,
 		OptOutViaAddressChange,
 	}
@@ -39550,6 +39601,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaRefusedSend:
 		return []byte(s), nil
 	case OptOutViaManual:
+		return []byte(s), nil
+	case OptOutViaAPI:
 		return []byte(s), nil
 	case OptOutViaImported:
 		return []byte(s), nil
@@ -39583,6 +39636,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaManual:
 		*s = OptOutViaManual
+		return nil
+	case OptOutViaAPI:
+		*s = OptOutViaAPI
 		return nil
 	case OptOutViaImported:
 		*s = OptOutViaImported
@@ -43483,9 +43539,11 @@ const (
 	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
 	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
 	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
+	ProblemCodeConsentStatementRequired        ProblemCode = "consent_statement_required"
 	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
+	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 )
 
@@ -43526,9 +43584,11 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeIdempotencyKeyInUse,
 		ProblemCodeUnknownAPIVersion,
 		ProblemCodePostalAddressRequired,
+		ProblemCodeConsentStatementRequired,
 		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
+		ProblemCodeUnsubscribeNotLiftable,
 		ProblemCodeImageStorageNotConfigured,
 	}
 }
@@ -43604,11 +43664,15 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProblemCodePostalAddressRequired:
 		return []byte(s), nil
+	case ProblemCodeConsentStatementRequired:
+		return []byte(s), nil
 	case ProblemCodeLocalTimePassed:
 		return []byte(s), nil
 	case ProblemCodeUnverifiedFrom:
 		return []byte(s), nil
 	case ProblemCodeConfirmationEmailRequired:
+		return []byte(s), nil
+	case ProblemCodeUnsubscribeNotLiftable:
 		return []byte(s), nil
 	case ProblemCodeImageStorageNotConfigured:
 		return []byte(s), nil
@@ -43722,6 +43786,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 	case ProblemCodePostalAddressRequired:
 		*s = ProblemCodePostalAddressRequired
 		return nil
+	case ProblemCodeConsentStatementRequired:
+		*s = ProblemCodeConsentStatementRequired
+		return nil
 	case ProblemCodeLocalTimePassed:
 		*s = ProblemCodeLocalTimePassed
 		return nil
@@ -43730,6 +43797,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeConfirmationEmailRequired:
 		*s = ProblemCodeConfirmationEmailRequired
+		return nil
+	case ProblemCodeUnsubscribeNotLiftable:
+		*s = ProblemCodeUnsubscribeNotLiftable
 		return nil
 	case ProblemCodeImageStorageNotConfigured:
 		*s = ProblemCodeImageStorageNotConfigured
@@ -43828,6 +43898,9 @@ type ProblemDetails struct {
 	// When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up address
 	// wait of a verification mail request (ADR 0223).
 	NextRequestAt OptTimestamp `json:"nextRequestAt"`
+	// How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a
+	// value of `OptOutVia` of the consent contracts.
+	Via OptString `json:"via"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
 	Debug OptProblemDebug `json:"debug"`
 	// A removal refused because live work still uses the row (a 409, ADR 0049): the rows that use it,
@@ -43881,6 +43954,11 @@ func (s *ProblemDetails) GetRetryAfter() OptInt32 {
 // GetNextRequestAt returns the value of NextRequestAt.
 func (s *ProblemDetails) GetNextRequestAt() OptTimestamp {
 	return s.NextRequestAt
+}
+
+// GetVia returns the value of Via.
+func (s *ProblemDetails) GetVia() OptString {
+	return s.Via
 }
 
 // GetDebug returns the value of Debug.
@@ -43941,6 +44019,11 @@ func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 // SetNextRequestAt sets the value of NextRequestAt.
 func (s *ProblemDetails) SetNextRequestAt(val OptTimestamp) {
 	s.NextRequestAt = val
+}
+
+// SetVia sets the value of Via.
+func (s *ProblemDetails) SetVia(val OptString) {
+	s.Via = val
 }
 
 // SetDebug sets the value of Debug.
@@ -62978,6 +63061,12 @@ type WorkspaceResource struct {
 	// email send step are a 409 postal_address_required. Read-only: only a person sets it, in the
 	// console's Workspace settings.
 	PostalAddress NilPostalAddress `json:"postalAddress"`
+	// Whether a Consent statement (ADR 0268) is still required before marketing email is armed: true while
+	// the Instance asks for one, the Workspace does not require confirmed opt-in and no person has stated,
+	// in the console's Workspace settings, that its list agreed to receive its marketing. While true,
+	// Schedule and Send of an email Broadcast and Publish of an Automation with an email send step are a
+	// 409 consent_statement_required. Read-only: only a person states it.
+	ConsentStatementRequired bool `json:"consentStatementRequired"`
 	// Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR 0013);
 	// off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it on, in the
 	// console's Workspace settings, affirming that the current mailable list consented.
@@ -63014,6 +63103,11 @@ func (s *WorkspaceResource) GetName() string {
 // GetPostalAddress returns the value of PostalAddress.
 func (s *WorkspaceResource) GetPostalAddress() NilPostalAddress {
 	return s.PostalAddress
+}
+
+// GetConsentStatementRequired returns the value of ConsentStatementRequired.
+func (s *WorkspaceResource) GetConsentStatementRequired() bool {
+	return s.ConsentStatementRequired
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -63064,6 +63158,11 @@ func (s *WorkspaceResource) SetName(val string) {
 // SetPostalAddress sets the value of PostalAddress.
 func (s *WorkspaceResource) SetPostalAddress(val NilPostalAddress) {
 	s.PostalAddress = val
+}
+
+// SetConsentStatementRequired sets the value of ConsentStatementRequired.
+func (s *WorkspaceResource) SetConsentStatementRequired(val bool) {
+	s.ConsentStatementRequired = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.

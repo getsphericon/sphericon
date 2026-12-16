@@ -131,6 +131,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         ContactExport,
         #pragma warning restore CS1591
+        [EnumMember(Value = "unsubscribe.lift")]
+        #pragma warning disable CS1591
+        UnsubscribeLift,
+        #pragma warning restore CS1591
         [EnumMember(Value = "audit_log.export")]
         #pragma warning disable CS1591
         Audit_logExport,

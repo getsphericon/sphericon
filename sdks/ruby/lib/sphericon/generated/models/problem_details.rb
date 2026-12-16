@@ -123,6 +123,15 @@ module Sphericon
           @backing_store.set("usedBy", value)
         end
 
+        # How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+        def via
+          @backing_store.get("via")
+        end
+
+        def via=(value)
+          @backing_store.set("via", value)
+        end
+
         # A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, eachhanded over or deleted first; empty when the refusal is another rule's
         def workspaces
           @backing_store.get("workspaces")
@@ -164,6 +173,7 @@ module Sphericon
             "title" => ->(n) { @backing_store.set("title", n.get_string_value) },
             "type" => ->(n) { @backing_store.set("type", n.get_string_value) },
             "usedBy" => ->(n) { @backing_store.set("usedBy", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::UsedBy.create_from_discriminator_value(pn) })) },
+            "via" => ->(n) { @backing_store.set("via", n.get_string_value) },
             "workspaces" => ->(n) { @backing_store.set("workspaces", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SoleOwnedWorkspace.create_from_discriminator_value(pn) })) }
           )
         end
@@ -186,6 +196,7 @@ module Sphericon
           writer.write_string_value("title", @backing_store.get("title"))
           writer.write_string_value("type", @backing_store.get("type"))
           writer.write_collection_of_object_values("usedBy", @backing_store.get("usedBy"))
+          writer.write_string_value("via", @backing_store.get("via"))
           writer.write_collection_of_object_values("workspaces", @backing_store.get("workspaces"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

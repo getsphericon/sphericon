@@ -64,6 +64,12 @@ enum AttentionKind {
    * scheduled, sent or published until one is set in the Workspace settings (ADR 0156) */
   postalAddressMissing,
 
+  /** The Workspace has an email Integration and must still state that its list consented: on a
+   * `saas` Instance, while it does not require confirmed opt-in, marketing email cannot be
+   * scheduled, sent or published until a person with the right to update the Workspace states it in
+   * the Workspace settings (ADR 0268). Neither `/api` nor MCP can state it. */
+  consentStatementMissing,
+
   /** A Notify of the Workspace was skipped in the last hour because the Workspace reached its
    * hourly cap of Notifies (ADR 0125): its Members were not mailed. The item is about the
    * Workspace and ends an hour after the last skip. */

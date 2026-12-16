@@ -334,6 +334,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "postalAddressMissing":
 		return nil
+	case "consentStatementMissing":
+		return nil
 	case "notifyCapReached":
 		return nil
 	case "mailboxProviderRejectsSendingDomain":
@@ -627,6 +629,8 @@ func (s AuditAction) Validate() error {
 	case "segment.erasure":
 		return nil
 	case "contact.export":
+		return nil
+	case "unsubscribe.lift":
 		return nil
 	case "audit_log.export":
 		return nil
@@ -4893,6 +4897,8 @@ func (s ConfirmationProvenance) Validate() error {
 	case "imported":
 		return nil
 	case "grandfathered":
+		return nil
+	case "carried":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -14455,6 +14461,8 @@ func (s OptOutVia) Validate() error {
 		return nil
 	case "manual":
 		return nil
+	case "api":
+		return nil
 	case "imported":
 		return nil
 	case "address_change":
@@ -16144,11 +16152,15 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "postal_address_required":
 		return nil
+	case "consent_statement_required":
+		return nil
 	case "local_time_passed":
 		return nil
 	case "unverified_from":
 		return nil
 	case "confirmation_email_required":
+		return nil
+	case "unsubscribe_not_liftable":
 		return nil
 	case "image_storage_not_configured":
 		return nil
@@ -22102,6 +22114,36 @@ func (s *SiteConfirmationRequestsCreateOK) Validate() error {
 	alias := (*ConfirmationRequestResult)(s)
 	if err := alias.Validate(); err != nil {
 		return err
+	}
+	return nil
+}
+
+func (s *SiteConsentStatement) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.StatedBy.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "statedBy",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
 	}
 	return nil
 }
@@ -35104,6 +35146,24 @@ func (s *SiteWorkspaceResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.ConsentStatement.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "consentStatement",
 			Error: err,
 		})
 	}

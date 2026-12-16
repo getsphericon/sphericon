@@ -149,7 +149,7 @@ func TestTheConsentReadNamesNoMessageForAnAutomationOptOutRecordedByHand(t *test
 	optOuts := lo.Map(email.OptOuts, func(o externalapi.StandingOptOut, _ int) [3]any {
 		return [3]any{o.SendingSource.AutomationId.Value, o.Via.Value, o.Message.Null}
 	})
-	assert.Equal(t, [][3]any{{entityIDString(fixtures.AutomationVantageWelcomeID), externalapi.OptOutViaManual, true}}, optOuts)
+	assert.Equal(t, [][3]any{{entityIDString(fixtures.AutomationVantageWelcomeID), externalapi.OptOutViaAPI, true}}, optOuts)
 	assert.Equal(t, externalapi.ChannelStateMayReceive, email.State)
 }
 

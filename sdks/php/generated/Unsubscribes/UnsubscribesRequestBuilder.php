@@ -13,12 +13,20 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UnsubscribeList;
 use Sphericon\Generated\Models\UnsubscribeResource;
 use Sphericon\Generated\Unsubscribes\Item\UnsubscribesItemRequestBuilder;
+use Sphericon\Generated\Unsubscribes\Lift\LiftRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /unsubscribes
 */
 class UnsubscribesRequestBuilder extends BaseRequestBuilder 
 {
+    /**
+     * The lift property
+    */
+    public function lift(): LiftRequestBuilder {
+        return new LiftRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
     /**
      * Gets an item from the Sphericon/Generated.unsubscribes.item collection
      * @param string $id The id of the unsubscribe
@@ -59,7 +67,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
      * @param CreateUnsubscribeInput $body Request body for recording an unsubscribe
      * @param UnsubscribesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<UnsubscribeResource|null>
@@ -95,7 +103,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
      * @param CreateUnsubscribeInput $body Request body for recording an unsubscribe
      * @param UnsubscribesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

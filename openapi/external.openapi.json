@@ -2139,7 +2139,7 @@
     "/automations/{id}/publish": {
       "post": {
         "operationId": "Automations_publish",
-        "description": "Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope.",
+        "description": "Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -3648,7 +3648,7 @@
     "/broadcasts/{id}/schedule": {
       "post": {
         "operationId": "Broadcasts_schedule",
-        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
+        "description": "Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: \"moment\", at}`) or a local time reached in each recipient's time zone (`{kind: \"localTime\", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -13022,7 +13022,7 @@
     "/unsubscribes": {
       "post": {
         "operationId": "Unsubscribes_create",
-        "description": "Record that a destination unsubscribed from a sending source (default\n`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is not\navailable through the API.",
+        "description": "Record that a destination unsubscribed from a sending source (default\n`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by an\nAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connection\nrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`\none and counts no second unsubscribe. Lifting a Suppression is not available through the API.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -13246,6 +13246,116 @@
         },
         "tags": ["Consent"],
         "x-required-scopes": ["contacts:read"]
+      }
+    },
+    "/unsubscribes/lift": {
+      "post": {
+        "operationId": "Unsubscribes_lift",
+        "description": "Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own\naccount page. The body is create's: the Channel (`email` only; another is refused), the address\nand the Sending source, which is lifted alone (lifting `broadcasts` leaves an `everything` opt-out\nstanding). It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409\n`unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success\nthat lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no\nConfirmation: a Workspace that requires confirmed opt-in still needs one for an address that left\neverything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a\nBroadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of\nconsent observations (ADR 0154) at the time of the call. It is not an MCP tool.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiftUnsubscribeResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Consent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUnsubscribeInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["contacts:write"],
+        "x-mcp": {
+          "hidden": true
+        }
       }
     },
     "/unsubscribes/{id}": {
@@ -14112,7 +14222,7 @@
     "/workspace": {
       "get": {
         "operationId": "Workspace_get",
-        "description": "Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Read\nthe postal address before arming marketing email: an empty one refuses it, and only a person\ncan set it. Read the Send cap to explain a slow send or to plan one: a send larger than what\nremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to know\nwhether a Contact needs a Confirmation before email reaches it. Read the Engagement tracking\ndefault to know whether a Destination with no consent recorded is tracked. Read-only: no\noperation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking\ndefault.",
+        "description": "Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Read\nthe postal address before arming marketing email: an empty one refuses it, and only a person\ncan set it. Read `consentStatementRequired` too: while true, marketing email is refused until a\nperson states the Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send larger than what\nremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to know\nwhether a Contact needs a Confirmation before email reaches it. Read the Engagement tracking\ndefault to know whether a Destination with no consent recorded is tracked. Read-only: no\noperation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking\ndefault.",
         "parameters": [],
         "responses": {
           "200": {
@@ -15217,6 +15327,7 @@
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "postalAddressMissing",
+          "consentStatementMissing",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
           "eventSourceQuiet"
@@ -15524,6 +15635,7 @@
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "postalAddressMissing",
+          "consentStatementMissing",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
           "eventSourceQuiet",
@@ -15657,6 +15769,7 @@
           "contact.import",
           "segment.erasure",
           "contact.export",
+          "unsubscribe.lift",
           "audit_log.export",
           "webhook_endpoint.test",
           "api_token.create",
@@ -20557,8 +20670,8 @@
       },
       "ConfirmationProvenance": {
         "type": "string",
-        "enum": ["double_opt_in", "keyword", "imported", "grandfathered"],
-        "description": "How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A Confirmation is replaced only by a stronger one."
+        "enum": ["double_opt_in", "keyword", "imported", "grandfathered", "carried"],
+        "description": "How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one."
       },
       "ConfirmationRequestResult": {
         "type": "object",
@@ -20822,7 +20935,7 @@
                 "type": "null"
               }
             ],
-            "description": "How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say"
+            "description": "How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say"
           },
           "message": {
             "anyOf": [
@@ -21023,7 +21136,8 @@
           "disposable_email",
           "role_email",
           "consent_time_in_future",
-          "keys_name_two_contacts"
+          "keys_name_two_contacts",
+          "phone_consent_not_carried"
         ],
         "description": "A trait of an item worth the importer's attention; the contact is stored all the same.\n`disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a\nfunction rather than a person, such as info"
       },
@@ -26427,7 +26541,7 @@
       },
       "EmailResubscribedWebhookData": {
         "type": "object",
-        "required": ["contactId", "email", "source", "via", "observedAt"],
+        "required": ["contactId", "email", "source", "automationId", "via", "observedAt"],
         "properties": {
           "contactId": {
             "$ref": "#/components/schemas/EntityId"
@@ -26439,9 +26553,20 @@
             "$ref": "#/components/schemas/SendingSourceKind",
             "description": "The Sending source the address returned to"
           },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation of an `automation` source; null on every other kind"
+          },
           "via": {
             "type": "string",
-            "description": "How it returned: `confirmation`"
+            "description": "How it returned: `confirmation`, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270)"
           },
           "observedAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -29060,6 +29185,22 @@
         "type": "string",
         "description": "A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)"
       },
+      "LiftUnsubscribeResult": {
+        "type": "object",
+        "required": ["lifted"],
+        "properties": {
+          "lifted": {
+            "type": "boolean",
+            "description": "Whether an opt-out was lifted: false when none of that Sending source stood"
+          }
+        },
+        "description": "The answer of a lift of an opt-out (ADR 0270)",
+        "examples": [
+          {
+            "lifted": true
+          }
+        ]
+      },
       "LineFilter": {
         "type": "object",
         "required": ["kind", "combinator", "entries"],
@@ -30490,10 +30631,11 @@
           "one_click",
           "refused_send",
           "manual",
+          "api",
           "imported",
           "address_change"
         ],
-        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)"
+        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)"
       },
       "OptOutsCarriedWebhookData": {
         "type": "object",
@@ -31297,9 +31439,11 @@
           "idempotency_key_in_use",
           "unknown_api_version",
           "postal_address_required",
+          "consent_statement_required",
           "local_time_passed",
           "unverified_from",
           "confirmation_email_required",
+          "unsubscribe_not_liftable",
           "image_storage_not_configured"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
@@ -31416,6 +31560,10 @@
           {
             "code": "local_time_passed",
             "status": 409
+          },
+          {
+            "code": "unsubscribe_not_liftable",
+            "status": 409
           }
         ]
       },
@@ -31490,6 +31638,10 @@
           "nextRequestAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
+          },
+          "via": {
+            "type": "string",
+            "description": "How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts"
           },
           "debug": {
             "$ref": "#/components/schemas/ProblemDebug",
@@ -40327,6 +40479,7 @@
           "id",
           "name",
           "postalAddress",
+          "consentStatementRequired",
           "requireConfirmedOptIn",
           "engagementTrackingDefault",
           "linkIdentityEnabled",
@@ -40356,6 +40509,10 @@
             ],
             "description": "The physical postal address printed in the footer of every marketing email (ADR 0156); null\nwhile the Workspace has none, and then Schedule of an email Broadcast and Publish of an\nAutomation with an email send step are a 409 postal_address_required. Read-only: only a person\nsets it, in the console's Workspace settings.",
             "x-untrusted": true
+          },
+          "consentStatementRequired": {
+            "type": "boolean",
+            "description": "Whether a Consent statement (ADR 0268) is still required before marketing email is armed:\ntrue while the Instance asks for one, the Workspace does not require confirmed opt-in and no\nperson has stated, in the console's Workspace settings, that its list agreed to receive its\nmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with\nan email send step are a 409 consent_statement_required. Read-only: only a person states it."
           },
           "requireConfirmedOptIn": {
             "type": "boolean",
@@ -40408,6 +40565,7 @@
               "region": "CA",
               "postalCode": "94105"
             },
+            "consentStatementRequired": false,
             "requireConfirmedOptIn": false,
             "engagementTrackingDefault": "track",
             "linkIdentityEnabled": false,

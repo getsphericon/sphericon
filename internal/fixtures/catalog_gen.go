@@ -2465,6 +2465,30 @@ const (
 	AutomationTyrellMatrixID = 5551
 	// AutomationTyrellMatrixName is from fixtures/automations.
 	AutomationTyrellMatrixName = "Matrix welcome"
+	// AutomationUnstatedConfirmingInactiveID is from fixtures/automations.
+	AutomationUnstatedConfirmingInactiveID = 900601
+	// AutomationUnstatedConfirmingInactiveName is from fixtures/automations.
+	AutomationUnstatedConfirmingInactiveName = "Inactive email"
+	// AutomationUnstatedConfirmingInactiveVersionID is from fixtures/automation_versions.
+	AutomationUnstatedConfirmingInactiveVersionID = 900601
+	// AutomationUnstatedConfirmingWinBackID is from fixtures/automations.
+	AutomationUnstatedConfirmingWinBackID = 900600
+	// AutomationUnstatedConfirmingWinBackName is from fixtures/automations.
+	AutomationUnstatedConfirmingWinBackName = "Win-back"
+	// AutomationUnstatedConfirmingWinBackVersionID is from fixtures/automation_versions.
+	AutomationUnstatedConfirmingWinBackVersionID = 900600
+	// AutomationUnstatedInactiveID is from fixtures/automations.
+	AutomationUnstatedInactiveID = 900501
+	// AutomationUnstatedInactiveName is from fixtures/automations.
+	AutomationUnstatedInactiveName = "Inactive email"
+	// AutomationUnstatedInactiveVersionID is from fixtures/automation_versions.
+	AutomationUnstatedInactiveVersionID = 900501
+	// AutomationUnstatedWinBackID is from fixtures/automations.
+	AutomationUnstatedWinBackID = 900500
+	// AutomationUnstatedWinBackName is from fixtures/automations.
+	AutomationUnstatedWinBackName = "Win-back"
+	// AutomationUnstatedWinBackVersionID is from fixtures/automation_versions.
+	AutomationUnstatedWinBackVersionID = 900500
 	// AutomationVantageSplitEmailID is from fixtures/automations.
 	AutomationVantageSplitEmailID = 2233
 	// AutomationVantageSplitEmailName is from fixtures/automations.
@@ -4713,6 +4737,18 @@ const (
 	BroadcastUnroutedTelegramID = 946002
 	// BroadcastUnroutedTelegramName is from fixtures/broadcasts.
 	BroadcastUnroutedTelegramName = "Unrouted on Telegram"
+	// BroadcastUnstatedConfirmingDraftID is from fixtures/broadcasts.
+	BroadcastUnstatedConfirmingDraftID = 900600
+	// BroadcastUnstatedConfirmingDraftName is from fixtures/broadcasts.
+	BroadcastUnstatedConfirmingDraftName = "UnstatedConfirming draft"
+	// BroadcastUnstatedConfirmingDraftSubject is from fixtures/broadcasts.
+	BroadcastUnstatedConfirmingDraftSubject = "Hello from UnstatedConfirming"
+	// BroadcastUnstatedDraftID is from fixtures/broadcasts.
+	BroadcastUnstatedDraftID = 900500
+	// BroadcastUnstatedDraftName is from fixtures/broadcasts.
+	BroadcastUnstatedDraftName = "Unstated draft"
+	// BroadcastUnstatedDraftSubject is from fixtures/broadcasts.
+	BroadcastUnstatedDraftSubject = "Hello from Unstated"
 	// BroadcastVandelayContinuedID is from fixtures/broadcasts.
 	BroadcastVandelayContinuedID = 7350
 	// BroadcastVandelayContinuedName is from fixtures/broadcasts.
@@ -4851,6 +4887,12 @@ const (
 	CapturedMessageUmbrellaSubject = "Hello from Umbrella"
 	// CaraSurveyResponseID is from fixtures/signup_survey_responses.
 	CaraSurveyResponseID = 3
+	// CarrierCollectKey is from fixtures/workspaces.
+	CarrierCollectKey = "omck_test_carrier_collect_key"
+	// CarrierID is from fixtures/workspaces.
+	CarrierID = 2786000
+	// CarrierName is from fixtures/workspaces.
+	CarrierName = "Carrier"
 	// CartwheelBareCleoMembershipID is from fixtures/memberships.
 	CartwheelBareCleoMembershipID = 996101
 	// CartwheelBareCollectKey is from fixtures/workspaces.
@@ -4915,6 +4957,50 @@ const (
 	ConfirmationAttemptsSqConfirmerRaeEmail = "confirmation:974030:02d91484a09fe3a0b5a3058accafb0d5a1cbff54d9ac6bcb348a7bcbaaa9bddf"
 	// ConfirmationAttemptsSqConfirmerRaeID is from fixtures/auth_attempts.
 	ConfirmationAttemptsSqConfirmerRaeID = 974030
+	// ConfirmationCarryBasicDestination is from fixtures/confirmations.
+	ConfirmationCarryBasicDestination = "carry-old@carried.example.com"
+	// ConfirmationCarryBasicID is from fixtures/confirmations.
+	ConfirmationCarryBasicID = 2786001
+	// ConfirmationCarryCarriedDestination is from fixtures/confirmations.
+	ConfirmationCarryCarriedDestination = "dopt-new@carried.example.com"
+	// ConfirmationCarryCarriedID is from fixtures/confirmations.
+	ConfirmationCarryCarriedID = 2786009
+	// ConfirmationCarryKeptDestination is from fixtures/confirmations.
+	ConfirmationCarryKeptDestination = "keep-old@carried.example.com"
+	// ConfirmationCarryKeptID is from fixtures/confirmations.
+	ConfirmationCarryKeptID = 2786002
+	// ConfirmationCarryKeptNewAddressDestination is from fixtures/confirmations.
+	ConfirmationCarryKeptNewAddressDestination = "keep-new@carried.example.com"
+	// ConfirmationCarryKeptNewAddressID is from fixtures/confirmations.
+	ConfirmationCarryKeptNewAddressID = 2786011
+	// ConfirmationCarryLeftDestination is from fixtures/confirmations.
+	ConfirmationCarryLeftDestination = "left-old@carried.example.com"
+	// ConfirmationCarryLeftID is from fixtures/confirmations.
+	ConfirmationCarryLeftID = 2786004
+	// ConfirmationCarryOwnOptOutDestination is from fixtures/confirmations.
+	ConfirmationCarryOwnOptOutDestination = "own-old@carried.example.com"
+	// ConfirmationCarryOwnOptOutID is from fixtures/confirmations.
+	ConfirmationCarryOwnOptOutID = 2786003
+	// ConfirmationCarryPhoneDestination is from fixtures/confirmations.
+	ConfirmationCarryPhoneDestination = "plain@carried.example.com"
+	// ConfirmationCarryPhoneID is from fixtures/confirmations.
+	ConfirmationCarryPhoneID = 2786005
+	// ConfirmationCarryPhonePhoneDestination is from fixtures/confirmations.
+	ConfirmationCarryPhonePhoneDestination = "+14155573001"
+	// ConfirmationCarryPhonePhoneID is from fixtures/confirmations.
+	ConfirmationCarryPhonePhoneID = 2786006
+	// ConfirmationCarryRaceDestination is from fixtures/confirmations.
+	ConfirmationCarryRaceDestination = "race-old@carried.example.com"
+	// ConfirmationCarryRaceID is from fixtures/confirmations.
+	ConfirmationCarryRaceID = 2786010
+	// ConfirmationCarrySegmentDestination is from fixtures/confirmations.
+	ConfirmationCarrySegmentDestination = "seg-old@carried.example.com"
+	// ConfirmationCarrySegmentID is from fixtures/confirmations.
+	ConfirmationCarrySegmentID = 2786008
+	// ConfirmationCarrySuppressedDestination is from fixtures/confirmations.
+	ConfirmationCarrySuppressedDestination = "supp-old@carried.example.com"
+	// ConfirmationCarrySuppressedID is from fixtures/confirmations.
+	ConfirmationCarrySuppressedID = 2786007
 	// ConfirmationDomCap1TexterDestination is from fixtures/confirmations.
 	ConfirmationDomCap1TexterDestination = "+14155559580"
 	// ConfirmationDomCap1TexterID is from fixtures/confirmations.
@@ -5111,6 +5197,14 @@ const (
 	ConfirmationVantageImportedDestination = "automation@vantage.test"
 	// ConfirmationVantageImportedID is from fixtures/confirmations.
 	ConfirmationVantageImportedID = 22328
+	// ConfirmationVouched1PhoneDestination is from fixtures/confirmations.
+	ConfirmationVouched1PhoneDestination = "+14155572801"
+	// ConfirmationVouched1PhoneID is from fixtures/confirmations.
+	ConfirmationVouched1PhoneID = 2785101
+	// ConfirmationVouchedOwnNumberDestination is from fixtures/confirmations.
+	ConfirmationVouchedOwnNumberDestination = "+14155572904"
+	// ConfirmationVouchedOwnNumberID is from fixtures/confirmations.
+	ConfirmationVouchedOwnNumberID = 2785102
 	// ConfirmingCollectKey is from fixtures/workspaces.
 	ConfirmingCollectKey = "omck_test_confirming_collect_key"
 	// ConfirmingID is from fixtures/workspaces.
@@ -5397,6 +5491,44 @@ const (
 	ContactCarry1Email = "old.carry1@example.com"
 	// ContactCarry1ID is from fixtures/contacts.
 	ContactCarry1ID = 2785032
+	// ContactCarryBasicEmail is from fixtures/contacts.
+	ContactCarryBasicEmail = "carry-old@carried.example.com"
+	// ContactCarryBasicID is from fixtures/contacts.
+	ContactCarryBasicID = 2786001
+	// ContactCarryCarriedEmail is from fixtures/contacts.
+	ContactCarryCarriedEmail = "dopt-new@carried.example.com"
+	// ContactCarryCarriedID is from fixtures/contacts.
+	ContactCarryCarriedID = 2786008
+	// ContactCarryKeptEmail is from fixtures/contacts.
+	ContactCarryKeptEmail = "keep-old@carried.example.com"
+	// ContactCarryKeptID is from fixtures/contacts.
+	ContactCarryKeptID = 2786002
+	// ContactCarryLeftEmail is from fixtures/contacts.
+	ContactCarryLeftEmail = "left-old@carried.example.com"
+	// ContactCarryLeftID is from fixtures/contacts.
+	ContactCarryLeftID = 2786004
+	// ContactCarryOwnOptOutEmail is from fixtures/contacts.
+	ContactCarryOwnOptOutEmail = "own-old@carried.example.com"
+	// ContactCarryOwnOptOutID is from fixtures/contacts.
+	ContactCarryOwnOptOutID = 2786003
+	// ContactCarryPhoneEmail is from fixtures/contacts.
+	ContactCarryPhoneEmail = "plain@carried.example.com"
+	// ContactCarryPhoneID is from fixtures/contacts.
+	ContactCarryPhoneID = 2786005
+	// ContactCarryPhonePhone is from fixtures/contacts.
+	ContactCarryPhonePhone = "+14155573001"
+	// ContactCarryRaceEmail is from fixtures/contacts.
+	ContactCarryRaceEmail = "race-old@carried.example.com"
+	// ContactCarryRaceID is from fixtures/contacts.
+	ContactCarryRaceID = 2786009
+	// ContactCarrySegmentEmail is from fixtures/contacts.
+	ContactCarrySegmentEmail = "seg-old@carried.example.com"
+	// ContactCarrySegmentID is from fixtures/contacts.
+	ContactCarrySegmentID = 2786007
+	// ContactCarrySuppressedEmail is from fixtures/contacts.
+	ContactCarrySuppressedEmail = "supp-old@carried.example.com"
+	// ContactCarrySuppressedID is from fixtures/contacts.
+	ContactCarrySuppressedID = 2786006
 	// ContactCartwheelAdaID is from fixtures/contacts.
 	ContactCartwheelAdaID = 996100
 	// ContactCartwheelAdaPhone is from fixtures/contacts.
@@ -8079,6 +8211,12 @@ const (
 	EventBystanderSentEmail = "ben@initech.test"
 	// EventBystanderSentID is from fixtures/events.
 	EventBystanderSentID = 971
+	// EventCarrySegmentConfirmedAction is from fixtures/events.
+	EventCarrySegmentConfirmedAction = "marketing.confirmed"
+	// EventCarrySegmentConfirmedEmail is from fixtures/events.
+	EventCarrySegmentConfirmedEmail = "seg-old@carried.example.com"
+	// EventCarrySegmentConfirmedID is from fixtures/events.
+	EventCarrySegmentConfirmedID = 2786001
 	// EventClickerBroadcastClickAction is from fixtures/events.
 	EventClickerBroadcastClickAction = "email.clicked"
 	// EventClickerBroadcastClickEmail is from fixtures/events.
@@ -8739,6 +8877,8 @@ const (
 	EventSourceHushedRudderStackID = 904701
 	// EventSourceHushedSegmentID is from fixtures/event_sources.
 	EventSourceHushedSegmentID = 904700
+	// EventSourceSqConfirmerRudderStackID is from fixtures/event_sources.
+	EventSourceSqConfirmerRudderStackID = 974030
 	// EventSourceSqExportSourceRudderStackID is from fixtures/event_sources.
 	EventSourceSqExportSourceRudderStackID = 974020
 	// EventSourceSqTrackerApartSegmentID is from fixtures/event_sources.
@@ -10969,6 +11109,14 @@ const (
 	IntegrationJcSmsServiceName = "Jc sms Twilio service"
 	// IntegrationJcSmsServiceProvider is from fixtures/integrations.
 	IntegrationJcSmsServiceProvider = "twilio"
+	// IntegrationJcStatementObservedDefaultID is from fixtures/integrations.
+	IntegrationJcStatementObservedDefaultID = 928001
+	// IntegrationJcStatementObservedDefaultIngestKey is from fixtures/integrations.
+	IntegrationJcStatementObservedDefaultIngestKey = "omik_test_integrationjcstatementobserveddefault"
+	// IntegrationJcStatementObservedDefaultName is from fixtures/integrations.
+	IntegrationJcStatementObservedDefaultName = "Jc statement observed SMTP"
+	// IntegrationJcStatementObservedDefaultProvider is from fixtures/integrations.
+	IntegrationJcStatementObservedDefaultProvider = "smtp"
 	// IntegrationJcTrackDefaultID is from fixtures/integrations.
 	IntegrationJcTrackDefaultID = 928200
 	// IntegrationJcTrackDefaultIngestKey is from fixtures/integrations.
@@ -11881,6 +12029,22 @@ const (
 	IntegrationUnpluggedTelegramName = "Unplugged bot"
 	// IntegrationUnpluggedTelegramProvider is from fixtures/integrations.
 	IntegrationUnpluggedTelegramProvider = "telegram"
+	// IntegrationUnstatedConfirmingDefaultID is from fixtures/integrations.
+	IntegrationUnstatedConfirmingDefaultID = 900600
+	// IntegrationUnstatedConfirmingDefaultIngestKey is from fixtures/integrations.
+	IntegrationUnstatedConfirmingDefaultIngestKey = "omik_test_integrationunstatedconfirmingdefault"
+	// IntegrationUnstatedConfirmingDefaultName is from fixtures/integrations.
+	IntegrationUnstatedConfirmingDefaultName = "UnstatedConfirming SMTP"
+	// IntegrationUnstatedConfirmingDefaultProvider is from fixtures/integrations.
+	IntegrationUnstatedConfirmingDefaultProvider = "smtp"
+	// IntegrationUnstatedDefaultID is from fixtures/integrations.
+	IntegrationUnstatedDefaultID = 900500
+	// IntegrationUnstatedDefaultIngestKey is from fixtures/integrations.
+	IntegrationUnstatedDefaultIngestKey = "omik_test_integrationunstateddefault"
+	// IntegrationUnstatedDefaultName is from fixtures/integrations.
+	IntegrationUnstatedDefaultName = "Unstated SMTP"
+	// IntegrationUnstatedDefaultProvider is from fixtures/integrations.
+	IntegrationUnstatedDefaultProvider = "smtp"
 	// IntegrationVantageTelegramID is from fixtures/integrations.
 	IntegrationVantageTelegramID = 2232
 	// IntegrationVantageTelegramIngestKey is from fixtures/integrations.
@@ -12147,6 +12311,22 @@ const (
 	JcStarterID = 928102
 	// JcStarterName is from fixtures/workspaces.
 	JcStarterName = "Jc starter"
+	// JcStatementObservedCollectKey is from fixtures/workspaces.
+	JcStatementObservedCollectKey = "omck_test_jcstatementobserved_collect_key"
+	// JcStatementObservedID is from fixtures/workspaces.
+	JcStatementObservedID = 928001
+	// JcStatementObservedName is from fixtures/workspaces.
+	JcStatementObservedName = "JcStatementObserved"
+	// JcStatementObservedOwnerEmail is from fixtures/users.
+	JcStatementObservedOwnerEmail = "owner@jcstatementobserved.test"
+	// JcStatementObservedOwnerID is from fixtures/users.
+	JcStatementObservedOwnerID = 919601
+	// JcStatementObservedOwnerMembershipID is from fixtures/memberships.
+	JcStatementObservedOwnerMembershipID = 919601
+	// JcStatementObservedOwnerName is from fixtures/users.
+	JcStatementObservedOwnerName = "Jc statement observed owner"
+	// JcStatementObservedOwnerPassword is from fixtures/users.
+	JcStatementObservedOwnerPassword = "password"
 	// JcTrackCollectKey is from fixtures/workspaces.
 	JcTrackCollectKey = "omck_test_jctrack_collect_key"
 	// JcTrackID is from fixtures/workspaces.
@@ -15053,6 +15233,10 @@ const (
 	SegmentCaptonID = 20010
 	// SegmentCaptonName is from fixtures/segments.
 	SegmentCaptonName = "Lives in Capton"
+	// SegmentCarrierConfirmedLatelyID is from fixtures/segments.
+	SegmentCarrierConfirmedLatelyID = 2786001
+	// SegmentCarrierConfirmedLatelyName is from fixtures/segments.
+	SegmentCarrierConfirmedLatelyName = "Confirmed lately"
 	// SegmentCeilingAllID is from fixtures/segments.
 	SegmentCeilingAllID = 946100
 	// SegmentCeilingAllName is from fixtures/segments.
@@ -15373,6 +15557,14 @@ const (
 	SegmentUnroutedAllID = 946000
 	// SegmentUnroutedAllName is from fixtures/segments.
 	SegmentUnroutedAllName = "All contacts"
+	// SegmentUnstatedAllID is from fixtures/segments.
+	SegmentUnstatedAllID = 900500
+	// SegmentUnstatedAllName is from fixtures/segments.
+	SegmentUnstatedAllName = "All contacts"
+	// SegmentUnstatedConfirmingAllID is from fixtures/segments.
+	SegmentUnstatedConfirmingAllID = 900600
+	// SegmentUnstatedConfirmingAllName is from fixtures/segments.
+	SegmentUnstatedConfirmingAllName = "All contacts"
 	// SegmentWithoutTelegramID is from fixtures/segments.
 	SegmentWithoutTelegramID = 7400
 	// SegmentWithoutTelegramName is from fixtures/segments.
@@ -15849,6 +16041,14 @@ const (
 	SendingDomainUmbrellaIDNDomain = "xn--caf-dma.fr"
 	// SendingDomainUmbrellaIDNID is from fixtures/sending_domains.
 	SendingDomainUmbrellaIDNID = 1070001
+	// SendingDomainUnstatedConfirmingDomain is from fixtures/sending_domains.
+	SendingDomainUnstatedConfirmingDomain = "mail.unstatedconfirming.test"
+	// SendingDomainUnstatedConfirmingID is from fixtures/sending_domains.
+	SendingDomainUnstatedConfirmingID = 900600
+	// SendingDomainUnstatedDomain is from fixtures/sending_domains.
+	SendingDomainUnstatedDomain = "codebasics.dev"
+	// SendingDomainUnstatedID is from fixtures/sending_domains.
+	SendingDomainUnstatedID = 900500
 	// SendingDomainUnverifiedDomain is from fixtures/sending_domains.
 	SendingDomainUnverifiedDomain = "news.acme.com"
 	// SendingDomainUnverifiedID is from fixtures/sending_domains.
@@ -16511,6 +16711,10 @@ const (
 	SuppressionBcThrottleSuppressedDestination = "dina@bcthrottle.example.com"
 	// SuppressionBcThrottleSuppressedID is from fixtures/suppressions.
 	SuppressionBcThrottleSuppressedID = 1100000
+	// SuppressionCarryNewAddressDestination is from fixtures/suppressions.
+	SuppressionCarryNewAddressDestination = "supp-new@carried.example.com"
+	// SuppressionCarryNewAddressID is from fixtures/suppressions.
+	SuppressionCarryNewAddressID = 2786001
 	// SuppressionCeilingAliceDestination is from fixtures/suppressions.
 	SuppressionCeilingAliceDestination = "alice@capped.example.com"
 	// SuppressionCeilingAliceID is from fixtures/suppressions.
@@ -17233,6 +17437,12 @@ const (
 	TemplateReviewHostsName = "Review receipt"
 	// TemplateReviewHostsSubject is from fixtures/email_templates.
 	TemplateReviewHostsSubject = "{{`Hello {{ name }}`}}"
+	// TemplateUnstatedReceiptID is from fixtures/email_templates.
+	TemplateUnstatedReceiptID = 900500
+	// TemplateUnstatedReceiptName is from fixtures/email_templates.
+	TemplateUnstatedReceiptName = "Unstated receipt"
+	// TemplateUnstatedReceiptSubject is from fixtures/email_templates.
+	TemplateUnstatedReceiptSubject = "Your receipt"
 	// TemplateVandelayID is from fixtures/email_templates.
 	TemplateVandelayID = 5701
 	// TemplateVandelayName is from fixtures/email_templates.
@@ -17731,6 +17941,48 @@ const (
 	UnroutedOwnerName = "Unrouted owner"
 	// UnroutedOwnerPassword is from fixtures/users.
 	UnroutedOwnerPassword = "password"
+	// UnstatedAdminEmail is from fixtures/users.
+	UnstatedAdminEmail = "admin@unstated.test"
+	// UnstatedAdminID is from fixtures/users.
+	UnstatedAdminID = 900501
+	// UnstatedAdminMembershipID is from fixtures/memberships.
+	UnstatedAdminMembershipID = 900501
+	// UnstatedAdminName is from fixtures/users.
+	UnstatedAdminName = "Unstated admin"
+	// UnstatedAdminPassword is from fixtures/users.
+	UnstatedAdminPassword = "password"
+	// UnstatedCollectKey is from fixtures/workspaces.
+	UnstatedCollectKey = "omck_test_unstated_collect_key"
+	// UnstatedConfirmingCollectKey is from fixtures/workspaces.
+	UnstatedConfirmingCollectKey = "omck_test_unstatedconfirming_collect_key"
+	// UnstatedConfirmingID is from fixtures/workspaces.
+	UnstatedConfirmingID = 900600
+	// UnstatedConfirmingName is from fixtures/workspaces.
+	UnstatedConfirmingName = "UnstatedConfirming"
+	// UnstatedConfirmingOwnerEmail is from fixtures/users.
+	UnstatedConfirmingOwnerEmail = "owner@unstatedconfirming.test"
+	// UnstatedConfirmingOwnerID is from fixtures/users.
+	UnstatedConfirmingOwnerID = 900600
+	// UnstatedConfirmingOwnerMembershipID is from fixtures/memberships.
+	UnstatedConfirmingOwnerMembershipID = 900600
+	// UnstatedConfirmingOwnerName is from fixtures/users.
+	UnstatedConfirmingOwnerName = "UnstatedConfirming owner"
+	// UnstatedConfirmingOwnerPassword is from fixtures/users.
+	UnstatedConfirmingOwnerPassword = "password"
+	// UnstatedID is from fixtures/workspaces.
+	UnstatedID = 900500
+	// UnstatedName is from fixtures/workspaces.
+	UnstatedName = "Unstated"
+	// UnstatedOwnerEmail is from fixtures/users.
+	UnstatedOwnerEmail = "owner@unstated.test"
+	// UnstatedOwnerID is from fixtures/users.
+	UnstatedOwnerID = 900500
+	// UnstatedOwnerMembershipID is from fixtures/memberships.
+	UnstatedOwnerMembershipID = 900500
+	// UnstatedOwnerName is from fixtures/users.
+	UnstatedOwnerName = "Unstated owner"
+	// UnstatedOwnerPassword is from fixtures/users.
+	UnstatedOwnerPassword = "password"
 	// UnsubscribeAcmeLeftEntirelyDestination is from fixtures/unsubscribes.
 	UnsubscribeAcmeLeftEntirelyDestination = "left.entirely@example.com"
 	// UnsubscribeAcmeLeftEntirelyID is from fixtures/unsubscribes.
@@ -17747,6 +17999,14 @@ const (
 	UnsubscribeCarry1Destination = "old.carry1@example.com"
 	// UnsubscribeCarry1ID is from fixtures/unsubscribes.
 	UnsubscribeCarry1ID = 2785012
+	// UnsubscribeCarryLeftEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeCarryLeftEverythingDestination = "left-old@carried.example.com"
+	// UnsubscribeCarryLeftEverythingID is from fixtures/unsubscribes.
+	UnsubscribeCarryLeftEverythingID = 2786002
+	// UnsubscribeCarryNewAddressEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeCarryNewAddressEverythingDestination = "own-new@carried.example.com"
+	// UnsubscribeCarryNewAddressEverythingID is from fixtures/unsubscribes.
+	UnsubscribeCarryNewAddressEverythingID = 2786001
 	// UnsubscribeDispatchBobDestination is from fixtures/unsubscribes.
 	UnsubscribeDispatchBobDestination = "bob@dispatch.example.com"
 	// UnsubscribeDispatchBobID is from fixtures/unsubscribes.
@@ -18287,6 +18547,10 @@ const (
 	WebhookJcPostlessObservedID = 928000
 	// WebhookJcPostlessObservedURL is from fixtures/webhook_endpoints.
 	WebhookJcPostlessObservedURL = "https://postless-observed.test/webhooks/sphericon"
+	// WebhookJcStatementObservedID is from fixtures/webhook_endpoints.
+	WebhookJcStatementObservedID = 928001
+	// WebhookJcStatementObservedURL is from fixtures/webhook_endpoints.
+	WebhookJcStatementObservedURL = "https://statement-observed.test/webhooks/sphericon"
 	// WebhookJtAttnDomainID is from fixtures/webhook_endpoints.
 	WebhookJtAttnDomainID = 1080010
 	// WebhookJtAttnDomainURL is from fixtures/webhook_endpoints.

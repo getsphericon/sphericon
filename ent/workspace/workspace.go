@@ -29,6 +29,10 @@ const (
 	FieldCollectKey = "collect_key"
 	// FieldRequireConfirmedOptIn holds the string denoting the require_confirmed_opt_in field in the database.
 	FieldRequireConfirmedOptIn = "require_confirmed_opt_in"
+	// FieldConsentStatedAt holds the string denoting the consent_stated_at field in the database.
+	FieldConsentStatedAt = "consent_stated_at"
+	// FieldConsentStatedBy holds the string denoting the consent_stated_by field in the database.
+	FieldConsentStatedBy = "consent_stated_by"
 	// FieldConfirmationFromEmail holds the string denoting the confirmation_from_email field in the database.
 	FieldConfirmationFromEmail = "confirmation_from_email"
 	// FieldConfirmationFromName holds the string denoting the confirmation_from_name field in the database.
@@ -253,6 +257,8 @@ const (
 	EdgeWebhookEndpointHealths = "webhook_endpoint_healths"
 	// EdgeStanding holds the string denoting the standing edge name in mutations.
 	EdgeStanding = "standing"
+	// EdgeConsentStater holds the string denoting the consent_stater edge name in mutations.
+	EdgeConsentStater = "consent_stater"
 	// Table holds the table name of the workspace in the database.
 	Table = "workspaces"
 	// ContactsTable is the table that holds the contacts relation/edge.
@@ -836,6 +842,13 @@ const (
 	StandingInverseTable = "workspace_standing"
 	// StandingColumn is the table column denoting the standing relation/edge.
 	StandingColumn = "workspace_id"
+	// ConsentStaterTable is the table that holds the consent_stater relation/edge.
+	ConsentStaterTable = "workspaces"
+	// ConsentStaterInverseTable is the table name for the User entity.
+	// It exists in this package in order to avoid circular dependency with the "user" package.
+	ConsentStaterInverseTable = "users"
+	// ConsentStaterColumn is the table column denoting the consent_stater relation/edge.
+	ConsentStaterColumn = "consent_stated_by"
 )
 
 // Columns holds all SQL columns for workspace fields.
@@ -848,6 +861,8 @@ var Columns = []string{
 	FieldName,
 	FieldCollectKey,
 	FieldRequireConfirmedOptIn,
+	FieldConsentStatedAt,
+	FieldConsentStatedBy,
 	FieldConfirmationFromEmail,
 	FieldConfirmationFromName,
 	FieldConfirmationSubject,
@@ -1036,6 +1051,16 @@ func ByCollectKey(opts ...sql.OrderTermOption) OrderOption {
 // ByRequireConfirmedOptIn orders the results by the require_confirmed_opt_in field.
 func ByRequireConfirmedOptIn(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequireConfirmedOptIn, opts...).ToFunc()
+}
+
+// ByConsentStatedAt orders the results by the consent_stated_at field.
+func ByConsentStatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConsentStatedAt, opts...).ToFunc()
+}
+
+// ByConsentStatedBy orders the results by the consent_stated_by field.
+func ByConsentStatedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConsentStatedBy, opts...).ToFunc()
 }
 
 // ByConfirmationFromEmail orders the results by the confirmation_from_email field.
@@ -2332,6 +2357,13 @@ func ByStandingField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newStandingStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByConsentStaterField orders the results by consent_stater field.
+func ByConsentStaterField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConsentStaterStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newContactsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2913,6 +2945,13 @@ func newStandingStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, false, StandingTable, StandingColumn),
 	)
 }
+func newConsentStaterStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConsentStaterInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, ConsentStaterTable, ConsentStaterColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -3248,6 +3287,9 @@ const (
 	ReadsOf_HasStanding                           = "WorkspaceStanding"
 	ReadsOf_HasStandingWith                       = "WorkspaceStanding"
 	ReadsOf_ByStandingField                       = "WorkspaceStanding"
+	ReadsOf_HasConsentStater                      = ""
+	ReadsOf_HasConsentStaterWith                  = "User"
+	ReadsOf_ByConsentStaterField                  = "User"
 )
 
 // Values is every value of the EngagementTrackingDefault enum, in the schema's order.

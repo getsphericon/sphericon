@@ -131,14 +131,23 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 }
 
 // Ready is the common setup: an Integration pointing at Mailpit, a verified Sending domain and
-// the postal address marketing email is armed with (ADR 0156), so a Broadcast can leave. Scenarios
+// the postal address marketing email is armed with (ADR 0156) and the Consent statement (ADR 0268), so a Broadcast can leave. Scenarios
 // that need less call the steps themselves.
 func (w *Workspace) Ready() *Workspace {
 	w.t.Helper()
 	w.CreateMailpitIntegration()
 	w.AddVerifiedSendingDomain()
 	w.SetPostalAddress(siteapi.PostalAddressInput{Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("1 E2E Street"), Locality: siteapi.NewOptString("Testville"), PostalCode: siteapi.NewOptString("12345")})
+	w.StateConsent()
 	return w
+}
+
+// StateConsent states, as the owner does in the settings, that the people on the Workspace's list
+// agreed to receive its marketing (ADR 0268): only a person states it, so the step goes through the SPA's API.
+func (w *Workspace) StateConsent() {
+	w.t.Helper()
+	_, err := w.site.SiteWorkspacesStateConsent(w.t.Context(), siteapi.SiteWorkspacesStateConsentParams{WorkspaceId: w.workspaceID})
+	require.NoError(w.t, err, "state the consent")
 }
 
 // SetPostalAddress saves the Workspace's postal address as its owner does in the settings: only a

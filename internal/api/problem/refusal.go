@@ -8,6 +8,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -51,6 +52,10 @@ func refusal(err error) (int, *siteapi.ProblemDetails, bool) {
 	// so a refusal made With a detail shows it.
 	if refused, ok := errors.AsType[*validation.RefusalError](err); ok {
 		status, p := refusalBody(refused, validation.Message(err))
+		// A refused lift of an opt-out names how the person stopped (ADR 0270).
+		if notLiftable, ok := errors.AsType[*unsubscribes.NotLiftableError](err); ok && notLiftable.Via != "" {
+			p.Via = siteapi.NewOptString(string(notLiftable.Via))
+		}
 		return status, p, true
 	}
 	return 0, nil, false

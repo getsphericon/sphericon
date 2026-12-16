@@ -516,3 +516,11 @@
   workspace_id: 920200
   created_at: '{{hoursAgo 2}}'
   updated_at: '{{hoursAgo 2}}'
+# Carried Confirmation (ADR 0274): the Suppression the new address of CarrySuppressed already holds.
+- id: 2786001 # fixture: SuppressionCarryNewAddress
+  channel: email
+  destination: supp-new@carried.example.com
+  reason: manual
+  workspace_id: 2786000
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'

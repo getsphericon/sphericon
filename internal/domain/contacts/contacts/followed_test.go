@@ -62,8 +62,8 @@ func TestAnEmailChangeCarriesTheOldAddressUnsubscribesToTheNewOne(t *testing.T) 
 	assert.Equal(t, "new@followed.example.com", *email.Destination)
 	assert.Equal(t, eligibility.StateOptedOut, email.State)
 	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{
-		sendingsource.Broadcasts(): unsubscribe.ViaAddressChange, welcome: unsubscribe.ViaAddressChange, sendingsource.Everything(): unsubscribe.ViaAddressChange,
-	}, viasBySource(email), "every scope follows, saying it followed the address")
+		sendingsource.Broadcasts(): unsubscribe.ViaLink, welcome: unsubscribe.ViaLink, sendingsource.Everything(): unsubscribe.ViaLink,
+	}, viasBySource(email), "every scope follows, keeping the way the person stopped (ADR 0270)")
 	assert.Empty(t, email.Confirmation, "no Confirmation moves to the new address")
 	assert.Nil(t, email.Suppression)
 
@@ -101,7 +101,7 @@ func TestAPhoneChangeCarriesTheSMSUnsubscribe(t *testing.T) {
 	sms := channelOf(t, env, s, id, channels.SMS)
 	assert.Equal(t, "+14155572791", *sms.Destination)
 	assert.Equal(t, eligibility.StateOptedOut, sms.State)
-	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{sendingsource.Everything(): unsubscribe.ViaAddressChange}, viasBySource(sms))
+	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{sendingsource.Everything(): unsubscribe.ViaLink}, viasBySource(sms))
 	carried := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.StarkID), event.Action(systemevent.ContactOptOutsCarried), event.ContactID(id)).AllX(ctx)
 	assert.Equal(t, []string{"+14155572791"}, lo.Map(carried, func(e *ent.Event, _ int) string { return lo.FromPtr(e.Phone) }), "one Event for the Channel names the new number")
 	unsubscribed := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.StarkID), event.Action(systemevent.SmsUnsubscribed), event.ContactID(id)).AllX(ctx)

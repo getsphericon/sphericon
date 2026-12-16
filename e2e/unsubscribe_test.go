@@ -91,3 +91,24 @@ func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndSkipsOnlyItsSends(t *testing
 	w.SendBroadcast(Broadcast{Subject: news, Doc: Paragraph("Still on the list")})
 	w.Inbox.Wait(Match{To: leaver, Subject: news})
 }
+
+// The customer's server clears the box for marketing email and ticks it again (ADR 0270): the
+// Broadcast between skips the Contact, and the next one after the lift reaches them.
+func TestTheServerLiftingItsOwnOptOutBringsTheNextBroadcastBack(t *testing.T) {
+	t.Parallel()
+	w := env.NewWorkspace(t).Ready()
+	person, stayer := w.NewRecipient(), w.NewRecipient()
+	w.ImportContacts(person, stayer)
+
+	w.ServerUnsubscribes(person)
+	w.RequireUnsubscribed(person)
+	skipped := "Skipped " + uniq()
+	w.SendBroadcast(Broadcast{Subject: skipped, Doc: Paragraph("While the box is clear")})
+	w.Inbox.Wait(Match{To: stayer, Subject: skipped})
+	w.Inbox.RequireNone(Match{To: person, Subject: skipped})
+
+	w.ServerLiftsUnsubscribe(person)
+	back := "Back " + uniq()
+	w.SendBroadcast(Broadcast{Subject: back, Doc: Paragraph("The box is ticked")})
+	w.Inbox.Wait(Match{To: person, Subject: back})
+}

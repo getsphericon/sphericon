@@ -46,6 +46,8 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
     type: Optional[str] = None
     # A removal refused because live work still uses the row (a 409, ADR 0049): the rows thatuse it, never empty
     used_by: Optional[list[UsedBy]] = None
+    # How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+    via: Optional[str] = None
     # A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, eachhanded over or deleted first; empty when the refusal is another rule's
     workspaces: Optional[list[SoleOwnedWorkspace]] = None
     
@@ -89,6 +91,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
             "title": lambda n : setattr(self, 'title', n.get_str_value()),
             "type": lambda n : setattr(self, 'type', n.get_str_value()),
             "usedBy": lambda n : setattr(self, 'used_by', n.get_collection_of_object_values(UsedBy)),
+            "via": lambda n : setattr(self, 'via', n.get_str_value()),
             "workspaces": lambda n : setattr(self, 'workspaces', n.get_collection_of_object_values(SoleOwnedWorkspace)),
         }
         return fields
@@ -112,6 +115,7 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("title", self.title)
         writer.write_str_value("type", self.type)
         writer.write_collection_of_object_values("usedBy", self.used_by)
+        writer.write_str_value("via", self.via)
         writer.write_collection_of_object_values("workspaces", self.workspaces)
         writer.write_additional_data_value(self.additional_data)
     

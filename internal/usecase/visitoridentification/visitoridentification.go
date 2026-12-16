@@ -149,6 +149,9 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		}
 		c := res.Contact
 		trackingintake.Attribute(trackingintake.At(ctx, 0), c.ID)
+		if lo.Contains(res.Warnings, contacts.WarningPhoneConsentNotCarried) {
+			trackingintake.Note(trackingintake.At(ctx, 0), contacts.PhoneConsentNotCarriedNote)
+		}
 
 		// A claim binds the Visitor and stitches its Events only while it is anonymous or already the
 		// Contact's, and hands over none of its Bindings (ADR 0171).

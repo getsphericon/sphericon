@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Summary is one Workspace's summary.
@@ -65,6 +66,16 @@ type Summary struct {
 	// SecondFactorRequirementGraceEndsAt is when the grace of the members the Workspace had when
 	// its Two-factor requirement began ends (ADR 0020); nil without a requirement.
 	SecondFactorRequirementGraceEndsAt *time.Time
+	// ConsentStatementRequired is whether the Workspace must still state that its list consented
+	// before its marketing email is armed (outboundmessages.Module.ConsentStatementRequired, ADR 0268).
+	ConsentStatementRequired bool
+	// ConsentStatementRequiredWithoutConfirmedOptIn is whether turning confirmed opt-in off would
+	// make it required, so the switch asks for it in the same request
+	// (outboundmessages.Module.ConsentStatementRequiredWithoutConfirmedOptIn).
+	ConsentStatementRequiredWithoutConfirmedOptIn bool
+	// ConsentStatedBy is the email of the User who stated it, nil while it is not stated or once that
+	// User is deleted.
+	ConsentStatedBy *emailaddress.Address
 }
 
 // View is the summary of a Workspace as one of its members sees it.
@@ -311,6 +322,17 @@ func (u *UseCase) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped,
 	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
 }
 
+// StateConsent records the Consent statement of the Workspace of s, stated by the caller (ADR 0268;
+// workspaces.Module.StateConsent: once, never withdrawn, a second statement changes nothing), and
+// answers its View for the caller.
+func (u *UseCase) StateConsent(ctx context.Context, s *ent.Scoped, c memberships.Caller) (View, error) {
+	ws, err := u.workspaces.StateConsent(ctx, s, c.Membership.UserID)
+	if err != nil {
+		return View{}, err
+	}
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
+}
+
 // view is the View of the Workspace ws of s for the caller, ws as it reads now: the caller's
 // Membership takes it in place of the one it was loaded with, so the grace follows a change of
 // the requirement.
@@ -367,8 +389,12 @@ func (u *UseCase) summarizeAll(ctx context.Context, wss []*ent.Workspace) ([]Sum
 	if err != nil {
 		return nil, err
 	}
+	staters, err := u.consentStaters(ctx, wss)
+	if err != nil {
+		return nil, err
+	}
 	return lo.Map(wss, func(ws *ent.Workspace, _ int) Summary {
-		return u.summaryOf(ws, standings[ws.ID].Holds(), sendCaps[ws.ID], linkLengths[ws.ID])
+		return u.summaryOf(ws, standings[ws.ID].Holds(), sendCaps[ws.ID], linkLengths[ws.ID], staters)
 	}), nil
 }
 
@@ -387,12 +413,31 @@ func (u *UseCase) summarize(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 	if err != nil {
 		return Summary{}, err
 	}
-	return u.summaryOf(ws, standing.Holds(), sendCap, linkLength), nil
+	staters, err := u.consentStaters(ctx, []*ent.Workspace{ws})
+	if err != nil {
+		return Summary{}, err
+	}
+	return u.summaryOf(ws, standing.Holds(), sendCap, linkLength, staters), nil
+}
+
+// consentStaters reads the email of the User who stated each Workspace's Consent statement, by User
+// id.
+func (u *UseCase) consentStaters(ctx context.Context, wss []*ent.Workspace) (map[int64]emailaddress.Address, error) {
+	ids := lo.FilterMap(wss, func(ws *ent.Workspace, _ int) (int64, bool) {
+		return lo.FromPtr(ws.ConsentStatedBy), ws.ConsentStatedBy != nil
+	})
+	return u.users.EmailsOf(ctx, ids)
 }
 
 // summaryOf is the Summary of ws from the parts a read of one or of many has read: the one place a
 // Summary is built.
-func (u *UseCase) summaryOf(ws *ent.Workspace, held []*ent.Hold, sendCap *providerlimit.SendCapStatus, linkLength int) Summary {
+func (u *UseCase) summaryOf(ws *ent.Workspace, held []*ent.Hold, sendCap *providerlimit.SendCapStatus, linkLength int, staters map[int64]emailaddress.Address) Summary {
+	var statedBy *emailaddress.Address
+	if ws.ConsentStatedBy != nil {
+		if email, ok := staters[*ws.ConsentStatedBy]; ok {
+			statedBy = &email
+		}
+	}
 	return Summary{
 		Workspace:       ws,
 		Holds:           held,
@@ -400,6 +445,10 @@ func (u *UseCase) summaryOf(ws *ent.Workspace, held []*ent.Hold, sendCap *provid
 		ShortLinkLength: linkLength,
 		SMSMaxLength:    u.outbound.SMSLengthLimit(),
 		TrackingTarget:  u.trackingDomains.Target(),
+
+		ConsentStatementRequired:                      u.outbound.ConsentStatementRequired(ws),
+		ConsentStatementRequiredWithoutConfirmedOptIn: u.outbound.ConsentStatementRequiredWithoutConfirmedOptIn(ws),
+		ConsentStatedBy:                               statedBy,
 
 		SecondFactorRequirementGraceEndsAt: secondfactors.RequirementGraceEnds(ws.SecondFactorRequiredAt),
 	}

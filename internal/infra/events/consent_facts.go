@@ -84,8 +84,9 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 		f.Channel, f.Kind = confirmedChannels[e.Action], ConsentConfirmed
 		f.Wording, f.EvidenceSource, f.Brand = text("wording"), text("source"), text("brand")
 	case systemevent.EmailResubscribed:
-		// The return's way is a vocabulary of its own (ResubscribedViaConfirmation), not an opt-out's.
-		f.Channel, f.Kind, f.Via = channels.Email, ConsentReturned, ""
+		// The return's way is a vocabulary of its own (ResubscribedVia*): the history shows it where it
+		// is also an opt-out's way (`api`, the customer's server) and shows none for the others.
+		f.Channel, f.Kind = channels.Email, ConsentReturned
 		src, err := sendingsource.Of(sendingsource.Kind(text("source")), e.AutomationID)
 		if err != nil {
 			// email.resubscribed carries the kind alone and names no Automation (a return to
@@ -215,3 +216,7 @@ const (
 // ResubscribedViaConfirmation is how an email address returned to everything: by confirming a fresh
 // confirmation link (ADR 0013). The Preference page adds its own way when it is built (ADR 0121).
 const ResubscribedViaConfirmation = "confirmation"
+
+// ResubscribedViaAPI is how an email address returned to a Sending source its opt-out left: the
+// customer's server lifted an opt-out it recorded (ADR 0270).
+const ResubscribedViaAPI = "api"

@@ -130,10 +130,11 @@ type Invoker interface {
 	// for the step's channel): a draft may name such an integration, only publishing it is refused. 409
 	// for an archived automation too, and 409 postal_address_required when the version has an email send
 	// step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the
-	// console, ADR 0156). 409 unverified_from when a send step sends from a From on no verified sending
-	// domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the
-	// integration and the From; a step through a test inbox is never refused. Needs the
-	// automations:publish scope.
+	// console, ADR 0156), and 409 consent_statement_required when the version has an email send step and
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409
+	// unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step
+	// has none of its own, so it is its integration's, and the detail names the integration and the From;
+	// a step through a test inbox is never refused. Needs the automations:publish scope.
 	//
 	// POST /automations/{id}/publish
 	AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (*AutomationsGetOKHeaders, error)
@@ -254,14 +255,16 @@ type Invoker interface {
 	// integration it sends through cannot send (disabled or archived, or no default): a draft may name
 	// such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
 	// draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
-	// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). An email
-	// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
-	// naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local
-	// time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send
-	// starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at
-	// the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has
-	// already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still
-	// take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+	// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409
+	// consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only
+	// in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no
+	// verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment
+	// (`{kind: "moment", at}`) or a local time reached in each recipient's time zone
+	// (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and
+	// ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's,
+	// else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409
+	// local_time_passed naming the earliest date the time of day can still take. Send-class: needs the
+	// broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/schedule
 	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
@@ -928,7 +931,10 @@ type Invoker interface {
 	// UnsubscribesCreate invokes Unsubscribes_create operation.
 	//
 	// Record that a destination unsubscribed from a sending source (default `broadcasts`), for an opt-out
-	// that reached you by any route. Idempotent. Resubscribing is not available through the API.
+	// that reached you by any route. Idempotent. An opt-out recorded by an API token has the `via` `api`,
+	// which `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later
+	// opt-out by any other route replaces the `via` of a standing `api` one and counts no second
+	// unsubscribe. Lifting a Suppression is not available through the API.
 	//
 	// POST /unsubscribes
 	UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
@@ -938,6 +944,21 @@ type Invoker interface {
 	//
 	// GET /unsubscribes/{id}
 	UnsubscribesGet(ctx context.Context, params UnsubscribesGetParams) (*UnsubscribesGetOKHeaders, error)
+	// UnsubscribesLift invokes Unsubscribes_lift operation.
+	//
+	// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
+	// page. The body is create's: the Channel (`email` only; another is refused), the address and the
+	// Sending source, which is lifted alone (lifting `broadcasts` leaves an `everything` opt-out
+	// standing). It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409
+	// `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success that
+	// lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no
+	// Confirmation: a Workspace that requires confirmed opt-in still needs one for an address that left
+	// everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
+	// Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
+	// consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+	//
+	// POST /unsubscribes/lift
+	UnsubscribesLift(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesLiftParams) (*LiftUnsubscribeResultHeaders, error)
 	// UnsubscribesList invokes Unsubscribes_list operation.
 	//
 	// List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is
@@ -1005,12 +1026,14 @@ type Invoker interface {
 	//
 	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
 	// tracking default, Link identity token settings, time zone and Send cap. Read the postal address
-	// before arming marketing email: an empty one refuses it, and only a person can set it. Read the Send
-	// cap to explain a slow send or to plan one: a send larger than what remains of it in the last 24
-	// hours goes out over more than a day. Read confirmed opt-in to know whether a Contact needs a
-	// Confirmation before email reaches it. Read the Engagement tracking default to know whether a
-	// Destination with no consent recorded is tracked. Read-only: no operation changes the Send cap, the
-	// postal address, confirmed opt-in or the Engagement tracking default.
+	// before arming marketing email: an empty one refuses it, and only a person can set it. Read
+	// `consentStatementRequired` too: while true, marketing email is refused until a person states the
+	// Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send
+	// larger than what remains of it in the last 24 hours goes out over more than a day. Read confirmed
+	// opt-in to know whether a Contact needs a Confirmation before email reaches it. Read the Engagement
+	// tracking default to know whether a Destination with no consent recorded is tracked. Read-only: no
+	// operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
+	// default.
 	//
 	// GET /workspace
 	WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error)
@@ -3123,10 +3146,11 @@ func (c *Client) sendAutomationsList(ctx context.Context, params AutomationsList
 // for the step's channel): a draft may name such an integration, only publishing it is refused. 409
 // for an archived automation too, and 409 postal_address_required when the version has an email send
 // step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the
-// console, ADR 0156). 409 unverified_from when a send step sends from a From on no verified sending
-// domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the
-// integration and the From; a step through a test inbox is never refused. Needs the
-// automations:publish scope.
+// console, ADR 0156), and 409 consent_statement_required when the version has an email send step and
+// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409
+// unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step
+// has none of its own, so it is its integration's, and the detail names the integration and the From;
+// a step through a test inbox is never refused. Needs the automations:publish scope.
 //
 // POST /automations/{id}/publish
 func (c *Client) AutomationsPublish(ctx context.Context, params AutomationsPublishParams) (*AutomationsGetOKHeaders, error) {
@@ -5239,14 +5263,16 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 // integration it sends through cannot send (disabled or archived, or no default): a draft may name
 // such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
 // draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
-// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). An email
-// broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400
-// naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local
-// time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send
-// starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at
-// the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has
-// already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still
-// take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409
+// consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only
+// in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no
+// verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment
+// (`{kind: "moment", at}`) or a local time reached in each recipient's time zone
+// (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and
+// ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's,
+// else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409
+// local_time_passed naming the earliest date the time of day can still take. Send-class: needs the
+// broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/schedule
 func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error) {
@@ -18293,7 +18319,10 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 // UnsubscribesCreate invokes Unsubscribes_create operation.
 //
 // Record that a destination unsubscribed from a sending source (default `broadcasts`), for an opt-out
-// that reached you by any route. Idempotent. Resubscribing is not available through the API.
+// that reached you by any route. Idempotent. An opt-out recorded by an API token has the `via` `api`,
+// which `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later
+// opt-out by any other route replaces the `via` of a standing `api` one and counts no second
+// unsubscribe. Lifting a Suppression is not available through the API.
 //
 // POST /unsubscribes
 func (c *Client) UnsubscribesCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error) {
@@ -18551,6 +18580,148 @@ func (c *Client) sendUnsubscribesGet(ctx context.Context, params UnsubscribesGet
 
 	stage = "DecodeResponse"
 	result, err := decodeUnsubscribesGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// UnsubscribesLift invokes Unsubscribes_lift operation.
+//
+// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
+// page. The body is create's: the Channel (`email` only; another is refused), the address and the
+// Sending source, which is lifted alone (lifting `broadcasts` leaves an `everything` opt-out
+// standing). It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409
+// `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success that
+// lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no
+// Confirmation: a Workspace that requires confirmed opt-in still needs one for an address that left
+// everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
+// Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
+// consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+//
+// POST /unsubscribes/lift
+func (c *Client) UnsubscribesLift(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesLiftParams) (*LiftUnsubscribeResultHeaders, error) {
+	res, err := c.sendUnsubscribesLift(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendUnsubscribesLift(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribesLiftParams) (res *LiftUnsubscribeResultHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("Unsubscribes_lift"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/unsubscribes/lift"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, UnsubscribesLiftOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/unsubscribes/lift"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeUnsubscribesLiftRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, UnsubscribesLiftOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeUnsubscribesLiftResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -19845,12 +20016,14 @@ func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context) (res *Cont
 //
 // Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
 // tracking default, Link identity token settings, time zone and Send cap. Read the postal address
-// before arming marketing email: an empty one refuses it, and only a person can set it. Read the Send
-// cap to explain a slow send or to plan one: a send larger than what remains of it in the last 24
-// hours goes out over more than a day. Read confirmed opt-in to know whether a Contact needs a
-// Confirmation before email reaches it. Read the Engagement tracking default to know whether a
-// Destination with no consent recorded is tracked. Read-only: no operation changes the Send cap, the
-// postal address, confirmed opt-in or the Engagement tracking default.
+// before arming marketing email: an empty one refuses it, and only a person can set it. Read
+// `consentStatementRequired` too: while true, marketing email is refused until a person states the
+// Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send
+// larger than what remains of it in the last 24 hours goes out over more than a day. Read confirmed
+// opt-in to know whether a Contact needs a Confirmation before email reaches it. Read the Engagement
+// tracking default to know whether a Destination with no consent recorded is tracked. Read-only: no
+// operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
+// default.
 //
 // GET /workspace
 func (c *Client) WorkspaceGet(ctx context.Context) (*WorkspaceResourceHeaders, error) {

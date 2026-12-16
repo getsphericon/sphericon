@@ -57,8 +57,11 @@ const (
 	// UnsubscribedByOneClick is a mailbox provider's one-click request on an email's
 	// `List-Unsubscribe` link (`List-Unsubscribe-Post`, RFC 8058).
 	UnsubscribedByOneClick = "one_click"
-	// UnsubscribedByManual is an opt-out recorded by hand, through the app or the API.
+	// UnsubscribedByManual is an opt-out recorded by hand, in the app or by an Agent connection.
 	UnsubscribedByManual = "manual"
+	// UnsubscribedByAPI is an opt-out an API token recorded through the external API (ADR 0270): the
+	// one way the customer's server lifts.
+	UnsubscribedByAPI = "api"
 	// UnsubscribedByImported is an opt-out an import brought from another platform (ADR 0138).
 	UnsubscribedByImported = "imported"
 	// UnsubscribedByRefusedSend is a provider refusing a send because the number opted out.

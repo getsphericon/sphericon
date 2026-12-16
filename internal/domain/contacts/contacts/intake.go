@@ -63,7 +63,16 @@ const (
 	// one another Contact holds (ADR 0265); the API's batch upsert otherwise refuses an item whose
 	// keys name two Contacts as a key taken.
 	WarningKeysNameTwoContacts Warning = "keys_name_two_contacts"
+	// WarningPhoneConsentNotCarried: the write replaced a phone that had a Confirmation and the new
+	// phone has none once the write is done, consent sent with it included (ADR 0274). Consent to
+	// texts is for a number, so the texts to this Contact stop until the new number has its own.
+	WarningPhoneConsentNotCarried Warning = "phone_consent_not_carried"
 )
+
+// PhoneConsentNotCarriedNote is what Live Events says of an Identify that stored a write with
+// WarningPhoneConsentNotCarried (ADR 0274): the message is stored, and the new number needs its own
+// consent before texts go to it. Every Identify that can replace a phone says it in these words.
+const PhoneConsentNotCarriedNote = "Stored, with a warning: the phone replaced a number that had consent to texts, and the new number has none, so texts to this contact stop until it is confirmed"
 
 // intakeMode is how a Contact intake writes its rows: onlyNew leaves a Contact the Workspace has as
 // it is but for its refusals, rankKeys writes a row whose keys name two Contacts to the one their
@@ -182,7 +191,10 @@ func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contact.Source, 
 		if err := m.confirm(ctx, ts, res, row); err != nil {
 			return err
 		}
-		return m.recordTracking(ctx, ts, res, row)
+		if err := m.recordTracking(ctx, ts, res, row); err != nil {
+			return err
+		}
+		return m.warnPhoneConsent(ctx, ts, &res)
 	})
 	if err != nil {
 		return Result{}, err

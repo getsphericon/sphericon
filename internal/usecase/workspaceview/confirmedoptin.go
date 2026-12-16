@@ -15,6 +15,9 @@ import (
 type SetConfirmedOptInInput struct {
 	Revision *int64
 	On       bool
+	// StatesConsent states the Consent statement in the same request, when turning it off asks for
+	// it (ADR 0268).
+	StatesConsent bool
 }
 
 // SetConfirmedOptIn turns confirmed opt-in of the Workspace of s on or off (ADR 0013) and answers
@@ -31,7 +34,12 @@ type SetConfirmedOptInInput struct {
 // grandfather the addresses that came since. Turning it off keeps every Confirmation. Once
 // recording has begun, a change of another setting no longer refuses the switch, so no
 // Confirmation is left recorded without its Audit entry. Of two switches to the same state at
-// once, the one that commits second writes nothing and records no entry.
+// once, the one that commits second writes nothing and records no entry. Turning it off can make
+// the Consent statement required (outboundmessages.Module.StatesConsentOnSwitchOff):
+// the request is then refused with 409 consent_statement_required unless it states it
+// (in.StatesConsent), and the statement is written in the transaction of the switch, with its Audit
+// entry and the caller as who stated it, so a refused request changes neither. A request that states
+// it where nothing is asked states nothing.
 func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetConfirmedOptInInput) (View, error) {
 	ws, err := u.workspaces.Get(ctx, s)
 	if err != nil {
@@ -43,6 +51,12 @@ func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c member
 		return View{}, err
 	case !changes:
 		return u.view(ctx, s, c.Membership, c.StrongSession, ws)
+	}
+	states := false
+	if !in.On {
+		if states, err = u.outbound.StatesConsentOnSwitchOff(ws, in.StatesConsent); err != nil {
+			return View{}, err
+		}
 	}
 	recorded := 0
 	if in.On {
@@ -57,6 +71,11 @@ func (u *UseCase) SetConfirmedOptIn(ctx context.Context, s *ent.Scoped, c member
 				return err
 			}
 			recorded += swept
+		}
+		if states {
+			if _, err := u.workspaces.StateConsent(ctx, ts, c.Membership.UserID); err != nil {
+				return err
+			}
 		}
 		switched, err := u.unchecked.SwitchConfirmedOptInIn(ctx, ts, workspacesunchecked.SwitchConfirmedOptInInput{
 			On: in.On, Recorded: recorded,

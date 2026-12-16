@@ -379,7 +379,10 @@ model EmailResubscribedWebhookData {
   /** The Sending source the address returned to */
   source: SendingSourceKind;
 
-  /** How it returned: `confirmation` */
+  /** The Automation of an `automation` source; null on every other kind */
+  automationId: EntityId | null;
+
+  /** How it returned: `confirmation`, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270) */
   via: string;
 
   observedAt: Timestamp;

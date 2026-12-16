@@ -154,8 +154,11 @@ const (
 	ActionSegmentErasure              = "segment.erasure"
 	// ActionContactExport: a Member took Contacts out: one Contact's Data export (ADR 0021), or a
 	// Segment's or every Contact as CSV (ADR 0138), recorded as the stream starts.
-	ActionContactExport  = "contact.export"
-	ActionAuditLogExport = "audit_log.export"
+	ActionContactExport = "contact.export"
+	// ActionUnsubscribeLift: the customer's server lifted an opt-out an API token had recorded (ADR 0270): the
+	// target is the opt-out lifted, and the diff names its Channel and Sending source, never its address.
+	ActionUnsubscribeLift = "unsubscribe.lift"
+	ActionAuditLogExport  = "audit_log.export"
 	// ActionWebhookEndpointTest: a sample event was sent to a Webhook endpoint (ADR 0039): no row changes.
 	ActionWebhookEndpointTest = "webhook_endpoint.test"
 )
@@ -193,6 +196,7 @@ var ExplicitAuditActions = []string{
 	ActionContactImport,
 	ActionSegmentErasure,
 	ActionContactExport,
+	ActionUnsubscribeLift,
 	ActionAuditLogExport,
 	ActionWebhookEndpointTest,
 }

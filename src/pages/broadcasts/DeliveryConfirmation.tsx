@@ -6,11 +6,13 @@ import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import {
   siteBroadcastsOutsideWindowOptions,
   siteBroadcastsReviewOptions,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { ProblemCode } from '../../generated/site/types.gen.ts'
 import type {
   BroadcastChannel,
   ReviewRefusal,
@@ -22,6 +24,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { formatDateTime as formatInZone } from '../../utils/datetime.ts'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -76,6 +79,7 @@ export function DeliveryConfirmation({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
+  const { workspaceId } = workspaceRoute.useParams()
   return (
     <ReviewConfirmation
       {...(consequence !== undefined && { consequence })}
@@ -107,7 +111,17 @@ export function DeliveryConfirmation({
         <Alert color="red" title={t(($) => $.broadcasts.scheduleConfirm.refusals)}>
           <List>
             {refusals.map((r) => (
-              <List.Item key={`${r.code}${r.field ?? ''}${r.message}`}>{r.message}</List.Item>
+              <List.Item key={`${r.code}${r.field ?? ''}${r.message}`}>
+                {r.message}
+                {r.code === ProblemCode.CONSENT_STATEMENT_REQUIRED && (
+                  <>
+                    {' '}
+                    <AnchorLink to={settingsRoute.to} params={{ workspaceId }}>
+                      {t(($) => $.consentStatementNotice.link)}
+                    </AnchorLink>
+                  </>
+                )}
+              </List.Item>
             ))}
           </List>
         </Alert>

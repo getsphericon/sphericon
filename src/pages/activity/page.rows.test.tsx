@@ -293,6 +293,45 @@ test('an unsubscribe names what was left and the message', async () => {
   )
 })
 
+// A return names the Sending source the address came back to: everything by a confirmed link, or the
+// one source the customer's server lifted.
+const returns: { event: SiteEventResource; row: string }[] = [
+  {
+    event: event(testId(1), 'email.resubscribed', { source: 'everything', via: 'confirmation' }),
+    row: 'Returned to everything',
+  },
+  {
+    event: event(testId(1), 'email.resubscribed', { source: 'broadcasts', via: 'api' }),
+    row: 'Returned to all broadcasts',
+  },
+  {
+    event: {
+      ...event(testId(1), 'email.resubscribed', { source: 'automation', via: 'api' }),
+      automation: onboarding,
+    },
+    row: 'Returned to "Onboarding"',
+  },
+]
+
+test('a return names the Sending source the address came back to', async () => {
+  serve(
+    ...returns.map(({ event: returned }, index) => ({
+      ...returned,
+      id: testId(index + 1),
+      subjectId: `s:${testId(index + 1)}`,
+    })),
+  )
+  const { screen } = await renderWithRouter(<ActivityPage />, mount)
+
+  await Promise.all(
+    returns.map(async ({ row }, index) =>
+      expect
+        .element(screen.getByRole('row', { name: new RegExp(`${row} s:${testId(index + 1)}\\b`) }))
+        .toBeVisible(),
+    ),
+  )
+})
+
 test('an unsubscribe links the Automation it left and the Broadcast of the email it answered', async () => {
   serve(
     {

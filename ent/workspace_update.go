@@ -90,6 +90,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -199,6 +200,46 @@ func (_u *WorkspaceUpdate) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceU
 	if v != nil {
 		_u.SetRequireConfirmedOptIn(*v)
 	}
+	return _u
+}
+
+// SetConsentStatedAt sets the "consent_stated_at" field.
+func (_u *WorkspaceUpdate) SetConsentStatedAt(v time.Time) *WorkspaceUpdate {
+	_u.mutation.SetConsentStatedAt(v)
+	return _u
+}
+
+// SetNillableConsentStatedAt sets the "consent_stated_at" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableConsentStatedAt(v *time.Time) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetConsentStatedAt(*v)
+	}
+	return _u
+}
+
+// ClearConsentStatedAt clears the value of the "consent_stated_at" field.
+func (_u *WorkspaceUpdate) ClearConsentStatedAt() *WorkspaceUpdate {
+	_u.mutation.ClearConsentStatedAt()
+	return _u
+}
+
+// SetConsentStatedBy sets the "consent_stated_by" field.
+func (_u *WorkspaceUpdate) SetConsentStatedBy(v int64) *WorkspaceUpdate {
+	_u.mutation.SetConsentStatedBy(v)
+	return _u
+}
+
+// SetNillableConsentStatedBy sets the "consent_stated_by" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableConsentStatedBy(v *int64) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetConsentStatedBy(*v)
+	}
+	return _u
+}
+
+// ClearConsentStatedBy clears the value of the "consent_stated_by" field.
+func (_u *WorkspaceUpdate) ClearConsentStatedBy() *WorkspaceUpdate {
+	_u.mutation.ClearConsentStatedBy()
 	return _u
 }
 
@@ -1999,6 +2040,25 @@ func (_u *WorkspaceUpdate) SetStanding(v *WorkspaceStanding) *WorkspaceUpdate {
 	return _u.SetStandingID(v.ID)
 }
 
+// SetConsentStaterID sets the "consent_stater" edge to the User entity by ID.
+func (_u *WorkspaceUpdate) SetConsentStaterID(id int64) *WorkspaceUpdate {
+	_u.mutation.SetConsentStaterID(id)
+	return _u
+}
+
+// SetNillableConsentStaterID sets the "consent_stater" edge to the User entity by ID if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableConsentStaterID(id *int64) *WorkspaceUpdate {
+	if id != nil {
+		_u = _u.SetConsentStaterID(*id)
+	}
+	return _u
+}
+
+// SetConsentStater sets the "consent_stater" edge to the User entity.
+func (_u *WorkspaceUpdate) SetConsentStater(v *User) *WorkspaceUpdate {
+	return _u.SetConsentStaterID(v.ID)
+}
+
 // Mutation returns the WorkspaceMutation object of the builder.
 func (_u *WorkspaceUpdate) Mutation() *WorkspaceMutation {
 	return _u.mutation
@@ -3711,6 +3771,12 @@ func (_u *WorkspaceUpdate) ClearStanding() *WorkspaceUpdate {
 	return _u
 }
 
+// ClearConsentStater clears the "consent_stater" edge to the User entity.
+func (_u *WorkspaceUpdate) ClearConsentStater() *WorkspaceUpdate {
+	_u.mutation.ClearConsentStater()
+	return _u
+}
+
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *WorkspaceUpdate) Save(ctx context.Context) (int, error) {
 	_u.defaults()
@@ -3898,6 +3964,12 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.RequireConfirmedOptIn(); ok {
 		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ConsentStatedAt(); ok {
+		_spec.SetField(workspace.FieldConsentStatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ConsentStatedAtCleared() {
+		_spec.ClearField(workspace.FieldConsentStatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ConfirmationFromEmail(); ok {
 		_spec.SetField(workspace.FieldConfirmationFromEmail, field.TypeString, value)
@@ -7743,6 +7815,35 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ConsentStaterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   workspace.ConsentStaterTable,
+			Columns: []string{workspace.ConsentStaterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConsentStaterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   workspace.ConsentStaterTable,
+			Columns: []string{workspace.ConsentStaterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -7851,6 +7952,46 @@ func (_u *WorkspaceUpdateOne) SetNillableRequireConfirmedOptIn(v *bool) *Workspa
 	if v != nil {
 		_u.SetRequireConfirmedOptIn(*v)
 	}
+	return _u
+}
+
+// SetConsentStatedAt sets the "consent_stated_at" field.
+func (_u *WorkspaceUpdateOne) SetConsentStatedAt(v time.Time) *WorkspaceUpdateOne {
+	_u.mutation.SetConsentStatedAt(v)
+	return _u
+}
+
+// SetNillableConsentStatedAt sets the "consent_stated_at" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableConsentStatedAt(v *time.Time) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetConsentStatedAt(*v)
+	}
+	return _u
+}
+
+// ClearConsentStatedAt clears the value of the "consent_stated_at" field.
+func (_u *WorkspaceUpdateOne) ClearConsentStatedAt() *WorkspaceUpdateOne {
+	_u.mutation.ClearConsentStatedAt()
+	return _u
+}
+
+// SetConsentStatedBy sets the "consent_stated_by" field.
+func (_u *WorkspaceUpdateOne) SetConsentStatedBy(v int64) *WorkspaceUpdateOne {
+	_u.mutation.SetConsentStatedBy(v)
+	return _u
+}
+
+// SetNillableConsentStatedBy sets the "consent_stated_by" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableConsentStatedBy(v *int64) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetConsentStatedBy(*v)
+	}
+	return _u
+}
+
+// ClearConsentStatedBy clears the value of the "consent_stated_by" field.
+func (_u *WorkspaceUpdateOne) ClearConsentStatedBy() *WorkspaceUpdateOne {
+	_u.mutation.ClearConsentStatedBy()
 	return _u
 }
 
@@ -9651,6 +9792,25 @@ func (_u *WorkspaceUpdateOne) SetStanding(v *WorkspaceStanding) *WorkspaceUpdate
 	return _u.SetStandingID(v.ID)
 }
 
+// SetConsentStaterID sets the "consent_stater" edge to the User entity by ID.
+func (_u *WorkspaceUpdateOne) SetConsentStaterID(id int64) *WorkspaceUpdateOne {
+	_u.mutation.SetConsentStaterID(id)
+	return _u
+}
+
+// SetNillableConsentStaterID sets the "consent_stater" edge to the User entity by ID if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableConsentStaterID(id *int64) *WorkspaceUpdateOne {
+	if id != nil {
+		_u = _u.SetConsentStaterID(*id)
+	}
+	return _u
+}
+
+// SetConsentStater sets the "consent_stater" edge to the User entity.
+func (_u *WorkspaceUpdateOne) SetConsentStater(v *User) *WorkspaceUpdateOne {
+	return _u.SetConsentStaterID(v.ID)
+}
+
 // Mutation returns the WorkspaceMutation object of the builder.
 func (_u *WorkspaceUpdateOne) Mutation() *WorkspaceMutation {
 	return _u.mutation
@@ -11363,6 +11523,12 @@ func (_u *WorkspaceUpdateOne) ClearStanding() *WorkspaceUpdateOne {
 	return _u
 }
 
+// ClearConsentStater clears the "consent_stater" edge to the User entity.
+func (_u *WorkspaceUpdateOne) ClearConsentStater() *WorkspaceUpdateOne {
+	_u.mutation.ClearConsentStater()
+	return _u
+}
+
 // Where appends a list predicates to the WorkspaceUpdate builder.
 func (_u *WorkspaceUpdateOne) Where(ps ...predicate.Workspace) *WorkspaceUpdateOne {
 	_u.mutation.Where(ps...)
@@ -11580,6 +11746,12 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	}
 	if value, ok := _u.mutation.RequireConfirmedOptIn(); ok {
 		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.ConsentStatedAt(); ok {
+		_spec.SetField(workspace.FieldConsentStatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ConsentStatedAtCleared() {
+		_spec.ClearField(workspace.FieldConsentStatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ConfirmationFromEmail(); ok {
 		_spec.SetField(workspace.FieldConfirmationFromEmail, field.TypeString, value)
@@ -15418,6 +15590,35 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(workspacestanding.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ConsentStaterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   workspace.ConsentStaterTable,
+			Columns: []string{workspace.ConsentStaterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConsentStaterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   workspace.ConsentStaterTable,
+			Columns: []string{workspace.ConsentStaterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

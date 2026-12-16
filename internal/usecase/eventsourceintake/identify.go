@@ -51,10 +51,14 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	if err != nil {
 		return Result{}, err
 	}
+	var reason string
 	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		res, err := u.contacts.UpsertIn(ctx, ts, contact.SourceEventSource, asserted)
 		if err != nil {
 			return err
+		}
+		if lo.Contains(res.Warnings, contacts.WarningPhoneConsentNotCarried) {
+			reason = contacts.PhoneConsentNotCarriedNote
 		}
 		trackingintake.Attribute(trackingintake.At(ctx, 0), res.Contact.ID)
 		// Counted as stored once the transaction committed (ADR 0260).
@@ -71,7 +75,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{Outcome: Stored}, nil
+	return Result{Outcome: Stored, Reason: reason}, nil
 }
 
 // traitText is the trait named key when it is a text, nil otherwise.

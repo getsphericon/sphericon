@@ -122,7 +122,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.EngagementTrackingProvenance?>("trackingProvenance"); }
             set { BackingStore?.Set("trackingProvenance", value); }
         }
-        /// <summary>How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say</summary>
+        /// <summary>How the person stopped, on an opt-out; on a return `api` where the customer&apos;s server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say</summary>
         public global::Sphericon.Generated.Models.OptOutVia? Via
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.OptOutVia?>("via"); }

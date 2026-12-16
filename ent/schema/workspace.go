@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -49,6 +50,17 @@ func (Workspace) Fields() []ent.Field {
 		field.Bool("require_confirmed_opt_in").
 			Annotations(Attribute(reasonSetting)).
 			Default(false),
+		// The Consent statement (ADR 0268): when an Owner or Admin stated that the people the Workspace
+		// mails agreed to receive its marketing, and the User who did. Stated once and never
+		// withdrawn, so the first moment and User are kept; NULL until then. The Workspace outlives the User
+		// who stated it: the key sets the User null with theirs, and the moment stays.
+		field.Time("consent_stated_at").
+			Annotations(Latch()).
+			Optional().
+			Nillable(),
+		field.Int64("consent_stated_by").
+			Optional().
+			Nillable(),
 		// The confirmation email's settings (ADR 0013): the From, an address on a verified Sending
 		// domain (checked when it is saved), which marks the email set up, its name, the subject
 		// and the introductory paragraph. The rest of the email is fixed by sphericon. A NULL name,
@@ -273,5 +285,17 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("webhook_attempts", WebhookAttempt.Type),
 		edge.To("webhook_endpoint_healths", WebhookEndpointHealth.Type),
 		edge.To("standing", WorkspaceStanding.Type).Unique(),
+		// The statement is a fact that outlives the User who made it.
+		edge.To("consent_stater", User.Type).
+			Field("consent_stated_by").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull)),
+	}
+}
+
+func (Workspace) Indexes() []ent.Index {
+	return []ent.Index{
+		// Backs the key to the User who stated the Consent statement.
+		index.Fields("consent_stated_by"),
 	}
 }

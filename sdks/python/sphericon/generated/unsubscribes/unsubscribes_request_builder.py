@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from ..models.unsubscribe_list import UnsubscribeList
     from ..models.unsubscribe_resource import UnsubscribeResource
     from .item.unsubscribes_item_request_builder import UnsubscribesItemRequestBuilder
+    from .lift.lift_request_builder import LiftRequestBuilder
 
 class UnsubscribesRequestBuilder(BaseRequestBuilder):
     """
@@ -69,7 +70,7 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateUnsubscribeInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[UnsubscribeResource]:
         """
-        Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         param body: Request body for recording an unsubscribe
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[UnsubscribeResource]
@@ -103,7 +104,7 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateUnsubscribeInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
         param body: Request body for recording an unsubscribe
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -125,6 +126,15 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return UnsubscribesRequestBuilder(self.request_adapter, raw_url)
+    
+    @property
+    def lift(self) -> LiftRequestBuilder:
+        """
+        The lift property
+        """
+        from .lift.lift_request_builder import LiftRequestBuilder
+
+        return LiftRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class UnsubscribesRequestBuilderGetQueryParameters():

@@ -251,6 +251,7 @@ export default interface Resources {
         "automation": "Open the automation",
         "broadcast": "Open the broadcast",
         "channel": "Open channel settings",
+        "consentStatement": "State that the list agreed",
         "credentials": "Save its credentials",
         "domains": "Open domains",
         "eventSources": "Open event sources",
@@ -275,6 +276,10 @@ export default interface Resources {
           "detailBounces": "{{hardBounces, number}} of {{sent, number}} messages sent bounced hard, and {{left, number}} recipients are left. Open the broadcast to continue it or cancel it.",
           "detailContentRefusals": "{{refused, number}} texts were refused for their content, {{sent, number}} were sent, and {{left, number}} recipients are left. Open the broadcast to continue or cancel it.",
           "title": "{{name}} is on hold" | "{{count, number}} broadcasts are on hold"
+        },
+        "consentStatementMissing": {
+          "detail": "Its marketing email cannot be scheduled, sent or published until an owner or admin states that the people on its list agreed to receive it",
+          "title": "This workspace has not stated that its list agreed to its marketing"
         },
         "deliverabilityWarning": {
           "detail": "That is over the warning limit. Clean your list and check the sending domain before your email provider acts on it.",
@@ -453,6 +458,7 @@ export default interface Resources {
       "trackingDomainCreate": "Created a tracking domain",
       "trackingDomainDelete": "Deleted a tracking domain",
       "trackingDomainUpdate": "Changed a tracking domain",
+      "unsubscribeLift": "Lifted an opt-out for the customer's server",
       "userEmailVerify": "Verified their email",
       "userIdentityLink": "Linked a sign-in provider",
       "userIdentityUnlink": "Unlinked a sign-in provider",
@@ -1380,6 +1386,7 @@ export default interface Resources {
     },
     "consentLabels": {
       "provenances": {
+        "carried": "Carried from the previous address",
         "double_opt_in": "Double opt-in",
         "grandfathered": "Grandfathered",
         "imported": "Recorded with evidence",
@@ -1393,6 +1400,7 @@ export default interface Resources {
       },
       "vias": {
         "address_change": "Followed an address change",
+        "api": "Recorded through the API",
         "block": "Blocked the bot",
         "button": "Unsubscribe button",
         "imported": "Imported",
@@ -1402,6 +1410,11 @@ export default interface Resources {
         "one_click": "One-click unsubscribe",
         "refused_send": "Refused by Twilio"
       }
+    },
+    "consentStatementNotice": {
+      "link": "State it in the workspace settings",
+      "loadError": "Could not read the consent statement",
+      "text": "This workspace has not stated that the people on its list agreed to receive its marketing: it can't be scheduled, sent or published until an owner or admin does. A test send still goes out."
     },
     "console": {
       "account": {
@@ -2331,7 +2344,7 @@ export default interface Resources {
       "emailEngagementTrackingDenied": "Refused email open and click tracking",
       "emailEngagementTrackingGranted": "Agreed to email open and click tracking",
       "emailOpened": "Opened an email",
-      "emailResubscribed": "Returned to everything",
+      "emailResubscribed": "Returned to a sending source",
       "emailSent": "Was sent an email",
       "emailUnsubscribed": "Unsubscribed",
       "marketingConfirmed": "Confirmed opt-in",
@@ -2380,6 +2393,7 @@ export default interface Resources {
       "quoted": "\"{{name}}\"",
       "reachedGoalOf": "Reached the goal of",
       "received": "Received",
+      "returnedTo": "Returned to",
       "smsUndelivered": "Text message not delivered (error {{code}})",
       "tagged": "Tagged",
       "unsubscribedFrom": "Unsubscribed from",
@@ -2408,7 +2422,8 @@ export default interface Resources {
       "title": "Reset your password"
     },
     "form": {
-      "createTitle": "New contact"
+      "createTitle": "New contact",
+      "phoneConsentNotCarried": "This number has consent to texts, and a new number does not inherit it: texts to this contact stop until the new number is confirmed"
     },
     "holdReasons": {
       "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",
@@ -3224,9 +3239,26 @@ export default interface Resources {
         "on": "On: email reaches an address only once it confirms",
         "saveErrorTitle": "Could not save the confirmation email",
         "saved": "Confirmed opt-in updated",
+        "stateConfirm": "Turn off and state",
+        "stateDescription": "Without confirmed opt-in, marketing email is sent only after you state that the people on this workspace's list agreed to receive its marketing. By turning it off you state it. It is stated once and cannot be withdrawn. It records no consent for any one contact.",
+        "stateTitle": "Turn off confirmed opt-in and state that your list agreed?",
         "subjectLabel": "Subject",
         "switchLabel": "Require confirmed opt-in",
         "title": "Confirmed opt-in"
+      },
+      "consentStatement": {
+        "confirm": "State",
+        "confirmDescription": "You affirm that the people on this workspace's list agreed to receive its marketing. It is stated once and cannot be withdrawn. It records no consent for any one contact.",
+        "confirmTitle": "State that your list agreed to your marketing?",
+        "description": "Marketing email is sent only after an owner or admin states that the people on the workspace's list agreed to receive its marketing. A workspace that requires confirmed opt-in is not asked.",
+        "errorTitle": "Could not record the statement",
+        "notStated": "Not stated yet: marketing email can't be scheduled, sent or published.",
+        "saved": "Statement recorded",
+        "state": "State that the list agreed",
+        "stated": "Stated on {{at}}.",
+        "statedBy": "Stated by {{email}} on {{at}}.",
+        "title": "Consent statement",
+        "whoCan": "Only an owner or admin of this workspace can state it."
       },
       "controlGroup": {
         "changeShare": "Change share",

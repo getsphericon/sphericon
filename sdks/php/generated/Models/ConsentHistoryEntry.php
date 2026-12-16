@@ -202,7 +202,7 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the via property value. How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+     * Gets the via property value. How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
      * @return OptOutVia|null
     */
     public function getVia(): ?OptOutVia {
@@ -342,7 +342,7 @@ class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the via property value. How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+     * Sets the via property value. How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
      * @param OptOutVia|null $value Value to set for the via property.
     */
     public function setVia(?OptOutVia $value): void {

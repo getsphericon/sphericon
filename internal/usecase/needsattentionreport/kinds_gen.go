@@ -25,6 +25,7 @@ const (
 	KindSendingDomainNotBulkReady           Kind = "sendingDomainNotBulkReady"
 	KindIntegrationNoInboundAdapter         Kind = "integrationNoInboundAdapter"
 	KindPostalAddressMissing                Kind = "postalAddressMissing"
+	KindConsentStatementMissing             Kind = "consentStatementMissing"
 	KindNotifyCapReached                    Kind = "notifyCapReached"
 	KindMailboxProviderRejectsSendingDomain Kind = "mailboxProviderRejectsSendingDomain"
 	KindEventSourceQuiet                    Kind = "eventSourceQuiet"

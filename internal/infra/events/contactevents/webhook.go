@@ -154,16 +154,18 @@ func (e *SmsUnsubscribed) WebhookShape() any {
 }
 
 type emailResubscribedData struct {
-	ContactID  string             `json:"contactId"`
-	Email      string             `json:"email"`
-	Source     sendingsource.Kind `json:"source"`
-	Via        string             `json:"via"`
-	ObservedAt time.Time          `json:"observedAt"`
+	ContactID    string             `json:"contactId"`
+	Email        string             `json:"email"`
+	Source       sendingsource.Kind `json:"source"`
+	AutomationID *string            `json:"automationId"`
+	Via          string             `json:"via"`
+	ObservedAt   time.Time          `json:"observedAt"`
 }
 
 func (e *EmailResubscribed) WebhookShape() any {
 	return emailResubscribedData{
-		ContactID: events.PublicID(e.ContactID), Email: e.Email, Source: e.Source, Via: e.Via, ObservedAt: e.ObservedAt,
+		ContactID: events.PublicID(e.ContactID), Email: e.Email, Source: e.Source, AutomationID: events.PublicIDOrNull(e.AutomationID),
+		Via: e.Via, ObservedAt: e.ObservedAt,
 	}
 }
 

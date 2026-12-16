@@ -7,13 +7,15 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // Consent narrows through /api (ADR 0016): these operations add a Suppression or record an
 // Unsubscribe. It widens only by the evidence of consent the customer collected, recorded as a
 // Confirmation (ADR 0077), which never lifts an opt-out. Resubscribing and lifting a Suppression
-// are deliberately absent: a human (or the contact via link or START) does them.
+// are deliberately absent: a human (or the contact via link or START) does them. The one exception
+// is UnsubscribesLift: the customer's server lifts an email opt-out an API token recorded (ADR 0270).
 
 func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.CreateSuppressionInput, _ externalapi.SuppressionsCreateParams) (*externalapi.SuppressionResourceHeaders, error) {
 	s := auth.TokenScoped(ctx)
@@ -50,6 +52,7 @@ func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
+	in.Via = optOutVia(auth.GetTokenAuth(ctx))
 	u, err := h.Unsubscribe.OptOut(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
@@ -114,4 +117,27 @@ func (h *Handlers) DestinationsLookup(ctx context.Context, req *externalapi.Look
 	}
 	res := mapper.DestinationStateToResource(read)
 	return &res, nil
+}
+
+// optOutVia is how an opt-out recorded through /api reached the Workspace (ADR 0270): `api` when an
+// API token (the Workspace's or a Personal one) recorded it, `manual` when an Agent connection did,
+// since an agent's call is not the customer's server mirroring a box the person cleared.
+func optOutVia(token *auth.TokenAuth) string {
+	if token != nil && token.AgentConnection {
+		return events.UnsubscribedByManual
+	}
+	return events.UnsubscribedByAPI
+}
+
+// UnsubscribesLift lifts the email opt-out an API token recorded (ADR 0270). It is no MCP tool.
+func (h *Handlers) UnsubscribesLift(ctx context.Context, req *externalapi.CreateUnsubscribeInput, _ externalapi.UnsubscribesLiftParams) (*externalapi.LiftUnsubscribeResult, error) {
+	in, err := inputs.OptOut(req)
+	if err != nil {
+		return nil, err
+	}
+	lifted, err := h.Unsubscribe.LiftOptOut(ctx, auth.TokenScoped(ctx), in)
+	if err != nil {
+		return nil, err
+	}
+	return &externalapi.LiftUnsubscribeResult{Lifted: lifted}, nil
 }

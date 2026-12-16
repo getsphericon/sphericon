@@ -102,6 +102,9 @@ enum AuditAction {
   /** Exported contacts: one contact's data, or a segment's or every contact as CSV */
   contactExport: "contact.export",
 
+  /** Lifted an opt-out for the customer's server, which an API token had recorded */
+  unsubscribeLift: "unsubscribe.lift",
+
   /** Exported the audit log */
   auditLogExport: "audit_log.export",
 

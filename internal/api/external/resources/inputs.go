@@ -140,6 +140,7 @@ import (
 type Inputs interface {
 	// goverter:map SendingSource Source | sendingSourceIn
 	// goverter:map Channel | consentChannelIn
+	// goverter:ignore Via
 	OptOut(source *externalapi.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error)
 	// goverter:enum:transform value
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind

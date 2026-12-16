@@ -1142,3 +1142,147 @@
   workspace_id: 1310000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Stark: the SMS Confirmations of the numbers a write replaces (ADR 0274; phone_consent_warning_test.go, the batch upsert
+# and Identify tests of the same ADR): the one of vouch-1's phone, and the one of a number a write brings that has its own.
+- id: 2785101 # fixture: ConfirmationVouched1Phone
+  channel: sms
+  destination: '+14155572801'
+  provenance: imported
+  wording: Yes, text me offers from Stark. Reply STOP to opt out.
+  source: checkout form
+  brand: Stark
+  contact_id: 2785011
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2785102 # fixture: ConfirmationVouchedOwnNumber
+  channel: sms
+  destination: '+14155572904'
+  provenance: imported
+  wording: Yes, text me offers from Stark. Reply STOP to opt out.
+  source: checkout form
+  brand: Stark
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+# Carrier: the Confirmations of the addresses a change of email carries from, and of the new addresses that hold their own or a carried
+# one (ADR 0274; carried_confirmation_test.go).
+- id: 2786001 # fixture: ConfirmationCarryBasic
+  channel: email
+  destination: carry-old@carried.example.com
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  contact_id: 2786001
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786002 # fixture: ConfirmationCarryKept
+  channel: email
+  destination: keep-old@carried.example.com
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  contact_id: 2786002
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786003 # fixture: ConfirmationCarryOwnOptOut
+  channel: email
+  destination: own-old@carried.example.com
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  contact_id: 2786003
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786004 # fixture: ConfirmationCarryLeft
+  channel: email
+  destination: left-old@carried.example.com
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  contact_id: 2786004
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786005 # fixture: ConfirmationCarryPhone
+  channel: email
+  destination: plain@carried.example.com
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  contact_id: 2786005
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786006 # fixture: ConfirmationCarryPhonePhone
+  channel: sms
+  destination: '+14155573001'
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  contact_id: 2786005
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786007 # fixture: ConfirmationCarrySuppressed
+  channel: email
+  destination: supp-old@carried.example.com
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  contact_id: 2786006
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786008 # fixture: ConfirmationCarrySegment
+  channel: email
+  destination: seg-old@carried.example.com
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  contact_id: 2786007
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786009 # fixture: ConfirmationCarryCarried
+  channel: email
+  destination: dopt-new@carried.example.com
+  provenance: carried
+  contact_id: 2786008
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786010 # fixture: ConfirmationCarryRace
+  channel: email
+  destination: race-old@carried.example.com
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  contact_id: 2786009
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786011 # fixture: ConfirmationCarryKeptNewAddress
+  channel: email
+  destination: keep-new@carried.example.com
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Carrier
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

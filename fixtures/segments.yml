@@ -952,3 +952,25 @@
   workspace_id: 1310000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Unstated: its Segment.
+- id: 900500 # fixture: SegmentUnstatedAll
+  revision: 1
+  name: All contacts
+  workspace_id: 900500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# UnstatedConfirming: its Segment.
+- id: 900600 # fixture: SegmentUnstatedConfirmingAll
+  revision: 1
+  name: All contacts
+  workspace_id: 900600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Carried Confirmation (ADR 0274): Carrier's Segment of the Contacts that confirmed twice and now have the address seg-new (CarrySegment).
+- id: 2786001 # fixture: SegmentCarrierConfirmedLately
+  revision: 1
+  name: Confirmed lately
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"marketing.confirmed","operator":"atLeast","times":2,"withinDays":1},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"seg-new@carried.example.com"}}]}'
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

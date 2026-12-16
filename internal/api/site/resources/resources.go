@@ -328,6 +328,7 @@ type Converter interface {
 	// goverter:map Summary.TrackingTarget TrackingTarget | optNonZeroString
 	// goverter:map Summary.ShortLinkLength ShortLinkLength | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
 	// goverter:map Summary.Workspace PostalAddress | workspaceAddress
+	// goverter:map Summary ConsentStatement | consentStatement
 	// goverter:context instance
 	WorkspaceToResource(source workspaceview.View, instance Instance) siteapi.SiteWorkspaceResource
 	// Every field of the layout, a blank one as '' (ADR 0206).
@@ -916,6 +917,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	// goverter:enum:map WarningConsentTimeInFuture @panic
 	// goverter:enum:map WarningKeysNameTwoContacts @panic
+	// goverter:enum:map WarningPhoneConsentNotCarried @panic
 	ContactImportWarning(source contacts.Warning) siteapi.ContactImportWarning
 	// goverter:useEmptyOnNil:slice
 	ContactImportPreviewToResource(source contactimports.Preview) siteapi.SiteContactImportPreview
@@ -2733,6 +2735,20 @@ func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []siteapi.Aut
 
 func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilSitePostalAddress {
 	return convert.NilVia[siteapi.NilSitePostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
+}
+
+// consentStatement is the Workspace's Consent statement (ADR 0268), null until stated.
+func consentStatement(_ Converter, sum workspaceview.Summary) siteapi.NilSiteConsentStatement {
+	var stated *workspaceview.Summary
+	if sum.Workspace.ConsentStatedAt != nil {
+		stated = &sum
+	}
+	return convert.NilVia[siteapi.NilSiteConsentStatement](stated, func(sum workspaceview.Summary) siteapi.SiteConsentStatement {
+		return siteapi.SiteConsentStatement{
+			StatedAt: timestamp(*sum.Workspace.ConsentStatedAt),
+			StatedBy: nilAddress(sum.ConsentStatedBy),
+		}
+	})
 }
 
 // sendingSource is a Sending source as the contract shows it: its kind, and the Automation of an

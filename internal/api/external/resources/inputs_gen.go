@@ -755,6 +755,7 @@ func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscrib
 			return unsubscriberecordingOptOutInput, err
 		}
 		unsubscriberecordingOptOutInput.Source = sendingsourceSource
+		// unsubscriberecordingOptOutInput.Via: ignore
 	}
 	return unsubscriberecordingOptOutInput, nil
 }

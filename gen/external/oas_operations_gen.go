@@ -126,6 +126,7 @@ const (
 	TrackingDomainsVerifyOperation       OperationName = "TrackingDomainsVerify"
 	UnsubscribesCreateOperation          OperationName = "UnsubscribesCreate"
 	UnsubscribesGetOperation             OperationName = "UnsubscribesGet"
+	UnsubscribesLiftOperation            OperationName = "UnsubscribesLift"
 	UnsubscribesListOperation            OperationName = "UnsubscribesList"
 	WebhooksCreateOperation              OperationName = "WebhooksCreate"
 	WebhooksDeleteOperation              OperationName = "WebhooksDelete"

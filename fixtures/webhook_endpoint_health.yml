@@ -301,3 +301,9 @@
   workspace_id: 1130002
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# JcStatementObserved: the webhook endpoint health rows.
+- id: 928001
+  webhook_endpoint_id: 928001
+  workspace_id: 928001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -14,6 +14,7 @@ namespace Sphericon;
     region: "CA",
     postalCode: "94105",
   },
+  consentStatementRequired: false,
   requireConfirmedOptIn: false,
   engagementTrackingDefault: EngagementTrackingDecision.track,
   linkIdentityEnabled: false,
@@ -36,6 +37,13 @@ model WorkspaceResource {
    * sets it, in the console's Workspace settings. */
   @untrusted
   postalAddress: PostalAddress | null;
+
+  /** Whether a Consent statement (ADR 0268) is still required before marketing email is armed:
+   * true while the Instance asks for one, the Workspace does not require confirmed opt-in and no
+   * person has stated, in the console's Workspace settings, that its list agreed to receive its
+   * marketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with
+   * an email send step are a 409 consent_statement_required. Read-only: only a person states it. */
+  consentStatementRequired: boolean;
 
   /** Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it
@@ -71,7 +79,8 @@ model WorkspaceResource {
 namespace Workspace {
   /** Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Read
    * the postal address before arming marketing email: an empty one refuses it, and only a person
-   * can set it. Read the Send cap to explain a slow send or to plan one: a send larger than what
+   * can set it. Read `consentStatementRequired` too: while true, marketing email is refused until a
+   * person states the Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send larger than what
    * remains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to know
    * whether a Contact needs a Confirmation before email reaches it. Read the Engagement tracking
    * default to know whether a Destination with no consent recorded is tracked. Read-only: no
