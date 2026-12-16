@@ -70,11 +70,11 @@ func (m *Module) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps au
 			sources, places = append(sources, p.SendingSource), append(places, st)
 		}
 	}
-	i, id, err := m.rules.UnknownOptOutAutomation(ctx, s, sources)
-	if err != nil || i < 0 {
+	unknown, err := m.rules.UnknownOptOutAutomation(ctx, s, sources)
+	if err != nil || unknown == nil {
 		return err
 	}
-	return refuse(places[i], fmt.Sprintf("automation %d not found", id))
+	return refuse(places[unknown.Index], fmt.Sprintf("automation %d not found", unknown.AutomationID))
 }
 
 // checkEffects refuses a Set field the Workspace's catalogue cannot take (contacts.CheckFieldWrite,

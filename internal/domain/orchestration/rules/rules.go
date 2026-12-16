@@ -616,34 +616,41 @@ func (m *Module) requireOptOutSources(ctx context.Context, s *ent.Scoped, action
 		}
 		return a.SendingSource
 	})
-	i, id, err := m.UnknownOptOutAutomation(ctx, s, sources)
-	if err != nil || i < 0 {
+	unknown, err := m.UnknownOptOutAutomation(ctx, s, sources)
+	if err != nil || unknown == nil {
 		return err
 	}
-	return refuseAction(i, "sendingSource", fmt.Sprintf("automation %d not found", id))
+	return refuseAction(unknown.Index, "sendingSource", fmt.Sprintf("automation %d not found", unknown.AutomationID))
+}
+
+// UnknownSource is a Sending source that names an Automation the Workspace does not have: the
+// source's index among those checked and the Automation's id.
+type UnknownSource struct {
+	Index        int
+	AutomationID int64
 }
 
 // UnknownOptOutAutomation finds the first of the Sending sources that is an Automation the Workspace
-// does not have: its index and the Automation's id, -1 when there is none. One archived is still a
+// does not have, nil when there is none. One archived is still a
 // source to leave, as the API's create of an Unsubscribe has it. It is the one check of a Record
 // opt-out's source against the Workspace, a Rule's Action and an Automation's Step alike.
-func (m *Module) UnknownOptOutAutomation(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (index int, id int64, err error) {
+func (m *Module) UnknownOptOutAutomation(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (*UnknownSource, error) {
 	named := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) {
 		return src.AutomationID()
 	})
 	if len(named) == 0 {
-		return -1, 0, nil
+		return nil, nil
 	}
 	found, err := s.Automation().Query().Where(automation.IDIn(lo.Uniq(named)...)).IDs(ctx)
 	if err != nil {
-		return -1, 0, err
+		return nil, err
 	}
 	for i, src := range sources {
 		if id, isAutomation := src.AutomationID(); isAutomation && !slices.Contains(found, id) {
-			return i, id, nil
+			return &UnknownSource{Index: i, AutomationID: id}, nil
 		}
 	}
-	return -1, 0, nil
+	return nil, nil
 }
 
 // checkSetFieldValue refuses what a Set field of the Action at index i writes when a Rule cannot run
