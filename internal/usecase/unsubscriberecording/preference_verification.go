@@ -26,6 +26,11 @@ func (u *UseCase) verifyPreference(ctx context.Context, scope *ent.Scoped, link 
 		return linktarget.Unsubscribe{}, destinationproof.Proof{}, err
 	}
 	target.Destination = destination
+	// The link of the external API proves nothing, whatever message history the address has (ADR
+	// 0278): every widening takes the Proof this returns, so none of them can be reached from it.
+	if link.Narrowing() {
+		return target, destinationproof.Proof{}, nil
+	}
 	if link.Fresh() {
 		return target, destinationproof.IssueFreshDestinationProof(target.WorkspaceID, target.Channel, destination), nil
 	}

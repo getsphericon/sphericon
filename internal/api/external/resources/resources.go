@@ -76,6 +76,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -883,6 +884,7 @@ type Converter interface {
 	CustomFieldsToResources(source []*ent.CustomField) []externalapi.CustomFieldResource
 	TagToResource(source *ent.Tag) externalapi.TagResource
 	StartLinkToResource(source integrations.StartLink) externalapi.TelegramStartLinkResource
+	PreferenceLinkToResource(source unsubscriberecording.PreferenceLink) externalapi.PreferenceLinkResource
 	// goverter:useEmptyOnNil:slice
 	TagsToResources(source []*ent.Tag) []externalapi.TagResource
 	// The live version and the draft are the edges the automations module loads (ADR 0065).

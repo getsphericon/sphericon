@@ -141,3 +141,14 @@ func (h *Handlers) UnsubscribesLift(ctx context.Context, req *externalapi.Create
 	}
 	return &externalapi.LiftUnsubscribeResult{Lifted: lifted}, nil
 }
+
+// PreferenceLinksCreate makes the link to the Preference page of an email address, which only
+// narrows (ADR 0278). It is no MCP tool and records nothing.
+func (h *Handlers) PreferenceLinksCreate(ctx context.Context, req *externalapi.CreatePreferenceLinkInput, _ externalapi.PreferenceLinksCreateParams) (*externalapi.PreferenceLinkResource, error) {
+	link, err := h.Unsubscribe.NarrowingPreferenceLink(ctx, auth.TokenScoped(ctx), req.Email)
+	if err != nil {
+		return nil, err
+	}
+	resource := mapper.PreferenceLinkToResource(link)
+	return &resource, nil
+}

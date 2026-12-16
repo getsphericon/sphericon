@@ -46,6 +46,7 @@ import (
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	mailboxproviders "github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
+	messagetoken "github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	providerlimit "github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -2939,6 +2940,12 @@ func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) exte
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiPathStepSumType
+}
+func (c *ConverterImpl) PreferenceLinkToResource(source messagetoken.NarrowingLink) external.PreferenceLinkResource {
+	var externalapiPreferenceLinkResource external.PreferenceLinkResource
+	externalapiPreferenceLinkResource.URL = source.URL
+	externalapiPreferenceLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
+	return externalapiPreferenceLinkResource
 }
 func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.PresenceOperator) external.PresenceOperator {
 	var externalapiPresenceOperator external.PresenceOperator

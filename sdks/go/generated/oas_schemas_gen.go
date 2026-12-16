@@ -19354,6 +19354,24 @@ func (s *CreatePostmarkInboundInputAdapter) UnmarshalText(data []byte) error {
 	}
 }
 
+// Request body for a link to a person's Preference page: the address travels in the body, never in a
+// URL.
+// Ref: #/components/schemas/CreatePreferenceLinkInput
+type CreatePreferenceLinkInput struct {
+	// The person's email address, which the person signed in to your product with.
+	Email string `json:"email"`
+}
+
+// GetEmail returns the value of Email.
+func (s *CreatePreferenceLinkInput) GetEmail() string {
+	return s.Email
+}
+
+// SetEmail sets the value of Email.
+func (s *CreatePreferenceLinkInput) SetEmail(val string) {
+	s.Email = val
+}
+
 // Request body for creating a Rule: it is created inactive, with its definition as the draft.
 // Ref: #/components/schemas/CreateRuleInput
 type CreateRuleInput struct {
@@ -48026,6 +48044,95 @@ func (s *PostmarkSecret) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// A link to one email address's Preference page, for a button in your own product.
+// Ref: #/components/schemas/PreferenceLinkResource
+type PreferenceLinkResource struct {
+	// The link to put behind your button. The token is shown only here: treat the link as a secret until
+	// it lapses.
+	URL string `json:"url"`
+	// When the link stops opening the page, 24 hours after it is made.
+	ExpiresAt Timestamp `json:"expiresAt"`
+}
+
+// GetURL returns the value of URL.
+func (s *PreferenceLinkResource) GetURL() string {
+	return s.URL
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *PreferenceLinkResource) GetExpiresAt() Timestamp {
+	return s.ExpiresAt
+}
+
+// SetURL sets the value of URL.
+func (s *PreferenceLinkResource) SetURL(val string) {
+	s.URL = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *PreferenceLinkResource) SetExpiresAt(val Timestamp) {
+	s.ExpiresAt = val
+}
+
+// PreferenceLinkResourceHeaders wraps PreferenceLinkResource with response headers.
+type PreferenceLinkResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           PreferenceLinkResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *PreferenceLinkResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *PreferenceLinkResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *PreferenceLinkResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *PreferenceLinkResourceHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *PreferenceLinkResourceHeaders) GetResponse() PreferenceLinkResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *PreferenceLinkResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *PreferenceLinkResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *PreferenceLinkResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *PreferenceLinkResourceHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *PreferenceLinkResourceHeaders) SetResponse(val PreferenceLinkResource) {
+	s.Response = val
 }
 
 // Whether a value is set.

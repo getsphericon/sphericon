@@ -105,6 +105,7 @@ type UnsubLink struct {
 	WorkspaceID   int64
 	target        linktarget.Unsubscribe
 	fresh         bool
+	narrowing     bool
 	integrationID int64
 }
 

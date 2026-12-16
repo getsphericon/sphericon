@@ -8,10 +8,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 type preferenceRef struct{}
@@ -59,6 +61,23 @@ func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, req Request, 
 		return "", fmt.Errorf("outbound: preference link: %w", err)
 	}
 	return url, nil
+}
+
+// NarrowingLink is the link a customer's server gets for the Preference page of an email address
+// (ADR 0278), on the Workspace's Tracking domain as its messages' links are, and when it expires.
+func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (messagetoken.NarrowingLink, error) {
+	if m.tracker == nil {
+		return messagetoken.NarrowingLink{}, ErrNoTracker
+	}
+	tr, err := m.trackerFor(ctx, s)
+	if err != nil {
+		return messagetoken.NarrowingLink{}, err
+	}
+	link, err := tr.NarrowingURL(linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: channels.Email, Destination: address.String()})
+	if err != nil {
+		return messagetoken.NarrowingLink{}, fmt.Errorf("outbound: narrowing preference link: %w", err)
+	}
+	return link, nil
 }
 
 func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, req Request, dest string) (messaging.EmailMessage, error) {

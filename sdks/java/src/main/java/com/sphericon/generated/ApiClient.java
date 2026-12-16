@@ -30,6 +30,7 @@ import com.sphericon.generated.engagementtrackingconsents.EngagementTrackingCons
 import com.sphericon.generated.events.EventsRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
+import com.sphericon.generated.preferencelinks.PreferenceLinksRequestBuilder;
 import com.sphericon.generated.rules.RulesRequestBuilder;
 import com.sphericon.generated.segments.SegmentsRequestBuilder;
 import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
@@ -175,6 +176,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public MessagesRequestBuilder messages() {
         return new MessagesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The preferenceLinks property
+     * @return a {@link PreferenceLinksRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public PreferenceLinksRequestBuilder preferenceLinks() {
+        return new PreferenceLinksRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The rules property

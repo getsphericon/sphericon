@@ -638,6 +638,9 @@ Telegram and web push it shows a **Channel stop** and how to undo it in the Chan
 the site's own button); on SMS and web push it sends no fresh link. Sources appear by their **Public
 name**, and the address is shown masked. It shows no other address of the Contact, sends no fresh
 link to a suppressed address, and offers only narrowing once no Contact holds the Destination.
+The customer's server may also get a link to the page of one email address, valid for 24 hours: it
+names no message and no source, so nothing comes first, and it is never fresh proof, so every
+return from it sends the fresh link to the address. It is no MCP tool.
 _Avoid_: Preference center, subscription center, notification center, unsubscribe page,
 confirmation page (a **Confirmation** is consent)
 

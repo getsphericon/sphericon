@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from .events.events_request_builder import EventsRequestBuilder
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
+    from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
     from .rules.rules_request_builder import RulesRequestBuilder
     from .segments.segments_request_builder import SegmentsRequestBuilder
     from .sending_domains.sending_domains_request_builder import SendingDomainsRequestBuilder
@@ -213,6 +214,15 @@ class ApiClient(BaseRequestBuilder):
         from .messages.messages_request_builder import MessagesRequestBuilder
 
         return MessagesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def preference_links(self) -> PreferenceLinksRequestBuilder:
+        """
+        The preferenceLinks property
+        """
+        from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
+
+        return PreferenceLinksRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def rules(self) -> RulesRequestBuilder:

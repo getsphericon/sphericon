@@ -8948,6 +8948,116 @@
         "x-required-scopes": ["messages:read"]
       }
     },
+    "/preference-links": {
+      "post": {
+        "operationId": "PreferenceLinks_create",
+        "description": "Make a link to the Preference page of an email address, for the \"Email settings\" button of your\nown product (ADR 0278). It is valid for 24 hours. The page it opens lists what the address\nreceives and lets the person leave a Sending source at once, with the `via` `link` and no\nmessage credited. It never widens: a return to a source, or from everything, sends the fresh\nlink to the address first, as from a message older than 7 days, and the person finishes there.\nAfter 24 hours the link opens the page for an invalid link, which says to ask for a new one\nwhere the person came from. The answer is the same whether or not a Contact holds the address,\nand nothing is recorded. The address is never in the URL, and the link carries it sealed. It is\nnot an MCP tool.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenceLinkResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Consent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePreferenceLinkInput"
+              }
+            }
+          }
+        },
+        "x-effect": "create",
+        "x-required-scopes": ["contacts:write"],
+        "x-mcp": {
+          "hidden": true
+        }
+      }
+    },
     "/rules": {
       "get": {
         "operationId": "Rules_list",
@@ -24932,6 +25042,24 @@
         "description": "Postmark's Inbound adapter as a create writes it",
         "additionalProperties": false
       },
+      "CreatePreferenceLinkInput": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "The person's email address, which the person signed in to your product with"
+          }
+        },
+        "description": "Request body for a link to a person's Preference page: the address travels in the body, never in a URL",
+        "examples": [
+          {
+            "email": "ann@example.com"
+          }
+        ],
+        "additionalProperties": false
+      },
       "CreateRuleInput": {
         "type": "object",
         "required": ["name", "triggerEvents"],
@@ -32957,6 +33085,27 @@
         "type": "string",
         "enum": ["secret"],
         "description": "The name of a secret setting of the Postmark adapter"
+      },
+      "PreferenceLinkResource": {
+        "type": "object",
+        "required": ["url", "expiresAt"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The link to put behind your button. The token is shown only here: treat the link as a secret until it lapses."
+          },
+          "expiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the link stops opening the page, 24 hours after it is made"
+          }
+        },
+        "description": "A link to one email address's Preference page, for a button in your own product",
+        "examples": [
+          {
+            "url": "https://acme.example.com/e/u/Zk3p9QxL2mTtEXAMPLETOKEN",
+            "expiresAt": "2026-04-13T09:30:00Z"
+          }
+        ]
       },
       "PresenceOperator": {
         "type": "string",

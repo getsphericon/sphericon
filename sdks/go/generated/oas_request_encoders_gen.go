@@ -360,6 +360,20 @@ func encodeIntegrationsUpdateRequest(
 	return nil
 }
 
+func encodePreferenceLinksCreateRequest(
+	req *CreatePreferenceLinkInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeRulesCreateRequest(
 	req *CreateRuleInput,
 	r *http.Request,

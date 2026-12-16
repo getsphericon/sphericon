@@ -2873,7 +2873,7 @@ export default interface Resources {
       "failed": "Could not save your preference",
       "freshLinkRequested": "Check for a new link from this sender.",
       "freshLinkRequired": "A fresh link is needed to make this change.",
-      "invalidBody": "This link may be incorrect or no longer available.",
+      "invalidBody": "This link may be incorrect or no longer available. If it has expired, ask for a new one where you got it.",
       "invalidTitle": "Invalid preference link",
       "loadFailed": "Could not load your preferences",
       "maskedSms": "Number ending in {{digits}}",
