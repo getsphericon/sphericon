@@ -294,6 +294,13 @@ func BroadcastTopic(channel channels.Channel, topicID int64) int64 {
 	return 0
 }
 
+// AutomationTopic is the Topic an Automation's message on the channel is sent under (ADR 0276): its
+// own on email, and none on any other Channel, as BroadcastTopic. topicID is the Automation's, 0
+// for none.
+func AutomationTopic(channel channels.Channel, topicID int64) int64 {
+	return BroadcastTopic(channel, topicID)
+}
+
 // BroadcastMode is the mode of a Broadcast's message sent under the Topic topicID (0 for none, see
 // BroadcastTopic): its Sending source is `broadcasts`, and under a Topic the Topic is the message's own
 // source, which covers it with `broadcasts`: an opt-out of either stops it. The send of a message, the

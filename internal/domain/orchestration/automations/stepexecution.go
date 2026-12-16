@@ -682,6 +682,11 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.Automa
 	if stale(err) {
 		return nil
 	}
+	if errors.Is(err, outboundmessages.ErrSourceMoved) {
+		// The Automation's Topic changed after this send read the Automation: nothing was claimed, and
+		// the Step runs again at once, reading it as it is now (ADR 0276).
+		return m.requeue(ctx, s, run.ID, at.step, m.now())
+	}
 	if err != nil {
 		return err // retryable: the job's retry replays the same key
 	}
