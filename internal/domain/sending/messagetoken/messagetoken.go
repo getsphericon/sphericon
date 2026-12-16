@@ -3,9 +3,8 @@
 // links through the click tracker and embed the open pixel + unsubscribe footer.
 // An open or click token names the Outbound message (ADR 0053), whatever surface sent it.
 //
-// Tokens are signed JWTs (HS256) — we reuse the existing JWT secret rather than
-// hand-rolling a MAC. Link rewriting uses the official x/net/html tokenizer, not
-// regexes, so arbitrary author markup round-trips safely.
+// Open and click tokens are signed JWTs (HS256). Live unsubscribe and confirmation tokens
+// seal the recipient’s Destination under the Instance’s Tink keyset (ADR 0279).
 package messagetoken
 
 import (
@@ -24,22 +23,15 @@ import (
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 )
 
-// confirmTTL is how long a double-opt-in confirmation link stays valid. Unlike
-// the eternal unsubscribe/tracking tokens, a confirmation link expires (ADR 0013):
-// stale consent should not be confirmable weeks later, and never-confirmed tokens
-// become purgeable. An expired link routes the recipient to "request a new one".
-const confirmTTL = 7 * 24 * time.Hour
-
 // Tracker mints recipient tokens and builds tracking URLs on base.
 type Tracker struct {
+	cipher *secrets.Cipher
 	secret []byte
 	// now is the Instance clock a confirmation link expires by.
 	now func() time.Time
@@ -51,8 +43,8 @@ type Tracker struct {
 
 // New builds a Tracker. base is the public origin (e.g. https://sphericon.localhost). now is the
 // Instance clock a confirmation link expires by.
-func New(secret string, base origin.Origin, now func() time.Time, verifyWith ...string) *Tracker {
-	t := &Tracker{secret: []byte(secret), now: now, base: base}
+func New(cipher *secrets.Cipher, secret string, base origin.Origin, now func() time.Time, verifyWith ...string) *Tracker {
+	t := &Tracker{cipher: cipher, secret: []byte(secret), now: now, base: base}
 	for _, v := range verifyWith {
 		t.verifyWith = append(t.verifyWith, []byte(v))
 	}
@@ -62,7 +54,7 @@ func New(secret string, base origin.Origin, now func() time.Time, verifyWith ...
 // Origin is the public origin the Tracker builds its links on, without a trailing slash.
 func (t *Tracker) Origin() string { return t.base.String() }
 
-// OnHost returns a Tracker that signs with the same secret but builds every link on
+// OnHost returns a Tracker that shares the same keys but builds every link on
 // https://<host>, the Tracking domain of one message's Sending domain (ADR 0038).
 func (t *Tracker) OnHost(host string) *Tracker {
 	on := *t
@@ -94,40 +86,6 @@ type clickClaims struct {
 	WorkspaceID int64  `json:"ws,string"`
 	MessageID   int64  `json:"mid,string"`
 	Destination string `json:"dest"`
-}
-
-type unsubClaims struct {
-	jwt.RegisteredClaims
-
-	Channel     string `json:"ch"`
-	Source      string `json:"src"`
-	Destination string `json:"dest"`
-	WorkspaceID int64  `json:"ws,string"`
-	ContactID   int64  `json:"cid,string"`
-	BroadcastID int64  `json:"bid,string"`
-	// MessageID is absent when the opt-out names no received message.
-	MessageID int64 `json:"mid,string,omitempty"`
-}
-
-type confirmClaims struct {
-	jwt.RegisteredClaims
-
-	Destination string `json:"dest"`
-	// WorkspaceID is nil in a token that carries no `ws` claim, which names no link of ours.
-	WorkspaceID *int64 `json:"ws,string"`
-	ContactID   int64  `json:"cid,string"`
-}
-
-// target is the link the claims name: a token that names no address or no Workspace is no link of
-// ours.
-func (c confirmClaims) target() (linktarget.Confirmation, error) {
-	switch {
-	case c.Destination == "":
-		return linktarget.Confirmation{}, ErrLinkInvalid.With("missing dest claim")
-	case c.WorkspaceID == nil:
-		return linktarget.Confirmation{}, ErrLinkInvalid.With("missing ws claim")
-	}
-	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: *c.WorkspaceID, ContactID: c.ContactID}, nil
 }
 
 func (t *Tracker) sign(claims jwt.Claims) (string, error) {
@@ -186,104 +144,6 @@ func (t *Tracker) DecodeClick(token string) (Message, string, error) {
 		return Message{}, "", errors.New("tracking: missing or invalid dest claim")
 	}
 	return Message{WorkspaceID: c.WorkspaceID, ID: c.MessageID}, c.Destination, nil
-}
-
-// unsubToken mints a signed scoped-unsubscribe token.
-func (t *Tracker) unsubToken(target linktarget.Unsubscribe) (string, error) {
-	return t.sign(&unsubClaims{
-		Channel:     string(target.Channel),
-		Source:      target.Source.String(),
-		Destination: target.Destination,
-		WorkspaceID: target.WorkspaceID,
-		ContactID:   target.ContactID,
-		BroadcastID: target.BroadcastID,
-		MessageID:   target.OutboundMessageID,
-	})
-}
-
-// ErrLinkInvalid is a link token that is malformed, signed with another key or missing a claim
-// its link needs: a mailed link that does not stand. A confirmation link past its TTL is one too,
-// and IsExpired tells it apart.
-var ErrLinkInvalid = validation.InvalidReference("tracking: invalid link token", i18n.ErrorsTrackingLinkInvalid)
-
-// ErrLinkExpired is a confirmation link past its TTL (KindGone): its person can ask for a new one
-// (ADR 0013). A broken or forged link stays ErrLinkInvalid.
-var ErrLinkExpired = validation.Gone("tracking: confirmation link expired", i18n.ErrorsTrackingLinkExpired)
-
-// DecodeUnsub validates a scoped-unsubscribe token and returns its target; a token that does
-// not stand is ErrLinkInvalid.
-func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
-	var c unsubClaims
-	if err := t.parse(token, &c); err != nil {
-		return linktarget.Unsubscribe{}, fmt.Errorf("%w: %w", ErrLinkInvalid, err)
-	}
-	// The claim keeps the source's text form, so a link mailed before the source was typed still
-	// opts out of its source.
-	source, err := validation.ParseSendingSource(c.Source)
-	if err != nil {
-		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing or invalid src claim")
-	}
-	if !channels.Channel(c.Channel).Valid() {
-		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing or unknown ch claim")
-	}
-	if c.WorkspaceID == 0 {
-		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing ws claim")
-	}
-	return linktarget.Unsubscribe{
-		Channel: channels.Channel(c.Channel), Source: source, Destination: c.Destination,
-		WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, BroadcastID: c.BroadcastID,
-		OutboundMessageID: c.MessageID,
-	}, nil
-}
-
-// confirmToken mints a signed, expiring confirmation token; exp is a real JWT
-// numeric date so DecodeConfirm can reject a stale link.
-func (t *Tracker) confirmToken(target linktarget.Confirmation) (string, error) {
-	return t.sign(&confirmClaims{
-		ExpiresAt:   jwt.NewNumericDate(t.now().Add(confirmTTL)),
-		Destination: target.Destination,
-		WorkspaceID: new(target.WorkspaceID),
-		ContactID:   target.ContactID,
-	})
-}
-
-// IsExpired reports whether err from DecodeConfirm means the link is past its TTL,
-// as opposed to malformed or signed with another key: an expired link can be
-// replaced by a new one, an invalid one is simply not ours.
-func IsExpired(err error) bool {
-	return errors.Is(err, jwt.ErrTokenExpired)
-}
-
-// DecodeConfirm validates a confirmation token and returns its target. It
-// rejects a token whose exp has passed (and requires exp to be present), so an
-// expired link cannot confirm: it is ErrLinkExpired, the endpoint's "request a new one". A token
-// that does not stand is ErrLinkInvalid.
-func (t *Tracker) DecodeConfirm(token string) (linktarget.Confirmation, error) {
-	var c confirmClaims
-	if err := t.parse(token, &c, jwt.WithExpirationRequired()); err != nil {
-		if IsExpired(err) {
-			return linktarget.Confirmation{}, fmt.Errorf("%w: %w", ErrLinkExpired, err)
-		}
-		return linktarget.Confirmation{}, fmt.Errorf("%w: %w", ErrLinkInvalid, err)
-	}
-	return c.target()
-}
-
-// DecodeConfirmLink is DecodeConfirm that also takes a link past its TTL: a validly signed token
-// names its Workspace, Destination and Contact whatever its age, so the page of an expired link is
-// in its Workspace's brand and offers a new one, a request the person makes (ADR 0013). expired
-// reports whether the link is past its TTL; an expired link confirms nothing (DecodeConfirm).
-func (t *Tracker) DecodeConfirmLink(token string) (target linktarget.Confirmation, expired bool, err error) {
-	target, err = t.DecodeConfirm(token)
-	if !IsExpired(err) {
-		return target, false, err
-	}
-	var c confirmClaims
-	if err := t.parse(token, &c, jwt.WithoutClaimsValidation()); err != nil {
-		return linktarget.Confirmation{}, false, fmt.Errorf("%w: %w", ErrLinkInvalid, err)
-	}
-	target, err = c.target()
-	return target, err == nil, err
 }
 
 // LinkIdentityParam is the query parameter a Link identity token travels in on the destination of a

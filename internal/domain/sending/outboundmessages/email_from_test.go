@@ -37,7 +37,7 @@ func withSenders(env *testhelper.TestEnv, ss senders) *outboundmessages.Module {
 		env.Bus,
 		testhelper.Module[*holds.Holds](env),
 		ss,
-		messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
+		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{},
 		outboundmessages.Config{},
 		time.Now,

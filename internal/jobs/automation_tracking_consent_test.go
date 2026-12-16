@@ -19,7 +19,7 @@ func sendAutomationEmail(t *testing.T, env *testhelper.TestEnv, runID int64, ema
 	t.Helper()
 	queueStep(t, env, runID)
 	fs := &fakeSender{}
-	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New("secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	env.RunQueuedSteps(t, stepperWith(env, mod))
 	require.Equal(t, []string{email}, fs.recipients())
 	return fs

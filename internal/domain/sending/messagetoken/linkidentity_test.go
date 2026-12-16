@@ -20,7 +20,7 @@ var recipient = messagetoken.LinkIdentity{WorkspaceID: 1, ContactID: 90071992547
 
 func TestALinkIdentityTokenNamesItsContactForSevenDaysFromTheSend(t *testing.T) {
 	now := time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
-	tr := messagetoken.New(forgeSecret, "https://app.test", func() time.Time { return now })
+	tr := messagetoken.New(testCipher(t), forgeSecret, "https://app.test", func() time.Time { return now })
 
 	fresh, err := tr.LinkIdentityToken(recipient, now.Add(-6*24*time.Hour))
 	require.NoError(t, err)
@@ -37,7 +37,7 @@ func TestALinkIdentityTokenNamesItsContactForSevenDaysFromTheSend(t *testing.T) 
 // An unsubscribe or a confirmation link names a Contact too, and the unsubscribe one never
 // expires: neither is read as a Link identity token (ADR 0160).
 func TestNoOtherLinkTokenOfTheContactIsALinkIdentityToken(t *testing.T) {
-	tr := newTracker()
+	tr := newTracker(t)
 	unsub, err := tr.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "a@b.com",
 		WorkspaceID: recipient.WorkspaceID, ContactID: recipient.ContactID,
@@ -73,7 +73,7 @@ func linkIdentityClaims(k string, v any) jwt.MapClaims {
 }
 
 func TestDecodeLinkIdentityRejectsMalformedClaims(t *testing.T) {
-	tr := newTracker()
+	tr := newTracker(t)
 	with := linkIdentityClaims
 
 	got, err := tr.DecodeLinkIdentity(signed(t, with("aud", "link-identity")))
@@ -93,6 +93,6 @@ func TestDecodeLinkIdentityRejectsMalformedClaims(t *testing.T) {
 			assert.Error(t, err)
 		})
 	}
-	_, err = messagetoken.New("other-secret", "https://app.test", time.Now).DecodeLinkIdentity(signed(t, with("aud", "link-identity")))
+	_, err = messagetoken.New(testCipher(t), "other-secret", "https://app.test", time.Now).DecodeLinkIdentity(signed(t, with("aud", "link-identity")))
 	assert.Error(t, err)
 }

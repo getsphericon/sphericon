@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-func tokenOf(t *testing.T, link, after string) string {
+func tokenOf(t testing.TB, link, after string) string {
 	t.Helper()
 	_, token, ok := strings.Cut(link, after)
 	require.True(t, ok, "%q lacks %q", link, after)
@@ -25,7 +25,7 @@ func tokenOf(t *testing.T, link, after string) string {
 // An inert token (ADR 0256) is read as inert, names its Workspace and, for a click, its signed
 // destination, and no message.
 func TestInertTokensSayTheyAreInert(t *testing.T) {
-	tr := newTracker()
+	tr := newTracker(t)
 
 	open, err := tr.ReadOpen(tokenOf(t, mustString(t)(tr.InertOpenURL(fixtures.AcmeID)), "/e/o/"))
 	require.NoError(t, err)
@@ -42,7 +42,7 @@ func TestInertTokensSayTheyAreInert(t *testing.T) {
 
 // A live token is read as live, so the same readers tell the two apart.
 func TestLiveTokensAreReadAsLive(t *testing.T) {
-	tr := newTracker()
+	tr := newTracker(t)
 	open, err := tr.Token(msg7)
 	require.NoError(t, err)
 	got, err := tr.ReadOpen(open)
@@ -66,7 +66,7 @@ func TestLiveTokensAreReadAsLive(t *testing.T) {
 // An inert token of one kind is refused where another kind is read, and where a live token is
 // required; a tampered one is refused.
 func TestInertTokensAreRefusedElsewhere(t *testing.T) {
-	tr := newTracker()
+	tr := newTracker(t)
 	open := tokenOf(t, mustString(t)(tr.InertOpenURL(fixtures.AcmeID)), "/e/o/")
 	click := tokenOf(t, mustString(t)(tr.InertClickURL(fixtures.AcmeID, "https://dest.test/x")), "/e/c/")
 	unsub := tokenOf(t, mustString(t)(tr.InertUnsubscribeURL(fixtures.AcmeID)), "/e/u/")
@@ -100,7 +100,7 @@ func TestInertTokensAreRefusedElsewhere(t *testing.T) {
 
 	_, err = tr.ReadClick(click + "x")
 	require.Error(t, err)
-	_, err = messagetoken.New("other", "https://app.test", time.Now).ReadClick(click)
+	_, err = messagetoken.New(testCipher(t), "other", "https://app.test", time.Now).ReadClick(click)
 	require.Error(t, err)
 }
 

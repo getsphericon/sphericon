@@ -127,7 +127,7 @@ func TestATokenThatDoesNotStandBindsNothing(t *testing.T) {
 	require.NoError(t, err)
 	globex, err := env.Tracker.LinkIdentityToken(messagetoken.LinkIdentity{WorkspaceID: fixtures.GlobexID, ContactID: fixtures.ContactGlobexReaderID}, time.Now())
 	require.NoError(t, err)
-	forged, err := messagetoken.New("another-secret", "https://app.test", time.Now).LinkIdentityToken(bob, time.Now())
+	forged, err := messagetoken.New(env.Cipher, "another-secret", "https://app.test", time.Now).LinkIdentityToken(bob, time.Now())
 	require.NoError(t, err)
 	unsubscribe, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactBobEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID,

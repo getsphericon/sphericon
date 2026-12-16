@@ -1,6 +1,7 @@
 package tracking_test
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -9,23 +10,30 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -116,6 +124,84 @@ func TestConfirmEndpoint(t *testing.T) {
 
 	// Exactly one marketing.confirmed event was published: one confirmation event, published once.
 	env.QueuedOne(t, systemevent.MarketingConfirmed, map[string]any{"email": *c.Email})
+}
+
+func TestDestinationRoutesRefuseAlteredWrongPurposeAndFormerSignedTokens(t *testing.T) {
+	env := testhelper.Setup(t)
+	cfg := testhelper.Module[*config.Config](env)
+	unsub := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactAliceEmail,
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
+	})
+	confirm := confirmPath(t, env.Tracker, linktarget.Confirmation{
+		Destination: fixtures.ContactAliceEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
+	})
+	unsubToken := strings.TrimPrefix(unsub, paths.UnsubscribeEndpoint.Link("").String())
+	confirmToken := strings.TrimPrefix(confirm, paths.ConfirmEndpoint.Link("").String())
+	legacyUnsub, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"ch": "email", "src": "broadcasts", "dest": fixtures.ContactAliceEmail,
+		"ws": testhelper.ID(fixtures.AcmeID), "cid": testhelper.ID(fixtures.ContactAliceID),
+	}).SignedString([]byte(cfg.JWTSecret))
+	require.NoError(t, err)
+	legacyConfirm, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"dest": fixtures.ContactAliceEmail, "ws": testhelper.ID(fixtures.AcmeID),
+		"cid": testhelper.ID(fixtures.ContactAliceID), "exp": time.Now().Add(time.Hour).Unix(),
+	}).SignedString([]byte(cfg.JWTSecret))
+	require.NoError(t, err)
+
+	cases := map[string]struct{ unsub, confirm string }{
+		"altered":       {alteredToken(t, unsubToken), alteredToken(t, confirmToken)},
+		"wrong purpose": {confirmToken, unsubToken},
+		"former signed": {legacyUnsub, legacyConfirm},
+	}
+	for name, tokens := range cases {
+		t.Run(name, func(t *testing.T) {
+			optOut := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.UnsubscribeEndpoint.Link(tokens.unsub).String(), nil)
+			resp := env.Serve(optOut)
+			assert.Equal(t, http.StatusBadRequest, resp.Code)
+
+			landing := httptest.NewRequestWithContext(t.Context(), http.MethodGet, paths.ConfirmEndpoint.Link(tokens.confirm).String(), nil)
+			resp = env.Serve(landing)
+			assert.Equal(t, http.StatusSeeOther, resp.Code)
+			assert.Equal(t, pagelinks.Confirm().On(cfg.AppURL), resp.Header().Get("Location"))
+
+			anon := env.SiteAnonymous(t)
+			err := anon.SitePublicConfirmationsPerform(t.Context(), siteapi.SitePublicConfirmationsPerformParams{Token: tokens.confirm})
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest, "the confirmation operation refuses the link")
+		})
+	}
+}
+
+func alteredToken(t *testing.T, token string) string {
+	t.Helper()
+	raw, err := base64.RawURLEncoding.DecodeString(token)
+	require.NoError(t, err)
+	raw[len(raw)-1] ^= 1
+	return base64.RawURLEncoding.EncodeToString(raw)
+}
+
+func TestOneClickUnsubscribeStillRecordsTheDestinationAfterErasure(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactErasableEmail,
+		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID,
+		OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID,
+	})
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
+	// test writes: erasing the Contact between minting the link and following it is the behavior under test.
+	err := client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactErasableID)})
+	require.NoError(t, err)
+
+	req := httptest.NewRequestWithContext(ctx, http.MethodPost, path, strings.NewReader("List-Unsubscribe=One-Click"))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	resp := env.Serve(req)
+	require.Equal(t, http.StatusNoContent, resp.Code)
+	row, err := env.DB.Scoped(fixtures.InitechID).Unsubscribe().Query().Where(
+		unsubscribe.Destination(fixtures.ContactErasableEmail), unsubscribes.FromSource(sendingsource.Broadcasts()),
+	).Only(ctx)
+	require.NoError(t, err)
+	assert.Nil(t, row.ContactID)
 }
 
 // The deliberate "unsubscribe from everything" invalidates a confirmation (ADR

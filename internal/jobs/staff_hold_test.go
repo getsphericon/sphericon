@@ -21,7 +21,7 @@ import (
 // heldMod is an Outbound module whose send gate reads Staff holds on the test clock, as the
 // running application's does.
 func heldMod(env *testhelper.TestEnv, clock *testhelper.Clock, resolver outboundmessages.Senders) *outboundmessages.Module {
-	return outboundmessages.New(env.Bus, holds.New(env.Unscoped, func() bool { return true }, 0, clock.Now), resolver, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	return outboundmessages.New(env.Bus, holds.New(env.Unscoped, func() bool { return true }, 0, clock.Now), resolver, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 }
 
 // holdWindow is a moment inside the window of the fixture Staff holds, when Acme and Dispatch are frozen.

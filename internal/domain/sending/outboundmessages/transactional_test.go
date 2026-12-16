@@ -122,7 +122,7 @@ func TestSendTransactionalOfAnOperationWhoseClaimIsLiveIsInUse(t *testing.T) {
 	var retryErr error
 	s := &reentrantSender{EmailSender: env.CustomerMail}
 	s.onSend = func() { _, retryErr = m.SendTransactional(ctx, acme, req) }
-	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 
 	_, err := m.SendTransactional(ctx, acme, req)
 

@@ -90,7 +90,7 @@ func DeletionStateOf(ws *ent.Workspace) DeletionState {
 }
 
 // Erasures reads whether a Workspace is erased, the one rule of a write on its behalf that arrives
-// late (a signed unsubscribe or confirmation link followed long after, workspaces.Module.LinkScope):
+// late (a sealed unsubscribe or confirmation link followed long after, workspaces.Module.LinkScope):
 // an erased Workspace's row is a tombstone with nothing to record into or show, while one in its
 // deletion window still records (a restore brings it back with what was recorded).
 type Erasures struct{}

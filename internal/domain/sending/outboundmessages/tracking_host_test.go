@@ -43,7 +43,7 @@ func sendFrom(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module,
 }
 
 func tracked(env *testhelper.TestEnv, mods outboundmessages.Modules) *outboundmessages.Module {
-	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail}, messagetoken.New("test-secret", "http://local", time.Now), mods, outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), mods, outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 }
 
 // trackingDomains is the send's modules over the Instance's Tracking domains, which the test

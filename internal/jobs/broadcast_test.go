@@ -507,7 +507,7 @@ func TestSendBroadcastHoldsWithoutProvider(t *testing.T) {
 // newMod builds the Outbound send module over a test resolver on the Instance clock, with a real
 // tracker so marketing sends carry their unsubscribe footer and header.
 func newMod(env *testhelper.TestEnv, resolver outboundmessages.Senders) *outboundmessages.Module {
-	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolver, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, testhelper.Module[app.Clock](env))
+	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolver, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, testhelper.Module[app.Clock](env))
 }
 
 // A Send delivered by the real workers runs the production sequence: the module plans, paces and settles

@@ -114,7 +114,7 @@ func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.U
 	if target.Destination == "" || target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
 		return nil
 	}
-	// The Workspace comes from the signed unsubscribe token (no membership or api
+	// The Workspace comes from the sealed unsubscribe token (no membership or api
 	// token here), so this is a scope source outside the site/external/job list.
 	return u.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, pub events.Publisher) error {
 		erased, err := workspaces.NewErasures().Erased(ctx, sc)

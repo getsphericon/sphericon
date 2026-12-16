@@ -1,27 +1,29 @@
 package testhelper
 
 import (
+	"strings"
 	"testing"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// ExpiredConfirmToken is a confirmation token for target, signed like the
-// Tracker's but already past its exp: the state a link reaches after its TTL.
-// Mint live tokens with env.Tracker; this exists only for the expiry path.
+// ExpiredConfirmToken is a confirmation token for target minted eight days before the Instance's
+// clock, beyond the link's seven-day lifetime.
 func (env *TestEnv) ExpiredConfirmToken(t *testing.T, target linktarget.Confirmation) string {
 	t.Helper()
-	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"dest": target.Destination,
-		"ws":   ID(target.WorkspaceID),
-		"cid":  ID(target.ContactID),
-		"exp":  time.Now().Add(-time.Hour).Unix(),
-	}).SignedString([]byte(Module[*config.Config](env).JWTSecret))
+	cfg := Module[*config.Config](env)
+	now := Module[app.Clock](env)().Add(-8 * 24 * time.Hour)
+	tracker := messagetoken.New(env.Cipher, cfg.JWTSecret, cfg.AppURL, func() time.Time { return now })
+	link, err := tracker.ConfirmURL(target)
 	require.NoError(t, err)
-	return signed
+	token, ok := strings.CutPrefix(link, paths.ConfirmEndpoint.Link("").On(cfg.AppURL))
+	require.True(t, ok, "%q is not a confirmation link", link)
+	return token
 }

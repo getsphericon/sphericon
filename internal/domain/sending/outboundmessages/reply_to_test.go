@@ -176,7 +176,7 @@ func TestTestSendThroughTheSystemSenderCarriesItsOwnReplyToNotADomains(t *testin
 			env := testhelper.Setup(t)
 			m := outboundmessages.New(
 				env.Bus, testhelper.Module[*holds.Holds](env), senders{err: messaging.ErrNoProvider},
-				messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
+				messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 				outboundmessages.Deps{System: c.system(env)}, outboundmessages.Config{}, time.Now,
 			)
 

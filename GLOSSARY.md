@@ -1444,11 +1444,10 @@ on a click, and never subscribes on its own.
 _Avoid_: Service worker (the browser's mechanism the site's file is one of), sw.js, push SDK
 
 **Message token**:
-The signed token the open pixel, the click links and the unsubscribe link of an email carry, naming
-the **Outbound message** (ADR 0053). Following it records the open or the click, or reaches the
-unsubscribe page; it shows no address and needs no row of its own: the claims of one that names a
-Destination (the unsubscribe, confirmation and **Preference page** links) are sealed, not only signed. Telegram and SMS links use a
-**Short tracked link** instead.
+The token an email’s open pixel or click link carries names the **Outbound message** (ADR 0053)
+and is signed. An unsubscribe, confirmation or **Preference page** link names a Destination and
+seals its claims under the Instance’s Tink keyset (ADR 0279). These tokens need no row of their
+own. Telegram and SMS use a **Short tracked link** for clicks.
 _Avoid_: Tracking token, tracking pixel id
 
 **Link click**:

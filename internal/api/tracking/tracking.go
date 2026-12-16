@@ -21,7 +21,7 @@
 //
 // Tracking never refuses a recipient (ADR 0025): over the per-IP tracking guard an open still
 // returns the pixel and a click still redirects, only the recording is skipped. Unsubscribe is not
-// rate limited at all; its signed token protects it.
+// rate limited at all. Its token must authenticate.
 //
 // An open or a click is recorded by the Outbound message's engagement (ADR 0053): opens always
 // return the pixel, even on a bad token, so the image never leaks whether a token is valid. On a
@@ -61,7 +61,7 @@ type Deps struct {
 	// Tracker decodes the unsubscribe and confirmation tokens and builds their links.
 	Tracker     *messagetoken.Tracker
 	Unsubscribe *unsubscriberecording.UseCase
-	// Workspaces builds the scope a signed unsubscribe link names.
+	// Workspaces builds the scope a sealed unsubscribe link names.
 	Workspaces *workspaces.Module
 	// Limiter is the per-IP tracking guard (ADR 0025).
 	Limiter *ratelimit.Limiter

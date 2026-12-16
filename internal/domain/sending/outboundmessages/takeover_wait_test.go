@@ -41,7 +41,7 @@ func TestAClaimTakenOverKeepsTheWaitOfTheAttemptThatTookIt(t *testing.T) {
 			SetLeaseEndsAt(time.Now().Add(-time.Hour)).ClearHandedOverAt().ExecX(ctx)
 		taken, takenErr = m.Send(ctx, acme(env), retry)
 	}
-	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	first := automationEmailTo(t, env, fixtures.ContactAliceID, stepID, outboundmessages.Waited{})
 
 	_, err := m.Send(t.Context(), acme(env), first)
