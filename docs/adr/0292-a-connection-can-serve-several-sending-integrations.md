@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2926]
 terms: [Sending integration, Managed Connection]
 ---
 
