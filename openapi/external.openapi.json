@@ -17377,6 +17377,45 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
+      "AutomationExitMatcher": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "The Event action (e.g. \"plan_downgraded\", \"contact.tagged\"). Any customer action; of the\nemail events only opened, clicked and unsubscribed."
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter",
+            "description": "The tests of the Event's own properties it must pass; absent, every Event of the action\nmatches. The `tag` of contact.tagged and contact.untagged and the `key` of\ncontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On\na message's sent, delivery and engagement Events it may name the Broadcast or Automation that\nsent the message (`sentBy`)."
+          },
+          "coversAutomationEmail": {
+            "type": "boolean",
+            "description": "For `email.unsubscribed`, require the source actually opted out of to be this Automation,\nits Topic, or all marketing email. The message that prompted the opt-out does not determine\nwhich source the Contact left. Omitted or false matches by action and filter alone."
+          }
+        },
+        "description": "An Event matcher that exits an Automation Enrollment."
+      },
+      "AutomationExitMatcherInput": {
+        "type": "object",
+        "required": ["action"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "The Event action (e.g. \"plan_downgraded\", \"contact.tagged\"). Any customer action; of the\nemail events only opened, clicked and unsubscribed."
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilterInput",
+            "description": "The tests of the Event's own properties it must pass; omitted, every Event of the action\nmatches. The `tag` of contact.tagged and contact.untagged and the `key` of\ncontact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On\na message's sent, delivery and engagement Events it may name the Broadcast or Automation that\nsent the message (`sentBy`)."
+          },
+          "coversAutomationEmail": {
+            "type": "boolean",
+            "description": "For `email.unsubscribed`, require the source actually opted out of to cover this Automation's\nmarketing email. Use true to match this Automation, its Topic, or all marketing email."
+          }
+        },
+        "description": "An Automation exit matcher as a request writes it.",
+        "additionalProperties": false
+      },
       "AutomationExitedWebhookEvent": {
         "type": "object",
         "required": ["id", "type", "occurredAt", "workspaceId", "subject", "contactId", "data"],
@@ -18790,7 +18829,7 @@
           "exitEvents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EventMatcher"
+              "$ref": "#/components/schemas/AutomationExitMatcher"
             },
             "description": "The Event matchers that end an active enrollment early, as exited. Only an Event that\noccurred once the enrollment began counts; machine opens and clicks never do."
           },
@@ -24055,7 +24094,7 @@
           "exitEvents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EventMatcherInput"
+              "$ref": "#/components/schemas/AutomationExitMatcherInput"
             },
             "description": "The Event matchers that end an active enrollment early. They may share an action with the\ntrigger, with each other and with the goal."
           },
@@ -39983,7 +40022,7 @@
           "exitEvents": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/EventMatcherInput"
+              "$ref": "#/components/schemas/AutomationExitMatcherInput"
             },
             "description": "The Event matchers that end an active enrollment early; replaces the list, omitted keeps it"
           },

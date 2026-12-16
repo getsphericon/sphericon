@@ -61,13 +61,13 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the exitEvents property value. The Event matchers that end an active enrollment early, as exited. Only an Event thatoccurred once the enrollment began counts; machine opens and clicks never do.
-     * @return array<EventMatcher>|null
+     * @return array<AutomationExitMatcher>|null
     */
     public function getExitEvents(): ?array {
         $val = $this->getBackingStore()->get('exitEvents');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, EventMatcher::class);
-            /** @var array<EventMatcher>|null $val */
+            TypeUtils::validateCollectionValues($val, AutomationExitMatcher::class);
+            /** @var array<AutomationExitMatcher>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'exitEvents'");
@@ -80,7 +80,7 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([EventMatcher::class, 'createFromDiscriminatorValue'])),
+            'exitEvents' => fn(ParseNode $n) => $o->setExitEvents($n->getCollectionOfObjectValues([AutomationExitMatcher::class, 'createFromDiscriminatorValue'])),
             'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcher::class, 'createFromDiscriminatorValue'])),
             'number' => fn(ParseNode $n) => $o->setNumber($n->getIntegerValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPath::class, 'createFromDiscriminatorValue'])),
@@ -183,7 +183,7 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the exitEvents property value. The Event matchers that end an active enrollment early, as exited. Only an Event thatoccurred once the enrollment began counts; machine opens and clicks never do.
-     * @param array<EventMatcher>|null $value Value to set for the exitEvents property.
+     * @param array<AutomationExitMatcher>|null $value Value to set for the exitEvents property.
     */
     public function setExitEvents(?array $value): void {
         $this->getBackingStore()->set('exitEvents', $value);

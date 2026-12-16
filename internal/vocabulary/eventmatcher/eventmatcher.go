@@ -10,4 +10,6 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 type Matcher struct {
 	Action string                     `json:"action"`
 	Filter *conditiontree.EventFilter `json:"filter,omitempty"`
+	// CoversAutomationEmail limits an email.unsubscribed exit to opt-outs covering its Automation.
+	CoversAutomationEmail bool `json:"coversAutomationEmail,omitempty"`
 }

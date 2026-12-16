@@ -1218,16 +1218,17 @@ func eventMatcherIn(m siteapi.EventMatcherInput) (eventmatcher.Matcher, error) {
 }
 
 // automationExitsIn is the exit events a write gives; nil when it gives none.
-func automationExitsIn(exits []siteapi.EventMatcherInput) ([]eventmatcher.Matcher, error) {
+func automationExitsIn(exits []siteapi.AutomationExitMatcherInput) ([]eventmatcher.Matcher, error) {
 	if exits == nil {
 		return nil, nil
 	}
 	out := make([]eventmatcher.Matcher, len(exits))
 	for i, e := range exits {
-		m, err := eventMatcherIn(e)
+		m, err := eventMatcherIn(siteapi.EventMatcherInput{Action: e.Action, Filter: e.Filter})
 		if err != nil {
 			return nil, err
 		}
+		m.CoversAutomationEmail = e.CoversAutomationEmail.Or(false)
 		out[i] = m
 	}
 	return out, nil
@@ -1235,7 +1236,7 @@ func automationExitsIn(exits []siteapi.EventMatcherInput) ([]eventmatcher.Matche
 
 // automationExitsPtrIn is the exit events an update replaces: an omitted list (nil) keeps the
 // stored ones, an empty list removes them.
-func automationExitsPtrIn(exits []siteapi.EventMatcherInput) (*[]eventmatcher.Matcher, error) {
+func automationExitsPtrIn(exits []siteapi.AutomationExitMatcherInput) (*[]eventmatcher.Matcher, error) {
 	out, err := automationExitsIn(exits)
 	if err != nil || out == nil {
 		return nil, err

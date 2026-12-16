@@ -10358,6 +10358,24 @@ export const zEnrollmentResource = z.object({
 });
 
 /**
+ * An Event matcher that exits an Automation Enrollment.
+ */
+export const zAutomationExitMatcher = z.object({
+  action: z.string(),
+  filter: z.lazy((): any => zEventFilter).exactOptional(),
+  coversAutomationEmail: z.boolean().exactOptional()
+});
+
+/**
+ * An Automation exit matcher as a request writes it.
+ */
+export const zAutomationExitMatcherInput = z.strictObject({
+  action: z.string(),
+  filter: z.lazy((): any => zEventFilterInput).exactOptional(),
+  coversAutomationEmail: z.boolean().exactOptional()
+});
+
+/**
  * A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
  */
 export const zAutomationPath = z.object({
@@ -10511,7 +10529,7 @@ export const zAutomationTriggerInput = z.union([
 export const zAutomationVersion = z.object({
   number: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   trigger: zAutomationTrigger,
-  exitEvents: z.array(z.lazy((): any => zEventMatcher)),
+  exitEvents: z.array(zAutomationExitMatcher),
   goalEvent: z.lazy((): any => zEventMatcher).nullable(),
   steps: zAutomationPath,
   structuralWarnings: z.array(zAutomationStructuralWarning).exactOptional()
@@ -10722,7 +10740,7 @@ export const zCreateAutomationInput = z.strictObject({
   name: zName,
   topicId: zEntityId.nullable().exactOptional(),
   trigger: zAutomationTriggerInput,
-  exitEvents: z.array(z.lazy((): any => zEventMatcherInput)).exactOptional(),
+  exitEvents: z.array(zAutomationExitMatcherInput).exactOptional(),
   goalEvent: z.lazy((): any => zEventMatcherInput).nullable().exactOptional(),
   steps: zAutomationPathInput.exactOptional()
 });
@@ -11548,7 +11566,7 @@ export const zSiteUpdateAutomationInput = z.strictObject({
   name: zName.exactOptional(),
   topicId: zEntityId.nullable().exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
-  exitEvents: z.array(zEventMatcherInput).exactOptional(),
+  exitEvents: z.array(zAutomationExitMatcherInput).exactOptional(),
   goalEvent: zEventMatcherInput.nullable().exactOptional(),
   steps: zAutomationPathInput.exactOptional(),
   id: z.unknown().exactOptional(),
@@ -11755,7 +11773,7 @@ export const zUpdateAutomationInput = z.object({
   name: zName.exactOptional(),
   topicId: zEntityId.nullable().exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
-  exitEvents: z.array(zEventMatcherInput).exactOptional(),
+  exitEvents: z.array(zAutomationExitMatcherInput).exactOptional(),
   goalEvent: zEventMatcherInput.nullable().exactOptional(),
   steps: zAutomationPathInput.exactOptional()
 });

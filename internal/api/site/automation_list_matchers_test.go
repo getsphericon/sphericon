@@ -24,7 +24,7 @@ func TestSiteAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.T) {
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Purchase matchers", Trigger: testhelper.SiteTrigger("order.placed"),
-		ExitEvents: []siteapi.EventMatcherInput{testhelper.SiteMatcher("order.cancelled", filter)},
+		ExitEvents: []siteapi.AutomationExitMatcherInput{testhelper.SiteExitMatcher("order.cancelled", filter)},
 		GoalEvent:  siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher("order.paid", filter)),
 		Steps:      testhelper.SitePathEdit(testhelper.SiteWaitForEvent(t, wait)),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})

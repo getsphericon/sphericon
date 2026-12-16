@@ -1311,6 +1311,55 @@ export type AutomationEnrolledWebhookEvent = {
 };
 
 /**
+ * An Event matcher that exits an Automation Enrollment.
+ */
+export type AutomationExitMatcher = {
+  /**
+   * The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
+   * email events only opened, clicked and unsubscribed.
+   */
+  action: string;
+  /**
+   * The tests of the Event's own properties it must pass; absent, every Event of the action
+   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
+   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
+   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * sent the message (`sentBy`).
+   */
+  filter?: EventFilter;
+  /**
+   * For `email.unsubscribed`, require the source actually opted out of to be this Automation,
+   * its Topic, or all marketing email. The message that prompted the opt-out does not determine
+   * which source the Contact left. Omitted or false matches by action and filter alone.
+   */
+  coversAutomationEmail?: boolean;
+};
+
+/**
+ * An Automation exit matcher as a request writes it.
+ */
+export type AutomationExitMatcherInput = {
+  /**
+   * The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the
+   * email events only opened, clicked and unsubscribed.
+   */
+  action: string;
+  /**
+   * The tests of the Event's own properties it must pass; omitted, every Event of the action
+   * matches. The `tag` of contact.tagged and contact.untagged and the `key` of
+   * contact.field_changed, tested by eq or neq, must name a Tag or Custom field of the Workspace. On
+   * a message's sent, delivery and engagement Events it may name the Broadcast or Automation that
+   * sent the message (`sentBy`).
+   */
+  filter?: EventFilterInput;
+  /**
+   * For `email.unsubscribed`, require the source actually opted out of to cover this Automation's
+   * marketing email. Use true to match this Automation, its Topic, or all marketing email.
+   */
+  coversAutomationEmail?: boolean;
+};
+
+/**
  * One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`.
  */
 export type AutomationExitedWebhookEvent = {
@@ -2217,7 +2266,7 @@ export type AutomationVersion = {
    * The Event matchers that end an active enrollment early, as exited. Only an Event that
    * occurred once the enrollment began counts; machine opens and clicks never do.
    */
-  exitEvents: Array<EventMatcher>;
+  exitEvents: Array<AutomationExitMatcher>;
   /**
    * The Event matcher that ends an active enrollment as goal_reached; an Event that matches it and
    * an exit reaches the goal. Null when there is none.
@@ -5148,7 +5197,7 @@ export type CreateAutomationInput = {
    * The Event matchers that end an active enrollment early. They may share an action with the
    * trigger, with each other and with the goal.
    */
-  exitEvents?: Array<EventMatcherInput>;
+  exitEvents?: Array<AutomationExitMatcherInput>;
   /**
    * The Event matcher that ends an active enrollment as goal_reached; it may share an action with
    * the trigger and the exits. Null or omitted is none.
@@ -15365,7 +15414,7 @@ export type UpdateAutomationInput = {
   /**
    * The Event matchers that end an active enrollment early; replaces the list, omitted keeps it
    */
-  exitEvents?: Array<EventMatcherInput>;
+  exitEvents?: Array<AutomationExitMatcherInput>;
   /**
    * The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted
    * keeps it

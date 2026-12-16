@@ -33,7 +33,7 @@ func TestSiteAutomationExitAndGoalEventsWriteTheDraft(t *testing.T) {
 	paid := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("paid"))
 
 	edited, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		ExitEvents: []siteapi.EventMatcherInput{testhelper.SiteMatcher("payment_failed"), testhelper.SiteMatcher("order.closed", cancelled)},
+		ExitEvents: []siteapi.AutomationExitMatcherInput{testhelper.SiteExitMatcher("payment_failed"), testhelper.SiteExitMatcher("order.closed", cancelled)},
 		GoalEvent:  siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher("order.closed", paid)),
 	}, params)
 	require.NoError(t, err)
@@ -114,4 +114,32 @@ func TestSiteEndingRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{unknownProperty}, testhelper.FieldDetails(refused.Errors)["/exitEvents/0/kind"])
+}
+
+func TestSiteScopedUnsubscribeExitRoundTrips(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	const exit = `[{"action":"email.unsubscribed","coversAutomationEmail":true}]`
+
+	// test writes: the API stores the scoped exit on the authored draft.
+	created, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
+		Name: "Scoped exit", Trigger: testhelper.SiteTrigger("order.placed"),
+		ExitEvents: []siteapi.AutomationExitMatcherInput{
+			{Action: systemevent.EmailUnsubscribed, CoversAutomationEmail: siteapi.NewOptBool(true)},
+		},
+		Steps: testhelper.SitePathEdit(siteapi.EndStepInput{}),
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	require.False(t, created.Draft.Null)
+	draftExits := testhelper.JSONOfEach(t, created.Draft.Value.ExitEvents)
+	assert.JSONEq(t, exit, draftExits)
+
+	// test writes: publishing carries the scoped exit into the live version.
+	published, err := c.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: created.Revision},
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, ID: created.ID})
+	require.NoError(t, err)
+	require.False(t, published.Live.Null)
+	liveExits := testhelper.JSONOfEach(t, published.Live.Value.ExitEvents)
+	assert.JSONEq(t, exit, liveExits)
 }

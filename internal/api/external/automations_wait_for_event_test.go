@@ -45,7 +45,7 @@ func purchaseWait(id, name string) string {
 
 // saveWaitForEvent creates an Automation whose root path holds the Wait for events written as
 // docs, then a wait, ended by the exits given.
-func saveWaitForEvent(t *testing.T, c *externalapi.Client, exits []externalapi.EventMatcherInput, docs ...string) (*externalapi.AutomationResource, error) {
+func saveWaitForEvent(t *testing.T, c *externalapi.Client, exits []externalapi.AutomationExitMatcherInput, docs ...string) (*externalapi.AutomationResource, error) {
 	t.Helper()
 	steps := make([]any, 0, len(docs)+1)
 	for _, doc := range docs {
@@ -116,11 +116,11 @@ func TestExternalAutomationRefusesAWaitForAnEventAnUnfilteredExitEndsOn(t *testi
 	require.NoError(t, paid.UnmarshalJSON([]byte(`{"kind":"group","combinator":"and","entries":[`+
 		`{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"paid"}}]}`)))
 
-	_, unfiltered := saveWaitForEvent(t, c, []externalapi.EventMatcherInput{testhelper.ExternalMatcher("order.created")}, purchaseWait(waitForEventID, "purchase"))
-	filtered, err := saveWaitForEvent(t, c, []externalapi.EventMatcherInput{testhelper.ExternalMatcher("order.created", paid)}, purchaseWait(waitForEventID, "purchase"))
+	_, unfiltered := saveWaitForEvent(t, c, []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("order.created")}, purchaseWait(waitForEventID, "purchase"))
+	filtered, err := saveWaitForEvent(t, c, []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("order.created", paid)}, purchaseWait(waitForEventID, "purchase"))
 	require.NoError(t, err)
 	_, exitAdded := c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
-		ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("call.booked")},
+		ExitEvents: []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("call.booked")},
 	}, externalapi.AutomationsUpdateParams{ID: filtered.ID, IfMatch: testhelper.ETag(int64(filtered.Revision))})
 
 	detail := refusedNaming(t, unfiltered, waitForEventID, "wait_for_event")

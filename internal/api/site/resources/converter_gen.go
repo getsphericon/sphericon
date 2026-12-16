@@ -1079,11 +1079,11 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 			return siteapiAutomationVersion, err
 		}
 		siteapiAutomationVersion.Trigger = siteapiAutomationTrigger
-		siteapiEventMatcherList, err := automationExits(source)
+		siteapiAutomationExitMatcherList, err := automationExits(source)
 		if err != nil {
 			return siteapiAutomationVersion, err
 		}
-		siteapiAutomationVersion.ExitEvents = siteapiEventMatcherList
+		siteapiAutomationVersion.ExitEvents = siteapiAutomationExitMatcherList
 		siteapiNilEventMatcher, err := automationGoal((*source).Goal)
 		if err != nil {
 			return siteapiAutomationVersion, err

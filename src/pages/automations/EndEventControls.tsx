@@ -3,6 +3,7 @@ import {
   Autocomplete,
   Box,
   Button,
+  Checkbox,
   Fieldset,
   Group,
   Input,
@@ -17,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import type { Refusal } from '../../forms/refusals.ts'
+import { SystemEventAction } from '../../generated/site/types.gen.ts'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
 import type { EndingDraft } from './definition.ts'
 import { EventFilterField } from './EventFilterField.tsx'
@@ -34,6 +36,7 @@ function EndingEditor({
   onRemove,
   actionError,
   filterErrors,
+  canScopeEmailOptOut,
 }: {
   // The event's name to assistive technology ("Exit event 2"): a list holds several alike.
   label: string
@@ -44,6 +47,7 @@ function EndingEditor({
   actionError?: string | undefined
   // What is wrong with its filter, each at its path below the filter.
   filterErrors: readonly Refusal[]
+  canScopeEmailOptOut?: boolean | undefined
 }) {
   const { t } = useTranslation()
   const actionFilter = useEventActionFilter()
@@ -60,7 +64,15 @@ function EndingEditor({
             filter={actionFilter}
             value={draft.action}
             error={actionError}
-            onChange={(action) => onChange({ ...draft, action: action.trim() })}
+            onChange={(action) =>
+              onChange({
+                ...draft,
+                action: action.trim(),
+                coversAutomationEmail:
+                  action.trim() === SystemEventAction.EMAIL_UNSUBSCRIBED &&
+                  draft.coversAutomationEmail === true,
+              })
+            }
             inputContainer={(input) => (
               <Group gap="xs" wrap="nowrap">
                 <Box flex={1}>{input}</Box>
@@ -75,6 +87,16 @@ function EndingEditor({
               </Group>
             )}
           />
+          {canScopeEmailOptOut && draft.action === SystemEventAction.EMAIL_UNSUBSCRIBED ? (
+            <Checkbox
+              label={t(($) => $.automations.exitCoversAutomationEmail)}
+              description={t(($) => $.automations.exitCoversAutomationEmailHint)}
+              checked={draft.coversAutomationEmail === true}
+              onChange={(event) =>
+                onChange({ ...draft, coversAutomationEmail: event.currentTarget.checked })
+              }
+            />
+          ) : null}
           <Input.Wrapper withBlockChildren label={t(($) => $.automations.triggerFilterLabel)}>
             <EventFilterField
               label={t(($) => $.automations.triggerFilterLabel)}
@@ -103,6 +125,7 @@ export function MatcherListControl({
   filterErrorsOf,
   value: drafts,
   onChange: write,
+  canScopeEmailOptOut,
 }: {
   label: string
   // An event's name by its place in the list, counted from 1.
@@ -116,6 +139,7 @@ export function MatcherListControl({
   filterErrorsOf: (draft: EndingDraft, at: number) => readonly Refusal[]
   value: EndingDraft[]
   onChange: (drafts: EndingDraft[]) => void
+  canScopeEmailOptOut?: boolean
 }) {
   // Each row keeps its key while the panel is open, so removing one never hands its builder to
   // the next.
@@ -129,6 +153,7 @@ export function MatcherListControl({
             key={keys[i] ?? i}
             label={itemLabel(i + 1)}
             draft={draft}
+            canScopeEmailOptOut={canScopeEmailOptOut}
             actionError={actionErrorOf?.(i)}
             filterErrors={filterErrorsOf(draft, i)}
             onChange={(next) => write(drafts.map((d, j) => (j === i ? next : d)))}
@@ -170,6 +195,7 @@ export function ExitEventsControl({
       itemLabel={(number) => t(($) => $.automations.exitEventNumbered, { number })}
       description={t(($) => $.automations.exitEventsHint)}
       addLabel={t(($) => $.automations.exitEventAdd)}
+      canScopeEmailOptOut
       actionErrorOf={(at) => errorOf(`exitEvents[${at}].action`)}
       filterErrorsOf={(draft, at) => filterErrorsOf(draft, `exitEvents[${at}].filter`)}
       value={value}

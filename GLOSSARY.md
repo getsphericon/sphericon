@@ -1059,6 +1059,8 @@ and loaded history never count. One handled before the Enrollment was made ends 
 by the first such Event since the trigger; one handled while it is being made waits for it.
 The Enrollment's own triggering Event never ends it, so they may share the Trigger's action; the
 goal and an exit event may share one too, and an Event matching both reaches the goal.
+An `email.unsubscribed` exit can require that the Contact left this Automation, its Topic or all
+marketing email. It matches the **Sending source** the Contact left.
 _Avoid_: Stop condition, exit criteria, conversion
 
 **Event matcher**:

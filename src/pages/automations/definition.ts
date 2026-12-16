@@ -18,6 +18,7 @@ import type {
   DateRecurrence,
   EmailBlock,
   EntryPolicy,
+  AutomationExitMatcherInput,
   EventMatcher,
   EventMatcherInput,
   IntegrationChannel,
@@ -254,7 +255,9 @@ export type EventFilterDraft = z.input<typeof zEventFilterInput>
 
 // An Event matcher as a panel holds it (ADR 0133): an exit or goal event of the Trigger node, or one a
 // Wait for event awaits. Its action, and its filter as the builder leaves it.
-export type EndingDraft = Pick<EventMatcherInput, 'action'> & { filter: EventFilterDraft }
+export type EndingDraft = Pick<AutomationExitMatcherInput, 'action' | 'coversAutomationEmail'> & {
+  filter: EventFilterDraft
+}
 
 // The Trigger as its panel edits it, by kind: an Event matcher that enrolls a Contact (ADR 0133),
 // with its Entry policy and cooldown in hours (ADR 0127, null while blank, the server's default)
@@ -512,7 +515,10 @@ function waitUntilMomentOf(draft: StepDrafts['wait_until']): WaitUntilMomentInpu
 function triggerDraftOf(version: AutomationVersion): TriggerDraft {
   const { trigger } = version
   const endings = {
-    exits: version.exitEvents.map((exit) => endingDraft(exit)),
+    exits: version.exitEvents.map((exit) => ({
+      ...endingDraft(exit),
+      ...(exit.coversAutomationEmail ? { coversAutomationEmail: true } : {}),
+    })),
     goal: version.goalEvent === null ? null : endingDraft(version.goalEvent),
   }
   if (trigger.kind === 'date') {
@@ -960,7 +966,7 @@ type Sendable<Input, Draft> = { sends: Input } | { holds: Draft }
 export interface FlowDefinition {
   trigger: Sendable<AutomationTriggerInput, TriggerDraft>
   filterIncomplete: boolean
-  exitEvents: EventMatcherInput[]
+  exitEvents: AutomationExitMatcherInput[]
   goalEvent: EventMatcherInput | null
   steps: Sendable<AutomationPathInput, FlowPath>
 }
@@ -969,7 +975,15 @@ export interface FlowDefinition {
 // holds of a part it cannot send yet.
 export function definitionOf(flow: Flow): FlowDefinition {
   const { trigger, incomplete } = triggerOf(flow.trigger)
-  const exits = flow.trigger.exits.flatMap((draft) => endingRead(draft))
+  const exits = flow.trigger.exits.flatMap((draft) =>
+    endingRead(draft).map((result) => ({
+      ...result,
+      matcher: {
+        ...result.matcher,
+        ...(draft.coversAutomationEmail ? { coversAutomationEmail: true } : {}),
+      },
+    })),
+  )
   const [goal] = endingRead(flow.trigger.goal)
   const steps = pathInputOf(flow)
   return {

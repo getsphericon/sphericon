@@ -1822,15 +1822,18 @@ func eventMatcher(m eventmatcher.Matcher) (externalapi.EventMatcher, error) {
 }
 
 // automationExits maps a version's exit events into the typed DTO; never nil.
-func automationExits(v *ent.AutomationVersion) ([]externalapi.EventMatcher, error) {
+func automationExits(v *ent.AutomationVersion) ([]externalapi.AutomationExitMatcher, error) {
 	exits := automations.ExitsOf(v)
-	out := make([]externalapi.EventMatcher, len(exits))
+	out := make([]externalapi.AutomationExitMatcher, len(exits))
 	for i, e := range exits {
 		m, err := eventMatcher(e)
 		if err != nil {
 			return nil, err
 		}
-		out[i] = m
+		out[i] = externalapi.AutomationExitMatcher{Action: m.Action, Filter: m.Filter}
+		if e.CoversAutomationEmail {
+			out[i].CoversAutomationEmail.SetTo(true)
+		}
 	}
 	return out, nil
 }

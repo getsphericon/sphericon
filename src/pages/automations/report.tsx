@@ -84,6 +84,9 @@ function AutomationVersionSummary({
           version.exitEvents.map((exit) => (
             <Group key={JSON.stringify(exit)} gap={4}>
               <EventActionBadge action={exit.action} color="gray" />
+              {exit.coversAutomationEmail ? (
+                <Text size="sm">{t(($) => $.automations.exitCoversAutomationEmail)}</Text>
+              ) : null}
               {exit.filter ? (
                 <Text size="sm">{t(($) => $.automations.triggerFiltered)}</Text>
               ) : null}

@@ -72,6 +72,26 @@ func UnsubscribedSource(e *ent.Event) (sendingsource.Source, bool) {
 	return src, err == nil
 }
 
+// UnsubscribeCoversAutomationEmail matches an email.unsubscribed Event by the Sending source
+// the Contact left. The message that prompted the opt-out can belong to a different source.
+func UnsubscribeCoversAutomationEmail(automationID int64, topicID *int64) predicate.Event {
+	return func(sel *sql.Selector) {
+		props := sel.C(event.FieldProperties)
+		sourceIs := func(kind sendingsource.Kind) *sql.Predicate {
+			return sqljson.ValueEQ(props, string(kind), sqljson.Path(SendingSourceProperty))
+		}
+		matches := []*sql.Predicate{
+			sourceIs(sendingsource.KindEverything),
+			sql.And(sourceIs(sendingsource.KindAutomation), sql.EQ(sel.C(event.FieldAutomationID), automationID)),
+		}
+		if topicID != nil {
+			matches = append(matches, sql.And(sourceIs(sendingsource.KindTopic),
+				sqljson.ValueEQ(props, *topicID, sqljson.Path(TopicIDProperty), sqljson.Cast("bigint"))))
+		}
+		sel.Where(sql.And(sql.EQ(sel.C(event.FieldAction), systemevent.EmailUnsubscribed), sql.Or(matches...)))
+	}
+}
+
 // sourceOf is the Sending source of the kind an Event names: its Automation for `automation` and its
 // Topic (the `topicId` property) for `topic`. An Event of a Topic names its own Automation beside
 // it, the Automation of the message the opt-out answered, which is not the source's.
