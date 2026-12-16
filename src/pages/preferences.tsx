@@ -91,8 +91,17 @@ function Preferences({ token }: { token: string }) {
   const firstKey = page.firstAction && sourceKey(page.firstAction)
   const firstTopic = page.topics.find(({ source }) => sourceKey(source.source) === firstKey)
   const first = page.sources.find(({ source }) => sourceKey(source) === firstKey)
+  // A link sent before its Automation joined a Topic names the Automation under that Topic.
+  const firstNested = page.topics
+    .flatMap(({ automations }) => automations)
+    .find(({ source }) => sourceKey(source) === firstKey)
   const others = page.sources.filter(({ source }) => sourceKey(source) !== firstKey)
-  const topics = page.topics.filter((topic) => topic !== firstTopic)
+  const topics = page.topics
+    .filter((topic) => topic !== firstTopic)
+    .map((topic) => ({
+      ...topic,
+      automations: topic.automations.filter(({ source }) => sourceKey(source) !== firstKey),
+    }))
   // Topics stand between the Broadcasts and the Automations on their own and Everything, which stays last.
   const everythingAt = others.findIndex(({ source }) => source.kind === 'everything')
   const beforeTopics = everythingAt === -1 ? others : others.slice(0, everythingAt)
@@ -115,6 +124,7 @@ function Preferences({ token }: { token: string }) {
       ) : (
         <Stack w="100%">
           {first ? <SourceChoice {...choiceProps} choice={first} /> : null}
+          {firstNested ? <SourceChoice {...choiceProps} choice={firstNested} /> : null}
           {firstTopic ? <TopicChoice {...choiceProps} topic={firstTopic} /> : null}
           <ChannelStop stop={page.channelStop} />
           {page.wideningReason === 'cannot_deliver' ? (

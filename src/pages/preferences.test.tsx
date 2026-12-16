@@ -446,3 +446,19 @@ test('an Automation in no Topic keeps a line of its own beside the Topics', asyn
     .element(screen.getByRole('button', { name: 'Unsubscribe from Promotions' }))
     .toBeVisible()
 })
+
+test('a link naming an Automation that joined a Topic since still puts it first', async () => {
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({ ...topicPage('receiving'), firstAction: automation }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button').first())
+    .toHaveAccessibleName('Unsubscribe from Weekly tips')
+  // Strict locators fail on a second match: the Automation is on top and not again under its Topic.
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
+    .toBeVisible()
+})

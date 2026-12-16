@@ -1,6 +1,7 @@
 package unsubscriberecording
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -244,6 +246,18 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 		}
 	case channels.SMS:
 	}
+	// The link's own Topic is offered even when it was archived since the message went out, so the
+	// person can leave it and its opt-out is not refused; another archived Topic stays unlisted.
+	if id, ok := target.Source.TopicID(); ok && target.Channel != channels.SMS && !slices.ContainsFunc(kept, func(t *ent.Topic) bool { return t.ID == id }) {
+		own, getErr := u.topics.Get(ctx, s, id)
+		if getErr != nil && !errors.Is(getErr, topics.ErrNotFound) {
+			return nil, getErr
+		}
+		if getErr == nil {
+			kept = append(kept, own)
+			slices.SortFunc(kept, func(a, b *ent.Topic) int { return cmp.Compare(a.ID, b.ID) })
+		}
+	}
 	for _, topic := range kept {
 		states[sendingsource.Topic(topic.ID)] = receiving
 	}
@@ -280,9 +294,13 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 		}
 		source := sendingsource.Automation(id)
 		choice := PreferenceSource{Source: source, PublicName: listing.PublicName, State: states[source]}
-		if listing.TopicID != nil && listed[*listing.TopicID] {
-			choice.Topic = listing.TopicID
+		if listing.TopicID != nil {
+			// A Topic the person left covers its Automations, listed or archived: a return of their own
+			// would bring nothing back.
 			choice.Covered = states[sendingsource.Topic(*listing.TopicID)] == optedOut
+			if listed[*listing.TopicID] {
+				choice.Topic = listing.TopicID
+			}
 		}
 		list = append(list, choice)
 	}
@@ -291,12 +309,12 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 
 // nest splits the flat list into what stands on its own and the Topics with the Automations under them.
 func nest(list []PreferenceSource) ([]PreferenceSource, []PreferenceTopic) {
-	sources, topics := []PreferenceSource{}, []PreferenceTopic{}
+	sources, groups := []PreferenceSource{}, []PreferenceTopic{}
 	at := map[int64]int{}
 	for _, choice := range list {
 		if id, ok := choice.Source.TopicID(); ok {
-			at[id] = len(topics)
-			topics = append(topics, PreferenceTopic{Source: choice, Automations: []PreferenceSource{}})
+			at[id] = len(groups)
+			groups = append(groups, PreferenceTopic{Source: choice, Automations: []PreferenceSource{}})
 		}
 	}
 	for _, choice := range list {
@@ -304,12 +322,12 @@ func nest(list []PreferenceSource) ([]PreferenceSource, []PreferenceTopic) {
 		case choice.Source.Kind() == sendingsource.KindTopic:
 		case choice.Topic != nil:
 			i := at[*choice.Topic]
-			topics[i].Automations = append(topics[i].Automations, choice)
+			groups[i].Automations = append(groups[i].Automations, choice)
 		default:
 			sources = append(sources, choice)
 		}
 	}
-	return sources, topics
+	return sources, groups
 }
 
 func (u *UseCase) describe(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (label string, hasContact bool, err error) {
