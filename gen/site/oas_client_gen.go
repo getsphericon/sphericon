@@ -681,12 +681,12 @@ type Invoker interface {
 	// SiteContactOptOutsCreate invokes SiteContactOptOuts_create operation.
 	//
 	// Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
-	// Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out
-	// of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
-	// user of each of its chats. Idempotent. Only the person can undo it. 400 when the contact has no
-	// Destination on the Channel, for a source the Channel does not take, and for an Automation that is
-	// archived, sends no email or is not the Workspace's. Answers no body: the contact's consent is read
-	// after it.
+	// Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, on `sms` its
+	// phone, and on `telegram` the Telegram user of each of its chats. An email opt-out blocks the covered
+	// email sends and can end an Enrollment when it matches a configured exit event. Idempotent. Only the
+	// person can undo it. 400 when the contact has no Destination on the Channel, for a source the Channel
+	// does not take, and for an Automation that is archived, sends no email or is not the Workspace's.
+	// Answers no body: the contact's consent is read after it.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 	SiteContactOptOutsCreate(ctx context.Context, request *ContactOptOutInput, params SiteContactOptOutsCreateParams) error
@@ -14403,12 +14403,12 @@ func (c *Client) sendSiteContactImportsUpload(ctx context.Context, request SiteC
 // SiteContactOptOutsCreate invokes SiteContactOptOuts_create operation.
 //
 // Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
-// Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out
-// of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
-// user of each of its chats. Idempotent. Only the person can undo it. 400 when the contact has no
-// Destination on the Channel, for a source the Channel does not take, and for an Automation that is
-// archived, sends no email or is not the Workspace's. Answers no body: the contact's consent is read
-// after it.
+// Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, on `sms` its
+// phone, and on `telegram` the Telegram user of each of its chats. An email opt-out blocks the covered
+// email sends and can end an Enrollment when it matches a configured exit event. Idempotent. Only the
+// person can undo it. 400 when the contact has no Destination on the Channel, for a source the Channel
+// does not take, and for an Automation that is archived, sends no email or is not the Workspace's.
+// Answers no body: the contact's consent is read after it.
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 func (c *Client) SiteContactOptOutsCreate(ctx context.Context, request *ContactOptOutInput, params SiteContactOptOutsCreateParams) error {

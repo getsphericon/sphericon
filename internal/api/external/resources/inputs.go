@@ -848,7 +848,7 @@ func waitForEventAwaitsIn(c Inputs, in externalapi.WaitForEventAwaitsInput) (aut
 func awaitedEventIn(in externalapi.AwaitedEventInput) (automationstep.Awaits, error) {
 	matchers := make([]eventmatcher.Matcher, len(in.Matchers))
 	for i, m := range in.Matchers {
-		matcher, err := eventMatcherIn(m)
+		matcher, err := eventMatcherIn(m.Action, m.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1007,12 +1007,12 @@ func automationEntryPtrIn(c Inputs, o externalapi.OptAutomationTriggerInput) *au
 
 // eventMatcherIn is an exit or goal event a write gives: an Event matcher, its filter the stored
 // Condition of the Event filter's place (ADR 0133, ADR 0169).
-func eventMatcherIn(m externalapi.EventMatcherInput) (eventmatcher.Matcher, error) {
-	filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](m.Filter)
+func eventMatcherIn(action string, input externalapi.OptEventFilterInput) (eventmatcher.Matcher, error) {
+	filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](input)
 	if err != nil {
 		return eventmatcher.Matcher{}, err
 	}
-	return eventmatcher.Matcher{Action: m.Action, Filter: filter}, nil
+	return eventmatcher.Matcher{Action: action, Filter: filter}, nil
 }
 
 // automationExitsIn is the exit events a write gives; nil when it gives none.
@@ -1022,7 +1022,7 @@ func automationExitsIn(exits []externalapi.AutomationExitMatcherInput) ([]eventm
 	}
 	out := make([]eventmatcher.Matcher, len(exits))
 	for i, e := range exits {
-		m, err := eventMatcherIn(externalapi.EventMatcherInput{Action: e.Action, Filter: e.Filter})
+		m, err := eventMatcherIn(e.Action, e.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1048,7 +1048,7 @@ func automationGoalIn(o externalapi.OptNilEventMatcherInput) (*eventmatcher.Matc
 	if !ok {
 		return nil, nil
 	}
-	m, err := eventMatcherIn(g)
+	m, err := eventMatcherIn(g.Action, g.Filter)
 	if err != nil {
 		return nil, err
 	}

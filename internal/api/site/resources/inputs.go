@@ -998,7 +998,7 @@ func waitForEventAwaitsIn(c Inputs, in siteapi.WaitForEventAwaitsInput) (automat
 func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error) {
 	matchers := make([]eventmatcher.Matcher, len(in.Matchers))
 	for i, m := range in.Matchers {
-		matcher, err := eventMatcherIn(m)
+		matcher, err := eventMatcherIn(m.Action, m.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1209,12 +1209,12 @@ func automationEntryPtrIn(c Inputs, o siteapi.OptAutomationTriggerInput) *automa
 
 // eventMatcherIn is an exit or goal event a write gives: an Event matcher, its filter the stored
 // Condition of the Event filter's place (ADR 0133, ADR 0169).
-func eventMatcherIn(m siteapi.EventMatcherInput) (eventmatcher.Matcher, error) {
-	filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](m.Filter)
+func eventMatcherIn(action string, input siteapi.OptEventFilterInput) (eventmatcher.Matcher, error) {
+	filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](input)
 	if err != nil {
 		return eventmatcher.Matcher{}, err
 	}
-	return eventmatcher.Matcher{Action: m.Action, Filter: filter}, nil
+	return eventmatcher.Matcher{Action: action, Filter: filter}, nil
 }
 
 // automationExitsIn is the exit events a write gives; nil when it gives none.
@@ -1224,7 +1224,7 @@ func automationExitsIn(exits []siteapi.AutomationExitMatcherInput) ([]eventmatch
 	}
 	out := make([]eventmatcher.Matcher, len(exits))
 	for i, e := range exits {
-		m, err := eventMatcherIn(siteapi.EventMatcherInput{Action: e.Action, Filter: e.Filter})
+		m, err := eventMatcherIn(e.Action, e.Filter)
 		if err != nil {
 			return nil, err
 		}
@@ -1250,7 +1250,7 @@ func automationGoalIn(o siteapi.OptNilEventMatcherInput) (*eventmatcher.Matcher,
 	if !ok {
 		return nil, nil
 	}
-	m, err := eventMatcherIn(g)
+	m, err := eventMatcherIn(g.Action, g.Filter)
 	if err != nil {
 		return nil, err
 	}

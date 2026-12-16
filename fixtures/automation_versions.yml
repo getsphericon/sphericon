@@ -4531,3 +4531,129 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
+
+# Scoped email opt-out scenarios, with Triggers used only by their job tests.
+- id: 940101
+  automation_id: 940101
+  workspace_id: 1
+  trigger_action: scoped_exit_delayed
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940101-0000-4000-8000-000000000000","steps":[{"id":"00940101-0000-4000-8000-000000000001","type":"end"}]}
+  exits: '[{"action":"email.unsubscribed","coversAutomationEmail":true}]'
+- id: 940102
+  automation_id: 940102
+  workspace_id: 928020
+  trigger_action: scoped_exit_queued
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940102-0000-4000-8000-000000000000","steps":[{"id":"00940102-0000-4000-8000-000000000001","type":"email","subject":"Email","body":"<p>Email</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Email","styles":{}}]}],"integrationId":928023},{"id":"00940102-0000-4000-8000-000000000002","type":"sms","integrationId":928021,"text":"A queued text. Stop: {{`{{ unsubscribe_url }}`}}"},{"id":"00940102-0000-4000-8000-000000000003","type":"end"}]}
+  exits: '[{"action":"email.unsubscribed","coversAutomationEmail":true}]'
+- id: 940103
+  automation_id: 940103
+  workspace_id: 928020
+  trigger_action: scoped_exit_unconfigured
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940103-0000-4000-8000-000000000000","steps":[{"id":"00940103-0000-4000-8000-000000000001","type":"email","subject":"Email","body":"<p>Email</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Email","styles":{}}]}],"integrationId":928023},{"id":"00940103-0000-4000-8000-000000000002","type":"sms","integrationId":928021,"text":"A queued text. Stop: {{`{{ unsubscribe_url }}`}}"},{"id":"00940103-0000-4000-8000-000000000003","type":"end"}]}
+- id: 940104
+  automation_id: 940104
+  workspace_id: 928020
+  trigger_action: scoped_exit_filtered
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940104-0000-4000-8000-000000000000","steps":[{"id":"00940104-0000-4000-8000-000000000001","type":"email","subject":"Email","body":"<p>Email</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Email","styles":{}}]}],"integrationId":928023},{"id":"00940104-0000-4000-8000-000000000002","type":"sms","integrationId":928021,"text":"A queued text. Stop: {{`{{ unsubscribe_url }}`}}"},{"id":"00940104-0000-4000-8000-000000000003","type":"end"}]}
+  exits: '[{"action":"email.unsubscribed","coversAutomationEmail":true,"filter":{"kind":"group","combinator":"and","entries":[{"key":"via","kind":"property","test":{"kind":"text","value":"one_click","operator":"eq"}}]}}]'
+- id: 940105
+  automation_id: 940105
+  workspace_id: 1
+  trigger_action: scoped_exit_eligibility
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940105-0000-4000-8000-000000000000","steps":[{"id":"00940105-0000-4000-8000-000000000001","type":"email","subject":"Covered","body":"<p>Covered</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Covered","styles":{}}]}]},{"id":"00940105-0000-4000-8000-000000000002","type":"set_field","field":"plan","value":{"kind":"literal","literal":"pro"}}]}
+- id: 940106
+  automation_id: 940106
+  workspace_id: 1
+  trigger_action: scoped_exit_eligibility
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940106-0000-4000-8000-000000000000","steps":[{"id":"00940106-0000-4000-8000-000000000001","type":"email","subject":"Same Topic","body":"<p>Same Topic</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Same Topic","styles":{}}]}]}]}
+- id: 940107
+  automation_id: 940107
+  workspace_id: 1
+  trigger_action: scoped_exit_eligibility
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940107-0000-4000-8000-000000000000","steps":[{"id":"00940107-0000-4000-8000-000000000001","type":"email","subject":"Other Topic","body":"<p>Other Topic</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Other Topic","styles":{}}]}]}]}
+- id: 940108
+  automation_id: 940108
+  workspace_id: 1
+  trigger_action: scoped_exit_eligibility
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940108-0000-4000-8000-000000000000","steps":[{"id":"00940108-0000-4000-8000-000000000001","type":"email","subject":"No Topic","body":"<p>No Topic</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"No Topic","styles":{}}]}]}]}
+- id: 940109
+  automation_id: 940109
+  workspace_id: 1
+  trigger_action: scoped_exit_return
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940109-0000-4000-8000-000000000000","steps":[{"id":"00940109-0000-4000-8000-000000000001","type":"email","subject":"Exited email","body":"<p>Exited email</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Exited email","styles":{}}]}]},{"id":"00940109-0000-4000-8000-000000000002","type":"set_field","field":"plan","value":{"kind":"literal","literal":"unexpected"}}]}
+  exits: '[{"action":"email.unsubscribed","coversAutomationEmail":true}]'
+- id: 940110
+  automation_id: 940110
+  workspace_id: 1
+  trigger_action: scoped_exit_return
+  version: 1
+  publication_state: live
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+  steps: >-
+    {"id":"00940110-0000-4000-8000-000000000000","steps":[{"id":"00940110-0000-4000-8000-000000000001","type":"email","subject":"Earlier email","body":"<p>Earlier email</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Earlier email","styles":{}}]}]},{"id":"00940110-0000-4000-8000-000000000002","type":"wait","seconds":600},{"id":"00940110-0000-4000-8000-000000000003","type":"email","subject":"Later email","body":"<p>Later email</p>","style":{"backgroundColor":"#ffffff","textColor":"#111111","accentColor":"#2563eb","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Later email","styles":{}}]}]}]}

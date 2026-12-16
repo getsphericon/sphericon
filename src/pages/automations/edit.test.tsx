@@ -730,6 +730,7 @@ test('saving a scoped email opt-out exit keeps its scope', async () => {
   await screen
     .getByRole('checkbox', { name: 'Only when this automation’s email is opted out' })
     .click()
+  await expectAccessible()
   await save(screen)
 
   await expect

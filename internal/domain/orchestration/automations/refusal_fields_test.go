@@ -203,6 +203,19 @@ func TestAnEventRefusalNamesTheFieldItIsAbout(t *testing.T) {
 	}
 }
 
+func TestWaitForEventCanAwaitAnOptOutFromAnUnrelatedSource(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*automations.Module](env)
+	// test writes: the definition under test pairs a conditional exit with an awaited Event.
+	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+		Name:       "Wait for an opt-out",
+		Trigger:    automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "paid"}},
+		ExitEvents: []eventmatcher.Matcher{{Action: systemevent.EmailUnsubscribed, CoversAutomationEmail: true}},
+		Steps:      new(automationstep.Root(awaiting(eventmatcher.Matcher{Action: systemevent.EmailUnsubscribed}))),
+	})
+	require.NoError(t, err)
+}
+
 // awaiting is a Wait for event of the matchers.
 func awaiting(matchers ...eventmatcher.Matcher) automationstep.Step {
 	return automationstep.New(automationstep.WaitForEvent{

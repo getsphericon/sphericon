@@ -911,6 +911,11 @@ type Converter interface {
 	// goverter:map Goal GoalEvent | automationGoal
 	// goverter:map . StructuralWarnings | automationStructuralWarnings
 	AutomationVersionToResource(source *ent.AutomationVersion) (externalapi.AutomationVersion, error)
+	// goverter:useEmptyOnNil:slice
+	AutomationExitsToResources(source []eventmatcher.Matcher) ([]externalapi.AutomationExitMatcher, error)
+	// goverter:map Filter | eventFilter
+	// goverter:map CoversAutomationEmail | optTrue
+	AutomationExitToResource(source eventmatcher.Matcher) (externalapi.AutomationExitMatcher, error)
 	// goverter:map Code | structuralWarningCode
 	// goverter:map Setting | structuralWarningSetting
 	// goverter:map StepID StepId | optStepID
@@ -1807,35 +1812,35 @@ func dateField(f datetrigger.Field) externalapi.DateField {
 	return externalapi.DateField{OneOf: externalapi.NewBirthdayDateFieldDateFieldSum(externalapi.BirthdayDateField{Kind: externalapi.BirthdayDateFieldKindBirthday})}
 }
 
-// eventMatcher maps an exit or goal event into the typed DTO, its filter checked as a stored
-// Condition is (convert.Document).
-func eventMatcher(m eventmatcher.Matcher) (externalapi.EventMatcher, error) {
-	out := externalapi.EventMatcher{Action: m.Action}
-	if m.Filter != nil {
-		f, err := convert.Document[externalapi.EventFilter](*m.Filter)
-		if err != nil {
-			return externalapi.EventMatcher{}, err
-		}
-		out.Filter = externalapi.NewOptEventFilter(f)
-	}
-	return out, nil
+func automationExits(c Converter, v *ent.AutomationVersion) ([]externalapi.AutomationExitMatcher, error) {
+	return c.AutomationExitsToResources(automations.ExitsOf(v))
 }
 
-// automationExits maps a version's exit events into the typed DTO; never nil.
-func automationExits(v *ent.AutomationVersion) ([]externalapi.AutomationExitMatcher, error) {
-	exits := automations.ExitsOf(v)
-	out := make([]externalapi.AutomationExitMatcher, len(exits))
-	for i, e := range exits {
-		m, err := eventMatcher(e)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = externalapi.AutomationExitMatcher{Action: m.Action, Filter: m.Filter}
-		if e.CoversAutomationEmail {
-			out[i].CoversAutomationEmail.SetTo(true)
-		}
+// eventFilter decodes a matcher’s stored Condition into the typed Event filter.
+func eventFilter(filter *conditiontree.EventFilter) (externalapi.OptEventFilter, error) {
+	if filter == nil {
+		return externalapi.OptEventFilter{}, nil
 	}
-	return out, nil
+	f, err := convert.Document[externalapi.EventFilter](*filter)
+	if err != nil {
+		return externalapi.OptEventFilter{}, err
+	}
+	return externalapi.NewOptEventFilter(f), nil
+}
+
+func optTrue(value bool) externalapi.OptBool {
+	if value {
+		return externalapi.NewOptBool(true)
+	}
+	return externalapi.OptBool{}
+}
+
+func eventMatcher(m eventmatcher.Matcher) (externalapi.EventMatcher, error) {
+	f, err := eventFilter(m.Filter)
+	if err != nil {
+		return externalapi.EventMatcher{}, err
+	}
+	return externalapi.EventMatcher{Action: m.Action, Filter: f}, nil
 }
 
 // automationGoal maps a version's goal event into the typed DTO: null when there is none.

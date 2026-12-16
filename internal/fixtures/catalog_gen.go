@@ -2441,6 +2441,46 @@ const (
 	AutomationRunWelcomeWaitingID = 1005
 	// AutomationRunWelcomeWaitingLaterID is from fixtures/automation_runs.
 	AutomationRunWelcomeWaitingLaterID = 1006
+	// AutomationScopedExitContinuesFilteredID is from fixtures/automations.
+	AutomationScopedExitContinuesFilteredID = 940104
+	// AutomationScopedExitContinuesFilteredName is from fixtures/automations.
+	AutomationScopedExitContinuesFilteredName = "Scoped email opt-out ContinuesFiltered"
+	// AutomationScopedExitContinuesQueuedID is from fixtures/automations.
+	AutomationScopedExitContinuesQueuedID = 940103
+	// AutomationScopedExitContinuesQueuedName is from fixtures/automations.
+	AutomationScopedExitContinuesQueuedName = "Scoped email opt-out ContinuesQueued"
+	// AutomationScopedExitCoveredID is from fixtures/automations.
+	AutomationScopedExitCoveredID = 940105
+	// AutomationScopedExitCoveredName is from fixtures/automations.
+	AutomationScopedExitCoveredName = "Scoped email opt-out Covered"
+	// AutomationScopedExitDelayedID is from fixtures/automations.
+	AutomationScopedExitDelayedID = 940101
+	// AutomationScopedExitDelayedName is from fixtures/automations.
+	AutomationScopedExitDelayedName = "Scoped email opt-out Delayed"
+	// AutomationScopedExitNoTopicID is from fixtures/automations.
+	AutomationScopedExitNoTopicID = 940108
+	// AutomationScopedExitNoTopicName is from fixtures/automations.
+	AutomationScopedExitNoTopicName = "Scoped email opt-out NoTopic"
+	// AutomationScopedExitOtherTopicID is from fixtures/automations.
+	AutomationScopedExitOtherTopicID = 940107
+	// AutomationScopedExitOtherTopicName is from fixtures/automations.
+	AutomationScopedExitOtherTopicName = "Scoped email opt-out OtherTopic"
+	// AutomationScopedExitReturnContinuingID is from fixtures/automations.
+	AutomationScopedExitReturnContinuingID = 940110
+	// AutomationScopedExitReturnContinuingName is from fixtures/automations.
+	AutomationScopedExitReturnContinuingName = "Scoped email opt-out ReturnContinuing"
+	// AutomationScopedExitReturnExitedID is from fixtures/automations.
+	AutomationScopedExitReturnExitedID = 940109
+	// AutomationScopedExitReturnExitedName is from fixtures/automations.
+	AutomationScopedExitReturnExitedName = "Scoped email opt-out ReturnExited"
+	// AutomationScopedExitSameTopicID is from fixtures/automations.
+	AutomationScopedExitSameTopicID = 940106
+	// AutomationScopedExitSameTopicName is from fixtures/automations.
+	AutomationScopedExitSameTopicName = "Scoped email opt-out SameTopic"
+	// AutomationScopedExitStopsQueuedID is from fixtures/automations.
+	AutomationScopedExitStopsQueuedID = 940102
+	// AutomationScopedExitStopsQueuedName is from fixtures/automations.
+	AutomationScopedExitStopsQueuedName = "Scoped email opt-out StopsQueued"
 	// AutomationSealedDraftID is from fixtures/automations.
 	AutomationSealedDraftID = 7310
 	// AutomationSealedDraftName is from fixtures/automations.
@@ -17729,6 +17769,14 @@ const (
 	TopicPromotionsID = 1
 	// TopicPromotionsName is from fixtures/topics.
 	TopicPromotionsName = "Promotions"
+	// TopicScopedEmailExitID is from fixtures/topics.
+	TopicScopedEmailExitID = 940101
+	// TopicScopedEmailExitName is from fixtures/topics.
+	TopicScopedEmailExitName = "Scoped exit test topic"
+	// TopicScopedEmailExitOtherID is from fixtures/topics.
+	TopicScopedEmailExitOtherID = 940102
+	// TopicScopedEmailExitOtherName is from fixtures/topics.
+	TopicScopedEmailExitOtherName = "Scoped exit test other topic"
 	// TrackChannelsCollectKey is from fixtures/workspaces.
 	TrackChannelsCollectKey = "omck_test_trackchannels_collect_key"
 	// TrackChannelsID is from fixtures/workspaces.

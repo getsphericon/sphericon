@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -73,6 +72,8 @@ func (RunHTTPStepArgs) InsertOpts() river.InsertOpts {
 // client: a job adapter loads the Enrollment's row, builds the Workspace scope from it (the job
 // entry point of ADR 0017) and passes the scope in.
 type StepExecution struct {
+	enrollmentEvents
+
 	bus    *events.Bus
 	out    *outboundmessages.Module
 	fence  Fencer
@@ -86,10 +87,6 @@ type StepExecution struct {
 	// optOuter records a Record opt-out step's Unsubscribe (optOutStep), the use case above the
 	// Automations (UseOptOuter).
 	optOuter rules.OptOuter
-	// locks takes the Contact's row lock that orders its Enrollments (lockContact).
-	locks *contactlock.Module
-	// firings reads which Event the Firing whose Enroll Action made an Enrollment fired on.
-	firings *rules.Firings
 	// conditions reads a Branch's Conditions for the enrolled Contact (branch).
 	conditions *condition.Module
 	// trees keeps the decoded trees of the versions Enrollments step through (versionTrees).
@@ -106,7 +103,7 @@ type StepExecution struct {
 // wait.
 func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, people *contacts.Module, notify *notifies.Module, fence Fencer, cipher *secrets.Cipher, client webhook.Doer, now func() time.Time) *StepExecution {
 	return &StepExecution{bus: bus, out: out, contacts: people, notify: notify, fence: fence, cipher: cipher, client: client, now: now,
-		locks: contactlock.New(), firings: rules.NewFirings(), conditions: condition.New(now), trees: newVersionTrees()}
+		enrollmentEvents: newEnrollmentEvents(), conditions: condition.New(now), trees: newVersionTrees()}
 }
 
 // UseOptOuter gives the Step execution the one that records a Record opt-out step's Unsubscribe
@@ -160,7 +157,7 @@ func (m *StepExecution) OnEvent(ctx context.Context, s *ent.Scoped, in OnEventIn
 		ctx = events.SendLocked(ctx)
 	}
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return m.endOnEvent(ctx, ts, pub, contactID, ev)
+		return m.endOnEvent(ctx, ts, pub, contactID, ev, false)
 	})
 	if err != nil || ev.SendLocked {
 		return err
@@ -644,9 +641,8 @@ func (m *StepExecution) tag(ctx context.Context, s *ent.Scoped, run *ent.Automat
 // asks again later at the same step, so a held Integration stops only the Enrollments standing on
 // the steps that send through it; a Deferral records on the Enrollment since when, why and until
 // when the send waits (wait, ADR 0178), and the send carries since when and why to its message. A Skipped send moves on to the next step, the skip recorded on
-// the step's Outbound message for its report, whatever its reason: an unsubscribe from this
-// Automation too, which exited the Enrollment active when it arrived and skips the sends of a later
-// one to the Destination that refused it, while its other Steps run (ADR 0081, ADR 0127). A Failed
+// the step's Outbound message for its report. Opt-outs skip covered sends. A configured exit can
+// also end an active Enrollment when an opt-out matches it. A Failed
 // send fails the Enrollment, except one the provider refused for that message alone
 // (Result.MessageOnly), which moves on too.
 func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, version int, at place, st SendStep) error {

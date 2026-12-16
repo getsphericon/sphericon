@@ -100,6 +100,7 @@ import (
 	deferralcause "github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	emailaddress "github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	emailblocks "github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
+	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	inboundadapter "github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	localcalendar "github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
@@ -836,6 +837,29 @@ func (c *ConverterImpl) AutomationEmailFiguresToResource(source automations.Chan
 	siteapiAutomationEmailFigures.Captured = count(source.Captured)
 	return siteapiAutomationEmailFigures
 }
+func (c *ConverterImpl) AutomationExitToResource(source eventmatcher.Matcher) (site.AutomationExitMatcher, error) {
+	var siteapiAutomationExitMatcher site.AutomationExitMatcher
+	siteapiAutomationExitMatcher.Action = source.Action
+	siteapiOptEventFilter, err := eventFilter(source.Filter)
+	if err != nil {
+		return siteapiAutomationExitMatcher, err
+	}
+	siteapiAutomationExitMatcher.Filter = siteapiOptEventFilter
+	siteapiAutomationExitMatcher.CoversAutomationEmail = optTrue(source.CoversAutomationEmail)
+	return siteapiAutomationExitMatcher, nil
+}
+func (c *ConverterImpl) AutomationExitsToResources(source []eventmatcher.Matcher) ([]site.AutomationExitMatcher, error) {
+	var siteapiAutomationExitMatcherList []site.AutomationExitMatcher
+	siteapiAutomationExitMatcherList = make([]site.AutomationExitMatcher, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiAutomationExitMatcher, err := c.AutomationExitToResource(source[i])
+		if err != nil {
+			return nil, err
+		}
+		siteapiAutomationExitMatcherList[i] = siteapiAutomationExitMatcher
+	}
+	return siteapiAutomationExitMatcherList, nil
+}
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) site.AutomationHttpHeader {
 	var siteapiAutomationHttpHeader site.AutomationHttpHeader
 	siteapiAutomationHttpHeader.Name = source.Name
@@ -1079,7 +1103,7 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 			return siteapiAutomationVersion, err
 		}
 		siteapiAutomationVersion.Trigger = siteapiAutomationTrigger
-		siteapiAutomationExitMatcherList, err := automationExits(source)
+		siteapiAutomationExitMatcherList, err := automationExits(c, source)
 		if err != nil {
 			return siteapiAutomationVersion, err
 		}
