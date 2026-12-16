@@ -1241,7 +1241,7 @@ export default interface Resources {
       },
       "elementFilterButton": "Edit element filter",
       "elementFilterDescription": "All tests in this filter apply to one element. Separate list tests can match different elements.",
-      "elementFilterTests": "Element filter ({{count}} test)" | "Element filter ({{count}} tests)",
+      "elementFilterTests": "Element filter ({{count, number}} test)" | "Element filter ({{count, number}} tests)",
       "elementFilterTitle": "List element filter",
       "elementProperty": "Element property",
       "elementPropertyName": "Element property name",
