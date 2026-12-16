@@ -19434,7 +19434,7 @@ export type SiteUpdateMeInput = {
    */
   currentPassword?: string;
   /**
-   * New password
+   * New password; absent keeps the current one, and a blank one is refused (400)
    */
   newPassword?: string;
   /**

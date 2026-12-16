@@ -47,7 +47,7 @@ import (
 var (
 	// ErrInvalidCode: the code is not a current, unused TOTP code nor an unused
 	// Recovery code of the User. It refuses the `code` field of the User's own steps
-	// (confirming an enrollment, disabling); the login adapter answers it as the login
+	// (confirming an enrollment, disabling, a blank code of User deletion); the login adapter answers it as the login
 	// module's ErrInvalidCode.
 	ErrInvalidCode = validation.RefuseField(fieldname.Code, "secondfactor: invalid code", i18n.ErrorsSecondFactorCodeInvalid)
 	// ErrNotActive: the User has no confirmed Second factor, so their own step that needs one
@@ -358,12 +358,17 @@ func (m *Module) Verify(ctx context.Context, pending login.Pending[*ent.User], c
 // internal/usecase/userdeletion), a transaction of the module's bus whose User row locked the caller
 // has locked and freshly read: with a Second factor the code must be a current TOTP code or an
 // unused Recovery code (ErrDeletionCodeInvalid otherwise), and it is spent, its use recorded, only if
-// the deletion commits; without one it confirms nothing. It keeps the lock order of every change of
-// the factor: the User row, the factor row, then the codes.
+// the deletion commits; without one it confirms nothing. A blank code is never the User's, so it is
+// refused under its field (ErrInvalidCode), which the caller does not count: the contract cannot
+// refuse it, since a User without a Second factor sends none. It keeps the lock order of every
+// change of the factor: the User row, the factor row, then the codes.
 func (m *Module) DeletionCode(ctx context.Context, tx *ent.Client, locked *ent.User, code string) error {
 	f, err := factorOf(ctx, tx, locked.ID)
 	if err != nil || !active(f) {
 		return err
+	}
+	if code == "" {
+		return ErrInvalidCode
 	}
 	_, _, err = m.verify(ctx, tx, snapshot{User: locked, Factor: f}, code)
 	if errors.Is(err, ErrInvalidCode) {

@@ -1914,7 +1914,8 @@ func (s *SoleOwnedWorkspace) SetName(val string) {
 // Ref: #/components/schemas/StaffActivationConfirmInput
 type StaffActivationConfirmInput struct {
 	Challenge string `json:"challenge"`
-	Code      string `json:"code"`
+	// A current TOTP code from the authenticator app being enrolled.
+	Code string `json:"code"`
 }
 
 // GetChallenge returns the value of Challenge.

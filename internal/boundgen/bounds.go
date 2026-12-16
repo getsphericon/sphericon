@@ -626,6 +626,8 @@ var TransportOnly = []TransportBound{
 	{Spec: site, Schema: "SiteLoginSecondFactorInput", Property: secondFactorCode, Doc: signInBlankDoc},
 	{Spec: site, Schema: "SiteSecondFactorConfirmInput", Property: secondFactorCode, Doc: signInBlankDoc},
 	{Spec: site, Schema: "SiteSecondFactorDisableInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: site, Schema: "SiteUpdateMeInput", Property: "newPassword", Doc: newPasswordDoc},
+	{Spec: staff, Schema: "StaffActivationConfirmInput", Property: secondFactorCode, Doc: signInBlankDoc},
 	{Spec: staff, Schema: "StaffLoginInput", Property: email, Doc: signInBlankDoc},
 	{Spec: staff, Schema: "StaffLoginInput", Property: "password", Doc: signInBlankDoc},
 	{Spec: staff, Schema: "StaffReconfirmTOTPInput", Property: secondFactorCode, Doc: signInBlankDoc},
@@ -644,6 +646,11 @@ const apiKeySidDoc = "is the API key SID of a twilioApiKey config, which the mod
 // the report and never receives one, and the report's tests hold what it sends to the published
 // schema (internal/telemetryschema).
 const telemetryDoc = "is a field of the Telemetry report, which the Instance sends and never receives."
+
+// newPasswordDoc is why only the transport checks that a new password is not blank: the profile
+// change reads an empty one as none given, so a blank one sent would answer as a password changed.
+// The password rule itself (validation.Password) is the domain's.
+const newPasswordDoc = "is the new password of a profile change, absent to keep the current one; a blank one is refused, not read as absent."
 
 // signInBlankDoc is why only the transport checks the address, password or code a sign-in step
 // is sent: the step stores none of them, and a blank one is never an account's, so the contract

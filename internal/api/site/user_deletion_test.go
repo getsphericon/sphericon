@@ -152,7 +152,7 @@ func TestAUserWithASecondFactorCanConfirmWithARecoveryCode(t *testing.T) {
 	assert.NoError(t, err)
 }
 
-func TestAMissingOrWrongCodeDeletesNothingAndCountsOnTheLoginBudget(t *testing.T) {
+func TestAWrongCodeDeletesNothingAndCountsOnTheLoginBudgetAndAMissingOneDoesNotCount(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
 	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
 	input := func(code siteapi.OptString) *siteapi.SiteDeleteUserInput {
@@ -160,8 +160,9 @@ func TestAMissingOrWrongCodeDeletesNothingAndCountsOnTheLoginBudget(t *testing.T
 	}
 
 	missing := deleteUser(t, sam, input(siteapi.OptString{}))
-	testhelper.SiteRefusal(t, missing, http.StatusForbidden)
-	for range 2 {
+	refused := testhelper.SiteRefusal(t, missing, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/code")
+	for range 3 {
 		wrong := deleteUser(t, sam, input(siteapi.NewOptString("000000")))
 		testhelper.SiteRefusal(t, wrong, http.StatusForbidden)
 	}

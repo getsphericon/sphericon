@@ -156,6 +156,20 @@ func TestChangingToAShortPasswordIsRefusedAndKeepsTheOldOne(t *testing.T) {
 	assert.Equal(t, http.StatusOK, status)
 }
 
+// A blank new password is no password, so it is refused rather than read as no change: the answer
+// would otherwise say that the password changed. The request is raw, since the client checks the
+// contract's bound itself.
+func TestChangingToABlankPasswordIsRefusedUnderItsField(t *testing.T) {
+	env := testhelper.Setup(t)
+	session := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+
+	rec := sendWithSession(t, env, http.MethodPut, "/site/me", session,
+		`{"currentPassword":"`+fixtures.OwnerJohnPassword+`","newPassword":""}`)
+
+	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	assert.Contains(t, rec.Body.String(), `"pointer":"/newPassword"`)
+}
+
 func TestInvitingAnUnreachableAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 

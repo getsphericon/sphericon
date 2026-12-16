@@ -217,7 +217,7 @@ export const zSoleOwnedWorkspace = z.object({
 
 export const zStaffActivationConfirmInput = z.strictObject({
   challenge: z.string(),
-  code: z.string()
+  code: z.string().min(1)
 });
 
 export const zStaffActivationStartInput = z.strictObject({

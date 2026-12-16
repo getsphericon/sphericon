@@ -76037,7 +76037,7 @@ type SiteUpdateMeInput struct {
 	RegionalFormat OptNilRegionalFormat `json:"regionalFormat"`
 	// Current password — required when changing the password.
 	CurrentPassword OptString `json:"currentPassword"`
-	// New password.
+	// New password; absent keeps the current one, and a blank one is refused (400).
 	NewPassword OptString `json:"newPassword"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`

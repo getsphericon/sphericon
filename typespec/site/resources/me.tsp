@@ -70,7 +70,8 @@ model SiteUpdateMeInput {
   /** Current password — required when changing the password */
   currentPassword?: string;
 
-  /** New password */
+  /** New password; absent keeps the current one, and a blank one is refused (400) */
+  @minLength(1)
   newPassword?: string;
 }
 

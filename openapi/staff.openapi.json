@@ -3618,7 +3618,9 @@
             "type": "string"
           },
           "code": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "description": "A current TOTP code from the authenticator app being enrolled"
           }
         },
         "additionalProperties": false

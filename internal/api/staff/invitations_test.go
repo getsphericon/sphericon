@@ -140,6 +140,21 @@ func TestStaffInvitationRestartAndActivationRequireTOTP(t *testing.T) {
 	require.NoError(t, err)
 }
 
+// A blank code is refused under its field before the activation counts it. The request is raw,
+// since the client checks the contract's bound itself.
+func TestStaffActivationRefusesABlankCodeUnderItsField(t *testing.T) {
+	h := newHarness(t, testhelper.WithoutSystemSender())
+	issued := invite(t, h.console(t), "blank-code@example.com")
+	start := &staffapi.StaffActivationStartInput{Token: staffInvitationToken(t, issued), Password: "an activation password"}
+	attempt, err := h.env.StaffAnonymous(t).StaffActivationStart(t.Context(), start)
+	require.NoError(t, err)
+
+	rec := post(t, h.env.Server, "/staff/auth/activation/confirm", `{"challenge":"`+attempt.Challenge+`","code":""}`)
+
+	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	assert.Contains(t, rec.Body.String(), `"pointer":"/code"`)
+}
+
 func TestStaffInvitationReissueAndCancellationInvalidateActivation(t *testing.T) {
 	h := newHarness(t, testhelper.WithoutSystemSender())
 	inviter := h.console(t)

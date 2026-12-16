@@ -79,7 +79,7 @@ func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module
 //     refusal is its *ratelimit.WaitError and nothing is checked;
 //   - a User with a Second factor confirms with a code, spent inside the deletion's transaction
 //     so only if it commits; a wrong one is secondfactors.ErrDeletionCodeInvalid, counted like a
-//     wrong password.
+//     wrong password, and a blank one secondfactors.ErrInvalidCode, not counted.
 //
 // The transaction opens the User's deletion on its locked row (usersunchecked.Module.DeletionIn), which
 // re-checks the proof there: a password set or removed since it was read is users.ErrProofStale.

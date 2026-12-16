@@ -48341,7 +48341,8 @@
           },
           "newPassword": {
             "type": "string",
-            "description": "New password"
+            "minLength": 1,
+            "description": "New password; absent keeps the current one, and a blank one is refused (400)"
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"

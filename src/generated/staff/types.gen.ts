@@ -338,6 +338,9 @@ export type SoleOwnedWorkspace = {
 
 export type StaffActivationConfirmInput = {
   challenge: string;
+  /**
+   * A current TOTP code from the authenticator app being enrolled
+   */
   code: string;
 };
 

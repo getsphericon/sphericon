@@ -151,3 +151,15 @@ test('Staff can issue an invitation and the recipient can activate and sign in w
   expect(requests.signedIn).toEqual([{ email: invitee.email, password }])
   expect(requests.verified).toEqual([{ challenge: 'staff-sign-in', code: '654321' }])
 })
+
+test('an activation with a blank authentication code sends nothing', async () => {
+  const requests = staffInvitationJourney()
+  const { screen } = await renderApp(`/console/activate#${token}`)
+
+  await screen.getByLabelText(/^Password/).fill(password)
+  await screen.getByRole('button', { name: 'Set password' }).click()
+  await screen.getByRole('button', { name: 'Activate Staff account' }).click()
+
+  await expect.element(screen.getByText('This field is required')).toBeVisible()
+  expect(requests.activated).toEqual([])
+})

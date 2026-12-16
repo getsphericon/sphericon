@@ -93,6 +93,21 @@ test('changing the password sends the current and new password', async () => {
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
+test('a blank new password shows Required under its field and sends nothing', async () => {
+  const calls: Call[] = []
+  serveProfile(calls)
+  const { screen } = await renderWithRouter(<ProfilePage />)
+
+  await screen.getByRole('button', { name: 'Change password' }).click()
+  await screen.getByLabelText(/^Current password/).fill('old-pass')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Change password' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^New password/))
+    .toHaveAccessibleDescription('This field is required')
+  expect(calls).toEqual([])
+})
+
 test('a refused password change is reported and the modal stays open', async () => {
   serveProfile([], {
     update: () => problem(400, { detail: 'wrong password' }),
