@@ -195,6 +195,8 @@ func stepSum(c Converter, v automations.StepView) (externalapi.AutomationStepSum
 		return setFieldStepSum(v), nil
 	case automations.NotifyView:
 		return notifyStepSum(v), nil
+	case automations.OptOutView:
+		return optOutStepSum(c, v), nil
 	case automations.BranchView:
 		b, err := c.BranchStepToResource(v)
 		if err != nil {

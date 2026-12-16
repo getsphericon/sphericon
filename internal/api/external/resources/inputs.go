@@ -722,6 +722,8 @@ func automationStepIn(c Inputs, s *externalapi.AutomationStepInputSum) (automati
 		return setFieldStepIn(s.SetFieldStepInput), nil
 	case externalapi.NotifyStepInputAutomationStepInputSum:
 		return notifyStepIn(s.NotifyStepInput), nil
+	case externalapi.RecordOptOutStepInputAutomationStepInputSum:
+		return optOutStepIn(c, s.RecordOptOutStepInput), nil
 	case externalapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case externalapi.BranchStepInputAutomationStepInputSum:

@@ -646,10 +646,16 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 			externalapiAutomationReport.NotifySteps[p] = c.automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source.NotifySteps[p])
 		}
 	}
+	if source.OptOutSteps != nil {
+		externalapiAutomationReport.OptOutSteps = make([]external.AutomationOptOutFigures, len(source.OptOutSteps))
+		for q := 0; q < len(source.OptOutSteps); q++ {
+			externalapiAutomationReport.OptOutSteps[q] = c.automationsOptOutFiguresToExternalapiAutomationOptOutFigures(source.OptOutSteps[q])
+		}
+	}
 	if source.Splits != nil {
 		externalapiAutomationReport.Splits = make([]external.AutomationSplitFigures, len(source.Splits))
-		for q := 0; q < len(source.Splits); q++ {
-			externalapiAutomationReport.Splits[q] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[q])
+		for r := 0; r < len(source.Splits); r++ {
+			externalapiAutomationReport.Splits[r] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[r])
 		}
 	}
 	return externalapiAutomationReport
@@ -2728,6 +2734,7 @@ func (c *ConverterImpl) PathStepSum(source external.AutomationStepSum) external.
 	externalapiPathStepSum.EnrollStep = source.EnrollStep
 	externalapiPathStepSum.SetFieldStep = source.SetFieldStep
 	externalapiPathStepSum.NotifyStep = source.NotifyStep
+	externalapiPathStepSum.RecordOptOutStep = source.RecordOptOutStep
 	return externalapiPathStepSum
 }
 func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) external.PathStepSumType {
@@ -2747,6 +2754,8 @@ func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) exte
 		externalapiPathStepSumType = external.HttpStepPathStepSum
 	case external.NotifyStepAutomationStepSum:
 		externalapiPathStepSumType = external.NotifyStepPathStepSum
+	case external.RecordOptOutStepAutomationStepSum:
+		externalapiPathStepSumType = external.RecordOptOutStepPathStepSum
 	case external.RemoveTagStepAutomationStepSum:
 		externalapiPathStepSumType = external.RemoveTagStepPathStepSum
 	case external.SetFieldStepAutomationStepSum:
@@ -3584,6 +3593,7 @@ func (c *ConverterImpl) SplitPathStepSum(source external.AutomationStepSum) exte
 	externalapiSplitPathStepSum.EnrollStep = source.EnrollStep
 	externalapiSplitPathStepSum.SetFieldStep = source.SetFieldStep
 	externalapiSplitPathStepSum.NotifyStep = source.NotifyStep
+	externalapiSplitPathStepSum.RecordOptOutStep = source.RecordOptOutStep
 	return externalapiSplitPathStepSum
 }
 func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType) external.SplitPathStepSumType {
@@ -3603,6 +3613,8 @@ func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType)
 		externalapiSplitPathStepSumType = external.HttpStepSplitPathStepSum
 	case external.NotifyStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.NotifyStepSplitPathStepSum
+	case external.RecordOptOutStepAutomationStepSum:
+		externalapiSplitPathStepSumType = external.RecordOptOutStepSplitPathStepSum
 	case external.RemoveTagStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.RemoveTagStepSplitPathStepSum
 	case external.SetFieldStepAutomationStepSum:
@@ -4424,6 +4436,19 @@ func (c *ConverterImpl) automationsNotifySkippedToExternalapiAutomationNotifySki
 	externalapiAutomationNotifySkippedCounts.NoSystemSender = count(source.NoSystemSender)
 	externalapiAutomationNotifySkippedCounts.RenderFailed = count(source.RenderFailed)
 	return externalapiAutomationNotifySkippedCounts
+}
+func (c *ConverterImpl) automationsOptOutFiguresToExternalapiAutomationOptOutFigures(source automations.OptOutFigures) external.AutomationOptOutFigures {
+	var externalapiAutomationOptOutFigures external.AutomationOptOutFigures
+	externalapiAutomationOptOutFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationOptOutFigures.Done = count(source.Done)
+	externalapiAutomationOptOutFigures.SkippedTotal = count(source.SkippedTotal)
+	externalapiAutomationOptOutFigures.Skipped = c.automationsOptOutSkippedToExternalapiAutomationOptOutSkippedCounts(source.Skipped)
+	return externalapiAutomationOptOutFigures
+}
+func (c *ConverterImpl) automationsOptOutSkippedToExternalapiAutomationOptOutSkippedCounts(source automations.OptOutSkipped) external.AutomationOptOutSkippedCounts {
+	var externalapiAutomationOptOutSkippedCounts external.AutomationOptOutSkippedCounts
+	externalapiAutomationOptOutSkippedCounts.NoDestination = count(source.NoDestination)
+	return externalapiAutomationOptOutSkippedCounts
 }
 func (c *ConverterImpl) automationsPathFiguresToExternalapiAutomationPathFigures(source automations.PathFigures) external.AutomationPathFigures {
 	var externalapiAutomationPathFigures external.AutomationPathFigures

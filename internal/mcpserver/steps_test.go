@@ -89,7 +89,7 @@ func TestMCPToolCarriesTheStepUnionInDefs(t *testing.T) {
 		automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWait,
 		automationstep.KindWaitUntil, automationstep.KindApplyTag, automationstep.KindRemoveTag, automationstep.KindHTTP,
 		automationstep.KindEnd, automationstep.KindBranch, automationstep.KindSplit, automationstep.KindWaitForEvent, automationstep.KindEnroll,
-		automationstep.KindSetField, automationstep.KindNotify,
+		automationstep.KindSetField, automationstep.KindNotify, automationstep.KindOptOut,
 	}, func(k automationstep.Kind, _ int) string { return string(k) })
 	mappedKinds := lo.Keys(mapping)
 	assert.ElementsMatch(t, everyKind, mappedKinds, "every kind of Step")
@@ -99,6 +99,7 @@ func TestMCPToolCarriesTheStepUnionInDefs(t *testing.T) {
 	assert.Equal(t, "#/$defs/EnrollStepInput", mapping["enroll"])
 	assert.Equal(t, "#/$defs/SetFieldStepInput", mapping["set_field"])
 	assert.Equal(t, "#/$defs/NotifyStepInput", mapping["notify"])
+	assert.Equal(t, "#/$defs/RecordOptOutStepInput", mapping["record_opt_out"])
 	until := schema.Defs["WaitUntilMomentInput"]["discriminator"].(map[string]any)["mapping"].(map[string]any)
 	assert.Equal(t, map[string]any{"time_of_day": "#/$defs/WaitUntilTimeOfDayInput", "date": "#/$defs/WaitUntilDateInput"}, until, "a Wait until's moment is a union of its own, by form")
 	assert.Empty(t, unresolvedRefs(raw, schema.Defs))

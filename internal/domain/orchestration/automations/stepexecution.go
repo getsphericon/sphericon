@@ -10,7 +10,9 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -83,6 +85,9 @@ type StepExecution struct {
 	contacts *contacts.Module
 	// notify does a Notify step (notifyStep).
 	notify *notifies.Module
+	// optOuter records a Record opt-out step's Unsubscribe (optOutStep), the use case above the
+	// Automations (UseOptOuter).
+	optOuter rules.OptOuter
 	// locks takes the Contact's row lock that orders its Enrollments (lockContact).
 	locks *contactlock.Module
 	// firings reads which Event the Firing whose Enroll Action made an Enrollment fired on.
@@ -105,6 +110,11 @@ func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, people *con
 	return &StepExecution{bus: bus, out: out, contacts: people, notify: notify, fence: fence, cipher: cipher, client: client, now: now,
 		locks: contactlock.New(), firings: rules.NewFirings(), conditions: condition.New(now), trees: newVersionTrees()}
 }
+
+// UseOptOuter gives the Step execution the one that records a Record opt-out step's Unsubscribe
+// (ADR 0277). It is the use case that records an Unsubscribe by hand, which imports the Automations,
+// so the layer that builds both fills it, as the Rules' Runner is given its (rules.OptOuter).
+func (m *StepExecution) UseOptOuter(o rules.OptOuter) { m.optOuter = o }
 
 // OnEventInput is an Event of a Contact handed to the Automations: the Contact and the Event.
 type OnEventInput struct {
@@ -327,6 +337,9 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 
 	case automationstep.Notify:
 		return m.notifyStep(ctx, s, run, at, p)
+
+	case automationstep.OptOut:
+		return m.optOutStep(ctx, s, run, at, p)
 
 	case automationstep.End:
 		// An End finishes the path and completes the Enrollment at once (ADR 0124): whatever
@@ -587,6 +600,58 @@ func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.
 		}
 		return leaving{}, nil
 	}})
+}
+
+// errNoOptOuter is a Record opt-out step run by a Step execution that was given no one to record it.
+var errNoOptOuter = errors.New("automations: a record opt-out step has no opt-outer (UseOptOuter)")
+
+// optOutStep runs a Record opt-out step (ADR 0277): the Contact's own Destination on the Channel
+// opts out of the Sending source through the use case that records an Unsubscribe by hand, `via`
+// `action`, so an Enrollment, a Confirmation and the Events behave as for any other route. It runs
+// in transactions of its own, which the Enrollment's move comes after: the opt-out is idempotent, so
+// a Step run again after a failure records nothing twice. A Contact with no Destination on the
+// Channel is a skip with `no_destination`, and the Enrollment goes on. An opt-out that covers the
+// Enrollment's own Automation has ended it as exited by then, or ends it here when it already stood
+// (endOnOptOut): the Step completes and no later Step runs. The Event it records carries the
+// Enrollment's chain, so it may fire a Rule, once: an opt-out publishes only when it is new.
+func (m *StepExecution) optOutStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.OptOut) error {
+	if m.optOuter == nil {
+		return m.fail(ctx, s, run.ID, errNoOptOuter)
+	}
+	out, err := m.optOuter.OptOut(ctx, s, rules.OptOutInput{ContactID: run.ContactID, Channel: p.Channel, Source: p.SendingSource})
+	if err != nil {
+		return err
+	}
+	if out.NoDestination {
+		return m.advance(ctx, s, run.ID, at, stepMove{leaving: leaving{skipped: automationstep.SkipNoDestination}})
+	}
+	current, err := s.AutomationRun().Get(ctx, run.ID)
+	if ent.IsNotFound(err) {
+		return nil // erased with its Contact
+	}
+	if err != nil {
+		return err
+	}
+	ownAutomation, _ := p.SendingSource.AutomationID()
+	if current.ProgressState != automationrun.ProgressStateActive || ownAutomation == run.AutomationID {
+		return m.endOnOptOut(ctx, s, run.ID, at)
+	}
+	return m.advance(ctx, s, run.ID, at, stepMove{})
+}
+
+// endOnOptOut ends the Enrollment as exited on the Record opt-out step it stands on, which it
+// completes: the exit leaves the Step's record with no outcome, and the Step is done. An Enrollment
+// the opt-out already exited is left as it is; one that ended in another way meanwhile keeps its end.
+func (m *StepExecution) endOnOptOut(ctx context.Context, s *ent.Scoped, runID int64, at place) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		if err := exitRun(ctx, m.bus, ts, runID, m.now()); err != nil && !stale(err) {
+			return err
+		}
+		return ts.AutomationStepRecord().Update().
+			Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(at.step), automationsteprecord.OutcomeIsNil()).
+			SetOutcome(automationsteprecord.OutcomeDone).
+			Exec(ctx)
+	})
 }
 
 // tag runs a tag step: change changes the Contact's Tags, and the Enrollment moves straight on;

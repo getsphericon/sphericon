@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ApplyTagStepInput}, {@link BranchStepInput}, {@link EmailStepInput}, {@link EndStepInput}, {@link EnrollStepInput}, {@link HttpStepInput}, {@link NotifyStepInput}, {@link RemoveTagStepInput}, {@link SetFieldStepInput}, {@link SmsStepInput}, {@link SplitStepInput}, {@link TelegramStepInput}, {@link WaitForEventStepInput}, {@link WaitStepInput}, {@link WaitUntilStepInput}
+ * Composed type wrapper for classes {@link ApplyTagStepInput}, {@link BranchStepInput}, {@link EmailStepInput}, {@link EndStepInput}, {@link EnrollStepInput}, {@link HttpStepInput}, {@link NotifyStepInput}, {@link RecordOptOutStepInput}, {@link RemoveTagStepInput}, {@link SetFieldStepInput}, {@link SmsStepInput}, {@link SplitStepInput}, {@link TelegramStepInput}, {@link WaitForEventStepInput}, {@link WaitStepInput}, {@link WaitUntilStepInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -52,6 +52,8 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
                 result.setHttpStepInput(new HttpStepInput());
             } else if ("notify".equalsIgnoreCase(mappingValue)) {
                 result.setNotifyStepInput(new NotifyStepInput());
+            } else if ("record_opt_out".equalsIgnoreCase(mappingValue)) {
+                result.setRecordOptOutStepInput(new RecordOptOutStepInput());
             } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
                 result.setRemoveTagStepInput(new RemoveTagStepInput());
             } else if ("set_field".equalsIgnoreCase(mappingValue)) {
@@ -140,6 +142,8 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             return this.getHttpStepInput().getFieldDeserializers();
         } else if (this.getNotifyStepInput() != null) {
             return this.getNotifyStepInput().getFieldDeserializers();
+        } else if (this.getRecordOptOutStepInput() != null) {
+            return this.getRecordOptOutStepInput().getFieldDeserializers();
         } else if (this.getRemoveTagStepInput() != null) {
             return this.getRemoveTagStepInput().getFieldDeserializers();
         } else if (this.getSetFieldStepInput() != null) {
@@ -174,6 +178,14 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
     @jakarta.annotation.Nullable
     public NotifyStepInput getNotifyStepInput() {
         return this.backingStore.get("notifyStepInput");
+    }
+    /**
+     * Gets the RecordOptOutStepInput property value. Composed type representation for type {@link RecordOptOutStepInput}
+     * @return a {@link RecordOptOutStepInput}
+     */
+    @jakarta.annotation.Nullable
+    public RecordOptOutStepInput getRecordOptOutStepInput() {
+        return this.backingStore.get("recordOptOutStepInput");
     }
     /**
      * Gets the RemoveTagStepInput property value. Composed type representation for type {@link RemoveTagStepInput}
@@ -259,6 +271,8 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             writer.writeObjectValue(null, this.getHttpStepInput());
         } else if (this.getNotifyStepInput() != null) {
             writer.writeObjectValue(null, this.getNotifyStepInput());
+        } else if (this.getRecordOptOutStepInput() != null) {
+            writer.writeObjectValue(null, this.getRecordOptOutStepInput());
         } else if (this.getRemoveTagStepInput() != null) {
             writer.writeObjectValue(null, this.getRemoveTagStepInput());
         } else if (this.getSetFieldStepInput() != null) {
@@ -333,6 +347,13 @@ public class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
      */
     public void setNotifyStepInput(@jakarta.annotation.Nullable final NotifyStepInput value) {
         this.backingStore.set("notifyStepInput", value);
+    }
+    /**
+     * Sets the RecordOptOutStepInput property value. Composed type representation for type {@link RecordOptOutStepInput}
+     * @param value Value to set for the RecordOptOutStepInput property.
+     */
+    public void setRecordOptOutStepInput(@jakarta.annotation.Nullable final RecordOptOutStepInput value) {
+        this.backingStore.set("recordOptOutStepInput", value);
     }
     /**
      * Sets the RemoveTagStepInput property value. Composed type representation for type {@link RemoveTagStepInput}

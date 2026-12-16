@@ -10,6 +10,7 @@ import type {
   AutomationStepInput,
   BranchConditionInput,
   AutomationTriggerInput,
+  ChannelStateChannel,
   AutomationVersion,
   DateFieldInput,
   DateOccurrence,
@@ -21,6 +22,7 @@ import type {
   EventMatcherInput,
   MessageEngagement,
   MessageStyle,
+  SendingSourceKind,
   SetFieldStepPropertyInput,
   SetFieldStepValue,
   SetFieldStepValueInput,
@@ -128,6 +130,13 @@ export interface StepDrafts {
   // The Memberships to mail (none while blank; one who left stays listed until the Step is saved
   // without them) and the text of the Notice.
   notify: { membershipIds: string[]; text: string }
+  // The Channel whose Destination opts out, what the Contact leaves (SMS and Telegram take
+  // `everything` only) and, for an `automation` source, the Automation ('' while none is picked).
+  record_opt_out: {
+    channel: ChannelStateChannel
+    sourceKind: SendingSourceKind
+    automationId: string
+  }
 }
 
 // The kinds the side panel edits in a form of their own: those it has a draft of.
@@ -363,6 +372,16 @@ function flowStepOf(step: AutomationStep): FlowStep {
         id,
         kind: 'notify',
         draft: { membershipIds: step.membershipIds, text: step.text },
+      }
+    case 'record_opt_out':
+      return {
+        id,
+        kind: 'record_opt_out',
+        draft: {
+          channel: step.channel,
+          sourceKind: step.sendingSource.kind,
+          automationId: step.sendingSource.automationId ?? '',
+        },
       }
     default:
       return { id, kind: 'kept', step }
@@ -720,6 +739,16 @@ function stepInputOf(step: EditedStep): AutomationStepInput | null {
       return { id, type: 'set_field', field: step.draft.field, value: setFieldValueOf(step.draft) }
     case 'notify':
       return { id, type: 'notify', ...step.draft }
+    case 'record_opt_out':
+      return {
+        id,
+        type: 'record_opt_out',
+        channel: step.draft.channel,
+        sendingSource: {
+          kind: step.draft.sourceKind,
+          ...(step.draft.sourceKind === 'automation' && { automationId: step.draft.automationId }),
+        },
+      }
     case 'apply_tag':
     case 'remove_tag':
     default:

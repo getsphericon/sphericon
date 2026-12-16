@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -35,6 +36,20 @@ func setFieldStepSum(v automations.SetFieldView) siteapi.AutomationStepSum {
 func notifyStepSum(v automations.NotifyView) siteapi.AutomationStepSum {
 	return siteapi.NewNotifyStepAutomationStepSum(siteapi.NotifyStep{
 		ID: siteapi.StepId(v.ID), Type: siteapi.NotifyStepTypeNotify, MembershipIds: convert.IDs[siteapi.EntityId](v.MembershipIDs), Text: v.Text})
+}
+
+// optOutStepIn is a Record opt-out step (ADR 0277) as a request wrote it. A kind and an Automation that
+// do not go together name no source (the zero Source), which the save refuses, naming the Step.
+func optOutStepIn(c Inputs, o siteapi.RecordOptOutStepInput) automationstep.Step {
+	source, _ := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
+	return automationstep.Step{ID: stepIDIn(o.ID), Payload: automationstep.OptOut{Channel: c.ChannelStateChannelIn(o.Channel), SendingSource: source}}
+}
+
+// optOutStepSum is the arm of a Record opt-out step's view.
+func optOutStepSum(c Converter, v automations.OptOutView) siteapi.AutomationStepSum {
+	return siteapi.NewRecordOptOutStepAutomationStepSum(siteapi.RecordOptOutStep{
+		ID: siteapi.StepId(v.ID), Type: siteapi.RecordOptOutStepTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(v.Channel),
+		SendingSource: sendingSource(c, v.SendingSource.Kind(), v.SendingSource.AutomationRef())})
 }
 
 // stepSetFieldValueIn is what a Set field step writes, by the member of the union its `kind` selects.

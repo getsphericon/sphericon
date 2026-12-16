@@ -899,10 +899,16 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 			siteapiAutomationReport.NotifySteps[o] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[o])
 		}
 	}
+	if source.OptOutSteps != nil {
+		siteapiAutomationReport.OptOutSteps = make([]site.AutomationOptOutFigures, len(source.OptOutSteps))
+		for p := 0; p < len(source.OptOutSteps); p++ {
+			siteapiAutomationReport.OptOutSteps[p] = c.automationsOptOutFiguresToSiteapiAutomationOptOutFigures(source.OptOutSteps[p])
+		}
+	}
 	if source.Splits != nil {
 		siteapiAutomationReport.Splits = make([]site.AutomationSplitFigures, len(source.Splits))
-		for p := 0; p < len(source.Splits); p++ {
-			siteapiAutomationReport.Splits[p] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[p])
+		for q := 0; q < len(source.Splits); q++ {
+			siteapiAutomationReport.Splits[q] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[q])
 		}
 	}
 	return siteapiAutomationReport
@@ -4050,6 +4056,7 @@ func (c *ConverterImpl) PathStepSum(source site.AutomationStepSum) site.PathStep
 	siteapiPathStepSum.EnrollStep = source.EnrollStep
 	siteapiPathStepSum.SetFieldStep = source.SetFieldStep
 	siteapiPathStepSum.NotifyStep = source.NotifyStep
+	siteapiPathStepSum.RecordOptOutStep = source.RecordOptOutStep
 	return siteapiPathStepSum
 }
 func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.PathStepSumType {
@@ -4069,6 +4076,8 @@ func (c *ConverterImpl) PathStepType(source site.AutomationStepSumType) site.Pat
 		siteapiPathStepSumType = site.HttpStepPathStepSum
 	case site.NotifyStepAutomationStepSum:
 		siteapiPathStepSumType = site.NotifyStepPathStepSum
+	case site.RecordOptOutStepAutomationStepSum:
+		siteapiPathStepSumType = site.RecordOptOutStepPathStepSum
 	case site.RemoveTagStepAutomationStepSum:
 		siteapiPathStepSumType = site.RemoveTagStepPathStepSum
 	case site.SetFieldStepAutomationStepSum:
@@ -5464,6 +5473,7 @@ func (c *ConverterImpl) SplitPathStepSum(source site.AutomationStepSum) site.Spl
 	siteapiSplitPathStepSum.EnrollStep = source.EnrollStep
 	siteapiSplitPathStepSum.SetFieldStep = source.SetFieldStep
 	siteapiSplitPathStepSum.NotifyStep = source.NotifyStep
+	siteapiSplitPathStepSum.RecordOptOutStep = source.RecordOptOutStep
 	return siteapiSplitPathStepSum
 }
 func (c *ConverterImpl) SplitPathStepType(source site.AutomationStepSumType) site.SplitPathStepSumType {
@@ -5483,6 +5493,8 @@ func (c *ConverterImpl) SplitPathStepType(source site.AutomationStepSumType) sit
 		siteapiSplitPathStepSumType = site.HttpStepSplitPathStepSum
 	case site.NotifyStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.NotifyStepSplitPathStepSum
+	case site.RecordOptOutStepAutomationStepSum:
+		siteapiSplitPathStepSumType = site.RecordOptOutStepSplitPathStepSum
 	case site.RemoveTagStepAutomationStepSum:
 		siteapiSplitPathStepSumType = site.RemoveTagStepSplitPathStepSum
 	case site.SetFieldStepAutomationStepSum:
@@ -6724,6 +6736,19 @@ func (c *ConverterImpl) automationsNotifySkippedToSiteapiAutomationNotifySkipped
 	siteapiAutomationNotifySkippedCounts.NoSystemSender = count(source.NoSystemSender)
 	siteapiAutomationNotifySkippedCounts.RenderFailed = count(source.RenderFailed)
 	return siteapiAutomationNotifySkippedCounts
+}
+func (c *ConverterImpl) automationsOptOutFiguresToSiteapiAutomationOptOutFigures(source automations.OptOutFigures) site.AutomationOptOutFigures {
+	var siteapiAutomationOptOutFigures site.AutomationOptOutFigures
+	siteapiAutomationOptOutFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
+	siteapiAutomationOptOutFigures.Done = count(source.Done)
+	siteapiAutomationOptOutFigures.SkippedTotal = count(source.SkippedTotal)
+	siteapiAutomationOptOutFigures.Skipped = c.automationsOptOutSkippedToSiteapiAutomationOptOutSkippedCounts(source.Skipped)
+	return siteapiAutomationOptOutFigures
+}
+func (c *ConverterImpl) automationsOptOutSkippedToSiteapiAutomationOptOutSkippedCounts(source automations.OptOutSkipped) site.AutomationOptOutSkippedCounts {
+	var siteapiAutomationOptOutSkippedCounts site.AutomationOptOutSkippedCounts
+	siteapiAutomationOptOutSkippedCounts.NoDestination = count(source.NoDestination)
+	return siteapiAutomationOptOutSkippedCounts
 }
 func (c *ConverterImpl) automationsPathFiguresToSiteapiAutomationPathFigures(source automations.PathFigures) site.AutomationPathFigures {
 	var siteapiAutomationPathFigures site.AutomationPathFigures

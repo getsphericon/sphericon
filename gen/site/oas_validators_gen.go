@@ -1493,6 +1493,17 @@ func (s *AutomationReport) Validate() error {
 		})
 	}
 	if err := func() error {
+		if s.OptOutSteps == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutSteps",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Splits == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -1878,6 +1889,11 @@ func (s AutomationStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case RecordOptOutStepInputAutomationStepInputSum:
+		if err := s.RecordOptOutStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -1957,6 +1973,11 @@ func (s AutomationStepSum) Validate() error {
 		return nil
 	case NotifyStepAutomationStepSum:
 		if err := s.NotifyStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case RecordOptOutStepAutomationStepSum:
+		if err := s.RecordOptOutStep.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -14649,6 +14670,11 @@ func (s PathStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case RecordOptOutStepInputPathStepInputSum:
+		if err := s.RecordOptOutStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -14728,6 +14754,11 @@ func (s PathStepSum) Validate() error {
 		return nil
 	case NotifyStepPathStepSum:
 		if err := s.NotifyStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case RecordOptOutStepPathStepSum:
+		if err := s.RecordOptOutStep.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -15621,6 +15652,114 @@ func (s *RateTriple) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *RecordOptOutStep) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SendingSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendingSource",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *RecordOptOutStepInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SendingSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendingSource",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s RecordOptOutStepInputType) Validate() error {
+	switch s {
+	case "record_opt_out":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s RecordOptOutStepType) Validate() error {
+	switch s {
+	case "record_opt_out":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s RegionalFormat) Validate() error {
@@ -34935,6 +35074,11 @@ func (s SplitPathStepInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case RecordOptOutStepInputSplitPathStepInputSum:
+		if err := s.RecordOptOutStepInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -35014,6 +35158,11 @@ func (s SplitPathStepSum) Validate() error {
 		return nil
 	case NotifyStepSplitPathStepSum:
 		if err := s.NotifyStep.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case RecordOptOutStepSplitPathStepSum:
+		if err := s.RecordOptOutStep.Validate(); err != nil {
 			return err
 		}
 		return nil

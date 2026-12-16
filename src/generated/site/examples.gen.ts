@@ -182,6 +182,7 @@ export function automationReportExample() {
     enrollSteps: [],
     setFieldSteps: [],
     notifySteps: [],
+    optOutSteps: [],
     splits: []
   };
 }

@@ -791,6 +791,7 @@ func (c *InputsImpl) PathStepInputSum(source external.PathStepInputSum) external
 	externalapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	externalapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
 	externalapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
+	externalapiAutomationStepInputSum.RecordOptOutStepInput = source.RecordOptOutStepInput
 	return externalapiAutomationStepInputSum
 }
 func (c *InputsImpl) PathStepInputType(source external.PathStepInputSumType) external.AutomationStepInputSumType {
@@ -810,6 +811,8 @@ func (c *InputsImpl) PathStepInputType(source external.PathStepInputSumType) ext
 		externalapiAutomationStepInputSumType = external.HttpStepInputAutomationStepInputSum
 	case external.NotifyStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.NotifyStepInputAutomationStepInputSum
+	case external.RecordOptOutStepInputPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.RecordOptOutStepInputAutomationStepInputSum
 	case external.RemoveTagStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.RemoveTagStepInputAutomationStepInputSum
 	case external.SetFieldStepInputPathStepInputSum:
@@ -1058,6 +1061,7 @@ func (c *InputsImpl) SplitPathStepInputSum(source external.SplitPathStepInputSum
 	externalapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	externalapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
 	externalapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
+	externalapiAutomationStepInputSum.RecordOptOutStepInput = source.RecordOptOutStepInput
 	return externalapiAutomationStepInputSum
 }
 func (c *InputsImpl) SplitPathStepInputType(source external.SplitPathStepInputSumType) external.AutomationStepInputSumType {
@@ -1077,6 +1081,8 @@ func (c *InputsImpl) SplitPathStepInputType(source external.SplitPathStepInputSu
 		externalapiAutomationStepInputSumType = external.HttpStepInputAutomationStepInputSum
 	case external.NotifyStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.NotifyStepInputAutomationStepInputSum
+	case external.RecordOptOutStepInputSplitPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.RecordOptOutStepInputAutomationStepInputSum
 	case external.RemoveTagStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.RemoveTagStepInputAutomationStepInputSum
 	case external.SetFieldStepInputSplitPathStepInputSum:

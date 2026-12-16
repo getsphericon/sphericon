@@ -373,6 +373,13 @@ export const zAutomationNotifySkippedCounts = z.object({
 });
 
 /**
+ * How many times a Record opt-out step was skipped, by reason
+ */
+export const zAutomationOptOutSkippedCounts = z.object({
+  noDestination: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * The length of the period an automation's results are read over, in Report days (ADR 0057), today included
  */
 export const zAutomationReportPeriod = z.enum([
@@ -6279,6 +6286,16 @@ export const zAutomationNotifyFigures = z.object({
 });
 
 /**
+ * What one Record opt-out step did in the current period, over every version that had it
+ */
+export const zAutomationOptOutFigures = z.object({
+  stepId: zStepId,
+  done: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skippedTotal: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skipped: zAutomationOptOutSkippedCounts
+});
+
+/**
  * The enrollments that took one path of a fork, over every version that had it
  */
 export const zAutomationPathFigures = z.object({
@@ -6478,6 +6495,26 @@ export const zAutomationSplitFigures = z.object({
   paths: z.array(zAutomationSplitPathFigures),
   comparisons: z.array(zPathComparison),
   absent: z.array(zAbsentFigure)
+});
+
+/**
+ * A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out.
+ */
+export const zRecordOptOutStep = z.object({
+  id: zStepId,
+  type: z.enum(['record_opt_out']),
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSource
+});
+
+/**
+ * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ */
+export const zRecordOptOutStepInput = z.strictObject({
+  id: zStepId.exactOptional(),
+  type: z.enum(['record_opt_out']),
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSourceInput
 });
 
 /**
@@ -7691,6 +7728,7 @@ export const zAutomationReport = z.object({
   enrollSteps: z.array(zAutomationEnrollFigures),
   setFieldSteps: z.array(zAutomationSetFieldFigures),
   notifySteps: z.array(zAutomationNotifyFigures),
+  optOutSteps: z.array(zAutomationOptOutFigures),
   splits: z.array(zAutomationSplitFigures)
 });
 
@@ -10093,7 +10131,10 @@ export const zAutomationStep = z.union([
   }).and(zSetFieldStep),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStep)
+  }).and(zNotifyStep),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStep)
 ]);
 
 /**
@@ -10144,7 +10185,10 @@ export const zAutomationStepInput = z.union([
   }).and(zSetFieldStepInput),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStepInput)
+  }).and(zNotifyStepInput),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStepInput)
 ]);
 
 /**
@@ -10714,7 +10758,10 @@ export const zPathStep = z.union([
   }).and(zSetFieldStep),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStep)
+  }).and(zNotifyStep),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStep)
 ]);
 
 /**
@@ -10765,7 +10812,10 @@ export const zPathStepInput = z.union([
   }).and(zSetFieldStepInput),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStepInput)
+  }).and(zNotifyStepInput),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStepInput)
 ]);
 
 /**
@@ -11114,7 +11164,10 @@ export const zSplitPathStep = z.union([
   }).and(zSetFieldStep),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStep)
+  }).and(zNotifyStep),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStep)
 ]);
 
 /**
@@ -11165,7 +11218,10 @@ export const zSplitPathStepInput = z.union([
   }).and(zSetFieldStepInput),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStepInput)
+  }).and(zNotifyStepInput),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStepInput)
 ]);
 
 /**

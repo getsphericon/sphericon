@@ -858,6 +858,8 @@ func automationStepIn(c Inputs, s *siteapi.AutomationStepInputSum) (automationst
 		return setFieldStepIn(s.SetFieldStepInput), nil
 	case siteapi.NotifyStepInputAutomationStepInputSum:
 		return notifyStepIn(s.NotifyStepInput), nil
+	case siteapi.RecordOptOutStepInputAutomationStepInputSum:
+		return optOutStepIn(c, s.RecordOptOutStepInput), nil
 	case siteapi.EndStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EndStepInput.ID), Payload: automationstep.End{}}, nil
 	case siteapi.BranchStepInputAutomationStepInputSum:

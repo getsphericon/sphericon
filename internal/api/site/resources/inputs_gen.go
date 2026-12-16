@@ -1168,6 +1168,7 @@ func (c *InputsImpl) PathStepInputSum(source site.PathStepInputSum) site.Automat
 	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	siteapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
 	siteapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
+	siteapiAutomationStepInputSum.RecordOptOutStepInput = source.RecordOptOutStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.AutomationStepInputSumType {
@@ -1187,6 +1188,8 @@ func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.Au
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
 	case site.NotifyStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.NotifyStepInputAutomationStepInputSum
+	case site.RecordOptOutStepInputPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.RecordOptOutStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.RemoveTagStepInputAutomationStepInputSum
 	case site.SetFieldStepInputPathStepInputSum:
@@ -1806,6 +1809,7 @@ func (c *InputsImpl) SplitPathStepInputSum(source site.SplitPathStepInputSum) si
 	siteapiAutomationStepInputSum.EnrollStepInput = source.EnrollStepInput
 	siteapiAutomationStepInputSum.SetFieldStepInput = source.SetFieldStepInput
 	siteapiAutomationStepInputSum.NotifyStepInput = source.NotifyStepInput
+	siteapiAutomationStepInputSum.RecordOptOutStepInput = source.RecordOptOutStepInput
 	return siteapiAutomationStepInputSum
 }
 func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumType) site.AutomationStepInputSumType {
@@ -1825,6 +1829,8 @@ func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumTyp
 		siteapiAutomationStepInputSumType = site.HttpStepInputAutomationStepInputSum
 	case site.NotifyStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.NotifyStepInputAutomationStepInputSum
+	case site.RecordOptOutStepInputSplitPathStepInputSum:
+		siteapiAutomationStepInputSumType = site.RecordOptOutStepInputAutomationStepInputSum
 	case site.RemoveTagStepInputSplitPathStepInputSum:
 		siteapiAutomationStepInputSumType = site.RemoveTagStepInputAutomationStepInputSum
 	case site.SetFieldStepInputSplitPathStepInputSum:

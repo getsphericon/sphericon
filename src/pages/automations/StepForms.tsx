@@ -27,7 +27,7 @@ import { boundsOf, maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
-import { EnrollForm, NotifyForm, SetFieldForm } from './EffectForms.tsx'
+import { EnrollForm, NotifyForm, RecordOptOutForm, SetFieldForm } from './EffectForms.tsx'
 import { HttpDryRun } from './HttpStepControls.tsx'
 import { IntegrationControl } from './IntegrationControl.tsx'
 import { MessageControl } from './MessageControl.tsx'
@@ -388,6 +388,8 @@ export function StepForm({
       return <SetFieldForm step={step} {...props} />
     case 'notify':
       return <NotifyForm step={step} {...props} />
+    case 'record_opt_out':
+      return <RecordOptOutForm step={step} onEdit={onEdit} />
     case 'apply_tag':
     case 'remove_tag':
     default:

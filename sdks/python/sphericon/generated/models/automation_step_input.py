@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from .enroll_step_input import EnrollStepInput
     from .http_step_input import HttpStepInput
     from .notify_step_input import NotifyStepInput
+    from .record_opt_out_step_input import RecordOptOutStepInput
     from .remove_tag_step_input import RemoveTagStepInput
     from .set_field_step_input import SetFieldStepInput
     from .sms_step_input import SmsStepInput
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
 @dataclass
 class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, NotifyStepInput, RemoveTagStepInput, SetFieldStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
+    Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, NotifyStepInput, RecordOptOutStepInput, RemoveTagStepInput, SetFieldStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -44,6 +45,8 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
     http_step_input: Optional[HttpStepInput] = None
     # Composed type representation for type NotifyStepInput
     notify_step_input: Optional[NotifyStepInput] = None
+    # Composed type representation for type RecordOptOutStepInput
+    record_opt_out_step_input: Optional[RecordOptOutStepInput] = None
     # Composed type representation for type RemoveTagStepInput
     remove_tag_step_input: Optional[RemoveTagStepInput] = None
     # Composed type representation for type SetFieldStepInput
@@ -104,6 +107,10 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .notify_step_input import NotifyStepInput
 
             result.notify_step_input = NotifyStepInput()
+        elif mapping_value and mapping_value.casefold() == "record_opt_out".casefold():
+            from .record_opt_out_step_input import RecordOptOutStepInput
+
+            result.record_opt_out_step_input = RecordOptOutStepInput()
         elif mapping_value and mapping_value.casefold() == "remove_tag".casefold():
             from .remove_tag_step_input import RemoveTagStepInput
 
@@ -150,6 +157,7 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
         from .enroll_step_input import EnrollStepInput
         from .http_step_input import HttpStepInput
         from .notify_step_input import NotifyStepInput
+        from .record_opt_out_step_input import RecordOptOutStepInput
         from .remove_tag_step_input import RemoveTagStepInput
         from .set_field_step_input import SetFieldStepInput
         from .sms_step_input import SmsStepInput
@@ -173,6 +181,8 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.http_step_input.get_field_deserializers()
         if self.notify_step_input:
             return self.notify_step_input.get_field_deserializers()
+        if self.record_opt_out_step_input:
+            return self.record_opt_out_step_input.get_field_deserializers()
         if self.remove_tag_step_input:
             return self.remove_tag_step_input.get_field_deserializers()
         if self.set_field_step_input:
@@ -213,6 +223,8 @@ class AutomationStepInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.http_step_input)
         elif self.notify_step_input is not None:
             writer.write_object_value(None, self.notify_step_input)
+        elif self.record_opt_out_step_input is not None:
+            writer.write_object_value(None, self.record_opt_out_step_input)
         elif self.remove_tag_step_input is not None:
             writer.write_object_value(None, self.remove_tag_step_input)
         elif self.set_field_step_input is not None:

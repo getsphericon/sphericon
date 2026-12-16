@@ -204,6 +204,7 @@ function stepDetail(step: FlowStep): string {
       return step.draft.name
     case 'http':
     case 'enroll':
+    case 'record_opt_out':
     case 'wait':
     case 'branch':
     case 'end':

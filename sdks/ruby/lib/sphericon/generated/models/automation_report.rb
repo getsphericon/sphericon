@@ -113,6 +113,15 @@ module Sphericon
           @backing_store.set("opens", value)
         end
 
+        # Each Record opt-out step by its Step id, summed over every version that had it: the Enrollmentswhose Contact it opted out, or found opted out already, and those it skipped, by reason,counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step idorder: one entry per Record opt-out step any Enrollment left in the period.
+        def opt_out_steps
+          @backing_store.get("optOutSteps")
+        end
+
+        def opt_out_steps=(value)
+          @backing_store.set("optOutSteps", value)
+        end
+
         # Each path of a Branch (its unknown path included), of a Split and of a Wait for event by itsfork's Step id and its own id: the enrollments that took it and how many of them reached thegoal, over the automation's whole history, each summed over every version that had the path.Sorted by the newest of those versions, then by the fork's place there and the path's place inthe fork: one entry per path an enrollment took, so a path none took has none
         def paths
           @backing_store.get("paths")
@@ -233,6 +242,7 @@ module Sphericon
             "machineOpens" => ->(n) { @backing_store.set("machineOpens", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
             "notifySteps" => ->(n) { @backing_store.set("notifySteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationNotifyFigures.create_from_discriminator_value(pn) })) },
             "opens" => ->(n) { @backing_store.set("opens", n.get_object_value(->(pn) { Sphericon::Generated::Models::OpenCount.create_from_discriminator_value(pn) })) },
+            "optOutSteps" => ->(n) { @backing_store.set("optOutSteps", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationOptOutFigures.create_from_discriminator_value(pn) })) },
             "paths" => ->(n) { @backing_store.set("paths", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationPathFigures.create_from_discriminator_value(pn) })) },
             "results" => ->(n) { @backing_store.set("results", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationResults.create_from_discriminator_value(pn) })) },
             "revenue" => ->(n) { @backing_store.set("revenue", n.get_object_value(->(pn) { Sphericon::Generated::Models::MessageRevenue.create_from_discriminator_value(pn) })) },
@@ -262,6 +272,7 @@ module Sphericon
           writer.write_object_value("machineOpens", @backing_store.get("machineOpens"))
           writer.write_collection_of_object_values("notifySteps", @backing_store.get("notifySteps"))
           writer.write_object_value("opens", @backing_store.get("opens"))
+          writer.write_collection_of_object_values("optOutSteps", @backing_store.get("optOutSteps"))
           writer.write_collection_of_object_values("paths", @backing_store.get("paths"))
           writer.write_object_value("results", @backing_store.get("results"))
           writer.write_object_value("revenue", @backing_store.get("revenue"))

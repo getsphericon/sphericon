@@ -480,6 +480,7 @@ export const NO_AUTOMATION_REPORT: AutomationReport = {
   enrollSteps: [],
   setFieldSteps: [],
   notifySteps: [],
+  optOutSteps: [],
   splits: [],
   results: NO_AUTOMATION_RESULTS,
 }

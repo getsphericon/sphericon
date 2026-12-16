@@ -150,6 +150,7 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
             'machineOpens' => fn(ParseNode $n) => $o->setMachineOpens($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
             'notifySteps' => fn(ParseNode $n) => $o->setNotifySteps($n->getCollectionOfObjectValues([AutomationNotifyFigures::class, 'createFromDiscriminatorValue'])),
             'opens' => fn(ParseNode $n) => $o->setOpens($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
+            'optOutSteps' => fn(ParseNode $n) => $o->setOptOutSteps($n->getCollectionOfObjectValues([AutomationOptOutFigures::class, 'createFromDiscriminatorValue'])),
             'paths' => fn(ParseNode $n) => $o->setPaths($n->getCollectionOfObjectValues([AutomationPathFigures::class, 'createFromDiscriminatorValue'])),
             'results' => fn(ParseNode $n) => $o->setResults($n->getObjectValue([AutomationResults::class, 'createFromDiscriminatorValue'])),
             'revenue' => fn(ParseNode $n) => $o->setRevenue($n->getObjectValue([MessageRevenue::class, 'createFromDiscriminatorValue'])),
@@ -213,6 +214,20 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'opens'");
+    }
+
+    /**
+     * Gets the optOutSteps property value. Each Record opt-out step by its Step id, summed over every version that had it: the Enrollmentswhose Contact it opted out, or found opted out already, and those it skipped, by reason,counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step idorder: one entry per Record opt-out step any Enrollment left in the period.
+     * @return array<AutomationOptOutFigures>|null
+    */
+    public function getOptOutSteps(): ?array {
+        $val = $this->getBackingStore()->get('optOutSteps');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, AutomationOptOutFigures::class);
+            /** @var array<AutomationOptOutFigures>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'optOutSteps'");
     }
 
     /**
@@ -362,6 +377,7 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('machineOpens', $this->getMachineOpens());
         $writer->writeCollectionOfObjectValues('notifySteps', $this->getNotifySteps());
         $writer->writeObjectValue('opens', $this->getOpens());
+        $writer->writeCollectionOfObjectValues('optOutSteps', $this->getOptOutSteps());
         $writer->writeCollectionOfObjectValues('paths', $this->getPaths());
         $writer->writeObjectValue('results', $this->getResults());
         $writer->writeObjectValue('revenue', $this->getRevenue());
@@ -469,6 +485,14 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setOpens(?OpenCount $value): void {
         $this->getBackingStore()->set('opens', $value);
+    }
+
+    /**
+     * Sets the optOutSteps property value. Each Record opt-out step by its Step id, summed over every version that had it: the Enrollmentswhose Contact it opted out, or found opted out already, and those it skipped, by reason,counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step idorder: one entry per Record opt-out step any Enrollment left in the period.
+     * @param array<AutomationOptOutFigures>|null $value Value to set for the optOutSteps property.
+    */
+    public function setOptOutSteps(?array $value): void {
+        $this->getBackingStore()->set('optOutSteps', $value);
     }
 
     /**

@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .automation_enroll_figures import AutomationEnrollFigures
     from .automation_notify_figures import AutomationNotifyFigures
+    from .automation_opt_out_figures import AutomationOptOutFigures
     from .automation_path_figures import AutomationPathFigures
     from .automation_results import AutomationResults
     from .automation_set_field_figures import AutomationSetFieldFigures
@@ -51,6 +52,8 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
     notify_steps: Optional[list[AutomationNotifyFigures]] = None
     # Human opens recorded on the automation's emails, every open counted
     opens: Optional[OpenCount] = None
+    # Each Record opt-out step by its Step id, summed over every version that had it: the Enrollmentswhose Contact it opted out, or found opted out already, and those it skipped, by reason,counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step idorder: one entry per Record opt-out step any Enrollment left in the period.
+    opt_out_steps: Optional[list[AutomationOptOutFigures]] = None
     # Each path of a Branch (its unknown path included), of a Split and of a Wait for event by itsfork's Step id and its own id: the enrollments that took it and how many of them reached thegoal, over the automation's whole history, each summed over every version that had the path.Sorted by the newest of those versions, then by the fork's place there and the path's place inthe fork: one entry per path an enrollment took, so a path none took has none
     paths: Optional[list[AutomationPathFigures]] = None
     # What the automation's enrollments did over the chosen period and the period before it
@@ -90,6 +93,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .automation_enroll_figures import AutomationEnrollFigures
         from .automation_notify_figures import AutomationNotifyFigures
+        from .automation_opt_out_figures import AutomationOptOutFigures
         from .automation_path_figures import AutomationPathFigures
         from .automation_results import AutomationResults
         from .automation_set_field_figures import AutomationSetFieldFigures
@@ -105,6 +109,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
 
         from .automation_enroll_figures import AutomationEnrollFigures
         from .automation_notify_figures import AutomationNotifyFigures
+        from .automation_opt_out_figures import AutomationOptOutFigures
         from .automation_path_figures import AutomationPathFigures
         from .automation_results import AutomationResults
         from .automation_set_field_figures import AutomationSetFieldFigures
@@ -129,6 +134,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
             "machineOpens": lambda n : setattr(self, 'machine_opens', n.get_object_value(OpenCount)),
             "notifySteps": lambda n : setattr(self, 'notify_steps', n.get_collection_of_object_values(AutomationNotifyFigures)),
             "opens": lambda n : setattr(self, 'opens', n.get_object_value(OpenCount)),
+            "optOutSteps": lambda n : setattr(self, 'opt_out_steps', n.get_collection_of_object_values(AutomationOptOutFigures)),
             "paths": lambda n : setattr(self, 'paths', n.get_collection_of_object_values(AutomationPathFigures)),
             "results": lambda n : setattr(self, 'results', n.get_object_value(AutomationResults)),
             "revenue": lambda n : setattr(self, 'revenue', n.get_object_value(MessageRevenue)),
@@ -160,6 +166,7 @@ class AutomationReport(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("machineOpens", self.machine_opens)
         writer.write_collection_of_object_values("notifySteps", self.notify_steps)
         writer.write_object_value("opens", self.opens)
+        writer.write_collection_of_object_values("optOutSteps", self.opt_out_steps)
         writer.write_collection_of_object_values("paths", self.paths)
         writer.write_object_value("results", self.results)
         writer.write_object_value("revenue", self.revenue)

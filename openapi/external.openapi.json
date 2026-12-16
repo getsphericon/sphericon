@@ -17354,6 +17354,43 @@
         },
         "description": "How many times a Notify step was skipped, by reason"
       },
+      "AutomationOptOutFigures": {
+        "type": "object",
+        "required": ["stepId", "done", "skippedTotal", "skipped"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Record opt-out step's id, the same in every version"
+          },
+          "done": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited"
+          },
+          "skippedTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Enrollments the Step skipped, the sum of `skipped`"
+          },
+          "skipped": {
+            "$ref": "#/components/schemas/AutomationOptOutSkippedCounts",
+            "description": "The skips by reason"
+          }
+        },
+        "description": "What one Record opt-out step did in the current period, over every version that had it"
+      },
+      "AutomationOptOutSkippedCounts": {
+        "type": "object",
+        "required": ["noDestination"],
+        "properties": {
+          "noDestination": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out"
+          }
+        },
+        "description": "How many times a Record opt-out step was skipped, by reason"
+      },
       "AutomationPath": {
         "type": "object",
         "required": ["id", "steps"],
@@ -17520,6 +17557,7 @@
           "enrollSteps",
           "setFieldSteps",
           "notifySteps",
+          "optOutSteps",
           "splits"
         ],
         "properties": {
@@ -17627,6 +17665,13 @@
               "$ref": "#/components/schemas/AutomationNotifyFigures"
             },
             "description": "Each Notify step by its Step id, summed over every version that had it: the Enrollments whose\nNotice it queued and those it skipped, by reason, counted in the current period on the moment\nthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step any\nEnrollment left in the period."
+          },
+          "optOutSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationOptOutFigures"
+            },
+            "description": "Each Record opt-out step by its Step id, summed over every version that had it: the Enrollments\nwhose Contact it opted out, or found opted out already, and those it skipped, by reason,\ncounted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step id\norder: one entry per Record opt-out step any Enrollment left in the period."
           },
           "splits": {
             "type": "array",
@@ -17752,6 +17797,7 @@
             "enrollSteps": [],
             "setFieldSteps": [],
             "notifySteps": [],
+            "optOutSteps": [],
             "splits": []
           }
         ]
@@ -18191,6 +18237,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStep"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStep"
           }
         ],
         "discriminator": {
@@ -18210,7 +18259,8 @@
             "wait_for_event": "#/components/schemas/WaitForEventStep",
             "enroll": "#/components/schemas/EnrollStep",
             "set_field": "#/components/schemas/SetFieldStep",
-            "notify": "#/components/schemas/NotifyStep"
+            "notify": "#/components/schemas/NotifyStep",
+            "record_opt_out": "#/components/schemas/RecordOptOutStep"
           }
         },
         "description": "One Step of an automation, by `type`"
@@ -18320,6 +18370,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStepInput"
           }
         ],
         "discriminator": {
@@ -18339,7 +18392,8 @@
             "wait_for_event": "#/components/schemas/WaitForEventStepInput",
             "enroll": "#/components/schemas/EnrollStepInput",
             "set_field": "#/components/schemas/SetFieldStepInput",
-            "notify": "#/components/schemas/NotifyStepInput"
+            "notify": "#/components/schemas/NotifyStepInput",
+            "record_opt_out": "#/components/schemas/RecordOptOutStepInput"
           }
         },
         "description": "One Step of an automation, by `type`, as a request writes it. A field of another kind is refused."
@@ -31153,6 +31207,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStep"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStep"
           }
         ],
         "discriminator": {
@@ -31172,6 +31229,7 @@
             "enroll": "#/components/schemas/EnrollStep",
             "set_field": "#/components/schemas/SetFieldStep",
             "notify": "#/components/schemas/NotifyStep",
+            "record_opt_out": "#/components/schemas/RecordOptOutStep",
             "branch": "#/components/schemas/BranchStep"
           }
         },
@@ -31224,6 +31282,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStepInput"
           }
         ],
         "discriminator": {
@@ -31243,6 +31304,7 @@
             "enroll": "#/components/schemas/EnrollStepInput",
             "set_field": "#/components/schemas/SetFieldStepInput",
             "notify": "#/components/schemas/NotifyStepInput",
+            "record_opt_out": "#/components/schemas/RecordOptOutStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }
         },
@@ -32037,6 +32099,53 @@
           }
         },
         "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.",
+        "additionalProperties": false
+      },
+      "RecordOptOutStep": {
+        "type": "object",
+        "required": ["id", "type", "channel", "sendingSource"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSource",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out."
+      },
+      "RecordOptOutStepInput": {
+        "type": "object",
+        "required": ["type", "channel", "sendingSource"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step's id; omitted, the Step is given one"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSourceInput",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.",
         "additionalProperties": false
       },
       "RecordedEngagementTrackingConsent": {
@@ -36109,6 +36218,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStep"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStep"
           }
         ],
         "discriminator": {
@@ -36127,6 +36239,7 @@
             "enroll": "#/components/schemas/EnrollStep",
             "set_field": "#/components/schemas/SetFieldStep",
             "notify": "#/components/schemas/NotifyStep",
+            "record_opt_out": "#/components/schemas/RecordOptOutStep",
             "split": "#/components/schemas/SplitStep",
             "branch": "#/components/schemas/BranchStep"
           }
@@ -36180,6 +36293,9 @@
           },
           {
             "$ref": "#/components/schemas/NotifyStepInput"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutStepInput"
           }
         ],
         "discriminator": {
@@ -36198,6 +36314,7 @@
             "enroll": "#/components/schemas/EnrollStepInput",
             "set_field": "#/components/schemas/SetFieldStepInput",
             "notify": "#/components/schemas/NotifyStepInput",
+            "record_opt_out": "#/components/schemas/RecordOptOutStepInput",
             "split": "#/components/schemas/SplitStepInput",
             "branch": "#/components/schemas/BranchStepInput"
           }

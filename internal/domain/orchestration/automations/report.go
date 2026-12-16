@@ -70,6 +70,9 @@ type Report struct {
 	// period, by its Step id (ADR 0125), in Step id order.
 	SetFieldSteps []SetFieldFigures
 	NotifySteps   []NotifyFigures
+	// OptOutSteps is what each Record opt-out step did in the current period, by its Step id (ADR
+	// 0277), in Step id order.
+	OptOutSteps []OptOutFigures
 	// Splits is each Split of the version read: its paths' figures over that version's Enrollments,
 	// each path against the first (ADR 0192).
 	Splits []SplitFigures
@@ -101,6 +104,21 @@ type NotifyFigures struct {
 // NotifySkipped counts a Notify step's skips by reason.
 type NotifySkipped struct {
 	NoMembers, NotifyCap, NoSystemSender, RenderFailed int
+}
+
+// OptOutFigures is what one Record opt-out step did, over every version that had it: the Enrollments
+// whose Contact it opted out or found opted out already (Done), and those it skipped
+// (SkippedTotal), by reason.
+type OptOutFigures struct {
+	StepID       automationstep.ID
+	Done         int
+	SkippedTotal int
+	Skipped      OptOutSkipped
+}
+
+// OptOutSkipped counts a Record opt-out step's skips by reason.
+type OptOutSkipped struct {
+	NoDestination int
 }
 
 // EnrollFigures is what one Enroll step did, over every version that had it: the Enrollments it
@@ -314,7 +332,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repor
 	if report.EnrollSteps, err = enrolledByStep(ctx, s, id, period); err != nil {
 		return Report{}, err
 	}
-	if report.SetFieldSteps, report.NotifySteps, err = effectsByStep(ctx, s, id, period); err != nil {
+	if report.SetFieldSteps, report.NotifySteps, report.OptOutSteps, err = effectsByStep(ctx, s, id, period); err != nil {
 		return Report{}, err
 	}
 	return report, nil
@@ -423,26 +441,28 @@ func enrolledByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wi
 	return figures, nil
 }
 
-// effectsByStep counts what the Automation's Set field and Notify steps did (ADR 0125), by Step id
+// effectsByStep counts what the Automation's Set field, Notify and Record opt-out steps did (ADR 0125), by Step id
 // and, for a skip, its reason, as their Step records say, within the window w. The Steps are those
 // any version of the Automation holds.
-func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]SetFieldFigures, []NotifyFigures, error) {
-	kindOf, err := stepsOfKinds(ctx, s, id, automationstep.KindSetField, automationstep.KindNotify)
+func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]SetFieldFigures, []NotifyFigures, []OptOutFigures, error) {
+	kindOf, err := stepsOfKinds(ctx, s, id, automationstep.KindSetField, automationstep.KindNotify, automationstep.KindOptOut)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	setFields, notifies := []SetFieldFigures{}, []NotifyFigures{}
+	setFields, notifies, optOuts := []SetFieldFigures{}, []NotifyFigures{}, []OptOutFigures{}
 	if len(kindOf) == 0 {
-		return setFields, notifies, nil
+		return setFields, notifies, optOuts, nil
 	}
 	outcomes, err := outcomesByStep(ctx, s, id, w, lo.Keys(kindOf))
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	for stepID, o := range outcomes {
 		switch kindOf[stepID] {
 		case automationstep.KindNotify:
 			notifies = append(notifies, NotifyFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: notifySkipped(o.skipped)})
+		case automationstep.KindOptOut:
+			optOuts = append(optOuts, OptOutFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: optOutSkipped(o.skipped)})
 		case automationstep.KindSetField:
 			setFields = append(setFields, SetFieldFigures{StepID: stepID, Done: o.done, SkippedTotal: o.skippedTotal(), Skipped: setFieldSkipped(o.skipped)})
 		case automationstep.KindEmail, automationstep.KindTelegram, automationstep.KindSMS, automationstep.KindWait, automationstep.KindWaitUntil,
@@ -453,7 +473,14 @@ func effectsByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Win
 	}
 	slices.SortFunc(setFields, func(a, b SetFieldFigures) int { return a.StepID.Compare(b.StepID) })
 	slices.SortFunc(notifies, func(a, b NotifyFigures) int { return a.StepID.Compare(b.StepID) })
-	return setFields, notifies, nil
+	slices.SortFunc(optOuts, func(a, b OptOutFigures) int { return a.StepID.Compare(b.StepID) })
+	return setFields, notifies, optOuts, nil
+}
+
+// optOutSkipped is a Record opt-out step's skips by reason: the Contact had no Destination on its
+// Channel. A reason it never records counts for none.
+func optOutSkipped(by map[automationstep.SkipReason]int) OptOutSkipped {
+	return OptOutSkipped{NoDestination: by[automationstep.SkipNoDestination]}
 }
 
 // enrollSkipped is an Enroll step's skips by reason; a reason it never records counts for none.

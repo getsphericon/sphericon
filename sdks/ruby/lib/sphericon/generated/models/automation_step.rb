@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
+      # Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RecordOptOutStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
       class AutomationStep
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -74,6 +74,15 @@ module Sphericon
 
         def notify_step=(value)
           @backing_store.set("NotifyStep", value)
+        end
+
+        # Composed type representation for type RecordOptOutStep
+        def record_opt_out_step
+          @backing_store.get("RecordOptOutStep")
+        end
+
+        def record_opt_out_step=(value)
+          @backing_store.set("RecordOptOutStep", value)
         end
 
         # Composed type representation for type RemoveTagStep
@@ -176,6 +185,8 @@ module Sphericon
             result.http_step = Sphericon::Generated::Models::HttpStep.new
           elsif mapping_value&.downcase == "notify".downcase
             result.notify_step = Sphericon::Generated::Models::NotifyStep.new
+          elsif mapping_value&.downcase == "record_opt_out".downcase
+            result.record_opt_out_step = Sphericon::Generated::Models::RecordOptOutStep.new
           elsif mapping_value&.downcase == "remove_tag".downcase
             result.remove_tag_step = Sphericon::Generated::Models::RemoveTagStep.new
           elsif mapping_value&.downcase == "set_field".downcase
@@ -200,6 +211,7 @@ module Sphericon
             result.enroll_step = Sphericon::Generated::Models::EnrollStep.new
             result.http_step = Sphericon::Generated::Models::HttpStep.new
             result.notify_step = Sphericon::Generated::Models::NotifyStep.new
+            result.record_opt_out_step = Sphericon::Generated::Models::RecordOptOutStep.new
             result.remove_tag_step = Sphericon::Generated::Models::RemoveTagStep.new
             result.set_field_step = Sphericon::Generated::Models::SetFieldStep.new
             result.sms_step = Sphericon::Generated::Models::SmsStep.new
@@ -215,7 +227,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ApplyTagStep"), @backing_store.get("BranchStep"), @backing_store.get("EmailStep"), @backing_store.get("EndStep"), @backing_store.get("EnrollStep"), @backing_store.get("HttpStep"), @backing_store.get("NotifyStep"), @backing_store.get("RemoveTagStep"), @backing_store.get("SetFieldStep"), @backing_store.get("SmsStep"), @backing_store.get("SplitStep"), @backing_store.get("TelegramStep"), @backing_store.get("WaitForEventStep"), @backing_store.get("WaitStep"), @backing_store.get("WaitUntilStep")) if @backing_store.get("ApplyTagStep") || @backing_store.get("BranchStep") || @backing_store.get("EmailStep") || @backing_store.get("EndStep") || @backing_store.get("EnrollStep") || @backing_store.get("HttpStep") || @backing_store.get("NotifyStep") || @backing_store.get("RemoveTagStep") || @backing_store.get("SetFieldStep") || @backing_store.get("SmsStep") || @backing_store.get("SplitStep") || @backing_store.get("TelegramStep") || @backing_store.get("WaitForEventStep") || @backing_store.get("WaitStep") || @backing_store.get("WaitUntilStep")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("ApplyTagStep"), @backing_store.get("BranchStep"), @backing_store.get("EmailStep"), @backing_store.get("EndStep"), @backing_store.get("EnrollStep"), @backing_store.get("HttpStep"), @backing_store.get("NotifyStep"), @backing_store.get("RecordOptOutStep"), @backing_store.get("RemoveTagStep"), @backing_store.get("SetFieldStep"), @backing_store.get("SmsStep"), @backing_store.get("SplitStep"), @backing_store.get("TelegramStep"), @backing_store.get("WaitForEventStep"), @backing_store.get("WaitStep"), @backing_store.get("WaitUntilStep")) if @backing_store.get("ApplyTagStep") || @backing_store.get("BranchStep") || @backing_store.get("EmailStep") || @backing_store.get("EndStep") || @backing_store.get("EnrollStep") || @backing_store.get("HttpStep") || @backing_store.get("NotifyStep") || @backing_store.get("RecordOptOutStep") || @backing_store.get("RemoveTagStep") || @backing_store.get("SetFieldStep") || @backing_store.get("SmsStep") || @backing_store.get("SplitStep") || @backing_store.get("TelegramStep") || @backing_store.get("WaitForEventStep") || @backing_store.get("WaitStep") || @backing_store.get("WaitUntilStep")
 
           {}
         end
@@ -226,7 +238,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("ApplyTagStep"), @backing_store.get("BranchStep"), @backing_store.get("EmailStep"), @backing_store.get("EndStep"), @backing_store.get("EnrollStep"), @backing_store.get("HttpStep"), @backing_store.get("NotifyStep"), @backing_store.get("RemoveTagStep"), @backing_store.get("SetFieldStep"), @backing_store.get("SmsStep"), @backing_store.get("SplitStep"), @backing_store.get("TelegramStep"), @backing_store.get("WaitForEventStep"), @backing_store.get("WaitStep"), @backing_store.get("WaitUntilStep")].compact
+          composed_values = [@backing_store.get("ApplyTagStep"), @backing_store.get("BranchStep"), @backing_store.get("EmailStep"), @backing_store.get("EndStep"), @backing_store.get("EnrollStep"), @backing_store.get("HttpStep"), @backing_store.get("NotifyStep"), @backing_store.get("RecordOptOutStep"), @backing_store.get("RemoveTagStep"), @backing_store.get("SetFieldStep"), @backing_store.get("SmsStep"), @backing_store.get("SplitStep"), @backing_store.get("TelegramStep"), @backing_store.get("WaitForEventStep"), @backing_store.get("WaitStep"), @backing_store.get("WaitUntilStep")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end
