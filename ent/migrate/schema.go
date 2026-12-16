@@ -5274,7 +5274,6 @@ var (
 		{Name: "collect_key", Type: field.TypeString, Unique: true},
 		{Name: "require_confirmed_opt_in", Type: field.TypeBool, Default: false},
 		{Name: "consent_stated_at", Type: field.TypeTime, Nullable: true},
-		{Name: "consent_stated_by", Type: field.TypeInt64, Nullable: true},
 		{Name: "confirmation_from_email", Type: field.TypeString, Nullable: true},
 		{Name: "confirmation_from_name", Type: field.TypeString, Nullable: true},
 		{Name: "confirmation_subject", Type: field.TypeString, Nullable: true},
@@ -5304,12 +5303,28 @@ var (
 		{Name: "suspension_reason", Type: field.TypeString, Nullable: true},
 		{Name: "cleared_at", Type: field.TypeTime, Nullable: true},
 		{Name: "abuse_exempt", Type: field.TypeBool, Default: false},
+		{Name: "consent_stated_by", Type: field.TypeInt64, Nullable: true},
 	}
 	// WorkspacesTable holds the schema information for the "workspaces" table.
 	WorkspacesTable = &schema.Table{
 		Name:       "workspaces",
 		Columns:    WorkspacesColumns,
 		PrimaryKey: []*schema.Column{WorkspacesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "workspaces_users_consent_stater",
+				Columns:    []*schema.Column{WorkspacesColumns[38]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "workspace_consent_stated_by",
+				Unique:  false,
+				Columns: []*schema.Column{WorkspacesColumns[38]},
+			},
+		},
 	}
 	// WorkspaceStandingColumns holds the columns for the "workspace_standing" table.
 	WorkspaceStandingColumns = []*schema.Column{
@@ -5980,6 +5995,7 @@ func init() {
 	WebhookEndpointHealthTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoint_health",
 	}
+	WorkspacesTable.ForeignKeys[0].RefTable = UsersTable
 	WorkspacesTable.Annotation = &entsql.Annotation{
 		Table: "workspaces",
 	}

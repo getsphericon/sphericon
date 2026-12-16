@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -118,4 +119,25 @@ func TestTheReviewWarnsOfTheSendCapOnlyForMoreRecipientsThanADay(t *testing.T) {
 	assert.Equal(t, 3, *w[0].Figures.Recipients)
 	// Three more Recipients after the three the sending Broadcast has left: six at two a day from an empty bucket.
 	assert.True(t, w[0].Figures.FinishesAt.After(time.Now().Add(2*24*time.Hour)), "the finish counts the pending Recipients of the sending Broadcast")
+}
+
+// The review lists a missing Consent statement beside another refusal, here the missing postal
+// address, and stops listing it once an Owner has stated it (ADR 0268, ADR 0272).
+func TestTheReviewListsAMissingConsentStatementUntilItIsStated(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.PostlessID)
+	m := testhelper.Module[*broadcasts.Module](env)
+	before, err := m.Review(t.Context(), s, fixtures.BroadcastPostlessUnreadyDraftID)
+	require.NoError(t, err)
+	// test writes: the statement is the transition under test: the review must stop listing it once it is stated
+	_, err = testhelper.Module[*workspaces.Module](env).StateConsent(t.Context(), s, fixtures.PostlessOwnerID)
+	require.NoError(t, err)
+
+	after, err := m.Review(t.Context(), s, fixtures.BroadcastPostlessUnreadyDraftID)
+
+	require.NoError(t, err)
+	assert.True(t, refusedWith(before, outboundmessages.ErrConsentStatementRequired), "no statement")
+	assert.True(t, refusedWith(before, outboundmessages.ErrPostalAddressRequired), "beside the missing postal address")
+	assert.False(t, refusedWith(after, outboundmessages.ErrConsentStatementRequired), "stated")
+	assert.True(t, refusedWith(after, outboundmessages.ErrPostalAddressRequired), "the other refusal stays")
 }

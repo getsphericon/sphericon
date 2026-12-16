@@ -1177,6 +1177,34 @@ test('a draft the server would refuse lists every refusal, placed on its fields 
   expect(sent).toEqual([])
 })
 
+// A review that lists the missing Consent statement (ADR 0268) leads to where it is given.
+test('a missing consent statement is listed with a link to the workspace settings', async () => {
+  serveDraft()
+  worker.use(
+    handleSiteBroadcastsReview({
+      body: {
+        revision: REVIEWED,
+        authors: [],
+        hosts: [],
+        warnings: [],
+        refusals: [{ code: 'consent_statement_required', message: 'State that your list agreed' }],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now…' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
+  await expect
+    .element(dialog.getByRole('listitem'))
+    .toHaveTextContent('State that your list agreed State it in the workspace settings')
+  await expect
+    .element(dialog.getByRole('link', { name: 'State it in the workspace settings' }))
+    .toHaveAttribute('href', expect.stringContaining('/settings'))
+  await expect.element(dialog.getByRole('button', { name: 'Send broadcast' })).toBeDisabled()
+})
+
 // The time is picked on the Workspace's clock (ADR 0206), which the field names, and the Send row
 // shows it as it was picked, whatever zone the browser is in.
 test("a time is picked on the Workspace's clock and shown as it was picked", async () => {

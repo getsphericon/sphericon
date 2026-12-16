@@ -7091,6 +7091,9 @@ const (
 	RoleOf_WorkspaceClient_QueryStanding                       = RoleRead
 	RoleOf_Workspace_QueryStanding                             = RoleRead
 	RoleOf_WorkspaceQuery_QueryStanding                        = RoleRead
+	RoleOf_WorkspaceClient_QueryConsentStater                  = RoleRead
+	RoleOf_Workspace_QueryConsentStater                        = RoleRead
+	RoleOf_WorkspaceQuery_QueryConsentStater                   = RoleRead
 	RoleOf_Workspace_Update                                    = RoleStart
 )
 

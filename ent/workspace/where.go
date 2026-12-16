@@ -612,26 +612,6 @@ func ConsentStatedByNotIn(vs ...int64) predicate.Workspace {
 	return predicate.Workspace(sql.FieldNotIn(FieldConsentStatedBy, vs...))
 }
 
-// ConsentStatedByGT applies the GT predicate on the "consent_stated_by" field.
-func ConsentStatedByGT(v int64) predicate.Workspace {
-	return predicate.Workspace(sql.FieldGT(FieldConsentStatedBy, v))
-}
-
-// ConsentStatedByGTE applies the GTE predicate on the "consent_stated_by" field.
-func ConsentStatedByGTE(v int64) predicate.Workspace {
-	return predicate.Workspace(sql.FieldGTE(FieldConsentStatedBy, v))
-}
-
-// ConsentStatedByLT applies the LT predicate on the "consent_stated_by" field.
-func ConsentStatedByLT(v int64) predicate.Workspace {
-	return predicate.Workspace(sql.FieldLT(FieldConsentStatedBy, v))
-}
-
-// ConsentStatedByLTE applies the LTE predicate on the "consent_stated_by" field.
-func ConsentStatedByLTE(v int64) predicate.Workspace {
-	return predicate.Workspace(sql.FieldLTE(FieldConsentStatedBy, v))
-}
-
 // ConsentStatedByIsNil applies the IsNil predicate on the "consent_stated_by" field.
 func ConsentStatedByIsNil() predicate.Workspace {
 	return predicate.Workspace(sql.FieldIsNull(FieldConsentStatedBy))
@@ -4182,6 +4162,29 @@ func HasStanding() predicate.Workspace {
 func HasStandingWith(preds ...predicate.WorkspaceStanding) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newStandingStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasConsentStater applies the HasEdge predicate on the "consent_stater" edge.
+func HasConsentStater() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ConsentStaterTable, ConsentStaterColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConsentStaterWith applies the HasEdge predicate on the "consent_stater" edge with a given conditions (other predicates).
+func HasConsentStaterWith(preds ...predicate.User) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newConsentStaterStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

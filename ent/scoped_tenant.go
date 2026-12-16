@@ -1423,14 +1423,6 @@ func (x *WorkspaceScopedUpdateOne) SetNillableConsentStatedBy(v *int64) *Workspa
 
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableConsentStatedBy = RoleStep
 
-// AddConsentStatedBy adds value to the "consent_stated_by" field.
-func (x *WorkspaceScopedUpdateOne) AddConsentStatedBy(v int64) *WorkspaceScopedUpdateOne {
-	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.AddConsentStatedBy(v) })
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_AddConsentStatedBy = RoleStep
-
 // ClearConsentStatedBy clears the value of the "consent_stated_by" field.
 func (x *WorkspaceScopedUpdateOne) ClearConsentStatedBy() *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearConsentStatedBy() })
