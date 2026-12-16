@@ -487,6 +487,7 @@ module Sphericon
       autoload :ConsentHistoryEntrySourceMember1, ::File.expand_path("consent_history_entry_source_member1", __dir__)
       autoload :ConsentHistoryEntryWording, ::File.expand_path("consent_history_entry_wording", __dir__)
       autoload :ConsentHistoryEntryWordingMember1, ::File.expand_path("consent_history_entry_wording_member1", __dir__)
+      autoload :ConsentTopic, ::File.expand_path("consent_topic", __dir__)
       autoload :ContactBatchItemResult, ::File.expand_path("contact_batch_item_result", __dir__)
       autoload :ContactCity, ::File.expand_path("contact_city", __dir__)
       autoload :ContactConsent, ::File.expand_path("contact_consent", __dir__)

@@ -15,8 +15,8 @@ import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 // name, so the section links to its report without reading it. One the read does not list (gone
 // since) shows a dash.
 
-// The Automations and Broadcasts of the consent read, the names its ids are shown by.
-export type ConsentNames = Pick<ContactConsent, 'automations' | 'broadcasts'>
+// The Automations, Broadcasts and Topics of the consent read, the names its ids are shown by.
+export type ConsentNames = Pick<ContactConsent, 'automations' | 'broadcasts' | 'topics'>
 
 interface Named {
   workspaceId: string
@@ -25,7 +25,7 @@ interface Named {
 
 // SendingSourceName names what an opt-out left as the Workspace names it: everything, all
 // Broadcasts, or the Automation, a link to its report.
-export function SendingSourceName({ source, ...named }: Named & { source: SendingSource }) {
+export function SendingSourceName({ source, names, ...named }: Named & { source: SendingSource }) {
   const { t } = useTranslation()
   if (source.kind === 'everything') {
     return t(($) => $.contacts.sendingSourceEverything)
@@ -33,11 +33,15 @@ export function SendingSourceName({ source, ...named }: Named & { source: Sendin
   if (source.kind === 'broadcasts') {
     return t(($) => $.contacts.sendingSourceBroadcasts)
   }
+  if (source.kind === 'topic') {
+    // The contract sets topicId exactly on a Topic's source; a Topic is named, not linked.
+    return names.topics.find((topic) => topic.id === source.topicId)?.name ?? '-'
+  }
   // The contract sets the id exactly on an Automation's source; without one there is nothing to name.
   return source.automationId === undefined ? (
     '-'
   ) : (
-    <AutomationLink {...named} id={source.automationId} />
+    <AutomationLink {...named} names={names} id={source.automationId} />
   )
 }
 

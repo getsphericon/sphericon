@@ -9525,6 +9525,9 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.telegramState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
           }
         ],
         "responses": {
@@ -10303,6 +10306,9 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.telegramState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.leftTopic"
           }
         ],
         "responses": {
@@ -20686,6 +20692,18 @@
           }
         }
       },
+      "SiteContactsListFilter.leftTopic": {
+        "name": "leftTopic",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not kept. A Topic of another Workspace keeps nobody; every contact when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        }
+      },
       "SiteContactsListFilter.search": {
         "name": "search",
         "in": "query",
@@ -24908,6 +24926,21 @@
         ],
         "description": "What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied"
       },
+      "ConsentTopic": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Topic"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          }
+        },
+        "description": "A Topic the consent read names, archived or not"
+      },
       "ContactAttribute": {
         "type": "string",
         "enum": [
@@ -24930,7 +24963,7 @@
       },
       "ContactConsent": {
         "type": "object",
-        "required": ["channels", "automations", "broadcasts"],
+        "required": ["channels", "automations", "broadcasts", "topics"],
         "properties": {
           "channels": {
             "type": "array",
@@ -24952,6 +24985,13 @@
               "$ref": "#/components/schemas/ConsentBroadcast"
             },
             "description": "Every Broadcast a message of the read names, by id"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentTopic"
+            },
+            "description": "Every Topic a Sending source of the read names, by id, with the name it has now"
           }
         },
         "description": "A Contact's consent on every Channel it has, or had, a Destination on",
@@ -24977,7 +25017,8 @@
               }
             ],
             "automations": [],
-            "broadcasts": []
+            "broadcasts": [],
+            "topics": []
           }
         ]
       },
@@ -32966,7 +33007,7 @@
             "description": "What the Contact leaves"
           }
         },
-        "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not."
+        "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts`, or an Automation or a Topic of the Workspace, archived or not."
       },
       "RecordOptOutStep": {
         "type": "object",
@@ -34356,9 +34397,13 @@
           "automationId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The Automation of an `automation` source; absent on every other kind"
+          },
+          "topicId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Topic of a `topic` source; absent on every other kind"
           }
         },
-        "description": "A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id"
+        "description": "A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's id, for `topic`, the Topic's id"
       },
       "SendingSourceInput": {
         "type": "object",
@@ -34370,6 +34415,10 @@
           "automationId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The Automation of an `automation` source; absent on every other kind"
+          },
+          "topicId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Topic of a `topic` source; absent on every other kind"
           }
         },
         "description": "A Sending source a request names (ADR 0148)",
@@ -34377,7 +34426,8 @@
       },
       "SendingSourceKind": {
         "type": "string",
-        "enum": ["everything", "broadcasts", "automation"]
+        "enum": ["everything", "broadcasts", "automation", "topic"],
+        "description": "What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)"
       },
       "SendingWindow": {
         "type": "object",
@@ -40738,6 +40788,7 @@
           "tag",
           "customField",
           "automation",
+          "topic",
           "broadcast",
           "occurredAt",
           "createdAt"
@@ -40831,6 +40882,17 @@
               }
             ],
             "description": "The Automation the event is about (an Enrollment's, or the one whose message it is about),\nwhile the Workspace has it, archived or not; null otherwise."
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteEventReference"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic an email opt-out or return is of, by the name the Workspace gives it now, archived or\nnot (ADR 0276); null for any other event, and for a Topic the Workspace has no record of."
           },
           "broadcast": {
             "anyOf": [
@@ -41025,7 +41087,14 @@
       },
       "SiteHeldOptOut": {
         "type": "object",
-        "required": ["channel", "sendingSource", "automationName", "via", "optedOutAt"],
+        "required": [
+          "channel",
+          "sendingSource",
+          "automationName",
+          "topicName",
+          "via",
+          "optedOutAt"
+        ],
         "properties": {
           "channel": {
             "$ref": "#/components/schemas/ChannelStateChannel",
@@ -41045,6 +41114,17 @@
               }
             ],
             "description": "The name of the Automation of an `automation` source, archived or not; null on every other kind"
+          },
+          "topicName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the Topic of a `topic` source, archived or not; null on every other kind"
           },
           "via": {
             "anyOf": [
@@ -43047,6 +43127,7 @@
           "optOutChannel",
           "optOutSourceKind",
           "optOutAutomationId",
+          "optOutTopicId",
           "id",
           "url",
           "body",
@@ -43122,6 +43203,17 @@
             ],
             "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind"
           },
+          "optOutTopicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind"
+          },
           "id": {
             "type": "string",
             "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
@@ -43170,6 +43262,7 @@
           "optOutChannel",
           "optOutSourceKind",
           "optOutAutomationId",
+          "optOutTopicId",
           "id",
           "url",
           "headers",
@@ -43245,6 +43338,17 @@
             ],
             "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind"
           },
+          "optOutTopicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind"
+          },
           "id": {
             "type": "string",
             "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
@@ -43295,6 +43399,7 @@
           "optOutChannel",
           "optOutSourceKind",
           "optOutAutomationId",
+          "optOutTopicId",
           "id",
           "url",
           "headers",
@@ -43378,6 +43483,18 @@
               }
             ],
             "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind",
+            "default": null
+          },
+          "optOutTopicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind",
             "default": null
           },
           "id": {
@@ -43500,6 +43617,18 @@
               }
             ],
             "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind",
+            "default": null
+          },
+          "optOutTopicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is chosen, and for any other kind",
             "default": null
           },
           "id": {

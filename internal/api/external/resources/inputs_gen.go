@@ -960,6 +960,8 @@ func (c *InputsImpl) SendingSourceKindIn(source external.SendingSourceKind) send
 		sendingsourceKind = sendingsource.KindBroadcasts
 	case external.SendingSourceKindEverything:
 		sendingsourceKind = sendingsource.KindEverything
+	case external.SendingSourceKindTopic:
+		sendingsourceKind = sendingsource.KindTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

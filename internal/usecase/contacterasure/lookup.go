@@ -56,8 +56,8 @@ type Holdings struct {
 	Suppressions    int
 	// CapturedMessages are the Captured messages (Test inbox) sent to the address.
 	CapturedMessages int
-	// OptOuts are the opt-outs that stand, oldest first, each with its Automation loaded when it is
-	// of one, archived or not.
+	// OptOuts are the opt-outs that stand, oldest first, each with its Automation or its Topic
+	// loaded when it is of one, archived or not.
 	OptOuts []*ent.Unsubscribe
 	// ActiveSuppressions are the Suppressions not lifted, oldest first.
 	ActiveSuppressions []*ent.Suppression
@@ -153,9 +153,18 @@ func (u *UseCase) standing(ctx context.Context, s *ent.Scoped, h Holdings, chann
 	if err != nil {
 		return h, err
 	}
+	topicsNamed, err := u.topicsRead.ByIDs(ctx, s, lo.FilterMap(h.OptOuts, func(o *ent.Unsubscribe, _ int) (int64, bool) {
+		return lo.FromPtr(o.TopicID), o.TopicID != nil
+	}))
+	if err != nil {
+		return h, err
+	}
 	for _, o := range h.OptOuts {
 		if o.AutomationID != nil {
 			o.Edges.Automation = named[*o.AutomationID]
+		}
+		if o.TopicID != nil {
+			o.Edges.Topic = topicsNamed[*o.TopicID]
 		}
 	}
 	suppressions := rows.Suppressions

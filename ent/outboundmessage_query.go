@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -41,6 +42,7 @@ type OutboundMessageQuery struct {
 	withBroadcast          *BroadcastQuery
 	withAutomation         *AutomationQuery
 	withAutomationVersion  *AutomationVersionQuery
+	withTopic              *TopicQuery
 	withIntegration        *IntegrationQuery
 	withBroadcastRecipient *BroadcastRecipientQuery
 	withAutomationRun      *AutomationRunQuery
@@ -208,6 +210,28 @@ func (_q *OutboundMessageQuery) QueryAutomationVersion() *AutomationVersionQuery
 			sqlgraph.From(outboundmessage.Table, outboundmessage.FieldID, selector),
 			sqlgraph.To(automationversion.Table, automationversion.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, outboundmessage.AutomationVersionTable, outboundmessage.AutomationVersionColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTopic chains the current query on the "topic" edge.
+func (_q *OutboundMessageQuery) QueryTopic() *TopicQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(outboundmessage.Table, outboundmessage.FieldID, selector),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, outboundmessage.TopicTable, outboundmessage.TopicColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -523,6 +547,7 @@ func (_q *OutboundMessageQuery) Clone() *OutboundMessageQuery {
 		withBroadcast:          _q.withBroadcast.Clone(),
 		withAutomation:         _q.withAutomation.Clone(),
 		withAutomationVersion:  _q.withAutomationVersion.Clone(),
+		withTopic:              _q.withTopic.Clone(),
 		withIntegration:        _q.withIntegration.Clone(),
 		withBroadcastRecipient: _q.withBroadcastRecipient.Clone(),
 		withAutomationRun:      _q.withAutomationRun.Clone(),
@@ -598,6 +623,17 @@ func (_q *OutboundMessageQuery) WithAutomationVersion(opts ...func(*AutomationVe
 		opt(query)
 	}
 	_q.withAutomationVersion = query
+	return _q
+}
+
+// WithTopic tells the query-builder to eager-load the nodes that are connected to
+// the "topic" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OutboundMessageQuery) WithTopic(opts ...func(*TopicQuery)) *OutboundMessageQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTopic = query
 	return _q
 }
 
@@ -734,13 +770,14 @@ func (_q *OutboundMessageQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	var (
 		nodes       = []*OutboundMessage{}
 		_spec       = _q.querySpec()
-		loadedTypes = [11]bool{
+		loadedTypes = [12]bool{
 			_q.withWorkspace != nil,
 			_q.withTrackedLinks != nil,
 			_q.withFrequencyCounts != nil,
 			_q.withBroadcast != nil,
 			_q.withAutomation != nil,
 			_q.withAutomationVersion != nil,
+			_q.withTopic != nil,
 			_q.withIntegration != nil,
 			_q.withBroadcastRecipient != nil,
 			_q.withAutomationRun != nil,
@@ -806,6 +843,12 @@ func (_q *OutboundMessageQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	if query := _q.withAutomationVersion; query != nil {
 		if err := _q.loadAutomationVersion(ctx, query, nodes, nil,
 			func(n *OutboundMessage, e *AutomationVersion) { n.Edges.AutomationVersion = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTopic; query != nil {
+		if err := _q.loadTopic(ctx, query, nodes, nil,
+			func(n *OutboundMessage, e *Topic) { n.Edges.Topic = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -1030,6 +1073,38 @@ func (_q *OutboundMessageQuery) loadAutomationVersion(ctx context.Context, query
 	}
 	return nil
 }
+func (_q *OutboundMessageQuery) loadTopic(ctx context.Context, query *TopicQuery, nodes []*OutboundMessage, init func(*OutboundMessage), assign func(*OutboundMessage, *Topic)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*OutboundMessage)
+	for i := range nodes {
+		if nodes[i].TopicID == nil {
+			continue
+		}
+		fk := *nodes[i].TopicID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(topic.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "topic_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 func (_q *OutboundMessageQuery) loadIntegration(ctx context.Context, query *IntegrationQuery, nodes []*OutboundMessage, init func(*OutboundMessage), assign func(*OutboundMessage, *Integration)) error {
 	ids := make([]int64, 0, len(nodes))
 	nodeids := make(map[int64][]*OutboundMessage)
@@ -1230,6 +1305,9 @@ func (_q *OutboundMessageQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withAutomationVersion != nil {
 			_spec.Node.AddColumnOnce(outboundmessage.FieldAutomationVersionID)
+		}
+		if _q.withTopic != nil {
+			_spec.Node.AddColumnOnce(outboundmessage.FieldTopicID)
 		}
 		if _q.withIntegration != nil {
 			_spec.Node.AddColumnOnce(outboundmessage.FieldIntegrationID)

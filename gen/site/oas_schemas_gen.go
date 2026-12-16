@@ -10780,6 +10780,35 @@ func (s *ConsentHistoryKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// A Topic the consent read names, archived or not.
+// Ref: #/components/schemas/ConsentTopic
+type ConsentTopic struct {
+	// The Topic.
+	ID EntityId `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *ConsentTopic) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ConsentTopic) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *ConsentTopic) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConsentTopic) SetName(val string) {
+	s.Name = val
+}
+
 // A text attribute of a Contact.
 // Ref: #/components/schemas/ContactAttribute
 type ContactAttribute string
@@ -10884,6 +10913,8 @@ type ContactConsent struct {
 	Automations []ConsentAutomation `json:"automations"`
 	// Every Broadcast a message of the read names, by id.
 	Broadcasts []ConsentBroadcast `json:"broadcasts"`
+	// Every Topic a Sending source of the read names, by id, with the name it has now.
+	Topics []ConsentTopic `json:"topics"`
 }
 
 // GetChannels returns the value of Channels.
@@ -10901,6 +10932,11 @@ func (s *ContactConsent) GetBroadcasts() []ConsentBroadcast {
 	return s.Broadcasts
 }
 
+// GetTopics returns the value of Topics.
+func (s *ContactConsent) GetTopics() []ConsentTopic {
+	return s.Topics
+}
+
 // SetChannels sets the value of Channels.
 func (s *ContactConsent) SetChannels(val []ChannelConsent) {
 	s.Channels = val
@@ -10914,6 +10950,11 @@ func (s *ContactConsent) SetAutomations(val []ConsentAutomation) {
 // SetBroadcasts sets the value of Broadcasts.
 func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
 	s.Broadcasts = val
+}
+
+// SetTopics sets the value of Topics.
+func (s *ContactConsent) SetTopics(val []ConsentTopic) {
+	s.Topics = val
 }
 
 // A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
@@ -44215,12 +44256,14 @@ func (s *SendingDomainResource) SetUpdatedAt(val Timestamp) {
 }
 
 // A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
-// id.
+// id, for `topic`, the Topic's id.
 // Ref: #/components/schemas/SendingSource
 type SendingSource struct {
 	Kind SendingSourceKind `json:"kind"`
 	// The Automation of an `automation` source; absent on every other kind.
 	AutomationId OptEntityId `json:"automationId"`
+	// The Topic of a `topic` source; absent on every other kind.
+	TopicId OptEntityId `json:"topicId"`
 }
 
 // GetKind returns the value of Kind.
@@ -44233,6 +44276,11 @@ func (s *SendingSource) GetAutomationId() OptEntityId {
 	return s.AutomationId
 }
 
+// GetTopicId returns the value of TopicId.
+func (s *SendingSource) GetTopicId() OptEntityId {
+	return s.TopicId
+}
+
 // SetKind sets the value of Kind.
 func (s *SendingSource) SetKind(val SendingSourceKind) {
 	s.Kind = val
@@ -44243,12 +44291,19 @@ func (s *SendingSource) SetAutomationId(val OptEntityId) {
 	s.AutomationId = val
 }
 
+// SetTopicId sets the value of TopicId.
+func (s *SendingSource) SetTopicId(val OptEntityId) {
+	s.TopicId = val
+}
+
 // A Sending source a request names (ADR 0148).
 // Ref: #/components/schemas/SendingSourceInput
 type SendingSourceInput struct {
 	Kind SendingSourceKind `json:"kind"`
 	// The Automation of an `automation` source; absent on every other kind.
 	AutomationId OptEntityId `json:"automationId"`
+	// The Topic of a `topic` source; absent on every other kind.
+	TopicId OptEntityId `json:"topicId"`
 }
 
 // GetKind returns the value of Kind.
@@ -44261,6 +44316,11 @@ func (s *SendingSourceInput) GetAutomationId() OptEntityId {
 	return s.AutomationId
 }
 
+// GetTopicId returns the value of TopicId.
+func (s *SendingSourceInput) GetTopicId() OptEntityId {
+	return s.TopicId
+}
+
 // SetKind sets the value of Kind.
 func (s *SendingSourceInput) SetKind(val SendingSourceKind) {
 	s.Kind = val
@@ -44271,6 +44331,13 @@ func (s *SendingSourceInput) SetAutomationId(val OptEntityId) {
 	s.AutomationId = val
 }
 
+// SetTopicId sets the value of TopicId.
+func (s *SendingSourceInput) SetTopicId(val OptEntityId) {
+	s.TopicId = val
+}
+
+// What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts
+// (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276).
 // Ref: #/components/schemas/SendingSourceKind
 type SendingSourceKind string
 
@@ -44278,6 +44345,7 @@ const (
 	SendingSourceKindEverything SendingSourceKind = "everything"
 	SendingSourceKindBroadcasts SendingSourceKind = "broadcasts"
 	SendingSourceKindAutomation SendingSourceKind = "automation"
+	SendingSourceKindTopic      SendingSourceKind = "topic"
 )
 
 // AllValues returns all SendingSourceKind values.
@@ -44286,6 +44354,7 @@ func (SendingSourceKind) AllValues() []SendingSourceKind {
 		SendingSourceKindEverything,
 		SendingSourceKindBroadcasts,
 		SendingSourceKindAutomation,
+		SendingSourceKindTopic,
 	}
 }
 
@@ -44297,6 +44366,8 @@ func (s SendingSourceKind) MarshalText() ([]byte, error) {
 	case SendingSourceKindBroadcasts:
 		return []byte(s), nil
 	case SendingSourceKindAutomation:
+		return []byte(s), nil
+	case SendingSourceKindTopic:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -44314,6 +44385,9 @@ func (s *SendingSourceKind) UnmarshalText(data []byte) error {
 		return nil
 	case SendingSourceKindAutomation:
 		*s = SendingSourceKindAutomation
+		return nil
+	case SendingSourceKindTopic:
+		*s = SendingSourceKindTopic
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -56918,6 +56992,9 @@ type SiteEventResource struct {
 	// The Automation the event is about (an Enrollment's, or the one whose message it is about), while the
 	// Workspace has it, archived or not; null otherwise.
 	Automation NilSiteEventReference `json:"automation"`
+	// The Topic an email opt-out or return is of, by the name the Workspace gives it now, archived or not
+	// (ADR 0276); null for any other event, and for a Topic the Workspace has no record of.
+	Topic NilSiteEventReference `json:"topic"`
 	// The Broadcast whose message the event is about, while the Workspace has it, archived or not; null
 	// otherwise.
 	Broadcast NilSiteEventBroadcastReference `json:"broadcast"`
@@ -56975,6 +57052,11 @@ func (s *SiteEventResource) GetCustomField() NilSiteEventReference {
 // GetAutomation returns the value of Automation.
 func (s *SiteEventResource) GetAutomation() NilSiteEventReference {
 	return s.Automation
+}
+
+// GetTopic returns the value of Topic.
+func (s *SiteEventResource) GetTopic() NilSiteEventReference {
+	return s.Topic
 }
 
 // GetBroadcast returns the value of Broadcast.
@@ -57040,6 +57122,11 @@ func (s *SiteEventResource) SetCustomField(val NilSiteEventReference) {
 // SetAutomation sets the value of Automation.
 func (s *SiteEventResource) SetAutomation(val NilSiteEventReference) {
 	s.Automation = val
+}
+
+// SetTopic sets the value of Topic.
+func (s *SiteEventResource) SetTopic(val NilSiteEventReference) {
+	s.Topic = val
 }
 
 // SetBroadcast sets the value of Broadcast.
@@ -57510,6 +57597,8 @@ type SiteHeldOptOut struct {
 	SendingSource SendingSource `json:"sendingSource"`
 	// The name of the Automation of an `automation` source, archived or not; null on every other kind.
 	AutomationName NilString `json:"automationName"`
+	// The name of the Topic of a `topic` source, archived or not; null on every other kind.
+	TopicName NilString `json:"topicName"`
 	// How the person stopped; null on an opt-out recorded before every opt-out said how.
 	Via NilOptOutVia `json:"via"`
 	// When the opt-out was recorded.
@@ -57529,6 +57618,11 @@ func (s *SiteHeldOptOut) GetSendingSource() SendingSource {
 // GetAutomationName returns the value of AutomationName.
 func (s *SiteHeldOptOut) GetAutomationName() NilString {
 	return s.AutomationName
+}
+
+// GetTopicName returns the value of TopicName.
+func (s *SiteHeldOptOut) GetTopicName() NilString {
+	return s.TopicName
 }
 
 // GetVia returns the value of Via.
@@ -57554,6 +57648,11 @@ func (s *SiteHeldOptOut) SetSendingSource(val SendingSource) {
 // SetAutomationName sets the value of AutomationName.
 func (s *SiteHeldOptOut) SetAutomationName(val NilString) {
 	s.AutomationName = val
+}
+
+// SetTopicName sets the value of TopicName.
+func (s *SiteHeldOptOut) SetTopicName(val NilString) {
+	s.TopicName = val
 }
 
 // SetVia sets the value of Via.
@@ -63389,6 +63488,9 @@ type SiteRuleAction struct {
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
 	OptOutAutomationId NilEntityId `json:"optOutAutomationId"`
+	// The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is
+	// chosen, and for any other kind.
+	OptOutTopicId NilEntityId `json:"optOutTopicId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -63467,6 +63569,11 @@ func (s *SiteRuleAction) GetOptOutSourceKind() SendingSourceKind {
 // GetOptOutAutomationId returns the value of OptOutAutomationId.
 func (s *SiteRuleAction) GetOptOutAutomationId() NilEntityId {
 	return s.OptOutAutomationId
+}
+
+// GetOptOutTopicId returns the value of OptOutTopicId.
+func (s *SiteRuleAction) GetOptOutTopicId() NilEntityId {
+	return s.OptOutTopicId
 }
 
 // GetID returns the value of ID.
@@ -63564,6 +63671,11 @@ func (s *SiteRuleAction) SetOptOutAutomationId(val NilEntityId) {
 	s.OptOutAutomationId = val
 }
 
+// SetOptOutTopicId sets the value of OptOutTopicId.
+func (s *SiteRuleAction) SetOptOutTopicId(val NilEntityId) {
+	s.OptOutTopicId = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteRuleAction) SetID(val string) {
 	s.ID = val
@@ -63632,6 +63744,9 @@ type SiteRuleActionEdit struct {
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
 	OptOutAutomationId NilEntityId `json:"optOutAutomationId"`
+	// The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is
+	// chosen, and for any other kind.
+	OptOutTopicId NilEntityId `json:"optOutTopicId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -63710,6 +63825,11 @@ func (s *SiteRuleActionEdit) GetOptOutSourceKind() SendingSourceKind {
 // GetOptOutAutomationId returns the value of OptOutAutomationId.
 func (s *SiteRuleActionEdit) GetOptOutAutomationId() NilEntityId {
 	return s.OptOutAutomationId
+}
+
+// GetOptOutTopicId returns the value of OptOutTopicId.
+func (s *SiteRuleActionEdit) GetOptOutTopicId() NilEntityId {
+	return s.OptOutTopicId
 }
 
 // GetID returns the value of ID.
@@ -63807,6 +63927,11 @@ func (s *SiteRuleActionEdit) SetOptOutAutomationId(val NilEntityId) {
 	s.OptOutAutomationId = val
 }
 
+// SetOptOutTopicId sets the value of OptOutTopicId.
+func (s *SiteRuleActionEdit) SetOptOutTopicId(val NilEntityId) {
+	s.OptOutTopicId = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteRuleActionEdit) SetID(val string) {
 	s.ID = val
@@ -63876,6 +64001,9 @@ type SiteRuleActionInput struct {
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
 	OptOutAutomationId OptNilEntityId `json:"optOutAutomationId"`
+	// The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is
+	// chosen, and for any other kind.
+	OptOutTopicId OptNilEntityId `json:"optOutTopicId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID OptString `json:"id"`
@@ -63954,6 +64082,11 @@ func (s *SiteRuleActionInput) GetOptOutSourceKind() OptSendingSourceKind {
 // GetOptOutAutomationId returns the value of OptOutAutomationId.
 func (s *SiteRuleActionInput) GetOptOutAutomationId() OptNilEntityId {
 	return s.OptOutAutomationId
+}
+
+// GetOptOutTopicId returns the value of OptOutTopicId.
+func (s *SiteRuleActionInput) GetOptOutTopicId() OptNilEntityId {
+	return s.OptOutTopicId
 }
 
 // GetID returns the value of ID.
@@ -64049,6 +64182,11 @@ func (s *SiteRuleActionInput) SetOptOutSourceKind(val OptSendingSourceKind) {
 // SetOptOutAutomationId sets the value of OptOutAutomationId.
 func (s *SiteRuleActionInput) SetOptOutAutomationId(val OptNilEntityId) {
 	s.OptOutAutomationId = val
+}
+
+// SetOptOutTopicId sets the value of OptOutTopicId.
+func (s *SiteRuleActionInput) SetOptOutTopicId(val OptNilEntityId) {
+	s.OptOutTopicId = val
 }
 
 // SetID sets the value of ID.

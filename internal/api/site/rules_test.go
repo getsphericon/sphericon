@@ -36,6 +36,10 @@ func actionEdit(in siteapi.SiteRuleActionInput) siteapi.SiteRuleActionEdit {
 	if id, ok := in.OptOutAutomationId.Get(); ok {
 		optOutAutomation = siteapi.NewNilEntityId(id)
 	}
+	optOutTopic := siteapi.NilEntityId{Null: true}
+	if id, ok := in.OptOutTopicId.Get(); ok {
+		optOutTopic = siteapi.NewNilEntityId(id)
+	}
 	headers := in.Headers
 	if headers == nil {
 		headers = []siteapi.SiteRuleHttpHeaderInput{}
@@ -46,7 +50,7 @@ func actionEdit(in siteapi.SiteRuleActionInput) siteapi.SiteRuleActionEdit {
 		ClearSecret: in.ClearSecret.Or(false), HasSecret: in.HasSecret.Or(false),
 		Field: in.Field.Or(""), ValueKind: in.ValueKind.Or(siteapi.SetFieldValueKindLiteral), Literal: in.Literal, PropertyKey: in.PropertyKey.Or(""),
 		OptOutChannel: in.OptOutChannel.Or(siteapi.ChannelStateChannelEmail), OptOutSourceKind: in.OptOutSourceKind.Or(siteapi.SendingSourceKindEverything),
-		OptOutAutomationId: optOutAutomation,
+		OptOutAutomationId: optOutAutomation, OptOutTopicId: optOutTopic,
 	}
 }
 

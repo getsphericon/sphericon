@@ -3,10 +3,9 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
+    /// <summary>What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts (`broadcasts`), one Automation (`automation`), or one Topic (`topic`, ADR 0276)</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public enum SendingSourceKind
-    #pragma warning restore CS1591
     {
         [EnumMember(Value = "everything")]
         #pragma warning disable CS1591
@@ -19,6 +18,10 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "automation")]
         #pragma warning disable CS1591
         Automation,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "topic")]
+        #pragma warning disable CS1591
+        Topic,
         #pragma warning restore CS1591
     }
 }

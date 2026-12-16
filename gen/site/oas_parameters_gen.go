@@ -10043,6 +10043,10 @@ type SiteContactCsvExportsCreateParams struct {
 	SmsState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose `telegramState` is one of these; every state when absent.
 	TelegramState []ChannelState `json:",omitempty"`
+	// Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of
+	// exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not
+	// kept. A Topic of another Workspace keeps nobody; every contact when absent.
+	LeftTopic []EntityId `json:",omitempty"`
 }
 
 func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (params SiteContactCsvExportsCreateParams) {
@@ -10105,6 +10109,15 @@ func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (para
 		}
 		if v, ok := packed[key]; ok {
 			params.TelegramState = v.([]ChannelState)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "leftTopic",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.LeftTopic = v.([]EntityId)
 		}
 	}
 	return params
@@ -10524,6 +10537,79 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "telegramState",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: leftTopic.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "leftTopic",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.LeftTopic = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotLeftTopicVal EntityId
+					if err := func() error {
+						var paramsDotLeftTopicValVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							paramsDotLeftTopicValVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						paramsDotLeftTopicVal = EntityId(paramsDotLeftTopicValVal)
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.LeftTopic = append(params.LeftTopic, paramsDotLeftTopicVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.LeftTopic {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "leftTopic",
 			In:   "query",
 			Err:  err,
 		}
@@ -12800,6 +12886,10 @@ type SiteContactsListParams struct {
 	SmsState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose `telegramState` is one of these; every state when absent.
 	TelegramState []ChannelState `json:",omitempty"`
+	// Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of
+	// exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not
+	// kept. A Topic of another Workspace keeps nobody; every contact when absent.
+	LeftTopic []EntityId `json:",omitempty"`
 }
 
 func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteContactsListParams) {
@@ -12880,6 +12970,15 @@ func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteCont
 		}
 		if v, ok := packed[key]; ok {
 			params.TelegramState = v.([]ChannelState)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "leftTopic",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.LeftTopic = v.([]EntityId)
 		}
 	}
 	return params
@@ -13441,6 +13540,79 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "telegramState",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: leftTopic.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "leftTopic",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.LeftTopic = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotLeftTopicVal EntityId
+					if err := func() error {
+						var paramsDotLeftTopicValVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							paramsDotLeftTopicValVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						paramsDotLeftTopicVal = EntityId(paramsDotLeftTopicValVal)
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.LeftTopic = append(params.LeftTopic, paramsDotLeftTopicVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.LeftTopic {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "leftTopic",
 			In:   "query",
 			Err:  err,
 		}

@@ -4382,6 +4382,22 @@ func (c *CapturedMessageClient) QueryAutomation(_m *CapturedMessage) *Automation
 	return query
 }
 
+// QueryTopic queries the topic edge of a CapturedMessage.
+func (c *CapturedMessageClient) QueryTopic(_m *CapturedMessage) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(capturedmessage.Table, capturedmessage.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, capturedmessage.TopicTable, capturedmessage.TopicColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *CapturedMessageClient) Hooks() []Hook {
 	return c.hooks.CapturedMessage
@@ -4870,6 +4886,22 @@ func (c *ConsentStampClient) QueryAutomation(_m *ConsentStamp) *AutomationQuery 
 			sqlgraph.From(consentstamp.Table, consentstamp.FieldID, id),
 			sqlgraph.To(automation.Table, automation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, consentstamp.AutomationTable, consentstamp.AutomationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTopic queries the topic edge of a ConsentStamp.
+func (c *ConsentStampClient) QueryTopic(_m *ConsentStamp) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(consentstamp.Table, consentstamp.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, consentstamp.TopicTable, consentstamp.TopicColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -12548,6 +12580,22 @@ func (c *OutboundMessageClient) QueryAutomationVersion(_m *OutboundMessage) *Aut
 	return query
 }
 
+// QueryTopic queries the topic edge of a OutboundMessage.
+func (c *OutboundMessageClient) QueryTopic(_m *OutboundMessage) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(outboundmessage.Table, outboundmessage.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, outboundmessage.TopicTable, outboundmessage.TopicColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryIntegration queries the integration edge of a OutboundMessage.
 func (c *OutboundMessageClient) QueryIntegration(_m *OutboundMessage) *IntegrationQuery {
 	query := (&IntegrationClient{config: c.config}).Query()
@@ -18699,6 +18747,22 @@ func (c *UnsubscribeClient) QueryAutomation(_m *Unsubscribe) *AutomationQuery {
 			sqlgraph.From(unsubscribe.Table, unsubscribe.FieldID, id),
 			sqlgraph.To(automation.Table, automation.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, unsubscribe.AutomationTable, unsubscribe.AutomationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTopic queries the topic edge of a Unsubscribe.
+func (c *UnsubscribeClient) QueryTopic(_m *Unsubscribe) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(unsubscribe.Table, unsubscribe.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, unsubscribe.TopicTable, unsubscribe.TopicColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

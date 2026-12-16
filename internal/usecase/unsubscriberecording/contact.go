@@ -77,8 +77,9 @@ func (u *UseCase) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInp
 }
 
 // checkOffered holds a source to what the Contact's page offers: never the zero Source, and on email
-// an Automation of the Workspace, kept and sending email, looked up once. On sms and telegram the
-// Channel stops refuse any source but `everything` before they write (channelstop.AcceptsHand).
+// an Automation of the Workspace, kept and sending email, looked up once, or a Topic of the
+// Workspace, archived or not (checkSource). On sms and telegram the Channel stops refuse any source
+// but `everything` before they write (channelstop.AcceptsHand).
 func (u *UseCase) checkOffered(ctx context.Context, s *ent.Scoped, ch channels.Channel, source sendingsource.Source) error {
 	if err := validation.RequireSendingSource(source); err != nil {
 		return err
@@ -90,7 +91,7 @@ func (u *UseCase) checkOffered(ctx context.Context, s *ent.Scoped, ch channels.C
 	case channels.Email:
 	}
 	if !isAutomation {
-		return nil
+		return u.checkSource(ctx, s, source)
 	}
 	sends, err := u.automations.KeptEmailSender(ctx, s, automationID)
 	if err != nil || sends {

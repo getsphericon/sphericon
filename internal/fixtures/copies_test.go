@@ -163,7 +163,7 @@ func assertCopiesAgree[T any](t *testing.T, kind string, rows []T, sides func(T)
 
 // sourceDisagreements is how the message m's Sending source disagrees with want, its kind's: another
 // source, a kind want does not name, or a source that cannot be read as the app reads it (an
-// `automation` source names the message's own Automation). None when they agree.
+// `automation` source names the message's own Automation, a `topic` source its Topic). None when they agree.
 func sourceDisagreements(m *ent.OutboundMessage, want map[outboundmessage.Kind]sendingsource.Kind) []string {
 	var disagree []string
 	got := lo.FromPtr(m.SendingSource)
@@ -171,7 +171,7 @@ func sourceDisagreements(m *ent.OutboundMessage, want map[outboundmessage.Kind]s
 		disagree = append(disagree, fmt.Sprintf("outbound message %d of kind %s has Sending source %q, its kind's is %q", m.ID, m.Kind, got, source))
 	}
 	if got != "" {
-		if _, err := sendingsource.Of(got, outboundmessages.SourceAutomationID(m)); err != nil {
+		if _, err := sendingsource.Of(got, outboundmessages.SourceAutomationID(m), outboundmessages.SourceTopicID(m)); err != nil {
 			disagree = append(disagree, fmt.Sprintf("outbound message %d has Sending source %q without its Automation", m.ID, got))
 		}
 	}

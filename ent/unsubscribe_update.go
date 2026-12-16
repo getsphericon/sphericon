@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -101,6 +102,26 @@ func (_u *UnsubscribeUpdate) ClearAutomationID() *UnsubscribeUpdate {
 	return _u
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_u *UnsubscribeUpdate) SetTopicID(v int64) *UnsubscribeUpdate {
+	_u.mutation.SetTopicID(v)
+	return _u
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_u *UnsubscribeUpdate) SetNillableTopicID(v *int64) *UnsubscribeUpdate {
+	if v != nil {
+		_u.SetTopicID(*v)
+	}
+	return _u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (_u *UnsubscribeUpdate) ClearTopicID() *UnsubscribeUpdate {
+	_u.mutation.ClearTopicID()
+	return _u
+}
+
 // SetVia sets the "via" field.
 func (_u *UnsubscribeUpdate) SetVia(v unsubscribe.Via) *UnsubscribeUpdate {
 	_u.mutation.SetVia(v)
@@ -151,6 +172,11 @@ func (_u *UnsubscribeUpdate) SetAutomation(v *Automation) *UnsubscribeUpdate {
 	return _u.SetAutomationID(v.ID)
 }
 
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_u *UnsubscribeUpdate) SetTopic(v *Topic) *UnsubscribeUpdate {
+	return _u.SetTopicID(v.ID)
+}
+
 // Mutation returns the UnsubscribeMutation object of the builder.
 func (_u *UnsubscribeUpdate) Mutation() *UnsubscribeMutation {
 	return _u.mutation
@@ -165,6 +191,12 @@ func (_u *UnsubscribeUpdate) ClearContact() *UnsubscribeUpdate {
 // ClearAutomation clears the "automation" edge to the Automation entity.
 func (_u *UnsubscribeUpdate) ClearAutomation() *UnsubscribeUpdate {
 	_u.mutation.ClearAutomation()
+	return _u
+}
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (_u *UnsubscribeUpdate) ClearTopic() *UnsubscribeUpdate {
+	_u.mutation.ClearTopic()
 	return _u
 }
 
@@ -326,6 +358,35 @@ func (_u *UnsubscribeUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.TopicCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.TopicTable,
+			Columns: []string{unsubscribe.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.TopicTable,
+			Columns: []string{unsubscribe.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -416,6 +477,26 @@ func (_u *UnsubscribeUpdateOne) ClearAutomationID() *UnsubscribeUpdateOne {
 	return _u
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_u *UnsubscribeUpdateOne) SetTopicID(v int64) *UnsubscribeUpdateOne {
+	_u.mutation.SetTopicID(v)
+	return _u
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_u *UnsubscribeUpdateOne) SetNillableTopicID(v *int64) *UnsubscribeUpdateOne {
+	if v != nil {
+		_u.SetTopicID(*v)
+	}
+	return _u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (_u *UnsubscribeUpdateOne) ClearTopicID() *UnsubscribeUpdateOne {
+	_u.mutation.ClearTopicID()
+	return _u
+}
+
 // SetVia sets the "via" field.
 func (_u *UnsubscribeUpdateOne) SetVia(v unsubscribe.Via) *UnsubscribeUpdateOne {
 	_u.mutation.SetVia(v)
@@ -466,6 +547,11 @@ func (_u *UnsubscribeUpdateOne) SetAutomation(v *Automation) *UnsubscribeUpdateO
 	return _u.SetAutomationID(v.ID)
 }
 
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_u *UnsubscribeUpdateOne) SetTopic(v *Topic) *UnsubscribeUpdateOne {
+	return _u.SetTopicID(v.ID)
+}
+
 // Mutation returns the UnsubscribeMutation object of the builder.
 func (_u *UnsubscribeUpdateOne) Mutation() *UnsubscribeMutation {
 	return _u.mutation
@@ -480,6 +566,12 @@ func (_u *UnsubscribeUpdateOne) ClearContact() *UnsubscribeUpdateOne {
 // ClearAutomation clears the "automation" edge to the Automation entity.
 func (_u *UnsubscribeUpdateOne) ClearAutomation() *UnsubscribeUpdateOne {
 	_u.mutation.ClearAutomation()
+	return _u
+}
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (_u *UnsubscribeUpdateOne) ClearTopic() *UnsubscribeUpdateOne {
+	_u.mutation.ClearTopic()
 	return _u
 }
 
@@ -664,6 +756,35 @@ func (_u *UnsubscribeUpdateOne) sqlSave(ctx context.Context) (_node *Unsubscribe
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TopicCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.TopicTable,
+			Columns: []string{unsubscribe.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.TopicTable,
+			Columns: []string{unsubscribe.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

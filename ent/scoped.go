@@ -291,6 +291,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"captured_messages", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"captured_messages", "automation_id"}]["CapturedMessage"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"captured_messages", "topic_id"}] == nil {
+		serves[column{"captured_messages", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"captured_messages", "topic_id"}]["CapturedMessage"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"confirmations", "contact_id"}] == nil {
 		serves[column{"confirmations", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -299,6 +303,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"consent_stamps", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"consent_stamps", "automation_id"}]["ConsentStamp"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"consent_stamps", "topic_id"}] == nil {
+		serves[column{"consent_stamps", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"consent_stamps", "topic_id"}]["ConsentStamp"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"visitors", "contact_id"}] == nil {
 		serves[column{"visitors", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -515,6 +523,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"outbound_messages", "automation_version_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"outbound_messages", "automation_version_id"}]["OutboundMessage"] = edgeRef{edge: "automation_version", entity: "AutomationVersion"}
+	if serves[column{"outbound_messages", "topic_id"}] == nil {
+		serves[column{"outbound_messages", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"outbound_messages", "topic_id"}]["OutboundMessage"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"outbound_messages", "integration_id"}] == nil {
 		serves[column{"outbound_messages", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -655,6 +667,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"unsubscribes", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"unsubscribes", "automation_id"}]["Unsubscribe"] = edgeRef{edge: "automation", entity: "Automation"}
+	if serves[column{"unsubscribes", "topic_id"}] == nil {
+		serves[column{"unsubscribes", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"unsubscribes", "topic_id"}]["Unsubscribe"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"bindings", "visitor_id"}] == nil {
 		serves[column{"bindings", "visitor_id"}] = map[string]edgeRef{}
 	}
@@ -22870,6 +22886,24 @@ func (x *CapturedMessageScopedCreate) SetNillableAutomationID(v *int64) *Capture
 
 const RoleOf_CapturedMessageScopedCreate_SetNillableAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *CapturedMessageScopedCreate) SetTopicID(v int64) *CapturedMessageScopedCreate {
+	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_CapturedMessageScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *CapturedMessageScopedCreate) SetNillableTopicID(v *int64) *CapturedMessageScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_CapturedMessageScopedCreate_SetNillableTopicID = RoleStep
+
 // SetRecipient sets the "recipient" field.
 func (x *CapturedMessageScopedCreate) SetRecipient(v string) *CapturedMessageScopedCreate {
 	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetRecipient(v) })
@@ -22985,6 +23019,14 @@ func (x *CapturedMessageScopedCreate) SetAutomation(v *Automation) *CapturedMess
 }
 
 const RoleOf_CapturedMessageScopedCreate_SetAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *CapturedMessageScopedCreate) SetTopic(v *Topic) *CapturedMessageScopedCreate {
+	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_CapturedMessageScopedCreate_SetTopic = RoleStep
 
 const (
 	TypeOf_CapturedMessageScopedCreate      = TypeScopedCreate
@@ -24786,6 +24828,24 @@ func (x *ConsentStampScopedCreate) SetNillableAutomationID(v *int64) *ConsentSta
 
 const RoleOf_ConsentStampScopedCreate_SetNillableAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *ConsentStampScopedCreate) SetTopicID(v int64) *ConsentStampScopedCreate {
+	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *ConsentStampScopedCreate) SetNillableTopicID(v *int64) *ConsentStampScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetNillableTopicID = RoleStep
+
 // SetOptOutOccurredAt sets the "opt_out_occurred_at" field.
 func (x *ConsentStampScopedCreate) SetOptOutOccurredAt(v time.Time) *ConsentStampScopedCreate {
 	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetOptOutOccurredAt(v) })
@@ -24883,6 +24943,14 @@ func (x *ConsentStampScopedCreate) SetAutomation(v *Automation) *ConsentStampSco
 }
 
 const RoleOf_ConsentStampScopedCreate_SetAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *ConsentStampScopedCreate) SetTopic(v *Topic) *ConsentStampScopedCreate {
+	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetTopic = RoleStep
 
 const (
 	TypeOf_ConsentStampScopedCreate                        = TypeScopedCreate
@@ -60805,6 +60873,24 @@ func (x *OutboundMessageScopedCreate) SetNillableAutomationRunID(v *int64) *Outb
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableAutomationRunID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *OutboundMessageScopedCreate) SetTopicID(v int64) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableTopicID(v *int64) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableTopicID = RoleStep
+
 // SetAutomationVersionID sets the "automation_version_id" field.
 func (x *OutboundMessageScopedCreate) SetAutomationVersionID(v int64) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetAutomationVersionID(v) })
@@ -60986,6 +61072,14 @@ func (x *OutboundMessageScopedCreate) SetAutomationVersion(v *AutomationVersion)
 }
 
 const RoleOf_OutboundMessageScopedCreate_SetAutomationVersion = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *OutboundMessageScopedCreate) SetTopic(v *Topic) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetTopic = RoleStep
 
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (x *OutboundMessageScopedCreate) SetIntegration(v *Integration) *OutboundMessageScopedCreate {
@@ -86757,6 +86851,24 @@ func (x *UnsubscribeScopedCreate) SetNillableAutomationID(v *int64) *Unsubscribe
 
 const RoleOf_UnsubscribeScopedCreate_SetNillableAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *UnsubscribeScopedCreate) SetTopicID(v int64) *UnsubscribeScopedCreate {
+	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *UnsubscribeScopedCreate) SetNillableTopicID(v *int64) *UnsubscribeScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetNillableTopicID = RoleStep
+
 // SetVia sets the "via" field.
 func (x *UnsubscribeScopedCreate) SetVia(v unsubscribe.Via) *UnsubscribeScopedCreate {
 	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetVia(v) })
@@ -86808,6 +86920,14 @@ func (x *UnsubscribeScopedCreate) SetAutomation(v *Automation) *UnsubscribeScope
 }
 
 const RoleOf_UnsubscribeScopedCreate_SetAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedCreate) SetTopic(v *Topic) *UnsubscribeScopedCreate {
+	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetTopic = RoleStep
 
 const (
 	TypeOf_UnsubscribeScopedCreate                        = TypeScopedCreate
@@ -86993,6 +87113,22 @@ func (u *UnsubscribeScopedUpsert) ClearAutomationID() *UnsubscribeScopedUpsert {
 }
 
 const RoleOf_UnsubscribeScopedUpsert_ClearAutomationID = RoleStep
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *UnsubscribeScopedUpsert) UpdateTopicID() *UnsubscribeScopedUpsert {
+	u.u.SetExcluded(unsubscribe.FieldTopicID)
+	return u
+}
+
+const RoleOf_UnsubscribeScopedUpsert_UpdateTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *UnsubscribeScopedUpsert) ClearTopicID() *UnsubscribeScopedUpsert {
+	u.u.SetNull(unsubscribe.FieldTopicID)
+	return u
+}
+
+const RoleOf_UnsubscribeScopedUpsert_ClearTopicID = RoleStep
 
 // SetVia sets the "via" field.
 func (u *UnsubscribeScopedUpsert) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpsert {
@@ -87297,6 +87433,32 @@ func (x *UnsubscribeScopedUpdateOne) ClearAutomationID() *UnsubscribeScopedUpdat
 
 const RoleOf_UnsubscribeScopedUpdateOne_ClearAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *UnsubscribeScopedUpdateOne) SetTopicID(v int64) *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *UnsubscribeScopedUpdateOne) SetNillableTopicID(v *int64) *UnsubscribeScopedUpdateOne {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *UnsubscribeScopedUpdateOne) ClearTopicID() *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_ClearTopicID = RoleStep
+
 // SetVia sets the "via" field.
 func (x *UnsubscribeScopedUpdateOne) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpdateOne {
 	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetVia(v) })
@@ -87380,6 +87542,22 @@ func (x *UnsubscribeScopedUpdateOne) ClearAutomation() *UnsubscribeScopedUpdateO
 }
 
 const RoleOf_UnsubscribeScopedUpdateOne_ClearAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedUpdateOne) SetTopic(v *Topic) *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedUpdateOne) ClearTopic() *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_ClearTopic = RoleStep
 
 // Save updates the Unsubscribe.
 func (x *UnsubscribeScopedUpdateOne) Save(ctx context.Context) (*Unsubscribe, error) {
@@ -87551,6 +87729,32 @@ func (x *UnsubscribeScopedUpdate) ClearAutomationID() *UnsubscribeScopedUpdate {
 
 const RoleOf_UnsubscribeScopedUpdate_ClearAutomationID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *UnsubscribeScopedUpdate) SetTopicID(v int64) *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *UnsubscribeScopedUpdate) SetNillableTopicID(v *int64) *UnsubscribeScopedUpdate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *UnsubscribeScopedUpdate) ClearTopicID() *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_ClearTopicID = RoleStep
+
 // SetVia sets the "via" field.
 func (x *UnsubscribeScopedUpdate) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpdate {
 	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetVia(v) })
@@ -87634,6 +87838,22 @@ func (x *UnsubscribeScopedUpdate) ClearAutomation() *UnsubscribeScopedUpdate {
 }
 
 const RoleOf_UnsubscribeScopedUpdate_ClearAutomation = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedUpdate) SetTopic(v *Topic) *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *UnsubscribeScopedUpdate) ClearTopic() *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_ClearTopic = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *UnsubscribeScopedUpdate) build(s *Scoped) *UnsubscribeUpdate {

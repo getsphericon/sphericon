@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -581,7 +582,7 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 	}
 	clock := testhelper.NewClock(time.Now())
 	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
-		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), clock.Now)
+		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), testhelper.Module[*topics.Module](env), clock.Now)
 	scope := env.DB.Scoped(fixtures.JlTgBobID)
 	// test writes: the first click of the unsubscribe link is the operation under test: it records the opt-out the later START lifts
 	require.NoError(t, u.RecordLink(t.Context(), scope, link))
@@ -627,7 +628,7 @@ func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 		OutboundMessageID: fixtures.OutboundMessageJlTgBobStopID,
 	}
 	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
-		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), time.Now)
+		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), testhelper.Module[*topics.Module](env), time.Now)
 
 	// test writes: the link click is the operation under test: the telegram.unsubscribed it records must name the bot the message went out through
 	require.NoError(t, u.RecordLink(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), link))

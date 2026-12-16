@@ -73,7 +73,7 @@ public class CreateUnsubscribeInput implements BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the sendingSource property value. The sending source to opt out of: `broadcasts`, an Automation of the Workspace, archived or not, or `everything` (leave entirely). Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace&apos;s messages on the Channel
+     * Gets the sendingSource property value. The sending source to opt out of: `broadcasts`, an Automation or a Topic of the Workspace, archived or not, or `everything` (leave entirely). On a Topic, `sendingSource` is `{ &quot;kind&quot;: &quot;topic&quot;, &quot;topicId&quot;: &quot;&quot; }`. Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace&apos;s messages on the Channel
      * @return a {@link SendingSourceInput}
      */
     @jakarta.annotation.Nullable
@@ -113,7 +113,7 @@ public class CreateUnsubscribeInput implements BackedModel, Parsable {
         this.backingStore.set("destination", value);
     }
     /**
-     * Sets the sendingSource property value. The sending source to opt out of: `broadcasts`, an Automation of the Workspace, archived or not, or `everything` (leave entirely). Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace&apos;s messages on the Channel
+     * Sets the sendingSource property value. The sending source to opt out of: `broadcasts`, an Automation or a Topic of the Workspace, archived or not, or `everything` (leave entirely). On a Topic, `sendingSource` is `{ &quot;kind&quot;: &quot;topic&quot;, &quot;topicId&quot;: &quot;&quot; }`. Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace&apos;s messages on the Channel
      * @param value Value to set for the sendingSource property.
      */
     public void setSendingSource(@jakarta.annotation.Nullable final SendingSourceInput value) {

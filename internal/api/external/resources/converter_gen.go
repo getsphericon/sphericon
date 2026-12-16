@@ -1490,6 +1490,14 @@ func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.Histo
 	}
 	return externalapiConsentHistoryKind
 }
+func (c *ConverterImpl) ConsentTopicToResource(source *ent.Topic) external.ConsentTopic {
+	var externalapiConsentTopic external.ConsentTopic
+	if source != nil {
+		externalapiConsentTopic.ID = EntityID((*source).ID)
+		externalapiConsentTopic.Name = (*source).Name
+	}
+	return externalapiConsentTopic
+}
 func (c *ConverterImpl) ContactBatchWarning(source contacts.Warning) external.ContactBatchWarning {
 	var externalapiContactBatchWarning external.ContactBatchWarning
 	switch source {
@@ -1531,6 +1539,10 @@ func (c *ConverterImpl) ContactConsentToResource(source consentview.View) extern
 	externalapiContactConsent.Broadcasts = make([]external.ConsentBroadcast, len(source.Broadcasts))
 	for k := 0; k < len(source.Broadcasts); k++ {
 		externalapiContactConsent.Broadcasts[k] = c.ConsentBroadcastToResource(source.Broadcasts[k])
+	}
+	externalapiContactConsent.Topics = make([]external.ConsentTopic, len(source.Topics))
+	for l := 0; l < len(source.Topics); l++ {
+		externalapiContactConsent.Topics[l] = c.ConsentTopicToResource(source.Topics[l])
 	}
 	return externalapiContactConsent
 }
@@ -3462,6 +3474,8 @@ func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) e
 		externalapiSendingSourceKind = external.SendingSourceKindBroadcasts
 	case sendingsource.KindEverything:
 		externalapiSendingSourceKind = external.SendingSourceKindEverything
+	case sendingsource.KindTopic:
+		externalapiSendingSourceKind = external.SendingSourceKindTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

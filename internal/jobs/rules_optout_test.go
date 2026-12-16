@@ -77,6 +77,22 @@ func TestARulesRecordOptOutOfAnAutomationNamesItOnTheEvent(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.AutomationWelcomeSeriesID}, automations)
 }
 
+func TestARulesRecordOptOutOfATopicNamesItOnTheEventAndLeavesTheChannelStateAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+	setFieldRule(t, env, recordOptOut(channels.Email, sendingsource.Topic(fixtures.TopicPromotionsID)))
+
+	f := fireOn(t, env, fixtures.ContactBobID, "evt-1", nil)
+
+	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.RecordOptOut, Status: ruleaction.Succeeded}}, f.Results)
+	recorded := actionOptOuts(t, env, fixtures.ContactBobID)
+	assert.Equal(t, []sendingsource.Source{sendingsource.Topic(fixtures.TopicPromotionsID)}, recorded)
+	unsubscribed := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
+	published := lo.Map(unsubscribed, func(e *contactevents.EmailUnsubscribed, _ int) [2]any {
+		return [2]any{e.SendingSource, e.TopicID}
+	})
+	assert.Equal(t, [][2]any{{sendingsource.KindTopic, int64(fixtures.TopicPromotionsID)}}, published)
+}
+
 func TestARulesRecordOptOutOfAContactWithNoDestinationIsSkippedAndTheLaterActionsRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	setFieldRule(t, env,
@@ -109,6 +125,11 @@ func TestARulesRecordOptOutIsRefusedWhenSavedForASourceTheChannelDoesNotTakeOrAn
 	require.ErrorIs(t, create(recordOptOut(channels.Email, sendingsource.Source{})), rules.ErrInvalid, "a source is named")
 	require.ErrorIs(t, create(recordOptOut("fax", sendingsource.Everything())), rules.ErrInvalid, "the Channel is known")
 	require.ErrorIs(t, create(recordOptOut(channels.Email, sendingsource.Automation(999999))), rules.ErrInvalid, "an Automation the Workspace does not have")
+	require.ErrorIs(t, create(recordOptOut(channels.Email, sendingsource.Topic(999999))), rules.ErrInvalid, "a Topic the Workspace does not have")
+	require.ErrorIs(t, create(recordOptOut(channels.Email, sendingsource.Topic(fixtures.TopicGlobexID))), rules.ErrInvalid, "a Topic of another Workspace")
+	require.ErrorIs(t, create(recordOptOut(channels.SMS, sendingsource.Topic(fixtures.TopicPromotionsID))), rules.ErrInvalid, "sms takes everything only")
+	require.NoError(t, create(recordOptOut(channels.Email, sendingsource.Topic(fixtures.TopicPromotionsID))))
+	require.NoError(t, create(recordOptOut(channels.Email, sendingsource.Topic(fixtures.TopicArchivedID))), "an archived Topic is still a source to leave")
 	require.NoError(t, create(recordOptOut(channels.Email, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))))
 	require.NoError(t, create(recordOptOut(channels.Telegram, sendingsource.Everything())))
 }
