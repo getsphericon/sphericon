@@ -8,6 +8,7 @@ import {
   handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
   handleSiteAutomationsReview,
+  handleSiteTopicsList,
   handleSiteAutomationsRevert,
   handleSiteAutomationsUnarchive,
   handleSiteEnrollmentsList,
@@ -438,6 +439,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteTopicsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
@@ -625,6 +627,7 @@ test('a draft above the live version is marked pending, and Publish makes it liv
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteTopicsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
@@ -756,6 +759,7 @@ test('Publish names the revision its review was read on, and a draft changed sin
     handleSiteAutomationsGet({ body: PENDING }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteTopicsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
     handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
   )
@@ -773,6 +777,7 @@ test('a refused publish shows the reason', async () => {
     handleSiteAutomationsGet({ body: PENDING }),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteTopicsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(() => problem(400, { detail: 'integration not found' })),
   )
