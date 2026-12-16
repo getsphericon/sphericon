@@ -208,7 +208,7 @@ func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.Entity
 		Trigger: externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
 			Kind: externalapi.EventTriggerInputKindEvent, Action: a.TriggerEvent, EnrollmentKey: externalapi.NewOptString(a.Key),
 		})},
-		ExitEvents: []externalapi.EventMatcherInput{{Action: a.ExitEvent}},
+		ExitEvents: []externalapi.AutomationExitMatcherInput{{Action: a.ExitEvent}},
 		Steps: rootPath(
 			w.emailStep(a.Subject, "Thank you for your order"),
 			externalapi.AutomationStepInput{OneOf: externalapi.NewWaitStepInputAutomationStepInputSum(externalapi.WaitStepInput{
