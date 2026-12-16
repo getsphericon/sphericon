@@ -196,7 +196,7 @@ func ChannelValidator(c channels.Channel) error {
 // ProviderValidator is a validator for the "provider" field enum values. It is called by the builders before save.
 func ProviderValidator(pr providers.Provider) error {
 	switch pr {
-	case "smtp", "ses", "inbox", "telegram", "twilio":
+	case "smtp", "ses", "inbox", "telegram", "twilio", "smsHttp":
 		return nil
 	default:
 		return fmt.Errorf("integration: invalid enum value for provider field: %q", pr)

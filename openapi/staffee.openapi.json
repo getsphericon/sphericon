@@ -1064,6 +1064,28 @@
         },
         "description": "The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read"
       },
+      "AttentionContentRefusals": {
+        "type": "object",
+        "required": ["refused", "sent", "left"],
+        "properties": {
+          "refused": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Distinct texts refused for their content, at send time or in a delivery report"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts accepted by the provider"
+          },
+          "left": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Pending recipients"
+          }
+        },
+        "description": "Counts for an SMS broadcast held for content refusals (ADR 0290)."
+      },
       "AuditAction": {
         "type": "string",
         "enum": [

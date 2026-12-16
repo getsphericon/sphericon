@@ -577,6 +577,7 @@ export const SMS_BROADCAST_FIGURES = {
   singleZoneCount: 0,
   deliveredCount: 0,
   undeliveredCount: 0,
+  contentRefusedCount: 0,
   deliveryRate: 0,
 }
 

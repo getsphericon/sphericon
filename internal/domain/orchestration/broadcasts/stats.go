@@ -73,6 +73,8 @@ type Stats struct {
 	// HardBounced counts the messages whose bounce was a hard one (ADR 0269): Bounced counts every
 	// kind, a Soft bounce and a Sender rejection included, and the Broadcast's hold is judged by this.
 	HardBounced int
+	// ContentRefused counts SMS texts refused for their content at send time or in a final report.
+	ContentRefused int
 	// Captured counts the messages that went through a sender delivering nowhere outside (a
 	// Test inbox): captured, not delivered. They are stamped delivered too, so a reader
 	// can tell them apart from a real delivery.
@@ -93,6 +95,8 @@ type Figures struct {
 	WaitingByCause  []closedset.Count[deferralcause.Cause]
 
 	Opened, Delivered, Undelivered, Bounced, HardBounced, Complained, Captured, SingleZone *int
+
+	ContentRefused *int
 
 	DeliveryRate, DeliveredRate, OpenRate, ClickToOpenRate *float32
 	ClickRate, UnsubscribeRate, FailureRate                float32
@@ -120,6 +124,7 @@ func (st Stats) Figures() Figures {
 		// SMS's provider reports a delivery and a message it could not deliver (ADR 0079), and the
 		// share of the sent texts delivered is its rate; it reports no opens.
 		f.Delivered, f.Undelivered, f.DeliveredRate = &st.Delivered, &st.Undelivered, new(st.DeliveredRate())
+		f.ContentRefused = &st.ContentRefused
 	case channels.Telegram: // Telegram gives only the acceptance (Sent), and cannot tell an open.
 	}
 	// A Sending window holds the Channel's messages, so it reports the sends judged by a single
@@ -168,6 +173,13 @@ func unclaimed() predicate.BroadcastRecipient {
 			),
 		))
 	}
+}
+
+// leftUnsent counts unclaimed Recipients and claims a content Hold froze before hand-over.
+func leftUnsent() predicate.BroadcastRecipient {
+	return broadcastrecipient.Or(unclaimed(), broadcastrecipient.And(
+		Pending(), notHandedOver(), broadcastrecipient.HasBroadcastWith(broadcast.ContentHeldAtNotNil()),
+	))
 }
 
 // Pending matches the recipients whose send has not ended: no Outbound message of theirs has
@@ -269,16 +281,17 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	}
 
 	var messages []struct {
-		BroadcastID   int64                         `json:"broadcast_id"`
-		DeliveryState outboundmessage.DeliveryState `json:"delivery_state"`
-		Count         int                           `json:"count"`
-		Delivered     int                           `json:"delivered"`
-		Undelivered   int                           `json:"undelivered"`
-		Bounced       int                           `json:"bounced"`
-		HardBounced   int                           `json:"hard_bounced"`
-		Complained    int                           `json:"complained"`
-		Captured      int                           `json:"captured"`
-		SingleZone    int                           `json:"single_zone"`
+		BroadcastID    int64                         `json:"broadcast_id"`
+		DeliveryState  outboundmessage.DeliveryState `json:"delivery_state"`
+		Count          int                           `json:"count"`
+		Delivered      int                           `json:"delivered"`
+		Undelivered    int                           `json:"undelivered"`
+		Bounced        int                           `json:"bounced"`
+		ContentRefused int                           `json:"content_refused"`
+		HardBounced    int                           `json:"hard_bounced"`
+		Complained     int                           `json:"complained"`
+		Captured       int                           `json:"captured"`
+		SingleZone     int                           `json:"single_zone"`
 	}
 	if err := s.OutboundMessage().Query().
 		Where(outboundmessage.BroadcastIDIn(ids...)).
@@ -289,6 +302,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 			aggregates.CountSet(outboundmessage.FieldUndeliveredAt, "undelivered"),
 			aggregates.CountSet(outboundmessage.FieldBouncedAt, "bounced"),
 			aggregates.CountSet(outboundmessage.FieldHardBouncedAt, "hard_bounced"),
+			aggregates.CountSet(outboundmessage.FieldContentRefusedAt, "content_refused"),
 			aggregates.CountSet(outboundmessage.FieldComplainedAt, "complained"),
 			aggregates.CountTrue(outboundmessage.FieldCaptured, "captured"),
 			aggregates.CountEQ(outboundmessage.FieldWindowZones, string(outboundmessage.WindowZonesOneZone), "single_zone"),
@@ -302,6 +316,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		st.Undelivered += row.Undelivered
 		st.Bounced += row.Bounced
 		st.HardBounced += row.HardBounced
+		st.ContentRefused += row.ContentRefused
 		st.Complained += row.Complained
 		st.Captured += row.Captured
 		switch row.DeliveryState {
@@ -334,7 +349,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		Where(
 			broadcastrecipient.BroadcastIDIn(ids...),
 			broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(broadcast.SendStateCancelled)),
-			unclaimed(),
+			leftUnsent(),
 		).
 		GroupBy(broadcastrecipient.FieldBroadcastID).
 		Aggregate(ent.As(ent.Count(), "count")).

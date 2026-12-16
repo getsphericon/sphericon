@@ -77,6 +77,7 @@ const TILE_RANK: Record<Tile, number> = {
   inbox: 3,
   telegram: 4,
   twilio: 5,
+  smsHttp: 6,
 }
 
 // The tiles in display order: every provider of the contract, and the SES-compatible one.
@@ -97,6 +98,7 @@ const CHANNEL_OF: Record<IntegrationProvider, IntegrationChannel> = {
   inbox: 'email',
   telegram: 'telegram',
   twilio: 'sms',
+  smsHttp: 'sms',
 }
 
 // The Channel a tile's provider sends on; email before a tile is picked.
@@ -120,6 +122,7 @@ const HAS_CREDENTIALS: Record<IntegrationConfig['kind'], boolean> = {
   smtp: true,
   ses: true,
   sesCompatible: true,
+  smsHttp: true,
   inbox: false,
   telegram: true,
   twilioApiKey: true,
@@ -208,6 +211,7 @@ function IntegrationsList({
                       return `@${record.config.username}`
                     case 'twilioApiKey':
                     case 'twilioAuthToken':
+                    case 'smsHttp':
                       return record.config.from
                     case 'smtp':
                     case 'ses':
@@ -391,6 +395,11 @@ export function IntegrationsSection({
       title: t(($) => $.settings.integrations.providers.telegram),
       hint: t(($) => $.settings.integrations.providers.telegramHint),
       icon: <IconBrandTelegram size={22} />,
+    },
+    smsHttp: {
+      title: t(($) => $.settings.integrations.providers.smsHttp),
+      hint: t(($) => $.settings.integrations.providers.smsHttpHint),
+      icon: <IconPlugConnected size={22} />,
     },
     twilio: {
       title: t(($) => $.settings.integrations.providers.twilio),

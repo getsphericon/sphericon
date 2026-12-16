@@ -110,8 +110,7 @@ func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.Site
 	return new(broadcastSummary(v)), nil
 }
 
-// SiteBroadcastsContinue lifts a Broadcast's hold for its bounces (ADR 0269): the console's only
-// way to, with the revision its member saw.
+// SiteBroadcastsContinue lifts a Broadcast's review Hold with the revision its Member saw.
 func (h *Handlers) SiteBroadcastsContinue(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteBroadcastsContinueParams) (*siteapi.SiteBroadcastSummary, error) {
 	v, err := h.BroadcastViews.Continue(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), int64(req.Revision))
 	if err != nil {

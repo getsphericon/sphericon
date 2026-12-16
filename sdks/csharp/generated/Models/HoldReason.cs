@@ -39,5 +39,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         High_bounces,
         #pragma warning restore CS1591
+        [EnumMember(Value = "content_refused")]
+        #pragma warning disable CS1591
+        Content_refused,
+        #pragma warning restore CS1591
     }
 }

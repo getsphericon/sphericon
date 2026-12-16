@@ -453,11 +453,11 @@ type Handler interface {
 	SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsContinue implements SiteBroadcasts_continue operation.
 	//
-	// Continue a broadcast held for its hard bounces (`high_bounces`, ADR 0269): the hold is lifted, the
-	// broadcast records that the member accepted its bounces and who, an Audit entry is written and its
-	// pending recipients are sent to. It is not held for its bounces again. It names the `revision` the
-	// member saw, and a changed one is a 409 revision_changed. A broadcast that is not held for its
-	// bounces is a 409. The console's only: `/api` and MCP cannot continue a broadcast.
+	// Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals
+	// (`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in the
+	// Audit log, and wakes the existing pending recipients. The broadcast is never held for that reason
+	// again. A stale revision or a broadcast without an applicable hold returns 409. Continue is available
+	// in the console.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/continue
 	SiteBroadcastsContinue(ctx context.Context, req *RevisionInput, params SiteBroadcastsContinueParams) (*SiteBroadcastSummary, error)

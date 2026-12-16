@@ -1092,3 +1092,53 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+
+# {{range $i := seq 100 112}}
+- id: '1315{{$i}}'
+  channel: sms
+  destination: '+12025557{{$i}}'
+  provenance: imported
+  wording: Yes, text me offers. Use the unsubscribe link to opt out.
+  source: checkout form
+  brand: Translator
+  contact_id: '1315{{$i}}'
+  workspace_id: 1315000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# {{end}}
+
+- id: 1311300
+  channel: sms
+  destination: '+12025551300'
+  provenance: imported
+  wording: Yes, text me offers from this Workspace. Reply STOP to opt out.
+  source: checkout form
+  brand: SMS content Hold
+  contact_id: 1311300
+  workspace_id: 1310000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+- id: 1311301
+  channel: sms
+  destination: '+12025551301'
+  provenance: imported
+  wording: Yes, text me offers from this Workspace. Reply STOP to opt out.
+  source: checkout form
+  brand: SMS content Hold
+  contact_id: 1311301
+  workspace_id: 1310000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+- id: 1311302
+  channel: sms
+  destination: '+12025551302'
+  provenance: imported
+  wording: Yes, text me offers from this Workspace. Reply STOP to opt out.
+  source: checkout form
+  brand: SMS content Hold
+  contact_id: 1311302
+  workspace_id: 1310000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

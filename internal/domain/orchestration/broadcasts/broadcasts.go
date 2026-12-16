@@ -371,7 +371,22 @@ func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadca
 		func() error { return m.out.RequireSendableRoute(ctx, ts, b.Channel, b.IntegrationID) },
 		func() error { return m.requireVerifiedFrom(ctx, ts, b) },
 		func() error { return checkWritten(b) },
+		func() error { return m.requireSMSUnsubscribe(ctx, ts, b) },
 	}
+}
+
+func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+	switch b.Channel {
+	case channels.Email, channels.Telegram:
+		return nil
+	case channels.SMS:
+		err := m.out.CheckSMSUnsubscribe(ctx, s, b.IntegrationID, lo.FromPtr(b.Text))
+		if refusal, ok := errors.AsType[*validation.RefusalError](err); ok {
+			return refusal.On(textField)
+		}
+		return err
+	}
+	return nil
 }
 
 // requireVerifiedFrom refuses a Broadcast whose From (its own, else its Integration's) is on no
@@ -432,10 +447,9 @@ type Cancelled struct {
 // status alone, which drops its hold reason. From then on no Recipient without an Outbound message
 // gets one: the plan refuses a cancelled Broadcast and stops if the move overtakes it, and a send
 // job's claim or failure is withdrawn once it sees the move (Delivery.SendRecipient). A message
-// claimed before it goes out, since a provider cannot be called back. Anything but a sending
-// Broadcast is ErrNotSending. The Unsent count is read after the move, a moment's count: a claim
-// written before it is not in it, and neither are the rows of a plan the move overtook. The
-// report's cancelled figure, derived from the rows, counts every one that ends unsent.
+// handed over before Cancel can finish. A content Hold also freezes claims that have yet to
+// reach hand-over (ADR 0290). Anything but a sending Broadcast is ErrNotSending. Read the Unsent
+// count after the move from the Recipients already placed by its plan.
 func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled, error) {
 	err := tableOn(m.bus).fire(ctx, s, id, change{trigger: triggerCancel}, m.out.Now(), func(u *ent.BroadcastScopedUpdate) {
 		u.SetCancelledAt(m.out.Now()).ClearHoldReason()
@@ -444,7 +458,7 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled
 		return Cancelled{}, err
 	}
 	unsent, err := s.BroadcastRecipient().Query().
-		Where(broadcastrecipient.BroadcastID(id), unclaimed()).
+		Where(broadcastrecipient.BroadcastID(id), leftUnsent()).
 		Count(ctx)
 	if err != nil {
 		return Cancelled{}, err

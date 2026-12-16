@@ -46,6 +46,7 @@ const BLANK_CONFIG: Record<ConnectTile, ConfigValues> = {
     fromName: '',
   },
   telegram: { kind: 'telegram', token: '' },
+  smsHttp: { kind: 'smsHttp', endpoint: '', accountId: '', secret: '', from: '' },
   twilio: {
     kind: 'twilioApiKey',
     accountSid: '',
@@ -58,6 +59,7 @@ const BLANK_CONFIG: Record<ConnectTile, ConfigValues> = {
 const SHOW_TELEGRAM_WARNING: Record<ConnectTile, boolean> = {
   ses: false,
   sesCompatible: false,
+  smsHttp: false,
   smtp: false,
   telegram: true,
   twilio: false,

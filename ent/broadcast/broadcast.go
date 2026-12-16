@@ -87,6 +87,10 @@ const (
 	FieldBouncesAcceptedAt = "bounces_accepted_at"
 	// FieldBouncesAcceptedBy holds the string denoting the bounces_accepted_by field in the database.
 	FieldBouncesAcceptedBy = "bounces_accepted_by"
+	// FieldContentHeldAt holds the string denoting the content_held_at field in the database.
+	FieldContentHeldAt = "content_held_at"
+	// FieldContentAcceptedAt holds the string denoting the content_accepted_at field in the database.
+	FieldContentAcceptedAt = "content_accepted_at"
 	// FieldLastScheduledAt holds the string denoting the last_scheduled_at field in the database.
 	FieldLastScheduledAt = "last_scheduled_at"
 	// FieldFirstDueAt holds the string denoting the first_due_at field in the database.
@@ -180,6 +184,8 @@ var Columns = []string{
 	FieldBounceHeldAt,
 	FieldBouncesAcceptedAt,
 	FieldBouncesAcceptedBy,
+	FieldContentHeldAt,
+	FieldContentAcceptedAt,
 	FieldLastScheduledAt,
 	FieldFirstDueAt,
 	FieldLastDueAt,
@@ -252,7 +258,7 @@ func SendStateValidator(ss SendState) error {
 // HoldReasonValidator is a validator for the "hold_reason" field enum values. It is called by the builders before save.
 func HoldReasonValidator(hr holdreason.Reason) error {
 	switch hr {
-	case "workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "unverified_domain", "provider_stopped", "provider_refused", "high_bounces":
+	case "workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "unverified_domain", "provider_stopped", "provider_refused", "high_bounces", "content_refused":
 		return nil
 	default:
 		return fmt.Errorf("broadcast: invalid enum value for hold_reason field: %q", hr)
@@ -420,6 +426,16 @@ func ByBouncesAcceptedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByBouncesAcceptedBy orders the results by the bounces_accepted_by field.
 func ByBouncesAcceptedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBouncesAcceptedBy, opts...).ToFunc()
+}
+
+// ByContentHeldAt orders the results by the content_held_at field.
+func ByContentHeldAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldContentHeldAt, opts...).ToFunc()
+}
+
+// ByContentAcceptedAt orders the results by the content_accepted_at field.
+func ByContentAcceptedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldContentAcceptedAt, opts...).ToFunc()
 }
 
 // ByLastScheduledAt orders the results by the last_scheduled_at field.

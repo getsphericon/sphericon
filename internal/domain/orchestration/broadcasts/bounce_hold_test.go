@@ -234,7 +234,7 @@ func TestContinueIsRefusedWithAStaleRevisionAndOnABroadcastNotHeldForItsBounces(
 	r.holdThroughBounces()
 	_, stale := r.module().Continue(t.Context(), r.s, r.broadcastID, r.revision()-1)
 
-	require.ErrorIs(t, notHeld, broadcasts.ErrNotHeldForBounces)
+	require.ErrorIs(t, notHeld, broadcasts.ErrNotHeldForReview)
 	require.ErrorIs(t, stale, broadcasts.ErrRevisionChanged)
 	require.NotNil(t, r.held(), "a refused Continue lifts nothing")
 }

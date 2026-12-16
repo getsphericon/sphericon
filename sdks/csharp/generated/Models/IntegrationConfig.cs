@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.InboxConfig"/>, <see cref="global::Sphericon.Generated.Models.SesCompatibleConfig"/>, <see cref="global::Sphericon.Generated.Models.SesConfig"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfig"/>, <see cref="global::Sphericon.Generated.Models.TelegramConfig"/>, <see cref="global::Sphericon.Generated.Models.TwilioApiKeyConfig"/>, <see cref="global::Sphericon.Generated.Models.TwilioAuthTokenConfig"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.InboxConfig"/>, <see cref="global::Sphericon.Generated.Models.SesCompatibleConfig"/>, <see cref="global::Sphericon.Generated.Models.SesConfig"/>, <see cref="global::Sphericon.Generated.Models.SmsHttpConfig"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfig"/>, <see cref="global::Sphericon.Generated.Models.TelegramConfig"/>, <see cref="global::Sphericon.Generated.Models.TwilioApiKeyConfig"/>, <see cref="global::Sphericon.Generated.Models.TwilioAuthTokenConfig"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class IntegrationConfig : IBackedModel, IComposedTypeWrapper, IParsable
@@ -62,6 +62,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesConfig>("SesConfig"); }
             set { BackingStore?.Set("SesConfig", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmsHttpConfig"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SmsHttpConfig? SmsHttpConfig
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmsHttpConfig?>("SmsHttpConfig"); }
+            set { BackingStore?.Set("SmsHttpConfig", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SmsHttpConfig SmsHttpConfig
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmsHttpConfig>("SmsHttpConfig"); }
+            set { BackingStore?.Set("SmsHttpConfig", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmtpConfig"/></summary>
@@ -157,6 +173,10 @@ namespace Sphericon.Generated.Models
             {
                 result.SesConfig = new global::Sphericon.Generated.Models.SesConfig();
             }
+            else if("smsHttp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.SmsHttpConfig = new global::Sphericon.Generated.Models.SmsHttpConfig();
+            }
             else if("smtp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.SmtpConfig = new global::Sphericon.Generated.Models.SmtpConfig();
@@ -192,6 +212,10 @@ namespace Sphericon.Generated.Models
             else if(SesConfig != null)
             {
                 return SesConfig.GetFieldDeserializers();
+            }
+            else if(SmsHttpConfig != null)
+            {
+                return SmsHttpConfig.GetFieldDeserializers();
             }
             else if(SmtpConfig != null)
             {
@@ -229,6 +253,10 @@ namespace Sphericon.Generated.Models
             else if(SesConfig != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfig>(null, SesConfig);
+            }
+            else if(SmsHttpConfig != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.SmsHttpConfig>(null, SmsHttpConfig);
             }
             else if(SmtpConfig != null)
             {

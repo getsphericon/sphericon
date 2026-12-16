@@ -168,6 +168,8 @@ func HoldDetail(reason holdreason.Reason) string {
 		return "the email provider has stopped sending from this account"
 	case holdreason.ProviderRefused:
 		return "the provider refused the integration's credentials or account: save the integration again with working ones"
+	case holdreason.ContentRefused:
+		return "the broadcast is held for SMS content refusals until a member continues it or cancels it"
 	case holdreason.HighBounces:
 		return "the broadcast is held for its hard bounces until a member continues it or cancels it"
 	}
@@ -455,6 +457,9 @@ type Request struct {
 	// goes on.
 	Stopped SourceStop
 
+	// BeforePendingOutcome fences hand-over and decisions on pending claims against a source Hold.
+	BeforePendingOutcome func(context.Context, *ent.Scoped) (*Result, error)
+
 	// Waited is how the send has waited at its place before this attempt, which its Outbound
 	// message keeps once decided (ADR 0178); the zero value for a send that has not waited.
 	Waited Waited
@@ -610,12 +615,19 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	if replay != nil {
 		return *replay, nil
 	}
+	return m.sendClaimed(ctx, s, req, ws, ch, g, c)
+}
+
+// sendClaimed renders and hands over the work claimed for this attempt.
+func (m *Module) sendClaimed(ctx context.Context, s *ent.Scoped, req Request, ws *ent.Workspace, ch channel, g gateResult, c claimed) (Result, error) {
 	msg, eligible := c.msg, c.targets
 	if len(eligible) == 0 {
 		// A claim taken over whose every Destination with a place is gone or ineligible since.
-		return m.skip(ctx, s, msg, skipreason.NoDestination)
+		return m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
+			return m.skip(ctx, ts, msg, skipreason.NoDestination)
+		})
 	}
-	dest = eligible[0].dest
+	dest := eligible[0].dest
 
 	// Whether the message goes out tracked is decided now, after the claim, so a refusal recorded
 	// meanwhile finds the row (ADR 0120); the decision is on the row before the provider is called.
@@ -635,26 +647,50 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 			m.release(ctx, s, msg)
 			return Result{}, err
 		}
-		return m.fail(ctx, s, msg, err.Error())
+		res, writeErr := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
+			return m.fail(ctx, ts, msg, err.Error())
+		})
+		if res.Outcome == Held || res.Outcome == Withdrawn {
+			m.release(ctx, s, msg)
+		}
+		return res, writeErr
 	}
 
-	// Provider limit and Send cap: the last gate before the provider, so a message that was
-	// Skipped, Held or failed to render never spends capacity.
-	if short, err := m.reserve(ctx, s, req, g.route, ws); err != nil {
+	// SMS checks the current route and reserves capacity inside the transaction that
+	// marks hand-over. Other channels reserve capacity before marking the claim.
+	sms, isSMS := rendered.(smsMessage)
+	var finalGate func(*ent.Scoped) (*Result, error)
+	if isSMS {
+		finalGate = func(ts *ent.Scoped) (*Result, error) {
+			return m.smsAtHandOver(ctx, ts, req, ws, &g, eligible, &sms)
+		}
+	} else if short, err := m.reserve(ctx, s, req, g.route, ws); err != nil {
 		m.release(ctx, s, msg)
 		return Result{}, err
 	} else if short.Wait > 0 {
-		// Busy, not blocked: drop the claim so the retry starts clean and no attempt
-		// is consumed.
 		m.dropClaim(ctx, s, msg)
 		return Result{Outcome: Deferral, Cause: short.Cause, Wait: short.Wait}, nil
 	}
 
-	// The hand-over is recorded in a write of its own, committed before the provider is called and
-	// after every gate: a lease that runs out on a marked claim is never taken over and sent (ADR
-	// 0245).
-	if err := m.handOver(ctx, s, msg, g); err != nil {
+	// A worker never calls the provider until its hand-over mark has committed (ADR 0245).
+	stopped, err := m.handOver(ctx, s, req, msg, &g, finalGate)
+	if err != nil {
+		m.release(ctx, s, msg)
 		return Result{}, err
+	}
+	if stopped != nil {
+		if stopped.Outcome == Skipped || stopped.Outcome == Failed {
+			return *stopped, nil // decided in the fenced transaction
+		}
+		if isSMS && msg.IntegrationID != nil && stopped.Outcome != Withdrawn {
+			m.release(ctx, s, msg)
+		} else {
+			m.dropClaim(ctx, s, msg)
+		}
+		return *stopped, nil
+	}
+	if isSMS {
+		rendered = sms
 	}
 	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: messaging.Surface(req.Kind()), Source: req.source()}
 	return m.settle(ctx, s, req, msg, g, rendered, m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg))
@@ -673,25 +709,9 @@ type delivery struct {
 
 // settle records what the handoff came to and answers the send's Result.
 func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, rendered any, d delivery) (Result, error) {
-	first, stopped, skip, unanswered, err := d.first, d.stopped, d.skip, d.unanswered, d.err
-	if err != nil {
-		if stopped != nil {
-			// A Held or a Deferral is a definite refusal: nothing was handed over after all.
-			m.unmark(ctx, s, msg)
-			m.dropClaim(ctx, s, msg)
-			return *stopped, nil
-		}
-		if ce, ok := errors.AsType[contentError](err); ok {
-			// The provider refused the message itself, as it will on every attempt.
-			return m.fail(ctx, s, msg, ce.Error())
-		}
-		if first != nil || unanswered {
-			// A target may have taken the message, and the claim stays handed over: releasing it would
-			// let a retry send the message again. Its lease running out ends it Unconfirmed.
-			return Result{}, err
-		}
-		m.release(ctx, s, msg)
-		return Result{}, err
+	first, skip, unanswered := d.first, d.skip, d.unanswered
+	if d.err != nil {
+		return m.settleRefusal(ctx, s, req, msg, g, d)
 	}
 	if first == nil && unanswered {
 		// No target took it and an answer never came: it may have gone out.
@@ -707,6 +727,37 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *en
 		return m.skip(ctx, s, msg, skip)
 	}
 	return m.recordSent(ctx, s, req, msg, g, first.to.dest, first.receipt, renderedSubject(rendered))
+}
+
+func (m *Module) settleRefusal(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, d delivery) (Result, error) {
+	err := d.err
+	if refusal, ok := errors.AsType[smsContentRefusalError](err); ok {
+		return m.recordContentRefusal(ctx, s, msg, refusal)
+	}
+	if d.stopped != nil {
+		// A Held or a Deferral is a definite refusal: nothing was handed over after all.
+		if g.route.sms.DeliveryDeadline {
+			if releaseErr := m.releaseAfterProviderRefusal(ctx, s, req, msg); releaseErr != nil {
+				return Result{}, releaseErr
+			}
+		} else {
+			m.unmark(ctx, s, msg)
+			m.dropClaim(ctx, s, msg)
+		}
+		return *d.stopped, nil
+	}
+	if ce, ok := errors.AsType[contentError](err); ok {
+		// The provider refused the message itself, as it will on every attempt.
+		return m.fail(ctx, s, msg, ce.Error())
+	}
+	if d.first != nil || d.unanswered {
+		// A target may have taken the message, so the claim stays handed over.
+		return Result{}, err
+	}
+	if releaseErr := m.releaseAfterProviderRefusal(ctx, s, req, msg); releaseErr != nil {
+		return Result{}, errors.Join(err, releaseErr)
+	}
+	return Result{}, err
 }
 
 // renderedSubject is the subject line of the rendered message, "" for a Channel whose messages
@@ -1046,10 +1097,11 @@ type SourceStop func(context.Context, *ent.Scoped) (*time.Time, error)
 // Broadcast, which the message is on, why, and the source's stop (Request.Stopped), asked as a
 // claim asks it.
 type Failure struct {
-	Recipient *ent.BroadcastRecipient
-	Channel   channels.Channel
-	Cause     error
-	Stopped   SourceStop
+	Recipient            *ent.BroadcastRecipient
+	Channel              channels.Channel
+	Cause                error
+	Stopped              SourceStop
+	BeforePendingOutcome func(context.Context, *ent.Scoped) (*Result, error)
 }
 
 // FailRecipient ends a Broadcast recipient's send as Failed with cause, for a recipient that
@@ -1069,28 +1121,33 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 	if err != nil {
 		return Result{}, err
 	}
+	req := Request{Key: key, Ref: BroadcastRef{BroadcastID: rec.BroadcastID, RecipientID: rec.ID}, BeforePendingOutcome: f.BeforePendingOutcome}
 	if msg == nil {
-		ref := BroadcastRef{BroadcastID: rec.BroadcastID, RecipientID: rec.ID}
-		create := s.OutboundMessage().Create().
-			SetChannel(f.Channel).
-			SetIdempotencyKey(key).
-			SetDeliveryState(outboundmessage.DeliveryStateFailed).
-			SetFailure(cause.Error())
-		stampRef(create, ref)
-		recipientWaited(rec).stamp(create)
-		if rec.ContactID != 0 {
-			create.SetContactID(rec.ContactID)
-		}
-		id, holder, err := m.insert(ctx, s, Request{Key: key, Ref: ref}, create)
-		if err != nil {
-			return Result{}, err
-		}
-		if holder == nil {
-			withdrawn, err := withdrawIfStopped(ctx, s, f.Stopped, id, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateFailed))
+		var holder *ent.OutboundMessage
+		res, err := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
+			create := ts.OutboundMessage().Create().
+				SetChannel(f.Channel).
+				SetIdempotencyKey(key).
+				SetDeliveryState(outboundmessage.DeliveryStateFailed).
+				SetFailure(cause.Error())
+			stampRef(create, req.Ref)
+			recipientWaited(rec).stamp(create)
+			if rec.ContactID != 0 {
+				create.SetContactID(rec.ContactID)
+			}
+			id, found, err := m.insert(ctx, ts, req, create)
+			holder = found
+			if err != nil || holder != nil {
+				return Result{}, err
+			}
+			withdrawn, err := withdrawIfStopped(ctx, ts, f.Stopped, id, outboundmessage.DeliveryStateEQ(outboundmessage.DeliveryStateFailed))
 			if err != nil || withdrawn {
 				return lo.FromPtr(withdrawnResult(withdrawn)), err
 			}
 			return Result{Outcome: Failed, Failure: cause.Error(), MessageID: id}, nil
+		})
+		if err != nil || holder == nil {
+			return res, err
 		}
 		// Lost the insert race to an attempt's claim: judge that row like any other.
 		msg = holder
@@ -1108,14 +1165,15 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 		// Handed to the provider, and the answer never came: never failed, never resent (ADR 0245).
 		return m.takeUnconfirmed(ctx, s, msg)
 	}
-	err = m.failLapsed(ctx, s, msg, cause.Error())
-	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return Result{}, ErrInProgress // the claim moved under us: look again later
-	}
-	if err != nil {
-		return Result{}, err
-	}
-	return Result{Outcome: Failed, Failure: cause.Error(), MessageID: msg.ID}, nil
+	return m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
+		if err := m.failLapsed(ctx, ts, msg, cause.Error()); err != nil {
+			if errors.Is(err, lifecycle.ErrInvalidTransition) {
+				return Result{}, ErrInProgress // the claim moved under us: look again later
+			}
+			return Result{}, err
+		}
+		return Result{Outcome: Failed, Failure: cause.Error(), MessageID: msg.ID}, nil
+	})
 }
 
 // workspace loads the Workspace row the scoped client is confined to.

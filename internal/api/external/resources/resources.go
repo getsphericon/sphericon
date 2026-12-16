@@ -369,6 +369,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilSuppressionResource
 // goverter:extend nilConfirmationResource
 // goverter:extend nilHoldReason
+// goverter:extend optHoldReason
 // goverter:extend nilAddress
 // goverter:extend nilAddressString
 // goverter:extend addressPtrString
@@ -381,6 +382,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilAttentionObject
 // goverter:extend nilAbuseWarning
 // goverter:extend nilAttentionBounces
+// goverter:extend optAttentionContentRefusals
 // goverter:extend nilTimestamp
 // goverter:extend nilSchedule
 // goverter:extend nilEntityID
@@ -471,6 +473,7 @@ type Converter interface {
 	// goverter:map Denominator Total | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
 	AbuseWarningToResource(source reputation.Warning) externalapi.AbuseWarning
 	AttentionBouncesToResource(source needsattentionreport.Bounces) externalapi.AttentionBounces
+	AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) externalapi.AttentionContentRefusals
 	// goverter:enum:transform value
 	AbuseMetricToResource(source reputation.Metric) externalapi.AbuseMetric
 	// The arms of the object an item is about, the one of its type that attentionObject wraps; a
@@ -1000,6 +1003,9 @@ type Converter interface {
 	WaitUntilDateToResource(source datetrigger.Date) externalapi.WaitUntilDate
 	// goverter:enum:transform value
 	SmsFromKindToResource(source messaging.SMSFromKind) externalapi.SmsFromKind
+	// goverter:map . Kind | smsHttpConfigKind
+	// goverter:map AccountID AccountId
+	SmsHttpConfigToResource(source integrations.RedactedSMSHTTP) externalapi.SmsHttpConfig
 	// goverter:map . Kind | twilioApiKeyConfigKind
 	// goverter:map AccountSID AccountSid
 	// goverter:map APIKeySID ApiKeySid
@@ -1992,6 +1998,10 @@ func sesCompatibleConfigKind(integrations.RedactedSES) externalapi.SesCompatible
 	return externalapi.SesCompatibleConfigKindSesCompatible
 }
 
+func smsHttpConfigKind(integrations.RedactedSMSHTTP) externalapi.SmsHttpConfigKind {
+	return externalapi.SmsHttpConfigKindSmsHttp
+}
+
 func twilioApiKeyConfigKind(integrations.RedactedTwilio) externalapi.TwilioApiKeyConfigKind {
 	return externalapi.TwilioApiKeyConfigKindTwilioApiKey
 }
@@ -2076,6 +2086,10 @@ func nilOptOutVia(c Converter, v *unsubscribe.Via) externalapi.NilOptOutVia {
 
 func nilEngagementTrackingProvenance(c Converter, v *engagementtracking.Provenance) externalapi.NilEngagementTrackingProvenance {
 	return convert.NilVia[externalapi.NilEngagementTrackingProvenance](v, c.EngagementTrackingProvenanceToResource)
+}
+
+func optHoldReason(c Converter, v *holdreason.Reason) externalapi.OptHoldReason {
+	return convert.OptVia[externalapi.OptHoldReason](v, c.HoldReasonToResource)
 }
 
 func nilHoldReason(c Converter, v *holdreason.Reason) externalapi.NilHoldReason {
@@ -2266,6 +2280,10 @@ func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []externalapi.Author
 // templateAuthors are the loaded authors of a Template, earliest first.
 func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []externalapi.Author {
 	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
+}
+
+func optAttentionContentRefusals(c Converter, v *needsattentionreport.ContentRefusals) externalapi.OptAttentionContentRefusals {
+	return convert.OptVia[externalapi.OptAttentionContentRefusals](v, c.AttentionContentRefusalsToResource)
 }
 
 // nilAttentionBounces is the hard bounces of a Broadcast held for them, absent on every other item.
@@ -2471,6 +2489,8 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (externalap
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewInboxConfigIntegrationConfigSum(externalapi.InboxConfig{Kind: externalapi.InboxConfigKindInbox})}, nil
 	case integrations.KindTelegram:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewTelegramConfigIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
+	case integrations.KindSMSHTTP:
+		return externalapi.IntegrationConfig{OneOf: externalapi.NewSmsHttpConfigIntegrationConfigSum(c.SmsHttpConfigToResource(*cfg.SMSHTTP))}, nil
 	case integrations.KindTwilioAPIKey:
 		return externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioApiKeyConfigIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
 	case integrations.KindTwilioAuthToken:

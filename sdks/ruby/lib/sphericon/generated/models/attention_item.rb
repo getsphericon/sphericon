@@ -41,6 +41,15 @@ module Sphericon
           @backing_store.set("bounces", value)
         end
 
+        # The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
+        def content_refusals
+          @backing_store.get("contentRefusals")
+        end
+
+        def content_refusals=(value)
+          @backing_store.set("contentRefusals", value)
+        end
+
         # How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
         def count
           @backing_store.get("count")
@@ -48,6 +57,15 @@ module Sphericon
 
         def count=(value)
           @backing_store.set("count", value)
+        end
+
+        # The reason a broadcast is held or an automation cannot send.
+        def hold_reason
+          @backing_store.get("holdReason")
+        end
+
+        def hold_reason=(value)
+          @backing_store.set("holdReason", value)
         end
 
         # What a Needs attention item is about
@@ -126,7 +144,9 @@ module Sphericon
           {
             "abuse" => ->(n) { @backing_store.set("abuse", n.get_object_value(->(pn) { Sphericon::Generated::Models::AbuseWarning.create_from_discriminator_value(pn) })) },
             "bounces" => ->(n) { @backing_store.set("bounces", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionBounces.create_from_discriminator_value(pn) })) },
+            "contentRefusals" => ->(n) { @backing_store.set("contentRefusals", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionContentRefusals.create_from_discriminator_value(pn) })) },
             "count" => ->(n) { @backing_store.set("count", n.get_number_value) },
+            "holdReason" => ->(n) { @backing_store.set("holdReason", n.get_enum_value(Sphericon::Generated::Models::HoldReason)) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::AttentionKind)) },
             "mailboxProvider" => ->(n) { @backing_store.set("mailboxProvider", n.get_enum_value(Sphericon::Generated::Models::MailboxProvider)) },
             "object" => ->(n) { @backing_store.set("object", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionObject.create_from_discriminator_value(pn) })) },
@@ -144,7 +164,9 @@ module Sphericon
 
           writer.write_object_value("abuse", @backing_store.get("abuse"))
           writer.write_object_value("bounces", @backing_store.get("bounces"))
+          writer.write_object_value("contentRefusals", @backing_store.get("contentRefusals"))
           writer.write_number_value("count", @backing_store.get("count"))
+          writer.write_enum_value("holdReason", @backing_store.get("holdReason"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
           writer.write_enum_value("mailboxProvider", @backing_store.get("mailboxProvider"))
           writer.write_object_value("object", @backing_store.get("object"))

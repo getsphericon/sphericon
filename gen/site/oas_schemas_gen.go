@@ -737,6 +737,47 @@ func (s *AttentionBounces) SetLeft(val int32) {
 	s.Left = val
 }
 
+// Counts for an SMS broadcast held for content refusals (ADR 0290).
+// Ref: #/components/schemas/AttentionContentRefusals
+type AttentionContentRefusals struct {
+	// Distinct texts refused for their content, at send time or in a delivery report.
+	Refused int32 `json:"refused"`
+	// Texts accepted by the provider.
+	Sent int32 `json:"sent"`
+	// Pending recipients.
+	Left int32 `json:"left"`
+}
+
+// GetRefused returns the value of Refused.
+func (s *AttentionContentRefusals) GetRefused() int32 {
+	return s.Refused
+}
+
+// GetSent returns the value of Sent.
+func (s *AttentionContentRefusals) GetSent() int32 {
+	return s.Sent
+}
+
+// GetLeft returns the value of Left.
+func (s *AttentionContentRefusals) GetLeft() int32 {
+	return s.Left
+}
+
+// SetRefused sets the value of Refused.
+func (s *AttentionContentRefusals) SetRefused(val int32) {
+	s.Refused = val
+}
+
+// SetSent sets the value of Sent.
+func (s *AttentionContentRefusals) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetLeft sets the value of Left.
+func (s *AttentionContentRefusals) SetLeft(val int32) {
+	s.Left = val
+}
+
 // What a Needs attention item is about.
 // Ref: #/components/schemas/AttentionKind
 type AttentionKind string
@@ -11505,6 +11546,9 @@ type ContactExportOutboundMessage struct {
 	UndeliveredAt NilTimestamp `json:"undeliveredAt"`
 	// The provider's error code of the undelivered report (Twilio's ErrorCode).
 	UndeliveredCode NilString `json:"undeliveredCode"`
+	// When the SMS provider refused the message for its content, at send time or in a final delivery
+	// report.
+	ContentRefusedAt NilTimestamp `json:"contentRefusedAt"`
 	// When the provider first reported a spam complaint about the message.
 	ComplainedAt NilTimestamp `json:"complainedAt"`
 	// When the contact first opened the message (a person, not a mail client).
@@ -11620,6 +11664,11 @@ func (s *ContactExportOutboundMessage) GetUndeliveredAt() NilTimestamp {
 // GetUndeliveredCode returns the value of UndeliveredCode.
 func (s *ContactExportOutboundMessage) GetUndeliveredCode() NilString {
 	return s.UndeliveredCode
+}
+
+// GetContentRefusedAt returns the value of ContentRefusedAt.
+func (s *ContactExportOutboundMessage) GetContentRefusedAt() NilTimestamp {
+	return s.ContentRefusedAt
 }
 
 // GetComplainedAt returns the value of ComplainedAt.
@@ -11770,6 +11819,11 @@ func (s *ContactExportOutboundMessage) SetUndeliveredAt(val NilTimestamp) {
 // SetUndeliveredCode sets the value of UndeliveredCode.
 func (s *ContactExportOutboundMessage) SetUndeliveredCode(val NilString) {
 	s.UndeliveredCode = val
+}
+
+// SetContentRefusedAt sets the value of ContentRefusedAt.
+func (s *ContactExportOutboundMessage) SetContentRefusedAt(val NilTimestamp) {
+	s.ContentRefusedAt = val
 }
 
 // SetComplainedAt sets the value of ComplainedAt.
@@ -22379,6 +22433,7 @@ const (
 	HoldReasonProviderStopped          HoldReason = "provider_stopped"
 	HoldReasonProviderRefused          HoldReason = "provider_refused"
 	HoldReasonHighBounces              HoldReason = "high_bounces"
+	HoldReasonContentRefused           HoldReason = "content_refused"
 )
 
 // AllValues returns all HoldReason values.
@@ -22392,6 +22447,7 @@ func (HoldReason) AllValues() []HoldReason {
 		HoldReasonProviderStopped,
 		HoldReasonProviderRefused,
 		HoldReasonHighBounces,
+		HoldReasonContentRefused,
 	}
 }
 
@@ -22413,6 +22469,8 @@ func (s HoldReason) MarshalText() ([]byte, error) {
 	case HoldReasonProviderRefused:
 		return []byte(s), nil
 	case HoldReasonHighBounces:
+		return []byte(s), nil
+	case HoldReasonContentRefused:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -22445,6 +22503,9 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 		return nil
 	case HoldReasonHighBounces:
 		*s = HoldReasonHighBounces
+		return nil
+	case HoldReasonContentRefused:
+		*s = HoldReasonContentRefused
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -23241,6 +23302,7 @@ const (
 	IntegrationProviderInbox    IntegrationProvider = "inbox"
 	IntegrationProviderTelegram IntegrationProvider = "telegram"
 	IntegrationProviderTwilio   IntegrationProvider = "twilio"
+	IntegrationProviderSmsHttp  IntegrationProvider = "smsHttp"
 )
 
 // AllValues returns all IntegrationProvider values.
@@ -23251,6 +23313,7 @@ func (IntegrationProvider) AllValues() []IntegrationProvider {
 		IntegrationProviderInbox,
 		IntegrationProviderTelegram,
 		IntegrationProviderTwilio,
+		IntegrationProviderSmsHttp,
 	}
 }
 
@@ -23266,6 +23329,8 @@ func (s IntegrationProvider) MarshalText() ([]byte, error) {
 	case IntegrationProviderTelegram:
 		return []byte(s), nil
 	case IntegrationProviderTwilio:
+		return []byte(s), nil
+	case IntegrationProviderSmsHttp:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -23289,6 +23354,9 @@ func (s *IntegrationProvider) UnmarshalText(data []byte) error {
 		return nil
 	case IntegrationProviderTwilio:
 		*s = IntegrationProviderTwilio
+		return nil
+	case IntegrationProviderSmsHttp:
+		*s = IntegrationProviderSmsHttp
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -29487,6 +29555,71 @@ func (s *OpenRate) SetValue(val float32) {
 // SetConfidence sets the value of Confidence.
 func (s *OpenRate) SetConfidence(val FigureConfidence) {
 	s.Confidence = val
+}
+
+// NewOptAttentionContentRefusals returns new OptAttentionContentRefusals with value set to v.
+func NewOptAttentionContentRefusals(v AttentionContentRefusals) OptAttentionContentRefusals {
+	return OptAttentionContentRefusals{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAttentionContentRefusals is optional AttentionContentRefusals.
+type OptAttentionContentRefusals struct {
+	Value AttentionContentRefusals
+	Set   bool
+}
+
+// IsSet returns true if OptAttentionContentRefusals was set.
+func (o OptAttentionContentRefusals) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAttentionContentRefusals) Reset() {
+	var v AttentionContentRefusals
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAttentionContentRefusals) SetTo(v AttentionContentRefusals) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAttentionContentRefusals) Get() (v AttentionContentRefusals, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAttentionContentRefusals) Or(d AttentionContentRefusals) AttentionContentRefusals {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAttentionContentRefusalsFromPtr returns new OptAttentionContentRefusals with value set to *v.
+//
+// A nil v is not set.
+func NewOptAttentionContentRefusalsFromPtr(v *AttentionContentRefusals) OptAttentionContentRefusals {
+	if v == nil {
+		return OptAttentionContentRefusals{}
+	}
+	return NewOptAttentionContentRefusals(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAttentionContentRefusals) Ptr() *AttentionContentRefusals {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptAttributionWindowDays returns new OptAttributionWindowDays with value set to v.
@@ -47975,6 +48108,8 @@ type SiteAttentionItem struct {
 	// The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set
 	// on a `broadcastHeld` item whose `holdReason` is `high_bounces` only.
 	Bounces NilAttentionBounces `json:"bounces"`
+	// The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
+	ContentRefusals OptAttentionContentRefusals `json:"contentRefusals"`
 	// The rate behind a deliverability warning, with the counts: one item per Sending domain and rate.
 	Abuse NilAbuseWarning `json:"abuse"`
 	// The Mailbox provider that rejects the Sending domain's mail, set on a
@@ -48025,6 +48160,11 @@ func (s *SiteAttentionItem) GetHoldReason() NilHoldReason {
 // GetBounces returns the value of Bounces.
 func (s *SiteAttentionItem) GetBounces() NilAttentionBounces {
 	return s.Bounces
+}
+
+// GetContentRefusals returns the value of ContentRefusals.
+func (s *SiteAttentionItem) GetContentRefusals() OptAttentionContentRefusals {
+	return s.ContentRefusals
 }
 
 // GetAbuse returns the value of Abuse.
@@ -48085,6 +48225,11 @@ func (s *SiteAttentionItem) SetHoldReason(val NilHoldReason) {
 // SetBounces sets the value of Bounces.
 func (s *SiteAttentionItem) SetBounces(val NilAttentionBounces) {
 	s.Bounces = val
+}
+
+// SetContentRefusals sets the value of ContentRefusals.
+func (s *SiteAttentionItem) SetContentRefusals(val OptAttentionContentRefusals) {
+	s.ContentRefusals = val
 }
 
 // SetAbuse sets the value of Abuse.
@@ -51868,9 +52013,12 @@ type SiteCreateGenericInboundInput struct {
 	Secret NewSecret `json:"secret"`
 	// The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is
 	// stored but counts in no rate and no run of soft bounces. May be empty.
-	Reports         []GenericReport `json:"reports"`
-	SecretsSet      jx.Raw          `json:"secretsSet"`
-	SecretsRetiring jx.Raw          `json:"secretsRetiring"`
+	Reports []GenericReport `json:"reports"`
+	// Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery
+	// notices. Defaults to false when omitted.
+	ReceivesReplies OptBool `json:"receivesReplies"`
+	SecretsSet      jx.Raw  `json:"secretsSet"`
+	SecretsRetiring jx.Raw  `json:"secretsRetiring"`
 }
 
 // GetAdapter returns the value of Adapter.
@@ -51886,6 +52034,11 @@ func (s *SiteCreateGenericInboundInput) GetSecret() NewSecret {
 // GetReports returns the value of Reports.
 func (s *SiteCreateGenericInboundInput) GetReports() []GenericReport {
 	return s.Reports
+}
+
+// GetReceivesReplies returns the value of ReceivesReplies.
+func (s *SiteCreateGenericInboundInput) GetReceivesReplies() OptBool {
+	return s.ReceivesReplies
 }
 
 // GetSecretsSet returns the value of SecretsSet.
@@ -51911,6 +52064,11 @@ func (s *SiteCreateGenericInboundInput) SetSecret(val NewSecret) {
 // SetReports sets the value of Reports.
 func (s *SiteCreateGenericInboundInput) SetReports(val []GenericReport) {
 	s.Reports = val
+}
+
+// SetReceivesReplies sets the value of ReceivesReplies.
+func (s *SiteCreateGenericInboundInput) SetReceivesReplies(val OptBool) {
+	s.ReceivesReplies = val
 }
 
 // SetSecretsSet sets the value of SecretsSet.
@@ -52183,6 +52341,7 @@ type SiteCreateIntegrationConfigInputSum struct {
 	SiteCreateTelegramConfigInput        SiteCreateTelegramConfigInput
 	SiteCreateTwilioApiKeyConfigInput    SiteCreateTwilioApiKeyConfigInput
 	SiteCreateTwilioAuthTokenConfigInput SiteCreateTwilioAuthTokenConfigInput
+	SiteCreateSmsHttpConfigInput         SiteCreateSmsHttpConfigInput
 }
 
 // SiteCreateIntegrationConfigInputSumType is oneOf type of SiteCreateIntegrationConfigInputSum.
@@ -52197,6 +52356,7 @@ const (
 	SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum        SiteCreateIntegrationConfigInputSumType = "telegram"
 	SiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum    SiteCreateIntegrationConfigInputSumType = "twilioApiKey"
 	SiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum SiteCreateIntegrationConfigInputSumType = "twilioAuthToken"
+	SiteCreateSmsHttpConfigInputSiteCreateIntegrationConfigInputSum         SiteCreateIntegrationConfigInputSumType = "smsHttp"
 )
 
 // IsSiteSmtpConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteSmtpConfigInput.
@@ -52232,6 +52392,11 @@ func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateTwilioApiKeyConfigInput
 // IsSiteCreateTwilioAuthTokenConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteCreateTwilioAuthTokenConfigInput.
 func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateTwilioAuthTokenConfigInput() bool {
 	return s.Type == SiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum
+}
+
+// IsSiteCreateSmsHttpConfigInput reports whether SiteCreateIntegrationConfigInputSum is SiteCreateSmsHttpConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) IsSiteCreateSmsHttpConfigInput() bool {
+	return s.Type == SiteCreateSmsHttpConfigInputSiteCreateIntegrationConfigInputSum
 }
 
 // SetSiteSmtpConfigInput sets SiteCreateIntegrationConfigInputSum to SiteSmtpConfigInput.
@@ -52378,6 +52543,27 @@ func (s SiteCreateIntegrationConfigInputSum) GetSiteCreateTwilioAuthTokenConfigI
 func NewSiteCreateTwilioAuthTokenConfigInputSiteCreateIntegrationConfigInputSum(v SiteCreateTwilioAuthTokenConfigInput) SiteCreateIntegrationConfigInputSum {
 	var s SiteCreateIntegrationConfigInputSum
 	s.SetSiteCreateTwilioAuthTokenConfigInput(v)
+	return s
+}
+
+// SetSiteCreateSmsHttpConfigInput sets SiteCreateIntegrationConfigInputSum to SiteCreateSmsHttpConfigInput.
+func (s *SiteCreateIntegrationConfigInputSum) SetSiteCreateSmsHttpConfigInput(v SiteCreateSmsHttpConfigInput) {
+	s.Type = SiteCreateSmsHttpConfigInputSiteCreateIntegrationConfigInputSum
+	s.SiteCreateSmsHttpConfigInput = v
+}
+
+// GetSiteCreateSmsHttpConfigInput returns SiteCreateSmsHttpConfigInput and true boolean if SiteCreateIntegrationConfigInputSum is SiteCreateSmsHttpConfigInput.
+func (s SiteCreateIntegrationConfigInputSum) GetSiteCreateSmsHttpConfigInput() (v SiteCreateSmsHttpConfigInput, ok bool) {
+	if !s.IsSiteCreateSmsHttpConfigInput() {
+		return v, false
+	}
+	return s.SiteCreateSmsHttpConfigInput, true
+}
+
+// NewSiteCreateSmsHttpConfigInputSiteCreateIntegrationConfigInputSum returns new SiteCreateIntegrationConfigInputSum from SiteCreateSmsHttpConfigInput.
+func NewSiteCreateSmsHttpConfigInputSiteCreateIntegrationConfigInputSum(v SiteCreateSmsHttpConfigInput) SiteCreateIntegrationConfigInputSum {
+	var s SiteCreateIntegrationConfigInputSum
+	s.SetSiteCreateSmsHttpConfigInput(v)
 	return s
 }
 
@@ -53443,6 +53629,104 @@ func (s *SiteCreateSmsBroadcastInput) SetIntegrationId(val OptNilEntityId) {
 // SetContent sets the value of Content.
 func (s *SiteCreateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
 	s.Content = val
+}
+
+// SMS over HTTP credentials as a create writes them.
+// Ref: #/components/schemas/SiteCreateSmsHttpConfigInput
+type SiteCreateSmsHttpConfigInput struct {
+	Kind SiteCreateSmsHttpConfigInputKind `json:"kind"`
+	// HTTPS translator endpoint without user information or a fragment.
+	Endpoint string `json:"endpoint"`
+	// HTTP Basic account identifier, without a colon.
+	AccountId SmsHttpAccountId `json:"accountId"`
+	// Configured sender.
+	From SmsHttpSender `json:"from"`
+	// Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint.
+	Secret NewSecret `json:"secret"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteCreateSmsHttpConfigInput) GetKind() SiteCreateSmsHttpConfigInputKind {
+	return s.Kind
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *SiteCreateSmsHttpConfigInput) GetEndpoint() string {
+	return s.Endpoint
+}
+
+// GetAccountId returns the value of AccountId.
+func (s *SiteCreateSmsHttpConfigInput) GetAccountId() SmsHttpAccountId {
+	return s.AccountId
+}
+
+// GetFrom returns the value of From.
+func (s *SiteCreateSmsHttpConfigInput) GetFrom() SmsHttpSender {
+	return s.From
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteCreateSmsHttpConfigInput) GetSecret() NewSecret {
+	return s.Secret
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteCreateSmsHttpConfigInput) SetKind(val SiteCreateSmsHttpConfigInputKind) {
+	s.Kind = val
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *SiteCreateSmsHttpConfigInput) SetEndpoint(val string) {
+	s.Endpoint = val
+}
+
+// SetAccountId sets the value of AccountId.
+func (s *SiteCreateSmsHttpConfigInput) SetAccountId(val SmsHttpAccountId) {
+	s.AccountId = val
+}
+
+// SetFrom sets the value of From.
+func (s *SiteCreateSmsHttpConfigInput) SetFrom(val SmsHttpSender) {
+	s.From = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteCreateSmsHttpConfigInput) SetSecret(val NewSecret) {
+	s.Secret = val
+}
+
+type SiteCreateSmsHttpConfigInputKind string
+
+const (
+	SiteCreateSmsHttpConfigInputKindSmsHttp SiteCreateSmsHttpConfigInputKind = "smsHttp"
+)
+
+// AllValues returns all SiteCreateSmsHttpConfigInputKind values.
+func (SiteCreateSmsHttpConfigInputKind) AllValues() []SiteCreateSmsHttpConfigInputKind {
+	return []SiteCreateSmsHttpConfigInputKind{
+		SiteCreateSmsHttpConfigInputKindSmsHttp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCreateSmsHttpConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCreateSmsHttpConfigInputKindSmsHttp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCreateSmsHttpConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteCreateSmsHttpConfigInputKind(data) {
+	case SiteCreateSmsHttpConfigInputKindSmsHttp:
+		*s = SiteCreateSmsHttpConfigInputKindSmsHttp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Site request body for manually suppressing a destination.
@@ -56110,6 +56394,8 @@ type SiteGenericInbound struct {
 	Secret string `json:"secret"`
 	// What the sender reports besides bounces, delays and drops.
 	Reports []GenericReport `json:"reports"`
+	// Whether the SMS over HTTP translator forwards Inbound messages.
+	ReceivesReplies bool `json:"receivesReplies"`
 	// The secret settings that have a stored value.
 	SecretsSet []GenericSecret `json:"secretsSet"`
 	// The secret settings that are rotating: a retiring value is still accepted beside the current one.
@@ -56129,6 +56415,11 @@ func (s *SiteGenericInbound) GetSecret() string {
 // GetReports returns the value of Reports.
 func (s *SiteGenericInbound) GetReports() []GenericReport {
 	return s.Reports
+}
+
+// GetReceivesReplies returns the value of ReceivesReplies.
+func (s *SiteGenericInbound) GetReceivesReplies() bool {
+	return s.ReceivesReplies
 }
 
 // GetSecretsSet returns the value of SecretsSet.
@@ -56154,6 +56445,11 @@ func (s *SiteGenericInbound) SetSecret(val string) {
 // SetReports sets the value of Reports.
 func (s *SiteGenericInbound) SetReports(val []GenericReport) {
 	s.Reports = val
+}
+
+// SetReceivesReplies sets the value of ReceivesReplies.
+func (s *SiteGenericInbound) SetReceivesReplies(val bool) {
+	s.ReceivesReplies = val
 }
 
 // SetSecretsSet sets the value of SecretsSet.
@@ -56208,9 +56504,12 @@ type SiteGenericInboundInput struct {
 	Secret KeptSecret `json:"secret"`
 	// The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is
 	// stored but counts in no rate and no run of soft bounces. May be empty.
-	Reports         []GenericReport `json:"reports"`
-	SecretsSet      jx.Raw          `json:"secretsSet"`
-	SecretsRetiring jx.Raw          `json:"secretsRetiring"`
+	Reports []GenericReport `json:"reports"`
+	// Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery
+	// notices. Defaults to false when omitted.
+	ReceivesReplies OptBool `json:"receivesReplies"`
+	SecretsSet      jx.Raw  `json:"secretsSet"`
+	SecretsRetiring jx.Raw  `json:"secretsRetiring"`
 }
 
 // GetAdapter returns the value of Adapter.
@@ -56226,6 +56525,11 @@ func (s *SiteGenericInboundInput) GetSecret() KeptSecret {
 // GetReports returns the value of Reports.
 func (s *SiteGenericInboundInput) GetReports() []GenericReport {
 	return s.Reports
+}
+
+// GetReceivesReplies returns the value of ReceivesReplies.
+func (s *SiteGenericInboundInput) GetReceivesReplies() OptBool {
+	return s.ReceivesReplies
 }
 
 // GetSecretsSet returns the value of SecretsSet.
@@ -56251,6 +56555,11 @@ func (s *SiteGenericInboundInput) SetSecret(val KeptSecret) {
 // SetReports sets the value of Reports.
 func (s *SiteGenericInboundInput) SetReports(val []GenericReport) {
 	s.Reports = val
+}
+
+// SetReceivesReplies sets the value of ReceivesReplies.
+func (s *SiteGenericInboundInput) SetReceivesReplies(val OptBool) {
+	s.ReceivesReplies = val
 }
 
 // SetSecretsSet sets the value of SecretsSet.
@@ -57181,6 +57490,7 @@ type SiteIntegrationConfigInputSum struct {
 	SiteTelegramConfigInput        SiteTelegramConfigInput
 	SiteTwilioApiKeyConfigInput    SiteTwilioApiKeyConfigInput
 	SiteTwilioAuthTokenConfigInput SiteTwilioAuthTokenConfigInput
+	SiteSmsHttpConfigInput         SiteSmsHttpConfigInput
 }
 
 // SiteIntegrationConfigInputSumType is oneOf type of SiteIntegrationConfigInputSum.
@@ -57195,6 +57505,7 @@ const (
 	SiteTelegramConfigInputSiteIntegrationConfigInputSum        SiteIntegrationConfigInputSumType = "telegram"
 	SiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum    SiteIntegrationConfigInputSumType = "twilioApiKey"
 	SiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum SiteIntegrationConfigInputSumType = "twilioAuthToken"
+	SiteSmsHttpConfigInputSiteIntegrationConfigInputSum         SiteIntegrationConfigInputSumType = "smsHttp"
 )
 
 // IsSiteSmtpConfigInput reports whether SiteIntegrationConfigInputSum is SiteSmtpConfigInput.
@@ -57230,6 +57541,11 @@ func (s SiteIntegrationConfigInputSum) IsSiteTwilioApiKeyConfigInput() bool {
 // IsSiteTwilioAuthTokenConfigInput reports whether SiteIntegrationConfigInputSum is SiteTwilioAuthTokenConfigInput.
 func (s SiteIntegrationConfigInputSum) IsSiteTwilioAuthTokenConfigInput() bool {
 	return s.Type == SiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum
+}
+
+// IsSiteSmsHttpConfigInput reports whether SiteIntegrationConfigInputSum is SiteSmsHttpConfigInput.
+func (s SiteIntegrationConfigInputSum) IsSiteSmsHttpConfigInput() bool {
+	return s.Type == SiteSmsHttpConfigInputSiteIntegrationConfigInputSum
 }
 
 // SetSiteSmtpConfigInput sets SiteIntegrationConfigInputSum to SiteSmtpConfigInput.
@@ -57379,6 +57695,27 @@ func NewSiteTwilioAuthTokenConfigInputSiteIntegrationConfigInputSum(v SiteTwilio
 	return s
 }
 
+// SetSiteSmsHttpConfigInput sets SiteIntegrationConfigInputSum to SiteSmsHttpConfigInput.
+func (s *SiteIntegrationConfigInputSum) SetSiteSmsHttpConfigInput(v SiteSmsHttpConfigInput) {
+	s.Type = SiteSmsHttpConfigInputSiteIntegrationConfigInputSum
+	s.SiteSmsHttpConfigInput = v
+}
+
+// GetSiteSmsHttpConfigInput returns SiteSmsHttpConfigInput and true boolean if SiteIntegrationConfigInputSum is SiteSmsHttpConfigInput.
+func (s SiteIntegrationConfigInputSum) GetSiteSmsHttpConfigInput() (v SiteSmsHttpConfigInput, ok bool) {
+	if !s.IsSiteSmsHttpConfigInput() {
+		return v, false
+	}
+	return s.SiteSmsHttpConfigInput, true
+}
+
+// NewSiteSmsHttpConfigInputSiteIntegrationConfigInputSum returns new SiteIntegrationConfigInputSum from SiteSmsHttpConfigInput.
+func NewSiteSmsHttpConfigInputSiteIntegrationConfigInputSum(v SiteSmsHttpConfigInput) SiteIntegrationConfigInputSum {
+	var s SiteIntegrationConfigInputSum
+	s.SetSiteSmsHttpConfigInput(v)
+	return s
+}
+
 // SiteIntegrationConfigSum represents sum type.
 type SiteIntegrationConfigSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -57390,6 +57727,7 @@ type SiteIntegrationConfigSum struct {
 	SiteTelegramConfig        SiteTelegramConfig
 	SiteTwilioApiKeyConfig    SiteTwilioApiKeyConfig
 	SiteTwilioAuthTokenConfig SiteTwilioAuthTokenConfig
+	SiteSmsHttpConfig         SiteSmsHttpConfig
 }
 
 // SiteIntegrationConfigSumType is oneOf type of SiteIntegrationConfigSum.
@@ -57404,6 +57742,7 @@ const (
 	SiteTelegramConfigSiteIntegrationConfigSum        SiteIntegrationConfigSumType = "telegram"
 	SiteTwilioApiKeyConfigSiteIntegrationConfigSum    SiteIntegrationConfigSumType = "twilioApiKey"
 	SiteTwilioAuthTokenConfigSiteIntegrationConfigSum SiteIntegrationConfigSumType = "twilioAuthToken"
+	SiteSmsHttpConfigSiteIntegrationConfigSum         SiteIntegrationConfigSumType = "smsHttp"
 )
 
 // IsSiteSmtpConfig reports whether SiteIntegrationConfigSum is SiteSmtpConfig.
@@ -57439,6 +57778,11 @@ func (s SiteIntegrationConfigSum) IsSiteTwilioApiKeyConfig() bool {
 // IsSiteTwilioAuthTokenConfig reports whether SiteIntegrationConfigSum is SiteTwilioAuthTokenConfig.
 func (s SiteIntegrationConfigSum) IsSiteTwilioAuthTokenConfig() bool {
 	return s.Type == SiteTwilioAuthTokenConfigSiteIntegrationConfigSum
+}
+
+// IsSiteSmsHttpConfig reports whether SiteIntegrationConfigSum is SiteSmsHttpConfig.
+func (s SiteIntegrationConfigSum) IsSiteSmsHttpConfig() bool {
+	return s.Type == SiteSmsHttpConfigSiteIntegrationConfigSum
 }
 
 // SetSiteSmtpConfig sets SiteIntegrationConfigSum to SiteSmtpConfig.
@@ -57585,6 +57929,27 @@ func (s SiteIntegrationConfigSum) GetSiteTwilioAuthTokenConfig() (v SiteTwilioAu
 func NewSiteTwilioAuthTokenConfigSiteIntegrationConfigSum(v SiteTwilioAuthTokenConfig) SiteIntegrationConfigSum {
 	var s SiteIntegrationConfigSum
 	s.SetSiteTwilioAuthTokenConfig(v)
+	return s
+}
+
+// SetSiteSmsHttpConfig sets SiteIntegrationConfigSum to SiteSmsHttpConfig.
+func (s *SiteIntegrationConfigSum) SetSiteSmsHttpConfig(v SiteSmsHttpConfig) {
+	s.Type = SiteSmsHttpConfigSiteIntegrationConfigSum
+	s.SiteSmsHttpConfig = v
+}
+
+// GetSiteSmsHttpConfig returns SiteSmsHttpConfig and true boolean if SiteIntegrationConfigSum is SiteSmsHttpConfig.
+func (s SiteIntegrationConfigSum) GetSiteSmsHttpConfig() (v SiteSmsHttpConfig, ok bool) {
+	if !s.IsSiteSmsHttpConfig() {
+		return v, false
+	}
+	return s.SiteSmsHttpConfig, true
+}
+
+// NewSiteSmsHttpConfigSiteIntegrationConfigSum returns new SiteIntegrationConfigSum from SiteSmsHttpConfig.
+func NewSiteSmsHttpConfigSiteIntegrationConfigSum(v SiteSmsHttpConfig) SiteIntegrationConfigSum {
+	var s SiteIntegrationConfigSum
+	s.SetSiteSmsHttpConfig(v)
 	return s
 }
 
@@ -67466,6 +67831,8 @@ type SiteSmsBroadcastFigures struct {
 	DeliveredCount int32 `json:"deliveredCount"`
 	// Messages the carrier could not deliver, read from the delivery result stamped on each message.
 	UndeliveredCount int32 `json:"undeliveredCount"`
+	// Distinct texts the provider refused for their content (ADR 0290).
+	ContentRefusedCount int32 `json:"contentRefusedCount"`
 	// Messages the provider reported delivered ÷ messages sent (0–1).
 	DeliveryRate float32 `json:"deliveryRate"`
 }
@@ -67583,6 +67950,11 @@ func (s *SiteSmsBroadcastFigures) GetDeliveredCount() int32 {
 // GetUndeliveredCount returns the value of UndeliveredCount.
 func (s *SiteSmsBroadcastFigures) GetUndeliveredCount() int32 {
 	return s.UndeliveredCount
+}
+
+// GetContentRefusedCount returns the value of ContentRefusedCount.
+func (s *SiteSmsBroadcastFigures) GetContentRefusedCount() int32 {
+	return s.ContentRefusedCount
 }
 
 // GetDeliveryRate returns the value of DeliveryRate.
@@ -67705,6 +68077,11 @@ func (s *SiteSmsBroadcastFigures) SetUndeliveredCount(val int32) {
 	s.UndeliveredCount = val
 }
 
+// SetContentRefusedCount sets the value of ContentRefusedCount.
+func (s *SiteSmsBroadcastFigures) SetContentRefusedCount(val int32) {
+	s.ContentRefusedCount = val
+}
+
 // SetDeliveryRate sets the value of DeliveryRate.
 func (s *SiteSmsBroadcastFigures) SetDeliveryRate(val float32) {
 	s.DeliveryRate = val
@@ -67752,6 +68129,8 @@ type SiteSmsBroadcastResource struct {
 	IntegrationId NilEntityId `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
 	Content SiteSmsBroadcastContent `json:"content"`
+	// When the broadcast was held for content refusals, if it ever was (ADR 0290).
+	ContentHeldAt OptTimestamp `json:"contentHeldAt"`
 }
 
 // GetID returns the value of ID.
@@ -67834,6 +68213,11 @@ func (s *SiteSmsBroadcastResource) GetContent() SiteSmsBroadcastContent {
 	return s.Content
 }
 
+// GetContentHeldAt returns the value of ContentHeldAt.
+func (s *SiteSmsBroadcastResource) GetContentHeldAt() OptTimestamp {
+	return s.ContentHeldAt
+}
+
 // SetID sets the value of ID.
 func (s *SiteSmsBroadcastResource) SetID(val EntityId) {
 	s.ID = val
@@ -67914,8 +68298,210 @@ func (s *SiteSmsBroadcastResource) SetContent(val SiteSmsBroadcastContent) {
 	s.Content = val
 }
 
+// SetContentHeldAt sets the value of ContentHeldAt.
+func (s *SiteSmsBroadcastResource) SetContentHeldAt(val OptTimestamp) {
+	s.ContentHeldAt = val
+}
+
 // SiteSmsBroadcastsTestSendNoContent is response for SiteSmsBroadcastsTestSend operation.
 type SiteSmsBroadcastsTestSendNoContent struct{}
+
+// SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP
+// Basic authentication.
+// Ref: #/components/schemas/SiteSmsHttpConfig
+type SiteSmsHttpConfig struct {
+	Kind SiteSmsHttpConfigKind `json:"kind"`
+	// HTTPS translator endpoint.
+	Endpoint string `json:"endpoint"`
+	// HTTP Basic account identifier.
+	AccountId SmsHttpAccountId `json:"accountId"`
+	// Configured sender.
+	From SmsHttpSender `json:"from"`
+	// Never read back: always an empty string.
+	Secret string `json:"secret"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteSmsHttpConfig) GetKind() SiteSmsHttpConfigKind {
+	return s.Kind
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *SiteSmsHttpConfig) GetEndpoint() string {
+	return s.Endpoint
+}
+
+// GetAccountId returns the value of AccountId.
+func (s *SiteSmsHttpConfig) GetAccountId() SmsHttpAccountId {
+	return s.AccountId
+}
+
+// GetFrom returns the value of From.
+func (s *SiteSmsHttpConfig) GetFrom() SmsHttpSender {
+	return s.From
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteSmsHttpConfig) GetSecret() string {
+	return s.Secret
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteSmsHttpConfig) SetKind(val SiteSmsHttpConfigKind) {
+	s.Kind = val
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *SiteSmsHttpConfig) SetEndpoint(val string) {
+	s.Endpoint = val
+}
+
+// SetAccountId sets the value of AccountId.
+func (s *SiteSmsHttpConfig) SetAccountId(val SmsHttpAccountId) {
+	s.AccountId = val
+}
+
+// SetFrom sets the value of From.
+func (s *SiteSmsHttpConfig) SetFrom(val SmsHttpSender) {
+	s.From = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteSmsHttpConfig) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SMS over HTTP credentials as an update writes them.
+// Ref: #/components/schemas/SiteSmsHttpConfigInput
+type SiteSmsHttpConfigInput struct {
+	Kind SiteSmsHttpConfigInputKind `json:"kind"`
+	// HTTPS translator endpoint without user information or a fragment.
+	Endpoint string `json:"endpoint"`
+	// HTTP Basic account identifier, without a colon.
+	AccountId SmsHttpAccountId `json:"accountId"`
+	// Configured sender.
+	From SmsHttpSender `json:"from"`
+	// Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint.
+	Secret KeptSecret `json:"secret"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteSmsHttpConfigInput) GetKind() SiteSmsHttpConfigInputKind {
+	return s.Kind
+}
+
+// GetEndpoint returns the value of Endpoint.
+func (s *SiteSmsHttpConfigInput) GetEndpoint() string {
+	return s.Endpoint
+}
+
+// GetAccountId returns the value of AccountId.
+func (s *SiteSmsHttpConfigInput) GetAccountId() SmsHttpAccountId {
+	return s.AccountId
+}
+
+// GetFrom returns the value of From.
+func (s *SiteSmsHttpConfigInput) GetFrom() SmsHttpSender {
+	return s.From
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteSmsHttpConfigInput) GetSecret() KeptSecret {
+	return s.Secret
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteSmsHttpConfigInput) SetKind(val SiteSmsHttpConfigInputKind) {
+	s.Kind = val
+}
+
+// SetEndpoint sets the value of Endpoint.
+func (s *SiteSmsHttpConfigInput) SetEndpoint(val string) {
+	s.Endpoint = val
+}
+
+// SetAccountId sets the value of AccountId.
+func (s *SiteSmsHttpConfigInput) SetAccountId(val SmsHttpAccountId) {
+	s.AccountId = val
+}
+
+// SetFrom sets the value of From.
+func (s *SiteSmsHttpConfigInput) SetFrom(val SmsHttpSender) {
+	s.From = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteSmsHttpConfigInput) SetSecret(val KeptSecret) {
+	s.Secret = val
+}
+
+type SiteSmsHttpConfigInputKind string
+
+const (
+	SiteSmsHttpConfigInputKindSmsHttp SiteSmsHttpConfigInputKind = "smsHttp"
+)
+
+// AllValues returns all SiteSmsHttpConfigInputKind values.
+func (SiteSmsHttpConfigInputKind) AllValues() []SiteSmsHttpConfigInputKind {
+	return []SiteSmsHttpConfigInputKind{
+		SiteSmsHttpConfigInputKindSmsHttp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSmsHttpConfigInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSmsHttpConfigInputKindSmsHttp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSmsHttpConfigInputKind) UnmarshalText(data []byte) error {
+	switch SiteSmsHttpConfigInputKind(data) {
+	case SiteSmsHttpConfigInputKindSmsHttp:
+		*s = SiteSmsHttpConfigInputKindSmsHttp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SiteSmsHttpConfigKind string
+
+const (
+	SiteSmsHttpConfigKindSmsHttp SiteSmsHttpConfigKind = "smsHttp"
+)
+
+// AllValues returns all SiteSmsHttpConfigKind values.
+func (SiteSmsHttpConfigKind) AllValues() []SiteSmsHttpConfigKind {
+	return []SiteSmsHttpConfigKind{
+		SiteSmsHttpConfigKindSmsHttp,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSmsHttpConfigKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSmsHttpConfigKindSmsHttp:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSmsHttpConfigKind) UnmarshalText(data []byte) error {
+	switch SiteSmsHttpConfigKind(data) {
+	case SiteSmsHttpConfigKindSmsHttp:
+		*s = SiteSmsHttpConfigKindSmsHttp
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2).
 // Ref: #/components/schemas/SiteSmsLengthLimit
@@ -72554,6 +73140,8 @@ type SiteUpdateSmsBroadcastInput struct {
 	Progress jx.Raw `json:"progress"`
 	// The resource's `stats` as read: taken and ignored.
 	Stats jx.Raw `json:"stats"`
+	// The resource's `contentHeldAt` as read: taken and ignored.
+	ContentHeldAt jx.Raw `json:"contentHeldAt"`
 }
 
 // GetName returns the value of Name.
@@ -72636,6 +73224,11 @@ func (s *SiteUpdateSmsBroadcastInput) GetStats() jx.Raw {
 	return s.Stats
 }
 
+// GetContentHeldAt returns the value of ContentHeldAt.
+func (s *SiteUpdateSmsBroadcastInput) GetContentHeldAt() jx.Raw {
+	return s.ContentHeldAt
+}
+
 // SetName sets the value of Name.
 func (s *SiteUpdateSmsBroadcastInput) SetName(val Name) {
 	s.Name = val
@@ -72714,6 +73307,11 @@ func (s *SiteUpdateSmsBroadcastInput) SetProgress(val jx.Raw) {
 // SetStats sets the value of Stats.
 func (s *SiteUpdateSmsBroadcastInput) SetStats(val jx.Raw) {
 	s.Stats = val
+}
+
+// SetContentHeldAt sets the value of ContentHeldAt.
+func (s *SiteUpdateSmsBroadcastInput) SetContentHeldAt(val jx.Raw) {
+	s.ContentHeldAt = val
 }
 
 // Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor
@@ -75691,6 +76289,10 @@ func (s *SmsFromKind) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type SmsHttpAccountId string
+
+type SmsHttpSender string
 
 // The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped.
 // Ref: #/components/schemas/SmsOptOut

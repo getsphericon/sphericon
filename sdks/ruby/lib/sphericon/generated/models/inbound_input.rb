@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+      # The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
       class InboundInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -48,6 +48,15 @@ module Sphericon
 
         def form=(value)
           @backing_store.set("form", value)
+        end
+
+        # Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+        def receives_replies
+          @backing_store.get("receivesReplies")
+        end
+
+        def receives_replies=(value)
+          @backing_store.set("receivesReplies", value)
         end
 
         # The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
@@ -109,6 +118,7 @@ module Sphericon
             "adapter" => ->(n) { @backing_store.set("adapter", n.get_enum_value(Sphericon::Generated::Models::InboundInputAdapter)) },
             "authToken" => ->(n) { @backing_store.set("authToken", n.get_string_value) },
             "form" => ->(n) { @backing_store.set("form", n.get_object_value(->(pn) { Sphericon::Generated::Models::SesFormInput.create_from_discriminator_value(pn) })) },
+            "receivesReplies" => ->(n) { @backing_store.set("receivesReplies", n.get_boolean_value) },
             "reports" => ->(n) { @backing_store.set("reports", n.get_collection_of_enum_values(Sphericon::Generated::Models::GenericReport)) },
             "secret" => ->(n) { @backing_store.set("secret", n.get_string_value) },
             "signingKey" => ->(n) { @backing_store.set("signingKey", n.get_string_value) },
@@ -125,6 +135,7 @@ module Sphericon
           writer.write_enum_value("adapter", @backing_store.get("adapter"))
           writer.write_string_value("authToken", @backing_store.get("authToken"))
           writer.write_object_value("form", @backing_store.get("form"))
+          writer.write_boolean_value("receivesReplies", @backing_store.get("receivesReplies"))
           writer.write_collection_of_enum_values("reports", @backing_store.get("reports"))
           writer.write_string_value("secret", @backing_store.get("secret"))
           writer.write_string_value("signingKey", @backing_store.get("signingKey"))

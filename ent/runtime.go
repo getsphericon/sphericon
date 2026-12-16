@@ -1643,11 +1643,11 @@ func init() {
 	// outboundmessage.AttemptValidator is a validator for the "attempt" field. It is called by the builders before save.
 	outboundmessage.AttemptValidator = outboundmessageDescAttempt.Validators[0].(func(int) error)
 	// outboundmessageDescCaptured is the schema descriptor for captured field.
-	outboundmessageDescCaptured := outboundmessageFields[30].Descriptor()
+	outboundmessageDescCaptured := outboundmessageFields[31].Descriptor()
 	// outboundmessage.DefaultCaptured holds the default value on creation for the captured field.
 	outboundmessage.DefaultCaptured = outboundmessageDescCaptured.Default.(bool)
 	// outboundmessageDescTracked is the schema descriptor for tracked field.
-	outboundmessageDescTracked := outboundmessageFields[31].Descriptor()
+	outboundmessageDescTracked := outboundmessageFields[32].Descriptor()
 	// outboundmessage.DefaultTracked holds the default value on creation for the tracked field.
 	outboundmessage.DefaultTracked = outboundmessageDescTracked.Default.(bool)
 	passkeyMixin := schema.Passkey{}.Mixin()

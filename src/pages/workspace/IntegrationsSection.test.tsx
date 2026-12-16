@@ -741,6 +741,7 @@ const withGeneric: SiteIntegrationResource = {
     adapter: 'generic',
     secret: '',
     reports: [],
+    receivesReplies: false,
     secretsSet: ['secret'],
     secretsRetiring: ['secret'],
   },
@@ -785,9 +786,62 @@ test('shows the hook URL and chooses the generic adapter, its secret and what it
   await expect
     .poll(() => bodies)
     .toEqual([
-      { ...smtp, inbound: { adapter: 'generic', secret: 'whsec_abc', reports: ['complaint'] } },
+      {
+        ...smtp,
+        inbound: {
+          adapter: 'generic',
+          secret: 'whsec_abc',
+          reports: ['complaint'],
+          receivesReplies: false,
+        },
+      },
     ])
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('saves the SMS reply capability independently of delivery reporting', async () => {
+  const translator: SiteIntegrationResource = {
+    ...smtp,
+    name: 'Translator',
+    channel: 'sms',
+    provider: 'smsHttp',
+    config: {
+      kind: 'smsHttp',
+      endpoint: 'https://sms.example.com/send',
+      accountId: 'account',
+      from: 'Sphericon',
+      secret: '',
+    },
+    inboundAdapters: ['generic'],
+    inbound: {
+      adapter: 'generic',
+      secret: '',
+      reports: ['delivery'],
+      receivesReplies: false,
+      secretsSet: ['secret'],
+      secretsRetiring: [],
+    },
+  }
+  const bodies: unknown[] = []
+  worker.use(...list([translator]), updates(bodies, translator))
+  const screen = await render()
+
+  await openInbound(screen)
+  const dialog = screen.getByRole('dialog')
+  const replies = dialog.getByRole('switch', { name: /^Receives SMS replies/ })
+  await expect.element(replies).not.toBeChecked()
+  await expectAccessible()
+  await replies.click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        ...translator,
+        inbound: { ...translator.inbound, receivesReplies: true },
+      },
+    ])
 })
 
 async function chooseAdapter(screen: Screen, name: string) {
@@ -1075,6 +1129,7 @@ test('a saved secret shows blank, a blank keeps it and a new value starts a rota
       adapter: 'generic',
       secret: '',
       reports: [],
+      receivesReplies: false,
       secretsSet: ['secret'],
       secretsRetiring: [],
     },
@@ -1109,6 +1164,7 @@ test('retires the old secrets of a rotating adapter', async () => {
           adapter: 'generic',
           secret: '',
           reports: [],
+          receivesReplies: false,
           secretsSet: ['secret'],
           secretsRetiring: [],
         },
@@ -1586,4 +1642,63 @@ test("a Twilio account's inbound settings rotate its Auth Token with no adapter 
     .element(screen.getByRole('combobox', { name: 'Inbound adapter' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByLabelText(/^Auth Token/)).toBeInTheDocument()
+})
+
+test('connects and edits SMS over HTTP with a write-only key', async () => {
+  const created: unknown[] = []
+  const updated: unknown[] = []
+  const config = {
+    kind: 'smsHttp',
+    endpoint: 'https://sms.example.com/send',
+    accountId: 'example-account',
+    secret: '',
+    from: 'Example',
+  } as const
+  const integration: SiteIntegrationResource = {
+    ...smtp,
+    name: 'SMS over HTTP',
+    provider: 'smsHttp',
+    channel: 'sms',
+    config,
+  }
+  let saved: SiteIntegrationResource[] = []
+  worker.use(
+    handleSiteIntegrationsList(() => HttpResponse.json(saved)),
+    handleSiteIntegrationsGet({ body: integration }),
+    handleSiteIntegrationsCreate(async ({ request }) => {
+      created.push(await request.json())
+      saved = [integration]
+      return HttpResponse.json(integration, { status: 201 })
+    }),
+    handleSiteIntegrationsSaveCredentials(recording(updated, integration)),
+  )
+  const screen = await render()
+  await connect(screen, 'SMS over HTTP', async (dialog) => {
+    await dialog.getByLabelText(/^Custom endpoint/).fill(config.endpoint)
+    await dialog.getByLabelText(/^Account ID/).fill(config.accountId)
+    await dialog.getByLabelText(/^Secret key/).fill('private-key')
+    await dialog.getByLabelText(/^Send from/).fill(config.from)
+    await expectAccessible()
+  })
+
+  await expect
+    .poll(() => created)
+    .toEqual([
+      {
+        name: '',
+        isDefault: false,
+        maxPerSecond: null,
+        maxPerDay: null,
+        config: { ...config, secret: 'private-key' },
+      },
+    ])
+  await expect.element(screen.getByRole('cell', { name: 'Example' })).toBeInTheDocument()
+  const credentials = await openCredentials(screen)
+  await expect.element(credentials.getByLabelText(/^Secret key/)).toHaveValue('')
+  await expectAccessible()
+  await credentials.getByLabelText(/^Send from/).fill('New sender')
+  await credentials.getByRole('button', { name: 'Save credentials' }).click()
+  await expect
+    .poll(() => updated)
+    .toEqual([{ ...integration, config: { ...config, from: 'New sender' } }])
 })

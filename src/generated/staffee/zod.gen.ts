@@ -31,6 +31,15 @@ export const zAttentionBounces = z.object({
 });
 
 /**
+ * Counts for an SMS broadcast held for content refusals (ADR 0290).
+ */
+export const zAttentionContentRefusals = z.object({
+  refused: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  left: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
  * own, or the create, update or delete of an audited object
  */

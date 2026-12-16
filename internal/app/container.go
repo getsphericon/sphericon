@@ -399,10 +399,10 @@ var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*db.SchemaWatch, error) {
 		return db.NewSchemaWatch(do.MustInvoke[Database](i).DB, do.MustInvoke[Clock](i)), nil
 	}),
-	// The provider catalog (registry of email providers).
+	// The catalog of sending providers.
 	do.Lazy(func(i do.Injector) (*messaging.Catalog, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return registry.New(cfg.SMTPAllowPrivateHosts, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL), nil
+		return registry.New(cfg.SMTPAllowPrivateHosts, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL, cfg.OutboundAllow), nil
 	}),
 	// The Tink cipher (credential encryption); fails fast at boot on a bad key.
 	do.Lazy(func(i do.Injector) (*secrets.Cipher, error) {
@@ -453,6 +453,7 @@ var infraPackage = do.Package(
 		stops := channelstop.New(bus, confs, unsubs, clock)
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
+		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
 		// The consumers of the domain events: a publish inserts a job for each that wants it.
 		bus.UseConsumers(append(jobs.EventConsumers(), eejobs.EventConsumers()...)...)
 		// A provider's bounce or complaint counts on the send-outcome counter once it is stored.

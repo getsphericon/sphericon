@@ -105,6 +105,15 @@ module Sphericon
           @backing_store.set("complainedAt", value)
         end
 
+        # When the SMS provider refused the message for its content, at send time or in a final delivery report
+        def content_refused_at
+          @backing_store.get("contentRefusedAt")
+        end
+
+        def content_refused_at=(value)
+          @backing_store.set("contentRefusedAt", value)
+        end
+
         # Creation timestamp
         def created_at
           @backing_store.get("createdAt")
@@ -323,6 +332,7 @@ module Sphericon
             "claimedAt" => ->(n) { @backing_store.set("claimedAt", n.get_date_time_value) },
             "clickedAt" => ->(n) { @backing_store.set("clickedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "complainedAt" => ->(n) { @backing_store.set("complainedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "contentRefusedAt" => ->(n) { @backing_store.set("contentRefusedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "deliveredAt" => ->(n) { @backing_store.set("deliveredAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "deliveryState" => ->(n) { @backing_store.set("deliveryState", n.get_string_value) },
@@ -362,6 +372,7 @@ module Sphericon
           writer.write_date_time_value("claimedAt", @backing_store.get("claimedAt"))
           writer.write_object_value("clickedAt", @backing_store.get("clickedAt"))
           writer.write_object_value("complainedAt", @backing_store.get("complainedAt"))
+          writer.write_object_value("contentRefusedAt", @backing_store.get("contentRefusedAt"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_object_value("deliveredAt", @backing_store.get("deliveredAt"))
           writer.write_string_value("deliveryState", @backing_store.get("deliveryState"))

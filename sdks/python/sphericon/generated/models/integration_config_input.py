@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from .inbox_config_input import InboxConfigInput
     from .ses_compatible_config_input import SesCompatibleConfigInput
     from .ses_config_input import SesConfigInput
+    from .sms_http_config_input import SmsHttpConfigInput
     from .smtp_config_input import SmtpConfigInput
     from .telegram_config_input import TelegramConfigInput
     from .twilio_api_key_config_input import TwilioApiKeyConfigInput
@@ -17,7 +18,7 @@ if TYPE_CHECKING:
 @dataclass
 class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes InboxConfigInput, SesCompatibleConfigInput, SesConfigInput, SmtpConfigInput, TelegramConfigInput, TwilioApiKeyConfigInput, TwilioAuthTokenConfigInput
+    Composed type wrapper for classes InboxConfigInput, SesCompatibleConfigInput, SesConfigInput, SmsHttpConfigInput, SmtpConfigInput, TelegramConfigInput, TwilioApiKeyConfigInput, TwilioAuthTokenConfigInput
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -28,6 +29,8 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
     ses_compatible_config_input: Optional[SesCompatibleConfigInput] = None
     # Composed type representation for type SesConfigInput
     ses_config_input: Optional[SesConfigInput] = None
+    # Composed type representation for type SmsHttpConfigInput
+    sms_http_config_input: Optional[SmsHttpConfigInput] = None
     # Composed type representation for type SmtpConfigInput
     smtp_config_input: Optional[SmtpConfigInput] = None
     # Composed type representation for type TelegramConfigInput
@@ -64,6 +67,10 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             from .ses_config_input import SesConfigInput
 
             result.ses_config_input = SesConfigInput()
+        elif mapping_value and mapping_value.casefold() == "smsHttp".casefold():
+            from .sms_http_config_input import SmsHttpConfigInput
+
+            result.sms_http_config_input = SmsHttpConfigInput()
         elif mapping_value and mapping_value.casefold() == "smtp".casefold():
             from .smtp_config_input import SmtpConfigInput
 
@@ -90,6 +97,7 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
         from .inbox_config_input import InboxConfigInput
         from .ses_compatible_config_input import SesCompatibleConfigInput
         from .ses_config_input import SesConfigInput
+        from .sms_http_config_input import SmsHttpConfigInput
         from .smtp_config_input import SmtpConfigInput
         from .telegram_config_input import TelegramConfigInput
         from .twilio_api_key_config_input import TwilioApiKeyConfigInput
@@ -101,6 +109,8 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             return self.ses_compatible_config_input.get_field_deserializers()
         if self.ses_config_input:
             return self.ses_config_input.get_field_deserializers()
+        if self.sms_http_config_input:
+            return self.sms_http_config_input.get_field_deserializers()
         if self.smtp_config_input:
             return self.smtp_config_input.get_field_deserializers()
         if self.telegram_config_input:
@@ -125,6 +135,8 @@ class IntegrationConfigInput(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.ses_compatible_config_input)
         elif self.ses_config_input is not None:
             writer.write_object_value(None, self.ses_config_input)
+        elif self.sms_http_config_input is not None:
+            writer.write_object_value(None, self.sms_http_config_input)
         elif self.smtp_config_input is not None:
             writer.write_object_value(None, self.smtp_config_input)
         elif self.telegram_config_input is not None:

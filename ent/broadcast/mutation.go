@@ -57,6 +57,8 @@ type Mutation struct {
 	hold_reason             *holdreason.Reason
 	bounce_held_at          *time.Time
 	bounces_accepted_at     *time.Time
+	content_held_at         *time.Time
+	content_accepted_at     *time.Time
 	last_scheduled_at       *time.Time
 	first_due_at            *time.Time
 	last_due_at             *time.Time
@@ -1144,6 +1146,70 @@ func (m *Mutation) ResetBouncesAcceptedBy() {
 	delete(m.clearedFields, FieldBouncesAcceptedBy)
 }
 
+// SetContentHeldAt sets the "content_held_at" field.
+func (m *Mutation) SetContentHeldAt(t time.Time) {
+	m.content_held_at = &t
+}
+
+// ContentHeldAt returns the value of the "content_held_at" field in the mutation.
+func (m *Mutation) ContentHeldAt() (r time.Time, exists bool) {
+	v := m.content_held_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearContentHeldAt clears the value of the "content_held_at" field.
+func (m *Mutation) ClearContentHeldAt() {
+	m.content_held_at = nil
+	m.clearedFields[FieldContentHeldAt] = struct{}{}
+}
+
+// ContentHeldAtCleared returns if the "content_held_at" field was cleared in this mutation.
+func (m *Mutation) ContentHeldAtCleared() bool {
+	_, ok := m.clearedFields[FieldContentHeldAt]
+	return ok
+}
+
+// ResetContentHeldAt resets all changes to the "content_held_at" field.
+func (m *Mutation) ResetContentHeldAt() {
+	m.content_held_at = nil
+	delete(m.clearedFields, FieldContentHeldAt)
+}
+
+// SetContentAcceptedAt sets the "content_accepted_at" field.
+func (m *Mutation) SetContentAcceptedAt(t time.Time) {
+	m.content_accepted_at = &t
+}
+
+// ContentAcceptedAt returns the value of the "content_accepted_at" field in the mutation.
+func (m *Mutation) ContentAcceptedAt() (r time.Time, exists bool) {
+	v := m.content_accepted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearContentAcceptedAt clears the value of the "content_accepted_at" field.
+func (m *Mutation) ClearContentAcceptedAt() {
+	m.content_accepted_at = nil
+	m.clearedFields[FieldContentAcceptedAt] = struct{}{}
+}
+
+// ContentAcceptedAtCleared returns if the "content_accepted_at" field was cleared in this mutation.
+func (m *Mutation) ContentAcceptedAtCleared() bool {
+	_, ok := m.clearedFields[FieldContentAcceptedAt]
+	return ok
+}
+
+// ResetContentAcceptedAt resets all changes to the "content_accepted_at" field.
+func (m *Mutation) ResetContentAcceptedAt() {
+	m.content_accepted_at = nil
+	delete(m.clearedFields, FieldContentAcceptedAt)
+}
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (m *Mutation) SetLastScheduledAt(t time.Time) {
 	m.last_scheduled_at = &t
@@ -1449,7 +1515,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 38)
+	fields := make([]string, 0, 40)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1555,6 +1621,12 @@ func (m *Mutation) Fields() []string {
 	if m.bounces_accepter != nil {
 		fields = append(fields, FieldBouncesAcceptedBy)
 	}
+	if m.content_held_at != nil {
+		fields = append(fields, FieldContentHeldAt)
+	}
+	if m.content_accepted_at != nil {
+		fields = append(fields, FieldContentAcceptedAt)
+	}
 	if m.last_scheduled_at != nil {
 		fields = append(fields, FieldLastScheduledAt)
 	}
@@ -1642,6 +1714,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.BouncesAcceptedAt()
 	case FieldBouncesAcceptedBy:
 		return m.BouncesAcceptedBy()
+	case FieldContentHeldAt:
+		return m.ContentHeldAt()
+	case FieldContentAcceptedAt:
+		return m.ContentAcceptedAt()
 	case FieldLastScheduledAt:
 		return m.LastScheduledAt()
 	case FieldFirstDueAt:
@@ -1909,6 +1985,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetBouncesAcceptedBy(v)
 		return nil
+	case FieldContentHeldAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentHeldAt(v)
+		return nil
+	case FieldContentAcceptedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentAcceptedAt(v)
+		return nil
 	case FieldLastScheduledAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -2053,6 +2143,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldBouncesAcceptedBy) {
 		fields = append(fields, FieldBouncesAcceptedBy)
 	}
+	if m.FieldCleared(FieldContentHeldAt) {
+		fields = append(fields, FieldContentHeldAt)
+	}
+	if m.FieldCleared(FieldContentAcceptedAt) {
+		fields = append(fields, FieldContentAcceptedAt)
+	}
 	if m.FieldCleared(FieldLastScheduledAt) {
 		fields = append(fields, FieldLastScheduledAt)
 	}
@@ -2153,6 +2249,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldBouncesAcceptedBy:
 		m.ClearBouncesAcceptedBy()
+		return nil
+	case FieldContentHeldAt:
+		m.ClearContentHeldAt()
+		return nil
+	case FieldContentAcceptedAt:
+		m.ClearContentAcceptedAt()
 		return nil
 	case FieldLastScheduledAt:
 		m.ClearLastScheduledAt()
@@ -2275,6 +2377,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldBouncesAcceptedBy:
 		m.ResetBouncesAcceptedBy()
+		return nil
+	case FieldContentHeldAt:
+		m.ResetContentHeldAt()
+		return nil
+	case FieldContentAcceptedAt:
+		m.ResetContentAcceptedAt()
 		return nil
 	case FieldLastScheduledAt:
 		m.ResetLastScheduledAt()

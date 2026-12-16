@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from .inbox_config import InboxConfig
     from .ses_compatible_config import SesCompatibleConfig
     from .ses_config import SesConfig
+    from .sms_http_config import SmsHttpConfig
     from .smtp_config import SmtpConfig
     from .telegram_config import TelegramConfig
     from .twilio_api_key_config import TwilioApiKeyConfig
@@ -17,7 +18,7 @@ if TYPE_CHECKING:
 @dataclass
 class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes InboxConfig, SesCompatibleConfig, SesConfig, SmtpConfig, TelegramConfig, TwilioApiKeyConfig, TwilioAuthTokenConfig
+    Composed type wrapper for classes InboxConfig, SesCompatibleConfig, SesConfig, SmsHttpConfig, SmtpConfig, TelegramConfig, TwilioApiKeyConfig, TwilioAuthTokenConfig
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -28,6 +29,8 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
     ses_compatible_config: Optional[SesCompatibleConfig] = None
     # Composed type representation for type SesConfig
     ses_config: Optional[SesConfig] = None
+    # Composed type representation for type SmsHttpConfig
+    sms_http_config: Optional[SmsHttpConfig] = None
     # Composed type representation for type SmtpConfig
     smtp_config: Optional[SmtpConfig] = None
     # Composed type representation for type TelegramConfig
@@ -64,6 +67,10 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             from .ses_config import SesConfig
 
             result.ses_config = SesConfig()
+        elif mapping_value and mapping_value.casefold() == "smsHttp".casefold():
+            from .sms_http_config import SmsHttpConfig
+
+            result.sms_http_config = SmsHttpConfig()
         elif mapping_value and mapping_value.casefold() == "smtp".casefold():
             from .smtp_config import SmtpConfig
 
@@ -90,6 +97,7 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
         from .inbox_config import InboxConfig
         from .ses_compatible_config import SesCompatibleConfig
         from .ses_config import SesConfig
+        from .sms_http_config import SmsHttpConfig
         from .smtp_config import SmtpConfig
         from .telegram_config import TelegramConfig
         from .twilio_api_key_config import TwilioApiKeyConfig
@@ -101,6 +109,8 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             return self.ses_compatible_config.get_field_deserializers()
         if self.ses_config:
             return self.ses_config.get_field_deserializers()
+        if self.sms_http_config:
+            return self.sms_http_config.get_field_deserializers()
         if self.smtp_config:
             return self.smtp_config.get_field_deserializers()
         if self.telegram_config:
@@ -125,6 +135,8 @@ class IntegrationConfig(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.ses_compatible_config)
         elif self.ses_config is not None:
             writer.write_object_value(None, self.ses_config)
+        elif self.sms_http_config is not None:
+            writer.write_object_value(None, self.sms_http_config)
         elif self.smtp_config is not None:
             writer.write_object_value(None, self.smtp_config)
         elif self.telegram_config is not None:

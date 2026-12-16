@@ -55,7 +55,7 @@ func inboundResource(c Converter, v *integrations.InboundView) externalapi.NilIn
 		})
 	case inbound.GenericSettings:
 		sum = externalapi.NewGenericInboundResourceInboundResourceSum(externalapi.GenericInboundResource{
-			Adapter: externalapi.GenericInboundResourceAdapterGeneric, Reports: c.GenericReportsToResource(s.Reports),
+			Adapter: externalapi.GenericInboundResourceAdapterGeneric, Reports: c.GenericReportsToResource(s.Reports), ReceivesReplies: s.ReceivesReplies,
 			SecretsSet:      secretNames[externalapi.GenericSecret](v.SecretsSet),
 			SecretsRetiring: secretNames[externalapi.GenericSecret](v.SecretsRetiring),
 		})
@@ -98,7 +98,7 @@ func inboundCreateIn(c Inputs, in *externalapi.CreateInboundInput) inbound.Setti
 		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.CreateTwilioInboundInput.AuthToken))}
 	case externalapi.CreateGenericInboundInputCreateInboundInputSum:
 		a := o.CreateGenericInboundInput
-		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports)}
+		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports), ReceivesReplies: a.ReceivesReplies.Or(false)}
 	case externalapi.TelegramInboundInputCreateInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}
@@ -133,7 +133,7 @@ func inboundUpdateIn(c Inputs, in *externalapi.InboundInput) inbound.Settings {
 		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.TwilioInboundInput.AuthToken))}
 	case externalapi.GenericInboundInputInboundInputSum:
 		a := o.GenericInboundInput
-		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports)}
+		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports), ReceivesReplies: a.ReceivesReplies.Or(false)}
 	case externalapi.TelegramInboundInputInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}

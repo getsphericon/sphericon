@@ -484,6 +484,13 @@ func (c *ConverterImpl) AttentionBroadcastSubjectToResource(source needsattentio
 	siteapiSiteAttentionBroadcastSubject.Channel = c.BroadcastChannelToResource(source.Channel)
 	return siteapiSiteAttentionBroadcastSubject
 }
+func (c *ConverterImpl) AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) site.AttentionContentRefusals {
+	var siteapiAttentionContentRefusals site.AttentionContentRefusals
+	siteapiAttentionContentRefusals.Refused = count(source.Refused)
+	siteapiAttentionContentRefusals.Sent = count(source.Sent)
+	siteapiAttentionContentRefusals.Left = count(source.Left)
+	return siteapiAttentionContentRefusals
+}
 func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionIntegrationSubject {
 	var siteapiSiteAttentionIntegrationSubject site.SiteAttentionIntegrationSubject
 	siteapiSiteAttentionIntegrationSubject.Type = attentionIntegrationType(source.Type)
@@ -3163,6 +3170,8 @@ func (c *ConverterImpl) HeldTrackingRefusalToResource(source *ent.EngagementTrac
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.HoldReason {
 	var siteapiHoldReason site.HoldReason
 	switch source {
+	case holdreason.ContentRefused:
+		siteapiHoldReason = site.HoldReasonContentRefused
 	case holdreason.HighBounces:
 		siteapiHoldReason = site.HoldReasonHighBounces
 	case holdreason.NoIntegration:
@@ -3376,6 +3385,8 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		siteapiIntegrationProvider = site.IntegrationProviderInbox
 	case providers.SES:
 		siteapiIntegrationProvider = site.IntegrationProviderSes
+	case providers.SMSHTTP:
+		siteapiIntegrationProvider = site.IntegrationProviderSmsHttp
 	case providers.SMTP:
 		siteapiIntegrationProvider = site.IntegrationProviderSMTP
 	case providers.Telegram:
@@ -4008,6 +4019,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) sit
 		siteapiContactExportOutboundMessage.BouncedAt = nilTimestamp((*source).BouncedAt)
 		siteapiContactExportOutboundMessage.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
 		siteapiContactExportOutboundMessage.UndeliveredCode = site.NewNilStringFromPtr((*source).UndeliveredCode)
+		siteapiContactExportOutboundMessage.ContentRefusedAt = nilTimestamp((*source).ContentRefusedAt)
 		siteapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)
 		siteapiContactExportOutboundMessage.OpenedAt = nilTimestamp((*source).OpenedAt)
 		siteapiContactExportOutboundMessage.ClickedAt = nilTimestamp((*source).ClickedAt)
@@ -5365,6 +5377,9 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 	if source.Figures.Undelivered != nil {
 		siteapiSiteSmsBroadcastFigures.UndeliveredCount = count(*source.Figures.Undelivered)
 	}
+	if source.Figures.ContentRefused != nil {
+		siteapiSiteSmsBroadcastFigures.ContentRefusedCount = count(*source.Figures.ContentRefused)
+	}
 	if source.Figures.DeliveredRate != nil {
 		siteapiSiteSmsBroadcastFigures.DeliveryRate = *source.Figures.DeliveredRate
 	}
@@ -5444,6 +5459,11 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	}
 	siteapiSiteSmsBroadcastResource.IntegrationId = nilEntityID(pInt644)
 	siteapiSiteSmsBroadcastResource.Content = c.SmsBroadcastContentToResource(source.Broadcast)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = source.Broadcast.ContentHeldAt
+	}
+	siteapiSiteSmsBroadcastResource.ContentHeldAt = optTimestamp(pTimeTime6)
 	return siteapiSiteSmsBroadcastResource
 }
 func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) site.SmsConfirmation {
@@ -5477,6 +5497,15 @@ func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) site
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSmsFromKind
+}
+func (c *ConverterImpl) SmsHttpConfigToResource(source integrations.RedactedSMSHTTP) site.SiteSmsHttpConfig {
+	var siteapiSiteSmsHttpConfig site.SiteSmsHttpConfig
+	siteapiSiteSmsHttpConfig.Kind = smsHttpConfigKind(source)
+	siteapiSiteSmsHttpConfig.Endpoint = source.Endpoint
+	siteapiSiteSmsHttpConfig.AccountId = site.SmsHttpAccountId(source.AccountID)
+	siteapiSiteSmsHttpConfig.From = site.SmsHttpSender(source.From)
+	siteapiSiteSmsHttpConfig.Secret = blank()
+	return siteapiSiteSmsHttpConfig
 }
 func (c *ConverterImpl) SmsLengthLimitToResource(source smsrender.Limit) site.SiteSmsLengthLimit {
 	var siteapiSiteSmsLengthLimit site.SiteSmsLengthLimit
@@ -6900,6 +6929,7 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)
 	siteapiSiteAttentionItem.HoldReason = nilHoldReason(c, source.HoldReason)
 	siteapiSiteAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
+	siteapiSiteAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
 	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	siteapiSiteAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
 	siteapiSiteAttentionItem.StatusCode = site.NewNilStringFromPtr(source.StatusCode)

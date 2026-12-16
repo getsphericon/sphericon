@@ -107,6 +107,52 @@ model TelegramConfigInput is TelegramConfigInputOf<KeptSecret>;
 /** A Telegram bot as a create writes it: its token is required */
 model CreateTelegramConfigInput is TelegramConfigInputOf<NewSecret>;
 
+/** Non-empty HTTP Basic account identifier without a colon. */
+@minLength(1)
+@pattern("^[^:]+$")
+scalar SmsHttpAccountId extends string;
+
+/** The configured sender of an SMS over HTTP Integration. */
+@minLength(1)
+scalar SmsHttpSender extends string;
+
+/** SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication. */
+model SmsHttpConfig {
+  kind: "smsHttp";
+
+  /** HTTPS translator endpoint */
+  endpoint: string;
+
+  /** HTTP Basic account identifier */
+  accountId: SmsHttpAccountId;
+
+  /** Configured sender */
+  from: SmsHttpSender;
+}
+
+/** SMS over HTTP credentials */
+model SmsHttpConfigInputOf<Secret extends string> {
+  kind: "smsHttp";
+
+  /** HTTPS translator endpoint without user information or a fragment */
+  endpoint: string;
+
+  /** HTTP Basic account identifier, without a colon */
+  accountId: SmsHttpAccountId;
+
+  /** Configured sender */
+  from: SmsHttpSender;
+
+  /** Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint */
+  secret: Secret;
+}
+
+/** SMS over HTTP credentials as an update writes them */
+model SmsHttpConfigInput is SmsHttpConfigInputOf<KeptSecret>;
+
+/** SMS over HTTP credentials as a create writes them */
+model CreateSmsHttpConfigInput is SmsHttpConfigInputOf<NewSecret>;
+
 /** A Workspace's own Twilio account on the `sms` channel, sending with an API key. Saving it reads the sender with the credentials (a wrong or revoked key is a 400) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` adapter's `authToken` setting (`inbound`), required beside an API key, kept and rotated apart from these credentials */
 model TwilioApiKeyConfigInputOf<Secret extends string> {
   kind: "twilioApiKey";
@@ -178,6 +224,7 @@ union IntegrationConfigInput {
   telegram: TelegramConfigInput,
   twilioApiKey: TwilioApiKeyConfigInput,
   twilioAuthToken: TwilioAuthTokenConfigInput,
+  smsHttp: SmsHttpConfigInput,
 }
 
 /** Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234) */
@@ -190,6 +237,7 @@ union CreateIntegrationConfigInput {
   telegram: CreateTelegramConfigInput,
   twilioApiKey: CreateTwilioApiKeyConfigInput,
   twilioAuthToken: CreateTwilioAuthTokenConfigInput,
+  smsHttp: CreateSmsHttpConfigInput,
 }
 
 /** Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400 */
@@ -273,6 +321,9 @@ enum IntegrationProvider {
 
   /** A Twilio account, on the `sms` channel */
   twilio,
+
+  /** SMS over HTTP, through an HTTPS translator */
+  smsHttp,
 }
 
 /** Where an effective Provider limit comes from */
@@ -437,6 +488,7 @@ union IntegrationConfig {
   telegram: TelegramConfig,
   twilioApiKey: TwilioApiKeyConfig,
   twilioAuthToken: TwilioAuthTokenConfig,
+  smsHttp: SmsHttpConfig,
 }
 
 // --- Inbound adapter (ADR 0254) ---
@@ -601,7 +653,7 @@ model TelegramInboundInput {
   adapter: "telegram";
 }
 
-/** The `generic` Inbound adapter: the one extension point for a provider sphericon does not ship. The sender posts Delivery notices (one, or an array) signed with Standard Webhooks. A bounce reported as `hard` with a status code of a Sender rejection (subject 7 or 6, `x.3.4`, `x.2.3`, `x.1.7`, `x.1.8`, such as `5.7.1`) is read as a Sender rejection and suppresses no one: the code overrides `hard`. A bounce with no code keeps the verdict the sender sent */
+/** The `generic` Inbound adapter: the one extension point for a provider sphericon does not ship. The sender posts Delivery notices (one, or an array) signed with Standard Webhooks. A bounce reported as `hard` with a status code of a Sender rejection (subject 7 or 6, `x.3.4`, `x.2.3`, `x.1.7`, `x.1.8`, such as `5.7.1`) is read as a Sender rejection and suppresses no one: the code overrides `hard`. A bounce with no code keeps the verdict the sender sent. */
 model GenericInboundInputOf<Secret extends string> {
   adapter: "generic";
 
@@ -610,6 +662,9 @@ model GenericInboundInputOf<Secret extends string> {
 
   /** The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty */
   reports: GenericReport[];
+
+  /** Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted. */
+  receivesReplies?: boolean;
 }
 
 /** The `generic` Inbound adapter as an update writes it */
@@ -618,7 +673,7 @@ model GenericInboundInput is GenericInboundInputOf<KeptSecret>;
 /** The `generic` Inbound adapter as a create writes it */
 model CreateGenericInboundInput is GenericInboundInputOf<NewSecret>;
 
-/** The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes */
+/** The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "adapter" })
 union InboundInput {
   ses: SesInboundInput,
@@ -714,6 +769,9 @@ model TwilioInboundResource {
 /** The `generic` Inbound adapter as saved */
 model GenericInboundResource {
   adapter: "generic";
+
+  /** Whether the SMS over HTTP translator forwards Inbound messages. */
+  receivesReplies: boolean;
 
   /** What the sender reports besides bounces, delays and drops */
   reports: GenericReport[];

@@ -46,6 +46,8 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
     clicked_at: Optional[Timestamp] = None
     # When the provider first reported a spam complaint about the message
     complained_at: Optional[Timestamp] = None
+    # When the SMS provider refused the message for its content, at send time or in a final delivery report
+    content_refused_at: Optional[Timestamp] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the provider first reported the message delivered
@@ -137,6 +139,7 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
             "claimedAt": lambda n : setattr(self, 'claimed_at', n.get_datetime_value()),
             "clickedAt": lambda n : setattr(self, 'clicked_at', n.get_object_value(Timestamp)),
             "complainedAt": lambda n : setattr(self, 'complained_at', n.get_object_value(Timestamp)),
+            "contentRefusedAt": lambda n : setattr(self, 'content_refused_at', n.get_object_value(Timestamp)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "deliveredAt": lambda n : setattr(self, 'delivered_at', n.get_object_value(Timestamp)),
             "deliveryState": lambda n : setattr(self, 'delivery_state', n.get_str_value()),
@@ -178,6 +181,7 @@ class ContactExportOutboundMessage(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_datetime_value("claimedAt", self.claimed_at)
         writer.write_object_value("clickedAt", self.clicked_at)
         writer.write_object_value("complainedAt", self.complained_at)
+        writer.write_object_value("contentRefusedAt", self.content_refused_at)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("deliveredAt", self.delivered_at)
         writer.write_str_value("deliveryState", self.delivery_state)

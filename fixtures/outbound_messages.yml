@@ -9665,3 +9665,126 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # {{end}}
+
+- id: 1312000 # fixture: OutboundSmsContentHoldBelowCountFirst
+  kind: broadcast
+  idempotency_key: 'broadcast:1312000'
+  channel: sms
+  destination: '+12025551000'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001312000'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 60}}'
+  sent_at: '{{daysAgo 60}}'
+  tracked: true
+  broadcast_id: 1310000
+  integration_id: 1310000
+  broadcast_recipient_id: 1312000
+  contact_id: 1311000
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{range $i := seq 1 99}}
+- id: '1312{{printf "%03d" $i}}'
+  kind: broadcast
+  idempotency_key: 'broadcast:1312{{printf "%03d" $i}}'
+  channel: sms
+  destination: '+12025551{{printf "%03d" $i}}'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001312{{printf "%03d" $i}}'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 60}}'
+  sent_at: '{{daysAgo 60}}'
+  tracked: true
+  broadcast_id: 1310000
+  integration_id: 1310000
+  broadcast_recipient_id: '1312{{printf "%03d" $i}}'
+  contact_id: '1311{{printf "%03d" $i}}'
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{end}}
+
+- id: 1313000 # fixture: OutboundSmsContentHoldExactShareFirst
+  kind: broadcast
+  idempotency_key: 'broadcast:1313000'
+  channel: sms
+  destination: '+12025551000'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001313000'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 60}}'
+  sent_at: '{{daysAgo 60}}'
+  tracked: true
+  broadcast_id: 1310001
+  integration_id: 1310000
+  broadcast_recipient_id: 1313000
+  contact_id: 1311000
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{range $i := seq 1 199}}
+- id: '1313{{printf "%03d" $i}}'
+  kind: broadcast
+  idempotency_key: 'broadcast:1313{{printf "%03d" $i}}'
+  channel: sms
+  destination: '+12025551{{printf "%03d" $i}}'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001313{{printf "%03d" $i}}'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 60}}'
+  sent_at: '{{daysAgo 60}}'
+  tracked: true
+  broadcast_id: 1310001
+  integration_id: 1310000
+  broadcast_recipient_id: '1313{{printf "%03d" $i}}'
+  contact_id: '1311{{printf "%03d" $i}}'
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{end}}
+
+- id: 1314000 # fixture: OutboundSmsContentHoldBelowShareFirst
+  kind: broadcast
+  idempotency_key: 'broadcast:1314000'
+  channel: sms
+  destination: '+12025551000'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001314000'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 60}}'
+  sent_at: '{{daysAgo 60}}'
+  tracked: true
+  broadcast_id: 1310002
+  integration_id: 1310000
+  broadcast_recipient_id: 1314000
+  contact_id: 1311000
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{range $i := seq 1 200}}
+- id: '1314{{printf "%03d" $i}}'
+  kind: broadcast
+  idempotency_key: 'broadcast:1314{{printf "%03d" $i}}'
+  channel: sms
+  destination: '+12025551{{printf "%03d" $i}}'
+  sending_source: broadcasts
+  delivery_state: sent
+  provider_message_id: 'SM00000000000000000000000001314{{printf "%03d" $i}}'
+  window_zones: one_zone
+  claimed_at: '{{daysAgo 60}}'
+  sent_at: '{{daysAgo 60}}'
+  tracked: true
+  broadcast_id: 1310002
+  integration_id: 1310000
+  broadcast_recipient_id: '1314{{printf "%03d" $i}}'
+  contact_id: '1311{{printf "%03d" $i}}'
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{end}}

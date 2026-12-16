@@ -134,6 +134,14 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         return this.backingStore.get("complainedAt");
     }
     /**
+     * Gets the contentRefusedAt property value. When the SMS provider refused the message for its content, at send time or in a final delivery report
+     * @return a {@link Timestamp}
+     */
+    @jakarta.annotation.Nullable
+    public Timestamp getContentRefusedAt() {
+        return this.backingStore.get("contentRefusedAt");
+    }
+    /**
      * Gets the createdAt property value. Creation timestamp
      * @return a {@link OffsetDateTime}
      */
@@ -187,7 +195,7 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(30);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(31);
         deserializerMap.put("automationId", (n) -> { this.setAutomationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("automationStepId", (n) -> { this.setAutomationStepId(n.getObjectValue(StepId::createFromDiscriminatorValue)); });
         deserializerMap.put("bouncedAt", (n) -> { this.setBouncedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
@@ -197,6 +205,7 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         deserializerMap.put("claimedAt", (n) -> { this.setClaimedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("clickedAt", (n) -> { this.setClickedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("complainedAt", (n) -> { this.setComplainedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("contentRefusedAt", (n) -> { this.setContentRefusedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("deliveredAt", (n) -> { this.setDeliveredAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("deliveryState", (n) -> { this.setDeliveryState(n.getStringValue()); });
@@ -355,6 +364,7 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
         writer.writeOffsetDateTimeValue("claimedAt", this.getClaimedAt());
         writer.writeObjectValue("clickedAt", this.getClickedAt());
         writer.writeObjectValue("complainedAt", this.getComplainedAt());
+        writer.writeObjectValue("contentRefusedAt", this.getContentRefusedAt());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeObjectValue("deliveredAt", this.getDeliveredAt());
         writer.writeStringValue("deliveryState", this.getDeliveryState());
@@ -455,6 +465,13 @@ public class ContactExportOutboundMessage implements AdditionalDataHolder, Backe
      */
     public void setComplainedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("complainedAt", value);
+    }
+    /**
+     * Sets the contentRefusedAt property value. When the SMS provider refused the message for its content, at send time or in a final delivery report
+     * @param value Value to set for the contentRefusedAt property.
+     */
+    public void setContentRefusedAt(@jakarta.annotation.Nullable final Timestamp value) {
+        this.backingStore.set("contentRefusedAt", value);
     }
     /**
      * Sets the createdAt property value. Creation timestamp

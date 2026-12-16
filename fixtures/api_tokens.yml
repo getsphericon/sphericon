@@ -2857,3 +2857,14 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+
+# The SMS content Hold scenario's scoped client that reads an SMS Hold and cancels its Broadcast.
+- id: 949213 # key: [1310000, "", 0, "", ["broadcasts:read", "broadcasts:write"]]
+  name: 'scoped broadcasts:read,broadcasts:write'
+  prefix: sc0000949213
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949213"}}'
+  scopes: '["broadcasts:read","broadcasts:write"]'
+  workspace_id: 1310000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

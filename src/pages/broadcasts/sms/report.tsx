@@ -36,6 +36,8 @@ function SmsBroadcastReport() {
       channel={broadcast.content.channel}
       stats={broadcast.stats}
       figures={useSmsFigures(broadcast.stats)}
+      contentRefusals={broadcast.stats.contentRefusedCount}
+      contentHeldAt={broadcast.contentHeldAt}
       tabs={[]}
       details={null}
       preview={

@@ -211,6 +211,13 @@ func (Broadcast) Fields() []ent.Field {
 		field.Int64("bounces_accepted_by").
 			Optional().
 			Nillable(),
+		// The SMS content Hold time survives Continue and Cancel (ADR 0290).
+		field.Time("content_held_at").
+			Annotations(Latch()).
+			Optional().
+			Nillable(),
+		// The audit entry for Continue records the Member. The latch prevents another content Hold.
+		field.Time("content_accepted_at").Annotations(Latch()).Optional().Nillable(),
 		// When the last paced recipient job is scheduled (ADR 0023): the planner spreads
 		// recipient jobs at one over the Integration's effective rate, and the ETA is
 		// derived from this and the recipients still pending. Nil when the plan was not

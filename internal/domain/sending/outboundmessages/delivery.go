@@ -72,14 +72,29 @@ func (m *Module) FindSMSMessage(ctx context.Context, s *ent.Scoped, integrationI
 	if providerMessageID == "" {
 		return nil, nil
 	}
-	return newestMessage(ctx, s.OutboundMessage().Query().
-		Where(
-			outboundmessage.ChannelEQ(channels.SMS),
-			outboundmessage.IntegrationID(integrationID),
-			outboundmessage.ProviderMessageID(providerMessageID),
-		).
-		ForUpdate(),
-		"find sms message")
+	return newestMessage(ctx, smsMessages(s, integrationID, providerMessageID).ForUpdate(), "find sms message")
+}
+
+// FindSMSMessageDestination reads the Destination of the matched Outbound message before the
+// Ingest transaction takes its destination locks. Reports can omit the Destination.
+func (m *Module) FindSMSMessageDestination(ctx context.Context, s *ent.Scoped, integrationID int64, providerMessageID string) (string, error) {
+	if providerMessageID == "" {
+		return "", nil
+	}
+	destinations, err := smsMessages(s, integrationID, providerMessageID).
+		Order(outboundmessage.ByID(sql.OrderDesc())).Limit(1).Select(outboundmessage.FieldDestination).Strings(ctx)
+	if err != nil {
+		return "", fmt.Errorf("find sms message destination: %w", err)
+	}
+	if len(destinations) == 0 {
+		return "", nil
+	}
+	return destinations[0], nil
+}
+
+func smsMessages(s *ent.Scoped, integrationID int64, providerMessageID string) *ent.OutboundMessageQuery {
+	return s.OutboundMessage().Query().Where(outboundmessage.ChannelEQ(channels.SMS),
+		outboundmessage.IntegrationID(integrationID), outboundmessage.ProviderMessageID(providerMessageID))
 }
 
 // newestMessage is the newest Outbound message q matches, nil for none: a provider that reuses
@@ -148,6 +163,9 @@ func (m *Module) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in Sta
 			u.SetDeliveredAt(at)
 		} else {
 			u.SetUndeliveredAt(at).SetNillableUndeliveredCode(lo.EmptyableToPtr(code))
+			if in.ContentRefused {
+				u.Where(outboundmessage.ContentRefusedAtIsNil()).SetContentRefusedAt(at)
+			}
 		}
 		n, err := u.Save(ctx)
 		return n == 1, err
@@ -159,11 +177,12 @@ func (m *Module) StampFinal(ctx context.Context, s *ent.Scoped, id int64, in Sta
 
 // StampFinalInput is a message's final delivery report: its Result (delivered or undelivered),
 // the provider's error Code of an undelivered one, "" when it gave none, and the moment At it was
-// received.
+// received. ContentRefused records the provider's normalized verdict on an undelivered SMS.
 type StampFinalInput struct {
-	Result DeliveryResult
-	Code   string
-	At     time.Time
+	Result         DeliveryResult
+	Code           string
+	At             time.Time
+	ContentRefused bool
 }
 
 // DeliveryResult is one of the stamps of a message's delivery result.

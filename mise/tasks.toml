@@ -700,6 +700,8 @@ run = [
   # The external server is built from the contract without the headers only the server writes (sdks/ogen-server.jq).
   "mkdir -p tmp/ogen && jq -f sdks/ogen-server.jq openapi/external.openapi.json > tmp/ogen/external.openapi.json",
   "for api in site external collect staff staffee service; do spec=openapi/$api.openapi.json; [ $api = external ] && spec=tmp/ogen/external.openapi.json; heavy -- go tool ogen --config ogen.yml --target gen/$api --package ${api}api --clean $spec || exit 1; done",
+  "jq -f sdks/ogen-sms-translator.jq openapi/external.openapi.json > tmp/ogen/sms-translator.openapi.json",
+  "heavy -- go tool ogen --config ogen.sms-translator.yml --target internal/infra/messaging/smstranslator --package smstranslator --clean tmp/ogen/sms-translator.openapi.json",
   "heavy -- go tool ogen --config ogen.telemetry.yml --target gen/telemetry --package telemetryapi --clean openapi/telemetry.openapi.json",
 ]
 

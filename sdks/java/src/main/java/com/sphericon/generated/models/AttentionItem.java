@@ -77,6 +77,14 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         return this.backingStore.get("bounces");
     }
     /**
+     * Gets the contentRefusals property value. The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
+     * @return a {@link AttentionContentRefusals}
+     */
+    @jakarta.annotation.Nullable
+    public AttentionContentRefusals getContentRefusals() {
+        return this.backingStore.get("contentRefusals");
+    }
+    /**
      * Gets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
      * @return a {@link Integer}
      */
@@ -90,10 +98,12 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
         deserializerMap.put("abuse", (n) -> { this.setAbuse(n.getObjectValue(AbuseWarning::createFromDiscriminatorValue)); });
         deserializerMap.put("bounces", (n) -> { this.setBounces(n.getObjectValue(AttentionBounces::createFromDiscriminatorValue)); });
+        deserializerMap.put("contentRefusals", (n) -> { this.setContentRefusals(n.getObjectValue(AttentionContentRefusals::createFromDiscriminatorValue)); });
         deserializerMap.put("count", (n) -> { this.setCount(n.getIntegerValue()); });
+        deserializerMap.put("holdReason", (n) -> { this.setHoldReason(n.getEnumValue(HoldReason::forValue)); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(AttentionKind::forValue)); });
         deserializerMap.put("mailboxProvider", (n) -> { this.setMailboxProvider(n.getEnumValue(MailboxProvider::forValue)); });
         deserializerMap.put("object", (n) -> { this.setObject(n.getObjectValue(AttentionObject::createFromDiscriminatorValue)); });
@@ -101,6 +111,14 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         deserializerMap.put("since", (n) -> { this.setSince(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("statusCode", (n) -> { this.setStatusCode(n.getObjectValue(AttentionItemStatusCode::createFromDiscriminatorValue)); });
         return deserializerMap;
+    }
+    /**
+     * Gets the holdReason property value. The reason a broadcast is held or an automation cannot send.
+     * @return a {@link HoldReason}
+     */
+    @jakarta.annotation.Nullable
+    public HoldReason getHoldReason() {
+        return this.backingStore.get("holdReason");
     }
     /**
      * Gets the kind property value. What a Needs attention item is about
@@ -158,7 +176,9 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         Objects.requireNonNull(writer);
         writer.writeObjectValue("abuse", this.getAbuse());
         writer.writeObjectValue("bounces", this.getBounces());
+        writer.writeObjectValue("contentRefusals", this.getContentRefusals());
         writer.writeIntegerValue("count", this.getCount());
+        writer.writeEnumValue("holdReason", this.getHoldReason());
         writer.writeEnumValue("kind", this.getKind());
         writer.writeEnumValue("mailboxProvider", this.getMailboxProvider());
         writer.writeObjectValue("object", this.getObject());
@@ -197,11 +217,25 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         this.backingStore.set("bounces", value);
     }
     /**
+     * Sets the contentRefusals property value. The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
+     * @param value Value to set for the contentRefusals property.
+     */
+    public void setContentRefusals(@jakarta.annotation.Nullable final AttentionContentRefusals value) {
+        this.backingStore.set("contentRefusals", value);
+    }
+    /**
      * Sets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
      * @param value Value to set for the count property.
      */
     public void setCount(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("count", value);
+    }
+    /**
+     * Sets the holdReason property value. The reason a broadcast is held or an automation cannot send.
+     * @param value Value to set for the holdReason property.
+     */
+    public void setHoldReason(@jakarta.annotation.Nullable final HoldReason value) {
+        this.backingStore.set("holdReason", value);
     }
     /**
      * Sets the kind property value. What a Needs attention item is about

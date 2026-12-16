@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SesCompatibleConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TwilioApiKeyConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TwilioAuthTokenConfigInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SesCompatibleConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmsHttpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TwilioApiKeyConfigInput"/>, <see cref="global::Sphericon.Generated.Models.TwilioAuthTokenConfigInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class IntegrationConfigInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -62,6 +62,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SesConfigInput>("SesConfigInput"); }
             set { BackingStore?.Set("SesConfigInput", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmsHttpConfigInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SmsHttpConfigInput? SmsHttpConfigInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmsHttpConfigInput?>("SmsHttpConfigInput"); }
+            set { BackingStore?.Set("SmsHttpConfigInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SmsHttpConfigInput SmsHttpConfigInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SmsHttpConfigInput>("SmsHttpConfigInput"); }
+            set { BackingStore?.Set("SmsHttpConfigInput", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/></summary>
@@ -157,6 +173,10 @@ namespace Sphericon.Generated.Models
             {
                 result.SesConfigInput = new global::Sphericon.Generated.Models.SesConfigInput();
             }
+            else if("smsHttp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.SmsHttpConfigInput = new global::Sphericon.Generated.Models.SmsHttpConfigInput();
+            }
             else if("smtp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.SmtpConfigInput = new global::Sphericon.Generated.Models.SmtpConfigInput();
@@ -192,6 +212,10 @@ namespace Sphericon.Generated.Models
             else if(SesConfigInput != null)
             {
                 return SesConfigInput.GetFieldDeserializers();
+            }
+            else if(SmsHttpConfigInput != null)
+            {
+                return SmsHttpConfigInput.GetFieldDeserializers();
             }
             else if(SmtpConfigInput != null)
             {
@@ -229,6 +253,10 @@ namespace Sphericon.Generated.Models
             else if(SesConfigInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.SesConfigInput>(null, SesConfigInput);
+            }
+            else if(SmsHttpConfigInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.SmsHttpConfigInput>(null, SmsHttpConfigInput);
             }
             else if(SmtpConfigInput != null)
             {

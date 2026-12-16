@@ -431,10 +431,12 @@ var refusals = map[int]messaging.SMSRefusal{
 	30006: messaging.SMSRefusalDeadNumber,
 
 	// Ambiguous, named so the table says so (in a delivery report). 30003: the handset is
-	// unreachable (off, out of coverage). 30007: a carrier filter. 30008: an unknown error.
+	// unreachable (off, out of coverage). 30008: an unknown error.
 	30003: messaging.SMSRefusalAmbiguous,
-	30007: messaging.SMSRefusalAmbiguous,
 	30008: messaging.SMSRefusalAmbiguous,
+
+	// The carrier refused the text for its content.
+	30007: messaging.SMSRefusalContent,
 }
 
 // Classify is whom Twilio's answer of HTTP status and error code concerns, for a message sent from

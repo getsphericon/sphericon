@@ -4347,6 +4347,30 @@ const (
 	BroadcastRecipientRazedID = 902200
 	// BroadcastRecipientSentID is from fixtures/broadcast_recipients.
 	BroadcastRecipientSentID = 1000
+	// BroadcastRecipientSmsContentHoldBelowCountImmediateID is from fixtures/broadcast_recipients.
+	BroadcastRecipientSmsContentHoldBelowCountImmediateID = 1312100
+	// BroadcastRecipientSmsContentHoldBelowCountLastID is from fixtures/broadcast_recipients.
+	BroadcastRecipientSmsContentHoldBelowCountLastID = 1312102
+	// BroadcastRecipientSmsContentHoldBelowCountWaitingID is from fixtures/broadcast_recipients.
+	BroadcastRecipientSmsContentHoldBelowCountWaitingID = 1312101
+	// BroadcastRecipientSmsContentHoldBelowShareImmediateID is from fixtures/broadcast_recipients.
+	BroadcastRecipientSmsContentHoldBelowShareImmediateID = 1314201
+	// BroadcastRecipientSmsContentHoldBelowShareLastID is from fixtures/broadcast_recipients.
+	BroadcastRecipientSmsContentHoldBelowShareLastID = 1314203
+	// BroadcastRecipientSmsContentHoldBelowShareWaitingID is from fixtures/broadcast_recipients.
+	BroadcastRecipientSmsContentHoldBelowShareWaitingID = 1314202
+	// BroadcastRecipientSmsContentHoldExactShareImmediateID is from fixtures/broadcast_recipients.
+	BroadcastRecipientSmsContentHoldExactShareImmediateID = 1313200
+	// BroadcastRecipientSmsContentHoldExactShareLastID is from fixtures/broadcast_recipients.
+	BroadcastRecipientSmsContentHoldExactShareLastID = 1313202
+	// BroadcastRecipientSmsContentHoldExactShareWaitingID is from fixtures/broadcast_recipients.
+	BroadcastRecipientSmsContentHoldExactShareWaitingID = 1313201
+	// BroadcastRecipientTranslatorImmediateID is from fixtures/broadcast_recipients.
+	BroadcastRecipientTranslatorImmediateID = 1315100
+	// BroadcastRecipientTranslatorLastID is from fixtures/broadcast_recipients.
+	BroadcastRecipientTranslatorLastID = 1315112
+	// BroadcastRecipientTranslatorWaitingID is from fixtures/broadcast_recipients.
+	BroadcastRecipientTranslatorWaitingID = 1315111
 	// BroadcastRecipientUnengagedFirstID is from fixtures/broadcast_recipients.
 	BroadcastRecipientUnengagedFirstID = 1005
 	// BroadcastRecipientUnengagedSecondID is from fixtures/broadcast_recipients.
@@ -4483,6 +4507,18 @@ const (
 	BroadcastSmsBlankDraftID = 7341
 	// BroadcastSmsBlankDraftName is from fixtures/broadcasts.
 	BroadcastSmsBlankDraftName = "Flash sale (not written yet)"
+	// BroadcastSmsContentHoldBelowCountID is from fixtures/broadcasts.
+	BroadcastSmsContentHoldBelowCountID = 1310000
+	// BroadcastSmsContentHoldBelowCountName is from fixtures/broadcasts.
+	BroadcastSmsContentHoldBelowCountName = "SMS content BelowCount"
+	// BroadcastSmsContentHoldBelowShareID is from fixtures/broadcasts.
+	BroadcastSmsContentHoldBelowShareID = 1310002
+	// BroadcastSmsContentHoldBelowShareName is from fixtures/broadcasts.
+	BroadcastSmsContentHoldBelowShareName = "SMS content BelowShare"
+	// BroadcastSmsContentHoldExactShareID is from fixtures/broadcasts.
+	BroadcastSmsContentHoldExactShareID = 1310001
+	// BroadcastSmsContentHoldExactShareName is from fixtures/broadcasts.
+	BroadcastSmsContentHoldExactShareName = "SMS content ExactShare"
 	// BroadcastSmsDraftID is from fixtures/broadcasts.
 	BroadcastSmsDraftID = 7340
 	// BroadcastSmsDraftName is from fixtures/broadcasts.
@@ -4651,6 +4687,10 @@ const (
 	BroadcastTrackChannelsTelegramRichID = 1020003
 	// BroadcastTrackChannelsTelegramRichName is from fixtures/broadcasts.
 	BroadcastTrackChannelsTelegramRichName = "Track channels TelegramRich"
+	// BroadcastTranslatorContentID is from fixtures/broadcasts.
+	BroadcastTranslatorContentID = 1315000
+	// BroadcastTranslatorContentName is from fixtures/broadcasts.
+	BroadcastTranslatorContentName = "SMS translator content"
 	// BroadcastUmbrellaTestSendsID is from fixtures/broadcasts.
 	BroadcastUmbrellaTestSendsID = 7345
 	// BroadcastUmbrellaTestSendsName is from fixtures/broadcasts.
@@ -6933,6 +6973,18 @@ const (
 	ContactShopfrontAliceEmail = "alice@example.com"
 	// ContactShopfrontAliceID is from fixtures/contacts.
 	ContactShopfrontAliceID = 975060
+	// ContactSmsContentHoldAdaID is from fixtures/contacts.
+	ContactSmsContentHoldAdaID = 1311300
+	// ContactSmsContentHoldAdaPhone is from fixtures/contacts.
+	ContactSmsContentHoldAdaPhone = "+12025551300"
+	// ContactSmsContentHoldBeaID is from fixtures/contacts.
+	ContactSmsContentHoldBeaID = 1311301
+	// ContactSmsContentHoldBeaPhone is from fixtures/contacts.
+	ContactSmsContentHoldBeaPhone = "+12025551301"
+	// ContactSmsContentHoldCydID is from fixtures/contacts.
+	ContactSmsContentHoldCydID = 1311302
+	// ContactSmsContentHoldCydPhone is from fixtures/contacts.
+	ContactSmsContentHoldCydPhone = "+12025551302"
 	// ContactSmsReceivedTexterID is from fixtures/contacts.
 	ContactSmsReceivedTexterID = 1080120
 	// ContactSmsReceivedTexterPhone is from fixtures/contacts.
@@ -7103,6 +7155,14 @@ const (
 	ContactTrackConsentTomEmail = "tom@trackconsent.example"
 	// ContactTrackConsentTomID is from fixtures/contacts.
 	ContactTrackConsentTomID = 1020001
+	// ContactTranslatorImmediateID is from fixtures/contacts.
+	ContactTranslatorImmediateID = 1315100
+	// ContactTranslatorImmediatePhone is from fixtures/contacts.
+	ContactTranslatorImmediatePhone = "+12025557100"
+	// ContactTranslatorUndeliveredID is from fixtures/contacts.
+	ContactTranslatorUndeliveredID = 1315101
+	// ContactTranslatorUndeliveredPhone is from fixtures/contacts.
+	ContactTranslatorUndeliveredPhone = "+12025557101"
 	// ContactUnsubscribedEverythingEmail is from fixtures/contacts.
 	ContactUnsubscribedEverythingEmail = "scarlett.sql@codebasics.dev"
 	// ContactUnsubscribedEverythingID is from fixtures/contacts.
@@ -11625,6 +11685,14 @@ const (
 	IntegrationSilencedStoppedName = "IntegrationSilencedStopped"
 	// IntegrationSilencedStoppedProvider is from fixtures/integrations.
 	IntegrationSilencedStoppedProvider = "smtp"
+	// IntegrationSmsContentHoldID is from fixtures/integrations.
+	IntegrationSmsContentHoldID = 1310000
+	// IntegrationSmsContentHoldIngestKey is from fixtures/integrations.
+	IntegrationSmsContentHoldIngestKey = "omik_test_integrationsmscontenthold"
+	// IntegrationSmsContentHoldName is from fixtures/integrations.
+	IntegrationSmsContentHoldName = "SMS content Hold Twilio"
+	// IntegrationSmsContentHoldProvider is from fixtures/integrations.
+	IntegrationSmsContentHoldProvider = "twilio"
 	// IntegrationSqConfirmerEmailID is from fixtures/integrations.
 	IntegrationSqConfirmerEmailID = 974030
 	// IntegrationSqConfirmerEmailIngestKey is from fixtures/integrations.
@@ -11753,6 +11821,22 @@ const (
 	IntegrationTrackErasureBotName = "Track erasure bot"
 	// IntegrationTrackErasureBotProvider is from fixtures/integrations.
 	IntegrationTrackErasureBotProvider = "telegram"
+	// IntegrationTranslatorOtherID is from fixtures/integrations.
+	IntegrationTranslatorOtherID = 1315001
+	// IntegrationTranslatorOtherIngestKey is from fixtures/integrations.
+	IntegrationTranslatorOtherIngestKey = "omik_test_integrationtranslatorother"
+	// IntegrationTranslatorOtherName is from fixtures/integrations.
+	IntegrationTranslatorOtherName = "Other SMS translator"
+	// IntegrationTranslatorOtherProvider is from fixtures/integrations.
+	IntegrationTranslatorOtherProvider = "smsHttp"
+	// IntegrationTranslatorSMSID is from fixtures/integrations.
+	IntegrationTranslatorSMSID = 1315000
+	// IntegrationTranslatorSMSIngestKey is from fixtures/integrations.
+	IntegrationTranslatorSMSIngestKey = "omik_test_integrationtranslatorsms"
+	// IntegrationTranslatorSMSName is from fixtures/integrations.
+	IntegrationTranslatorSMSName = "SMS translator"
+	// IntegrationTranslatorSMSProvider is from fixtures/integrations.
+	IntegrationTranslatorSMSProvider = "smsHttp"
 	// IntegrationUmbrellaDefaultID is from fixtures/integrations.
 	IntegrationUmbrellaDefaultID = 910
 	// IntegrationUmbrellaDefaultIngestKey is from fixtures/integrations.
@@ -13535,6 +13619,18 @@ const (
 	OutboundReachbackClickDestination = "click@reachback.test"
 	// OutboundReachbackClickID is from fixtures/outbound_messages.
 	OutboundReachbackClickID = 1010004
+	// OutboundSmsContentHoldBelowCountFirstDestination is from fixtures/outbound_messages.
+	OutboundSmsContentHoldBelowCountFirstDestination = "+12025551000"
+	// OutboundSmsContentHoldBelowCountFirstID is from fixtures/outbound_messages.
+	OutboundSmsContentHoldBelowCountFirstID = 1312000
+	// OutboundSmsContentHoldBelowShareFirstDestination is from fixtures/outbound_messages.
+	OutboundSmsContentHoldBelowShareFirstDestination = "+12025551000"
+	// OutboundSmsContentHoldBelowShareFirstID is from fixtures/outbound_messages.
+	OutboundSmsContentHoldBelowShareFirstID = 1314000
+	// OutboundSmsContentHoldExactShareFirstDestination is from fixtures/outbound_messages.
+	OutboundSmsContentHoldExactShareFirstDestination = "+12025551000"
+	// OutboundSmsContentHoldExactShareFirstID is from fixtures/outbound_messages.
+	OutboundSmsContentHoldExactShareFirstID = 1313000
 	// OutboundSoukClickDestination is from fixtures/outbound_messages.
 	OutboundSoukClickDestination = "buyer@souk.test"
 	// OutboundSoukClickID is from fixtures/outbound_messages.
@@ -15939,6 +16035,20 @@ const (
 	SkippedEntryWelcomeEmmaID = 2
 	// SkippedEntryWelcomeLiamID is from fixtures/automation_skipped_entries.
 	SkippedEntryWelcomeLiamID = 1
+	// SmsContentHoldCollectKey is from fixtures/workspaces.
+	SmsContentHoldCollectKey = "omck_test_smscontenthold_collect_key"
+	// SmsContentHoldID is from fixtures/workspaces.
+	SmsContentHoldID = 1310000
+	// SmsContentHoldName is from fixtures/workspaces.
+	SmsContentHoldName = "SMS content Hold"
+	// SmsContentHoldOwnerLenaEmail is from fixtures/users.
+	SmsContentHoldOwnerLenaEmail = "lena@smscontenthold.test"
+	// SmsContentHoldOwnerLenaID is from fixtures/users.
+	SmsContentHoldOwnerLenaID = 1310000
+	// SmsContentHoldOwnerLenaName is from fixtures/users.
+	SmsContentHoldOwnerLenaName = "Lena"
+	// SmsContentHoldOwnerLenaPassword is from fixtures/users.
+	SmsContentHoldOwnerLenaPassword = "password"
 	// SmugglerCollectKey is from fixtures/workspaces.
 	SmugglerCollectKey = "omck_test_smuggler_collect_key"
 	// SmugglerID is from fixtures/workspaces.
@@ -17485,6 +17595,12 @@ const (
 	TrailOwnerTessPassword = "password"
 	// TrailTessMembershipID is from fixtures/memberships.
 	TrailTessMembershipID = 975010
+	// TranslatorCollectKey is from fixtures/workspaces.
+	TranslatorCollectKey = "omck_test_translator_collect_key"
+	// TranslatorID is from fixtures/workspaces.
+	TranslatorID = 1315000
+	// TranslatorName is from fixtures/workspaces.
+	TranslatorName = "Translator"
 	// TypedTraitsCollectKey is from fixtures/workspaces.
 	TypedTraitsCollectKey = "omck_test_typedtraits_collect_key"
 	// TypedTraitsID is from fixtures/workspaces.

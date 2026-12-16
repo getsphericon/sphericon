@@ -168,6 +168,18 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
     }
 
     /**
+     * Gets the contentRefusedAt property value. When the SMS provider refused the message for its content, at send time or in a final delivery report
+     * @return Timestamp|null
+    */
+    public function getContentRefusedAt(): ?Timestamp {
+        $val = $this->getBackingStore()->get('contentRefusedAt');
+        if (is_null($val) || $val instanceof Timestamp) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'contentRefusedAt'");
+    }
+
+    /**
      * Gets the createdAt property value. Creation timestamp
      * @return DateTime|null
     */
@@ -255,6 +267,7 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
             'claimedAt' => fn(ParseNode $n) => $o->setClaimedAt($n->getDateTimeValue()),
             'clickedAt' => fn(ParseNode $n) => $o->setClickedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'complainedAt' => fn(ParseNode $n) => $o->setComplainedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'contentRefusedAt' => fn(ParseNode $n) => $o->setContentRefusedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'deliveredAt' => fn(ParseNode $n) => $o->setDeliveredAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'deliveryState' => fn(ParseNode $n) => $o->setDeliveryState($n->getStringValue()),
@@ -473,6 +486,7 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
         $writer->writeDateTimeValue('claimedAt', $this->getClaimedAt());
         $writer->writeObjectValue('clickedAt', $this->getClickedAt());
         $writer->writeObjectValue('complainedAt', $this->getComplainedAt());
+        $writer->writeObjectValue('contentRefusedAt', $this->getContentRefusedAt());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeObjectValue('deliveredAt', $this->getDeliveredAt());
         $writer->writeStringValue('deliveryState', $this->getDeliveryState());
@@ -583,6 +597,14 @@ class ContactExportOutboundMessage implements AdditionalDataHolder, BackedModel,
     */
     public function setComplainedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('complainedAt', $value);
+    }
+
+    /**
+     * Sets the contentRefusedAt property value. When the SMS provider refused the message for its content, at send time or in a final delivery report
+     * @param Timestamp|null $value Value to set for the contentRefusedAt property.
+    */
+    public function setContentRefusedAt(?Timestamp $value): void {
+        $this->getBackingStore()->set('contentRefusedAt', $value);
     }
 
     /**

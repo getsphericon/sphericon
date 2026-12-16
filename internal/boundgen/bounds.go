@@ -48,6 +48,18 @@ var Bounds = []Bound{
 		Spec: site, Schema: "ElementPropertyLeafInput", Property: "key", Owners: []string{conditionOwner},
 	},
 	{
+		Name: "SmsHttpAccountId", Doc: "is the nonempty colon-free account id of an SMS translator.",
+		Spec: site, Schema: "SmsHttpAccountId", Owners: []string{"internal/infra/messaging/smshttp"},
+	},
+	{
+		Name: "SmsHttpSender", Doc: "is the nonempty configured sender of an SMS translator.",
+		Spec: site, Schema: "SmsHttpSender", Owners: []string{"internal/infra/messaging/smshttp"},
+	},
+	{
+		Name: "SmsTranslatorProviderId", Doc: "bounds identifiers reported by an SMS translator.",
+		Spec: external, Schema: "SmsTranslatorProviderId", Owners: []string{"internal/infra/messaging/smshttp", "internal/domain/sending/inbound"},
+	},
+	{
 		Name: "Name", Doc: "is what a person calls a named row (a Tag, a Segment, a Template, ...), trimmed.",
 		Spec: site, Schema: "Name", Owners: []string{"internal/kernel/validation"},
 	},

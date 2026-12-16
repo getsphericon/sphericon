@@ -292,6 +292,9 @@ var (
 	ErrorsIntegrationProviderLimitRequired                = ID{key: "errors.integration_provider_limit_required"}
 	ErrorsIntegrationRevisionChanged                      = ID{key: "errors.integration_revision_changed"}
 	ErrorsIntegrationSecretRequired                       = ID{key: "errors.integration_secret_required"}
+	ErrorsIntegrationSmsHttpAccount                       = ID{key: "errors.integration_sms_http_account"}
+	ErrorsIntegrationSmsHttpEndpoint                      = ID{key: "errors.integration_sms_http_endpoint"}
+	ErrorsIntegrationSmsHttpSecretRequired                = ID{key: "errors.integration_sms_http_secret_required"}
 	ErrorsIntegrationTelegramOtherBot                     = ID{key: "errors.integration_telegram_other_bot"}
 	ErrorsIntegrationTelegramRefused                      = ID{key: "errors.integration_telegram_refused"}
 	ErrorsIntegrationTelegramTokenFormat                  = ID{key: "errors.integration_telegram_token_format"}
@@ -471,6 +474,7 @@ var (
 	ErrorsSignupItemsStale                                = ID{key: "errors.signup_items_stale"}
 	ErrorsSignupSurveyNotDue                              = ID{key: "errors.signup_survey_not_due"}
 	ErrorsSignupSurveyResponseNotFound                    = ID{key: "errors.signup_survey_response_not_found"}
+	ErrorsSmsUnsubscribeRequired                          = ID{key: "errors.sms_unsubscribe_required"}
 	ErrorsStaffCredentialsChanged                         = ID{key: "errors.staff_credentials_changed"}
 	ErrorsStaffEmailTaken                                 = ID{key: "errors.staff_email_taken"}
 	ErrorsStaffInvitationInvalid                          = ID{key: "errors.staff_invitation_invalid"}

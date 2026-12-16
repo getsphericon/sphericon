@@ -9,4 +9,5 @@ class HoldReason(str, Enum):
     Provider_stopped = "provider_stopped",
     Provider_refused = "provider_refused",
     High_bounces = "high_bounces",
+    Content_refused = "content_refused",
 

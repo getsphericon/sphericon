@@ -24,7 +24,8 @@ var LateNoticeDelays = []time.Duration{5 * time.Second, 30 * time.Second, 2 * ti
 
 // LateNoticeArgs is a Delivery notice read again later, because it matched no message when it came.
 // The notice keeps what finds and settles the message (its provider id, kind, status and error
-// code) and drops where it went: a job row is not erased with a Contact, so it holds no number.
+// code, and normalized SMS refusal) and drops where it went: a job row is not erased with a
+// Contact, so it holds no number or provider explanation.
 type LateNoticeArgs struct {
 	jobkind.Workspace
 

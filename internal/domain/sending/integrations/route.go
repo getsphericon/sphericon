@@ -45,7 +45,16 @@ func (r *Routes) HasOn(ctx context.Context, s *ent.Scoped, channel channels.Chan
 // messaging.ErrNoProvider, never the default in its place. A send asks the Send route of outbound
 // (outboundmessages.Module.Route), which reads it, never this directly.
 func (r *Routes) ForSend(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64) (*ent.Integration, error) {
-	row, err := r.Through(ctx, s, channel, id)
+	return r.forSend(ctx, s, channel, id, false)
+}
+
+// ForSendLocked keeps the selected Integration stable through the hand-over transaction.
+func (r *Routes) ForSendLocked(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64) (*ent.Integration, error) {
+	return r.forSend(ctx, s, channel, id, true)
+}
+
+func (r *Routes) forSend(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64, lock bool) (*ent.Integration, error) {
+	row, err := r.through(ctx, s, channel, id, lock)
 	if err != nil {
 		return nil, err
 	}
@@ -62,14 +71,19 @@ func (r *Routes) ForSend(ctx context.Context, s *ent.Scoped, channel channels.Ch
 // and the Live use of an Integration or a Sending domain (ADR 0099) read: a disabled Integration
 // still carries the work that names it once it is enabled again.
 func (r *Routes) Through(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64) (*ent.Integration, error) {
+	return r.through(ctx, s, channel, id, false)
+}
+
+func (r *Routes) through(ctx context.Context, s *ent.Scoped, channel channels.Channel, id *int64, lock bool) (*ent.Integration, error) {
 	which := integration.IsDefault(true)
 	if id != nil {
 		which = integration.ID(*id)
 	}
-	row, err := s.Integration().Query().
-		Where(integration.ChannelEQ(channel), which).
-		WithProviderState().
-		Only(ctx)
+	q := s.Integration().Query().Where(integration.ChannelEQ(channel), which).WithProviderState()
+	if lock {
+		q.ForShare()
+	}
+	row, err := q.Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, messaging.ErrNoProvider
 	}

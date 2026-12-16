@@ -32,11 +32,10 @@ import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { shownSchedule } from '../../utils/broadcastSchedule.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
 import type { ChannelFigures } from './BroadcastFigures.tsx'
-import { BounceHoldAlert, BroadcastHoldAlert } from './BroadcastHold.tsx'
+import { BroadcastReportHold } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
-import { useContinueBroadcast } from './continueBroadcast.tsx'
 
 // Where the audience came from (ADR 0065): the Segment, archived or not. Past draft
 // the Broadcast holds a copy of the Segment's Condition, so an edit of the Segment since changes
@@ -126,6 +125,8 @@ export function BroadcastReportView({
   details,
   preview,
   hardBounces,
+  contentRefusals,
+  contentHeldAt,
 }: {
   broadcast: SiteBroadcastState & Pick<SiteBroadcastFields, 'name' | 'segmentId'>
   channel: BroadcastChannel
@@ -136,6 +137,8 @@ export function BroadcastReportView({
   preview: ReactNode
   /** The messages that bounced hard: only a Channel whose provider reports bounces has it. */
   hardBounces?: number
+  contentRefusals?: number | undefined
+  contentHeldAt?: string | undefined
 }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
@@ -144,7 +147,6 @@ export function BroadcastReportView({
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
-  const continueBroadcast = useContinueBroadcast(workspaceId)
   const archive = useResourceMutation({
     mutation: siteBroadcastsArchiveMutation(),
     successMessage: t(($) => $.notifications.broadcastArchived),
@@ -238,23 +240,15 @@ export function BroadcastReportView({
           sendState={broadcast.sendState}
         />
       </StatusLine>
-      {broadcast.holdReason === 'high_bounces' ? (
-        <BounceHoldAlert
-          hardBounces={hardBounces ?? 0}
-          sent={stats.sentCount}
-          left={stats.pendingCount}
-          onContinue={() =>
-            continueBroadcast({
-              id: broadcastId,
-              name: broadcast.name,
-              revision: broadcast.revision,
-              left: stats.pendingCount,
-            })
-          }
-        />
-      ) : (
-        broadcast.holdReason && <BroadcastHoldAlert reason={broadcast.holdReason} />
-      )}
+      <BroadcastReportHold
+        workspaceId={workspaceId}
+        broadcast={broadcast}
+        hardBounces={hardBounces}
+        contentRefusals={contentRefusals}
+        contentHeldAt={contentHeldAt}
+        sent={stats.sentCount}
+        left={stats.pendingCount}
+      />
       {broadcast.progress && (
         <BroadcastProgress progress={broadcast.progress} notYetDueCount={stats.notYetDueCount} />
       )}

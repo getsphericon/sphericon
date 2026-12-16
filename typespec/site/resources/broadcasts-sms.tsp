@@ -24,6 +24,9 @@ model SiteSmsBroadcastFigures {
   /** Messages the carrier could not deliver, read from the delivery result stamped on each message */
   undeliveredCount: int32;
 
+  /** Distinct texts the provider refused for their content (ADR 0290) */
+  contentRefusedCount: int32;
+
   /** Messages the provider reported delivered ÷ messages sent (0–1) */
   deliveryRate: float32;
 }
@@ -32,6 +35,9 @@ model SiteSmsBroadcastFigures {
 model SiteSmsBroadcastResource {
   ...SiteBroadcastStateOf<SiteSmsBroadcastFigures>;
   ...SiteBroadcastFieldsOf<SiteSmsBroadcastContent>;
+
+  /** When the broadcast was held for content refusals, if it ever was (ADR 0290) */
+  contentHeldAt?: Timestamp;
 }
 
 /** Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400. */

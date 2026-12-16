@@ -104,12 +104,16 @@ func (m *Module) connectTwilio(ctx context.Context, c twilio.Config, key string)
 	if err != nil {
 		return nil, err
 	}
-	account, err := m.catalog.BuildSMS(providers.Twilio, raw)
+	sender, err := m.catalog.BuildSMS(providers.Twilio, raw)
 	if err != nil {
 		return nil, configError(err)
 	}
 	ctx, cancel := context.WithTimeout(ctx, twilioTimeout)
 	defer cancel()
+	account, ok := sender.(messaging.SMSAccount)
+	if !ok {
+		return nil, messaging.ErrNoProvider
+	}
 	from, err := account.Sender(ctx)
 	if err != nil {
 		return nil, twilioRefusal(err, c.From)

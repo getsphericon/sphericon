@@ -291,11 +291,11 @@ const (
 )
 
 // GenericSettings are the settings of the generic adapter: the Standard Webhooks secret the sender
-// signs with, and the kinds of notice it declares it reports (ADR 0232), since only the Integration
-// knows.
+// signs with, the kinds of notice it declares it reports (ADR 0232), and whether it forwards SMS replies.
 type GenericSettings struct {
-	Secret  Secret   `json:"secret"`
-	Reports []Report `json:"reports"`
+	Secret          Secret   `json:"secret"`
+	Reports         []Report `json:"reports"`
+	ReceivesReplies bool     `json:"receives_replies,omitempty"`
 }
 
 func (GenericSettings) Adapter() inboundadapter.Adapter { return inboundadapter.Generic }

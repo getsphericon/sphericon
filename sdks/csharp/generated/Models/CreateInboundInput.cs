@@ -60,6 +60,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("form", value); }
         }
 #endif
+        /// <summary>Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.</summary>
+        public bool? ReceivesReplies
+        {
+            get { return BackingStore?.Get<bool?>("receivesReplies"); }
+            set { BackingStore?.Set("receivesReplies", value); }
+        }
         /// <summary>The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -153,6 +159,7 @@ namespace Sphericon.Generated.Models
                 { "adapter", n => { Adapter = n.GetEnumValue<global::Sphericon.Generated.Models.CreateInboundInput_adapter>(); } },
                 { "authToken", n => { AuthToken = n.GetStringValue(); } },
                 { "form", n => { Form = n.GetObjectValue<global::Sphericon.Generated.Models.CreateSesFormInput>(global::Sphericon.Generated.Models.CreateSesFormInput.CreateFromDiscriminatorValue); } },
+                { "receivesReplies", n => { ReceivesReplies = n.GetBoolValue(); } },
                 { "reports", n => { Reports = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.GenericReport>()?.AsList(); } },
                 { "secret", n => { Secret = n.GetStringValue(); } },
                 { "signingKey", n => { SigningKey = n.GetStringValue(); } },
@@ -169,6 +176,7 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.CreateInboundInput_adapter>("adapter", Adapter);
             writer.WriteStringValue("authToken", AuthToken);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateSesFormInput>("form", Form);
+            writer.WriteBoolValue("receivesReplies", ReceivesReplies);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.GenericReport>("reports", Reports);
             writer.WriteStringValue("secret", Secret);
             writer.WriteStringValue("signingKey", SigningKey);

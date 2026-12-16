@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateSesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput"/>, <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.CreateSesCompatibleConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateSesConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateSmsHttpConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTelegramConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTwilioApiKeyConfigInput"/>, <see cref="global::Sphericon.Generated.Models.CreateTwilioAuthTokenConfigInput"/>, <see cref="global::Sphericon.Generated.Models.InboxConfigInput"/>, <see cref="global::Sphericon.Generated.Models.SmtpConfigInput"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CreateIntegrationConfigInput : IBackedModel, IComposedTypeWrapper, IParsable
@@ -46,6 +46,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSesConfigInput>("CreateSesConfigInput"); }
             set { BackingStore?.Set("CreateSesConfigInput", value); }
+        }
+#endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateSmsHttpConfigInput"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.CreateSmsHttpConfigInput? CreateSmsHttpConfigInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSmsHttpConfigInput?>("CreateSmsHttpConfigInput"); }
+            set { BackingStore?.Set("CreateSmsHttpConfigInput", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.CreateSmsHttpConfigInput CreateSmsHttpConfigInput
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CreateSmsHttpConfigInput>("CreateSmsHttpConfigInput"); }
+            set { BackingStore?.Set("CreateSmsHttpConfigInput", value); }
         }
 #endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.CreateTelegramConfigInput"/></summary>
@@ -153,6 +169,10 @@ namespace Sphericon.Generated.Models
             {
                 result.CreateSesConfigInput = new global::Sphericon.Generated.Models.CreateSesConfigInput();
             }
+            else if("smsHttp".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.CreateSmsHttpConfigInput = new global::Sphericon.Generated.Models.CreateSmsHttpConfigInput();
+            }
             else if("telegram".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.CreateTelegramConfigInput = new global::Sphericon.Generated.Models.CreateTelegramConfigInput();
@@ -188,6 +208,10 @@ namespace Sphericon.Generated.Models
             else if(CreateSesConfigInput != null)
             {
                 return CreateSesConfigInput.GetFieldDeserializers();
+            }
+            else if(CreateSmsHttpConfigInput != null)
+            {
+                return CreateSmsHttpConfigInput.GetFieldDeserializers();
             }
             else if(CreateTelegramConfigInput != null)
             {
@@ -225,6 +249,10 @@ namespace Sphericon.Generated.Models
             else if(CreateSesConfigInput != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateSesConfigInput>(null, CreateSesConfigInput);
+            }
+            else if(CreateSmsHttpConfigInput != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.CreateSmsHttpConfigInput>(null, CreateSmsHttpConfigInput);
             }
             else if(CreateTelegramConfigInput != null)
             {

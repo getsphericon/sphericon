@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link InboxConfig}, {@link SesCompatibleConfig}, {@link SesConfig}, {@link SmtpConfig}, {@link TelegramConfig}, {@link TwilioApiKeyConfig}, {@link TwilioAuthTokenConfig}
+ * Composed type wrapper for classes {@link InboxConfig}, {@link SesCompatibleConfig}, {@link SesConfig}, {@link SmsHttpConfig}, {@link SmtpConfig}, {@link TelegramConfig}, {@link TwilioApiKeyConfig}, {@link TwilioAuthTokenConfig}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -44,6 +44,8 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
                 result.setSesCompatibleConfig(new SesCompatibleConfig());
             } else if ("ses".equalsIgnoreCase(mappingValue)) {
                 result.setSesConfig(new SesConfig());
+            } else if ("smsHttp".equalsIgnoreCase(mappingValue)) {
+                result.setSmsHttpConfig(new SmsHttpConfig());
             } else if ("smtp".equalsIgnoreCase(mappingValue)) {
                 result.setSmtpConfig(new SmtpConfig());
             } else if ("telegram".equalsIgnoreCase(mappingValue)) {
@@ -76,6 +78,8 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
             return this.getSesCompatibleConfig().getFieldDeserializers();
         } else if (this.getSesConfig() != null) {
             return this.getSesConfig().getFieldDeserializers();
+        } else if (this.getSmsHttpConfig() != null) {
+            return this.getSmsHttpConfig().getFieldDeserializers();
         } else if (this.getSmtpConfig() != null) {
             return this.getSmtpConfig().getFieldDeserializers();
         } else if (this.getTelegramConfig() != null) {
@@ -110,6 +114,14 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
     @jakarta.annotation.Nullable
     public SesConfig getSesConfig() {
         return this.backingStore.get("sesConfig");
+    }
+    /**
+     * Gets the SmsHttpConfig property value. Composed type representation for type {@link SmsHttpConfig}
+     * @return a {@link SmsHttpConfig}
+     */
+    @jakarta.annotation.Nullable
+    public SmsHttpConfig getSmsHttpConfig() {
+        return this.backingStore.get("smsHttpConfig");
     }
     /**
      * Gets the SmtpConfig property value. Composed type representation for type {@link SmtpConfig}
@@ -155,6 +167,8 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
             writer.writeObjectValue(null, this.getSesCompatibleConfig());
         } else if (this.getSesConfig() != null) {
             writer.writeObjectValue(null, this.getSesConfig());
+        } else if (this.getSmsHttpConfig() != null) {
+            writer.writeObjectValue(null, this.getSmsHttpConfig());
         } else if (this.getSmtpConfig() != null) {
             writer.writeObjectValue(null, this.getSmtpConfig());
         } else if (this.getTelegramConfig() != null) {
@@ -193,6 +207,13 @@ public class IntegrationConfig implements BackedModel, ComposedTypeWrapper, Pars
      */
     public void setSesConfig(@jakarta.annotation.Nullable final SesConfig value) {
         this.backingStore.set("sesConfig", value);
+    }
+    /**
+     * Sets the SmsHttpConfig property value. Composed type representation for type {@link SmsHttpConfig}
+     * @param value Value to set for the SmsHttpConfig property.
+     */
+    public void setSmsHttpConfig(@jakarta.annotation.Nullable final SmsHttpConfig value) {
+        this.backingStore.set("smsHttpConfig", value);
     }
     /**
      * Sets the SmtpConfig property value. Composed type representation for type {@link SmtpConfig}

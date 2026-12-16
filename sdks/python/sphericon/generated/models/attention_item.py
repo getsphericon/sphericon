@@ -8,10 +8,12 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .abuse_warning import AbuseWarning
     from .attention_bounces import AttentionBounces
+    from .attention_content_refusals import AttentionContentRefusals
     from .attention_item_status_code import AttentionItem_statusCode
     from .attention_kind import AttentionKind
     from .attention_object import AttentionObject
     from .attention_severity import AttentionSeverity
+    from .hold_reason import HoldReason
     from .mailbox_provider import MailboxProvider
     from .timestamp import Timestamp
 
@@ -29,8 +31,12 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
     abuse: Optional[AbuseWarning] = None
     # The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.
     bounces: Optional[AttentionBounces] = None
+    # The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
+    content_refusals: Optional[AttentionContentRefusals] = None
     # How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
     count: Optional[int] = None
+    # The reason a broadcast is held or an automation cannot send.
+    hold_reason: Optional[HoldReason] = None
     # What a Needs attention item is about
     kind: Optional[AttentionKind] = None
     # The Mailbox provider that rejects the Sending domain's mail, set on a `mailboxProviderRejectsSendingDomain` item only.
@@ -62,26 +68,32 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .abuse_warning import AbuseWarning
         from .attention_bounces import AttentionBounces
+        from .attention_content_refusals import AttentionContentRefusals
         from .attention_item_status_code import AttentionItem_statusCode
         from .attention_kind import AttentionKind
         from .attention_object import AttentionObject
         from .attention_severity import AttentionSeverity
+        from .hold_reason import HoldReason
         from .mailbox_provider import MailboxProvider
         from .timestamp import Timestamp
 
         from .abuse_warning import AbuseWarning
         from .attention_bounces import AttentionBounces
+        from .attention_content_refusals import AttentionContentRefusals
         from .attention_item_status_code import AttentionItem_statusCode
         from .attention_kind import AttentionKind
         from .attention_object import AttentionObject
         from .attention_severity import AttentionSeverity
+        from .hold_reason import HoldReason
         from .mailbox_provider import MailboxProvider
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "abuse": lambda n : setattr(self, 'abuse', n.get_object_value(AbuseWarning)),
             "bounces": lambda n : setattr(self, 'bounces', n.get_object_value(AttentionBounces)),
+            "contentRefusals": lambda n : setattr(self, 'content_refusals', n.get_object_value(AttentionContentRefusals)),
             "count": lambda n : setattr(self, 'count', n.get_int_value()),
+            "holdReason": lambda n : setattr(self, 'hold_reason', n.get_enum_value(HoldReason)),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(AttentionKind)),
             "mailboxProvider": lambda n : setattr(self, 'mailbox_provider', n.get_enum_value(MailboxProvider)),
             "object": lambda n : setattr(self, 'object', n.get_object_value(AttentionObject)),
@@ -101,7 +113,9 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_object_value("abuse", self.abuse)
         writer.write_object_value("bounces", self.bounces)
+        writer.write_object_value("contentRefusals", self.content_refusals)
         writer.write_int_value("count", self.count)
+        writer.write_enum_value("holdReason", self.hold_reason)
         writer.write_enum_value("kind", self.kind)
         writer.write_enum_value("mailboxProvider", self.mailbox_provider)
         writer.write_object_value("object", self.object)

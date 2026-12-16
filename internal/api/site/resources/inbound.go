@@ -55,7 +55,7 @@ func inboundResource(c Converter, v *integrations.InboundView) siteapi.NilSiteIn
 		})
 	case inbound.GenericSettings:
 		sum = siteapi.NewSiteGenericInboundSiteInboundSum(siteapi.SiteGenericInbound{
-			Adapter: siteapi.SiteGenericInboundAdapterGeneric, Reports: c.GenericReportsToResource(s.Reports),
+			Adapter: siteapi.SiteGenericInboundAdapterGeneric, Reports: c.GenericReportsToResource(s.Reports), ReceivesReplies: s.ReceivesReplies,
 			SecretsSet:      secretNames[siteapi.GenericSecret](v.SecretsSet),
 			SecretsRetiring: secretNames[siteapi.GenericSecret](v.SecretsRetiring),
 		})
@@ -98,7 +98,7 @@ func inboundCreateIn(c Inputs, in *siteapi.SiteCreateInboundInput) inbound.Setti
 		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.SiteCreateTwilioInboundInput.AuthToken))}
 	case siteapi.SiteCreateGenericInboundInputSiteCreateInboundInputSum:
 		a := o.SiteCreateGenericInboundInput
-		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports)}
+		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports), ReceivesReplies: a.ReceivesReplies.Or(false)}
 	case siteapi.SiteTelegramInboundInputSiteCreateInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}
@@ -133,7 +133,7 @@ func inboundUpdateIn(c Inputs, in *siteapi.SiteInboundInput) inbound.Settings {
 		settings = inbound.TwilioSettings{AuthToken: inbound.NewSecret(string(o.SiteTwilioInboundInput.AuthToken))}
 	case siteapi.SiteGenericInboundInputSiteInboundInputSum:
 		a := o.SiteGenericInboundInput
-		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports)}
+		settings = inbound.GenericSettings{Secret: inbound.NewSecret(string(a.Secret)), Reports: c.GenericReportsIn(a.Reports), ReceivesReplies: a.ReceivesReplies.Or(false)}
 	case siteapi.SiteTelegramInboundInputSiteInboundInputSum:
 		settings = inbound.TelegramSettings{}
 	}

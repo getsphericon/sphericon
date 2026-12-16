@@ -1605,6 +1605,9 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, vers
 		return err
 	}
 	sends := sendSteps(version)
+	if err := v.checkSMSUnsubscribe(ctx, ts, version.Steps, sends); err != nil {
+		return err
+	}
 	for i := range sends {
 		st := &sends[i]
 		content, err := st.Content()
@@ -1638,6 +1641,38 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, vers
 		}
 	}
 	return nil
+}
+
+// checkSMSUnsubscribe reports each missing tag, even when several Steps use the same route.
+func (v versioned) checkSMSUnsubscribe(ctx context.Context, s *ent.Scoped, steps automationstep.Path, sends []SendStep) error {
+	var refusals validation.FieldsError
+	var reasons []string
+	var locations map[automationstep.ID]string
+	for _, send := range sends {
+		sms, ok := send.Step.Payload.(automationstep.SMS)
+		if !ok {
+			continue
+		}
+		err := v.m.out.CheckSMSUnsubscribe(ctx, s, sms.IntegrationID, sms.Text)
+		if err == nil {
+			continue
+		}
+		if !errors.Is(err, outboundmessages.ErrSMSUnsubscribeRequired) {
+			return err
+		}
+		if locations == nil {
+			locations = automationstep.Locations(steps)
+		}
+		at := validation.Nested(stepsField, locations[send.Step.ID])
+		reason := validation.Message(err)
+		refusals.Add(validation.Nested(at, fieldname.Text), i18n.ID{}, reason)
+		reasons = append(reasons, validation.Message(refuse(&send.Step, reason)))
+	}
+	if len(reasons) == 0 {
+		return nil
+	}
+	refusals.Summary = strings.Join(reasons, "\n")
+	return &refusals
 }
 
 // requireVerifiedFrom refuses a send step whose From, its Integration's since a step has none of

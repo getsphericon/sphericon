@@ -98,6 +98,10 @@ type Broadcast struct {
 	BouncesAcceptedAt *time.Time `json:"bounces_accepted_at,omitempty"`
 	// BouncesAcceptedBy holds the value of the "bounces_accepted_by" field.
 	BouncesAcceptedBy *int64 `json:"bounces_accepted_by,omitempty"`
+	// ContentHeldAt holds the value of the "content_held_at" field.
+	ContentHeldAt *time.Time `json:"content_held_at,omitempty"`
+	// ContentAcceptedAt holds the value of the "content_accepted_at" field.
+	ContentAcceptedAt *time.Time `json:"content_accepted_at,omitempty"`
 	// LastScheduledAt holds the value of the "last_scheduled_at" field.
 	LastScheduledAt *time.Time `json:"last_scheduled_at,omitempty"`
 	// FirstDueAt holds the value of the "first_due_at" field.
@@ -193,7 +197,7 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldSubject, broadcast.FieldPreviewText, broadcast.FieldFromName, broadcast.FieldFromEmail, broadcast.FieldText, broadcast.FieldImageURL, broadcast.FieldUnsubscribeButton, broadcast.FieldBody, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
 			values[i] = new(sql.NullString)
-		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldBounceHeldAt, broadcast.FieldBouncesAcceptedAt, broadcast.FieldLastScheduledAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
+		case broadcast.FieldCreatedAt, broadcast.FieldUpdatedAt, broadcast.FieldArchivedAt, broadcast.FieldScheduledAt, broadcast.FieldLocalDate, broadcast.FieldSendingStartedAt, broadcast.FieldSentAt, broadcast.FieldFailedAt, broadcast.FieldCancelledAt, broadcast.FieldBounceHeldAt, broadcast.FieldBouncesAcceptedAt, broadcast.FieldContentHeldAt, broadcast.FieldContentAcceptedAt, broadcast.FieldLastScheduledAt, broadcast.FieldFirstDueAt, broadcast.FieldLastDueAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -456,6 +460,20 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				_m.BouncesAcceptedBy = new(int64)
 				*_m.BouncesAcceptedBy = value.Int64
 			}
+		case broadcast.FieldContentHeldAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field content_held_at", values[i])
+			} else if value.Valid {
+				_m.ContentHeldAt = new(time.Time)
+				*_m.ContentHeldAt = value.Time
+			}
+		case broadcast.FieldContentAcceptedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field content_accepted_at", values[i])
+			} else if value.Valid {
+				_m.ContentAcceptedAt = new(time.Time)
+				*_m.ContentAcceptedAt = value.Time
+			}
 		case broadcast.FieldLastScheduledAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field last_scheduled_at", values[i])
@@ -685,6 +703,16 @@ func (_m *Broadcast) String() string {
 	if v := _m.BouncesAcceptedBy; v != nil {
 		builder.WriteString("bounces_accepted_by=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.ContentHeldAt; v != nil {
+		builder.WriteString("content_held_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.ContentAcceptedAt; v != nil {
+		builder.WriteString("content_accepted_at=")
+		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
 	if v := _m.LastScheduledAt; v != nil {

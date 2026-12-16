@@ -168,6 +168,13 @@ func (env *TestEnv) LacunaTwilio(t *testing.T) TwilioAccount {
 	return env.fixtureTwilio(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID, fixtures.IntegrationLacunaSmsID, LacunaTwilioAccountSID, LacunaTwilioAuthToken)
 }
 
+// SmsContentHoldTwilio registers the threshold scenario's account with the fake REST API.
+func (env *TestEnv) SmsContentHoldTwilio(t *testing.T) TwilioAccount {
+	t.Helper()
+	return env.fixtureTwilio(t, fixtures.SmsContentHoldOwnerLenaEmail, fixtures.SmsContentHoldID,
+		fixtures.IntegrationSmsContentHoldID, "AC00000000000000000000000001310000", "fixturesmscontentholdtwilioauthtoken")
+}
+
 // The account of the fixture Integration IntegrationOrSmsTwilio, as fixtures/integrations.yml stores
 // it, sending from TwilioNumber like Acme's.
 const (

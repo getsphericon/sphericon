@@ -239,7 +239,8 @@ type setup struct {
 	// certs is where the `ses` adapter gets its signing certificate; nil is the test certificate.
 	certs inbound.Certificates
 	// oauthFetcher downloads OAuth Client ID Metadata Documents; nil is the production fetcher.
-	oauthFetcher webhook.Doer
+	oauthFetcher  webhook.Doer
+	smsHTTPClient webhook.Doer
 	// receiver is the base URL every Webhook delivery goes to; empty is the production client.
 	receiver string
 	// noSystemFrom gives the System sender no default From (it is not a DefaultFromer).
@@ -355,6 +356,11 @@ func (d redirectedDoer) Do(req *http.Request) (*http.Response, error) {
 	moved := req.Clone(req.Context())
 	moved.URL.Scheme, moved.URL.Host, moved.Host = d.to.Scheme, d.to.Host, d.to.Host
 	return d.next.Do(moved)
+}
+
+// WithSMSHTTPClient lets a Test send reach an HTTPS translator with the test server's trusted certificate.
+func WithSMSHTTPClient(client webhook.Doer) Option {
+	return func(s *setup) { s.smsHTTPClient = client }
 }
 
 // WithOAuthFetcher replaces the client that downloads OAuth Client ID Metadata Documents, so a
@@ -638,7 +644,11 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	do.OverrideValue(injector, Passwords())
 	do.OverrideValue(injector, app.SystemSender{EmailSender: systemSender})
 	// SES's quota lookup is answered by a fake instead of the AWS API.
-	do.OverrideValue(injector, catalogWith(fakeSES, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL))
+	smsClient := st.smsHTTPClient
+	if smsClient == nil {
+		smsClient = webhook.NewClientAllowing(webhook.DeliveryTimeout, cfg.OutboundAllow)
+	}
+	do.OverrideValue(injector, catalogWith(fakeSES, cfg.TelegramBotAPIURL, cfg.TwilioAPIURL, smsClient))
 	st.provideDNS(injector)
 	do.OverrideValue(injector, st.mailResolver())
 	do.OverrideValue[privaterelayranges.Source](injector, relay)

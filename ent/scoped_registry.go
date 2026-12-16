@@ -1354,6 +1354,12 @@ func ScopedEntities() []*ScopedEntity {
 				if src.BouncesAcceptedBy != nil {
 					b.SetBouncesAcceptedBy(*src.BouncesAcceptedBy)
 				}
+				if src.ContentHeldAt != nil {
+					b.SetContentHeldAt(*src.ContentHeldAt)
+				}
+				if src.ContentAcceptedAt != nil {
+					b.SetContentAcceptedAt(*src.ContentAcceptedAt)
+				}
 				if src.LastScheduledAt != nil {
 					b.SetLastScheduledAt(*src.LastScheduledAt)
 				}
@@ -4345,6 +4351,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.HardBouncedAt != nil {
 					b.SetHardBouncedAt(*src.HardBouncedAt)
+				}
+				if src.ContentRefusedAt != nil {
+					b.SetContentRefusedAt(*src.ContentRefusedAt)
 				}
 				if src.ComplainedAt != nil {
 					b.SetComplainedAt(*src.ComplainedAt)

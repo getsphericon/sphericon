@@ -444,6 +444,34 @@ func (_c *BroadcastCreate) SetNillableBouncesAcceptedBy(v *int64) *BroadcastCrea
 	return _c
 }
 
+// SetContentHeldAt sets the "content_held_at" field.
+func (_c *BroadcastCreate) SetContentHeldAt(v time.Time) *BroadcastCreate {
+	_c.mutation.SetContentHeldAt(v)
+	return _c
+}
+
+// SetNillableContentHeldAt sets the "content_held_at" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableContentHeldAt(v *time.Time) *BroadcastCreate {
+	if v != nil {
+		_c.SetContentHeldAt(*v)
+	}
+	return _c
+}
+
+// SetContentAcceptedAt sets the "content_accepted_at" field.
+func (_c *BroadcastCreate) SetContentAcceptedAt(v time.Time) *BroadcastCreate {
+	_c.mutation.SetContentAcceptedAt(v)
+	return _c
+}
+
+// SetNillableContentAcceptedAt sets the "content_accepted_at" field if the given value is not nil.
+func (_c *BroadcastCreate) SetNillableContentAcceptedAt(v *time.Time) *BroadcastCreate {
+	if v != nil {
+		_c.SetContentAcceptedAt(*v)
+	}
+	return _c
+}
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (_c *BroadcastCreate) SetLastScheduledAt(v time.Time) *BroadcastCreate {
 	_c.mutation.SetLastScheduledAt(v)
@@ -808,6 +836,14 @@ func (_c *BroadcastCreate) createSpec() (*Broadcast, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.BouncesAcceptedAt(); ok {
 		_spec.SetField(broadcast.FieldBouncesAcceptedAt, field.TypeTime, value)
 		_node.BouncesAcceptedAt = &value
+	}
+	if value, ok := _c.mutation.ContentHeldAt(); ok {
+		_spec.SetField(broadcast.FieldContentHeldAt, field.TypeTime, value)
+		_node.ContentHeldAt = &value
+	}
+	if value, ok := _c.mutation.ContentAcceptedAt(); ok {
+		_spec.SetField(broadcast.FieldContentAcceptedAt, field.TypeTime, value)
+		_node.ContentAcceptedAt = &value
 	}
 	if value, ok := _c.mutation.LastScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldLastScheduledAt, field.TypeTime, value)
@@ -1500,6 +1536,42 @@ func (u *BroadcastUpsert) UpdateBouncesAcceptedBy() *BroadcastUpsert {
 // ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
 func (u *BroadcastUpsert) ClearBouncesAcceptedBy() *BroadcastUpsert {
 	u.SetNull(broadcast.FieldBouncesAcceptedBy)
+	return u
+}
+
+// SetContentHeldAt sets the "content_held_at" field.
+func (u *BroadcastUpsert) SetContentHeldAt(v time.Time) *BroadcastUpsert {
+	u.Set(broadcast.FieldContentHeldAt, v)
+	return u
+}
+
+// UpdateContentHeldAt sets the "content_held_at" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateContentHeldAt() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldContentHeldAt)
+	return u
+}
+
+// ClearContentHeldAt clears the value of the "content_held_at" field.
+func (u *BroadcastUpsert) ClearContentHeldAt() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldContentHeldAt)
+	return u
+}
+
+// SetContentAcceptedAt sets the "content_accepted_at" field.
+func (u *BroadcastUpsert) SetContentAcceptedAt(v time.Time) *BroadcastUpsert {
+	u.Set(broadcast.FieldContentAcceptedAt, v)
+	return u
+}
+
+// UpdateContentAcceptedAt sets the "content_accepted_at" field to the value that was provided on create.
+func (u *BroadcastUpsert) UpdateContentAcceptedAt() *BroadcastUpsert {
+	u.SetExcluded(broadcast.FieldContentAcceptedAt)
+	return u
+}
+
+// ClearContentAcceptedAt clears the value of the "content_accepted_at" field.
+func (u *BroadcastUpsert) ClearContentAcceptedAt() *BroadcastUpsert {
+	u.SetNull(broadcast.FieldContentAcceptedAt)
 	return u
 }
 
@@ -2248,6 +2320,48 @@ func (u *BroadcastUpsertOne) UpdateBouncesAcceptedBy() *BroadcastUpsertOne {
 func (u *BroadcastUpsertOne) ClearBouncesAcceptedBy() *BroadcastUpsertOne {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearBouncesAcceptedBy()
+	})
+}
+
+// SetContentHeldAt sets the "content_held_at" field.
+func (u *BroadcastUpsertOne) SetContentHeldAt(v time.Time) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetContentHeldAt(v)
+	})
+}
+
+// UpdateContentHeldAt sets the "content_held_at" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateContentHeldAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateContentHeldAt()
+	})
+}
+
+// ClearContentHeldAt clears the value of the "content_held_at" field.
+func (u *BroadcastUpsertOne) ClearContentHeldAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearContentHeldAt()
+	})
+}
+
+// SetContentAcceptedAt sets the "content_accepted_at" field.
+func (u *BroadcastUpsertOne) SetContentAcceptedAt(v time.Time) *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetContentAcceptedAt(v)
+	})
+}
+
+// UpdateContentAcceptedAt sets the "content_accepted_at" field to the value that was provided on create.
+func (u *BroadcastUpsertOne) UpdateContentAcceptedAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateContentAcceptedAt()
+	})
+}
+
+// ClearContentAcceptedAt clears the value of the "content_accepted_at" field.
+func (u *BroadcastUpsertOne) ClearContentAcceptedAt() *BroadcastUpsertOne {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearContentAcceptedAt()
 	})
 }
 
@@ -3171,6 +3285,48 @@ func (u *BroadcastUpsertBulk) UpdateBouncesAcceptedBy() *BroadcastUpsertBulk {
 func (u *BroadcastUpsertBulk) ClearBouncesAcceptedBy() *BroadcastUpsertBulk {
 	return u.Update(func(s *BroadcastUpsert) {
 		s.ClearBouncesAcceptedBy()
+	})
+}
+
+// SetContentHeldAt sets the "content_held_at" field.
+func (u *BroadcastUpsertBulk) SetContentHeldAt(v time.Time) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetContentHeldAt(v)
+	})
+}
+
+// UpdateContentHeldAt sets the "content_held_at" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateContentHeldAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateContentHeldAt()
+	})
+}
+
+// ClearContentHeldAt clears the value of the "content_held_at" field.
+func (u *BroadcastUpsertBulk) ClearContentHeldAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearContentHeldAt()
+	})
+}
+
+// SetContentAcceptedAt sets the "content_accepted_at" field.
+func (u *BroadcastUpsertBulk) SetContentAcceptedAt(v time.Time) *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.SetContentAcceptedAt(v)
+	})
+}
+
+// UpdateContentAcceptedAt sets the "content_accepted_at" field to the value that was provided on create.
+func (u *BroadcastUpsertBulk) UpdateContentAcceptedAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.UpdateContentAcceptedAt()
+	})
+}
+
+// ClearContentAcceptedAt clears the value of the "content_accepted_at" field.
+func (u *BroadcastUpsertBulk) ClearContentAcceptedAt() *BroadcastUpsertBulk {
+	return u.Update(func(s *BroadcastUpsert) {
+		s.ClearContentAcceptedAt()
 	})
 }
 

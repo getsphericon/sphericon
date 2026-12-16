@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link InboxConfigInput}, {@link SesCompatibleConfigInput}, {@link SesConfigInput}, {@link SmtpConfigInput}, {@link TelegramConfigInput}, {@link TwilioApiKeyConfigInput}, {@link TwilioAuthTokenConfigInput}
+ * Composed type wrapper for classes {@link InboxConfigInput}, {@link SesCompatibleConfigInput}, {@link SesConfigInput}, {@link SmsHttpConfigInput}, {@link SmtpConfigInput}, {@link TelegramConfigInput}, {@link TwilioApiKeyConfigInput}, {@link TwilioAuthTokenConfigInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -44,6 +44,8 @@ public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper,
                 result.setSesCompatibleConfigInput(new SesCompatibleConfigInput());
             } else if ("ses".equalsIgnoreCase(mappingValue)) {
                 result.setSesConfigInput(new SesConfigInput());
+            } else if ("smsHttp".equalsIgnoreCase(mappingValue)) {
+                result.setSmsHttpConfigInput(new SmsHttpConfigInput());
             } else if ("smtp".equalsIgnoreCase(mappingValue)) {
                 result.setSmtpConfigInput(new SmtpConfigInput());
             } else if ("telegram".equalsIgnoreCase(mappingValue)) {
@@ -76,6 +78,8 @@ public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper,
             return this.getSesCompatibleConfigInput().getFieldDeserializers();
         } else if (this.getSesConfigInput() != null) {
             return this.getSesConfigInput().getFieldDeserializers();
+        } else if (this.getSmsHttpConfigInput() != null) {
+            return this.getSmsHttpConfigInput().getFieldDeserializers();
         } else if (this.getSmtpConfigInput() != null) {
             return this.getSmtpConfigInput().getFieldDeserializers();
         } else if (this.getTelegramConfigInput() != null) {
@@ -110,6 +114,14 @@ public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper,
     @jakarta.annotation.Nullable
     public SesConfigInput getSesConfigInput() {
         return this.backingStore.get("sesConfigInput");
+    }
+    /**
+     * Gets the SmsHttpConfigInput property value. Composed type representation for type {@link SmsHttpConfigInput}
+     * @return a {@link SmsHttpConfigInput}
+     */
+    @jakarta.annotation.Nullable
+    public SmsHttpConfigInput getSmsHttpConfigInput() {
+        return this.backingStore.get("smsHttpConfigInput");
     }
     /**
      * Gets the SmtpConfigInput property value. Composed type representation for type {@link SmtpConfigInput}
@@ -155,6 +167,8 @@ public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper,
             writer.writeObjectValue(null, this.getSesCompatibleConfigInput());
         } else if (this.getSesConfigInput() != null) {
             writer.writeObjectValue(null, this.getSesConfigInput());
+        } else if (this.getSmsHttpConfigInput() != null) {
+            writer.writeObjectValue(null, this.getSmsHttpConfigInput());
         } else if (this.getSmtpConfigInput() != null) {
             writer.writeObjectValue(null, this.getSmtpConfigInput());
         } else if (this.getTelegramConfigInput() != null) {
@@ -193,6 +207,13 @@ public class IntegrationConfigInput implements BackedModel, ComposedTypeWrapper,
      */
     public void setSesConfigInput(@jakarta.annotation.Nullable final SesConfigInput value) {
         this.backingStore.set("sesConfigInput", value);
+    }
+    /**
+     * Sets the SmsHttpConfigInput property value. Composed type representation for type {@link SmsHttpConfigInput}
+     * @param value Value to set for the SmsHttpConfigInput property.
+     */
+    public void setSmsHttpConfigInput(@jakarta.annotation.Nullable final SmsHttpConfigInput value) {
+        this.backingStore.set("smsHttpConfigInput", value);
     }
     /**
      * Sets the SmtpConfigInput property value. Composed type representation for type {@link SmtpConfigInput}

@@ -22,6 +22,7 @@ func Register(r *events.Registry) {
 	r.Register(NameTelegramStopObserved, func() events.DomainEvent { return &TelegramStopObserved{} })
 	r.Register(NameSmsStopObserved, func() events.DomainEvent { return &SmsStopObserved{} })
 	r.Register(NameSmsStartObserved, func() events.DomainEvent { return &SmsStartObserved{} })
+	r.Register(NameSmsBroadcastContentChanged, func() events.DomainEvent { return &SmsBroadcastContentChanged{} })
 	r.Register(NameSmsDestinationUnreachable, func() events.DomainEvent { return &SmsDestinationUnreachable{} })
 
 	r.Register(systemevent.EmailSent, func() events.DomainEvent { return &EmailEngagement{} })

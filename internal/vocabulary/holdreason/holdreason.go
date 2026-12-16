@@ -44,19 +44,21 @@ const (
 	// person lifts it, by continuing the Broadcast in the console or cancelling it. Only a Broadcast
 	// is held for it.
 	HighBounces Reason = "high_bounces"
+	// ContentRefused is an SMS Broadcast waiting for a Member to review repeated content refusals (ADR 0290).
+	ContentRefused Reason = "content_refused"
 )
 
 // order is every reason, Workspace-level first.
 var order = closedset.Order[Reason]{
 	WorkspaceSuspended: 0, WorkspacePendingDeletion: 1, StaffHold: 2,
-	NoIntegration: 3, UnverifiedDomain: 4, ProviderStopped: 5, ProviderRefused: 6, HighBounces: 7,
+	NoIntegration: 3, UnverifiedDomain: 4, ProviderStopped: 5, ProviderRefused: 6, HighBounces: 7, ContentRefused: 8,
 }
 
 // source says of every reason whether it is source-level (a member fixes it on what sends) rather
 // than Workspace-level.
 var source = map[Reason]bool{
 	WorkspaceSuspended: false, WorkspacePendingDeletion: false, StaffHold: false,
-	NoIntegration: true, UnverifiedDomain: true, ProviderStopped: true, ProviderRefused: true, HighBounces: true,
+	NoIntegration: true, UnverifiedDomain: true, ProviderStopped: true, ProviderRefused: true, HighBounces: true, ContentRefused: true,
 }
 
 // Values is every reason, as an ent enum column takes them.

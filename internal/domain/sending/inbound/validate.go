@@ -12,12 +12,13 @@ import (
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/smshttpbounds"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-// Byte bound of a provider payload field; not in the contract.
+// Byte bounds of provider payload fields.
 const (
-	maxIDBytes     = 255
+	maxIDBytes     = smshttpbounds.SmsTranslatorProviderIdMaxLength
 	maxAddrBytes   = 254
 	maxDomainBytes = 253
 )
@@ -79,11 +80,15 @@ func NormalizeNotice(n DeliveryNotice) (DeliveryNotice, error) {
 	if n.Kind == Undelivered && n.Channel == EmailChannel {
 		return DeliveryNotice{}, errors.New("undelivered is not a kind on email: a message that did not arrive bounced")
 	}
-	dest, err := noticeDestination(n.Channel, n.Destination)
-	if err != nil {
-		return DeliveryNotice{}, err
+	// An SMS report identifies the text by provider id. The number in the matched Outbound
+	// message is authoritative and does not have to be repeated in the report.
+	if n.Channel != SMSChannel || n.Destination != "" {
+		dest, err := noticeDestination(n.Channel, n.Destination)
+		if err != nil {
+			return DeliveryNotice{}, err
+		}
+		n.Destination = dest
 	}
-	n.Destination = dest
 	if n.StatusCode != "" && !validStatusCode.MatchString(n.StatusCode) {
 		return DeliveryNotice{}, errors.New("status_code is not an enhanced status code")
 	}
@@ -194,8 +199,8 @@ func ParseTime(v string) (time.Time, error) {
 
 // validID checks a fact's provider event id.
 func validID(id string) error {
-	if id == "" || len(id) > maxIDBytes || !utf8.ValidString(id) {
-		return errors.New("id must be a non-empty string of at most 255 bytes")
+	if len(id) < smshttpbounds.SmsTranslatorProviderIdMinLength || len(id) > maxIDBytes || !utf8.ValidString(id) {
+		return fmt.Errorf("id must be a non-empty string of at most %d bytes", maxIDBytes)
 	}
 	return nil
 }
@@ -206,7 +211,7 @@ func checkOptionalID(name, v string) error {
 		return nil
 	}
 	if len(v) > maxIDBytes || !utf8.ValidString(v) {
-		return fmt.Errorf("%s must be a string of at most 255 bytes", name)
+		return fmt.Errorf("%s must be a string of at most %d bytes", name, maxIDBytes)
 	}
 	return nil
 }

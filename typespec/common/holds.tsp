@@ -28,4 +28,7 @@ enum HoldReason {
 
   /** An email broadcast's hard bounces reached the core's limits (at least 10, and at least 5% of what it sent): its remaining recipients wait until a member continues it in the console or cancels it (ADR 0269) */
   high_bounces,
+
+  /** At least 10 of an SMS broadcast's texts were refused for their content, and those refusals reached at least 5% of the number sent. The remaining recipients wait for a member to continue or cancel in the console (ADR 0290). */
+  content_refused,
 }

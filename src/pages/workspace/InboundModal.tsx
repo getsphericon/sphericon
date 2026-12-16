@@ -52,7 +52,7 @@ const BLANK = {
   postmark: () => ({ adapter: 'postmark', user: '', secret: '' }),
   mailgun: () => ({ adapter: 'mailgun', signingKey: '' }),
   twilio: () => ({ adapter: 'twilio', authToken: '' }),
-  generic: () => ({ adapter: 'generic', secret: '', reports: [] }),
+  generic: () => ({ adapter: 'generic', secret: '', reports: [], receivesReplies: false }),
   telegram: () => ({ adapter: 'telegram' }),
 } satisfies Record<Adapter, () => SiteInboundInput>
 
@@ -77,6 +77,7 @@ function retiringOf(saved: SiteInbound | null): readonly string[] {
 const INBOUND_IS_MANAGED: Record<IntegrationProvider, boolean> = {
   inbox: false,
   ses: false,
+  smsHttp: false,
   smtp: false,
   telegram: true,
   twilio: false,
@@ -315,6 +316,16 @@ function InboundForm({
       case 'generic':
         return (
           <>
+            {data.provider === 'smsHttp' && (
+              <form.AppField name="inbound.receivesReplies">
+                {(field) => (
+                  <field.SwitchField
+                    label={t(($) => $.settings.integrations.inbound.receivesReplies)}
+                    description={t(($) => $.settings.integrations.inbound.receivesRepliesHint)}
+                  />
+                )}
+              </form.AppField>
+            )}
             <form.AppField name="inbound.secret">
               {(field) => (
                 <field.PasswordField

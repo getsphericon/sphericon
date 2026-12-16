@@ -81,6 +81,9 @@ model SiteAttentionItem {
    * set on a `broadcastHeld` item whose `holdReason` is `high_bounces` only */
   bounces: AttentionBounces | null;
 
+  /** The figures of an SMS broadcast held for repeated content refusals (ADR 0290). */
+  contentRefusals?: AttentionContentRefusals;
+
   /** The rate behind a deliverability warning, with the counts: one item per Sending domain and rate */
   abuse: AbuseWarning | null;
 

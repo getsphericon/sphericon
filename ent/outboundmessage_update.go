@@ -429,6 +429,26 @@ func (_u *OutboundMessageUpdate) ClearHardBouncedAt() *OutboundMessageUpdate {
 	return _u
 }
 
+// SetContentRefusedAt sets the "content_refused_at" field.
+func (_u *OutboundMessageUpdate) SetContentRefusedAt(v time.Time) *OutboundMessageUpdate {
+	_u.mutation.SetContentRefusedAt(v)
+	return _u
+}
+
+// SetNillableContentRefusedAt sets the "content_refused_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableContentRefusedAt(v *time.Time) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetContentRefusedAt(*v)
+	}
+	return _u
+}
+
+// ClearContentRefusedAt clears the value of the "content_refused_at" field.
+func (_u *OutboundMessageUpdate) ClearContentRefusedAt() *OutboundMessageUpdate {
+	_u.mutation.ClearContentRefusedAt()
+	return _u
+}
+
 // SetComplainedAt sets the "complained_at" field.
 func (_u *OutboundMessageUpdate) SetComplainedAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetComplainedAt(v)
@@ -1078,6 +1098,12 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.HardBouncedAtCleared() {
 		_spec.ClearField(outboundmessage.FieldHardBouncedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ContentRefusedAt(); ok {
+		_spec.SetField(outboundmessage.FieldContentRefusedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ContentRefusedAtCleared() {
+		_spec.ClearField(outboundmessage.FieldContentRefusedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ComplainedAt(); ok {
 		_spec.SetField(outboundmessage.FieldComplainedAt, field.TypeTime, value)
@@ -1795,6 +1821,26 @@ func (_u *OutboundMessageUpdateOne) ClearHardBouncedAt() *OutboundMessageUpdateO
 	return _u
 }
 
+// SetContentRefusedAt sets the "content_refused_at" field.
+func (_u *OutboundMessageUpdateOne) SetContentRefusedAt(v time.Time) *OutboundMessageUpdateOne {
+	_u.mutation.SetContentRefusedAt(v)
+	return _u
+}
+
+// SetNillableContentRefusedAt sets the "content_refused_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableContentRefusedAt(v *time.Time) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetContentRefusedAt(*v)
+	}
+	return _u
+}
+
+// ClearContentRefusedAt clears the value of the "content_refused_at" field.
+func (_u *OutboundMessageUpdateOne) ClearContentRefusedAt() *OutboundMessageUpdateOne {
+	_u.mutation.ClearContentRefusedAt()
+	return _u
+}
+
 // SetComplainedAt sets the "complained_at" field.
 func (_u *OutboundMessageUpdateOne) SetComplainedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetComplainedAt(v)
@@ -2474,6 +2520,12 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if _u.mutation.HardBouncedAtCleared() {
 		_spec.ClearField(outboundmessage.FieldHardBouncedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ContentRefusedAt(); ok {
+		_spec.SetField(outboundmessage.FieldContentRefusedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ContentRefusedAtCleared() {
+		_spec.ClearField(outboundmessage.FieldContentRefusedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ComplainedAt(); ok {
 		_spec.SetField(outboundmessage.FieldComplainedAt, field.TypeTime, value)
