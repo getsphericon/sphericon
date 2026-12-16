@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2879, 2881]
 ---
 
 # The Contacts of a Segment are erased by hand
