@@ -34,15 +34,14 @@ first runs.
   Trigger, a Rule's Enroll Action and an Enroll step. A date Trigger keeps its own key, the
   occurrence (ADR 0126), and has no entry policy.
 - **Any end allows another Enrollment**: `completed`, `exited`, `goal_reached` and `failed`. An
-  unsubscribe from the Automation does not stop it: it is about messages, so the new Enrollment's
-  send Steps are skipped while its other Steps run, as an opt-out from `everything` already leaves
-  a Contact enrolled in a new Automation.
+  email opt-out from the Automation, its Topic or all marketing email skips covered Steps while
+  other Steps run in active and later Enrollments. A matching exit Event ends an active Enrollment.
 
 ### One Enrollment at a time
 
 - **A Contact has at most one active Enrollment in an Automation.** A Trigger while one is active
   is skipped and counted. Parallel Enrollments would break what the model stands on: which one an
-  exit or goal Event ends, which one a Wait for event wakes, which one an unsubscribe exits. A
+  exit or goal Event ends and which one a Wait for event wakes. A
   post-purchase series for each of two orders a day apart therefore runs once; a flow per order is a
   short Automation or a Rule.
 - **Whether an Enrollment is active is judged at the Event's moment.** A triggering Event that

@@ -109,9 +109,8 @@ func (w Waited) restamp(u *ent.OutboundMessageScopedUpdate) {
 // on: its content, on the content's Channel, through the Integration the step names (nil: that
 // Channel's default, ADR 0081). The Destination is the Contact's on that Channel; a Contact with
 // none is Skipped with skipreason.NoDestination, recorded for the step like any other skip. Each
-// Automation is its own unsubscribe Sending source; the unsubscribe click exits the enrollment (ADR
-// 0001); under the Automation's Topic when it has one and the message is an email, which is then the
-// message's Sending source (ADR 0276). The message binds the Event the run began on as `event` (#752), and what the run kept by
+// Automation is its own unsubscribe Sending source. Email uses the Automation's Topic as its
+// Sending source when one is assigned (ADR 0276). The message binds the Event the run began on as `event` (#752), and what the run kept by
 // the names of its Steps: the Events its Wait for event Steps arrived on as `awaited` (ADR 0136) and
 // the responses of its HTTP steps as `http` (ADR 0161). Its key names the run
 // and the Step id, which every version keeps, so a Step inserted above it never changes the key

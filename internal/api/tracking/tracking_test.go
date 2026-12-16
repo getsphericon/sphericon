@@ -426,9 +426,8 @@ func TestAOneClickUnsubscribeReachesAWebhookWithHowThePersonStopped(t *testing.T
 	assert.Equal(t, events.UnsubscribedByOneClick, body.Data["via"])
 }
 
-// Unsubscribing from an automation records the opt-out AND exits the in-flight
-// enrollment — two effects from one action (ADR 0001).
-func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {
+// An Automation email link records the opt-out and keeps an Enrollment active by default.
+func TestUnsubscribeAutomationKeepsTheEnrollmentActive(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	tr := env.Tracker
@@ -458,33 +457,37 @@ func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {
 	).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, optedOut, "records the automation-scoped opt-out")
-	assert.Equal(t, automationrun.ProgressStateExited, env.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState,
-		"the active enrollment is exited")
+	assert.Equal(t, automationrun.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState,
+		"the Enrollment stays active")
 }
 
-// A link opt-out of an Automation publishes the end of the Enrollment it exits before
-// email.unsubscribed, in the order the Contact's history reads them.
-func TestUnsubscribeFromAnAutomationPublishesTheExitBeforeTheUnsubscribe(t *testing.T) {
+// A link opt-out publishes email.unsubscribed with the Sending source and message attribution.
+func TestUnsubscribeFromAnAutomationPublishesTheEmailOptOutWithItsSourceAndMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
+	message := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageAutomationTrackedID)
+	require.NotNil(t, message.AutomationID)
+	require.NotNil(t, message.ContactID)
 
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  sendingsource.Automation(fixtures.AutomationTagOnEngagementID), Destination: c.Email.String(),
-		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+		Source:  sendingsource.Automation(*message.AutomationID), Destination: message.Destination,
+		WorkspaceID: fixtures.AcmeID, ContactID: *message.ContactID, OutboundMessageID: message.ID,
 	}), nil)
 	resp := env.Serve(req)
 	published := lo.Map(env.QueuedEnvelopes(t, systemevent.AutomationExited, systemevent.EmailUnsubscribed),
 		func(e events.Envelope, _ int) string { return e.Name })
 
 	assert.Equal(t, http.StatusNoContent, resp.Code)
-	assert.Equal(t, []string{systemevent.AutomationExited, systemevent.EmailUnsubscribed}, published)
+	assert.Equal(t, []string{systemevent.EmailUnsubscribed}, published)
+	env.QueuedOne(t, systemevent.EmailUnsubscribed, map[string]any{
+		"sendingSource": string(sendingsource.KindAutomation), "automationId": *message.AutomationID,
+		"outboundMessageId": message.ID,
+	})
 }
 
-// An unsubscribe from a keyed Automation ends every one of the Contact's Enrollments in it, one per
-// order (ADR 0165): an opt-out is from the Sending source, not from one order.
-func TestUnsubscribeFromAKeyedAutomationExitsEveryEnrollment(t *testing.T) {
+// Keyed Enrollments also stay active by default.
+func TestUnsubscribeFromAKeyedAutomationKeepsEveryEnrollmentActive(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
@@ -498,7 +501,7 @@ func TestUnsubscribeFromAKeyedAutomationExitsEveryEnrollment(t *testing.T) {
 
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	for _, id := range []int64{fixtures.AutomationRunOrderSeriesAID, fixtures.AutomationRunOrderSeriesBID} {
-		assert.Equal(t, automationrun.ProgressStateExited, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d is exited", id)
+		assert.Equal(t, automationrun.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d stays active", id)
 	}
 }
 

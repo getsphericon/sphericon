@@ -34,9 +34,8 @@ type ContactOptOutInput struct {
 }
 
 // OptOutContact records by hand, now, the opt-out of the Contact's Destination on the Channel from
-// the source, as OptOut does: on email its address, where an opt-out of an Automation ends the
-// Contact's Enrollment in it; on sms its phone; on telegram the Telegram user of each of its own
-// chats, so that no chat of the Contact is left reachable. On email an Automation must be kept and
+// the source, as OptOut does: its email address, its phone on SMS, or the Telegram user of each of
+// its own chats. On email an Automation must be kept and
 // send email (automations.KeptEmailSender); sms and telegram take `everything` alone, which their
 // Channel stops hold to before they write. Idempotent.
 func (u *UseCase) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOptOutInput) error {

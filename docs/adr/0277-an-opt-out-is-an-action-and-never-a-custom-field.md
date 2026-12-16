@@ -21,7 +21,9 @@ leaves every Automation mailing.
 
 - **Record opt-out is an Action of a Rule and a Step of an Automation**, with one body: a Channel and a
   Sending source of it. It records an Unsubscribe for the Contact's Destination on that Channel, with all
-  that an opt-out by any other route does.
+  that an opt-out by any other route does. A Step recording an email opt-out completes and the
+  Enrollment advances. Covered email sends are skipped, and a matching exit Event ends the
+  Enrollment.
 - **There is no Action that lifts one.** Only the person does, with the exception ADR 0270 makes for an API
   token (ADR 0121).
 - **Its `via` is `action`**, and an API token does not lift it. The Event that fired it may be the person's

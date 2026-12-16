@@ -34,9 +34,10 @@ reason against a required Topic, not against one a Workspace adds when it has se
 - **A message's link carries the Topic when its sender has one**: the one-click `POST` and the first
   action of the Preference page both opt out of the Topic. A message keeps the source it was sent under,
   so a link sent before the Topic was added still names the Automation or `broadcasts`.
-- **An opt-out of a Topic ends the person's active Enrollments in every Automation of it**, as an opt-out of
-  an Automation ends the one in it. An Enrollment that begins later is not ended: its messages to that
-  Destination are Skipped and its other Steps run (ADR 0127).
+- **An email opt-out of a Topic skips covered Steps in its Automations**, in active and later
+  Enrollments. An Automation can configure an exit that matches the Topic opt-out and ends its own
+  active Enrollments. A return restores eligibility for future sends subject to the other send
+  checks. Skipped sends keep their outcomes (ADR 0127).
 - **It is credited to the sender whose message provoked it**, as well as naming the Topic, so a Broadcast's
   or an Automation's report does not lose the unsubscribes a Topic takes.
 - **A person receives a Topic until they leave it.** There is no Topic that a person has to join: an opt-out

@@ -19,7 +19,7 @@ class AutomationOptOutFigures(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited
+    # Enrollments whose Contact the Step opted out or found opted out already
     done: Optional[int] = None
     # The skips by reason
     skipped: Optional[AutomationOptOutSkippedCounts] = None

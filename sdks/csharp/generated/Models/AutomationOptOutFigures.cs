@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited</summary>
+        /// <summary>Enrollments whose Contact the Step opted out or found opted out already</summary>
         public int? Done
         {
             get { return BackingStore?.Get<int?>("done"); }

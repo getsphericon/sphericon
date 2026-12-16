@@ -290,8 +290,8 @@ func (env *TestEnv) CancelPendingFor(t *testing.T, contactID int64, cancel func(
 }
 
 // ExitEnrollment ends the Contact's active Enrollment in the Automation through the automations
-// module, in a transaction of the env's bus on the Workspace of s, as an unsubscribe from the
-// Automation does, and reports whether one was ended.
+// module in a transaction of the env's bus on the Workspace of s. It reports whether one was
+// ended.
 func (env *TestEnv) ExitEnrollment(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
 	var exited bool
 	err := env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {

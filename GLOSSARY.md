@@ -611,8 +611,8 @@ it is not personal data and outlives an Erasure with the row (ADR 0213).
 _Avoid_: Opt-out flag, status
 
 **Unsubscribe recording**:
-Writing an **Unsubscribe**, the **Confirmation** an opt-out of everything drops and the end of the
-Enrollment of the Automation it names together: from the link in a message or from an API call.
+Writing an **Unsubscribe** and withdrawing the **Confirmation** that an opt-out of everything
+drops, from a message link or an API call.
 Attribution to the Broadcast that provoked it follows separately, so its reported count may lag
 behind the opt-out. Once accepted, that attribution survives the Contact's **Erasure** as anonymous
 reporting data.
@@ -1087,13 +1087,13 @@ terminal state:
 `completed`, `failed`, **`exited`** (left early) or **`goal_reached`** (its goal event was recorded).
 It ends at the moment it reaches that state, and the Automation report counts its outcome on that
 moment's Report day and its duration from when it began.
-An unsubscribe from the Automation has two
-effects from one action — it records the durable opt-out (its Sending source the Automation) _and_ moves
-the active Enrollment to `exited`, whichever Channel it came from; an exit event likewise exits
-the Enrollment, and a Deactivate of the Automation exits every active one (ADR 0212). An Enrollment that begins after the unsubscribe has its sends Skipped and runs its
-other Steps. Any other reason a send step's message is Skipped (no Destination on its Channel, an
-opt-out from that Channel, a Suppression) moves the Enrollment on to the next step, and the skip is
-recorded and reported, so one Channel's absence never ends a sequence that also uses others.
+An email Unsubscribe from this Automation, its Topic or all marketing email skips covered send
+Steps in active and later Enrollments. An Enrollment advances after a skipped Step, and the skip
+is recorded and reported. A matching exit Event ends the Enrollment, and deactivating the
+Automation exits every active one (ADR 0212). Following an Automation-scoped Telegram link still
+exits active Enrollments in that Automation. Lifting an email Unsubscribe restores future send
+eligibility subject to the other send checks. Earlier skipped Steps and terminal Enrollments keep
+their outcomes, and a later Trigger follows the **Entry policy**.
 _Avoid_: Run, automation run, journey instance, subscription
 
 **Entry policy**:
@@ -1116,8 +1116,7 @@ _Avoid_: Rejected enrollment, failed entry, skipped send (that is a send step's)
 **Enrollment key**:
 A property of an Automation version's Trigger Event (`order_id`) by whose value a Contact may have
 several active Enrollments at once, one per value: a series per order. An exit, goal or awaited Event
-carrying the property acts on the Enrollment of its value, one without it on all of them; an
-unsubscribe ends all. At most 10 active and 10 begun in a day per Contact.
+carrying the property acts on the Enrollment of its value, one without it on all of them. At most 10 active and 10 begun in a day per Contact.
 _Avoid_: Dedup key, idempotency key, flow per order
 
 **Step**:

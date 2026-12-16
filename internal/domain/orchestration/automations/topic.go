@@ -3,7 +3,6 @@ package automations
 import (
 	"context"
 	"errors"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -14,8 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -146,50 +143,4 @@ func (m *Module) InTopics(ctx context.Context, s *ent.Scoped, topicIDs []int64) 
 		return nil, err
 	}
 	return lo.GroupBy(rows, func(a *ent.Automation) int64 { return *a.TopicID }), nil
-}
-
-// TopicOptOutSubscriber ends the Contact's active Enrollments in the Automations of a Topic the
-// Contact left, whatever route recorded the opt-out (ADR 0276): the publication of an opt-out's Event
-// is the one place every route passes, the link, the one click, the API, a Contact's page, a Rule's
-// or a Step's Action, a CSV import and the carry to a changed address (email.unsubscribed and
-// contact.opt_outs_carried), and the reaction runs in that transaction, after the opt-out wrote and
-// locked its Contact, so the Contact is locked before any Enrollment. An Enrollment that begins later
-// is not ended (ADR 0127). Telegram and SMS opt-outs name no Topic. Registered on the bus at
-// composition time, with the bus it reacts over.
-func TopicOptOutSubscriber(bus *events.Bus, now func() time.Time) events.Subscriber {
-	m := &Module{bus: bus, now: now}
-	return events.Subscriber{
-		Wants: func(_ events.Envelope, ev events.DomainEvent) bool {
-			return len(leftTopics(ev)) > 0
-		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Publisher, _ events.Envelope, ev events.DomainEvent) error {
-			for _, left := range leftTopics(ev) {
-				if _, err := m.ExitTopic(ctx, s, left.topicID, left.contactID); err != nil {
-					return err
-				}
-			}
-			return nil
-		},
-	}
-}
-
-type leftTopic struct{ topicID, contactID int64 }
-
-// leftTopics are the Topics the Event says a Contact left, none for an Event that is not one.
-func leftTopics(ev events.DomainEvent) []leftTopic {
-	switch e := ev.(type) {
-	case *contactevents.EmailUnsubscribed:
-		if e.TopicID != 0 && e.ContactID != 0 {
-			return []leftTopic{{topicID: e.TopicID, contactID: e.ContactID}}
-		}
-	case *contactevents.OptOutsCarried:
-		var out []leftTopic
-		for _, src := range e.Sources {
-			if src.TopicID != 0 && e.ContactID != 0 {
-				out = append(out, leftTopic{topicID: src.TopicID, contactID: e.ContactID})
-			}
-		}
-		return out
-	}
-	return nil
 }

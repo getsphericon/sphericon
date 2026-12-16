@@ -48,8 +48,8 @@ states the call contract every use case follows, which the `callshape` analyzer 
 included: the Workspace erase job calls `workspacedeletion`). It takes the
 `*ent.Scoped` its driver built, opens the transaction the domain modules it calls join (taking the
 Workspace lock where ADR 0099 requires it, so a removal that runs the Removal check opens it with
-`WithinWorkspaceLockTx`, as `tagdeletion` and `customfieldretyping` do; `contacterasure` opens `WithinScopedPurgeTx`, takes no Workspace lock and locks the Contact through `contactlock`; `unsubscriberecording` opens one `WithinScopedTx` for the opt-out, the Enrollment's exit and anonymous attribution work), reads them, and changes their rows only through their functions
-(Erasure calls an erase function of each owner, from its `<module>unchecked` subpackage: `eventsunchecked.Module.EraseSubject`, `visitorsunchecked.Module.EraseSubject`, `outboundmessagesunchecked.Module.AnonymizeContact`, `confirmationsunchecked.Module.EraseNumber`, `unsubscribesunchecked.Module.EraseSMS` and the rest, then `contactsunchecked.Module.DeleteIn`, whose foreign keys delete or detach the Contact's other rows; an unsubscribe records the opt-out with its contacts effects through `channelstop`, `StopEmail` or `StopEmailByHand` then `PublishEmailStop` on email and `StopTelegramByLink` then `PublishTelegramStop` on Telegram, calls `automations.Module.Exit` between the two and publishes anonymous attribution for the Broadcast consumer; the grammar of its sending source is `eligibility.CheckSource`, and whether the Automation it names exists is asked of `automations`).
+`WithinWorkspaceLockTx`, as `tagdeletion` and `customfieldretyping` do; `contacterasure` opens `WithinScopedPurgeTx`, takes no Workspace lock and locks the Contact through `contactlock`; `unsubscriberecording` opens one `WithinScopedTx` for the opt-out, any Telegram link exit and anonymous attribution work), reads them, and changes their rows only through their functions
+(Erasure calls an erase function of each owner, from its `<module>unchecked` subpackage: `eventsunchecked.Module.EraseSubject`, `visitorsunchecked.Module.EraseSubject`, `outboundmessagesunchecked.Module.AnonymizeContact`, `confirmationsunchecked.Module.EraseNumber`, `unsubscribesunchecked.Module.EraseSMS` and the rest, then `contactsunchecked.Module.DeleteIn`, whose foreign keys delete or detach the Contact's other rows; an unsubscribe records the opt-out with its contacts effects through `channelstop`, `StopEmail` or `StopEmailByHand` then `PublishEmailStop` on email and `StopTelegramByLink` then `PublishTelegramStop` on Telegram, calls `automations.Module.Exit` for an Automation-scoped Telegram link and publishes anonymous attribution for the Broadcast consumer; the grammar of its sending source is `eligibility.CheckSource`, and whether the Automation it names exists is asked of `automations`).
 Work that starts before any scope exists, such as a job given only a row's id, has its driver read
 the row's Workspace and build the scope the use case takes (a sealed unsubscribe link's comes from
 `workspaces.Module.LinkScope`). easement
@@ -206,9 +206,10 @@ The consent of a Destination (`internal/domain/contacts/confirmations`,
 `internal/domain/contacts/unsubscribes` and `internal/domain/contacts/channelstop`, the stops read in
 the Channel) sits in the contacts context, below the Broadcasts and Automations an unsubscribe
 touches: easement fails its import of `broadcasts`, `automations` or a use case as an import
-against the order of the contexts (`domain-contacts`), so only `unsubscriberecording` ends the
-Enrollment, in the opt-out's transaction. An email opt-out's contacts effects (the opt-out, the
-Confirmation withdrawn on `everything`, `contact.consent_superseded` when a later return stands and
+against the order of the contexts (`domain-contacts`), so `unsubscriberecording` handles an
+Automation-scoped Telegram link exit in the opt-out's transaction. Email exits follow the ordinary
+Automation Event evaluation. An email opt-out's contacts effects (the opt-out, the Confirmation
+withdrawn on `everything`, `contact.consent_superseded` when a later return stands and
 `email.unsubscribed`) are `channelstop`'s email hand stop: the use case runs it in the transaction it
 opens for a link or an opt-out by hand. A Telegram link's are the stop a Telegram button makes, from
 the same core as `channelstop.StopTelegram` (`StopTelegramByLink`, then `PublishTelegramStop`): the
