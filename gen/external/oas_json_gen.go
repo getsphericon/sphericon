@@ -73005,6 +73005,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeImageStorageNotConfigured
 	case ProblemCodeTopicFixed:
 		*s = ProblemCodeTopicFixed
+	case ProblemCodeTopicArchived:
+		*s = ProblemCodeTopicArchived
 	default:
 		*s = ProblemCode(v)
 	}

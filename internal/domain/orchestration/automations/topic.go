@@ -33,7 +33,7 @@ var (
 	ErrTopicArchived = validation.RefuseField(fieldname.TopicID, "automations: the topic is archived", i18n.ErrorsAutomationTopicArchived)
 	// ErrOfArchivedTopic: the Automation's Topic is archived, so it is neither published nor made
 	// active again until the Topic is restored or the Automation has another.
-	ErrOfArchivedTopic = validation.Conflict("automations: the automation's topic is archived", i18n.ErrorsAutomationOfArchivedTopic)
+	ErrOfArchivedTopic = validation.Conflict("automations: the automation's topic is archived", i18n.ErrorsAutomationOfArchivedTopic).Coded(validation.CodeTopicArchived)
 )
 
 // checkAssignable refuses a Topic an Automation cannot be given: one the Workspace does not have

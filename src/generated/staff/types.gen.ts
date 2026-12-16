@@ -163,7 +163,8 @@ export const ProblemCode = {
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
   UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
-  TOPIC_FIXED: 'topic_fixed'
+  TOPIC_FIXED: 'topic_fixed',
+  TOPIC_ARCHIVED: 'topic_archived'
 } as const;
 
 /**

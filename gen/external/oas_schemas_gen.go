@@ -45514,6 +45514,7 @@ const (
 	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
+	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
 )
 
 // AllValues returns all ProblemCode values.
@@ -45560,6 +45561,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeUnsubscribeNotLiftable,
 		ProblemCodeImageStorageNotConfigured,
 		ProblemCodeTopicFixed,
+		ProblemCodeTopicArchived,
 	}
 }
 
@@ -45647,6 +45649,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeImageStorageNotConfigured:
 		return []byte(s), nil
 	case ProblemCodeTopicFixed:
+		return []byte(s), nil
+	case ProblemCodeTopicArchived:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -45778,6 +45782,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeTopicFixed:
 		*s = ProblemCodeTopicFixed
+		return nil
+	case ProblemCodeTopicArchived:
+		*s = ProblemCodeTopicArchived
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

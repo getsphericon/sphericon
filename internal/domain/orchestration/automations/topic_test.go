@@ -112,4 +112,5 @@ func TestAnAutomationOfAnArchivedTopicIsNotPublished(t *testing.T) {
 
 	_, err = testhelper.Module[*automations.Module](env).Publish(t.Context(), s, a.ID, testhelper.AutomationRevisionIn(t.Context(), t, s, a.ID))
 	require.ErrorIs(t, err, automations.ErrOfArchivedTopic)
+	assert.Equal(t, validation.CodeTopicArchived, automations.ErrOfArchivedTopic.Code(), "the refusal has its own code, as a fixed Topic has")
 }
