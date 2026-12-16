@@ -622,22 +622,28 @@ func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, exist
 		outboundmessage.HandedOverAtIsNil(),
 		outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
 	)
-	// The sender is held, and compared with the Topic the attempt was checked under, in the
-	// transaction of the takeover as in a new claim's (ErrSourceMoved): a Topic given to the
-	// Automation since the attempt read it must not be sent under the source it read.
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if req.HoldSource != nil {
-			if err := req.HoldSource(ctx, ts); err != nil {
-				return err
-			}
-		}
+	take := func(ts *ent.Scoped) error {
 		return move(ctx, ts, existing, fence, triggerTakeOver, func(u *ent.OutboundMessageScopedUpdate) {
 			u.AddAttempt(1).SetLeaseEndsAt(m.leaseEnd())
 			req.Waited.restamp(u)
 			u.SetWindowZones(windowZones(req.window))
 			restampSource(u, req.Ref)
 		})
-	})
+	}
+	var err error
+	if req.HoldSource == nil {
+		err = take(s)
+	} else {
+		// The sender is held, and compared with the Topic the attempt was checked under, in the
+		// transaction of the takeover as in a new claim's (ErrSourceMoved): a Topic given to the
+		// Automation since the attempt read it must not be sent under the source it read.
+		err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+			if err := req.HoldSource(ctx, ts); err != nil {
+				return err
+			}
+			return take(ts)
+		})
+	}
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil, ErrInProgress
 	}
