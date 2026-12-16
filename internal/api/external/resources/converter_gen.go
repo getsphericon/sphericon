@@ -63,6 +63,7 @@ import (
 	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -2939,6 +2940,12 @@ func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) exte
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiPathStepSumType
+}
+func (c *ConverterImpl) PreferenceLinkToResource(source unsubscriberecording.PreferenceLink) external.PreferenceLinkResource {
+	var externalapiPreferenceLinkResource external.PreferenceLinkResource
+	externalapiPreferenceLinkResource.URL = source.URL
+	externalapiPreferenceLinkResource.ExpiresAt = timestamp(source.ExpiresAt)
+	return externalapiPreferenceLinkResource
 }
 func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.PresenceOperator) external.PresenceOperator {
 	var externalapiPresenceOperator external.PresenceOperator

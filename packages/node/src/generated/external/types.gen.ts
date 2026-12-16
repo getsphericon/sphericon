@@ -5481,6 +5481,16 @@ export type CreatePostmarkInboundInput = {
 };
 
 /**
+ * Request body for a link to a person's Preference page: the address travels in the body, never in a URL
+ */
+export type CreatePreferenceLinkInput = {
+  /**
+   * The person's email address, which the person signed in to your product with
+   */
+  email: string;
+};
+
+/**
  * Request body for creating a Rule: it is created inactive, with its definition as the draft
  */
 export type CreateRuleInput = {
@@ -10768,6 +10778,20 @@ export const PostmarkSecret = { SECRET: 'secret' } as const;
  * The name of a secret setting of the Postmark adapter
  */
 export type PostmarkSecret = typeof PostmarkSecret[keyof typeof PostmarkSecret];
+
+/**
+ * A link to one email address's Preference page, for a button in your own product
+ */
+export type PreferenceLinkResource = {
+  /**
+   * The link to put behind your button. The token is shown only here: treat the link as a secret until it lapses.
+   */
+  url: string;
+  /**
+   * When the link stops opening the page, 24 hours after it is made
+   */
+  expiresAt: Timestamp;
+};
 
 /**
  * Whether a value is set
@@ -19842,6 +19866,38 @@ export type MessagesGetResponses = {
 };
 
 export type MessagesGetResponse = MessagesGetResponses[keyof MessagesGetResponses];
+
+export type PreferenceLinksCreateData = {
+  body: CreatePreferenceLinkInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/preference-links';
+};
+
+export type PreferenceLinksCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type PreferenceLinksCreateError = PreferenceLinksCreateErrors[keyof PreferenceLinksCreateErrors];
+
+export type PreferenceLinksCreateResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: PreferenceLinkResource;
+};
+
+export type PreferenceLinksCreateResponse = PreferenceLinksCreateResponses[keyof PreferenceLinksCreateResponses];
 
 export type RulesListData = {
   body?: never;

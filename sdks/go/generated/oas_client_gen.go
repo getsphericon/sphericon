@@ -633,6 +633,19 @@ type Invoker interface {
 	//
 	// GET /messages/{id}
 	MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResourceHeaders, error)
+	// PreferenceLinksCreate invokes PreferenceLinks_create operation.
+	//
+	// Make a link to the Preference page of an email address, for the "Email settings" button of your own
+	// product (ADR 0278). It is valid for 24 hours. The page it opens lists what the address receives and
+	// lets the person leave a Sending source at once, with the `via` `link` and no message credited. It
+	// never widens: a return to a source, or from everything, sends the fresh link to the address first,
+	// as from a message older than 7 days, and the person finishes there. After 24 hours the link opens
+	// the page for an invalid link, which says to ask for a new one where the person came from. The answer
+	// is the same whether or not a Contact holds the address, and nothing is recorded. The address is
+	// never in the URL, and the link carries it sealed. It is not an MCP tool.
+	//
+	// POST /preference-links
+	PreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (*PreferenceLinkResourceHeaders, error)
 	// RuleFiringsList invokes RuleFirings_list operation.
 	//
 	// List a Rule's Firings, newest first. Needs the automations:read scope.
@@ -12081,6 +12094,146 @@ func (c *Client) sendMessagesGet(ctx context.Context, params MessagesGetParams) 
 
 	stage = "DecodeResponse"
 	result, err := decodeMessagesGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// PreferenceLinksCreate invokes PreferenceLinks_create operation.
+//
+// Make a link to the Preference page of an email address, for the "Email settings" button of your own
+// product (ADR 0278). It is valid for 24 hours. The page it opens lists what the address receives and
+// lets the person leave a Sending source at once, with the `via` `link` and no message credited. It
+// never widens: a return to a source, or from everything, sends the fresh link to the address first,
+// as from a message older than 7 days, and the person finishes there. After 24 hours the link opens
+// the page for an invalid link, which says to ask for a new one where the person came from. The answer
+// is the same whether or not a Contact holds the address, and nothing is recorded. The address is
+// never in the URL, and the link carries it sealed. It is not an MCP tool.
+//
+// POST /preference-links
+func (c *Client) PreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (*PreferenceLinkResourceHeaders, error) {
+	res, err := c.sendPreferenceLinksCreate(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendPreferenceLinksCreate(ctx context.Context, request *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (res *PreferenceLinkResourceHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("PreferenceLinks_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/preference-links"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, PreferenceLinksCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/preference-links"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodePreferenceLinksCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, PreferenceLinksCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodePreferenceLinksCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

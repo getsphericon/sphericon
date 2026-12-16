@@ -842,6 +842,22 @@ func (UnimplementedHandler) MessagesGet(ctx context.Context, params MessagesGetP
 	return r, ht.ErrNotImplemented
 }
 
+// PreferenceLinksCreate implements PreferenceLinks_create operation.
+//
+// Make a link to the Preference page of an email address, for the "Email settings" button of your own
+// product (ADR 0278). It is valid for 24 hours. The page it opens lists what the address receives and
+// lets the person leave a Sending source at once, with the `via` `link` and no message credited. It
+// never widens: a return to a source, or from everything, sends the fresh link to the address first,
+// as from a message older than 7 days, and the person finishes there. After 24 hours the link opens
+// the page for an invalid link, which says to ask for a new one where the person came from. The answer
+// is the same whether or not a Contact holds the address, and nothing is recorded. The address is
+// never in the URL, and the link carries it sealed. It is not an MCP tool.
+//
+// POST /preference-links
+func (UnimplementedHandler) PreferenceLinksCreate(ctx context.Context, req *CreatePreferenceLinkInput, params PreferenceLinksCreateParams) (r *PreferenceLinkResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // RuleFiringsList implements RuleFirings_list operation.
 //
 // List a Rule's Firings, newest first. Needs the automations:read scope.

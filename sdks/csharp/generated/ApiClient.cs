@@ -23,6 +23,7 @@ using Sphericon.Generated.EngagementTrackingConsents;
 using Sphericon.Generated.Events;
 using Sphericon.Generated.Integrations;
 using Sphericon.Generated.Messages;
+using Sphericon.Generated.PreferenceLinks;
 using Sphericon.Generated.Rules;
 using Sphericon.Generated.Segments;
 using Sphericon.Generated.SendingDomains;
@@ -125,6 +126,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Messages.MessagesRequestBuilder Messages
         {
             get => new global::Sphericon.Generated.Messages.MessagesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The preferenceLinks property</summary>
+        public global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder PreferenceLinks
+        {
+            get => new global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The rules property</summary>
         public global::Sphericon.Generated.Rules.RulesRequestBuilder Rules

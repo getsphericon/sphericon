@@ -244,6 +244,51 @@ namespace Unsubscribes {
   ): RateLimited<UnsubscribeResource> | ApiProblem;
 }
 
+/** Request body for a link to a person's Preference page: the address travels in the body, never in a URL */
+@example(#{ email: "ann@example.com" })
+model CreatePreferenceLinkInput {
+  /** The person's email address, which the person signed in to your product with */
+  @maxLength(320)
+  email: string;
+}
+
+/** A link to one email address's Preference page, for a button in your own product */
+@example(#{
+  url: "https://acme.example.com/e/u/Zk3p9QxL2mTtEXAMPLETOKEN",
+  expiresAt: "2026-04-13T09:30:00Z",
+})
+model PreferenceLinkResource {
+  /** The link to put behind your button. The token is shown only here: treat the link as a secret until it lapses. */
+  url: string;
+
+  /** When the link stops opening the page, 24 hours after it is made */
+  expiresAt: Timestamp;
+}
+
+// A link to the Preference page that only narrows (ADR 0278). It is no MCP tool: an agent has no
+// person to hand it to.
+@route("/preference-links")
+@tag("Consent")
+namespace PreferenceLinks {
+  /**
+   * Make a link to the Preference page of an email address, for the "Email settings" button of your
+   * own product (ADR 0278). It is valid for 24 hours. The page it opens lists what the address
+   * receives and lets the person leave a Sending source at once, with the `via` `link` and no
+   * message credited. It never widens: a return to a source, or from everything, sends the fresh
+   * link to the address first, as from a message older than 7 days, and the person finishes there.
+   * After 24 hours the link opens the page for an invalid link, which says to ask for a new one
+   * where the person came from. The answer is the same whether or not a Contact holds the address,
+   * and nothing is recorded. The address is never in the URL, and the link carries it sealed. It is
+   * not an MCP tool.
+   */
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsWrite])
+  @effect(Effect.create)
+  op create(...IdempotencyKeyHeader, @body body: CreatePreferenceLinkInput):
+    | RateLimited<PreferenceLinkResource>
+    | ApiProblem;
+}
+
 @route("/confirmations")
 @tag("Consent")
 namespace Confirmations {

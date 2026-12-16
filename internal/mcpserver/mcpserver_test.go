@@ -701,6 +701,16 @@ func TestMCPCallsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 	assert.NotContains(t, res.Text, fixtures.ContactAliceEmail)
 }
 
+// The link to a person's Preference page goes through the customer's server only (ADR 0278): an
+// agent has no one to hand it to, so even a token with every scope lists no tool for it.
+func TestMCPHasNoToolForThePreferenceLink(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeMcpSend)
+	for name := range listedTools(t, env.MCPClient(t, bearer)) {
+		assert.NotContains(t, name, "preference", "no tool makes a link to a Preference page")
+	}
+}
+
 // Consent only narrows through the agent (ADR 0016): MCP can add a Suppression or
 // record an Unsubscribe, read them back, and exposes nothing that resubscribes or lifts one.
 func TestMCPConsentOnlyNarrows(t *testing.T) {

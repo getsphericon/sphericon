@@ -378,6 +378,7 @@ var Bounds = []Bound{
 	{Name: consentDest, Spec: external, Schema: "CreateSuppressionInput", Property: destination},
 	{Name: consentDest, Spec: external, Schema: "CreateUnsubscribeInput", Property: destination},
 	{Name: consentDest, Spec: external, Schema: "LookupDestinationInput", Property: destination},
+	{Name: consentDest, Spec: external, Schema: "CreatePreferenceLinkInput", Property: "email"},
 	{
 		Name: "RuleTriggerEvents", Doc: "are the Event actions that fire a Rule.",
 		Spec: site, Schema: "SiteCreateRuleInput", Property: "triggerEvents", Owners: []string{"Rule"},

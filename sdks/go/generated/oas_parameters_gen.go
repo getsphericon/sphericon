@@ -536,6 +536,12 @@ type MessagesGetParams struct {
 	ID EntityId
 }
 
+// PreferenceLinksCreateParams is parameters of PreferenceLinks_create operation.
+type PreferenceLinksCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
 // RuleFiringsListParams is parameters of RuleFirings_list operation.
 type RuleFiringsListParams struct {
 	// The id of the Rule whose Firings are listed.

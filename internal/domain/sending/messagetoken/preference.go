@@ -11,6 +11,37 @@ import (
 const preferencePurpose = "sphericon:destination-link:v1:preference"
 const preferenceTTL = 7 * 24 * time.Hour
 
+// narrowingPurpose binds the token a customer's server gets for its own signed-in person (ADR 0278)
+// to that use: a purpose of its own, so no other reader of a Destination token opens it, and it opens
+// in no other reader of this package's.
+const narrowingPurpose = "sphericon:destination-link:v1:preference-narrowing"
+
+// NarrowingLinkTTL is how long a Preference page link of the external API stays valid (ADR 0278).
+const NarrowingLinkTTL = 24 * time.Hour
+
+type narrowingClaims struct {
+	ExpiresAt   int64            `json:"exp"`
+	WorkspaceID int64            `json:"ws,string"`
+	Channel     channels.Channel `json:"ch"`
+	Destination string           `json:"dest"`
+}
+
+// NarrowingURL seals the link a customer's server hands to a person signed in to its product: it
+// opens the Preference page of one email Destination for NarrowingLinkTTL and only narrows (ADR
+// 0278). It names the Workspace, the Channel and the Destination, and no message, source or action.
+// It is never proof of the address: ReadPreference marks what it opens as Narrowing, which no
+// widening reads as proof.
+func (t *Tracker) NarrowingURL(target linktarget.Preference) (url string, expiresAt time.Time, err error) {
+	expiresAt = t.now().Add(NarrowingLinkTTL)
+	token, err := t.sealDestination(narrowingPurpose, narrowingClaims{
+		ExpiresAt: expiresAt.Unix(), WorkspaceID: target.WorkspaceID, Channel: channels.Email, Destination: target.Destination,
+	})
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	return paths.UnsubscribeEndpoint.Link(token).On(t.base), time.Unix(expiresAt.Unix(), 0).UTC(), nil
+}
+
 type preferenceClaims struct {
 	ExpiresAt     int64            `json:"exp"`
 	WorkspaceID   int64            `json:"ws,string"`
@@ -35,6 +66,9 @@ func (t *Tracker) PreferenceURL(target linktarget.Preference) (string, error) {
 func (t *Tracker) ReadPreference(token string) (UnsubLink, error) {
 	var c preferenceClaims
 	if err := t.openDestination(preferencePurpose, token, &c); err != nil {
+		if link, ok, err := t.readNarrowing(token); ok {
+			return link, err
+		}
 		return t.ReadUnsub(token)
 	}
 	if c.ExpiresAt == 0 || c.WorkspaceID <= 0 || c.Destination == "" {
@@ -51,6 +85,23 @@ func (t *Tracker) ReadPreference(token string) (UnsubLink, error) {
 		return UnsubLink{WorkspaceID: c.WorkspaceID}, ErrLinkExpired
 	}
 	return link, nil
+}
+
+// readNarrowing reads token as the link of the external API; ok is false for any other token. An
+// expired one is a link that leads nowhere, ErrLinkInvalid: its page says to ask for a new one where
+// it came from, and none is sent from here.
+func (t *Tracker) readNarrowing(token string) (link UnsubLink, ok bool, err error) {
+	var c narrowingClaims
+	if t.openDestination(narrowingPurpose, token, &c) != nil {
+		return UnsubLink{}, false, nil
+	}
+	if c.ExpiresAt == 0 || c.WorkspaceID <= 0 || c.Destination == "" || c.Channel != channels.Email || t.now().Unix() >= c.ExpiresAt {
+		return UnsubLink{}, true, ErrLinkInvalid
+	}
+	return UnsubLink{
+		WorkspaceID: c.WorkspaceID, narrowing: true,
+		target: linktarget.Unsubscribe{WorkspaceID: c.WorkspaceID, Channel: c.Channel, Destination: c.Destination},
+	}, true, nil
 }
 
 func (c preferenceClaims) validChannel() bool {
@@ -70,3 +121,7 @@ func (l UnsubLink) Fresh() bool { return l.fresh }
 
 // IntegrationID is the Telegram Integration of a fresh Preference page token.
 func (l UnsubLink) IntegrationID() int64 { return l.integrationID }
+
+// Narrowing reports whether this is the link of the external API (ADR 0278): it never proves its
+// Destination, whatever the Workspace or its message history says.
+func (l UnsubLink) Narrowing() bool { return l.narrowing }

@@ -3,6 +3,7 @@ package outboundmessages
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -12,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 type preferenceRef struct{}
@@ -59,6 +61,23 @@ func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, req Request, 
 		return "", fmt.Errorf("outbound: preference link: %w", err)
 	}
 	return url, nil
+}
+
+// NarrowingLink is the link a customer's server gets for the Preference page of an email address
+// (ADR 0278), on the Workspace's Tracking domain as its messages' links are, and when it expires.
+func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (url string, expiresAt time.Time, err error) {
+	if m.tracker == nil {
+		return "", time.Time{}, ErrNoTracker
+	}
+	tr, err := m.trackerFor(ctx, s)
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	url, expiresAt, err = tr.NarrowingURL(linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: channels.Email, Destination: address.String()})
+	if err != nil {
+		return "", time.Time{}, fmt.Errorf("outbound: narrowing preference link: %w", err)
+	}
+	return url, expiresAt, nil
 }
 
 func (m *Module) renderPreferenceEmail(ctx context.Context, s *ent.Scoped, req Request, dest string) (messaging.EmailMessage, error) {
