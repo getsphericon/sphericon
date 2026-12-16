@@ -5,13 +5,16 @@ import (
 	"maps"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -159,6 +162,40 @@ func TestAnIdentifyThatReplacesAConfirmedPhoneWarnsInLiveEvents(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t, mailAt(t, "stark.test"))
 			deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, tc.subject, map[string]any{"traits": map[string]any{"phone": "+14155559997"}})})
+
+			stored := starkContact(t, env, tc.subject)
+			assert.Equal(t, "+14155559997", lo.FromPtr(stored.Phone), "the message is stored")
+			attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, "accepted", attempt.Outcome)
+			assert.Equal(t, tc.warned, strings.Contains(attempt.Reason, "consent to texts"), attempt.Reason)
+		})
+	}
+}
+
+// ADR 0274: the tracker's proven Identify (an Identity token) replaces a phone as a server-only Event source's does,
+// and says so in Live Events in the same words when the number it replaced had consent to texts.
+func TestAProvenTrackerIdentifyThatReplacesAConfirmedPhoneWarnsInLiveEvents(t *testing.T) {
+	for name, tc := range map[string]struct {
+		subject string
+		warned  bool
+	}{
+		// vouch-1's phone has a Confirmation (ConfirmationVouched1Phone), vouch-2's has none.
+		"a confirmed phone":  {subject: "vouch-1", warned: true},
+		"an unconfirmed one": {subject: "vouch-2", warned: false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+				"sub": tc.subject, "phone": "+14155559997", "exp": time.Now().Add(time.Minute).Unix(),
+			}).SignedString([]byte(fixtures.IdentitySecretStarkSecret))
+			require.NoError(t, err)
+
+			// test writes: the proven Identify is the operation under test
+			_, err = env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+				VisitorId: "dev-phone-" + tc.subject, IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
+			})
+			require.NoError(t, err)
 
 			stored := starkContact(t, env, tc.subject)
 			assert.Equal(t, "+14155559997", lo.FromPtr(stored.Phone), "the message is stored")

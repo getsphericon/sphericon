@@ -56,7 +56,9 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 	response, err := next(req)
 	batch, _ := response.Type.(*externalapi.RecordEventsResult)
 	for i, row := range rows {
-		result := events.AttemptResult{Outcome: "accepted", Verification: observation.Verification, ContactID: observation.Items[i].ContactID}
+		result := events.AttemptResult{
+			Outcome: "accepted", Reason: observation.Items[i].Note, Verification: observation.Verification, ContactID: observation.Items[i].ContactID,
+		}
 		switch {
 		case err != nil && !observation.Items[i].Committed:
 			result.Outcome, result.Reason = "rejected", "Tracking request failed"

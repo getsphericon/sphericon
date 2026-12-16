@@ -58,7 +58,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 			return err
 		}
 		if lo.Contains(res.Warnings, contacts.WarningPhoneConsentNotCarried) {
-			reason = phoneConsentNotCarried
+			reason = contacts.PhoneConsentNotCarriedNote
 		}
 		trackingintake.Attribute(trackingintake.At(ctx, 0), res.Contact.ID)
 		// Counted as stored once the transaction committed (ADR 0260).
@@ -77,10 +77,6 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	}
 	return Result{Outcome: Stored, Reason: reason}, nil
 }
-
-// phoneConsentNotCarried is what Live Events says of an Identify that replaced a confirmed phone (ADR
-// 0274): the message is stored, and the new number needs its own consent before texts go to it.
-const phoneConsentNotCarried = "Stored, with a warning: the phone replaced a number that had consent to texts, and the new number has none, so texts to this contact stop until it is confirmed"
 
 // traitText is the trait named key when it is a text, nil otherwise.
 func traitText(traits map[string]any, key string) *string {
