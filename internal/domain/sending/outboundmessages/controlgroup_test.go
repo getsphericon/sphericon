@@ -33,7 +33,7 @@ var _ messaging.DefaultFromer = (*controlledSender)(nil)
 // controlledModule is the module over the inbox sending as Controlled.
 func controlledModule(env *testhelper.TestEnv) *outboundmessages.Module {
 	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: controlledSender{env.CustomerMail}},
-		messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
+		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{}, outboundmessages.Config{}, testhelper.Module[app.Clock](env))
 }
 

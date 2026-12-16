@@ -36,6 +36,29 @@ func TestCipherRoundTrip(t *testing.T) {
 	assert.Equal(t, plaintext, dec)
 }
 
+func TestSealedTokenAuthenticatesItsPurpose(t *testing.T) {
+	c := testCipher(t)
+	plaintext := []byte("payload")
+	token, err := c.SealToken(plaintext, "test:one")
+	require.NoError(t, err)
+
+	got, err := c.OpenToken(token, "test:one")
+	require.NoError(t, err)
+	assert.Equal(t, plaintext, got)
+
+	_, err = c.OpenToken(token, "test:two")
+	require.ErrorIs(t, err, secrets.ErrCiphertext)
+	_, err = c.OpenToken(token+"\n", "test:one")
+	require.ErrorIs(t, err, secrets.ErrCiphertext)
+
+	stored, err := c.Encrypt(plaintext)
+	require.NoError(t, err)
+	raw, err := base64.StdEncoding.DecodeString(stored)
+	require.NoError(t, err)
+	_, err = c.OpenToken(base64.RawURLEncoding.EncodeToString(raw), "test:one")
+	require.ErrorIs(t, err, secrets.ErrCiphertext)
+}
+
 func TestNewCipherRejectsBadKeyset(t *testing.T) {
 	_, err := secrets.NewCipher("")
 	require.Error(t, err)

@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// The text form is what a signed unsubscribe link already in a mailbox carries and what the CSV
+// The text form is what a sealed unsubscribe link already in a mailbox carries and what the CSV
 // export writes: it reads back as the source it was written from.
 func TestTheTextFormReadsBackAsItsSource(t *testing.T) {
 	for text, want := range map[string]sendingsource.Source{

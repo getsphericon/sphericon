@@ -72,7 +72,7 @@ func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.M
 	mods.Standing = integrations.NewStanding(now)
 	mods.Caps = frequencycap.New(env.Bus, now)
 	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail},
-		messagetoken.New("test-secret", "http://local", time.Now), mods, outboundmessages.Deps{}, outboundmessages.Config{}, now)
+		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), mods, outboundmessages.Deps{}, outboundmessages.Config{}, now)
 }
 
 // configured is newModule with the settings cfg.
@@ -81,7 +81,7 @@ func configured(env *testhelper.TestEnv, cfg outboundmessages.Config) *outboundm
 		env.Bus,
 		testhelper.Module[*holds.Holds](env),
 		senders{sender: env.CustomerMail},
-		messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
+		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
 		outboundmessages.Deps{},
 		cfg,
 		testhelper.Module[app.Clock](env),
@@ -403,7 +403,7 @@ func TestDomainLosingVerificationAtSignTimeIsHeldAndFreesTheClaim(t *testing.T) 
 
 func TestNoIntegrationIsHeld(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{err: messaging.ErrNoProvider}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{err: messaging.ErrNoProvider}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 
 	res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), transactional("tx:noint", "a@example.com"))
 	require.NoError(t, err)
@@ -618,7 +618,7 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 			SetLeaseEndsAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		second, secondErr = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:fence", "a@example.com"))
 	}
-	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:fence", "a@example.com"))
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress, "the slow attempt lost its claim and must not record")
@@ -652,7 +652,7 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 		// test writes: the Erasure during the provider call is the operation under test: the accepted send must stay anonymous
 		require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ID: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)}))
 	}}
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New("s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	req := transactional("tx:erased", fixtures.ContactAliceEmail)
 	req.ContactID = fixtures.ContactAliceID
 

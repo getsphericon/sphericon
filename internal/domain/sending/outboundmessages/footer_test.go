@@ -151,7 +151,8 @@ func unsubscribeTarget(t *testing.T, msg messaging.EmailMessage) (link string, t
 	t.Helper()
 	found := unsubscribeLink.FindStringSubmatch(msg.HTML)
 	require.NotNil(t, found, "the footer's unsubscribe link in %q", msg.HTML)
-	target, err := messagetoken.New("test-secret", "http://local", time.Now).DecodeUnsub(found[2])
+	assert.Regexp(t, "^[A-Za-z0-9_-]+$", found[2], "the mailed unsubscribe token is opaque and URL-safe")
+	target, err := messagetoken.New(testhelper.Cipher(t), "test-secret", "http://local", time.Now).DecodeUnsub(found[2])
 	require.NoError(t, err)
 	return found[1], target
 }

@@ -2,7 +2,7 @@
 // (`everything`, `broadcasts`, `automation`) and, for `automation`, the Automation's id. It is the
 // one place a source is built, read from its stored columns, and written and parsed as text. The
 // text form (`everything`, `broadcasts`, `automation:<id>`) is kept only where text is the format,
-// the signed unsubscribe link's claim and the CSV export's and import's opted-out scopes, and is
+// the sealed unsubscribe link's claim and the CSV export's and import's opted-out scopes, and is
 // parsed into a Source at once. It is a leaf, so the ent schema types its kind column with it.
 package sendingsource
 

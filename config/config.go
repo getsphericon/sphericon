@@ -119,11 +119,11 @@ type Environment struct {
 	// (`/site`, `/staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
 	// surfaces answer any origin without credentials either way.
 	CORSOrigins []string `env:"SPHERICON_CORS_ORIGINS" envSeparator:","`
-	// Signs sessions and mailed links; the start is refused without it. Generate one with
+	// Signs sessions and open and click tracking links. The start is refused without it. Generate one with
 	// `openssl rand -hex 32`.
 	JWTSecret string `env:"SPHERICON_JWT_SECRET,required,notEmpty"`
-	// The second secret of a JWT secret rotation: accepted when a session or a mailed link is
-	// verified, never used to sign. Empty outside a rotation.
+	// The second secret of a JWT secret rotation. It verifies sessions and tracking links signed
+	// before the rotation. Empty outside a rotation.
 	JWTSecretSecondary string `env:"SPHERICON_JWT_SECRET_SECONDARY"`
 	// The lifetime of a site session, a Go duration such as `12h`: both the token's expiry and the
 	// cookie's, with no refresh (ADR 0020).
@@ -321,8 +321,8 @@ type Listener struct {
 // Keyset is the encryption key's variable, which the key commands read on its own (EncryptionKey):
 // they need no database.
 type Keyset struct {
-	// The base64 Tink keyset that encrypts stored provider credentials; the start is refused without
-	// it. Generate it with `sphericon genkey`.
+	// The base64 Tink keyset that encrypts stored credentials and seals unsubscribe and confirmation
+	// links. The start is refused without it. Generate it with `sphericon genkey`.
 	EncryptionKey string `env:"SPHERICON_ENCRYPTION_KEY,required,notEmpty"`
 }
 

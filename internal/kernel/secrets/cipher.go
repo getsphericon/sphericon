@@ -1,5 +1,5 @@
-// Package secrets provides authenticated encryption for credentials stored at
-// rest (e.g. workspace provider configs), backed by Google Tink. Tink ciphertext
+// Package secrets provides authenticated encryption for stored credentials and
+// sealed tokens, backed by Google Tink. Tink ciphertext
 // carries the key id, so key rotation is native (a keyset can hold multiple keys
 // with one primary for encryption). The keyset is loaded from config as a
 // base64-encoded cleartext keyset today; swapping in a KMS-wrapped keyset later
@@ -181,6 +181,32 @@ func (c *Cipher) Decrypt(value string) ([]byte, error) {
 		return nil, fmt.Errorf("%w: %w", ErrCiphertext, err)
 	}
 	pt, err := c.aead.Decrypt(ct, nil)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrCiphertext, err)
+	}
+	return pt, nil
+}
+
+// SealToken seals plaintext as an unpadded URL-safe token bound to purpose.
+func (c *Cipher) SealToken(plaintext []byte, purpose string) (string, error) {
+	ct, err := c.aead.Encrypt(plaintext, []byte(purpose))
+	if err != nil {
+		return "", err
+	}
+	return base64.RawURLEncoding.EncodeToString(ct), nil
+}
+
+// OpenToken opens a token only for the purpose it was sealed for.
+func (c *Cipher) OpenToken(token, purpose string) ([]byte, error) {
+	// Base64 decoders ignore newlines even in strict mode. A path token has a single encoding.
+	if strings.ContainsAny(token, "\r\n") {
+		return nil, ErrCiphertext
+	}
+	ct, err := base64.RawURLEncoding.Strict().DecodeString(token)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrCiphertext, err)
+	}
+	pt, err := c.aead.Decrypt(ct, []byte(purpose))
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrCiphertext, err)
 	}

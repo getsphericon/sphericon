@@ -39,7 +39,7 @@ func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target l
 	}
 	dest := address.String()
 
-	// The Workspace comes from the signed confirmation token (no membership or api
+	// The Workspace comes from the sealed confirmation token (no membership or api
 	// token here), so this is a scope source outside the site/external/job list.
 	at := m.now()
 	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {

@@ -31,8 +31,8 @@ config.Environment: change the code and run `mise run generate:configdoc`, never
 Environment is every variable the Instance reads, with its default.
 
  - `PORT` (default: `3000`) - The port the public HTTP server listens on, on every interface.
- - `SPHERICON_ENCRYPTION_KEY` (**required**, non-empty) - The base64 Tink keyset that encrypts stored provider credentials; the start is refused without
-it. Generate it with `sphericon genkey`.
+ - `SPHERICON_ENCRYPTION_KEY` (**required**, non-empty) - The base64 Tink keyset that encrypts stored credentials and seals unsubscribe and confirmation
+links. The start is refused without it. Generate it with `sphericon genkey`.
  - `SPHERICON_DATABASE_URL` (**required**, non-empty) - The PostgreSQL connection string, such as `postgres://user:pass@host:5432/db?sslmode=require`;
 `sslmode=verify-full` with `sslrootcert` also verifies the server's certificate. The job queue
 LISTENs for new jobs on a session of its own: behind PgBouncer, it must reach Postgres directly
@@ -82,10 +82,10 @@ token of the oldest Workspace without a caller token. Empty refuses every bootst
  - `SPHERICON_CORS_ORIGINS` - Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
 (`/site`, `/staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
 surfaces answer any origin without credentials either way.
- - `SPHERICON_JWT_SECRET` (**required**, non-empty) - Signs sessions and mailed links; the start is refused without it. Generate one with
+ - `SPHERICON_JWT_SECRET` (**required**, non-empty) - Signs sessions and open and click tracking links. The start is refused without it. Generate one with
 `openssl rand -hex 32`.
- - `SPHERICON_JWT_SECRET_SECONDARY` - The second secret of a JWT secret rotation: accepted when a session or a mailed link is
-verified, never used to sign. Empty outside a rotation.
+ - `SPHERICON_JWT_SECRET_SECONDARY` - The second secret of a JWT secret rotation. It verifies sessions and tracking links signed
+before the rotation. Empty outside a rotation.
  - `SPHERICON_SESSION_TTL` (default: `24h`) - The lifetime of a site session, a Go duration such as `12h`: both the token's expiry and the
 cookie's, with no refresh (ADR 0020).
  - `SPHERICON_LICENSE_KEY` - The Enterprise Edition license key (ADR 0014), a JWT signed with Ed25519. Empty runs the open

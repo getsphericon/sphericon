@@ -161,7 +161,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    (`internal/domain/sending/outboundmessages/engagement`) loads with an `*ent.Unscoped` and scopes
    to its Workspace, and the short link `GET /c/{token}` there,
    whose token names a `tracked_links` row that it reads with an `*ent.Unscoped` for the message and
-   the Workspace it belongs to; signed unsubscribe/confirm tokens
+   the Workspace it belongs to; sealed unsubscribe/confirm tokens
    (`workspaces.Module.LinkScope`, which the unsubscribe page, the confirmation page and the one-click POST of the tracked links build
    the scope with), the bootstrap token (`apitokens.Module.Bootstrap`, which checks the token
    and then scopes to the oldest live Workspace, `workspaces.Module.OldestLiveID`), and the token

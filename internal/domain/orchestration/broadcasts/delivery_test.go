@@ -143,7 +143,7 @@ func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastI
 	}
 	box := &mailbox{from: from}
 	res := &provider{sender: box}
-	out := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), res, messagetoken.New("test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, cfg, now)
+	out := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), res, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, cfg, now)
 	sched := &recordingScheduler{}
 	return &delivery{
 		t: t, env: env, box: box, res: res,

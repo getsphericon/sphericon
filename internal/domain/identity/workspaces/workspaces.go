@@ -70,7 +70,7 @@ func (m *Module) OldestLiveID(ctx context.Context) (int64, error) {
 	return m.client.Workspace.Query().Where(Live()).Order(ent.Asc(workspace.FieldID)).FirstID(ctx)
 }
 
-// LinkScope is the scoped client of the Workspace a signed unsubscribe or confirmation link
+// LinkScope is the scoped client of the Workspace a sealed unsubscribe or confirmation link
 // names: the Workspace comes from the token (no membership or API token stands behind it), so its writes
 // are the ingest actor's, never audited.
 func (m *Module) LinkScope(workspaceID int64) *ent.Scoped {

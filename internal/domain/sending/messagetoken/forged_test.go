@@ -1,7 +1,6 @@
 package messagetoken_test
 
 import (
-	"maps"
 	"strconv"
 	"testing"
 	"time"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -28,12 +28,22 @@ func signed(t *testing.T, claims jwt.MapClaims) string {
 	return tok
 }
 
-func newTracker() *messagetoken.Tracker {
-	return messagetoken.New(forgeSecret, "https://app.test", time.Now)
+func testCipher(t *testing.T) *secrets.Cipher {
+	t.Helper()
+	keyset, err := secrets.GenerateKeysetBase64()
+	require.NoError(t, err)
+	cipher, err := secrets.NewCipher(keyset)
+	require.NoError(t, err)
+	return cipher
+}
+
+func newTracker(t *testing.T) *messagetoken.Tracker {
+	t.Helper()
+	return messagetoken.New(testCipher(t), forgeSecret, "https://app.test", time.Now)
 }
 
 func TestDecodeRejectsMalformedClaims(t *testing.T) {
-	tr := newTracker()
+	tr := newTracker(t)
 	for name, claims := range map[string]jwt.MapClaims{
 		"missing mid": {"ws": strconv.FormatInt(1, 10)},
 		"missing ws":  {"mid": strconv.FormatInt(5, 10)},
@@ -49,90 +59,8 @@ func TestDecodeRejectsMalformedClaims(t *testing.T) {
 	assert.Error(t, err)
 }
 
-func TestDecodeUnsubRejectsMalformedClaims(t *testing.T) {
-	tr := newTracker()
-	ok := jwt.MapClaims{"ch": "email", "src": "broadcasts", "dest": "a@b.com", "ws": strconv.FormatInt(1, 10), "cid": strconv.FormatInt(2, 10), "bid": strconv.FormatInt(3, 10)}
-	with := func(k string, v any) jwt.MapClaims {
-		c := jwt.MapClaims{}
-		maps.Copy(c, ok)
-		if v == nil {
-			delete(c, k)
-		} else {
-			c[k] = v
-		}
-		return c
-	}
-
-	got, err := tr.DecodeUnsub(signed(t, ok))
-	require.NoError(t, err)
-	assert.Equal(t, linktarget.Unsubscribe{Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "a@b.com", WorkspaceID: 1, ContactID: 2, BroadcastID: 3}, got)
-
-	for name, claims := range map[string]jwt.MapClaims{
-		"missing ch":  with("ch", nil),
-		"unknown ch":  with("ch", "whatsapp"),
-		"missing src": with("src", nil),
-		"empty src":   with("src", ""),
-		"unknown src": with("src", "newsletter"),
-		"missing ws":  with("ws", nil),
-		"bad ws":      with("ws", "x"),
-		"bad cid":     with("cid", "x"),
-		"bad bid":     with("bid", "x"),
-	} {
-		t.Run(name, func(t *testing.T) {
-			_, err := tr.DecodeUnsub(signed(t, claims))
-			assert.Error(t, err)
-		})
-	}
-	// A link mailed before the Sending source was typed carries its text form, which still names
-	// its source.
-	automation, err := tr.DecodeUnsub(signed(t, with("src", "automation:7")))
-	require.NoError(t, err)
-	assert.Equal(t, sendingsource.Automation(7), automation.Source)
-	// A contact or broadcast id is optional: absent means "none" (0).
-	none, err := tr.DecodeUnsub(signed(t, with("bid", nil)))
-	require.NoError(t, err)
-	assert.Zero(t, none.BroadcastID)
-	_, err = tr.DecodeUnsub("garbage")
-	assert.Error(t, err)
-}
-
-func TestDecodeConfirmRejectsMalformedClaims(t *testing.T) {
-	tr := newTracker()
-	exp := time.Now().Add(time.Hour).Unix()
-	with := func(k string, v any) jwt.MapClaims {
-		c := jwt.MapClaims{"dest": "a@b.com", "ws": strconv.FormatInt(1, 10), "cid": strconv.FormatInt(2, 10), "exp": exp}
-		if v == nil {
-			delete(c, k)
-		} else {
-			c[k] = v
-		}
-		return c
-	}
-
-	got, err := tr.DecodeConfirm(signed(t, with("dest", "a@b.com")))
-	require.NoError(t, err)
-	assert.Equal(t, linktarget.Confirmation{Destination: "a@b.com", WorkspaceID: 1, ContactID: 2}, got)
-
-	for name, claims := range map[string]jwt.MapClaims{
-		"missing dest": with("dest", nil),
-		"missing ws":   with("ws", nil),
-		"bad ws":       with("ws", "x"),
-		"bad cid":      with("cid", "x"),
-		"missing exp":  with("exp", nil),
-	} {
-		t.Run(name, func(t *testing.T) {
-			_, err := tr.DecodeConfirm(signed(t, claims))
-			require.Error(t, err)
-			assert.False(t, messagetoken.IsExpired(err), "malformed is not expired")
-		})
-	}
-	_, err = tr.DecodeConfirm("garbage")
-	require.Error(t, err)
-	assert.False(t, messagetoken.IsExpired(err))
-}
-
 func TestURLsCarryDecodableTokens(t *testing.T) {
-	tr := messagetoken.New(forgeSecret, "https://app.test", time.Now)
+	tr := messagetoken.New(testCipher(t), forgeSecret, "https://app.test", time.Now)
 
 	u, err := tr.UnsubscribeURL(linktarget.Unsubscribe{Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "a@b.com", WorkspaceID: 1})
 	require.NoError(t, err)

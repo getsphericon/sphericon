@@ -1006,11 +1006,10 @@ var sendingPackage = do.Package(
 			Now:      do.MustInvoke[Clock](i),
 		}), nil
 	}),
-	// The signed-token authority for tracking, unsubscribe and confirmation links:
-	// one instance, so every surface mints and verifies with the same secret.
+	// The Instance’s token authority shares signing secrets and the Tink keyset across surfaces.
 	do.Lazy(func(i do.Injector) (*messagetoken.Tracker, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return messagetoken.New(cfg.JWTSecret, cfg.AppURL, do.MustInvoke[Clock](i), cfg.JWTVerifySecrets()...), nil
+		return messagetoken.New(do.MustInvoke[*secrets.Cipher](i), cfg.JWTSecret, cfg.AppURL, do.MustInvoke[Clock](i), cfg.JWTVerifySecrets()...), nil
 	}),
 	// Apple's published Private Relay list, which the refresh job reads.
 	do.Lazy(func(do.Injector) (privaterelayranges.Source, error) {
