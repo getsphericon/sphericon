@@ -70,7 +70,7 @@ test('maps a status column as refusals, and the preview counts them with the war
     .toEqual({
       kind: 'refusal',
       channel: 'email',
-      values: [{ value: 'unsubscribed', refusal: 'unsubscribeEverything' }],
+      values: [{ value: 'unsubscribed', refusal: 'unsubscribeEverything', topicId: null }],
     })
   await expect
     .element(screen.getByText('The file would record up to 1 opt-outs and 0 suppressions'))

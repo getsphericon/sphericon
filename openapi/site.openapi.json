@@ -26867,8 +26867,13 @@
       },
       "ContactImportRefusal": {
         "type": "string",
-        "enum": ["unsubscribeEverything", "unsubscribeBroadcasts", "suppression"],
-        "description": "What a value of a refusal column records: an Unsubscribe of `everything` or of `broadcasts`\n(not on SMS, where a person stops everything), recorded as imported, which only the person can lift; or a Suppression of the\n`manual` reason, which needs `suppressions:manage`"
+        "enum": [
+          "unsubscribeEverything",
+          "unsubscribeBroadcasts",
+          "unsubscribeTopic",
+          "suppression"
+        ],
+        "description": "What a value of a refusal column records: an Unsubscribe of `everything`, of `broadcasts`\n(not on SMS, where a person stops everything) or of one Topic (`unsubscribeTopic`, email only,\nADR 0276: the Topic is the value's `topicId`), recorded as imported, which only the person can\nlift; or a Suppression of the `manual` reason, which needs `suppressions:manage`"
       },
       "ContactImportRefusalChannel": {
         "type": "string",
@@ -26924,7 +26929,7 @@
       },
       "ContactImportRefusalValue": {
         "type": "object",
-        "required": ["value", "refusal"],
+        "required": ["value", "refusal", "topicId"],
         "properties": {
           "value": {
             "type": "string",
@@ -26934,13 +26939,24 @@
           },
           "refusal": {
             "$ref": "#/components/schemas/ContactImportRefusal"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null on any other refusal"
           }
         },
         "description": "A cell value of a refusal column and what it records"
       },
       "ContactImportRefusalValueInput": {
         "type": "object",
-        "required": ["value", "refusal"],
+        "required": ["value", "refusal", "topicId"],
         "properties": {
           "value": {
             "type": "string",
@@ -26950,6 +26966,17 @@
           },
           "refusal": {
             "$ref": "#/components/schemas/ContactImportRefusal"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null on any other refusal"
           }
         },
         "description": "A cell value of a refusal column and what it records",

@@ -1,20 +1,24 @@
 import { ActionIcon, Box, Button, Fieldset, Group, SimpleGrid, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
+import { siteTopicsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ContactImportColumnInput,
   ContactImportRefusal,
   ContactImportRefusalChannel,
 } from '../../generated/site/types.gen.ts'
 import {
+  zSiteTopicsListQuery,
   zContactImportMappingInput,
   zContactImportRefusal,
   zContactImportRefusalChannel,
 } from '../../generated/site/zod.gen.ts'
+import { maxPageSize } from '../../utils/bounds.ts'
 import { consentChannels, keepsBroadcasts, timesFacts } from './importFacts.ts'
 import { blankMapping, columnHeading } from './importMapping.ts'
 
@@ -32,12 +36,15 @@ const factProps: {
   header: string[]
   // Whether the Member holds suppressions:manage, without which a Suppression is not offered.
   canSuppress: boolean
+  // The Workspace, whose Topics a refusal of a Topic offers.
+  workspaceId: string
 } = {
   at: 0,
   column: { kind: 'ignore' },
   name: '',
   header: [],
   canSuppress: false,
+  workspaceId: '',
 }
 
 // The settings of a column of refusals, consent, Engagement tracking or their times (ADR 0138):
@@ -47,8 +54,18 @@ export const FactColumnFields = withForm({
   defaultValues: blankMapping,
   validators: { onDynamic: zContactImportMappingInput, onSubmitAsync: submitRefusals },
   props: factProps,
-  render: function Render({ form, at, column, name, header, canSuppress }) {
+  render: function Render({ form, at, column, name, header, canSuppress, workspaceId }) {
     const { t } = useTranslation()
+    // The Topics are read once a value of the column records an opt-out of one: the kept ones, as an
+    // archived Topic is not offered (ADR 0276).
+    const topics = useQuery({
+      ...siteTopicsListOptions({
+        path: { workspaceId },
+        query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
+      }),
+      enabled:
+        column.kind === 'refusal' && column.values.some((v) => v.refusal === 'unsubscribeTopic'),
+    })
     const kinds = useSelector(form.store, (state) => state.values.columns.map((c) => c.kind))
     const columns = header.map((_, i) => ({
       value: String(i),
@@ -93,6 +110,7 @@ export const FactColumnFields = withForm({
       const refusalLabels: Record<ContactImportRefusal, string> = {
         unsubscribeEverything: t(($) => $.contactImports.facts.refusals.unsubscribeEverything),
         unsubscribeBroadcasts: t(($) => $.contactImports.facts.refusals.unsubscribeBroadcasts),
+        unsubscribeTopic: t(($) => $.contactImports.facts.refusals.unsubscribeTopic),
         suppression: t(($) => $.contactImports.facts.refusals.suppression),
       }
       const refusals = zContactImportRefusal.options.map((value) => ({
@@ -100,7 +118,8 @@ export const FactColumnFields = withForm({
         label: refusalLabels[value],
         disabled:
           (value === 'suppression' && !canSuppress) ||
-          (value === 'unsubscribeBroadcasts' && !keepsBroadcasts[column.channel]),
+          (value === 'unsubscribeBroadcasts' && !keepsBroadcasts[column.channel]) ||
+          (value === 'unsubscribeTopic' && column.channel !== 'email'),
       }))
       return (
         <Stack gap="xs">
@@ -157,6 +176,27 @@ export const FactColumnFields = withForm({
                   />
                 )}
               </form.AppField>
+              {column.values[i]?.refusal === 'unsubscribeTopic' ? (
+                <form.AppField name={`columns[${at}].values[${i}].topicId`}>
+                  {(field) => (
+                    <field.SelectField
+                      flex={1}
+                      searchable
+                      label={i === 0 ? t(($) => $.contactImports.facts.topic) : undefined}
+                      aria-label={t(($) => $.contactImports.facts.topicOf, {
+                        column: name,
+                        at: i + 1,
+                      })}
+                      placeholder={t(($) => $.contactImports.facts.chooseTopic)}
+                      data={(topics.data?.items ?? []).map((topic) => ({
+                        value: topic.id,
+                        label: topic.name,
+                      }))}
+                      allowDeselect={false}
+                    />
+                  )}
+                </form.AppField>
+              ) : null}
             </Group>
           ))}
           <Group>
@@ -166,6 +206,7 @@ export const FactColumnFields = withForm({
                 form.pushFieldValue(`columns[${at}].values`, {
                   value: '',
                   refusal: 'unsubscribeEverything',
+                  topicId: null,
                 })
               }
             >

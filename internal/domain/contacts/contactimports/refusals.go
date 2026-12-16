@@ -1,16 +1,19 @@
 package contactimports
 
 import (
+	"context"
 	"strings"
 	"time"
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
@@ -35,6 +38,12 @@ var (
 	// ErrBroadcastsNotOnSMS means an Unsubscribe of `broadcasts` on SMS, where a person stops
 	// everything; email and Telegram keep an opt-out of broadcasts.
 	ErrBroadcastsNotOnSMS = validation.RefuseField(fieldname.Values, "contactimports: an opt-out of broadcasts is not recorded on sms", i18n.ErrorsContactImportBroadcastsNotOnSms)
+	// ErrTopicNotOnChannel means an Unsubscribe of a Topic off email: SMS and Telegram opt-outs are
+	// Channel-wide (ADR 0276).
+	ErrTopicNotOnChannel = validation.RefuseField(fieldname.Values, "contactimports: an opt-out of a topic is recorded on email only", i18n.ErrorsContactImportTopicNotOnChannel)
+	// ErrTopicUnavailable means a refusal of a Topic names none, one of another Workspace or an
+	// archived one, which a mapping does not offer (ADR 0276).
+	ErrTopicUnavailable = validation.RefuseField(fieldname.TopicID, "contactimports: name a topic of the workspace that is not archived", i18n.ErrorsContactImportTopicUnavailable)
 	// ErrEvidencePart means a part of a consent column's evidence is neither read from a column of
 	// the file nor given once.
 	ErrEvidencePart = validation.RefuseField(fieldname.Evidence, "contactimports: give each part of the evidence once, or name the column that holds it", i18n.ErrorsContactImportEvidencePart)
@@ -80,7 +89,8 @@ func checkedFactColumn(col *csvimport.Column) (csvimport.Column, error) {
 }
 
 // checkedRefusal is a refusal column's fact: its Channel, and each value non-blank and recording
-// an Unsubscribe (of `broadcasts` off SMS only) or a Suppression.
+// an Unsubscribe (of `broadcasts` off SMS only, of a Topic on email only) or a Suppression. That a
+// Topic exists and is not archived is checkedTopics's.
 func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 	channel := in.Channel
 	if !channel.Valid() {
@@ -96,16 +106,25 @@ func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 		if err := validation.Length(fieldname.Value, value, contactimportbounds.RefusalValueMinLength, contactimportbounds.RefusalValueMaxLength); err != nil {
 			return in, refusedAs(err, validation.Nested(at, fieldname.Value))
 		}
+		var topicID *int64 // only a refusal of a Topic keeps one
 		switch v.Refusal {
 		case csvimport.RefusalBroadcasts:
 			if !channelstop.AcceptsHand(channel, sendingsource.Broadcasts(), events.UnsubscribedByImported) {
 				return in, ErrBroadcastsNotOnSMS.On(validation.Nested(at, fieldname.Refusal))
 			}
+		case csvimport.RefusalTopic:
+			if v.TopicID == nil || *v.TopicID <= 0 {
+				return in, ErrTopicUnavailable.On(validation.Nested(at, fieldname.TopicID))
+			}
+			if !channelstop.AcceptsHand(channel, sendingsource.Topic(*v.TopicID), events.UnsubscribedByImported) {
+				return in, ErrTopicNotOnChannel.On(validation.Nested(at, fieldname.Refusal))
+			}
+			topicID = v.TopicID
 		case csvimport.RefusalEverything, csvimport.RefusalSuppression:
 		default:
 			return in, ErrUnknownTarget.On(validation.Nested(at, fieldname.Refusal))
 		}
-		out.Refusals = append(out.Refusals, csvimport.RefusalValue{Value: value, Refusal: v.Refusal})
+		out.Refusals = append(out.Refusals, csvimport.RefusalValue{Value: value, Refusal: v.Refusal, TopicID: topicID})
 	}
 	return out, nil
 }
@@ -249,6 +268,7 @@ type refusalFact struct {
 	column      int
 	channel     channels.Channel
 	refusal     csvimport.Refusal
+	topicID     int64 // the Topic of a refusal of one, else 0
 	destination string
 	at          time.Time
 }
@@ -260,6 +280,7 @@ type pendingFact struct {
 	channel channels.Channel
 	// refusal is set on a refusal, state on a tracking value; a consent sets neither.
 	refusal csvimport.Refusal
+	topicID int64 // the Topic of a refusal of one, else 0
 	state   engagementtracking.State
 }
 
@@ -272,14 +293,20 @@ func matches(cell, value string) bool {
 	return lo.SomeBy(strings.Split(cell, ","), func(item string) bool { return strings.EqualFold(strings.TrimSpace(item), value) })
 }
 
-// readRefusal notes each refusal the cell means, once however many of its values mean it.
+// readRefusal notes each refusal the cell means, once however many of its values mean it (a
+// refusal of each Topic apart).
 func readRefusal(r *rowState, col csvimport.Column, at int, cell string) {
 	fact := lo.FromPtr(col.Fact)
-	noted := map[csvimport.Refusal]bool{}
+	type noted struct {
+		refusal csvimport.Refusal
+		topicID int64
+	}
+	seen := map[noted]bool{}
 	for _, v := range fact.Refusals {
-		if matches(cell, v.Value) && !noted[v.Refusal] {
-			noted[v.Refusal] = true
-			r.facts = append(r.facts, pendingFact{column: at, channel: fact.Channel, refusal: v.Refusal})
+		n := noted{refusal: v.Refusal, topicID: lo.FromPtr(v.TopicID)}
+		if matches(cell, v.Value) && !seen[n] {
+			seen[n] = true
+			r.facts = append(r.facts, pendingFact{column: at, channel: fact.Channel, refusal: n.refusal, topicID: n.topicID})
 		}
 	}
 }
@@ -343,7 +370,7 @@ func (rd reading) settle(r *rowState, cells []string) {
 		}
 		switch kind {
 		case csvimport.KindRefusal:
-			r.refusals = append(r.refusals, refusalFact{column: f.column, channel: f.channel, refusal: f.refusal, destination: destination, at: at})
+			r.refusals = append(r.refusals, refusalFact{column: f.column, channel: f.channel, refusal: f.refusal, topicID: f.topicID, destination: destination, at: at})
 		case csvimport.KindConsent:
 			rd.consent(r, f, cells, at)
 		case csvimport.KindEngagementTracking:
@@ -416,4 +443,36 @@ func (rd reading) timeOf(r *rowState, at int, cells []string) time.Time {
 		return time.Time{}
 	}
 	return time.Time{}
+}
+
+// checkedTopics refuses a refusal column that names a Topic the Workspace has not or has archived:
+// a mapping offers no archived Topic (ADR 0276), looked up once for every column.
+func checkedTopics(ctx context.Context, s *ent.Scoped, columns []csvimport.Column) error {
+	var ids []int64
+	for _, col := range columns {
+		for _, v := range lo.FromPtr(col.Fact).Refusals {
+			if v.Refusal == csvimport.RefusalTopic {
+				ids = append(ids, *v.TopicID)
+			}
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	offered, err := topics.New(nil).ByIDs(ctx, s, lo.Uniq(ids))
+	if err != nil {
+		return err
+	}
+	for i, col := range columns {
+		for j, v := range lo.FromPtr(col.Fact).Refusals {
+			if v.Refusal != csvimport.RefusalTopic {
+				continue
+			}
+			if t, ok := offered[*v.TopicID]; !ok || topics.RefuseArchived(t) != nil {
+				at := validation.Nested(fieldpath.Index(fieldname.Columns, i), validation.Nested(fieldpath.Index(fieldname.Values, j), fieldname.TopicID))
+				return ErrTopicUnavailable.On(at)
+			}
+		}
+	}
+	return nil
 }

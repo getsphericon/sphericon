@@ -179,7 +179,17 @@ const columnProps: {
   targetData: ComboboxData
   // Whether the Member holds suppressions:manage, without which a Suppression is not offered.
   canSuppress: boolean
-} = { at: 0, header: [], sample: [], fields: [], targetData: [], canSuppress: false }
+  // The Workspace, whose Topics a refusal of a Topic offers.
+  workspaceId: string
+} = {
+  at: 0,
+  header: [],
+  sample: [],
+  fields: [],
+  targetData: [],
+  canSuppress: false,
+  workspaceId: '',
+}
 
 // A column of the file, as rows of the mapping's table: what it writes (the column field itself,
 // whose type control makes a column of the target chosen), the new Custom field it creates, its
@@ -189,7 +199,16 @@ const ColumnFields = withForm({
   defaultValues: blankMapping,
   validators: { onDynamic: zContactImportMappingInput, onSubmitAsync: submitRefusals },
   props: columnProps,
-  render: function Render({ form, at, header, sample, fields, targetData, canSuppress }) {
+  render: function Render({
+    form,
+    at,
+    header,
+    sample,
+    fields,
+    targetData,
+    canSuppress,
+    workspaceId,
+  }) {
     const { t } = useTranslation()
     const { raw: rawHeading, position, name } = columnHeading(t, header, at)
     const mapped = t(($) => $.contactImports.mapped)
@@ -317,6 +336,7 @@ const ColumnFields = withForm({
                       name={name}
                       header={header}
                       canSuppress={canSuppress}
+                      workspaceId={workspaceId}
                     />
                   </Table.Td>
                 </Table.Tr>
@@ -465,6 +485,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
                 fields={fields}
                 targetData={targetData}
                 canSuppress={can(workspace, 'suppressions:manage')}
+                workspaceId={workspaceId}
               />
             ))}
           </Table.Tbody>

@@ -54,6 +54,9 @@ const (
 	RefusalEverything Refusal = "unsubscribeEverything"
 	// RefusalBroadcasts records an Unsubscribe of `broadcasts` (email only), `via: imported`.
 	RefusalBroadcasts Refusal = "unsubscribeBroadcasts"
+	// RefusalTopic records an Unsubscribe of one Topic (RefusalValue.TopicID), email only,
+	// `via: imported` (ADR 0276).
+	RefusalTopic Refusal = "unsubscribeTopic"
 	// RefusalSuppression records a Suppression of the `manual` reason.
 	RefusalSuppression Refusal = "suppression"
 )
@@ -64,6 +67,8 @@ const (
 type RefusalValue struct {
 	Value   string  `json:"value"`
 	Refusal Refusal `json:"refusal"`
+	// TopicID is the Topic a RefusalTopic leaves; nil on any other refusal.
+	TopicID *int64 `json:"topicId,omitempty"`
 }
 
 // EvidencePart is one part of a consent column's evidence: the text given once for every row, or
