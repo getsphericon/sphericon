@@ -87,8 +87,13 @@ func (b batchRun) record(ctx context.Context, s *ent.Scoped, f refusalFact, dest
 		return err == nil, err
 	}
 	in := channelstop.HandStop{Destination: dest, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: f.at}
-	if f.refusal == csvimport.RefusalBroadcasts {
+	switch f.refusal {
+	case csvimport.RefusalBroadcasts:
 		in.Source = sendingsource.Broadcasts()
+	case csvimport.RefusalTopic:
+		in.Source = sendingsource.Topic(f.topicID)
+	case csvimport.RefusalEverything, csvimport.RefusalSuppression:
+		// `everything`; a Suppression returned above.
 	}
 	optOut, err := b.m.stops.Unsubscribe(ctx, s, f.channel, in)
 	if ent.IsNotFound(err) {

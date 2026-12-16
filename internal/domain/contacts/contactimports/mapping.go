@@ -156,6 +156,9 @@ func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, 
 	if err := pairs(out.Columns); err != nil {
 		return csvimport.Mapping{}, err
 	}
+	if err := checkedTopics(ctx, s, out.Columns); err != nil {
+		return csvimport.Mapping{}, err
+	}
 	return out, nil
 }
 
