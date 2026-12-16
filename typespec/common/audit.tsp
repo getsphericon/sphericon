@@ -300,6 +300,9 @@ enum AuditAction {
   /** Changed a topic */
   topicUpdate: "topic.update",
 
+  /** Deleted a topic */
+  topicDelete: "topic.delete",
+
   /** Archived a topic */
   topicArchive: "topic.archive",
 

@@ -41,6 +41,7 @@ func assertNotListed(t *testing.T, c *siteapi.Client, archived bool, name string
 
 func createTopic(t *testing.T, c *siteapi.Client, name string) (*siteapi.SiteTopicResource, error) {
 	t.Helper()
+	// test writes: the callers check the Topic this creates, or the refusal of its name
 	return c.SiteTopicsCreate(t.Context(), &siteapi.CreateTopicInput{Name: siteapi.Name(name)},
 		siteapi.SiteTopicsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
 }
