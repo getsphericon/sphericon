@@ -65,10 +65,11 @@ public class PreviewSegmentInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(BroadcastChannel::forValue)); });
         deserializerMap.put("condition", (n) -> { this.setCondition(n.getObjectValue(SegmentConditionInput::createFromDiscriminatorValue)); });
         deserializerMap.put("integrationId", (n) -> { this.setIntegrationId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
+        deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -80,6 +81,14 @@ public class PreviewSegmentInput implements BackedModel, Parsable {
         return this.backingStore.get("integrationId");
     }
     /**
+     * Gets the topicId property value. The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on emailand Telegram the recipients leave out the contacts who left the Topic, as the Broadcast&apos;s ownaudience does, and SMS is Channel-wide, so the Topic changes nothing there.
+     * @return a {@link EntityId}
+     */
+    @jakarta.annotation.Nullable
+    public EntityId getTopicId() {
+        return this.backingStore.get("topicId");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -88,6 +97,7 @@ public class PreviewSegmentInput implements BackedModel, Parsable {
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeObjectValue("condition", this.getCondition());
         writer.writeObjectValue("integrationId", this.getIntegrationId());
+        writer.writeObjectValue("topicId", this.getTopicId());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -117,5 +127,12 @@ public class PreviewSegmentInput implements BackedModel, Parsable {
      */
     public void setIntegrationId(@jakarta.annotation.Nullable final EntityId value) {
         this.backingStore.set("integrationId", value);
+    }
+    /**
+     * Sets the topicId property value. The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on emailand Telegram the recipients leave out the contacts who left the Topic, as the Broadcast&apos;s ownaudience does, and SMS is Channel-wide, so the Topic changes nothing there.
+     * @param value Value to set for the topicId property.
+     */
+    public void setTopicId(@jakarta.annotation.Nullable final EntityId value) {
+        this.backingStore.set("topicId", value);
     }
 }

@@ -10851,6 +10851,12 @@ export type PreviewSegmentInput = {
    * The Integration the Broadcast routes through; null or absent is the Channel's default. Only read with a channel
    */
   integrationId?: EntityId | null;
+  /**
+   * The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on email
+   * and Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's own
+   * audience does, and SMS is Channel-wide, so the Topic changes nothing there.
+   */
+  topicId?: EntityId | null;
 };
 
 /**

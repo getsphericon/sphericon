@@ -24,6 +24,8 @@ class PreviewSegmentInput(BackedModel, Parsable):
     condition: Optional[SegmentConditionInput] = None
     # The Integration the Broadcast routes through; null or absent is the Channel's default. Only read with a channel
     integration_id: Optional[EntityId] = None
+    # The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on emailand Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's ownaudience does, and SMS is Channel-wide, so the Topic changes nothing there.
+    topic_id: Optional[EntityId] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> PreviewSegmentInput:
@@ -53,6 +55,7 @@ class PreviewSegmentInput(BackedModel, Parsable):
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(BroadcastChannel)),
             "condition": lambda n : setattr(self, 'condition', n.get_object_value(SegmentConditionInput)),
             "integrationId": lambda n : setattr(self, 'integration_id', n.get_object_value(EntityId)),
+            "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
         }
         return fields
     
@@ -67,5 +70,6 @@ class PreviewSegmentInput(BackedModel, Parsable):
         writer.write_enum_value("channel", self.channel)
         writer.write_object_value("condition", self.condition)
         writer.write_object_value("integrationId", self.integration_id)
+        writer.write_object_value("topicId", self.topic_id)
     
 

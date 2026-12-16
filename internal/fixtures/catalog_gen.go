@@ -17769,6 +17769,10 @@ const (
 	TopicArchivedID = 3
 	// TopicArchivedName is from fixtures/topics.
 	TopicArchivedName = "Old announcements"
+	// TopicDuffID is from fixtures/topics.
+	TopicDuffID = 940450
+	// TopicDuffName is from fixtures/topics.
+	TopicDuffName = "Telegram news"
 	// TopicGlobexID is from fixtures/topics.
 	TopicGlobexID = 900
 	// TopicGlobexName is from fixtures/topics.

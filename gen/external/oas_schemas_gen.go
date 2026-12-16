@@ -45268,6 +45268,10 @@ type PreviewSegmentInput struct {
 	// The Integration the Broadcast routes through; null or absent is the Channel's default. Only read
 	// with a channel.
 	IntegrationId OptNilEntityId `json:"integrationId"`
+	// The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on email
+	// and Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's own
+	// audience does, and SMS is Channel-wide, so the Topic changes nothing there.
+	TopicId OptNilEntityId `json:"topicId"`
 }
 
 // GetCondition returns the value of Condition.
@@ -45285,6 +45289,11 @@ func (s *PreviewSegmentInput) GetIntegrationId() OptNilEntityId {
 	return s.IntegrationId
 }
 
+// GetTopicId returns the value of TopicId.
+func (s *PreviewSegmentInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
+}
+
 // SetCondition sets the value of Condition.
 func (s *PreviewSegmentInput) SetCondition(val OptSegmentConditionInput) {
 	s.Condition = val
@@ -45298,6 +45307,11 @@ func (s *PreviewSegmentInput) SetChannel(val OptBroadcastChannel) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *PreviewSegmentInput) SetIntegrationId(val OptNilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *PreviewSegmentInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // Result of a segment preview.

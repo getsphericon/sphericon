@@ -109567,12 +109567,19 @@ func (s *SitePreviewSegmentInput) encodeFields(e *jx.Encoder) {
 			s.IntegrationId.Encode(e)
 		}
 	}
+	{
+		if s.TopicId.Set {
+			e.FieldStart("topicId")
+			s.TopicId.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSitePreviewSegmentInput = [3]string{
+var jsonFieldsNameOfSitePreviewSegmentInput = [4]string{
 	0: "condition",
 	1: "channel",
 	2: "integrationId",
+	3: "topicId",
 }
 
 // Decode decodes SitePreviewSegmentInput from json.
@@ -109612,6 +109619,16 @@ func (s *SitePreviewSegmentInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "topicId":
+			if err := func() error {
+				s.TopicId.Reset()
+				if err := s.TopicId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

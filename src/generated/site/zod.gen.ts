@@ -11674,7 +11674,8 @@ export const zSiteCreateRuleInput = z.strictObject({
 export const zSitePreviewSegmentInput = z.strictObject({
   condition: zSegmentConditionInput.exactOptional(),
   channel: zBroadcastChannel.exactOptional(),
-  integrationId: zEntityId.nullable().exactOptional()
+  integrationId: zEntityId.nullable().exactOptional(),
+  topicId: zEntityId.nullable().exactOptional()
 });
 
 /**

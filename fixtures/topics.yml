@@ -70,3 +70,9 @@
   workspace_id: 96
   created_at: '{{daysAgo 100}}'
   updated_at: '{{daysAgo 100}}'
+- id: 940450 # fixture: TopicDuff
+  revision: 1
+  name: Telegram news
+  workspace_id: 94
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'

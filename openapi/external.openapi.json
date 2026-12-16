@@ -33184,6 +33184,17 @@
               }
             ],
             "description": "The Integration the Broadcast routes through; null or absent is the Channel's default. Only read with a channel"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on email\nand Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's own\naudience does, and SMS is Channel-wide, so the Topic changes nothing there."
           }
         },
         "description": "Request body for previewing a condition's segment",
