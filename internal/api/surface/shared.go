@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
+	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -72,6 +73,8 @@ type Shared struct {
 	Topics *topics.Module
 	// TopicArchiving archives a Topic unless an Automation still sends under it (a use case, ADR 0276).
 	TopicArchiving *topicarchiving.UseCase
+	// TopicReading reads a Topic with the Automations that belong to it (a use case, ADR 0276).
+	TopicReading *topicreading.UseCase
 	// EmailPreview renders an email's editor Preview as a send shows it (ADR 0256).
 	EmailPreview *emailpreview.UseCase
 	Tags         *tags.Module

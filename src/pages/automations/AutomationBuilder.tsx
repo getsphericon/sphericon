@@ -19,7 +19,6 @@ import {
   siteAutomationsPublishMutation,
   siteAutomationsRevertMutation,
   siteAutomationsUpdateMutation,
-  siteTopicsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   AutomationStructuralWarning,
@@ -27,13 +26,12 @@ import type {
   MessageStyle,
   SiteAutomationResource,
 } from '../../generated/site/types.gen.ts'
-import { zName, zSiteTopicsListQuery } from '../../generated/site/zod.gen.ts'
+import { zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
-import { maxPageSize } from '../../utils/bounds.ts'
 import { AutomationHeader } from './AutomationHeader.tsx'
 import { canvasFigures } from './canvasFigures.ts'
 import { allSteps, forkPaths, holdsKept, storedNames } from './definition.ts'
@@ -66,15 +64,22 @@ import type { ForkControls } from './StepPanel.tsx'
 import { PanelNode } from './stepValidator.ts'
 import type { PanelNodeValue } from './stepValidator.ts'
 import { StructuralWarnings, StructuralWarningsNotice } from './StructuralWarnings.tsx'
-import { automationSubmission, editedFlow, flowSnapshot, isUnsaved } from './submission.ts'
+import {
+  automationSubmission,
+  editedFlow,
+  flowSnapshot,
+  isUnsaved,
+  storedOf,
+} from './submission.ts'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useRefusedNodes } from './useRefusedNodes.ts'
+import { useTopicOptions } from './useTopicOptions.ts'
 import { useUnknownPaths } from './useUnknownPaths.ts'
 
 // The bar's name, checked as the Save's body checks it; a blank one is refused by the server, under
 // the field.
-const automationName = z.object({ name: zName })
+const automationName = z.object({ name: zName, topicId: z.string().nullable() })
 
 interface AutomationBuilderProps {
   workspaceId: string
@@ -130,18 +135,7 @@ export function AutomationBuilder({
     siteAutomationReportsGetOptions({ path: { workspaceId, automationId: automation.id } }),
   )
   const report = reportQuery.data
-  // The Topics an Automation can be given: the kept ones (an archived Topic takes no new sender,
-  // ADR 0276).
-  const topicsQuery = useQuery(
-    siteTopicsListOptions({
-      path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
-    }),
-  )
-  const topicOptions = (topicsQuery.data?.items ?? []).map(({ id, name }) => ({
-    value: id,
-    label: name,
-  }))
+  const topicOptions = useTopicOptions(workspaceId)
   const figures = useMemo(() => (report === undefined ? null : canvasFigures(report)), [report])
 
   // The body the last Save sent with the flow it was read off, and the nodes a refusal of it is
@@ -220,8 +214,10 @@ export function AutomationBuilder({
 
   // The Save, once the name passed its form: the flow as it stands, unless a part of it is still
   // being typed.
+  // The Topic as stored: the one a Save sends only when it changed.
+  const currentTopicId = storedOf(saved, automation).topicId
   async function send(name: string, topicId: string | null) {
-    const body = automationSubmission(name, flow, topicId)
+    const body = automationSubmission(name, flow, topicId === currentTopicId ? undefined : topicId)
     if (body === null) {
       return
     }
@@ -530,7 +526,7 @@ function useStoredDefinition(
   saved: SiteAutomationResource,
   flow: Flow,
 ) {
-  const stored = saved.revision >= automation.revision ? saved : automation
+  const stored = storedOf(saved, automation)
   // Compare definitions separately from the name so warnings only follow the saved definition.
   const storedSnapshot = useMemo(() => flowSnapshot(editedFlow(stored)), [stored])
   const flowShown = useMemo(() => flowSnapshot(flow), [flow])

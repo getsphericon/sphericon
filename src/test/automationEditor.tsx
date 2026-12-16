@@ -15,6 +15,7 @@ import {
   handleSiteEventsPropertyKeys,
   handleSiteIntegrationsList,
   handleSiteTemplatesList,
+  handleSiteTopicsList,
   handleSiteWorkspacesList,
 } from '../generated/site/msw.gen.ts'
 import type {
@@ -64,6 +65,7 @@ export function draftAutomation(
     id: testId(5),
     name,
     activityState: 'inactive',
+    topicId: null,
     live: null,
     draft: { number: 1, trigger, exitEvents: [], goalEvent: null, steps: { id: stepId(1), steps } },
     revision: 1,
@@ -87,6 +89,7 @@ function emptyReads() {
     handleSiteEnrollmentsList({ body: pageOf([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteTemplatesList({ body: pageOf([]) }),
+    handleSiteTopicsList({ body: pageOf([]) }),
   ]
 }
 

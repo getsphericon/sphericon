@@ -39,7 +39,7 @@ export function isUnsaved(
 export function automationSubmission(
   name: string,
   flow: Flow,
-  topicId: string | null = null,
+  topicId?: string | null,
 ): (SiteAutomationsUpdateData['body'] & { name: string }) | null {
   const steps = pathInputOf(flow)
   const trigger = triggerInputOf(flow)
@@ -47,7 +47,10 @@ export function automationSubmission(
   if (steps === null || trigger === null || filterIncomplete || holdsKept(flow)) {
     return null
   }
-  return { name, topicId, trigger, exitEvents, goalEvent, steps }
+  // An absent Topic leaves it as stored; null removes it.
+  return topicId === undefined
+    ? { name, trigger, exitEvents, goalEvent, steps }
+    : { name, topicId, trigger, exitEvents, goalEvent, steps }
 }
 
 // The flow of the version the editor edits: the draft, else the live one (ADR 0065). A new
@@ -58,4 +61,12 @@ export function editedFlow(resource: SiteAutomationResource): Flow {
     throw new Error('An Automation without a draft or a live version')
   }
   return flowOf(edited)
+}
+
+// The Automation as stored: the one a Save answered, or the one read, whichever is newer.
+export function storedOf(
+  saved: SiteAutomationResource,
+  read: SiteAutomationResource,
+): SiteAutomationResource {
+  return saved.revision >= read.revision ? saved : read
 }

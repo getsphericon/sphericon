@@ -164,6 +164,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
+	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
@@ -1296,6 +1297,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*topicarchiving.UseCase, error) {
 		return topicarchiving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*topics.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*topicreading.UseCase, error) {
+		return topicreading.New(do.MustInvoke[*topics.Module](i), do.MustInvoke[*automations.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*customfieldretyping.UseCase, error) {
 		return customfieldretyping.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*contacts.Module](i)), nil
 	}),
@@ -1520,6 +1524,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		SegmentPreview:       do.MustInvoke[*segmentpreview.UseCase](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
+		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
 		EmailPreview:         do.MustInvoke[*emailpreview.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),

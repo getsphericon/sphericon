@@ -34,7 +34,7 @@ type Automation struct {
 // Automation's id.
 func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityId {
 	w.t.Helper()
-	return w.publishAutomation("email", externalapi.CreateAutomationInput{
+	return w.publishAutomation("email", &externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(externalapi.AutomationStepInput{OneOf: externalapi.NewEmailStepInputAutomationStepInputSum(
 			w.previewedStepInput(a.Subject, a.PreviewText, a.Text),
@@ -45,11 +45,11 @@ func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityId {
 // publishAutomation creates the Automation, named after its kind, and publishes it: creation
 // always stores an inactive Automation, publishing is a separate step. It requires the Automation
 // active and returns its id.
-func (w *Workspace) publishAutomation(kind string, in externalapi.CreateAutomationInput) externalapi.EntityId {
+func (w *Workspace) publishAutomation(kind string, in *externalapi.CreateAutomationInput) externalapi.EntityId {
 	w.t.Helper()
 	ctx := w.t.Context()
 	in.Name = externalapi.Name("e2e " + kind + " automation " + uniq())
-	res, err := w.api.AutomationsCreate(ctx, &in, externalapi.AutomationsCreateParams{})
+	res, err := w.api.AutomationsCreate(ctx, in, externalapi.AutomationsCreateParams{})
 	created := ok[externalapi.AutomationResourceHeaders](w.t, "create "+kind+" automation", res, err)
 	// Publishing is conditional on the ETag the Automation was created with (ADR 0222).
 	published, err := w.api.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{ID: created.Response.ID, IfMatch: created.ETag})
@@ -87,7 +87,7 @@ func (w *Workspace) PublishEffectsAutomation(a EffectsAutomation) externalapi.En
 		Subject: externalapi.StepPropertySourceInput{OneOf: externalapi.NewTriggerSourceInputStepPropertySourceInputSum(
 			externalapi.TriggerSourceInput{Kind: externalapi.TriggerSourceInputKindTrigger})},
 	})
-	return w.publishAutomation("effects", externalapi.CreateAutomationInput{
+	return w.publishAutomation("effects", &externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewSetFieldStepInputAutomationStepInputSum(externalapi.SetFieldStepInput{
@@ -174,7 +174,7 @@ func (w *Workspace) PublishHTTPAutomation(a HTTPAutomation) {
 	if a.Hook.Secret != "" {
 		httpStep.Secret = externalapi.NewOptString(a.Hook.Secret)
 	}
-	w.publishAutomation("http", externalapi.CreateAutomationInput{
+	w.publishAutomation("http", &externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewHttpStepInputAutomationStepInputSum(httpStep)},
@@ -198,7 +198,7 @@ type KeyedAutomation struct {
 // PublishKeyedAutomation creates the keyed Automation and publishes it. It returns its id.
 func (w *Workspace) PublishKeyedAutomation(a KeyedAutomation) externalapi.EntityId {
 	w.t.Helper()
-	return w.publishAutomation("keyed", externalapi.CreateAutomationInput{
+	return w.publishAutomation("keyed", &externalapi.CreateAutomationInput{
 		Trigger: externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
 			Kind: externalapi.EventTriggerInputKindEvent, Action: a.TriggerEvent, EnrollmentKey: externalapi.NewOptString(a.Key),
 		})},
@@ -342,7 +342,7 @@ func (w *Workspace) PublishBranchAutomation(a BranchAutomation) {
 		}},
 		Otherwise: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{w.emailStep(a.OtherwiseSubject, a.OtherwiseSubject)}},
 	}
-	w.publishAutomation("branch", externalapi.CreateAutomationInput{
+	w.publishAutomation("branch", &externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewBranchStepInputAutomationStepInputSum(branch)},
@@ -381,7 +381,7 @@ func (w *Workspace) PublishWaitForEventAutomation(a WaitForEventAutomation) exte
 		Arrived:  externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{w.emailStep(a.ArrivedSubject, a.ArrivedText)}},
 		TimedOut: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{w.emailStep(a.TimedOutSubject, a.TimedOutSubject)}},
 	}
-	return w.publishAutomation("wait for event", externalapi.CreateAutomationInput{
+	return w.publishAutomation("wait for event", &externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(
 			externalapi.AutomationStepInput{OneOf: externalapi.NewWaitForEventStepInputAutomationStepInputSum(wait)},
