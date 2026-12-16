@@ -26,8 +26,6 @@ type Mutation struct {
 	collect_key                              *string
 	require_confirmed_opt_in                 *bool
 	consent_stated_at                        *time.Time
-	consent_stated_by                        *int64
-	addconsent_stated_by                     *int64
 	confirmation_from_email                  *emailaddress.Address
 	confirmation_from_name                   *string
 	confirmation_subject                     *string
@@ -307,6 +305,8 @@ type Mutation struct {
 	clearedwebhook_endpoint_healths          bool
 	standing                                 *int64
 	clearedstanding                          bool
+	consent_stater                           *int64
+	clearedconsent_stater                    bool
 	predicates                               []predicate.Workspace
 }
 
@@ -524,31 +524,12 @@ func (m *Mutation) ResetConsentStatedAt() {
 
 // SetConsentStatedBy sets the "consent_stated_by" field.
 func (m *Mutation) SetConsentStatedBy(i int64) {
-	m.consent_stated_by = &i
-	m.addconsent_stated_by = nil
+	m.consent_stater = &i
 }
 
 // ConsentStatedBy returns the value of the "consent_stated_by" field in the mutation.
 func (m *Mutation) ConsentStatedBy() (r int64, exists bool) {
-	v := m.consent_stated_by
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddConsentStatedBy adds i to the "consent_stated_by" field.
-func (m *Mutation) AddConsentStatedBy(i int64) {
-	if m.addconsent_stated_by != nil {
-		*m.addconsent_stated_by += i
-	} else {
-		m.addconsent_stated_by = &i
-	}
-}
-
-// AddedConsentStatedBy returns the value that was added to the "consent_stated_by" field in this mutation.
-func (m *Mutation) AddedConsentStatedBy() (r int64, exists bool) {
-	v := m.addconsent_stated_by
+	v := m.consent_stater
 	if v == nil {
 		return
 	}
@@ -557,8 +538,7 @@ func (m *Mutation) AddedConsentStatedBy() (r int64, exists bool) {
 
 // ClearConsentStatedBy clears the value of the "consent_stated_by" field.
 func (m *Mutation) ClearConsentStatedBy() {
-	m.consent_stated_by = nil
-	m.addconsent_stated_by = nil
+	m.consent_stater = nil
 	m.clearedFields[FieldConsentStatedBy] = struct{}{}
 }
 
@@ -570,8 +550,7 @@ func (m *Mutation) ConsentStatedByCleared() bool {
 
 // ResetConsentStatedBy resets all changes to the "consent_stated_by" field.
 func (m *Mutation) ResetConsentStatedBy() {
-	m.consent_stated_by = nil
-	m.addconsent_stated_by = nil
+	m.consent_stater = nil
 	delete(m.clearedFields, FieldConsentStatedBy)
 }
 
@@ -5915,6 +5894,46 @@ func (m *Mutation) ResetStanding() {
 	m.clearedstanding = false
 }
 
+// SetConsentStaterID sets the "consent_stater" edge to the User entity by id.
+func (m *Mutation) SetConsentStaterID(id int64) {
+	m.consent_stater = &id
+}
+
+// ClearConsentStater clears the "consent_stater" edge to the User entity.
+func (m *Mutation) ClearConsentStater() {
+	m.clearedconsent_stater = true
+	m.clearedFields[FieldConsentStatedBy] = struct{}{}
+}
+
+// ConsentStaterCleared reports if the "consent_stater" edge to the User entity was cleared.
+func (m *Mutation) ConsentStaterCleared() bool {
+	return m.ConsentStatedByCleared() || m.clearedconsent_stater
+}
+
+// ConsentStaterID returns the "consent_stater" edge ID in the mutation.
+func (m *Mutation) ConsentStaterID() (id int64, exists bool) {
+	if m.consent_stater != nil {
+		return *m.consent_stater, true
+	}
+	return
+}
+
+// ConsentStaterIDs returns the "consent_stater" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ConsentStaterID instead. It exists only for internal usage by the builders.
+func (m *Mutation) ConsentStaterIDs() (ids []int64) {
+	if id := m.consent_stater; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetConsentStater resets all changes to the "consent_stater" edge.
+func (m *Mutation) ResetConsentStater() {
+	m.consent_stater = nil
+	m.clearedconsent_stater = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.Workspace) {
 	m.predicates = append(m.predicates, ps...)
@@ -5974,7 +5993,7 @@ func (m *Mutation) Fields() []string {
 	if m.consent_stated_at != nil {
 		fields = append(fields, FieldConsentStatedAt)
 	}
-	if m.consent_stated_by != nil {
+	if m.consent_stater != nil {
 		fields = append(fields, FieldConsentStatedBy)
 	}
 	if m.confirmation_from_email != nil {
@@ -6441,9 +6460,6 @@ func (m *Mutation) AddedFields() []string {
 	if m.addrevision != nil {
 		fields = append(fields, FieldRevision)
 	}
-	if m.addconsent_stated_by != nil {
-		fields = append(fields, FieldConsentStatedBy)
-	}
 	if m.addretention_days != nil {
 		fields = append(fields, FieldRetentionDays)
 	}
@@ -6463,8 +6479,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldRevision:
 		return m.AddedRevision()
-	case FieldConsentStatedBy:
-		return m.AddedConsentStatedBy()
 	case FieldRetentionDays:
 		return m.AddedRetentionDays()
 	case FieldAttributionWindowDays:
@@ -6486,13 +6500,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRevision(v)
-		return nil
-	case FieldConsentStatedBy:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddConsentStatedBy(v)
 		return nil
 	case FieldRetentionDays:
 		v, ok := value.(int)
@@ -6821,7 +6828,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 82)
+	edges := make([]string, 0, 83)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7067,6 +7074,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.standing != nil {
 		edges = append(edges, EdgeStanding)
+	}
+	if m.consent_stater != nil {
+		edges = append(edges, EdgeConsentStater)
 	}
 	return edges
 }
@@ -7565,13 +7575,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.standing; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeConsentStater:
+		if id := m.consent_stater; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 82)
+	edges := make([]string, 0, 83)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8314,7 +8328,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 82)
+	edges := make([]string, 0, 83)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8561,6 +8575,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedstanding {
 		edges = append(edges, EdgeStanding)
 	}
+	if m.clearedconsent_stater {
+		edges = append(edges, EdgeConsentStater)
+	}
 	return edges
 }
 
@@ -8732,6 +8749,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedwebhook_endpoint_healths
 	case EdgeStanding:
 		return m.clearedstanding
+	case EdgeConsentStater:
+		return m.clearedconsent_stater
 	}
 	return false
 }
@@ -8742,6 +8761,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	switch name {
 	case EdgeStanding:
 		m.ClearStanding()
+		return nil
+	case EdgeConsentStater:
+		m.ClearConsentStater()
 		return nil
 	}
 	return fmt.Errorf("unknown Workspace unique edge %s", name)
@@ -8996,6 +9018,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeStanding:
 		m.ResetStanding()
+		return nil
+	case EdgeConsentStater:
+		m.ResetConsentStater()
 		return nil
 	}
 	return fmt.Errorf("unknown Workspace edge %s", name)

@@ -92,6 +92,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -190,6 +191,7 @@ type WorkspaceQuery struct {
 	withWebhookAttempts                *WebhookAttemptQuery
 	withWebhookEndpointHealths         *WebhookEndpointHealthQuery
 	withStanding                       *WorkspaceStandingQuery
+	withConsentStater                  *UserQuery
 	modifiers                          []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -2053,6 +2055,28 @@ func (_q *WorkspaceQuery) QueryStanding() *WorkspaceStandingQuery {
 	return query
 }
 
+// QueryConsentStater chains the current query on the "consent_stater" edge.
+func (_q *WorkspaceQuery) QueryConsentStater() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, workspace.ConsentStaterTable, workspace.ConsentStaterColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Workspace entity from the query.
 // Returns a *NotFoundError when no Workspace was found.
 func (_q *WorkspaceQuery) First(ctx context.Context) (*Workspace, error) {
@@ -2328,6 +2352,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withWebhookAttempts:                _q.withWebhookAttempts.Clone(),
 		withWebhookEndpointHealths:         _q.withWebhookEndpointHealths.Clone(),
 		withStanding:                       _q.withStanding.Clone(),
+		withConsentStater:                  _q.withConsentStater.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -3248,6 +3273,17 @@ func (_q *WorkspaceQuery) WithStanding(opts ...func(*WorkspaceStandingQuery)) *W
 	return _q
 }
 
+// WithConsentStater tells the query-builder to eager-load the nodes that are connected to
+// the "consent_stater" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithConsentStater(opts ...func(*UserQuery)) *WorkspaceQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withConsentStater = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -3326,7 +3362,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [83]bool{
+		loadedTypes = [84]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3410,6 +3446,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withWebhookAttempts != nil,
 			_q.withWebhookEndpointHealths != nil,
 			_q.withStanding != nil,
+			_q.withConsentStater != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -4050,6 +4087,12 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	if query := _q.withStanding; query != nil {
 		if err := _q.loadStanding(ctx, query, nodes, nil,
 			func(n *Workspace, e *WorkspaceStanding) { n.Edges.Standing = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withConsentStater; query != nil {
+		if err := _q.loadConsentStater(ctx, query, nodes, nil,
+			func(n *Workspace, e *User) { n.Edges.ConsentStater = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -6546,6 +6589,38 @@ func (_q *WorkspaceQuery) loadStanding(ctx context.Context, query *WorkspaceStan
 	}
 	return nil
 }
+func (_q *WorkspaceQuery) loadConsentStater(ctx context.Context, query *UserQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *User)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Workspace)
+	for i := range nodes {
+		if nodes[i].ConsentStatedBy == nil {
+			continue
+		}
+		fk := *nodes[i].ConsentStatedBy
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "consent_stated_by" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *WorkspaceQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -6574,6 +6649,9 @@ func (_q *WorkspaceQuery) querySpec() *sqlgraph.QuerySpec {
 			if fields[i] != workspace.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
+		}
+		if _q.withConsentStater != nil {
+			_spec.Node.AddColumnOnce(workspace.FieldConsentStatedBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

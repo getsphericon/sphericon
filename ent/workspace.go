@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -270,9 +271,11 @@ type WorkspaceEdges struct {
 	WebhookEndpointHealths []*WebhookEndpointHealth `json:"webhook_endpoint_healths,omitempty"`
 	// Standing holds the value of the standing edge.
 	Standing *WorkspaceStanding `json:"standing,omitempty"`
+	// ConsentStater holds the value of the consent_stater edge.
+	ConsentStater *User `json:"consent_stater,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [83]bool
+	loadedTypes [84]bool
 }
 
 // ContactsOrErr returns the Contacts value or an error if the edge
@@ -1024,6 +1027,17 @@ func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	return nil, &NotLoadedError{edge: "standing"}
 }
 
+// ConsentStaterOrErr returns the ConsentStater value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e WorkspaceEdges) ConsentStaterOrErr() (*User, error) {
+	if e.ConsentStater != nil {
+		return e.ConsentStater, nil
+	} else if e.loadedTypes[83] {
+		return nil, &NotFoundError{label: user.Label}
+	}
+	return nil, &NotLoadedError{edge: "consent_stater"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Workspace) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -1742,6 +1756,11 @@ func (_m *Workspace) QueryWebhookEndpointHealths() *WebhookEndpointHealthQuery {
 // QueryStanding queries the "standing" edge of the Workspace entity.
 func (_m *Workspace) QueryStanding() *WorkspaceStandingQuery {
 	return NewWorkspaceClient(_m.config).QueryStanding(_m)
+}
+
+// QueryConsentStater queries the "consent_stater" edge of the Workspace entity.
+func (_m *Workspace) QueryConsentStater() *UserQuery {
+	return NewWorkspaceClient(_m.config).QueryConsentStater(_m)
 }
 
 // Update returns a builder for updating this Workspace.
