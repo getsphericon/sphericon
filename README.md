@@ -1,7 +1,7 @@
 <h1 align="center">Sphericon</h1>
 
 <p align="center">
-  Open-core marketing automation you can run yourself.<br />
+  Source-available marketing automation you can run yourself.<br />
   <a href="https://getsphericon.com/docs/">Documentation</a> ·
   <a href="https://getsphericon.com/docs/self-hosting">Self-hosting</a> ·
   <a href="sdks/README.md">Server SDKs</a> ·
@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSING.md"><img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue" /></a>
+  <a href="LICENSING.md"><img alt="License: Elastic-2.0" src="https://img.shields.io/badge/license-Elastic--2.0-blue" /></a>
 </p>
 
 > [!WARNING]
@@ -89,10 +89,10 @@ dev accounts and the pull request rules are in [`CONTRIBUTING.md`](CONTRIBUTING.
 
 ## License
 
-Sphericon is **open-core**. The core is licensed under the GNU AGPL-3.0
-(`LICENSE`); the Enterprise features under `ee/` are commercial and
-source-available (`ee/LICENSE`). See [`LICENSING.md`](LICENSING.md) for the
-boundary. Contributions need a signed CLA.
+You can self-host the core for free under the [Elastic License 2.0](LICENSE).
+The SDKs use MIT. Enterprise features have a [commercial license](ee/LICENSE).
+See [Licensing](LICENSING.md) for hosting restrictions and exceptions.
+Contributions need a signed CLA.
 
 ## Security
 

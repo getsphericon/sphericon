@@ -1,5 +1,7 @@
 # Server SDKs
 
+Each SDK includes its own copy of the MIT license.
+
 Clients of the external API for your server, one per language, each generated from the external
 OpenAPI document. Each README says how to install the client and make the first call:
 

@@ -35,7 +35,7 @@ model StaffLicense {
   features: StaffLicenseFeature[];
 
   /** When the Instance's license key expired, set only while it has lapsed: the Instance then
-   * runs the open-source core, and nothing Enterprise is deleted (ADR 0035). */
+   * runs the free core, and nothing Enterprise is deleted (ADR 0035). */
   expiredAt?: Timestamp;
 }
 

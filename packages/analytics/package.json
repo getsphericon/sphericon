@@ -2,6 +2,7 @@
   "name": "@sphericon/analytics",
   "version": "0.0.0",
   "description": "sphericon tracking SDK — module + browser snippet",
+  "license": "MIT",
   "files": [
     "dist",
     "src"

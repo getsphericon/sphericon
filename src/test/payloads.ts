@@ -650,7 +650,7 @@ export function telegramBroadcast(fields: Record<string, unknown> = {}) {
   return broadcastRead(TELEGRAM_BROADCAST_FIGURES, content, fields)
 }
 
-// The License of a console with the open-source core: no License feature in effect.
+// The License of a console with the free core: no License feature in effect.
 export function staffLicense(over: Partial<StaffLicense> = {}): StaffLicense {
   return { features: [], ...over }
 }

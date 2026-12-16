@@ -4,6 +4,21 @@
   <artifactId>sphericon-sdk</artifactId>
   <version>0.1.0</version>
   <name>Sphericon SDK</name>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/license/mit</url>
+    </license>
+  </licenses>
+  <build>
+    <resources>
+      <resource>
+        <directory>.</directory>
+        <includes><include>LICENSE</include></includes>
+        <targetPath>META-INF</targetPath>
+      </resource>
+    </resources>
+  </build>
   <properties>
     <kiota.version>1.10.5</kiota.version>
     <maven.compiler.release>17</maven.compiler.release>

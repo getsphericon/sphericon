@@ -3,7 +3,7 @@
 // root (and the test harness) build one Edition and hand its parts to core seams, so
 // there is exactly one place that decides what a license switches on.
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package ee
 
 import (

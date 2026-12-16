@@ -3,7 +3,7 @@
 // side behind the /site page. It runs only under a license that includes the audit
 // feature; without one nothing is stored and nothing is readable.
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package auditentries
 
 import (

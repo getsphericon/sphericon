@@ -485,7 +485,7 @@ export default interface Resources {
       "highlightContacts": "Contacts and segments built from the events you track",
       "highlightEmail": "Email campaigns sent from your own domain",
       "name": "Sphericon",
-      "tagline": "Open-source marketing automation: contacts, events, campaigns and email in one place",
+      "tagline": "Self-hosted marketing automation: contacts, events, campaigns and email in one place",
       "websiteLabel": "Learn more about Sphericon"
     },
     "authenticatorSetup": {
@@ -1490,7 +1490,7 @@ export default interface Resources {
           "unconfirmed": "Unconfirmed"
         },
         "licenseExpired": {
-          "description": "The Enterprise license key of this instance expired on {{date}}, so it runs the open-source core. Nothing was deleted: set a valid `SPHERICON_LICENSE_KEY` and restart to restore the Enterprise features with their data.",
+          "description": "The Enterprise license key of this instance expired on {{date}}, so it runs the free core. Nothing was deleted: set a valid `SPHERICON_LICENSE_KEY` and restart to restore the Enterprise features with their data.",
           "title": "The license key has expired"
         },
         "loadError": "Could not load the instance settings",

@@ -8,7 +8,7 @@
 // internal/usecase/deliverabilitywarning). The Watch only reads the standing, which the Staff
 // console reads through it too; the Detector acts on it.
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package abusedetector
 
 import (

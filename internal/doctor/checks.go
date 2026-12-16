@@ -182,7 +182,7 @@ func checkSecrets(r *Report, in Input) {
 func checkLicense(r *Report, in Input) {
 	cfg := in.Config
 	if cfg.LicenseKey == "" {
-		r.add("license key", Pass, "none: running the open-source core", "")
+		r.add("license key", Pass, "none: running the free core", "")
 		return
 	}
 	l, err := licensekey.Parse(cfg.LicenseKey, in.LicensePublicKey, in.Now())
@@ -196,7 +196,7 @@ func checkLicense(r *Report, in Input) {
 		return
 	}
 	if at, lapsed := l.LapsedAt(); lapsed {
-		r.add("license key", Warn, "the license key expired on "+at.UTC().Format("2006-01-02")+": running the open-source core",
+		r.add("license key", Warn, "the license key expired on "+at.UTC().Format("2006-01-02")+": running the free core",
 			"Set a renewed key as SPHERICON_LICENSE_KEY.")
 		return
 	}

@@ -4,9 +4,9 @@ Gem::Specification.new do |spec|
   spec.summary = "Ruby client for the Sphericon external API"
   spec.authors = ["Sphericon contributors"]
   spec.homepage = "https://github.com/getsphericon/sphericon"
-  spec.license = "AGPL-3.0-only"
+  spec.license = "MIT"
   spec.required_ruby_version = ">= 3.3"
-  spec.files = Dir["lib/**/*.rb", "README.md"]
+  spec.files = Dir["lib/**/*.rb", "README.md", "LICENSE"]
   spec.require_paths = ["lib"]
 
   %w[abstractions faraday serialization_form serialization_json serialization_multipart serialization_text].each do |component|
