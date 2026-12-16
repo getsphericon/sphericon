@@ -244,19 +244,12 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 		if kept, err = u.topics.Kept(ctx, s); err != nil {
 			return nil, err
 		}
+		// The link's own Topic is offered even when it was archived since the message went out, so the
+		// person can leave it and its opt-out is not refused; another archived Topic stays unlisted.
+		if kept, err = u.withLinkTopic(ctx, s, kept, target.Source); err != nil {
+			return nil, err
+		}
 	case channels.SMS:
-	}
-	// The link's own Topic is offered even when it was archived since the message went out, so the
-	// person can leave it and its opt-out is not refused; another archived Topic stays unlisted.
-	if id, ok := target.Source.TopicID(); ok && target.Channel != channels.SMS && !slices.ContainsFunc(kept, func(t *ent.Topic) bool { return t.ID == id }) {
-		own, getErr := u.topics.Get(ctx, s, id)
-		if getErr != nil && !errors.Is(getErr, topics.ErrNotFound) {
-			return nil, getErr
-		}
-		if getErr == nil {
-			kept = append(kept, own)
-			slices.SortFunc(kept, func(a, b *ent.Topic) int { return cmp.Compare(a.ID, b.ID) })
-		}
 	}
 	for _, topic := range kept {
 		states[sendingsource.Topic(topic.ID)] = receiving
@@ -305,6 +298,24 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 		list = append(list, choice)
 	}
 	return append(list, PreferenceSource{Source: everything, State: states[everything]}), nil
+}
+
+// withLinkTopic adds the Topic the link names to the kept ones when it is archived, in id order.
+func (u *UseCase) withLinkTopic(ctx context.Context, s *ent.Scoped, kept []*ent.Topic, source sendingsource.Source) ([]*ent.Topic, error) {
+	id, ok := source.TopicID()
+	if !ok || slices.ContainsFunc(kept, func(t *ent.Topic) bool { return t.ID == id }) {
+		return kept, nil
+	}
+	own, err := u.topics.Get(ctx, s, id)
+	if errors.Is(err, topics.ErrNotFound) {
+		return kept, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	kept = append(kept, own)
+	slices.SortFunc(kept, func(a, b *ent.Topic) int { return cmp.Compare(a.ID, b.ID) })
+	return kept, nil
 }
 
 // nest splits the flat list into what stands on its own and the Topics with the Automations under them.
