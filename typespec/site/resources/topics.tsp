@@ -13,6 +13,18 @@ model SiteUpdateTopicInput {
   ...UpdateTopicInput;
 }
 
+/** An Automation that belongs to a topic, as the topic's page lists it (ADR 0276) */
+model SiteTopicAutomation {
+  /** The Automation's id */
+  id: EntityId;
+
+  /** The Automation's name */
+  name: string;
+
+  /** Whether the Automation is sending: only an active one holds its topic against an archive */
+  activityState: AutomationActivityState;
+}
+
 /** Topic resource used by the site UI (ADR 0276) */
 @resource("topics")
 @segment("topics")
@@ -27,6 +39,9 @@ model SiteTopicResource {
 
   /** When the topic was archived; null while it is kept */
   archivedAt: Timestamp | null;
+
+  /** The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write */
+  automations: SiteTopicAutomation[];
 
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;

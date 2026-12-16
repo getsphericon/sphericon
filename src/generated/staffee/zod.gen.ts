@@ -281,7 +281,8 @@ export const zProblemCode = z.enum([
   'local_time_passed',
   'unverified_from',
   'confirmation_email_required',
-  'image_storage_not_configured'
+  'image_storage_not_configured',
+  'topic_fixed'
 ]);
 
 /**

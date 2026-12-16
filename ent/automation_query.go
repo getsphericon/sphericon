@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -30,6 +31,7 @@ type AutomationQuery struct {
 	predicates           []predicate.Automation
 	withWorkspace        *WorkspaceQuery
 	withVersions         *AutomationVersionQuery
+	withTopic            *TopicQuery
 	withRuns             *AutomationRunQuery
 	withOccurrenceCursor *AutomationOccurrenceCursorQuery
 	modifiers            []func(*sql.Selector)
@@ -106,6 +108,28 @@ func (_q *AutomationQuery) QueryVersions() *AutomationVersionQuery {
 			sqlgraph.From(automation.Table, automation.FieldID, selector),
 			sqlgraph.To(automationversion.Table, automationversion.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, automation.VersionsTable, automation.VersionsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTopic chains the current query on the "topic" edge.
+func (_q *AutomationQuery) QueryTopic() *TopicQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automation.Table, automation.FieldID, selector),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, automation.TopicTable, automation.TopicColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -351,6 +375,7 @@ func (_q *AutomationQuery) Clone() *AutomationQuery {
 		predicates:           append([]predicate.Automation{}, _q.predicates...),
 		withWorkspace:        _q.withWorkspace.Clone(),
 		withVersions:         _q.withVersions.Clone(),
+		withTopic:            _q.withTopic.Clone(),
 		withRuns:             _q.withRuns.Clone(),
 		withOccurrenceCursor: _q.withOccurrenceCursor.Clone(),
 		// clone intermediate query.
@@ -379,6 +404,17 @@ func (_q *AutomationQuery) WithVersions(opts ...func(*AutomationVersionQuery)) *
 		opt(query)
 	}
 	_q.withVersions = query
+	return _q
+}
+
+// WithTopic tells the query-builder to eager-load the nodes that are connected to
+// the "topic" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AutomationQuery) WithTopic(opts ...func(*TopicQuery)) *AutomationQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTopic = query
 	return _q
 }
 
@@ -482,9 +518,10 @@ func (_q *AutomationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*A
 	var (
 		nodes       = []*Automation{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withWorkspace != nil,
 			_q.withVersions != nil,
+			_q.withTopic != nil,
 			_q.withRuns != nil,
 			_q.withOccurrenceCursor != nil,
 		}
@@ -520,6 +557,12 @@ func (_q *AutomationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*A
 		if err := _q.loadVersions(ctx, query, nodes,
 			func(n *Automation) { n.Edges.Versions = []*AutomationVersion{} },
 			func(n *Automation, e *AutomationVersion) { n.Edges.Versions = append(n.Edges.Versions, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTopic; query != nil {
+		if err := _q.loadTopic(ctx, query, nodes, nil,
+			func(n *Automation, e *Topic) { n.Edges.Topic = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -595,6 +638,38 @@ func (_q *AutomationQuery) loadVersions(ctx context.Context, query *AutomationVe
 			return fmt.Errorf(`unexpected referenced foreign-key "automation_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
+	}
+	return nil
+}
+func (_q *AutomationQuery) loadTopic(ctx context.Context, query *TopicQuery, nodes []*Automation, init func(*Automation), assign func(*Automation, *Topic)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*Automation)
+	for i := range nodes {
+		if nodes[i].TopicID == nil {
+			continue
+		}
+		fk := *nodes[i].TopicID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(topic.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "topic_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
 	}
 	return nil
 }
@@ -686,6 +761,9 @@ func (_q *AutomationQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withWorkspace != nil {
 			_spec.Node.AddColumnOnce(automation.FieldWorkspaceID)
+		}
+		if _q.withTopic != nil {
+			_spec.Node.AddColumnOnce(automation.FieldTopicID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

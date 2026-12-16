@@ -160,7 +160,8 @@ export const ProblemCode = {
   LOCAL_TIME_PASSED: 'local_time_passed',
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
-  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
+  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
+  TOPIC_FIXED: 'topic_fixed'
 } as const;
 
 /**

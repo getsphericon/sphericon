@@ -12,7 +12,7 @@
 // which each owner keeps in a subpackage <module>use (segmentsuse, rulesuse, automationsuse,
 // broadcastsuse) that easement opens to this package alone (ADR 0110), so a new holder is added
 // here and every removal that checks the row sees it. The use cases that remove a checked row
-// (tagdeletion, customfieldretyping, integrationdeletion, sendingdomaindeletion) call it under the
+// (tagdeletion, customfieldretyping, integrationdeletion, sendingdomaindeletion, topicarchiving) call it under the
 // Workspace lock, which every write that moves a use takes too. Its methods and the readers take
 // the scope of that lock, *ent.WorkspaceLocked (ADR 0108), so none of them runs without it.
 package removalcheck
@@ -109,6 +109,17 @@ func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, 
 		return err
 	}
 	return refusal(liveuse.SubjectCustomField, slices.Concat(liveuse.Segments(segs), liveuse.Automations(autos), liveuse.Rules(kept), liveuse.Broadcasts(armed)))
+}
+
+// Topic checks that no Live use sends under the Topic with the id (ADR 0276, ADR 0099): an active
+// Automation that belongs to it. Archiving it would put aside a subject people still receive. It
+// returns nil, or a *liveuse.Error naming them.
+func (m *Module) Topic(ctx context.Context, l *ent.WorkspaceLocked, id int64) error {
+	autos, err := m.automations.ActiveInTopic(ctx, l, id)
+	if err != nil {
+		return err
+	}
+	return refusal(liveuse.SubjectTopic, liveuse.Automations(autos))
 }
 
 // Integration checks that no Live use sends through the Integration with the id (ADR 0099): a

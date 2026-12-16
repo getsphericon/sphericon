@@ -49,6 +49,15 @@ module Sphericon
           @backing_store.set("steps", value)
         end
 
+        # The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+        def topic_id
+          @backing_store.get("topicId")
+        end
+
+        def topic_id=(value)
+          @backing_store.set("topicId", value)
+        end
+
         # What enrolls a contact
         def trigger
           @backing_store.get("trigger")
@@ -81,6 +90,7 @@ module Sphericon
             "goalEvent" => ->(n) { @backing_store.set("goalEvent", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventMatcherInput.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "steps" => ->(n) { @backing_store.set("steps", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationPathInput.create_from_discriminator_value(pn) })) },
+            "topicId" => ->(n) { @backing_store.set("topicId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "trigger" => ->(n) { @backing_store.set("trigger", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationTriggerInput.create_from_discriminator_value(pn) })) }
           }
         end
@@ -95,6 +105,7 @@ module Sphericon
           writer.write_object_value("goalEvent", @backing_store.get("goalEvent"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_object_value("steps", @backing_store.get("steps"))
+          writer.write_object_value("topicId", @backing_store.get("topicId"))
           writer.write_object_value("trigger", @backing_store.get("trigger"))
         end
       end

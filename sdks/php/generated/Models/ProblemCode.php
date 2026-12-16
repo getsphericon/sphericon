@@ -43,4 +43,5 @@ class ProblemCode extends Enum {
     public const UNVERIFIED_FROM = "unverified_from";
     public const CONFIRMATION_EMAIL_REQUIRED = "confirmation_email_required";
     public const IMAGE_STORAGE_NOT_CONFIGURED = "image_storage_not_configured";
+    public const TOPIC_FIXED = "topic_fixed";
 }

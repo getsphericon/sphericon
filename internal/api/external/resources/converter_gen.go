@@ -464,6 +464,11 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	if pString != nil {
 		externalapiAutomationResource.Name = *pString
 	}
+	var pInt642 *int64
+	if source.Automation != nil {
+		pInt642 = source.Automation.TopicID
+	}
+	externalapiAutomationResource.TopicId = nilEntityID(pInt642)
 	var pAutomationActivityState *automation.ActivityState
 	if source.Automation != nil {
 		pAutomationActivityState = &source.Automation.ActivityState
@@ -494,12 +499,12 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		pTimeTime = source.Automation.ArchivedAt
 	}
 	externalapiAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
-	var pInt642 *int64
+	var pInt643 *int64
 	if source.Automation != nil {
-		pInt642 = &source.Automation.Revision
+		pInt643 = &source.Automation.Revision
 	}
-	if pInt642 != nil {
-		externalapiAutomationResource.Revision = revision(*pInt642)
+	if pInt643 != nil {
+		externalapiAutomationResource.Revision = revision(*pInt643)
 	}
 	var pTimeTime2 *time.Time
 	if source.Automation != nil {
@@ -740,6 +745,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 	if source != nil {
 		externalapiAutomationResource.ID = EntityID((*source).ID)
 		externalapiAutomationResource.Name = (*source).Name
+		externalapiAutomationResource.TopicId = nilEntityID((*source).TopicID)
 		externalapiAutomationResource.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
 		externalapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {

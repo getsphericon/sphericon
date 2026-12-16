@@ -142,9 +142,13 @@ var (
 	ErrorsAutomationNotFound                              = ID{key: "errors.automation_not_found"}
 	ErrorsAutomationNothingToPublish                      = ID{key: "errors.automation_nothing_to_publish"}
 	ErrorsAutomationNothingToRevert                       = ID{key: "errors.automation_nothing_to_revert"}
+	ErrorsAutomationOfArchivedTopic                       = ID{key: "errors.automation_of_archived_topic"}
 	ErrorsAutomationRevisionChanged                       = ID{key: "errors.automation_revision_changed"}
 	ErrorsAutomationSenderUnknown                         = ID{key: "errors.automation_sender_unknown"}
 	ErrorsAutomationStepInvalid                           = ID{key: "errors.automation_step_invalid"}
+	ErrorsAutomationTopicArchived                         = ID{key: "errors.automation_topic_archived"}
+	ErrorsAutomationTopicFixed                            = ID{key: "errors.automation_topic_fixed"}
+	ErrorsAutomationTopicUnknown                          = ID{key: "errors.automation_topic_unknown"}
 	ErrorsAutomationTriggerInvalid                        = ID{key: "errors.automation_trigger_invalid"}
 	ErrorsAutomationVersionNotFound                       = ID{key: "errors.automation_version_not_found"}
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}

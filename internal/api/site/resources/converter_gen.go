@@ -742,6 +742,11 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	if pString != nil {
 		siteapiSiteAutomationResource.Name = *pString
 	}
+	var pInt642 *int64
+	if source.Automation != nil {
+		pInt642 = source.Automation.TopicID
+	}
+	siteapiSiteAutomationResource.TopicId = nilEntityID(pInt642)
 	var pAutomationActivityState *automation.ActivityState
 	if source.Automation != nil {
 		pAutomationActivityState = &source.Automation.ActivityState
@@ -773,12 +778,12 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	}
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Warnings = noStepWarnings()
-	var pInt642 *int64
+	var pInt643 *int64
 	if source.Automation != nil {
-		pInt642 = &source.Automation.Revision
+		pInt643 = &source.Automation.Revision
 	}
-	if pInt642 != nil {
-		siteapiSiteAutomationResource.Revision = revision(*pInt642)
+	if pInt643 != nil {
+		siteapiSiteAutomationResource.Revision = revision(*pInt643)
 	}
 	var pTimeTime2 *time.Time
 	if source.Automation != nil {
@@ -1006,6 +1011,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 	if source != nil {
 		siteapiSiteAutomationResource.ID = EntityID((*source).ID)
 		siteapiSiteAutomationResource.Name = (*source).Name
+		siteapiSiteAutomationResource.TopicId = nilEntityID((*source).TopicID)
 		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
 		siteapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {
@@ -2508,6 +2514,11 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	if pString != nil {
 		siteapiSiteAutomationResource.Name = *pString
 	}
+	var pInt642 *int64
+	if source.Automation != nil {
+		pInt642 = source.Automation.TopicID
+	}
+	siteapiSiteAutomationResource.TopicId = nilEntityID(pInt642)
 	var pAutomationActivityState *automation.ActivityState
 	if source.Automation != nil {
 		pAutomationActivityState = &source.Automation.ActivityState
@@ -2539,12 +2550,12 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 	}
 	siteapiSiteAutomationResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteAutomationResource.Warnings = c.AutomationStepsWarningsToResource(source.Warnings)
-	var pInt642 *int64
+	var pInt643 *int64
 	if source.Automation != nil {
-		pInt642 = &source.Automation.Revision
+		pInt643 = &source.Automation.Revision
 	}
-	if pInt642 != nil {
-		siteapiSiteAutomationResource.Revision = revision(*pInt642)
+	if pInt643 != nil {
+		siteapiSiteAutomationResource.Revision = revision(*pInt643)
 	}
 	var pTimeTime2 *time.Time
 	if source.Automation != nil {
@@ -6055,12 +6066,21 @@ func (c *ConverterImpl) TokensToResources(source []*ent.ApiToken) []site.SiteApi
 	}
 	return siteapiSiteApiTokenResourceList
 }
+func (c *ConverterImpl) TopicAutomations(source []*ent.Automation) []site.SiteTopicAutomation {
+	var siteapiSiteTopicAutomationList []site.SiteTopicAutomation
+	siteapiSiteTopicAutomationList = make([]site.SiteTopicAutomation, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteTopicAutomationList[i] = c.pEntAutomationToSiteapiSiteTopicAutomation(source[i])
+	}
+	return siteapiSiteTopicAutomationList
+}
 func (c *ConverterImpl) TopicToResource(source *ent.Topic) site.SiteTopicResource {
 	var siteapiSiteTopicResource site.SiteTopicResource
 	if source != nil {
 		siteapiSiteTopicResource.ID = EntityID((*source).ID)
 		siteapiSiteTopicResource.Name = (*source).Name
 		siteapiSiteTopicResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		// siteapiSiteTopicResource.Automations: ignore
 		siteapiSiteTopicResource.Revision = revision((*source).Revision)
 		siteapiSiteTopicResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteTopicResource.UpdatedAt = timestamp((*source).UpdatedAt)
@@ -7029,6 +7049,15 @@ func (c *ConverterImpl) ordersRevenueDayToSiteapiSiteRevenuePoint(source orders.
 	siteapiSiteRevenuePoint.Amount = source.Amount
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint
+}
+func (c *ConverterImpl) pEntAutomationToSiteapiSiteTopicAutomation(source *ent.Automation) site.SiteTopicAutomation {
+	var siteapiSiteTopicAutomation site.SiteTopicAutomation
+	if source != nil {
+		siteapiSiteTopicAutomation.ID = EntityID((*source).ID)
+		siteapiSiteTopicAutomation.Name = (*source).Name
+		siteapiSiteTopicAutomation.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
+	}
+	return siteapiSiteTopicAutomation
 }
 func (c *ConverterImpl) pFloat32ToSiteapiOpenRate(source *float32) site.OpenRate {
 	var siteapiOpenRate site.OpenRate

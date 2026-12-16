@@ -36,6 +36,7 @@ const (
 	AuthToken                          = "authToken"
 	Authors                            = "authors"
 	AutomationID                       = "automationId"
+	Automations                        = "automations"
 	Avatar                             = "avatar"
 	Awaits                             = "awaits"
 	Backfill                           = "backfill"

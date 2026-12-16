@@ -226,6 +226,7 @@ var (
 		{Name: "activated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
+		{Name: "topic_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// AutomationsTable holds the schema information for the "automations" table.
@@ -235,8 +236,14 @@ var (
 		PrimaryKey: []*schema.Column{AutomationsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "automations_workspaces_automations",
+				Symbol:     "automations_topics_topic",
 				Columns:    []*schema.Column{AutomationsColumns[8]},
+				RefColumns: []*schema.Column{TopicsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "automations_workspaces_automations",
+				Columns:    []*schema.Column{AutomationsColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -245,7 +252,12 @@ var (
 			{
 				Name:    "automation_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationsColumns[8], AutomationsColumns[1], AutomationsColumns[0]},
+				Columns: []*schema.Column{AutomationsColumns[9], AutomationsColumns[1], AutomationsColumns[0]},
+			},
+			{
+				Name:    "automations_workspace_id_topic_id",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationsColumns[9], AutomationsColumns[8]},
 			},
 		},
 	}
@@ -5562,7 +5574,8 @@ func init() {
 	AuthAttemptsTable.Annotation = &entsql.Annotation{
 		Table: "auth_attempts",
 	}
-	AutomationsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	AutomationsTable.ForeignKeys[0].RefTable = TopicsTable
+	AutomationsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	AutomationsTable.Annotation = &entsql.Annotation{
 		Table: "automations",
 	}

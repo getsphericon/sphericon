@@ -87,6 +87,8 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeSignupClosed
 	case validation.CodeStaffTotpReconfirmationRequired:
 		siteapiProblemCode = site.ProblemCodeStaffTotpReconfirmationRequired
+	case validation.CodeTopicFixed:
+		siteapiProblemCode = site.ProblemCodeTopicFixed
 	case validation.CodeUnauthorized:
 		siteapiProblemCode = site.ProblemCodeUnauthorized
 	case validation.CodeUnavailable:
@@ -204,6 +206,8 @@ func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode
 		collectapiProblemCode = collect.ProblemCodeSignupClosed
 	case site.ProblemCodeStaffTotpReconfirmationRequired:
 		collectapiProblemCode = collect.ProblemCodeStaffTotpReconfirmationRequired
+	case site.ProblemCodeTopicFixed:
+		collectapiProblemCode = collect.ProblemCodeTopicFixed
 	case site.ProblemCodeUnauthorized:
 		collectapiProblemCode = collect.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:
@@ -339,6 +343,8 @@ func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCo
 		externalapiProblemCode = external.ProblemCodeSignupClosed
 	case site.ProblemCodeStaffTotpReconfirmationRequired:
 		externalapiProblemCode = external.ProblemCodeStaffTotpReconfirmationRequired
+	case site.ProblemCodeTopicFixed:
+		externalapiProblemCode = external.ProblemCodeTopicFixed
 	case site.ProblemCodeUnauthorized:
 		externalapiProblemCode = external.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:
@@ -474,6 +480,8 @@ func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode
 		serviceapiProblemCode = service.ProblemCodeSignupClosed
 	case site.ProblemCodeStaffTotpReconfirmationRequired:
 		serviceapiProblemCode = service.ProblemCodeStaffTotpReconfirmationRequired
+	case site.ProblemCodeTopicFixed:
+		serviceapiProblemCode = service.ProblemCodeTopicFixed
 	case site.ProblemCodeUnauthorized:
 		serviceapiProblemCode = service.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:
@@ -625,6 +633,8 @@ func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeSignupClosed
 	case site.ProblemCodeStaffTotpReconfirmationRequired:
 		staffapiProblemCode = staff.ProblemCodeStaffTotpReconfirmationRequired
+	case site.ProblemCodeTopicFixed:
+		staffapiProblemCode = staff.ProblemCodeTopicFixed
 	case site.ProblemCodeUnauthorized:
 		staffapiProblemCode = staff.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:
@@ -760,6 +770,8 @@ func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode
 		staffeeapiProblemCode = staffee.ProblemCodeSignupClosed
 	case site.ProblemCodeStaffTotpReconfirmationRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeStaffTotpReconfirmationRequired
+	case site.ProblemCodeTopicFixed:
+		staffeeapiProblemCode = staffee.ProblemCodeTopicFixed
 	case site.ProblemCodeUnauthorized:
 		staffeeapiProblemCode = staffee.ProblemCodeUnauthorized
 	case site.ProblemCodeUnavailable:

@@ -535,6 +535,7 @@ type Inputs interface {
 	// goverter:map Trigger Entry | automationEntryPtrIn
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
+	// goverter:map TopicId Topic | nilEntityIDPatch
 	AutomationUpdate(source *siteapi.SiteUpdateAutomationInput) (automations.UpdateInput, error)
 
 	// An Action carries the fields of every kind; the rules module reads its kind's (ADR 0206).
@@ -732,6 +733,11 @@ func frequencyCapPeriodMinutesIn(o siteapi.NilFrequencyCapPeriodMinutes) *int {
 	return intPtr(o)
 }
 func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return convert.KeyPtr[siteapi.EntityId](o) }
+
+// nilEntityIDPatch is a reference of an update that may leave it, set it or clear it.
+func nilEntityIDPatch(o siteapi.OptNilEntityId) patch.Field[int64] {
+	return convert.KeyPatch[siteapi.EntityId](o)
+}
 
 func boolIn(o siteapi.OptBool) bool                       { return o.Or(false) }
 func boolPtrIn(o siteapi.OptBool) *bool                   { return o.Ptr() }

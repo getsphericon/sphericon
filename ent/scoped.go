@@ -175,6 +175,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"automation_versions", "automation_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"automation_versions", "automation_id"}]["Automation"] = edgeRef{edge: "versions", entity: "AutomationVersion"}
+	if serves[column{"automations", "topic_id"}] == nil {
+		serves[column{"automations", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"automations", "topic_id"}]["Automation"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"automation_runs", "automation_id"}] == nil {
 		serves[column{"automation_runs", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -4605,6 +4609,24 @@ func (x *AutomationScopedCreate) SetName(v string) *AutomationScopedCreate {
 
 const RoleOf_AutomationScopedCreate_SetName = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *AutomationScopedCreate) SetTopicID(v int64) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *AutomationScopedCreate) SetNillableTopicID(v *int64) *AutomationScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_SetNillableTopicID = RoleStep
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (x *AutomationScopedCreate) AddVersionIDs(ids ...int64) *AutomationScopedCreate {
 	x.set = append(x.set, func(b *AutomationCreate) { b.AddVersionIDs(ids...) })
@@ -4620,6 +4642,14 @@ func (x *AutomationScopedCreate) AddVersions(v ...*AutomationVersion) *Automatio
 }
 
 const RoleOf_AutomationScopedCreate_AddVersions = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *AutomationScopedCreate) SetTopic(v *Topic) *AutomationScopedCreate {
+	x.set = append(x.set, func(b *AutomationCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedCreate_SetTopic = RoleStep
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
 func (x *AutomationScopedCreate) AddRunIDs(ids ...int64) *AutomationScopedCreate {
@@ -4887,6 +4917,32 @@ func (x *AutomationScopedUpdateOne) SetNillableName(v *string) *AutomationScoped
 
 const RoleOf_AutomationScopedUpdateOne_SetNillableName = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *AutomationScopedUpdateOne) SetTopicID(v int64) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *AutomationScopedUpdateOne) SetNillableTopicID(v *int64) *AutomationScopedUpdateOne {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *AutomationScopedUpdateOne) ClearTopicID() *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_ClearTopicID = RoleStep
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (x *AutomationScopedUpdateOne) AddVersionIDs(ids ...int64) *AutomationScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationUpdateOne) { b.AddVersionIDs(ids...) })
@@ -4926,6 +4982,22 @@ func (x *AutomationScopedUpdateOne) RemoveVersions(v ...*AutomationVersion) *Aut
 }
 
 const RoleOf_AutomationScopedUpdateOne_RemoveVersions = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *AutomationScopedUpdateOne) SetTopic(v *Topic) *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *AutomationScopedUpdateOne) ClearTopic() *AutomationScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationUpdateOne) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdateOne_ClearTopic = RoleStep
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
 func (x *AutomationScopedUpdateOne) AddRunIDs(ids ...int64) *AutomationScopedUpdateOne {
@@ -5196,6 +5268,32 @@ func (x *AutomationScopedUpdate) SetNillableName(v *string) *AutomationScopedUpd
 
 const RoleOf_AutomationScopedUpdate_SetNillableName = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *AutomationScopedUpdate) SetTopicID(v int64) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *AutomationScopedUpdate) SetNillableTopicID(v *int64) *AutomationScopedUpdate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *AutomationScopedUpdate) ClearTopicID() *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_ClearTopicID = RoleStep
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (x *AutomationScopedUpdate) AddVersionIDs(ids ...int64) *AutomationScopedUpdate {
 	x.set = append(x.set, func(b *AutomationUpdate) { b.AddVersionIDs(ids...) })
@@ -5235,6 +5333,22 @@ func (x *AutomationScopedUpdate) RemoveVersions(v ...*AutomationVersion) *Automa
 }
 
 const RoleOf_AutomationScopedUpdate_RemoveVersions = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *AutomationScopedUpdate) SetTopic(v *Topic) *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *AutomationScopedUpdate) ClearTopic() *AutomationScopedUpdate {
+	x.set = append(x.set, func(b *AutomationUpdate) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_AutomationScopedUpdate_ClearTopic = RoleStep
 
 // AddRunIDs adds the "runs" edge to the AutomationRun entity by IDs.
 func (x *AutomationScopedUpdate) AddRunIDs(ids ...int64) *AutomationScopedUpdate {

@@ -499,6 +499,15 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetRevision(src.Revision)
 				b.SetName(src.Name)
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.Automation().CreateBulk(b).Save(ctx)
@@ -520,6 +529,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "versions", Target: "AutomationVersion", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Automation().UpdateOneID(id).AddVersionIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "topic", Target: "Topic", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Automation().UpdateOneID(id).SetTopicID(target).Exec(ctx)
 					},
 				},
 				{

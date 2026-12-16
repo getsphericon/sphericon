@@ -105,6 +105,15 @@ module Sphericon
           @backing_store.set("revision", value)
         end
 
+        # The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
+        def topic_id
+          @backing_store.get("topicId")
+        end
+
+        def topic_id=(value)
+          @backing_store.set("topicId", value)
+        end
+
         # Last update timestamp
         def updated_at
           @backing_store.get("updatedAt")
@@ -143,6 +152,7 @@ module Sphericon
             "live" => ->(n) { @backing_store.set("live", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationVersion.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
+            "topicId" => ->(n) { @backing_store.set("topicId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
         end
@@ -162,6 +172,7 @@ module Sphericon
           writer.write_object_value("live", @backing_store.get("live"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_number_value("revision", @backing_store.get("revision"))
+          writer.write_object_value("topicId", @backing_store.get("topicId"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

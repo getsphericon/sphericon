@@ -1177,6 +1177,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeConfirmationEmailRequired
 	case ProblemCodeImageStorageNotConfigured:
 		*s = ProblemCodeImageStorageNotConfigured
+	case ProblemCodeTopicFixed:
+		*s = ProblemCodeTopicFixed
 	default:
 		*s = ProblemCode(v)
 	}

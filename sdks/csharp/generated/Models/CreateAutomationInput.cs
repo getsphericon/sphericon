@@ -80,6 +80,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("steps", value); }
         }
 #endif
+        /// <summary>The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EntityId? TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EntityId TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#endif
         /// <summary>What enrolls a contact</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -125,6 +141,7 @@ namespace Sphericon.Generated.Models
                 { "goalEvent", n => { GoalEvent = n.GetObjectValue<global::Sphericon.Generated.Models.EventMatcherInput>(global::Sphericon.Generated.Models.EventMatcherInput.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "steps", n => { Steps = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationPathInput>(global::Sphericon.Generated.Models.AutomationPathInput.CreateFromDiscriminatorValue); } },
+                { "topicId", n => { TopicId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "trigger", n => { Trigger = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationTriggerInput>(global::Sphericon.Generated.Models.AutomationTriggerInput.CreateFromDiscriminatorValue); } },
             };
         }
@@ -139,6 +156,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EventMatcherInput>("goalEvent", GoalEvent);
             writer.WriteStringValue("name", Name);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationPathInput>("steps", Steps);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("topicId", TopicId);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationTriggerInput>("trigger", Trigger);
         }
     }

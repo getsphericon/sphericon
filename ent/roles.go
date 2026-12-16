@@ -414,6 +414,9 @@ const (
 	RoleOf_AutomationClient_QueryVersions         = RoleRead
 	RoleOf_Automation_QueryVersions               = RoleRead
 	RoleOf_AutomationQuery_QueryVersions          = RoleRead
+	RoleOf_AutomationClient_QueryTopic            = RoleRead
+	RoleOf_Automation_QueryTopic                  = RoleRead
+	RoleOf_AutomationQuery_QueryTopic             = RoleRead
 	RoleOf_AutomationClient_QueryRuns             = RoleRead
 	RoleOf_Automation_QueryRuns                   = RoleRead
 	RoleOf_AutomationQuery_QueryRuns              = RoleRead

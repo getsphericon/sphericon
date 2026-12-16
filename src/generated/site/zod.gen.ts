@@ -2682,7 +2682,8 @@ export const zProblemCode = z.enum([
   'local_time_passed',
   'unverified_from',
   'confirmation_email_required',
-  'image_storage_not_configured'
+  'image_storage_not_configured',
+  'topic_fixed'
 ]);
 
 /**
@@ -5595,6 +5596,15 @@ export const zSiteTestSendSmsBroadcastInput = z.strictObject({
   phone: z.string()
 });
 
+/**
+ * An Automation that belongs to a topic, as the topic's page lists it (ADR 0276)
+ */
+export const zSiteTopicAutomation = z.object({
+  id: zEntityId,
+  name: z.string(),
+  activityState: zAutomationActivityState
+});
+
 export const zSiteTrackingCall = z.enum([
   'event',
   'identify',
@@ -5839,6 +5849,7 @@ export const zSiteUpdateTopicInput = z.strictObject({
   name: zName.exactOptional(),
   id: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
+  automations: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
@@ -8996,6 +9007,7 @@ export const zSiteTopicResource = z.object({
   id: zEntityId,
   name: z.string(),
   archivedAt: zTimestamp.nullable(),
+  automations: z.array(zSiteTopicAutomation),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
@@ -10596,6 +10608,7 @@ export const zBranchUnknownPathInput = z.strictObject({
  */
 export const zCreateAutomationInput = z.strictObject({
   name: zName,
+  topicId: zEntityId.nullable().exactOptional(),
   trigger: zAutomationTriggerInput,
   exitEvents: z.array(z.lazy((): any => zEventMatcherInput)).exactOptional(),
   goalEvent: z.lazy((): any => zEventMatcherInput).nullable().exactOptional(),
@@ -11311,6 +11324,7 @@ export const zSegmentConditionNodeInput = z.discriminatedUnion('kind', [
 export const zSiteAutomationResource = z.object({
   id: zEntityId,
   name: z.string(),
+  topicId: zEntityId.nullable(),
   activityState: zAutomationActivityState,
   live: zAutomationVersion.nullable(),
   draft: zAutomationVersion.nullable(),
@@ -11420,6 +11434,7 @@ export const zSiteSegmentResource = z.object({
  */
 export const zSiteUpdateAutomationInput = z.strictObject({
   name: zName.exactOptional(),
+  topicId: zEntityId.nullable().exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
   exitEvents: z.array(zEventMatcherInput).exactOptional(),
   goalEvent: zEventMatcherInput.nullable().exactOptional(),
@@ -11626,6 +11641,7 @@ export const zSplitStepInput = z.strictObject({
  */
 export const zUpdateAutomationInput = z.object({
   name: zName.exactOptional(),
+  topicId: zEntityId.nullable().exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
   exitEvents: z.array(zEventMatcherInput).exactOptional(),
   goalEvent: zEventMatcherInput.nullable().exactOptional(),

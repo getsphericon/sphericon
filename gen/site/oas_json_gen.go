@@ -28726,6 +28726,12 @@ func (s *CreateAutomationInput) encodeFields(e *jx.Encoder) {
 		s.Name.Encode(e)
 	}
 	{
+		if s.TopicId.Set {
+			e.FieldStart("topicId")
+			s.TopicId.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("trigger")
 		s.Trigger.Encode(e)
 	}
@@ -28753,12 +28759,13 @@ func (s *CreateAutomationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateAutomationInput = [5]string{
+var jsonFieldsNameOfCreateAutomationInput = [6]string{
 	0: "name",
-	1: "trigger",
-	2: "exitEvents",
-	3: "goalEvent",
-	4: "steps",
+	1: "topicId",
+	2: "trigger",
+	3: "exitEvents",
+	4: "goalEvent",
+	5: "steps",
 }
 
 // Decode decodes CreateAutomationInput from json.
@@ -28780,8 +28787,18 @@ func (s *CreateAutomationInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
+		case "topicId":
+			if err := func() error {
+				s.TopicId.Reset()
+				if err := s.TopicId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
+			}
 		case "trigger":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.Trigger.Decode(d); err != nil {
 					return err
@@ -28837,7 +28854,7 @@ func (s *CreateAutomationInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -59180,6 +59197,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeConfirmationEmailRequired
 	case ProblemCodeImageStorageNotConfigured:
 		*s = ProblemCodeImageStorageNotConfigured
+	case ProblemCodeTopicFixed:
+		*s = ProblemCodeTopicFixed
 	default:
 		*s = ProblemCode(v)
 	}
@@ -78709,6 +78728,10 @@ func (s *SiteAutomationResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.Name)
 	}
 	{
+		e.FieldStart("topicId")
+		s.TopicId.Encode(e)
+	}
+	{
 		e.FieldStart("activityState")
 		s.ActivityState.Encode(e)
 	}
@@ -78754,18 +78777,19 @@ func (s *SiteAutomationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAutomationResource = [11]string{
+var jsonFieldsNameOfSiteAutomationResource = [12]string{
 	0:  "id",
 	1:  "name",
-	2:  "activityState",
-	3:  "live",
-	4:  "draft",
-	5:  "archivedAt",
-	6:  "warnings",
-	7:  "revision",
-	8:  "createdAt",
-	9:  "updatedAt",
-	10: "ended",
+	2:  "topicId",
+	3:  "activityState",
+	4:  "live",
+	5:  "draft",
+	6:  "archivedAt",
+	7:  "warnings",
+	8:  "revision",
+	9:  "createdAt",
+	10: "updatedAt",
+	11: "ended",
 }
 
 // Decode decodes SiteAutomationResource from json.
@@ -78799,8 +78823,18 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "activityState":
+		case "topicId":
 			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.TopicId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
+			}
+		case "activityState":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.ActivityState.Decode(d); err != nil {
 					return err
@@ -78810,7 +78844,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"activityState\"")
 			}
 		case "live":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.Live.Decode(d); err != nil {
 					return err
@@ -78820,7 +78854,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"live\"")
 			}
 		case "draft":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.Draft.Decode(d); err != nil {
 					return err
@@ -78830,7 +78864,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"draft\"")
 			}
 		case "archivedAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.ArchivedAt.Decode(d); err != nil {
 					return err
@@ -78857,7 +78891,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"warnings\"")
 			}
 		case "revision":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -78867,7 +78901,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -78877,7 +78911,7 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -78906,8 +78940,8 @@ func (s *SiteAutomationResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b10111111,
-		0b00000011,
+		0b01111111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -124409,6 +124443,132 @@ func (s *SiteTestSendSmsBroadcastInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteTopicAutomation) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteTopicAutomation) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("activityState")
+		s.ActivityState.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteTopicAutomation = [3]string{
+	0: "id",
+	1: "name",
+	2: "activityState",
+}
+
+// Decode decodes SiteTopicAutomation from json.
+func (s *SiteTopicAutomation) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteTopicAutomation to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "name":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "activityState":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.ActivityState.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"activityState\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteTopicAutomation")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteTopicAutomation) {
+					name = jsonFieldsNameOfSiteTopicAutomation[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteTopicAutomation) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteTopicAutomation) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteTopicResource) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -124430,6 +124590,14 @@ func (s *SiteTopicResource) encodeFields(e *jx.Encoder) {
 		s.ArchivedAt.Encode(e)
 	}
 	{
+		e.FieldStart("automations")
+		e.ArrStart()
+		for _, elem := range s.Automations {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
@@ -124443,13 +124611,14 @@ func (s *SiteTopicResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteTopicResource = [6]string{
+var jsonFieldsNameOfSiteTopicResource = [7]string{
 	0: "id",
 	1: "name",
 	2: "archivedAt",
-	3: "revision",
-	4: "createdAt",
-	5: "updatedAt",
+	3: "automations",
+	4: "revision",
+	5: "createdAt",
+	6: "updatedAt",
 }
 
 // Decode decodes SiteTopicResource from json.
@@ -124493,8 +124662,26 @@ func (s *SiteTopicResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"archivedAt\"")
 			}
-		case "revision":
+		case "automations":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				s.Automations = make([]SiteTopicAutomation, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteTopicAutomation
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Automations = append(s.Automations, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automations\"")
+			}
+		case "revision":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -124504,7 +124691,7 @@ func (s *SiteTopicResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -124514,7 +124701,7 @@ func (s *SiteTopicResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -124533,7 +124720,7 @@ func (s *SiteTopicResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -127113,6 +127300,12 @@ func (s *SiteUpdateAutomationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.TopicId.Set {
+			e.FieldStart("topicId")
+			s.TopicId.Encode(e)
+		}
+	}
+	{
 		if s.Trigger.Set {
 			e.FieldStart("trigger")
 			s.Trigger.Encode(e)
@@ -127202,22 +127395,23 @@ func (s *SiteUpdateAutomationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateAutomationInput = [15]string{
+var jsonFieldsNameOfSiteUpdateAutomationInput = [16]string{
 	0:  "name",
-	1:  "trigger",
-	2:  "exitEvents",
-	3:  "goalEvent",
-	4:  "steps",
-	5:  "id",
-	6:  "activityState",
-	7:  "live",
-	8:  "draft",
-	9:  "archivedAt",
-	10: "warnings",
-	11: "revision",
-	12: "createdAt",
-	13: "updatedAt",
-	14: "ended",
+	1:  "topicId",
+	2:  "trigger",
+	3:  "exitEvents",
+	4:  "goalEvent",
+	5:  "steps",
+	6:  "id",
+	7:  "activityState",
+	8:  "live",
+	9:  "draft",
+	10: "archivedAt",
+	11: "warnings",
+	12: "revision",
+	13: "createdAt",
+	14: "updatedAt",
+	15: "ended",
 }
 
 // Decode decodes SiteUpdateAutomationInput from json.
@@ -127237,6 +127431,16 @@ func (s *SiteUpdateAutomationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "topicId":
+			if err := func() error {
+				s.TopicId.Reset()
+				if err := s.TopicId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
 			}
 		case "trigger":
 			if err := func() error {
@@ -131428,6 +131632,12 @@ func (s *SiteUpdateTopicInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.Automations) != 0 {
+			e.FieldStart("automations")
+			e.Raw(s.Automations)
+		}
+	}
+	{
 		if len(s.Revision) != 0 {
 			e.FieldStart("revision")
 			e.Raw(s.Revision)
@@ -131447,13 +131657,14 @@ func (s *SiteUpdateTopicInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateTopicInput = [6]string{
+var jsonFieldsNameOfSiteUpdateTopicInput = [7]string{
 	0: "name",
 	1: "id",
 	2: "archivedAt",
-	3: "revision",
-	4: "createdAt",
-	5: "updatedAt",
+	3: "automations",
+	4: "revision",
+	5: "createdAt",
+	6: "updatedAt",
 }
 
 // Decode decodes SiteUpdateTopicInput from json.
@@ -131495,6 +131706,17 @@ func (s *SiteUpdateTopicInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"archivedAt\"")
+			}
+		case "automations":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Automations = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automations\"")
 			}
 		case "revision":
 			if err := func() error {

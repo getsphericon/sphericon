@@ -5564,6 +5564,9 @@ type AutomationResource struct {
 	ID EntityId `json:"id"`
 	// Automation name.
 	Name string `json:"name"`
+	// The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the
+	// automation was sent.
+	TopicId NilEntityId `json:"topicId"`
 	// Whether it acts: active enrolls Contacts, inactive enrolls nobody.
 	ActivityState AutomationActivityState `json:"activityState"`
 	// What it does now: the version new enrollments begin on; null until first published.
@@ -5592,6 +5595,11 @@ func (s *AutomationResource) GetID() EntityId {
 // GetName returns the value of Name.
 func (s *AutomationResource) GetName() string {
 	return s.Name
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *AutomationResource) GetTopicId() NilEntityId {
+	return s.TopicId
 }
 
 // GetActivityState returns the value of ActivityState.
@@ -5642,6 +5650,11 @@ func (s *AutomationResource) SetID(val EntityId) {
 // SetName sets the value of Name.
 func (s *AutomationResource) SetName(val string) {
 	s.Name = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *AutomationResource) SetTopicId(val NilEntityId) {
+	s.TopicId = val
 }
 
 // SetActivityState sets the value of ActivityState.
@@ -17747,6 +17760,10 @@ func (s *CreateApiTokenResponseHeaders) SetResponse(val CreateApiTokenResponse) 
 // Ref: #/components/schemas/CreateAutomationInput
 type CreateAutomationInput struct {
 	Name Name `json:"name"`
+	// The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every
+	// automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is
+	// none, and a topic can be added later. An archived topic cannot be given.
+	TopicId OptNilEntityId `json:"topicId"`
 	// What enrolls a contact.
 	Trigger AutomationTriggerInput `json:"trigger"`
 	// The Event matchers that end an active enrollment early. They may share an action with the trigger,
@@ -17762,6 +17779,11 @@ type CreateAutomationInput struct {
 // GetName returns the value of Name.
 func (s *CreateAutomationInput) GetName() Name {
 	return s.Name
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *CreateAutomationInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetTrigger returns the value of Trigger.
@@ -17787,6 +17809,11 @@ func (s *CreateAutomationInput) GetSteps() OptAutomationPathInput {
 // SetName sets the value of Name.
 func (s *CreateAutomationInput) SetName(val Name) {
 	s.Name = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *CreateAutomationInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetTrigger sets the value of Trigger.
@@ -46559,6 +46586,7 @@ const (
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
+	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
 )
 
 // AllValues returns all ProblemCode values.
@@ -46602,6 +46630,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeUnverifiedFrom,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeImageStorageNotConfigured,
+		ProblemCodeTopicFixed,
 	}
 }
 
@@ -46683,6 +46712,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeConfirmationEmailRequired:
 		return []byte(s), nil
 	case ProblemCodeImageStorageNotConfigured:
+		return []byte(s), nil
+	case ProblemCodeTopicFixed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -46805,6 +46836,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeImageStorageNotConfigured:
 		*s = ProblemCodeImageStorageNotConfigured
+		return nil
+	case ProblemCodeTopicFixed:
+		*s = ProblemCodeTopicFixed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -64441,6 +64475,12 @@ func (s *UnsubscribesGetOKHeaders) SetResponse(val UnsubscribeResource) {
 // Ref: #/components/schemas/UpdateAutomationInput
 type UpdateAutomationInput struct {
 	Name OptName `json:"name"`
+	// The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the
+	// automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing
+	// message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`,
+	// and a new automation is the way. Adding one to an automation with none is always allowed, a Test
+	// send does not count as a message sent, and an archived topic cannot be given.
+	TopicId OptNilEntityId `json:"topicId"`
 	// What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and Enrollment key
 	// with it, and omitted keeps it.
 	Trigger OptAutomationTriggerInput `json:"trigger"`
@@ -64455,6 +64495,11 @@ type UpdateAutomationInput struct {
 // GetName returns the value of Name.
 func (s *UpdateAutomationInput) GetName() OptName {
 	return s.Name
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *UpdateAutomationInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetTrigger returns the value of Trigger.
@@ -64480,6 +64525,11 @@ func (s *UpdateAutomationInput) GetSteps() OptAutomationPathInput {
 // SetName sets the value of Name.
 func (s *UpdateAutomationInput) SetName(val OptName) {
 	s.Name = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *UpdateAutomationInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetTrigger sets the value of Trigger.

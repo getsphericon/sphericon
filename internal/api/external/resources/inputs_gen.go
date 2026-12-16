@@ -89,6 +89,7 @@ func (c *InputsImpl) AutomationCreate(source *external.CreateAutomationInput) (a
 	var automationsCreateInput automations.CreateInput
 	if source != nil {
 		automationsCreateInput.Name = string((*source).Name)
+		automationsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
 		automationsTrigger, err := automationTriggerIn(c, (*source).Trigger)
 		if err != nil {
 			return automationsCreateInput, err
@@ -154,6 +155,7 @@ func (c *InputsImpl) AutomationUpdate(source *external.UpdateAutomationInput, co
 		}
 		automationsUpdateInput.Revision = pInt64
 		automationsUpdateInput.Name = namePtrIn((*source).Name)
+		automationsUpdateInput.Topic = nilEntityIDPatch((*source).TopicId)
 		automationsTrigger, err := automationTriggerPtrIn(c, (*source).Trigger)
 		if err != nil {
 			return automationsUpdateInput, err

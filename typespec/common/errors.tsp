@@ -207,6 +207,13 @@ enum ProblemCode {
   /** The Instance has no storage for uploaded pictures (ADR 0078): its operator has not set
    * `SPHERICON_BLOB_URL`. Nothing was stored; a picture can still be inserted by its URL */
   imageStorageNotConfigured: "image_storage_not_configured",
+
+  /** The topic of an automation is fixed once a marketing message of it was sent (ADR 0276): moving
+   * it to another topic, or removing it, would bring its mail back to a person who left the first,
+   * and only the person lifts a refusal. Nothing was written; a new automation is the way to give
+   * the mail another topic */
+  @status(409)
+  topicFixed: "topic_fixed",
 }
 
 /** What a development server adds to a 500 so the page can show the fault; a production

@@ -279,6 +279,10 @@ type Converter interface {
 	SegmentToResource(source *ent.Segment) (siteapi.SiteSegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]siteapi.SiteSegmentResource, error)
+	// goverter:useEmptyOnNil:slice
+	TopicAutomations(source []*ent.Automation) []siteapi.SiteTopicAutomation
+	// The Automations of a Topic are read by the handler of a read (topicsWithAutomations).
+	// goverter:ignore Automations
 	TopicToResource(source *ent.Topic) siteapi.SiteTopicResource
 	TokenToResource(source *ent.ApiToken) siteapi.SiteApiTokenResource
 	// goverter:useEmptyOnNil:slice
