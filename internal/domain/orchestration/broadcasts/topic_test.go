@@ -47,6 +47,7 @@ func leave(d *delivery, source sendingsource.Source) {
 // plannedContacts are the Contacts the draft is planned for.
 func plannedContacts(d *delivery) []int64 {
 	d.t.Helper()
+	// test writes: the plan under test: its recipient rows are what the callers read
 	_, err := d.del.Plan(d.t.Context(), d.s, topicDraft)
 	require.NoError(d.t, err)
 	rows := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(topicDraft)).AllX(d.t.Context())

@@ -9,8 +9,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	contactorigin "github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -106,4 +108,26 @@ func TestAnEnrollmentThatStandsAtAnEmailAfterTheTopicWasLeftMovesOn(t *testing.T
 	sendLeo(t, env)
 
 	assert.Equal(t, automationrun.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunJobsWelcomeLeoID).ProgressState)
+}
+
+// A Topic opt-out carried to a changed address (ADR 0265, ADR 0276) ends the Contact's Enrollments in
+// the Topic's Automations, as the opt-out itself would have.
+func TestATopicOptOutCarriedToAChangedAddressEndsTheEnrollmentsOfItsAutomations(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	leoInTopic(t, env)
+	leo := env.Unscoped.Contact.GetX(ctx, 128)
+	// test writes: Leo's standing opt-out of the Topic on his old address is what the change carries; a row, since the opt-out itself would end the Enrollment
+	env.Unscoped.Unsubscribe.Create().SetWorkspaceID(fixtures.AcmeID).SetDestination(leo.Email.String()).SetContactID(leo.ID).
+		SetSendingSource(sendingsource.KindTopic).SetTopicID(fixtures.TopicPromotionsID).SetChannel("email").ExecX(ctx)
+
+	// test writes: the Update under test: the address change carries the opt-out and its event ends the Enrollment
+	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, s, leo.ID, contacts.UpdateInput{
+		Origin: contactorigin.SourceManual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, leo.ID)), Email: patch.Set("leo.new@example.com"),
+	})
+	require.NoError(t, err)
+
+	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunJobsWelcomeLeoID)
+	assert.Equal(t, automationrun.ProgressStateExited, run.ProgressState)
 }

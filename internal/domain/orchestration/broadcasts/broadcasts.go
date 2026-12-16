@@ -739,7 +739,7 @@ type refs struct {
 // Integration of another Channel than the Broadcast's never sends it (ADR 0074) and is refused too.
 func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.Channel, r refs) error {
 	if r.topicID != nil {
-		if _, err := keptTopic(ctx, s, *r.topicID); err != nil {
+		if err := keptTopic(ctx, s, *r.topicID); err != nil {
 			return err
 		}
 	}
@@ -768,19 +768,19 @@ func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.
 	return nil
 }
 
-// keptTopic returns the Topic new work of a Broadcast takes (a write that sets it, a draft that is
+// keptTopic checks the Topic new work of a Broadcast takes (a write that sets it, a draft that is
 // armed), refusing one that is missing from the Workspace (ErrTopicNotFound) or archived
 // (ErrTopicArchived): an archived Topic takes no new sender (ADR 0276). A Broadcast already pointing
 // at one keeps it as history.
-func keptTopic(ctx context.Context, s *ent.Scoped, id int64) (*ent.Topic, error) {
+func keptTopic(ctx context.Context, s *ent.Scoped, id int64) error {
 	t, err := s.Topic().QueryWithArchived().Where(topic.ID(id)).Only(ctx)
 	if err != nil {
-		return nil, db.NotFoundAs(err, ErrTopicNotFound)
+		return db.NotFoundAs(err, ErrTopicNotFound)
 	}
 	if t.ArchivedAt != nil {
-		return nil, ErrTopicArchived.With(t.Name)
+		return ErrTopicArchived.With(t.Name)
 	}
-	return t, nil
+	return nil
 }
 
 // requireKeptTopic refuses a Broadcast whose Topic was archived after it was chosen: a draft that has
@@ -791,8 +791,7 @@ func (m *Module) requireKeptTopic(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	if b.TopicID == nil {
 		return nil
 	}
-	_, err := keptTopic(ctx, s, *b.TopicID)
-	return err
+	return keptTopic(ctx, s, *b.TopicID)
 }
 
 // keptAudience is the Segment a draft Broadcast goes to, which leaving draft copies the Condition

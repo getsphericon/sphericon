@@ -62,16 +62,16 @@ func (u *UseCase) Get(ctx context.Context, s *ent.Scoped, id int64) (Listed, err
 }
 
 // belongingTo reads the Automations and the Broadcasts of the Topics, each keyed by the Topic's id.
-func (u *UseCase) belongingTo(ctx context.Context, s *ent.Scoped, rows []*ent.Topic) (map[int64][]*ent.Automation, map[int64][]*ent.Broadcast, error) {
+func (u *UseCase) belongingTo(ctx context.Context, s *ent.Scoped, rows []*ent.Topic) (autos map[int64][]*ent.Automation, bcasts map[int64][]*ent.Broadcast, err error) {
 	ids := make([]int64, len(rows))
 	for i, t := range rows {
 		ids[i] = t.ID
 	}
-	autos, err := u.automations.InTopics(ctx, s, ids)
+	autos, err = u.automations.InTopics(ctx, s, ids)
 	if err != nil {
 		return nil, nil, err
 	}
-	bcasts, err := u.broadcasts.InTopics(ctx, s, ids)
+	bcasts, err = u.broadcasts.InTopics(ctx, s, ids)
 	if err != nil {
 		return nil, nil, err
 	}

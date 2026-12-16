@@ -258,11 +258,14 @@ func (w *Workspace) RequireOptedOutByAction(contactID externalapi.EntityId) {
 	}, "the Contact's email never read as opted out of everything by an Action")
 }
 
-// CreateTopic creates a Topic (ADR 0276) through the external API, named after the test, and returns its id.
+// CreateTopic creates a Topic (ADR 0276) through the console's API, named after the test, and returns its id.
 func (w *Workspace) CreateTopic() externalapi.EntityId {
 	w.t.Helper()
-	res, err := w.api.TopicsCreate(w.t.Context(), &externalapi.CreateTopicInput{Name: externalapi.Name("e2e topic " + uniq())}, externalapi.TopicsCreateParams{})
-	return ok[externalapi.TopicResourceHeaders](w.t, "create topic", res, err).Response.ID
+	// The Workspace's API token carries no topics scope: a person makes the Topic in the console.
+	res, err := w.site.SiteTopicsCreate(w.t.Context(), &siteapi.CreateTopicInput{Name: siteapi.Name("e2e topic " + uniq())},
+		siteapi.SiteTopicsCreateParams{WorkspaceId: w.workspaceID})
+	require.NoError(w.t, err, "create topic")
+	return externalapi.EntityId(res.ID)
 }
 
 // RequireSkippedSendsUnderTopic asserts, through the external API, that the Contact with this email

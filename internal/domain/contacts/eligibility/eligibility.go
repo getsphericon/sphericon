@@ -285,8 +285,11 @@ func BroadcastAudience(channel channels.Channel, integrationID, topicID int64) (
 // none on any other Channel, since SMS stays Channel-wide (ADR 0179) and a Telegram opt-out takes no
 // Topic. topicID is the Broadcast's, 0 for none.
 func BroadcastTopic(channel channels.Channel, topicID int64) int64 {
-	if channel == channels.Email {
+	switch channel {
+	case channels.Email:
 		return topicID
+	case channels.SMS, channels.Telegram:
+		return 0
 	}
 	return 0
 }

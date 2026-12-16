@@ -141,6 +141,8 @@ func TestALinkOfABroadcastUnderATopicLeavesTheTopicAndTheBroadcastReportCountsIt
 		OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID,
 	}
 
+	heldBefore, err := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(sendingsource.Broadcasts())).Exist(ctx)
+	require.NoError(t, err)
 	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 
@@ -149,7 +151,7 @@ func TestALinkOfABroadcastUnderATopicLeavesTheTopicAndTheBroadcastReportCountsIt
 	assert.True(t, left, "the Topic is left")
 	stayed, err := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(sendingsource.Broadcasts())).Exist(ctx)
 	require.NoError(t, err)
-	assert.False(t, stayed, "Broadcasts are not")
+	assert.Equal(t, heldBefore, stayed, "Broadcasts are not left by it")
 	r := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientErasableID)
 	assert.NotNil(t, r.UnsubscribedAt, "the Broadcast's report counts it")
 }

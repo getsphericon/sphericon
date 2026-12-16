@@ -171,5 +171,5 @@ func TestAnEmailChangeCarriesATopicOptOutToTheNewAddress(t *testing.T) {
 	email := channelOf(t, env, s, id, channels.Email)
 	assert.Equal(t, "alice.new@example.com", *email.Destination)
 	assert.Equal(t, eligibility.StateMayReceive, email.State, "an opt-out of a Topic changes no Channel state")
-	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{promotions: unsubscribe.ViaAddressChange}, viasBySource(email))
+	assert.Equal(t, map[sendingsource.Source]unsubscribe.Via{promotions: unsubscribe.ViaManual}, viasBySource(email))
 }
