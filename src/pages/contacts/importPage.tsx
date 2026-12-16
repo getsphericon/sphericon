@@ -60,6 +60,7 @@ import { FactColumnFields } from './importFactEditor.tsx'
 import { consent, engagementTracking, refusal, time, timesFacts } from './importFacts.ts'
 import {
   blankMapping,
+  columnHeading,
   columnFor,
   ignore,
   newCustomField,
@@ -171,13 +172,14 @@ const columnProps: {
   // The column's place in the file, and the file's header.
   at: number
   header: string[]
+  sample: string[]
   // The Workspace's Custom fields, and the targets a column may write as the type control lists
   // them.
   fields: FieldOption[]
   targetData: ComboboxData
   // Whether the Member holds suppressions:manage, without which a Suppression is not offered.
   canSuppress: boolean
-} = { at: 0, header: [], fields: [], targetData: [], canSuppress: false }
+} = { at: 0, header: [], sample: [], fields: [], targetData: [], canSuppress: false }
 
 // A column of the file, as rows of the mapping's table: what it writes (the column field itself,
 // whose type control makes a column of the target chosen), the new Custom field it creates, its
@@ -187,9 +189,23 @@ const ColumnFields = withForm({
   defaultValues: blankMapping,
   validators: { onDynamic: zContactImportMappingInput, onSubmitAsync: submitRefusals },
   props: columnProps,
-  render: function Render({ form, at, header, fields, targetData, canSuppress }) {
+  render: function Render({ form, at, header, sample, fields, targetData, canSuppress }) {
     const { t } = useTranslation()
-    const name = header[at] ?? ''
+    const { raw: rawHeading, position, name } = columnHeading(t, header, at)
+    const mapped = t(($) => $.contactImports.mapped)
+    const decisions: Record<ContactImportMappingInput['columns'][number]['kind'], string> = {
+      undecided: t(($) => $.contactImports.undecided),
+      ignore: t(($) => $.contactImports.skipped),
+      key: mapped,
+      attribute: mapped,
+      customField: mapped,
+      newCustomField: mapped,
+      tags: mapped,
+      refusal: mapped,
+      consent: mapped,
+      engagementTracking: mapped,
+      time: mapped,
+    }
     const types: Record<CustomFieldType, string> = {
       string: t(($) => $.customFields.types.string),
       number: t(($) => $.customFields.types.number),
@@ -210,15 +226,26 @@ const ColumnFields = withForm({
           return (
             <>
               <Table.Tr>
-                <Table.Td>{name === '' ? '-' : name}</Table.Td>
                 <Table.Td>
-                  <field.SelectOfField
+                  <Text size="sm">{position}</Text>
+                  <Text size="sm" c="dimmed" lineClamp={2}>
+                    {sample[at]}
+                  </Text>
+                </Table.Td>
+                <Table.Td>
+                  <Badge variant="light">{decisions[column.kind]}</Badge>
+                </Table.Td>
+                <Table.Td>
+                  <field.SelectOfField<ContactImportMappingInput['columns'][number]>
                     aria-label={t(($) => $.contactImports.writesColumn, { column: name })}
                     data={targetData}
                     allowDeselect={false}
+                    placeholder={t(($) => $.contactImports.chooseTarget)}
                     searchable
-                    toOption={targetOf}
-                    fromOption={(target) => columnFor(target ?? ignore, name, column)}
+                    toOption={(value) => (value.kind === 'undecided' ? null : targetOf(value))}
+                    fromOption={(target) =>
+                      target === null ? column : columnFor(target, rawHeading, column)
+                    }
                   />
                   {column.kind === 'newCustomField' ? (
                     <Stack gap="xs" mt="xs">
@@ -282,7 +309,7 @@ const ColumnFields = withForm({
               {timesFacts(column.kind) || column.kind === time ? (
                 <Table.Tr>
                   <Table.Td />
-                  <Table.Td colSpan={2}>
+                  <Table.Td colSpan={3}>
                     <FactColumnFields
                       form={form}
                       at={at}
@@ -343,13 +370,25 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   const run = useMutation(siteContactImportsRunMutation())
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  // The mapping as it stands was saved in this visit, and its preview is asked for: the run's
-  // prerequisite.
-  const previewed = save.isSuccess && !changed
-  const preview = useQuery({
+  const undecided = useSelector(form.store, (state) =>
+    state.values.columns.some((column) => column.kind === 'undecided'),
+  )
+  const ready =
+    (save.data?.progressState ?? imp.progressState) === 'ready' &&
+    !changed &&
+    !undecided &&
+    !save.isPending
+  function skipUndecided() {
+    form.setFieldValue('columns', (columns) =>
+      columns.map((column) => (column.kind === 'undecided' ? { kind: 'ignore' } : column)),
+    )
+  }
+  const preview = useSuspenseQuery({
     ...siteContactImportsPreviewOptions({ path }),
-    enabled: previewed,
   })
+  const sample = imp.header.map(
+    (_, at) => preview.data.rows.find((row) => row.cells[at]?.trim())?.cells[at] ?? '',
+  )
   const all = targets(fields)
   const targetData = [
     { value: ignore, label: t(($) => $.contactImports.ignore) },
@@ -398,23 +437,31 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
           dirty={changed && !save.isPending}
           message={t(($) => $.contactImports.leaveMessage)}
         />
-        <Title order={3}>{t(($) => $.contactImports.mappingTitle)}</Title>
+        <Group justify="space-between">
+          <Title order={3}>{t(($) => $.contactImports.mappingTitle)}</Title>
+          <Button variant="default" disabled={!undecided || save.isPending} onClick={skipUndecided}>
+            {t(($) => $.contactImports.skipUndecided)}
+          </Button>
+        </Group>
+        {undecided ? <Text>{t(($) => $.contactImports.decisionsRequired)}</Text> : null}
         <Table striped>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t(($) => $.contactImports.column)}</Table.Th>
+              <Table.Th>{t(($) => $.contactImports.columnDecision)}</Table.Th>
               <Table.Th>{t(($) => $.contactImports.writes)}</Table.Th>
               <Table.Th>{t(($) => $.contactImports.dateFormat)}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {imp.header.map((header, at) => (
+            {imp.header.map((_, at) => (
               <ColumnFields
                 // oxlint-disable-next-line react/no-array-index-key -- a column is its place in the CSV, whose headers may repeat or be empty
                 key={at}
                 form={form}
                 at={at}
                 header={imp.header}
+                sample={sample}
                 fields={fields}
                 targetData={targetData}
                 canSuppress={can(workspace, 'suppressions:manage')}
@@ -481,7 +528,6 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
         {canCreateFields ? null : (
           <Text c="dimmed">{t(($) => $.contactImports.newCustomFieldNeedsPermission)}</Text>
         )}
-        {/* The proposal leaves a column of Suppressions out for a Role that may not record them. */}
         {can(workspace, 'suppressions:manage') ? null : (
           <Text c="dimmed">{t(($) => $.contactImports.facts.suppressionNeedsPermission)}</Text>
         )}
@@ -493,20 +539,14 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
             {t(($) => $.contactImports.preview)}
           </Button>
           {/* The run reads the saved mapping: it waits for this one to be saved and previewed. */}
-          <Button
-            disabled={!previewed}
-            loading={run.isPending}
-            onClick={() => run.mutate({ path })}
-          >
+          <Button disabled={!ready} loading={run.isPending} onClick={() => run.mutate({ path })}>
             {t(($) => $.contactImports.run)}
           </Button>
         </Group>
         {preview.isError ? (
           <ApiErrorAlert error={preview.error} title={t(($) => $.contactImports.previewError)} />
         ) : null}
-        {previewed && preview.data !== undefined ? (
-          <PreviewView header={imp.header} preview={preview.data} />
-        ) : null}
+        <PreviewView header={imp.header} preview={preview.data} changed={changed} />
       </Stack>
     </SaveForm>
   )
@@ -517,11 +557,20 @@ function issuesText(issues: ContactImportIssue[]): string {
   return issues.map((issue) => issue.message).join('; ')
 }
 
-function PreviewView({ header, preview }: { header: string[]; preview: SiteContactImportPreview }) {
+function PreviewView({
+  header,
+  preview,
+  changed,
+}: {
+  header: string[]
+  preview: SiteContactImportPreview
+  changed: boolean
+}) {
   const { t } = useTranslation()
   return (
     <Stack>
       <Title order={3}>{t(($) => $.contactImports.previewTitle)}</Title>
+      {changed ? <Text c="dimmed">{t(($) => $.contactImports.previewBeforeChanges)}</Text> : null}
       <Text>
         {t(($) => $.contactImports.previewTotals, {
           rows: preview.totalRows,
@@ -542,7 +591,16 @@ function PreviewView({ header, preview }: { header: string[]; preview: SiteConta
           {t(($) => $.contactImports.facts.optOutsFinal)}
         </Alert>
       ) : null}
-      <Table.ScrollContainer minWidth={600}>
+      <Table.ScrollContainer
+        minWidth={600}
+        scrollAreaProps={{
+          viewportProps: {
+            tabIndex: 0,
+            role: 'region',
+            'aria-label': t(($) => $.contactImports.previewTitle),
+          },
+        }}
+      >
         <Table striped>
           <Table.Thead>
             <Table.Tr>

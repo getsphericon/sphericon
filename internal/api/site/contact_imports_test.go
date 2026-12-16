@@ -54,6 +54,13 @@ func mappingInput(t *testing.T, imp *siteapi.SiteContactImport) *siteapi.Contact
 	return &in
 }
 
+// skipImportColumn is an explicit decision to skip a position.
+func skipImportColumn() siteapi.ContactImportColumnInput {
+	return siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportIgnoreColumnInputContactImportColumnInputSum(siteapi.ContactImportIgnoreColumnInput{
+		Kind: siteapi.ContactImportIgnoreColumnInputKindIgnore,
+	})}
+}
+
 // saveMapping saves in on the import.
 func saveMapping(t *testing.T, client *siteapi.Client, imp *siteapi.SiteContactImport, in *siteapi.ContactImportMappingInput) (*siteapi.SiteContactImport, error) {
 	t.Helper()
@@ -132,18 +139,63 @@ func TestAContactImportUploadsAFileWithABOMAndSemicolons(t *testing.T) {
 	assert.Equal(t, int32(2), imp.Rows)
 	assert.Equal(t, int32(1), imp.MalformedRows)
 	assert.Equal(t, siteapi.ContactImportDecimalSeparatorComma, imp.Mapping.DecimalSeparator)
-	kinds := lo.Map(imp.Mapping.Columns, func(c siteapi.ContactImportColumn, _ int) siteapi.ContactImportColumnSumType { return c.OneOf.Type })
-	require.Equal(t, []siteapi.ContactImportColumnSumType{
-		siteapi.ContactImportKeyColumnContactImportColumnSum, siteapi.ContactImportAttributeColumnContactImportColumnSum,
-		siteapi.ContactImportAttributeColumnContactImportColumnSum, siteapi.ContactImportIgnoreColumnContactImportColumnSum,
-		siteapi.ContactImportIgnoreColumnContactImportColumnSum,
-	}, kinds)
-	assert.Equal(t, siteapi.ContactImportKeyEmail, imp.Mapping.Columns[0].OneOf.ContactImportKeyColumn.Key)
+	kinds := lo.Map(imp.Mapping.Columns, func(c siteapi.ContactImportColumn, _ int) string { return string(c.OneOf.Type) })
+	require.Equal(t, []string{"undecided", "attribute", "attribute", "undecided", "undecided"}, kinds)
 	assert.Equal(t, siteapi.ContactImportAttributeFirstName, imp.Mapping.Columns[1].OneOf.ContactImportAttributeColumn.Attribute)
 	assert.Equal(t, siteapi.ContactImportDateFormatYyyyMinusMmMinusDd, imp.Mapping.Columns[2].OneOf.ContactImportAttributeColumn.DateFormat.Value)
-	assert.Equal(t, siteapi.ContactImportIgnoreColumnContactImportColumnSum, imp.Mapping.Columns[3].OneOf.Type)
-	assert.Equal(t, siteapi.ContactImportIgnoreColumnContactImportColumnSum, imp.Mapping.Columns[4].OneOf.Type, "a repeated header is ignored")
 	assert.True(t, strings.HasPrefix(imp.Mapping.Tag, "Imported "))
+}
+
+// An unknown or ambiguous column needs an explicit decision by position, even when a cell
+// contains a word that can be mapped to an opt-out.
+func TestAContactImportRequiresEveryColumnDecision(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	const address = "csv-decisions@example.com"
+	imp := uploaded(t, owner, "email,Status,,first name,First Name,\n"+address+",unsubscribed,Boston,Ignored,Ann,Unused\n")
+	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	run := siteapi.SiteContactImportsRunParams{WorkspaceId: workspaceID, ImportId: imp.ID}
+
+	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: workspaceID, ImportId: imp.ID})
+	require.NoError(t, err)
+	rowNumbers := previewRowNumbers(preview.Rows)
+	require.Equal(t, []int32{1}, rowNumbers)
+	assert.Equal(t, []string{address, "unsubscribed", "Boston", "Ignored", "Ann", "Unused"}, preview.Rows[0].Cells)
+	assert.Zero(t, preview.OptOuts, "cell values do not propose a refusal")
+
+	in := mappingInput(t, imp)
+	in.Columns[2] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportAttributeColumnInputContactImportColumnInputSum(siteapi.ContactImportAttributeColumnInput{
+		Kind: siteapi.ContactImportAttributeColumnInputKindAttribute, Attribute: siteapi.ContactImportAttributeCity, DateFormat: siteapi.NilContactImportDateFormat{Null: true},
+	})}
+	in.Columns[3] = skipImportColumn()
+	in.Columns[4] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportAttributeColumnInputContactImportColumnInputSum(siteapi.ContactImportAttributeColumnInput{
+		Kind: siteapi.ContactImportAttributeColumnInputKindAttribute, Attribute: siteapi.ContactImportAttributeFirstName, DateFormat: siteapi.NilContactImportDateFormat{Null: true},
+	})}
+	in.Columns[5] = skipImportColumn()
+	_, unresolved := saveMapping(t, owner, imp, in)
+	refused := testhelper.SiteRefusal(t, unresolved, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/columns/1")
+
+	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelEmail, siteapi.ContactImportRefusalUnsubscribeEverything, "unsubscribed")
+	full := in.Columns
+	in.Columns = full[:len(full)-1]
+	_, missing := saveMapping(t, owner, imp, in)
+	testhelper.SiteRefusal(t, missing, http.StatusBadRequest)
+	_, notReady := owner.SiteContactImportsRun(ctx, run)
+	testhelper.SiteRefusal(t, notReady, http.StatusConflict)
+	queued := env.JobsOf(t, (contactimports.RunArgs{}).Kind())
+	before := contactByEmail(t, env, address)
+	assert.Empty(t, queued)
+	assert.Nil(t, before)
+
+	in.Columns = full
+	done := runImport(t, env, owner, imp, in)
+	assert.Equal(t, int32(1), done.Counts.OptedOut)
+	ann := contactByEmail(t, env, address)
+	require.NotNil(t, ann)
+	assert.Equal(t, "Ann", lo.FromPtr(ann.FirstName))
+	assert.Equal(t, "Boston", lo.FromPtr(ann.City))
 }
 
 // A file that is not UTF-8 and one of more columns than an import maps are refused whole, each with

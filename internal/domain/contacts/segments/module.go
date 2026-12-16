@@ -313,6 +313,11 @@ func (s *Module) matching(ctx context.Context, ws *ent.Scoped, segmentID *int64)
 		}
 		cond = seg.Condition
 	}
+	return s.MatchingCondition(ctx, ws, cond)
+}
+
+// MatchingCondition compiles a confirmed Condition using the same semantics and clock as Contacts.
+func (s *Module) MatchingCondition(ctx context.Context, ws *ent.Scoped, cond conditiontree.Segment) (predicate.Contact, error) {
 	pred, err := s.conditions.Compile(ctx, ws, cond)
 	return pred, refused(err)
 }

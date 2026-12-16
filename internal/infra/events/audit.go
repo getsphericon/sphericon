@@ -151,6 +151,7 @@ const (
 	// changed its share or reset it (ADR 0163); the diff names what changed.
 	ActionWorkspaceControlGroupChange = "workspace.control_group_change"
 	ActionContactImport               = "contact.import"
+	ActionSegmentErasure              = "segment.erasure"
 	// ActionContactExport: a Member took Contacts out: one Contact's Data export (ADR 0021), or a
 	// Segment's or every Contact as CSV (ADR 0138), recorded as the stream starts.
 	ActionContactExport  = "contact.export"
@@ -190,6 +191,7 @@ var ExplicitAuditActions = []string{
 	ActionWorkspaceSendingRulesChange,
 	ActionWorkspaceControlGroupChange,
 	ActionContactImport,
+	ActionSegmentErasure,
 	ActionContactExport,
 	ActionAuditLogExport,
 	ActionWebhookEndpointTest,

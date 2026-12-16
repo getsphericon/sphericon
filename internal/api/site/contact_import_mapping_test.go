@@ -32,6 +32,7 @@ func TestAContactImportMappingSavesAsTheConsoleHoldsIt(t *testing.T) {
 	imp := uploaded(t, owner, "email,first name,opted in,wording\nann@example.com,Ann,yes,Send me news\n")
 	in := mappingInput(t, imp)
 	in.Tag = "  "
+	in.Columns[3] = skipImportColumn()
 	in.Columns[1] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportAttributeColumnInputContactImportColumnInputSum(siteapi.ContactImportAttributeColumnInput{
 		Kind: siteapi.ContactImportAttributeColumnInputKindAttribute, Attribute: siteapi.ContactImportAttributeFirstName,
 		DateFormat: siteapi.NewNilContactImportDateFormat(siteapi.ContactImportDateFormatDdSlashMmSlashYyyy),

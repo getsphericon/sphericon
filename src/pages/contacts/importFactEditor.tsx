@@ -16,7 +16,7 @@ import {
   zContactImportRefusalChannel,
 } from '../../generated/site/zod.gen.ts'
 import { consentChannels, keepsBroadcasts, timesFacts } from './importFacts.ts'
-import { blankMapping } from './importMapping.ts'
+import { blankMapping, columnHeading } from './importMapping.ts'
 
 // A column's index as a Select's option, and back: null while none is chosen.
 const indexOption = (at: number | null) => (at === null ? null : String(at))
@@ -50,8 +50,10 @@ export const FactColumnFields = withForm({
   render: function Render({ form, at, column, name, header, canSuppress }) {
     const { t } = useTranslation()
     const kinds = useSelector(form.store, (state) => state.values.columns.map((c) => c.kind))
-    const columnName = (i: number) => (header[i] === '' ? `#${i + 1}` : (header[i] ?? ''))
-    const columns = header.map((_, i) => ({ value: String(i), label: columnName(i) }))
+    const columns = header.map((_, i) => ({
+      value: String(i),
+      label: columnHeading(t, header, i).name,
+    }))
     const channelLabels: Record<ContactImportRefusalChannel, string> = {
       email: t(($) => $.contactImports.facts.channels.email),
       sms: t(($) => $.contactImports.facts.channels.sms),

@@ -77,6 +77,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -112,6 +114,8 @@ type WorkspaceQuery struct {
 	withContactDates                   *ContactDateQuery
 	withSegments                       *SegmentQuery
 	withSegmentAuthors                 *SegmentAuthorQuery
+	withSegmentErasures                *SegmentErasureQuery
+	withSegmentErasureCandidates       *SegmentErasureCandidateQuery
 	withEvents                         *EventQuery
 	withTrackingAttempts               *TrackingAttemptQuery
 	withEventJournalEntries            *EventJournalEntryQuery
@@ -370,6 +374,50 @@ func (_q *WorkspaceQuery) QuerySegmentAuthors() *SegmentAuthorQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(segmentauthor.Table, segmentauthor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentAuthorsTable, workspace.SegmentAuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySegmentErasures chains the current query on the "segment_erasures" edge.
+func (_q *WorkspaceQuery) QuerySegmentErasures() *SegmentErasureQuery {
+	query := (&SegmentErasureClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(segmenterasure.Table, segmenterasure.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentErasuresTable, workspace.SegmentErasuresColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySegmentErasureCandidates chains the current query on the "segment_erasure_candidates" edge.
+func (_q *WorkspaceQuery) QuerySegmentErasureCandidates() *SegmentErasureCandidateQuery {
+	query := (&SegmentErasureCandidateClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(segmenterasurecandidate.Table, segmenterasurecandidate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentErasureCandidatesTable, workspace.SegmentErasureCandidatesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2204,6 +2252,8 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withContactDates:                   _q.withContactDates.Clone(),
 		withSegments:                       _q.withSegments.Clone(),
 		withSegmentAuthors:                 _q.withSegmentAuthors.Clone(),
+		withSegmentErasures:                _q.withSegmentErasures.Clone(),
+		withSegmentErasureCandidates:       _q.withSegmentErasureCandidates.Clone(),
 		withEvents:                         _q.withEvents.Clone(),
 		withTrackingAttempts:               _q.withTrackingAttempts.Clone(),
 		withEventJournalEntries:            _q.withEventJournalEntries.Clone(),
@@ -2359,6 +2409,28 @@ func (_q *WorkspaceQuery) WithSegmentAuthors(opts ...func(*SegmentAuthorQuery)) 
 		opt(query)
 	}
 	_q.withSegmentAuthors = query
+	return _q
+}
+
+// WithSegmentErasures tells the query-builder to eager-load the nodes that are connected to
+// the "segment_erasures" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithSegmentErasures(opts ...func(*SegmentErasureQuery)) *WorkspaceQuery {
+	query := (&SegmentErasureClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSegmentErasures = query
+	return _q
+}
+
+// WithSegmentErasureCandidates tells the query-builder to eager-load the nodes that are connected to
+// the "segment_erasure_candidates" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithSegmentErasureCandidates(opts ...func(*SegmentErasureCandidateQuery)) *WorkspaceQuery {
+	query := (&SegmentErasureCandidateClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSegmentErasureCandidates = query
 	return _q
 }
 
@@ -3254,7 +3326,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [81]bool{
+		loadedTypes = [83]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3262,6 +3334,8 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withContactDates != nil,
 			_q.withSegments != nil,
 			_q.withSegmentAuthors != nil,
+			_q.withSegmentErasures != nil,
+			_q.withSegmentErasureCandidates != nil,
 			_q.withEvents != nil,
 			_q.withTrackingAttempts != nil,
 			_q.withEventJournalEntries != nil,
@@ -3405,6 +3479,22 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadSegmentAuthors(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.SegmentAuthors = []*SegmentAuthor{} },
 			func(n *Workspace, e *SegmentAuthor) { n.Edges.SegmentAuthors = append(n.Edges.SegmentAuthors, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSegmentErasures; query != nil {
+		if err := _q.loadSegmentErasures(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.SegmentErasures = []*SegmentErasure{} },
+			func(n *Workspace, e *SegmentErasure) { n.Edges.SegmentErasures = append(n.Edges.SegmentErasures, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSegmentErasureCandidates; query != nil {
+		if err := _q.loadSegmentErasureCandidates(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.SegmentErasureCandidates = []*SegmentErasureCandidate{} },
+			func(n *Workspace, e *SegmentErasureCandidate) {
+				n.Edges.SegmentErasureCandidates = append(n.Edges.SegmentErasureCandidates, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -4161,6 +4251,66 @@ func (_q *WorkspaceQuery) loadSegmentAuthors(ctx context.Context, query *Segment
 	}
 	query.Where(predicate.SegmentAuthor(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.SegmentAuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadSegmentErasures(ctx context.Context, query *SegmentErasureQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *SegmentErasure)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(segmenterasure.FieldWorkspaceID)
+	}
+	query.Where(predicate.SegmentErasure(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.SegmentErasuresColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadSegmentErasureCandidates(ctx context.Context, query *SegmentErasureCandidateQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *SegmentErasureCandidate)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(segmenterasurecandidate.FieldWorkspaceID)
+	}
+	query.Where(predicate.SegmentErasureCandidate(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.SegmentErasureCandidatesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

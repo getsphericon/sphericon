@@ -42,8 +42,18 @@ func New() *Module { return &Module{} }
 // nor a send in flight ever waits for it. The update of the Contact that follows takes the same
 // lock anyway. An ent not-found error when the Contact is not in the Workspace.
 func (m *Module) Lock(ctx context.Context, s *ent.Scoped, contactID int64) (Locked, error) {
+	return lock(ctx, s, contactID, entsql.LockNoKeyUpdate)
+}
+
+// LockForErasure also waits for a Contact's referencing facts to commit, so a subsequent
+// eligibility check can see them before an Erasure deletes them.
+func (m *Module) LockForErasure(ctx context.Context, s *ent.Scoped, contactID int64) (Locked, error) {
+	return lock(ctx, s, contactID, entsql.LockUpdate)
+}
+
+func lock(ctx context.Context, s *ent.Scoped, contactID int64, strength entsql.LockStrength) (Locked, error) {
 	q := s.Contact().Query().Where(contact.ID(contactID))
-	q.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockNoKeyUpdate) })
+	q.Modify(func(sel *entsql.Selector) { sel.For(strength) })
 	c, err := q.Only(ctx)
 	if err != nil {
 		return Locked{}, err

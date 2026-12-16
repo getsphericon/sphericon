@@ -1974,6 +1974,34 @@ func (UnimplementedHandler) SiteSegmentContactsList(ctx context.Context, params 
 	return r, ht.ErrNotImplemented
 }
 
+// SiteSegmentErasureOperationsGet implements SiteSegmentErasureOperations_get operation.
+//
+// Read the full count and the Segment Erasure's progress.
+//
+// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure
+func (UnimplementedHandler) SiteSegmentErasureOperationsGet(ctx context.Context, params SiteSegmentErasureOperationsGetParams) (r *SiteSegmentErasure, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSegmentErasureOperationsStart implements SiteSegmentErasureOperations_start operation.
+//
+// Start an Erasure when the confirmed count is current and positive. A response without a job means
+// nothing started. A different count requires confirmation again.
+//
+// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure
+func (UnimplementedHandler) SiteSegmentErasureOperationsStart(ctx context.Context, req *SiteStartSegmentErasureInput, params SiteSegmentErasureOperationsStartParams) (r *SiteSegmentErasure, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSegmentErasureOperationsStop implements SiteSegmentErasureOperations_stop operation.
+//
+// Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
+//
+// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop
+func (UnimplementedHandler) SiteSegmentErasureOperationsStop(ctx context.Context, params SiteSegmentErasureOperationsStopParams) (r *SiteSegmentErasureJob, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteSegmentsArchive implements SiteSegments_archive operation.
 //
 // Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused

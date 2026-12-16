@@ -1,4 +1,4 @@
-import { Button, EmptyState, Menu, Stack, Text } from '@mantine/core'
+import { Button, EmptyState, Menu, Skeleton, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
@@ -31,6 +31,7 @@ import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspace
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { SegmentErasure, SegmentErasureMenuItem } from './SegmentErasure.tsx'
 import { SegmentStatusLine } from './SegmentStatusLine.tsx'
 
 const PAGE_SIZE = 25
@@ -56,6 +57,9 @@ function SegmentDetail() {
   )
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
+  const [erasureOpened, { open: openErasure, close: closeErasure }] = useDisclosure(false)
+  const canErase = can(workspace, 'contacts:erase')
+  const erasurePath = { workspaceId, segmentId }
   const kind = useResourceKind('segment')
   // Archive is undone by Restore, so it acts at once and is not red (ADR 0100); an archived
   // Segment is read-only, and Restore is the one action of its page (docs/standards/ui.md,
@@ -105,12 +109,22 @@ function SegmentDetail() {
                 >
                   {t(($) => $.actions.archive)}
                 </Menu.Item>
+                {canErase && <SegmentErasureMenuItem path={erasurePath} onClick={openErasure} />}
               </ResourceActionsChevron>
             </Button.Group>
           )}
         </PageHeader>
         <SegmentStatusLine segment={segmentQuery.data} />
       </Stack>
+
+      {canErase && (
+        <QueryBoundary
+          fallback={<Skeleton height={24} />}
+          errorTitle={t(($) => $.segments.erasureStatusError)}
+        >
+          <SegmentErasure path={erasurePath} opened={erasureOpened} onClose={closeErasure} />
+        </QueryBoundary>
+      )}
 
       <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
         <SegmentContacts

@@ -529,6 +529,8 @@ var infraPackage = do.Package(
 			Bus:                   do.MustInvoke[*events.Bus](i),
 			InstanceActivity:      do.MustInvoke[*instanceactivity.UseCase](i),
 			ContactImports:        do.MustInvoke[*contactimports.Module](i),
+			SegmentErasure:        do.MustInvoke[*contacterasure.UseCase](i),
+			Segments:              do.MustInvoke[*segments.Module](i),
 			CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
 			Deletion:              do.MustInvoke[*workspacedeletion.UseCase](i),
 			Workspaces:            do.MustInvoke[*workspaces.Module](i),
@@ -1245,7 +1247,7 @@ var usecasePackage = do.Package(
 		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
 			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
 			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i)), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil

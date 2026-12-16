@@ -136,6 +136,7 @@ forbid_symbol:
       - internal/domain/contacts/bindings/*.go
       - internal/domain/contacts/contacts/activity.go
       - internal/domain/contacts/contactimports/*.go
+      - internal/domain/contacts/segments/erasure.go # list active jobs for the recovery sweep
       - internal/domain/contacts/eventsources/*.go
       - internal/domain/identity/apitokens/*.go
       - internal/domain/identity/idempotencykeys/*.go

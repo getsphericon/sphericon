@@ -198,6 +198,7 @@ var (
 	ErrorsContactIdentityRequired                         = ID{key: "errors.contact_identity_required"}
 	ErrorsContactImportBroadcastsNotOnSms                 = ID{key: "errors.contact_import_broadcasts_not_on_sms"}
 	ErrorsContactImportColumnCount                        = ID{key: "errors.contact_import_column_count"}
+	ErrorsContactImportColumnUndecided                    = ID{key: "errors.contact_import_column_undecided"}
 	ErrorsContactImportDateFormatRequired                 = ID{key: "errors.contact_import_date_format_required"}
 	ErrorsContactImportDecimalSeparator                   = ID{key: "errors.contact_import_decimal_separator"}
 	ErrorsContactImportDefaultCountry                     = ID{key: "errors.contact_import_default_country"}
@@ -429,6 +430,7 @@ var (
 	ErrorsSegmentArchived                                 = ID{key: "errors.segment_archived"}
 	ErrorsSegmentConditionInvalid                         = ID{key: "errors.segment_condition_invalid"}
 	ErrorsSegmentCursorInvalid                            = ID{key: "errors.segment_cursor_invalid"}
+	ErrorsSegmentErasureActive                            = ID{key: "errors.segment_erasure_active"}
 	ErrorsSegmentInvalid                                  = ID{key: "errors.segment_invalid"}
 	ErrorsSegmentNotFound                                 = ID{key: "errors.segment_not_found"}
 	ErrorsSegmentRevisionChanged                          = ID{key: "errors.segment_revision_changed"}

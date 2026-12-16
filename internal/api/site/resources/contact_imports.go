@@ -68,9 +68,13 @@ func contactImportColumn(c Converter, col csvimport.Column) siteapi.ContactImpor
 	case csvimport.KindRefusal, csvimport.KindConsent, csvimport.KindEngagementTracking, csvimport.KindTime:
 		return contactImportFactColumn(c, col, format)
 	case csvimport.KindIgnore:
+		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportIgnoreColumnContactImportColumnSum(siteapi.ContactImportIgnoreColumn{
+			Kind: siteapi.ContactImportIgnoreColumnKindIgnore,
+		})}
+	case csvimport.KindUndecided:
 	}
-	return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportIgnoreColumnContactImportColumnSum(siteapi.ContactImportIgnoreColumn{
-		Kind: siteapi.ContactImportIgnoreColumnKindIgnore,
+	return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportUndecidedColumnContactImportColumnSum(siteapi.ContactImportUndecidedColumn{
+		Kind: siteapi.ContactImportUndecidedColumnKindUndecided,
 	})}
 }
 
@@ -129,6 +133,8 @@ func contactImportColumnIn(c Inputs, col *siteapi.ContactImportColumnInput) csvi
 		return csvimport.Column{Kind: csvimport.KindTags}
 	case siteapi.ContactImportIgnoreColumnInputContactImportColumnInputSum:
 		return csvimport.Column{Kind: csvimport.KindIgnore}
+	case siteapi.ContactImportUndecidedColumnInputContactImportColumnInputSum:
+		return csvimport.Column{Kind: csvimport.KindUndecided}
 	case siteapi.ContactImportRefusalColumnInputContactImportColumnInputSum,
 		siteapi.ContactImportConsentColumnInputContactImportColumnInputSum,
 		siteapi.ContactImportEngagementTrackingColumnInputContactImportColumnInputSum,
@@ -171,7 +177,7 @@ func contactImportFactColumn(c Converter, col csvimport.Column, format siteapi.N
 			Kind: siteapi.ContactImportTimeColumnKindTime, Of: nilInt32(fact.Of), DateFormat: format,
 		})}
 	case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,
-		csvimport.KindTags, csvimport.KindIgnore:
+		csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided:
 		// No fact column: contactImportColumn maps it.
 	}
 	return siteapi.ContactImportColumn{}
@@ -226,7 +232,8 @@ func contactImportFactColumnIn(c Inputs, col *siteapi.ContactImportColumnInput) 
 		siteapi.ContactImportCustomFieldColumnInputContactImportColumnInputSum,
 		siteapi.ContactImportNewCustomFieldColumnInputContactImportColumnInputSum,
 		siteapi.ContactImportTagsColumnInputContactImportColumnInputSum,
-		siteapi.ContactImportIgnoreColumnInputContactImportColumnInputSum:
+		siteapi.ContactImportIgnoreColumnInputContactImportColumnInputSum,
+		siteapi.ContactImportUndecidedColumnInputContactImportColumnInputSum:
 		// No fact column: contactImportColumnIn maps it.
 	}
 	return csvimport.Column{}

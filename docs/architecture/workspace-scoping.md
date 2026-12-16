@@ -234,7 +234,8 @@ that reaches across Workspaces takes `*ent.Unscoped` in its scope slot (`callsha
 there), so the grants that were once "only this function of the package" are now its signature:
 `Chats.PruneStartTokens` (`bindings`, the Instance-wide purge of lapsed and used Start tokens, ADR
 0076), `Module.Sweep` and `Module.expire` (`contactimports`, the expiry of abandoned uploads and old
-reports, ADR 0138), `Module.Prune` of `frequencycap` (ADR 0178), `Module.Purge` of `capturedmessages` (the Test inbox's
+reports, ADR 0138), `Module.ActiveErasures` (`segments`, the Instance-wide recovery sweep for
+Segment Erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Module.Purge` of `capturedmessages` (the Test inbox's
 retention, which holds no `*ent.Unscoped` of its own) and `PruneAttempts` of the bus,
 `Module.DueForQuotaRefresh`, `ByIngestKey` and `ReleaseWebhook` of `integrations` (an ingest key
 names an Integration and its Workspace before any scope exists), `SecretSweeps` of `automations`,

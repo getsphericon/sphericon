@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
@@ -49,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
@@ -126,6 +128,8 @@ type Deps struct {
 	InstanceActivity *instanceactivity.UseCase
 	// ContactImports runs a CSV import of Contacts (ADR 0138).
 	ContactImports *contactimports.Module
+	SegmentErasure *contacterasure.UseCase
+	Segments       *segments.Module
 	// CapturedMessages prunes the Captured messages past the Test inbox's retention (ADR 0058).
 	CapturedMessages *capturedmessages.Module
 	Deletion         *workspacedeletion.UseCase
@@ -201,6 +205,8 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewSendNotifyNoticeWorker(systemSender))
 	river.AddWorker(workers, NewDeliverStaffInvitationWorker(deps.Staff))
 	river.AddWorker(workers, NewVerifySendingDomainWorker(unscoped, deps.SendingDomains))
+	river.AddWorker(workers, NewRunSegmentErasureWorker(unscoped, deps.SegmentErasure))
+	river.AddWorker(workers, NewRecoverSegmentErasureWorker(unscoped, deps.SegmentErasure))
 	river.AddWorker(workers, NewRunContactImportWorker(unscoped, deps.ContactImports, now))
 	river.AddWorker(workers, NewRecoverContactImportWorker(deps.ContactImports, unscoped))
 	river.AddWorker(workers, NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains))
@@ -435,6 +441,7 @@ func corePeriodic(deps Deps) []periodic {
 		// Delete the CSV imports' abandoned uploads and expired reports, and queue again a run whose
 		// job is gone (ADR 0138).
 		scheduled[SweepContactImportsArgs](every(time.Hour), NewSweepContactImportsWorker(deps.ContactImports, unscoped)),
+		scheduled[RecoverSegmentErasuresArgs](every(time.Hour), NewRecoverSegmentErasuresWorker(unscoped, deps.Segments)),
 		// Delete the expired pending sign-ups of the Sign-in providers hourly (ADR 0062).
 		scheduled(every(pendingSignupsInterval), NewPruneWorker[PrunePendingSignupsArgs](deps)),
 	}

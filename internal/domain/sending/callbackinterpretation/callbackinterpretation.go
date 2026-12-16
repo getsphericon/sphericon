@@ -160,15 +160,17 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 	interp := m.interpreterFor(row.Channel)
 	var after []func(context.Context)
 	var keys []int64
-	switch row.Channel {
-	case channels.Email:
-		for i := range res.Notices {
-			n := &res.Notices[i]
-			if n.Channel == inbound.Channel(channels.Email) {
-				keys = append(keys, suppressions.EmailLockKey(s, n.Destination))
-			}
+	for i := range res.Notices {
+		n := &res.Notices[i]
+		if n.Channel != inbound.Channel(row.Channel) {
+			continue
 		}
-	case channels.SMS, channels.Telegram: // Neither channel tracks email bounce runs.
+		switch row.Channel {
+		case channels.Email, channels.SMS:
+			keys = append(keys, suppressions.DestinationLockKey(s, row.Channel, n.Destination))
+		case channels.Telegram:
+			// Telegram has no Delivery notices that write Suppressions.
+		}
 	}
 	reporting, err := m.reportingOf(row, adapter)
 	if err != nil {

@@ -185,6 +185,7 @@ const (
 	AuditActionWorkspaceSendingRulesChange AuditAction = "workspace.sending_rules_change"
 	AuditActionWorkspaceControlGroupChange AuditAction = "workspace.control_group_change"
 	AuditActionContactImport               AuditAction = "contact.import"
+	AuditActionSegmentErasure              AuditAction = "segment.erasure"
 	AuditActionContactExport               AuditAction = "contact.export"
 	AuditActionAuditLogExport              AuditAction = "audit_log.export"
 	AuditActionWebhookEndpointTest         AuditAction = "webhook_endpoint.test"
@@ -291,6 +292,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWorkspaceSendingRulesChange,
 		AuditActionWorkspaceControlGroupChange,
 		AuditActionContactImport,
+		AuditActionSegmentErasure,
 		AuditActionContactExport,
 		AuditActionAuditLogExport,
 		AuditActionWebhookEndpointTest,
@@ -426,6 +428,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWorkspaceControlGroupChange:
 		return []byte(s), nil
 	case AuditActionContactImport:
+		return []byte(s), nil
+	case AuditActionSegmentErasure:
 		return []byte(s), nil
 	case AuditActionContactExport:
 		return []byte(s), nil
@@ -665,6 +669,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionContactImport:
 		*s = AuditActionContactImport
+		return nil
+	case AuditActionSegmentErasure:
+		*s = AuditActionSegmentErasure
 		return nil
 	case AuditActionContactExport:
 		*s = AuditActionContactExport

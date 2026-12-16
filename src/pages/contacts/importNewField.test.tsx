@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -19,15 +20,27 @@ import { ContactImportPage } from './importPage.tsx'
 
 const UPLOADED = contactImport({
   header: ['email', 'Joined'],
-  mapping: { columns: [{ kind: 'key', key: 'email' }, { kind: 'ignore' }] },
+  mapping: { columns: [{ kind: 'key', key: 'email' }, { kind: 'undecided' }] },
 })
 
 // The import's page for a Member holding permissions, its Workspace with no Custom field.
-async function renderImport(permissions: Permission[]) {
+async function renderImport(permissions: Permission[], sent: ContactImportMappingInput[] = []) {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace({ permissions })] }),
     handleSiteContactImportsGet({ body: UPLOADED }),
     handleSiteCustomFieldsList({ body: page([]) }),
+    handleSiteContactImportsPreview(() =>
+      HttpResponse.json({
+        rows: [],
+        totalRows: 1,
+        rowsWithoutKey: 0,
+        malformedRows: 0,
+        distinctTags: 0,
+        newCustomFields: sent.length,
+        optOuts: 0,
+        suppressions: 0,
+      }),
+    ),
   )
   return renderWithRouter(
     <ContactImportPage />,
@@ -38,21 +51,13 @@ async function renderImport(permissions: Permission[]) {
 test('maps a column to a new datetime field, and its preview counts the new field', async () => {
   const sent: ContactImportMappingInput[] = []
   worker.use(
-    handleSiteContactImportsSaveMapping(recording(sent, UPLOADED)),
-    handleSiteContactImportsPreview({
-      body: {
-        rows: [],
-        totalRows: 1,
-        rowsWithoutKey: 0,
-        malformedRows: 0,
-        distinctTags: 0,
-        newCustomFields: 1,
-        optOuts: 0,
-        suppressions: 0,
-      },
-    }),
+    handleSiteContactImportsSaveMapping(
+      recording(sent, () =>
+        HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: sent.at(-1) }),
+      ),
+    ),
   )
-  const { screen } = await renderImport(['contacts:import', 'custom_fields:manage'])
+  const { screen } = await renderImport(['contacts:import', 'custom_fields:manage'], sent)
 
   await screen.getByRole('combobox', { name: 'What Joined imports as' }).click()
   await screen.getByRole('option', { name: 'New custom field' }).click()

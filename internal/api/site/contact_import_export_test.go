@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -151,13 +152,17 @@ func TestAnExportImportsIntoAnotherWorkspaceAsItIs(t *testing.T) {
 	assert.Equal(t, "user:export-subject", lo.FromPtr(subject.SubjectID))
 	assert.Equal(t, "Europe/Berlin", lo.FromPtr(subject.TimeZone))
 	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["scarlett.sql@codebasics.dev"][channels.Email]))
-	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, scopes(states[fixtures.ContactBobEmail][channels.Email]))
+	bob := states[fixtures.ContactBobEmail][channels.Email]
+	require.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, scopes(bob))
+	assert.WithinDuration(t, time.Date(2026, 1, 3, 0, 0, 0, 0, time.UTC), bob.OptOuts[0].At, 0)
 	assert.Empty(t, scopes(states["leo.devops@codebasics.dev"][channels.Email]), "an opt-out of one Automation means nothing in another Workspace")
 	assert.Equal(t, eligibility.StateSuppressed, states[fixtures.ContactBouncedEmail][channels.Email].State)
 	require.NotNil(t, states[fixtures.ContactBouncedEmail][channels.Email].Suppression)
 	assert.Equal(t, entsuppression.ReasonManual, states[fixtures.ContactBouncedEmail][channels.Email].Suppression.Reason)
 	require.NotNil(t, states["liam.python@codebasics.dev"][channels.Email].Confirmation)
-	assert.Equal(t, confirmation.ProvenanceImported, states["liam.python@codebasics.dev"][channels.Email].Confirmation.Provenance)
+	liam := states["liam.python@codebasics.dev"][channels.Email].Confirmation
+	assert.Equal(t, confirmation.ProvenanceImported, liam.Provenance)
+	assert.WithinDuration(t, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC), liam.At, 0)
 	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["+13125557505"][channels.SMS]))
 	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["+13125557504"][channels.SMS]), "on SMS an opt-out of broadcasts comes back as one of everything")
 }

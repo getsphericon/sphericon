@@ -87,6 +87,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -2002,6 +2004,58 @@ func init() {
 	segmentauthor.DefaultUpdatedAt = segmentauthorDescUpdatedAt.Default.(func() time.Time)
 	// segmentauthor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	segmentauthor.UpdateDefaultUpdatedAt = segmentauthorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	segmenterasureMixin := schema.SegmentErasure{}.Mixin()
+	segmenterasureMixinFields0 := segmenterasureMixin[0].Fields()
+	_ = segmenterasureMixinFields0
+	segmenterasureFields := schema.SegmentErasure{}.Fields()
+	_ = segmenterasureFields
+	// segmenterasureDescCreatedAt is the schema descriptor for created_at field.
+	segmenterasureDescCreatedAt := segmenterasureMixinFields0[0].Descriptor()
+	// segmenterasure.DefaultCreatedAt holds the default value on creation for the created_at field.
+	segmenterasure.DefaultCreatedAt = segmenterasureDescCreatedAt.Default.(func() time.Time)
+	// segmenterasureDescUpdatedAt is the schema descriptor for updated_at field.
+	segmenterasureDescUpdatedAt := segmenterasureMixinFields0[1].Descriptor()
+	// segmenterasure.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	segmenterasure.DefaultUpdatedAt = segmenterasureDescUpdatedAt.Default.(func() time.Time)
+	// segmenterasure.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	segmenterasure.UpdateDefaultUpdatedAt = segmenterasureDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// segmenterasureDescBatch is the schema descriptor for batch field.
+	segmenterasureDescBatch := segmenterasureFields[7].Descriptor()
+	// segmenterasure.BatchValidator is a validator for the "batch" field. It is called by the builders before save.
+	segmenterasure.BatchValidator = segmenterasureDescBatch.Validators[0].(func(int) error)
+	// segmenterasureDescRecoveries is the schema descriptor for recoveries field.
+	segmenterasureDescRecoveries := segmenterasureFields[8].Descriptor()
+	// segmenterasure.DefaultRecoveries holds the default value on creation for the recoveries field.
+	segmenterasure.DefaultRecoveries = segmenterasureDescRecoveries.Default.(int)
+	// segmenterasure.RecoveriesValidator is a validator for the "recoveries" field. It is called by the builders before save.
+	segmenterasure.RecoveriesValidator = segmenterasureDescRecoveries.Validators[0].(func(int) error)
+	// segmenterasureDescTotal is the schema descriptor for total field.
+	segmenterasureDescTotal := segmenterasureFields[10].Descriptor()
+	// segmenterasure.TotalValidator is a validator for the "total" field. It is called by the builders before save.
+	segmenterasure.TotalValidator = segmenterasureDescTotal.Validators[0].(func(int) error)
+	// segmenterasureDescErased is the schema descriptor for erased field.
+	segmenterasureDescErased := segmenterasureFields[11].Descriptor()
+	// segmenterasure.ErasedValidator is a validator for the "erased" field. It is called by the builders before save.
+	segmenterasure.ErasedValidator = segmenterasureDescErased.Validators[0].(func(int) error)
+	// segmenterasureDescKept is the schema descriptor for kept field.
+	segmenterasureDescKept := segmenterasureFields[12].Descriptor()
+	// segmenterasure.KeptValidator is a validator for the "kept" field. It is called by the builders before save.
+	segmenterasure.KeptValidator = segmenterasureDescKept.Validators[0].(func(int) error)
+	segmenterasurecandidateMixin := schema.SegmentErasureCandidate{}.Mixin()
+	segmenterasurecandidateMixinFields0 := segmenterasurecandidateMixin[0].Fields()
+	_ = segmenterasurecandidateMixinFields0
+	segmenterasurecandidateFields := schema.SegmentErasureCandidate{}.Fields()
+	_ = segmenterasurecandidateFields
+	// segmenterasurecandidateDescCreatedAt is the schema descriptor for created_at field.
+	segmenterasurecandidateDescCreatedAt := segmenterasurecandidateMixinFields0[0].Descriptor()
+	// segmenterasurecandidate.DefaultCreatedAt holds the default value on creation for the created_at field.
+	segmenterasurecandidate.DefaultCreatedAt = segmenterasurecandidateDescCreatedAt.Default.(func() time.Time)
+	// segmenterasurecandidateDescUpdatedAt is the schema descriptor for updated_at field.
+	segmenterasurecandidateDescUpdatedAt := segmenterasurecandidateMixinFields0[1].Descriptor()
+	// segmenterasurecandidate.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	segmenterasurecandidate.DefaultUpdatedAt = segmenterasurecandidateDescUpdatedAt.Default.(func() time.Time)
+	// segmenterasurecandidate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	segmenterasurecandidate.UpdateDefaultUpdatedAt = segmenterasurecandidateDescUpdatedAt.UpdateDefault.(func() time.Time)
 	sendcaplimiterMixin := schema.SendCapLimiter{}.Mixin()
 	sendcaplimiterMixinFields0 := sendcaplimiterMixin[0].Fields()
 	_ = sendcaplimiterMixinFields0

@@ -93,6 +93,10 @@ type exported struct {
 // by times once every column is proposed.
 func (e exported) column(header string, at int, cells []string) (csvimport.Column, bool) {
 	header = strings.TrimSpace(header)
+	switch header {
+	case string(contactsexport.ColumnSource), string(contactsexport.ColumnCreatedAt), string(contactsexport.ColumnUpdatedAt):
+		return csvimport.Column{Kind: csvimport.KindIgnore}, true
+	}
 	if key, ok := strings.CutPrefix(header, contactsexport.CustomFieldPrefix); ok {
 		return e.customField(strings.TrimSpace(key), cells)
 	}
@@ -101,11 +105,13 @@ func (e exported) column(header string, at int, cells []string) (csvimport.Colum
 		return csvimport.Column{}, false
 	}
 	switch cp.part {
+	case contactsexport.PartState:
+		return csvimport.Column{Kind: csvimport.KindIgnore}, true
 	case contactsexport.PartOptedOutScopes:
 		return csvimport.Column{Kind: csvimport.KindRefusal, Fact: &csvimport.Fact{Channel: cp.channel, Refusals: exportedRefusals(cp.channel)}}, true
 	case contactsexport.PartSuppressionReason:
 		if !memberships.Allows(e.role, memberships.PermSuppressionsManage) {
-			return csvimport.Column{}, false
+			return csvimport.Column{Kind: csvimport.KindUndecided}, true
 		}
 		return csvimport.Column{Kind: csvimport.KindRefusal, Fact: &csvimport.Fact{
 			Channel: cp.channel,
@@ -115,7 +121,7 @@ func (e exported) column(header string, at int, cells []string) (csvimport.Colum
 		}}, true
 	case contactsexport.PartConfirmation:
 		if !lo.Contains(consentChannels, cp.channel) {
-			return csvimport.Column{}, false
+			return csvimport.Column{Kind: csvimport.KindIgnore}, true
 		}
 		return csvimport.Column{Kind: csvimport.KindConsent, Fact: &csvimport.Fact{
 			Channel: cp.channel,
@@ -143,8 +149,11 @@ func (e exported) customField(key string, cells []string) (csvimport.Column, boo
 		}
 		return col, true
 	}
-	if !memberships.Allows(e.role, memberships.PermCustomFieldsManage) || contacts.CheckNewCustomFieldKey(key, false) != nil {
+	if contacts.CheckNewCustomFieldKey(key, false) != nil {
 		return csvimport.Column{}, false
+	}
+	if !memberships.Allows(e.role, memberships.PermCustomFieldsManage) {
+		return csvimport.Column{Kind: csvimport.KindUndecided}, true
 	}
 	label, err := validation.Name(key)
 	if err != nil {
@@ -183,7 +192,7 @@ func codeLike(cell string) bool {
 }
 
 // times points each time column of an export at the column whose part it times (by header), and
-// ignores one whose column is not mapped to a refusal or consent.
+// skips a time without a corresponding fact and leaves it undecided if the fact is undecided.
 func times(columns []csvimport.Column, header []string) {
 	at := map[string]int{}
 	for i, h := range header {
@@ -198,6 +207,10 @@ func times(columns []csvimport.Column, header []string) {
 		}
 		cp := channelParts[strings.TrimSpace(header[i])]
 		of, ok := at[contactsexport.ChannelHeader(cp.channel, timedPart[cp.part])]
+		if ok && columns[of].Kind == csvimport.KindUndecided {
+			*col = csvimport.Column{Kind: csvimport.KindUndecided}
+			continue
+		}
 		if !ok || !timesFacts(columns[of].Kind) {
 			*col = csvimport.Column{Kind: csvimport.KindIgnore}
 			continue

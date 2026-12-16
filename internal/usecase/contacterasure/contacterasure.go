@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions/suppressionsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes/unsubscribesunchecked"
@@ -202,6 +203,7 @@ type step func(ctx context.Context, s *ent.Scoped, t *Target, pub events.Purging
 // the entry point; the use case opens the transaction the modules it calls join.
 type UseCase struct {
 	bus         *events.Bus
+	segments    *segments.Module
 	broadcasts  *broadcastsunchecked.Module
 	automations *automationsunchecked.Module
 	// automationsRead names the Automation an opt-out of one is of, archived or not.
@@ -240,9 +242,9 @@ type UseCase struct {
 // to the Contact it reads, the Engagement tracking consent whose refusals it keeps, and the
 // Outbound messages, Automations and Orders a refusal's reach-back deletes from, which it builds
 // (reachbackunchecked).
-func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module) *UseCase {
+func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, segmentCatalogue *segments.Module) *UseCase {
 	return &UseCase{
-		bus: bus, broadcasts: broadcastsunchecked.New(catalogue, bus), unsubs: unsubs,
+		bus: bus, segments: segmentCatalogue, broadcasts: broadcastsunchecked.New(catalogue, bus), unsubs: unsubs,
 		automations: automationsunchecked.New(bus), automationsRead: automationsModule, rules: rulesunchecked.New(bus), notifies: notifiesunchecked.New(bus),
 		locks:         contactlock.New(),
 		contacts:      contactsunchecked.New(people),

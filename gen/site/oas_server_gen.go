@@ -1420,6 +1420,25 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/contacts
 	SiteSegmentContactsList(ctx context.Context, params SiteSegmentContactsListParams) (*SiteSegmentContactList, error)
+	// SiteSegmentErasureOperationsGet implements SiteSegmentErasureOperations_get operation.
+	//
+	// Read the full count and the Segment Erasure's progress.
+	//
+	// GET /workspaces/{workspaceId}/segments/{segmentId}/erasure
+	SiteSegmentErasureOperationsGet(ctx context.Context, params SiteSegmentErasureOperationsGetParams) (*SiteSegmentErasure, error)
+	// SiteSegmentErasureOperationsStart implements SiteSegmentErasureOperations_start operation.
+	//
+	// Start an Erasure when the confirmed count is current and positive. A response without a job means
+	// nothing started. A different count requires confirmation again.
+	//
+	// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure
+	SiteSegmentErasureOperationsStart(ctx context.Context, req *SiteStartSegmentErasureInput, params SiteSegmentErasureOperationsStartParams) (*SiteSegmentErasure, error)
+	// SiteSegmentErasureOperationsStop implements SiteSegmentErasureOperations_stop operation.
+	//
+	// Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.
+	//
+	// POST /workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop
+	SiteSegmentErasureOperationsStop(ctx context.Context, params SiteSegmentErasureOperationsStopParams) (*SiteSegmentErasureJob, error)
 	// SiteSegmentsArchive implements SiteSegments_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused

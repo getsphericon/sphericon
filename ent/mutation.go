@@ -93,6 +93,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -239,6 +241,8 @@ const (
 	TypeSecondFactor                  = "SecondFactor"
 	TypeSegment                       = "Segment"
 	TypeSegmentAuthor                 = "SegmentAuthor"
+	TypeSegmentErasure                = "SegmentErasure"
+	TypeSegmentErasureCandidate       = "SegmentErasureCandidate"
 	TypeSendCapLimiter                = "SendCapLimiter"
 	TypeSendingDomain                 = "SendingDomain"
 	TypeSendingDomainEnvelope         = "SendingDomainEnvelope"
@@ -26037,6 +26041,626 @@ func (m *SegmentAuthorMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldApprovedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown SegmentAuthor field %s", name)
+}
+
+// SegmentErasureMutation represents an operation that mutates the SegmentErasure nodes in the graph.
+type SegmentErasureMutation struct {
+	segmenterasure.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*SegmentErasure, error)
+}
+
+var _ ent.Mutation = (*SegmentErasureMutation)(nil)
+
+// segmenterasureOption allows management of the mutation configuration using functional options.
+type segmenterasureOption func(*SegmentErasureMutation)
+
+// newSegmentErasureMutation creates new mutation for the SegmentErasure entity.
+func newSegmentErasureMutation(c config, op Op, opts ...segmenterasureOption) *SegmentErasureMutation {
+	m := &SegmentErasureMutation{
+		Mutation: *segmenterasure.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SegmentErasure entities.
+func (m *SegmentErasureMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SegmentErasureMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withSegmentErasureID sets the ID field of the mutation.
+func withSegmentErasureID(id int64) segmenterasureOption {
+	return func(m *SegmentErasureMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SegmentErasure
+		)
+		m.oldValue = func(ctx context.Context) (*SegmentErasure, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SegmentErasure.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSegmentErasure sets the old SegmentErasure of the mutation.
+func withSegmentErasure(node *SegmentErasure) segmenterasureOption {
+	return func(m *SegmentErasureMutation) {
+		m.oldValue = func(context.Context) (*SegmentErasure, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SegmentErasureMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SegmentErasureMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SegmentErasureMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().SegmentErasure.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldSegmentID returns the old "segment_id" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldSegmentID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentID: %w", err)
+	}
+	return oldValue.SegmentID, nil
+}
+
+// OldMemberID returns the old "member_id" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldMemberID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldMemberID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldMemberID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMemberID: %w", err)
+	}
+	return oldValue.MemberID, nil
+}
+
+// OldUserID returns the old "user_id" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldUserID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// OldActorName returns the old "actor_name" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldActorName(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldActorName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldActorName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActorName: %w", err)
+	}
+	return oldValue.ActorName, nil
+}
+
+// OldCondition returns the old "condition" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldCondition(ctx context.Context) (v conditiontree.Segment, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCondition is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCondition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCondition: %w", err)
+	}
+	return oldValue.Condition, nil
+}
+
+// OldProgressState returns the old "progress_state" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldProgressState(ctx context.Context) (v segmenterasure.ProgressState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldProgressState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldProgressState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProgressState: %w", err)
+	}
+	return oldValue.ProgressState, nil
+}
+
+// OldBatch returns the old "batch" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldBatch(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBatch is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBatch requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBatch: %w", err)
+	}
+	return oldValue.Batch, nil
+}
+
+// OldRecoveries returns the old "recoveries" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldRecoveries(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRecoveries is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRecoveries requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecoveries: %w", err)
+	}
+	return oldValue.Recoveries, nil
+}
+
+// OldBatchUpperCandidateID returns the old "batch_upper_candidate_id" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldBatchUpperCandidateID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBatchUpperCandidateID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBatchUpperCandidateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBatchUpperCandidateID: %w", err)
+	}
+	return oldValue.BatchUpperCandidateID, nil
+}
+
+// OldTotal returns the old "total" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldTotal(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTotal is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotal: %w", err)
+	}
+	return oldValue.Total, nil
+}
+
+// OldErased returns the old "erased" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldErased(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldErased is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldErased requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldErased: %w", err)
+	}
+	return oldValue.Erased, nil
+}
+
+// OldKept returns the old "kept" field's value of the SegmentErasure entity.
+// If the SegmentErasure object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureMutation) OldKept(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldKept is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldKept requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKept: %w", err)
+	}
+	return oldValue.Kept, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SegmentErasureMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case segmenterasure.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case segmenterasure.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case segmenterasure.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case segmenterasure.FieldSegmentID:
+		return m.OldSegmentID(ctx)
+	case segmenterasure.FieldMemberID:
+		return m.OldMemberID(ctx)
+	case segmenterasure.FieldUserID:
+		return m.OldUserID(ctx)
+	case segmenterasure.FieldActorName:
+		return m.OldActorName(ctx)
+	case segmenterasure.FieldCondition:
+		return m.OldCondition(ctx)
+	case segmenterasure.FieldProgressState:
+		return m.OldProgressState(ctx)
+	case segmenterasure.FieldBatch:
+		return m.OldBatch(ctx)
+	case segmenterasure.FieldRecoveries:
+		return m.OldRecoveries(ctx)
+	case segmenterasure.FieldBatchUpperCandidateID:
+		return m.OldBatchUpperCandidateID(ctx)
+	case segmenterasure.FieldTotal:
+		return m.OldTotal(ctx)
+	case segmenterasure.FieldErased:
+		return m.OldErased(ctx)
+	case segmenterasure.FieldKept:
+		return m.OldKept(ctx)
+	}
+	return nil, fmt.Errorf("unknown SegmentErasure field %s", name)
+}
+
+// SegmentErasureCandidateMutation represents an operation that mutates the SegmentErasureCandidate nodes in the graph.
+type SegmentErasureCandidateMutation struct {
+	segmenterasurecandidate.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*SegmentErasureCandidate, error)
+}
+
+var _ ent.Mutation = (*SegmentErasureCandidateMutation)(nil)
+
+// segmenterasurecandidateOption allows management of the mutation configuration using functional options.
+type segmenterasurecandidateOption func(*SegmentErasureCandidateMutation)
+
+// newSegmentErasureCandidateMutation creates new mutation for the SegmentErasureCandidate entity.
+func newSegmentErasureCandidateMutation(c config, op Op, opts ...segmenterasurecandidateOption) *SegmentErasureCandidateMutation {
+	m := &SegmentErasureCandidateMutation{
+		Mutation: *segmenterasurecandidate.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SegmentErasureCandidate entities.
+func (m *SegmentErasureCandidateMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SegmentErasureCandidateMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withSegmentErasureCandidateID sets the ID field of the mutation.
+func withSegmentErasureCandidateID(id int64) segmenterasurecandidateOption {
+	return func(m *SegmentErasureCandidateMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SegmentErasureCandidate
+		)
+		m.oldValue = func(ctx context.Context) (*SegmentErasureCandidate, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SegmentErasureCandidate.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSegmentErasureCandidate sets the old SegmentErasureCandidate of the mutation.
+func withSegmentErasureCandidate(node *SegmentErasureCandidate) segmenterasurecandidateOption {
+	return func(m *SegmentErasureCandidateMutation) {
+		m.oldValue = func(context.Context) (*SegmentErasureCandidate, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SegmentErasureCandidateMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SegmentErasureCandidateMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SegmentErasureCandidateMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().SegmentErasureCandidate.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SegmentErasureCandidate entity.
+// If the SegmentErasureCandidate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureCandidateMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SegmentErasureCandidate entity.
+// If the SegmentErasureCandidate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureCandidateMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the SegmentErasureCandidate entity.
+// If the SegmentErasureCandidate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureCandidateMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldSegmentErasureID returns the old "segment_erasure_id" field's value of the SegmentErasureCandidate entity.
+// If the SegmentErasureCandidate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureCandidateMutation) OldSegmentErasureID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentErasureID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentErasureID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentErasureID: %w", err)
+	}
+	return oldValue.SegmentErasureID, nil
+}
+
+// OldCandidateID returns the old "candidate_id" field's value of the SegmentErasureCandidate entity.
+// If the SegmentErasureCandidate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SegmentErasureCandidateMutation) OldCandidateID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCandidateID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCandidateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCandidateID: %w", err)
+	}
+	return oldValue.CandidateID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SegmentErasureCandidateMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case segmenterasurecandidate.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case segmenterasurecandidate.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case segmenterasurecandidate.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case segmenterasurecandidate.FieldSegmentErasureID:
+		return m.OldSegmentErasureID(ctx)
+	case segmenterasurecandidate.FieldCandidateID:
+		return m.OldCandidateID(ctx)
+	}
+	return nil, fmt.Errorf("unknown SegmentErasureCandidate field %s", name)
 }
 
 // SendCapLimiterMutation represents an operation that mutates the SendCapLimiter nodes in the graph.

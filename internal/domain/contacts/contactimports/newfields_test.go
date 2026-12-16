@@ -101,8 +101,8 @@ func TestRunningAnImportRefusesANewCustomFieldWhoseKeyWasTakenSinceSaving(t *tes
 }
 
 // The proposal for an export asks no more than its Member's Role holds: without
-// custom_fields:manage an unknown Custom field's column is ignored instead of creating a field, and
-// without suppressions:manage a Suppression column is ignored, while the opt-outs, which any Member
+// custom_fields:manage an unknown Custom field's column stays undecided, and without
+// suppressions:manage a Suppression column stays undecided. The opt-outs, which any Member
 // may record, are still proposed. The Role holding both gets both proposed.
 func TestAnExportsProposalAsksNoMoreThanTheMembersRole(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -123,6 +123,23 @@ func TestAnExportsProposalAsksNoMoreThanTheMembersRole(t *testing.T) {
 	member := kinds(fixtures.AcmeMemberMembershipID)
 	owner := kinds(fixtures.AcmeOwnerMembershipID)
 
-	assert.Equal(t, []csvimport.Kind{csvimport.KindKey, csvimport.KindIgnore, csvimport.KindRefusal, csvimport.KindIgnore}, member)
+	assert.Equal(t, []csvimport.Kind{csvimport.KindKey, csvimport.KindUndecided, csvimport.KindRefusal, csvimport.KindUndecided}, member)
 	assert.Equal(t, []csvimport.Kind{csvimport.KindKey, csvimport.KindNewCustomField, csvimport.KindRefusal, csvimport.KindRefusal}, owner)
+}
+
+func TestAnExportProposesDistinctCustomFieldKeysAndLeavesRepeatedHeadersUndecided(t *testing.T) {
+	env := testhelper.Setup(t)
+	imports := testhelper.Module[*contactimports.Module](env)
+	file := "email,customFields.account_id,customFields.account-id,customFields.visits,customFields.visits\nann@example.com,123,456,3,4\n"
+	uploaded, err := imports.Upload(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactimports.UploadInput{
+		File: strings.NewReader(file), MembershipID: fixtures.AcmeOwnerMembershipID,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []csvimport.Column{
+		{Kind: csvimport.KindKey, Key: fieldname.Email},
+		{Kind: csvimport.KindNewCustomField, Key: "account_id", Label: "account_id", FieldType: string(customfield.TypeNumber)},
+		{Kind: csvimport.KindNewCustomField, Key: "account-id", Label: "account-id", FieldType: string(customfield.TypeNumber)},
+		{Kind: csvimport.KindUndecided},
+		{Kind: csvimport.KindUndecided},
+	}, uploaded.Mapping.Columns)
 }

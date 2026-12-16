@@ -70,7 +70,7 @@ func checkedFactColumn(col *csvimport.Column) (csvimport.Column, error) {
 			return *col, ErrDateFormatRequired
 		}
 		return csvimport.Column{Kind: col.Kind, DateFormat: col.DateFormat, Fact: &csvimport.Fact{Of: in.Of}}, nil
-	case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField, csvimport.KindTags, csvimport.KindIgnore:
+	case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField, csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided:
 		return *col, ErrUnknownTarget
 	}
 	if err != nil {
@@ -214,7 +214,7 @@ func pairs(columns []csvimport.Column) error {
 				}
 			}
 		case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,
-			csvimport.KindTags, csvimport.KindIgnore, csvimport.KindRefusal, csvimport.KindEngagementTracking:
+			csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided, csvimport.KindRefusal, csvimport.KindEngagementTracking:
 			// Names no other column.
 		}
 	}
@@ -357,7 +357,7 @@ func (rd reading) settle(r *rowState, cells []string) {
 				// No tracking column is of Telegram (checkedTracking).
 			}
 		case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,
-			csvimport.KindTags, csvimport.KindIgnore, csvimport.KindTime:
+			csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided, csvimport.KindTime:
 			// Notes no fact.
 		}
 	}

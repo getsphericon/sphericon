@@ -295,6 +295,7 @@ func TestAnImportedConsentIsAnImportedConfirmationThatLiftsNothing(t *testing.T)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	imp := uploaded(t, owner, "email,opted in,form\nann.moved@example.com,Yes,signup page\n"+fixtures.ContactUnsubscribedEverythingEmail+",yes,signup page\nbob.moved@example.com,no,signup page\ndora.moved@example.com,\"yes, no\",signup page\n")
 	in := mappingInput(t, imp)
+	in.Columns[2] = skipImportColumn()
 	in.Columns[1] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportConsentColumnInputContactImportColumnInputSum(siteapi.ContactImportConsentColumnInput{
 		Kind: siteapi.ContactImportConsentColumnInputKindConsent, Channel: siteapi.ContactImportConsentChannelEmail, Values: []string{"yes"},
 		Evidence: siteapi.ContactImportConsentEvidenceInput{

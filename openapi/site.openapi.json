@@ -16768,6 +16768,238 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/segments/{segmentId}/erasure": {
+      "get": {
+        "operationId": "SiteSegmentErasureOperations_get",
+        "description": "Read the full count and the Segment Erasure's progress.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "segmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSegmentErasure"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Segments"],
+        "x-required-permissions": ["contacts:erase"]
+      },
+      "post": {
+        "operationId": "SiteSegmentErasureOperations_start",
+        "description": "Start an Erasure when the confirmed count is current and positive. A response without a job\nmeans nothing started. A different count requires confirmation again.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "segmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSegmentErasure"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Segments"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteStartSegmentErasureInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["contacts:erase"]
+      }
+    },
+    "/workspaces/{workspaceId}/segments/{segmentId}/erasure/{erasureId}/stop": {
+      "post": {
+        "operationId": "SiteSegmentErasureOperations_stop",
+        "description": "Stop this Erasure after its admitted batch. Repeated requests return the same job outcome.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "segmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "erasureId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSegmentErasureJob"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Segments"],
+        "x-required-permissions": ["contacts:erase"]
+      }
+    },
     "/workspaces/{workspaceId}/sending-domains": {
       "get": {
         "operationId": "SiteSendingDomains_list",
@@ -20695,6 +20927,7 @@
           "workspace.sending_rules_change",
           "workspace.control_group_change",
           "contact.import",
+          "segment.erasure",
           "contact.export",
           "audit_log.export",
           "webhook_endpoint.test",
@@ -25197,6 +25430,9 @@
             "$ref": "#/components/schemas/ContactImportIgnoreColumn"
           },
           {
+            "$ref": "#/components/schemas/ContactImportUndecidedColumn"
+          },
+          {
             "$ref": "#/components/schemas/ContactImportRefusalColumn"
           },
           {
@@ -25218,6 +25454,7 @@
             "newCustomField": "#/components/schemas/ContactImportNewCustomFieldColumn",
             "tags": "#/components/schemas/ContactImportTagsColumn",
             "ignore": "#/components/schemas/ContactImportIgnoreColumn",
+            "undecided": "#/components/schemas/ContactImportUndecidedColumn",
             "refusal": "#/components/schemas/ContactImportRefusalColumn",
             "consent": "#/components/schemas/ContactImportConsentColumn",
             "engagementTracking": "#/components/schemas/ContactImportEngagementTrackingColumn",
@@ -25248,6 +25485,9 @@
             "$ref": "#/components/schemas/ContactImportIgnoreColumnInput"
           },
           {
+            "$ref": "#/components/schemas/ContactImportUndecidedColumnInput"
+          },
+          {
             "$ref": "#/components/schemas/ContactImportRefusalColumnInput"
           },
           {
@@ -25269,6 +25509,7 @@
             "newCustomField": "#/components/schemas/ContactImportNewCustomFieldColumnInput",
             "tags": "#/components/schemas/ContactImportTagsColumnInput",
             "ignore": "#/components/schemas/ContactImportIgnoreColumnInput",
+            "undecided": "#/components/schemas/ContactImportUndecidedColumnInput",
             "refusal": "#/components/schemas/ContactImportRefusalColumnInput",
             "consent": "#/components/schemas/ContactImportConsentColumnInput",
             "engagementTracking": "#/components/schemas/ContactImportEngagementTrackingColumnInput",
@@ -25649,7 +25890,7 @@
             "enum": ["ignore"]
           }
         },
-        "description": "A column the import does not read"
+        "description": "A column skipped by the mapping"
       },
       "ContactImportIgnoreColumnInput": {
         "type": "object",
@@ -25660,7 +25901,7 @@
             "enum": ["ignore"]
           }
         },
-        "description": "A column the import does not read",
+        "description": "A column skipped by the mapping",
         "additionalProperties": false
       },
       "ContactImportIssue": {
@@ -26146,6 +26387,29 @@
           }
         },
         "description": "A column of when the fact of a refusal, consent or Engagement tracking column occurred (ADR\n0154), so an older fact does not override a newer one: a time blank, unreadable or later than the\nrun is dropped and reported, and the fact recorded as occurring now",
+        "additionalProperties": false
+      },
+      "ContactImportUndecidedColumn": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["undecided"]
+          }
+        },
+        "description": "A column whose mapping decision is still required"
+      },
+      "ContactImportUndecidedColumnInput": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["undecided"]
+          }
+        },
+        "description": "A column whose mapping decision is still required",
         "additionalProperties": false
       },
       "ContactImportWarning": {
@@ -42749,6 +43013,54 @@
         },
         "description": "A page of the contacts a segment matches"
       },
+      "SiteSegmentErasure": {
+        "type": "object",
+        "required": ["active"],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Full count at the latest read or confirmation, when the Condition can be evaluated."
+          },
+          "active": {
+            "type": "boolean",
+            "description": "A Segment Erasure is active somewhere in this Workspace."
+          },
+          "job": {
+            "$ref": "#/components/schemas/SiteSegmentErasureJob"
+          }
+        },
+        "description": "The current Segment count and its latest Erasure, if any."
+      },
+      "SiteSegmentErasureJob": {
+        "type": "object",
+        "required": ["id", "progressState", "total", "erased", "kept"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "progressState": {
+            "$ref": "#/components/schemas/SiteSegmentErasureState"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "erased": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "kept": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Progress of the latest Segment Erasure."
+      },
+      "SiteSegmentErasureState": {
+        "type": "string",
+        "enum": ["running", "stopping", "stopped", "completed"]
+      },
       "SiteSegmentResource": {
         "type": "object",
         "required": [
@@ -44286,6 +44598,18 @@
           }
         },
         "description": "An SMTP server's settings as the console writes them",
+        "additionalProperties": false
+      },
+      "SiteStartSegmentErasureInput": {
+        "type": "object",
+        "required": ["confirmedCount"],
+        "properties": {
+          "confirmedCount": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "The full count typed by the Member. If it differs from the captured count, confirm again."
+          }
+        },
         "additionalProperties": false
       },
       "SiteSuppressionResource": {

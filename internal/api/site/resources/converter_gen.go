@@ -24,6 +24,7 @@ import (
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
 	rule "github.com/getsphericon/sphericon/ent/rule"
+	segmenterasure "github.com/getsphericon/sphericon/ent/segmenterasure"
 	signupitem "github.com/getsphericon/sphericon/ent/signupitem"
 	suppression "github.com/getsphericon/sphericon/ent/suppression"
 	trackingattempt "github.com/getsphericon/sphericon/ent/trackingattempt"
@@ -4870,6 +4871,40 @@ func (c *ConverterImpl) SegmentContactPageToResource(source segments.ContactPage
 	siteapiSiteSegmentContactList.Items = c.ContactsToResources(source.Contacts)
 	siteapiSiteSegmentContactList.NextCursor = omitEmpty(source.Next)
 	return siteapiSiteSegmentContactList
+}
+func (c *ConverterImpl) SegmentErasureJobToResource(source *ent.SegmentErasure) site.SiteSegmentErasureJob {
+	var siteapiSiteSegmentErasureJob site.SiteSegmentErasureJob
+	if source != nil {
+		siteapiSiteSegmentErasureJob.ID = EntityID((*source).ID)
+		siteapiSiteSegmentErasureJob.ProgressState = c.SegmentErasureStateToResource((*source).ProgressState)
+		siteapiSiteSegmentErasureJob.Total = count((*source).Total)
+		siteapiSiteSegmentErasureJob.Erased = count((*source).Erased)
+		siteapiSiteSegmentErasureJob.Kept = count((*source).Kept)
+	}
+	return siteapiSiteSegmentErasureJob
+}
+func (c *ConverterImpl) SegmentErasureStateToResource(source segmenterasure.ProgressState) site.SiteSegmentErasureState {
+	var siteapiSiteSegmentErasureState site.SiteSegmentErasureState
+	switch source {
+	case segmenterasure.ProgressStateCompleted:
+		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateCompleted
+	case segmenterasure.ProgressStateRunning:
+		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateRunning
+	case segmenterasure.ProgressStateStopped:
+		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateStopped
+	case segmenterasure.ProgressStateStopping:
+		siteapiSiteSegmentErasureState = site.SiteSegmentErasureStateStopping
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteSegmentErasureState
+}
+func (c *ConverterImpl) SegmentErasureToResource(source contacterasure.SegmentErasureView) site.SiteSegmentErasure {
+	var siteapiSiteSegmentErasure site.SiteSegmentErasure
+	siteapiSiteSegmentErasure.Count = optInt32(source.Count)
+	siteapiSiteSegmentErasure.Active = source.Active
+	siteapiSiteSegmentErasure.Job = optSegmentErasureJob(c, source.Job)
+	return siteapiSiteSegmentErasure
 }
 func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) site.SitePreviewSegmentResult {
 	var siteapiSitePreviewSegmentResult site.SitePreviewSegmentResult

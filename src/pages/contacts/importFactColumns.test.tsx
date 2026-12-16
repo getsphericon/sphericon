@@ -88,7 +88,7 @@ test('maps a consent with its evidence, its time and a tracking column', async (
     .getByRole('group', { name: 'Brand' })
     .getByRole('combobox', { name: 'Or read from column' })
     .click()
-  await screen.getByRole('option', { name: '#6', exact: true }).click()
+  await screen.getByRole('option', { name: '6. Blank header', exact: true }).click()
   await choose('What When imports as', 'Time of a consent or refusal')
   await choose('The column When times', 'Consent')
   await choose('Date format of When', 'Date and time (RFC 3339)')

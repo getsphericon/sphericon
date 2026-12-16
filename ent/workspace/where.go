@@ -2332,6 +2332,52 @@ func HasSegmentAuthorsWith(preds ...predicate.SegmentAuthor) predicate.Workspace
 	})
 }
 
+// HasSegmentErasures applies the HasEdge predicate on the "segment_erasures" edge.
+func HasSegmentErasures() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, SegmentErasuresTable, SegmentErasuresColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSegmentErasuresWith applies the HasEdge predicate on the "segment_erasures" edge with a given conditions (other predicates).
+func HasSegmentErasuresWith(preds ...predicate.SegmentErasure) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newSegmentErasuresStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasSegmentErasureCandidates applies the HasEdge predicate on the "segment_erasure_candidates" edge.
+func HasSegmentErasureCandidates() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, SegmentErasureCandidatesTable, SegmentErasureCandidatesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSegmentErasureCandidatesWith applies the HasEdge predicate on the "segment_erasure_candidates" edge with a given conditions (other predicates).
+func HasSegmentErasureCandidatesWith(preds ...predicate.SegmentErasureCandidate) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newSegmentErasureCandidatesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEvents applies the HasEdge predicate on the "events" edge.
 func HasEvents() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

@@ -34,6 +34,7 @@ class AuditAction extends Enum {
     public const WORKSPACE_SENDING_RULES_CHANGE = "workspace.sending_rules_change";
     public const WORKSPACE_CONTROL_GROUP_CHANGE = "workspace.control_group_change";
     public const CONTACT_IMPORT = "contact.import";
+    public const SEGMENT_ERASURE = "segment.erasure";
     public const CONTACT_EXPORT = "contact.export";
     public const AUDIT_LOG_EXPORT = "audit_log.export";
     public const WEBHOOK_ENDPOINT_TEST = "webhook_endpoint.test";

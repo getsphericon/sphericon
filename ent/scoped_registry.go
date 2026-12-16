@@ -68,6 +68,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentauthor"
+	"github.com/getsphericon/sphericon/ent/segmenterasure"
+	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -5084,6 +5086,129 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 			},
+		},
+		{
+			Kind:           Kinds["SegmentErasure"],
+			Name:           "SegmentErasure",
+			Wrapper:        reflect.TypeFor[*SegmentErasureScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentErasureUpdate](), reflect.TypeFor[*SegmentErasureUpdateOne](), reflect.TypeFor[*SegmentErasureScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.SegmentErasure.Query().Where(segmenterasure.WorkspaceID(ws)).Order(Asc(segmenterasure.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.SegmentErasure().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SegmentErasure().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SegmentErasure().Update().Where(segmenterasure.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SegmentErasure().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SegmentErasure().Delete().Where(segmenterasure.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.SegmentErasure.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.SegmentErasure().Create()
+				b.SetSegmentID(src.SegmentID)
+				b.SetMemberID(src.MemberID)
+				b.SetUserID(src.UserID)
+				if !reflect.ValueOf(src.ActorName).IsZero() {
+					b.SetActorName(src.ActorName)
+				}
+				b.SetCondition(src.Condition)
+				b.SetProgressState(src.ProgressState)
+				b.SetBatch(src.Batch)
+				b.SetRecoveries(src.Recoveries)
+				if src.BatchUpperCandidateID != nil {
+					b.SetBatchUpperCandidateID(*src.BatchUpperCandidateID)
+				}
+				b.SetTotal(src.Total)
+				b.SetErased(src.Erased)
+				b.SetKept(src.Kept)
+				switch via {
+				case ReplantBulk:
+					created, err := s.SegmentErasure().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "candidates", Target: "SegmentErasureCandidate", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.SegmentErasure().UpdateOneID(id).AddCandidateIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["SegmentErasureCandidate"],
+			Name:           "SegmentErasureCandidate",
+			Wrapper:        reflect.TypeFor[*SegmentErasureCandidateScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*SegmentErasureCandidateUpdate](), reflect.TypeFor[*SegmentErasureCandidateUpdateOne](), reflect.TypeFor[*SegmentErasureCandidateScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.SegmentErasureCandidate.Query().Where(segmenterasurecandidate.WorkspaceID(ws)).Order(Asc(segmenterasurecandidate.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.SegmentErasureCandidate().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SegmentErasureCandidate().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SegmentErasureCandidate().Update().Where(segmenterasurecandidate.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.SegmentErasureCandidate().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.SegmentErasureCandidate().Delete().Where(segmenterasurecandidate.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.SegmentErasureCandidate.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.SegmentErasureCandidate().Create()
+				b.SetSegmentErasureID(remap("segment_erasure", "SegmentErasure", src.SegmentErasureID))
+				b.SetCandidateID(src.CandidateID)
+				switch via {
+				case ReplantBulk:
+					created, err := s.SegmentErasureCandidate().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
 		},
 		{
 			Kind:           Kinds["SendCapLimiter"],

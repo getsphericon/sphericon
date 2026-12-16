@@ -123,6 +123,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         ContactImport,
         #pragma warning restore CS1591
+        [EnumMember(Value = "segment.erasure")]
+        #pragma warning disable CS1591
+        SegmentErasure,
+        #pragma warning restore CS1591
         [EnumMember(Value = "contact.export")]
         #pragma warning disable CS1591
         ContactExport,

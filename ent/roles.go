@@ -5113,6 +5113,116 @@ const (
 	RoleOf_SegmentAuthorCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for SegmentErasure.
+const (
+	TypeOf_SegmentErasure             = TypeEntity
+	TypeOf_SegmentErasures            = TypeOther
+	TypeOf_SegmentErasureEdges        = TypeOther
+	EntityOf_SegmentErasureEdges      = "SegmentErasure"
+	TypeOf_SegmentErasureMutation     = TypeOther
+	TypeOf_SegmentErasureClient       = TypeClient
+	TypeOf_SegmentErasureQuery        = TypeQuery
+	TypeOf_SegmentErasureSelect       = TypeQuery
+	TypeOf_SegmentErasureGroupBy      = TypeQuery
+	TypeOf_SegmentErasureCreate       = TypeCreate
+	TypeOf_SegmentErasureCreateBulk   = TypeCreate
+	TypeOf_SegmentErasureUpdate       = TypeUpdate
+	TypeOf_SegmentErasureUpdateOne    = TypeUpdate
+	TypeOf_SegmentErasureDelete       = TypeDelete
+	TypeOf_SegmentErasureDeleteOne    = TypeDelete
+	EntityOf_SegmentErasures          = "SegmentErasure"
+	EntityOf_SegmentErasure           = "SegmentErasure"
+	EntityOf_SegmentErasureMutation   = "SegmentErasure"
+	EntityOf_SegmentErasureClient     = "SegmentErasure"
+	EntityOf_SegmentErasureQuery      = "SegmentErasure"
+	EntityOf_SegmentErasureSelect     = "SegmentErasure"
+	EntityOf_SegmentErasureGroupBy    = "SegmentErasure"
+	EntityOf_SegmentErasureCreate     = "SegmentErasure"
+	EntityOf_SegmentErasureCreateBulk = "SegmentErasure"
+	EntityOf_SegmentErasureUpdate     = "SegmentErasure"
+	EntityOf_SegmentErasureUpdateOne  = "SegmentErasure"
+	EntityOf_SegmentErasureDelete     = "SegmentErasure"
+	EntityOf_SegmentErasureDeleteOne  = "SegmentErasure"
+)
+
+// The reads and the writes ent's methods for SegmentErasure start.
+const (
+	RoleOf_SegmentErasureClient_Create          = RoleStart
+	RoleOf_SegmentErasureClient_CreateBulk      = RoleStart
+	RoleOf_SegmentErasureClient_MapCreateBulk   = RoleStart
+	RoleOf_SegmentErasureClient_Update          = RoleStart
+	RoleOf_SegmentErasureClient_UpdateOne       = RoleStart
+	RoleOf_SegmentErasureClient_Delete          = RoleStart
+	RoleOf_SegmentErasureClient_Query           = RoleRead
+	RoleOf_SegmentErasureClient_UpdateOneID     = RoleStart
+	RoleOf_SegmentErasureClient_DeleteOne       = RoleStart
+	RoleOf_SegmentErasureClient_DeleteOneID     = RoleStart
+	RoleOf_SegmentErasureClient_Get             = RoleRead
+	RoleOf_SegmentErasureClient_GetX            = RoleRead
+	RoleOf_SegmentErasureClient_QueryWorkspace  = RoleRead
+	RoleOf_SegmentErasure_QueryWorkspace        = RoleRead
+	RoleOf_SegmentErasureQuery_QueryWorkspace   = RoleRead
+	RoleOf_SegmentErasureClient_QueryCandidates = RoleRead
+	RoleOf_SegmentErasure_QueryCandidates       = RoleRead
+	RoleOf_SegmentErasureQuery_QueryCandidates  = RoleRead
+	RoleOf_SegmentErasure_Update                = RoleStart
+)
+
+// The types ent generates for SegmentErasureCandidate.
+const (
+	TypeOf_SegmentErasureCandidate             = TypeEntity
+	TypeOf_SegmentErasureCandidates            = TypeOther
+	TypeOf_SegmentErasureCandidateEdges        = TypeOther
+	EntityOf_SegmentErasureCandidateEdges      = "SegmentErasureCandidate"
+	TypeOf_SegmentErasureCandidateMutation     = TypeOther
+	TypeOf_SegmentErasureCandidateClient       = TypeClient
+	TypeOf_SegmentErasureCandidateQuery        = TypeQuery
+	TypeOf_SegmentErasureCandidateSelect       = TypeQuery
+	TypeOf_SegmentErasureCandidateGroupBy      = TypeQuery
+	TypeOf_SegmentErasureCandidateCreate       = TypeCreate
+	TypeOf_SegmentErasureCandidateCreateBulk   = TypeCreate
+	TypeOf_SegmentErasureCandidateUpdate       = TypeUpdate
+	TypeOf_SegmentErasureCandidateUpdateOne    = TypeUpdate
+	TypeOf_SegmentErasureCandidateDelete       = TypeDelete
+	TypeOf_SegmentErasureCandidateDeleteOne    = TypeDelete
+	EntityOf_SegmentErasureCandidates          = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidate           = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateMutation   = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateClient     = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateQuery      = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateSelect     = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateGroupBy    = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateCreate     = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateCreateBulk = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateUpdate     = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateUpdateOne  = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateDelete     = "SegmentErasureCandidate"
+	EntityOf_SegmentErasureCandidateDeleteOne  = "SegmentErasureCandidate"
+)
+
+// The reads and the writes ent's methods for SegmentErasureCandidate start.
+const (
+	RoleOf_SegmentErasureCandidateClient_Create              = RoleStart
+	RoleOf_SegmentErasureCandidateClient_CreateBulk          = RoleStart
+	RoleOf_SegmentErasureCandidateClient_MapCreateBulk       = RoleStart
+	RoleOf_SegmentErasureCandidateClient_Update              = RoleStart
+	RoleOf_SegmentErasureCandidateClient_UpdateOne           = RoleStart
+	RoleOf_SegmentErasureCandidateClient_Delete              = RoleStart
+	RoleOf_SegmentErasureCandidateClient_Query               = RoleRead
+	RoleOf_SegmentErasureCandidateClient_UpdateOneID         = RoleStart
+	RoleOf_SegmentErasureCandidateClient_DeleteOne           = RoleStart
+	RoleOf_SegmentErasureCandidateClient_DeleteOneID         = RoleStart
+	RoleOf_SegmentErasureCandidateClient_Get                 = RoleRead
+	RoleOf_SegmentErasureCandidateClient_GetX                = RoleRead
+	RoleOf_SegmentErasureCandidateClient_QueryWorkspace      = RoleRead
+	RoleOf_SegmentErasureCandidate_QueryWorkspace            = RoleRead
+	RoleOf_SegmentErasureCandidateQuery_QueryWorkspace       = RoleRead
+	RoleOf_SegmentErasureCandidateClient_QuerySegmentErasure = RoleRead
+	RoleOf_SegmentErasureCandidate_QuerySegmentErasure       = RoleRead
+	RoleOf_SegmentErasureCandidateQuery_QuerySegmentErasure  = RoleRead
+	RoleOf_SegmentErasureCandidate_Update                    = RoleStart
+)
+
 // The types ent generates for SendCapLimiter.
 const (
 	TypeOf_SendCapLimiter             = TypeEntity
@@ -6753,6 +6863,12 @@ const (
 	RoleOf_WorkspaceClient_QuerySegmentAuthors                 = RoleRead
 	RoleOf_Workspace_QuerySegmentAuthors                       = RoleRead
 	RoleOf_WorkspaceQuery_QuerySegmentAuthors                  = RoleRead
+	RoleOf_WorkspaceClient_QuerySegmentErasures                = RoleRead
+	RoleOf_Workspace_QuerySegmentErasures                      = RoleRead
+	RoleOf_WorkspaceQuery_QuerySegmentErasures                 = RoleRead
+	RoleOf_WorkspaceClient_QuerySegmentErasureCandidates       = RoleRead
+	RoleOf_Workspace_QuerySegmentErasureCandidates             = RoleRead
+	RoleOf_WorkspaceQuery_QuerySegmentErasureCandidates        = RoleRead
 	RoleOf_WorkspaceClient_QueryEvents                         = RoleRead
 	RoleOf_Workspace_QueryEvents                               = RoleRead
 	RoleOf_WorkspaceQuery_QueryEvents                          = RoleRead

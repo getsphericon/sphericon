@@ -82,7 +82,8 @@ func (r *rowState) drop(at int, reason csvimport.Reason) {
 // reader of this table.
 type cellReader func(r *rowState, col csvimport.Column, at int, cell string)
 
-// cellReaders are the readers of the kinds of column; an ignored column reads nothing.
+// cellReaders are the readers of the kinds of column. In a preview an undecided column reads
+// nothing, as a skipped column does.
 var cellReaders = map[csvimport.Kind]cellReader{
 	csvimport.KindKey:         readKey,
 	csvimport.KindAttribute:   readAttribute,
@@ -90,6 +91,7 @@ var cellReaders = map[csvimport.Kind]cellReader{
 	// A new Custom field is read in the type the Member chose, before the run creates it too.
 	csvimport.KindNewCustomField: readCustomField,
 	csvimport.KindTags:           readTags,
+	csvimport.KindUndecided:      func(*rowState, csvimport.Column, int, string) {},
 	csvimport.KindIgnore:         func(*rowState, csvimport.Column, int, string) {},
 
 	csvimport.KindRefusal:            readRefusal,

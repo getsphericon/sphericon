@@ -67,13 +67,26 @@ type Module struct {
 func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bus, now: now} }
 
 // EmailLockKey serializes a recipient's delivery facts and lifts in their Workspace.
-// The key is the address in its Email case, so either form of it takes the same lock; a string
-// that is no address is keyed as it is.
 func EmailLockKey(s *ent.Scoped, address string) int64 {
-	if parsed, err := emailaddress.Parse(address); err == nil {
-		address = parsed.String()
+	return DestinationLockKey(s, channels.Email, address)
+}
+
+// DestinationLockKey orders suppression changes with reads that authorize a Contact Erasure.
+// The SMS number and its erased form use the same key.
+func DestinationLockKey(s *ent.Scoped, channel channels.Channel, destination string) int64 {
+	switch channel {
+	case channels.Email:
+		if parsed, err := emailaddress.Parse(destination); err == nil {
+			destination = parsed.String()
+		}
+	case channels.SMS:
+		if phone.IsE164(destination) {
+			destination = phone.Hash(destination)
+		}
+	case channels.Telegram:
+		// The Telegram user ID is already canonical.
 	}
-	return postgres.DestinationKey("suppression", s.WorkspaceID(), string(channels.Email), address)
+	return postgres.DestinationKey("suppression", s.WorkspaceID(), string(channel), destination)
 }
 
 // Entry is one Suppression to add. ContactID is the Contact the destination belongs
@@ -196,12 +209,19 @@ func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.
 	case channels.Telegram:
 		// A user id is checked by Add.
 	}
-	if err := m.Add(ctx, s, Entry{Channel: channel, Destination: destination, Reason: entsuppression.ReasonManual}); err != nil {
-		return nil, err
-	}
-	return s.Suppression().Query().
-		Where(entsuppression.ChannelEQ(channel), entsuppression.DestinationEQ(destination), entsuppression.LiftedAtIsNil()).
-		Only(ctx)
+	var row *ent.Suppression
+	err := m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, channel, destination)}, func(l *ent.DestinationLocked) error {
+		ts := l.Scope()
+		if err := m.Add(ctx, ts, Entry{Channel: channel, Destination: destination, Reason: entsuppression.ReasonManual}); err != nil {
+			return err
+		}
+		var err error
+		row, err = ts.Suppression().Query().
+			Where(entsuppression.ChannelEQ(channel), entsuppression.DestinationEQ(destination), entsuppression.LiftedAtIsNil()).
+			Only(ctx)
+		return err
+	})
+	return row, err
 }
 
 type ListFilter struct {
@@ -251,14 +271,9 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}
-	switch row.Channel {
-	case channels.Email:
-		return m.bus.WithinDestinationLockTx(ctx, s, []int64{EmailLockKey(s, row.Destination)}, func(l *ent.DestinationLocked) error {
-			return m.lift(ctx, l.Scope(), row)
-		})
-	case channels.SMS, channels.Telegram: // These lifts need no email destination lock.
-	}
-	return m.lift(ctx, s, row)
+	return m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *ent.DestinationLocked) error {
+		return m.lift(ctx, l.Scope(), row)
+	})
 }
 
 func (m *Module) lift(ctx context.Context, s *ent.Scoped, row *ent.Suppression) error {

@@ -77,6 +77,12 @@ type Mutation struct {
 	segment_authors                          map[int64]struct{}
 	removedsegment_authors                   map[int64]struct{}
 	clearedsegment_authors                   bool
+	segment_erasures                         map[int64]struct{}
+	removedsegment_erasures                  map[int64]struct{}
+	clearedsegment_erasures                  bool
+	segment_erasure_candidates               map[int64]struct{}
+	removedsegment_erasure_candidates        map[int64]struct{}
+	clearedsegment_erasure_candidates        bool
 	events                                   map[int64]struct{}
 	removedevents                            map[int64]struct{}
 	clearedevents                            bool
@@ -1730,6 +1736,114 @@ func (m *Mutation) ResetSegmentAuthors() {
 	m.segment_authors = nil
 	m.clearedsegment_authors = false
 	m.removedsegment_authors = nil
+}
+
+// AddSegmentErasureIDs adds the "segment_erasures" edge to the SegmentErasure entity by ids.
+func (m *Mutation) AddSegmentErasureIDs(ids ...int64) {
+	if m.segment_erasures == nil {
+		m.segment_erasures = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.segment_erasures[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSegmentErasures clears the "segment_erasures" edge to the SegmentErasure entity.
+func (m *Mutation) ClearSegmentErasures() {
+	m.clearedsegment_erasures = true
+}
+
+// SegmentErasuresCleared reports if the "segment_erasures" edge to the SegmentErasure entity was cleared.
+func (m *Mutation) SegmentErasuresCleared() bool {
+	return m.clearedsegment_erasures
+}
+
+// RemoveSegmentErasureIDs removes the "segment_erasures" edge to the SegmentErasure entity by IDs.
+func (m *Mutation) RemoveSegmentErasureIDs(ids ...int64) {
+	if m.removedsegment_erasures == nil {
+		m.removedsegment_erasures = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.segment_erasures, ids[i])
+		m.removedsegment_erasures[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSegmentErasures returns the removed IDs of the "segment_erasures" edge to the SegmentErasure entity.
+func (m *Mutation) RemovedSegmentErasuresIDs() (ids []int64) {
+	for id := range m.removedsegment_erasures {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SegmentErasuresIDs returns the "segment_erasures" edge IDs in the mutation.
+func (m *Mutation) SegmentErasuresIDs() (ids []int64) {
+	for id := range m.segment_erasures {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSegmentErasures resets all changes to the "segment_erasures" edge.
+func (m *Mutation) ResetSegmentErasures() {
+	m.segment_erasures = nil
+	m.clearedsegment_erasures = false
+	m.removedsegment_erasures = nil
+}
+
+// AddSegmentErasureCandidateIDs adds the "segment_erasure_candidates" edge to the SegmentErasureCandidate entity by ids.
+func (m *Mutation) AddSegmentErasureCandidateIDs(ids ...int64) {
+	if m.segment_erasure_candidates == nil {
+		m.segment_erasure_candidates = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.segment_erasure_candidates[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSegmentErasureCandidates clears the "segment_erasure_candidates" edge to the SegmentErasureCandidate entity.
+func (m *Mutation) ClearSegmentErasureCandidates() {
+	m.clearedsegment_erasure_candidates = true
+}
+
+// SegmentErasureCandidatesCleared reports if the "segment_erasure_candidates" edge to the SegmentErasureCandidate entity was cleared.
+func (m *Mutation) SegmentErasureCandidatesCleared() bool {
+	return m.clearedsegment_erasure_candidates
+}
+
+// RemoveSegmentErasureCandidateIDs removes the "segment_erasure_candidates" edge to the SegmentErasureCandidate entity by IDs.
+func (m *Mutation) RemoveSegmentErasureCandidateIDs(ids ...int64) {
+	if m.removedsegment_erasure_candidates == nil {
+		m.removedsegment_erasure_candidates = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.segment_erasure_candidates, ids[i])
+		m.removedsegment_erasure_candidates[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSegmentErasureCandidates returns the removed IDs of the "segment_erasure_candidates" edge to the SegmentErasureCandidate entity.
+func (m *Mutation) RemovedSegmentErasureCandidatesIDs() (ids []int64) {
+	for id := range m.removedsegment_erasure_candidates {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SegmentErasureCandidatesIDs returns the "segment_erasure_candidates" edge IDs in the mutation.
+func (m *Mutation) SegmentErasureCandidatesIDs() (ids []int64) {
+	for id := range m.segment_erasure_candidates {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSegmentErasureCandidates resets all changes to the "segment_erasure_candidates" edge.
+func (m *Mutation) ResetSegmentErasureCandidates() {
+	m.segment_erasure_candidates = nil
+	m.clearedsegment_erasure_candidates = false
+	m.removedsegment_erasure_candidates = nil
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by ids.
@@ -6565,7 +6679,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 80)
+	edges := make([]string, 0, 82)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -6583,6 +6697,12 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.segment_authors != nil {
 		edges = append(edges, EdgeSegmentAuthors)
+	}
+	if m.segment_erasures != nil {
+		edges = append(edges, EdgeSegmentErasures)
+	}
+	if m.segment_erasure_candidates != nil {
+		edges = append(edges, EdgeSegmentErasureCandidates)
 	}
 	if m.events != nil {
 		edges = append(edges, EdgeEvents)
@@ -6846,6 +6966,18 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeSegmentAuthors:
 		ids := make([]ent.Value, 0, len(m.segment_authors))
 		for id := range m.segment_authors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeSegmentErasures:
+		ids := make([]ent.Value, 0, len(m.segment_erasures))
+		for id := range m.segment_erasures {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeSegmentErasureCandidates:
+		ids := make([]ent.Value, 0, len(m.segment_erasure_candidates))
+		for id := range m.segment_erasure_candidates {
 			ids = append(ids, id)
 		}
 		return ids
@@ -7297,7 +7429,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 80)
+	edges := make([]string, 0, 82)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7315,6 +7447,12 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedsegment_authors != nil {
 		edges = append(edges, EdgeSegmentAuthors)
+	}
+	if m.removedsegment_erasures != nil {
+		edges = append(edges, EdgeSegmentErasures)
+	}
+	if m.removedsegment_erasure_candidates != nil {
+		edges = append(edges, EdgeSegmentErasureCandidates)
 	}
 	if m.removedevents != nil {
 		edges = append(edges, EdgeEvents)
@@ -7575,6 +7713,18 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeSegmentAuthors:
 		ids := make([]ent.Value, 0, len(m.removedsegment_authors))
 		for id := range m.removedsegment_authors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeSegmentErasures:
+		ids := make([]ent.Value, 0, len(m.removedsegment_erasures))
+		for id := range m.removedsegment_erasures {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeSegmentErasureCandidates:
+		ids := make([]ent.Value, 0, len(m.removedsegment_erasure_candidates))
+		for id := range m.removedsegment_erasure_candidates {
 			ids = append(ids, id)
 		}
 		return ids
@@ -8022,7 +8172,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 80)
+	edges := make([]string, 0, 82)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8040,6 +8190,12 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedsegment_authors {
 		edges = append(edges, EdgeSegmentAuthors)
+	}
+	if m.clearedsegment_erasures {
+		edges = append(edges, EdgeSegmentErasures)
+	}
+	if m.clearedsegment_erasure_candidates {
+		edges = append(edges, EdgeSegmentErasureCandidates)
 	}
 	if m.clearedevents {
 		edges = append(edges, EdgeEvents)
@@ -8282,6 +8438,10 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsegments
 	case EdgeSegmentAuthors:
 		return m.clearedsegment_authors
+	case EdgeSegmentErasures:
+		return m.clearedsegment_erasures
+	case EdgeSegmentErasureCandidates:
+		return m.clearedsegment_erasure_candidates
 	case EdgeEvents:
 		return m.clearedevents
 	case EdgeTrackingAttempts:
@@ -8466,6 +8626,12 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeSegmentAuthors:
 		m.ResetSegmentAuthors()
+		return nil
+	case EdgeSegmentErasures:
+		m.ResetSegmentErasures()
+		return nil
+	case EdgeSegmentErasureCandidates:
+		m.ResetSegmentErasureCandidates()
 		return nil
 	case EdgeEvents:
 		m.ResetEvents()

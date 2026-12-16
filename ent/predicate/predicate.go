@@ -252,6 +252,12 @@ type Segment func(*sql.Selector)
 // SegmentAuthor is the predicate function for segmentauthor builders.
 type SegmentAuthor func(*sql.Selector)
 
+// SegmentErasure is the predicate function for segmenterasure builders.
+type SegmentErasure func(*sql.Selector)
+
+// SegmentErasureCandidate is the predicate function for segmenterasurecandidate builders.
+type SegmentErasureCandidate func(*sql.Selector)
+
 // SendCapLimiter is the predicate function for sendcaplimiter builders.
 type SendCapLimiter func(*sql.Selector)
 

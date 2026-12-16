@@ -913,3 +913,28 @@
   workspace_id: 903800
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Initech's two tagged Contacts exercise confirmed Segment Erasure (ADR 0283).
+- id: 60012 # fixture: SegmentErasureInitech
+  revision: 1
+  name: Tagged Contacts
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"initech-shared","operator":"has"}]}'
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+- id: 60013 # fixture: SegmentErasureEmptyInitech
+  revision: 1
+  name: Contacts at an unused address
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@empty.example.com"}}]}'
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+- id: 60014 # fixture: SegmentErasureUnblockedInitech
+  revision: 1
+  name: Ben while not suppressed
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"ben@initech.test"}},{"kind":"channelState","channel":"email","operator":"isNot","states":["suppressed"]}]}'
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
