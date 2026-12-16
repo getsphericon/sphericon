@@ -39,6 +39,7 @@ type Mutation struct {
 	http_status              *int32
 	addhttp_status           *int32
 	http_body                *map[string]interface{}
+	effect                   **automationstep.RecordedEffect
 	http_dropped             *automationstep.BodyDropped
 	clearedFields            map[string]struct{}
 	workspace                *int64
@@ -682,6 +683,38 @@ func (m *Mutation) ResetHTTPBody() {
 	delete(m.clearedFields, FieldHTTPBody)
 }
 
+// SetEffect sets the "effect" field.
+func (m *Mutation) SetEffect(ae *automationstep.RecordedEffect) {
+	m.effect = &ae
+}
+
+// Effect returns the value of the "effect" field in the mutation.
+func (m *Mutation) Effect() (r *automationstep.RecordedEffect, exists bool) {
+	v := m.effect
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEffect clears the value of the "effect" field.
+func (m *Mutation) ClearEffect() {
+	m.effect = nil
+	m.clearedFields[FieldEffect] = struct{}{}
+}
+
+// EffectCleared returns if the "effect" field was cleared in this mutation.
+func (m *Mutation) EffectCleared() bool {
+	_, ok := m.clearedFields[FieldEffect]
+	return ok
+}
+
+// ResetEffect resets all changes to the "effect" field.
+func (m *Mutation) ResetEffect() {
+	m.effect = nil
+	delete(m.clearedFields, FieldEffect)
+}
+
 // SetHTTPDropped sets the "http_dropped" field.
 func (m *Mutation) SetHTTPDropped(ad automationstep.BodyDropped) {
 	m.http_dropped = &ad
@@ -802,7 +835,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -863,6 +896,9 @@ func (m *Mutation) Fields() []string {
 	if m.http_body != nil {
 		fields = append(fields, FieldHTTPBody)
 	}
+	if m.effect != nil {
+		fields = append(fields, FieldEffect)
+	}
 	if m.http_dropped != nil {
 		fields = append(fields, FieldHTTPDropped)
 	}
@@ -914,6 +950,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.HTTPStatus()
 	case FieldHTTPBody:
 		return m.HTTPBody()
+	case FieldEffect:
+		return m.Effect()
 	case FieldHTTPDropped:
 		return m.HTTPDropped()
 	}
@@ -1072,6 +1110,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetHTTPBody(v)
 		return nil
+	case FieldEffect:
+		v, ok := value.(*automationstep.RecordedEffect)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEffect(v)
+		return nil
 	case FieldHTTPDropped:
 		v, ok := value.(automationstep.BodyDropped)
 		if !ok {
@@ -1178,6 +1223,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldHTTPBody) {
 		fields = append(fields, FieldHTTPBody)
 	}
+	if m.FieldCleared(FieldEffect) {
+		fields = append(fields, FieldEffect)
+	}
 	if m.FieldCleared(FieldHTTPDropped) {
 		fields = append(fields, FieldHTTPDropped)
 	}
@@ -1236,6 +1284,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldHTTPBody:
 		m.ClearHTTPBody()
+		return nil
+	case FieldEffect:
+		m.ClearEffect()
 		return nil
 	case FieldHTTPDropped:
 		m.ClearHTTPDropped()
@@ -1307,6 +1358,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldHTTPBody:
 		m.ResetHTTPBody()
+		return nil
+	case FieldEffect:
+		m.ResetEffect()
 		return nil
 	case FieldHTTPDropped:
 		m.ResetHTTPDropped()

@@ -1386,6 +1386,29 @@ func HasStepRecordsWith(preds ...predicate.AutomationStepRecord) predicate.Autom
 	})
 }
 
+// HasOutboundMessages applies the HasEdge predicate on the "outbound_messages" edge.
+func HasOutboundMessages() predicate.AutomationRun {
+	return predicate.AutomationRun(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, OutboundMessagesTable, OutboundMessagesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOutboundMessagesWith applies the HasEdge predicate on the "outbound_messages" edge with a given conditions (other predicates).
+func HasOutboundMessagesWith(preds ...predicate.OutboundMessage) predicate.AutomationRun {
+	return predicate.AutomationRun(func(s *sql.Selector) {
+		step := newOutboundMessagesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.AutomationRun) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.AndPredicates(predicates...))

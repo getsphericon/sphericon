@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from .....models.enrollment_resource import EnrollmentResource
     from .....models.problem_details import ProblemDetails
+    from .timeline.timeline_request_builder import TimelineRequestBuilder
 
 class WithEnrollmentItemRequestBuilder(BaseRequestBuilder):
     """
@@ -70,6 +71,15 @@ class WithEnrollmentItemRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return WithEnrollmentItemRequestBuilder(self.request_adapter, raw_url)
+    
+    @property
+    def timeline(self) -> TimelineRequestBuilder:
+        """
+        The timeline property
+        """
+        from .timeline.timeline_request_builder import TimelineRequestBuilder
+
+        return TimelineRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class WithEnrollmentItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):

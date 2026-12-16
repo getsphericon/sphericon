@@ -20,6 +20,7 @@ export function AutomationStateBadge({
   automation,
   withDraftDetails = false,
 }: {
+  // contractcopy-ignore-next-line -- these are resource property names, not Path preview version values.
   automation: Pick<SiteAutomationResource, 'activityState' | 'live' | 'draft'>
   withDraftDetails?: boolean
 }) {

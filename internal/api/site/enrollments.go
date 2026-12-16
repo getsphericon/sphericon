@@ -35,3 +35,11 @@ func (h *Handlers) SiteSkippedEntriesList(ctx context.Context, params siteapi.Si
 	}
 	return mapper.SkippedEntriesListPage(page), nil
 }
+
+func (h *Handlers) SiteAutomationPathPreviewsPreview(ctx context.Context, req *siteapi.PathPreviewInput, params siteapi.SiteAutomationPathPreviewsPreviewParams) (*siteapi.PathPreviewResult, error) {
+	result, err := h.Automations.PathPreview(ctx, workspaceScope(ctx), resources.EntityKey(params.ID), resources.PreviewAutomation(req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.PathPreviewToResource(result)), nil
+}

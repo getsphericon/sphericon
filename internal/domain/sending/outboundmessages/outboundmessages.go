@@ -428,6 +428,7 @@ func (m *Module) channel(ch channels.Channel) (channel, error) {
 // content, whose Channel is the send's (a marketing surface passes its own copy, Transactional
 // the live Template's current content — see ADR 0003, 0005); the module never looks it up.
 type Request struct {
+	inertPreview bool
 	// Key is unique per logical send: a retry of the same send repeats it. Required.
 	Key string
 
@@ -475,7 +476,7 @@ type Request struct {
 	// message keeps once decided (ADR 0178); the zero value for a send that has not waited.
 	Waited Waited
 
-	// window is what the Sending window said of the send at this attempt, which its message keeps
+	// checkSendingWindow is what the Sending window said of the send at this attempt, which its message keeps
 	// (how many zones judged it, windowZones). Only Send sets it, once it has read the window.
 	window sendingwindow.Judgement
 }
@@ -619,9 +620,17 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 		return m.skipUnclaimed(ctx, s, req, dest, g, existing, skip)
 	}
 
-	// The Sending window, after Send-eligibility and before the Frequency cap (ADR 0134, ADR 0178).
-	if stop, err := m.window(ctx, s, &req, dest, g, existing, eligible); stop != nil {
-		return *stop, err
+	// The Sending window follows Send-eligibility and precedes the Frequency cap.
+	window, stop, err := m.checkSendingWindow(ctx, s, req, eligible, m.now())
+	if err != nil {
+		return Result{}, err
+	}
+	req.window = window
+	if stop != nil {
+		if stop.Outcome == Skipped {
+			return m.skipUnclaimed(ctx, s, req, dest, g, existing, stop.SkippedReason)
+		}
+		return *stop, nil
 	}
 
 	// The Frequency cap sits here, before the claim (ADR 0178): under the lock of each Destination a
@@ -797,27 +806,24 @@ func renderedSubject(rendered any) string {
 // recorded as one decided before the claim. A STOP or anything else that came while it waited is
 // read again from the top when it opens, and the Frequency cap only then. The Result is nil when the
 // send goes on, and the zero one with an error.
-func (m *Module) window(ctx context.Context, s *ent.Scoped, req *Request, dest string, g gateResult, existing *ent.OutboundMessage, eligible []target) (*Result, error) {
-	judged, err := m.judgeWindow(ctx, s, *req, eligible)
-	if err != nil {
-		return &Result{}, err
+func (m *Module) checkSendingWindow(ctx context.Context, s *ent.Scoped, req Request, eligible []target, at time.Time) (sendingwindow.Judgement, *Result, error) {
+	judged, err := m.judgeWindow(ctx, s, req, eligible, at)
+	switch {
+	case err != nil:
+		return judged, nil, err
+	case judged.NoLocalTime:
+		return judged, &Result{Outcome: Skipped, SkippedReason: skipreason.NoLocalTime}, nil
+	case !judged.Open:
+		return judged, &Result{Outcome: Deferral, Cause: deferralcause.SendingWindow, Until: judged.Opens}, nil
 	}
-	req.window = judged
-	if judged.NoLocalTime {
-		res, err := m.skipUnclaimed(ctx, s, *req, dest, g, existing, skipreason.NoLocalTime)
-		return &res, err
-	}
-	if !judged.Open {
-		return &Result{Outcome: Deferral, Cause: deferralcause.SendingWindow, Until: judged.Opens}, nil
-	}
-	return nil, nil
+	return judged, nil, nil
 }
 
 // judgeWindow reads the Sending window for req at now (ADR 0134): a message that may wait
 // (kindPolicy.waits) is judged by the window of its Channel that holds its number, the one target a
 // text has, and by the Contact's time zone; a Channel no window holds is open. Any other message is
 // open whatever the hour.
-func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, targets []target) (sendingwindow.Judgement, error) {
+func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, targets []target, at time.Time) (sendingwindow.Judgement, error) {
 	policy := req.policy()
 	if !policy.waits {
 		return sendingwindow.Judgement{Open: true}, nil
@@ -830,7 +836,7 @@ func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, ta
 	if req.Contact != nil {
 		zone = req.Contact.TimeZone
 	}
-	return rule.Judge(targets[0].dest, zone, m.now())
+	return rule.Judge(targets[0].dest, zone, at)
 }
 
 // recipients is the targets of req that Send-eligibility allows, read only: those its Channel

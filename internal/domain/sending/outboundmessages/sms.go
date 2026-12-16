@@ -197,7 +197,7 @@ func (m *Module) smsAtHandOver(ctx context.Context, s *ent.Scoped, req Request, 
 	if !route.sms.DeliveryDeadline {
 		return nil, nil
 	}
-	judged, err := m.judgeWindow(ctx, s, req, eligible)
+	judged, err := m.judgeWindow(ctx, s, req, eligible, m.now())
 	switch {
 	case err != nil:
 		return nil, err

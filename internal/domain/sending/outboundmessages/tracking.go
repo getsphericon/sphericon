@@ -39,17 +39,24 @@ func (m *Module) decideTracking(ctx context.Context, s *ent.Scoped, req Request,
 			return false, ErrInProgress // the claim was taken over while we worked
 		}
 	}
+	return m.trackingAllowed(ctx, s, req, tracked, targets)
+}
+
+// trackingAllowed reads the effective consent of each Destination without changing any rows.
+func (m *Module) trackingAllowed(ctx context.Context, s *ent.Scoped, req Request, tracked bool, targets []target) (bool, error) {
+	if !tracked {
+		return false, nil
+	}
 	for _, t := range targets {
-		if !tracked {
-			break
-		}
 		consent, err := m.consents.Of(ctx, s, req.Channel(), t.dest)
 		if err != nil {
 			return false, err
 		}
-		tracked = consent.Effective == engagementtracking.Track
+		if consent.Effective != engagementtracking.Track {
+			return false, nil
+		}
 	}
-	return tracked, nil
+	return true, nil
 }
 
 // recordTracking records on the claimed message msg what its first render decided, with the moment

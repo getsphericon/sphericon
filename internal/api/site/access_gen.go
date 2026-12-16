@@ -49,6 +49,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAuthSigninStartOperation:                        {},
 	siteapi.SiteAuthUndoEmailChangeOperation:                    {},
 	siteapi.SiteAuthVerifyEmailOperation:                        {},
+	siteapi.SiteAutomationPathPreviewsPreviewOperation:          {workspace: true},
 	siteapi.SiteAutomationReportsGetOperation:                   {workspace: true},
 	siteapi.SiteAutomationsArchiveOperation:                     {workspace: true},
 	siteapi.SiteAutomationsCreateOperation:                      {workspace: true},

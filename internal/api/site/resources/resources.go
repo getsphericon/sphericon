@@ -1080,7 +1080,35 @@ type Converter interface {
 	// goverter:map Occurrence | enrollmentOccurrence
 	// goverter:map . Awaited | enrollmentAwaited
 	// goverter:map . HTTP | enrollmentHTTP
+	// goverter:map . Timeline | enrollmentTimeline
 	EnrollmentToResource(source *ent.AutomationRun) siteapi.EnrollmentResource
+	// goverter:map StepID StepId
+	// goverter:map PathID PathId
+	// goverter:map HTTPStatus HttpStatus | timelineHTTPStatus
+	// goverter:map BranchOutcomes | timelineBranchOutcomes
+	// goverter:map TargetAutomationID TargetAutomationId
+	// goverter:map RecipientIDs RecipientIds
+	// goverter:map FieldValue | keptBody
+	TimelineStepToResource(source automations.TimelineStep) siteapi.EnrollmentTimelineStep
+	// goverter:useEmptyOnNil:slice
+	TimelineStepsToResources(source []automations.TimelineStep) []siteapi.EnrollmentTimelineStep
+	PathPreviewToResource(source automations.PathPreviewResult) siteapi.PathPreviewResult
+	// goverter:useEmptyOnNil:slice
+	PreviewStepsToResources(source []automations.PathPreviewStep) []siteapi.PathPreviewStep
+	// goverter:map StepID StepId
+	// goverter:map PathID PathId
+	// goverter:map HTTPHost HttpHost
+	// goverter:map TargetAutomationID TargetAutomationId
+	// goverter:map RecipientIDs RecipientIds
+	// goverter:map FieldValue | keptBody
+	// goverter:map BranchOutcomes | previewBranchOutcomes
+	// goverter:map Send | previewSend
+	PreviewStepToResource(source automations.PathPreviewStep) siteapi.PathPreviewStep
+	// goverter:map ImageURL ImageUrl
+	PreviewSendToResource(source outboundmessages.PreviewSend) siteapi.PathPreviewSend
+	// goverter:enum:transform value
+	PreviewVerdictToResource(source outboundmessages.PreviewVerdict) siteapi.PreviewSendVerdict
+	PreviewMessageButtonToResource(source messaging.TelegramButton) siteapi.PreviewMessageButton
 	// goverter:map Properties | awaitedProperties
 	KeptEventToResource(source automations.KeptEvent) siteapi.KeptEvent
 	// goverter:useEmptyOnNil:slice
@@ -3222,4 +3250,30 @@ func preferenceReason(v *string) siteapi.OptSitePreferenceWideningReason {
 
 func optPreferenceName(v *string) siteapi.OptString {
 	return convert.OptVia[siteapi.OptString](v, func(s string) string { return s })
+}
+
+func enrollmentTimeline(c Converter, r ent.AutomationRun) []siteapi.EnrollmentTimelineStep {
+	return c.TimelineStepsToResources(automations.Timeline(&r))
+}
+
+func timelineBranchOutcomes(m map[string]string) siteapi.OptEnrollmentTimelineStepBranchOutcomes {
+	if m == nil {
+		return siteapi.OptEnrollmentTimelineStepBranchOutcomes{}
+	}
+	return siteapi.NewOptEnrollmentTimelineStepBranchOutcomes(siteapi.EnrollmentTimelineStepBranchOutcomes(m))
+}
+
+func previewBranchOutcomes(m map[string]string) siteapi.OptPathPreviewStepBranchOutcomes {
+	if m == nil {
+		return siteapi.OptPathPreviewStepBranchOutcomes{}
+	}
+	return siteapi.NewOptPathPreviewStepBranchOutcomes(siteapi.PathPreviewStepBranchOutcomes(m))
+}
+
+func previewSend(c Converter, in *outboundmessages.PreviewSend) siteapi.OptPathPreviewSend {
+	return convert.OptVia[siteapi.OptPathPreviewSend](in, c.PreviewSendToResource)
+}
+
+func timelineHTTPStatus(v *int32) siteapi.OptInt32 {
+	return siteapi.NewOptInt32FromPtr(v)
 }

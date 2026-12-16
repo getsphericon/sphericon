@@ -302,6 +302,12 @@ type Handler interface {
 	//
 	// POST /auth/verify-email
 	SiteAuthVerifyEmail(ctx context.Context, req *SiteVerifyEmailInput, params SiteAuthVerifyEmailParams) (*SiteVerifyEmailResultHeaders, error)
+	// SiteAutomationPathPreviewsPreview implements SiteAutomationPathPreviews_preview operation.
+	//
+	// Preview one Contact's path through a draft or live Automation without running it.
+	//
+	// POST /workspaces/{workspaceId}/automations/{id}/path-preview
+	SiteAutomationPathPreviewsPreview(ctx context.Context, req *PathPreviewInput, params SiteAutomationPathPreviewsPreviewParams) (*PathPreviewResult, error)
 	// SiteAutomationReportsGet implements SiteAutomationReports_get operation.
 	//
 	// The opens and clicks of an automation's messages, with a count per clicked link, and its results

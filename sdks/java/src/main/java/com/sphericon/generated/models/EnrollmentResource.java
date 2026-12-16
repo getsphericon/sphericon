@@ -117,6 +117,14 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("deferredSince");
     }
     /**
+     * Gets the endedAt property value. When the Enrollment completed, failed, exited or reached its goal.
+     * @return a {@link OffsetDateTime}
+     */
+    @jakarta.annotation.Nullable
+    public OffsetDateTime getEndedAt() {
+        return this.backingStore.get("endedAt");
+    }
+    /**
      * Gets the failure property value. Present on a failed Enrollment whose failure an HTTP step recorded
      * @return a {@link EnrollmentFailure}
      */
@@ -130,7 +138,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(16);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(18);
         deserializerMap.put("automationId", (n) -> { this.setAutomationId(n.getStringValue()); });
         deserializerMap.put("awaited", (n) -> { this.setAwaited(n.getCollectionOfObjectValues(KeptEvent::createFromDiscriminatorValue)); });
         deserializerMap.put("contactId", (n) -> { this.setContactId(n.getStringValue()); });
@@ -138,6 +146,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("currentStepId", (n) -> { this.setCurrentStepId(n.getUUIDValue()); });
         deserializerMap.put("deferralCause", (n) -> { this.setDeferralCause(n.getEnumValue(DeferralCause::forValue)); });
         deserializerMap.put("deferredSince", (n) -> { this.setDeferredSince(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("endedAt", (n) -> { this.setEndedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("failure", (n) -> { this.setFailure(n.getObjectValue(EnrollmentFailure::createFromDiscriminatorValue)); });
         deserializerMap.put("http", (n) -> { this.setHttp(n.getCollectionOfObjectValues(KeptResponse::createFromDiscriminatorValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
@@ -146,6 +155,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("ordinal", (n) -> { this.setOrdinal(n.getIntegerValue()); });
         deserializerMap.put("progressState", (n) -> { this.setProgressState(n.getEnumValue(EnrollmentProgressState::forValue)); });
         deserializerMap.put("resumeAt", (n) -> { this.setResumeAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("timeline", (n) -> { this.setTimeline(n.getCollectionOfObjectValues(EnrollmentTimelineStep::createFromDiscriminatorValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
@@ -206,6 +216,14 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("resumeAt");
     }
     /**
+     * Gets the timeline property value. The Steps the Enrollment reached, in order.
+     * @return a {@link java.util.List<EnrollmentTimelineStep>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<EnrollmentTimelineStep> getTimeline() {
+        return this.backingStore.get("timeline");
+    }
+    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return a {@link OffsetDateTime}
      */
@@ -226,6 +244,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeUUIDValue("currentStepId", this.getCurrentStepId());
         writer.writeEnumValue("deferralCause", this.getDeferralCause());
         writer.writeOffsetDateTimeValue("deferredSince", this.getDeferredSince());
+        writer.writeOffsetDateTimeValue("endedAt", this.getEndedAt());
         writer.writeObjectValue("failure", this.getFailure());
         writer.writeCollectionOfObjectValues("http", this.getHttp());
         writer.writeStringValue("id", this.getId());
@@ -234,6 +253,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeIntegerValue("ordinal", this.getOrdinal());
         writer.writeEnumValue("progressState", this.getProgressState());
         writer.writeOffsetDateTimeValue("resumeAt", this.getResumeAt());
+        writer.writeCollectionOfObjectValues("timeline", this.getTimeline());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -302,6 +322,13 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore.set("deferredSince", value);
     }
     /**
+     * Sets the endedAt property value. When the Enrollment completed, failed, exited or reached its goal.
+     * @param value Value to set for the endedAt property.
+     */
+    public void setEndedAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
+        this.backingStore.set("endedAt", value);
+    }
+    /**
      * Sets the failure property value. Present on a failed Enrollment whose failure an HTTP step recorded
      * @param value Value to set for the failure property.
      */
@@ -356,6 +383,13 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setResumeAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("resumeAt", value);
+    }
+    /**
+     * Sets the timeline property value. The Steps the Enrollment reached, in order.
+     * @param value Value to set for the timeline property.
+     */
+    public void setTimeline(@jakarta.annotation.Nullable final java.util.List<EnrollmentTimelineStep> value) {
+        this.backingStore.set("timeline", value);
     }
     /**
      * Sets the updatedAt property value. Last update timestamp

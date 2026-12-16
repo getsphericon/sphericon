@@ -59,6 +59,7 @@ import {
 } from './flowEdits.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { useNodeErrors } from './nodeErrors.ts'
+import { PathPreview } from './PathPreview.tsx'
 import { atDraftRows, refusalFields, refusalMessage, refusedNodes } from './refusedNodes.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
@@ -389,6 +390,7 @@ export function AutomationBuilder({
               publicName={automation.publicName}
               disabled={held || publishReview.reading}
             />
+            <PathPreview workspaceId={workspaceId} automation={saved} />
             <ReportLink
               target={{
                 to: automationsReportRoute.to,

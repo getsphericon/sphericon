@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -26,17 +27,18 @@ import (
 // AutomationRunQuery is the builder for querying AutomationRun entities.
 type AutomationRunQuery struct {
 	config
-	ctx             *QueryContext
-	order           []automationrun.OrderOption
-	inters          []Interceptor
-	predicates      []predicate.AutomationRun
-	withWorkspace   *WorkspaceQuery
-	withAutomation  *AutomationQuery
-	withVersion     *AutomationVersionQuery
-	withContact     *ContactQuery
-	withFiring      *RuleFiringQuery
-	withStepRecords *AutomationStepRecordQuery
-	modifiers       []func(*sql.Selector)
+	ctx                  *QueryContext
+	order                []automationrun.OrderOption
+	inters               []Interceptor
+	predicates           []predicate.AutomationRun
+	withWorkspace        *WorkspaceQuery
+	withAutomation       *AutomationQuery
+	withVersion          *AutomationVersionQuery
+	withContact          *ContactQuery
+	withFiring           *RuleFiringQuery
+	withStepRecords      *AutomationStepRecordQuery
+	withOutboundMessages *OutboundMessageQuery
+	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -198,6 +200,28 @@ func (_q *AutomationRunQuery) QueryStepRecords() *AutomationStepRecordQuery {
 			sqlgraph.From(automationrun.Table, automationrun.FieldID, selector),
 			sqlgraph.To(automationsteprecord.Table, automationsteprecord.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, true, automationrun.StepRecordsTable, automationrun.StepRecordsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOutboundMessages chains the current query on the "outbound_messages" edge.
+func (_q *AutomationRunQuery) QueryOutboundMessages() *OutboundMessageQuery {
+	query := (&OutboundMessageClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automationrun.Table, automationrun.FieldID, selector),
+			sqlgraph.To(outboundmessage.Table, outboundmessage.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, automationrun.OutboundMessagesTable, automationrun.OutboundMessagesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -392,17 +416,18 @@ func (_q *AutomationRunQuery) Clone() *AutomationRunQuery {
 		return nil
 	}
 	return &AutomationRunQuery{
-		config:          _q.config,
-		ctx:             _q.ctx.Clone(),
-		order:           append([]automationrun.OrderOption{}, _q.order...),
-		inters:          append([]Interceptor{}, _q.inters...),
-		predicates:      append([]predicate.AutomationRun{}, _q.predicates...),
-		withWorkspace:   _q.withWorkspace.Clone(),
-		withAutomation:  _q.withAutomation.Clone(),
-		withVersion:     _q.withVersion.Clone(),
-		withContact:     _q.withContact.Clone(),
-		withFiring:      _q.withFiring.Clone(),
-		withStepRecords: _q.withStepRecords.Clone(),
+		config:               _q.config,
+		ctx:                  _q.ctx.Clone(),
+		order:                append([]automationrun.OrderOption{}, _q.order...),
+		inters:               append([]Interceptor{}, _q.inters...),
+		predicates:           append([]predicate.AutomationRun{}, _q.predicates...),
+		withWorkspace:        _q.withWorkspace.Clone(),
+		withAutomation:       _q.withAutomation.Clone(),
+		withVersion:          _q.withVersion.Clone(),
+		withContact:          _q.withContact.Clone(),
+		withFiring:           _q.withFiring.Clone(),
+		withStepRecords:      _q.withStepRecords.Clone(),
+		withOutboundMessages: _q.withOutboundMessages.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -473,6 +498,17 @@ func (_q *AutomationRunQuery) WithStepRecords(opts ...func(*AutomationStepRecord
 		opt(query)
 	}
 	_q.withStepRecords = query
+	return _q
+}
+
+// WithOutboundMessages tells the query-builder to eager-load the nodes that are connected to
+// the "outbound_messages" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AutomationRunQuery) WithOutboundMessages(opts ...func(*OutboundMessageQuery)) *AutomationRunQuery {
+	query := (&OutboundMessageClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOutboundMessages = query
 	return _q
 }
 
@@ -554,13 +590,14 @@ func (_q *AutomationRunQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([
 	var (
 		nodes       = []*AutomationRun{}
 		_spec       = _q.querySpec()
-		loadedTypes = [6]bool{
+		loadedTypes = [7]bool{
 			_q.withWorkspace != nil,
 			_q.withAutomation != nil,
 			_q.withVersion != nil,
 			_q.withContact != nil,
 			_q.withFiring != nil,
 			_q.withStepRecords != nil,
+			_q.withOutboundMessages != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -618,6 +655,15 @@ func (_q *AutomationRunQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([
 		if err := _q.loadStepRecords(ctx, query, nodes,
 			func(n *AutomationRun) { n.Edges.StepRecords = []*AutomationStepRecord{} },
 			func(n *AutomationRun, e *AutomationStepRecord) { n.Edges.StepRecords = append(n.Edges.StepRecords, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOutboundMessages; query != nil {
+		if err := _q.loadOutboundMessages(ctx, query, nodes,
+			func(n *AutomationRun) { n.Edges.OutboundMessages = []*OutboundMessage{} },
+			func(n *AutomationRun, e *OutboundMessage) {
+				n.Edges.OutboundMessages = append(n.Edges.OutboundMessages, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -797,6 +843,39 @@ func (_q *AutomationRunQuery) loadStepRecords(ctx context.Context, query *Automa
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "run_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AutomationRunQuery) loadOutboundMessages(ctx context.Context, query *OutboundMessageQuery, nodes []*AutomationRun, init func(*AutomationRun), assign func(*AutomationRun, *OutboundMessage)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*AutomationRun)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(outboundmessage.FieldAutomationRunID)
+	}
+	query.Where(predicate.OutboundMessage(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(automationrun.OutboundMessagesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AutomationRunID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "automation_run_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "automation_run_id" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}

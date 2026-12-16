@@ -5,6 +5,7 @@ require_relative "../../models/models"
 require_relative "./archive/archive_request_builder"
 require_relative "./deactivate/deactivate_request_builder"
 require_relative "./enrollments/enrollments_request_builder"
+require_relative "./path_preview/path_preview_request_builder"
 require_relative "./publish/publish_request_builder"
 require_relative "./report/report_request_builder"
 require_relative "./revert/revert_request_builder"
@@ -31,6 +32,11 @@ module Sphericon
           # The enrollments property
           def enrollments
             Sphericon::Generated::Automations::Item::Enrollments::EnrollmentsRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The pathPreview property
+          def path_preview
+            Sphericon::Generated::Automations::Item::PathPreview::PathPreviewRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The publish property

@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from .enrollment_failure import EnrollmentFailure
     from .enrollment_occurrence import EnrollmentOccurrence
     from .enrollment_progress_state import EnrollmentProgressState
+    from .enrollment_timeline_step import EnrollmentTimelineStep
     from .kept_event import KeptEvent
     from .kept_response import KeptResponse
 
@@ -39,6 +40,8 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
     deferral_cause: Optional[DeferralCause] = None
     # Since when the send of the Step the Enrollment stands on waits: the first Deferral at the Step (ADR 0178); absent once it moves on, and while its send is not deferred
     deferred_since: Optional[datetime.datetime] = None
+    # When the Enrollment completed, failed, exited or reached its goal.
+    ended_at: Optional[datetime.datetime] = None
     # Present on a failed Enrollment whose failure an HTTP step recorded
     failure: Optional[EnrollmentFailure] = None
     # The responses its HTTP steps received, by name (ADR 0161): kept while the Enrollment runs, and cleared when it ends, so empty once it ended
@@ -55,6 +58,8 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
     progress_state: Optional[EnrollmentProgressState] = None
     # When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)
     resume_at: Optional[datetime.datetime] = None
+    # The Steps the Enrollment reached, in order.
+    timeline: Optional[list[EnrollmentTimelineStep]] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     
@@ -78,6 +83,7 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
         from .enrollment_failure import EnrollmentFailure
         from .enrollment_occurrence import EnrollmentOccurrence
         from .enrollment_progress_state import EnrollmentProgressState
+        from .enrollment_timeline_step import EnrollmentTimelineStep
         from .kept_event import KeptEvent
         from .kept_response import KeptResponse
 
@@ -85,6 +91,7 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
         from .enrollment_failure import EnrollmentFailure
         from .enrollment_occurrence import EnrollmentOccurrence
         from .enrollment_progress_state import EnrollmentProgressState
+        from .enrollment_timeline_step import EnrollmentTimelineStep
         from .kept_event import KeptEvent
         from .kept_response import KeptResponse
 
@@ -96,6 +103,7 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
             "currentStepId": lambda n : setattr(self, 'current_step_id', n.get_uuid_value()),
             "deferralCause": lambda n : setattr(self, 'deferral_cause', n.get_enum_value(DeferralCause)),
             "deferredSince": lambda n : setattr(self, 'deferred_since', n.get_datetime_value()),
+            "endedAt": lambda n : setattr(self, 'ended_at', n.get_datetime_value()),
             "failure": lambda n : setattr(self, 'failure', n.get_object_value(EnrollmentFailure)),
             "http": lambda n : setattr(self, 'http', n.get_collection_of_object_values(KeptResponse)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
@@ -104,6 +112,7 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
             "ordinal": lambda n : setattr(self, 'ordinal', n.get_int_value()),
             "progressState": lambda n : setattr(self, 'progress_state', n.get_enum_value(EnrollmentProgressState)),
             "resumeAt": lambda n : setattr(self, 'resume_at', n.get_datetime_value()),
+            "timeline": lambda n : setattr(self, 'timeline', n.get_collection_of_object_values(EnrollmentTimelineStep)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
         return fields
@@ -123,6 +132,7 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_uuid_value("currentStepId", self.current_step_id)
         writer.write_enum_value("deferralCause", self.deferral_cause)
         writer.write_datetime_value("deferredSince", self.deferred_since)
+        writer.write_datetime_value("endedAt", self.ended_at)
         writer.write_object_value("failure", self.failure)
         writer.write_collection_of_object_values("http", self.http)
         writer.write_str_value("id", self.id)
@@ -131,6 +141,7 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("ordinal", self.ordinal)
         writer.write_enum_value("progressState", self.progress_state)
         writer.write_datetime_value("resumeAt", self.resume_at)
+        writer.write_collection_of_object_values("timeline", self.timeline)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)
     

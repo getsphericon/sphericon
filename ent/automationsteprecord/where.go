@@ -846,6 +846,16 @@ func HTTPBodyNotNil() predicate.AutomationStepRecord {
 	return predicate.AutomationStepRecord(sql.FieldNotNull(FieldHTTPBody))
 }
 
+// EffectIsNil applies the IsNil predicate on the "effect" field.
+func EffectIsNil() predicate.AutomationStepRecord {
+	return predicate.AutomationStepRecord(sql.FieldIsNull(FieldEffect))
+}
+
+// EffectNotNil applies the NotNil predicate on the "effect" field.
+func EffectNotNil() predicate.AutomationStepRecord {
+	return predicate.AutomationStepRecord(sql.FieldNotNull(FieldEffect))
+}
+
 // HTTPDroppedEQ applies the EQ predicate on the "http_dropped" field.
 func HTTPDroppedEQ(v automationstep.BodyDropped) predicate.AutomationStepRecord {
 	vc := v

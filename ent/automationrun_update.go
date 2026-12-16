@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -254,6 +255,21 @@ func (_u *AutomationRunUpdate) AddStepRecords(v ...*AutomationStepRecord) *Autom
 	return _u.AddStepRecordIDs(ids...)
 }
 
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (_u *AutomationRunUpdate) AddOutboundMessageIDs(ids ...int64) *AutomationRunUpdate {
+	_u.mutation.AddOutboundMessageIDs(ids...)
+	return _u
+}
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (_u *AutomationRunUpdate) AddOutboundMessages(v ...*OutboundMessage) *AutomationRunUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOutboundMessageIDs(ids...)
+}
+
 // Mutation returns the AutomationRunMutation object of the builder.
 func (_u *AutomationRunUpdate) Mutation() *AutomationRunMutation {
 	return _u.mutation
@@ -284,6 +300,27 @@ func (_u *AutomationRunUpdate) RemoveStepRecords(v ...*AutomationStepRecord) *Au
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveStepRecordIDs(ids...)
+}
+
+// ClearOutboundMessages clears all "outbound_messages" edges to the OutboundMessage entity.
+func (_u *AutomationRunUpdate) ClearOutboundMessages() *AutomationRunUpdate {
+	_u.mutation.ClearOutboundMessages()
+	return _u
+}
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to OutboundMessage entities by IDs.
+func (_u *AutomationRunUpdate) RemoveOutboundMessageIDs(ids ...int64) *AutomationRunUpdate {
+	_u.mutation.RemoveOutboundMessageIDs(ids...)
+	return _u
+}
+
+// RemoveOutboundMessages removes "outbound_messages" edges to OutboundMessage entities.
+func (_u *AutomationRunUpdate) RemoveOutboundMessages(v ...*OutboundMessage) *AutomationRunUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOutboundMessageIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -517,6 +554,51 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationsteprecord.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OutboundMessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   automationrun.OutboundMessagesTable,
+			Columns: []string{automationrun.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOutboundMessagesIDs(); len(nodes) > 0 && !_u.mutation.OutboundMessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   automationrun.OutboundMessagesTable,
+			Columns: []string{automationrun.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OutboundMessagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   automationrun.OutboundMessagesTable,
+			Columns: []string{automationrun.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -767,6 +849,21 @@ func (_u *AutomationRunUpdateOne) AddStepRecords(v ...*AutomationStepRecord) *Au
 	return _u.AddStepRecordIDs(ids...)
 }
 
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (_u *AutomationRunUpdateOne) AddOutboundMessageIDs(ids ...int64) *AutomationRunUpdateOne {
+	_u.mutation.AddOutboundMessageIDs(ids...)
+	return _u
+}
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (_u *AutomationRunUpdateOne) AddOutboundMessages(v ...*OutboundMessage) *AutomationRunUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOutboundMessageIDs(ids...)
+}
+
 // Mutation returns the AutomationRunMutation object of the builder.
 func (_u *AutomationRunUpdateOne) Mutation() *AutomationRunMutation {
 	return _u.mutation
@@ -797,6 +894,27 @@ func (_u *AutomationRunUpdateOne) RemoveStepRecords(v ...*AutomationStepRecord) 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveStepRecordIDs(ids...)
+}
+
+// ClearOutboundMessages clears all "outbound_messages" edges to the OutboundMessage entity.
+func (_u *AutomationRunUpdateOne) ClearOutboundMessages() *AutomationRunUpdateOne {
+	_u.mutation.ClearOutboundMessages()
+	return _u
+}
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to OutboundMessage entities by IDs.
+func (_u *AutomationRunUpdateOne) RemoveOutboundMessageIDs(ids ...int64) *AutomationRunUpdateOne {
+	_u.mutation.RemoveOutboundMessageIDs(ids...)
+	return _u
+}
+
+// RemoveOutboundMessages removes "outbound_messages" edges to OutboundMessage entities.
+func (_u *AutomationRunUpdateOne) RemoveOutboundMessages(v ...*OutboundMessage) *AutomationRunUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOutboundMessageIDs(ids...)
 }
 
 // Where appends a list predicates to the AutomationRunUpdate builder.
@@ -1060,6 +1178,51 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationsteprecord.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OutboundMessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   automationrun.OutboundMessagesTable,
+			Columns: []string{automationrun.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOutboundMessagesIDs(); len(nodes) > 0 && !_u.mutation.OutboundMessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   automationrun.OutboundMessagesTable,
+			Columns: []string{automationrun.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OutboundMessagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   automationrun.OutboundMessagesTable,
+			Columns: []string{automationrun.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

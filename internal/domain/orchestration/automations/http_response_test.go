@@ -175,8 +175,7 @@ func (f respondedFlow) branch(t *testing.T) automationstep.Branch {
 	return st.Payload.(automationstep.Branch)
 }
 
-// The kept response is on the HTTP step's record while the Enrollment runs, and the status and the
-// body are cleared in the move that ends it; why a body was dropped stays.
+// The Enrollment clears the body when it ends. The timeline can still show the HTTP status.
 func TestTheKeptResponseIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 	for name, c := range map[string]struct {
 		body    string
@@ -198,15 +197,14 @@ func TestTheKeptResponseIsClearedWhenTheEnrollmentEnds(t *testing.T) {
 			status := statusOf(t, f.env, runID)
 			assert.Equal(t, automationrun.ProgressStateCompleted, status)
 			assert.Equal(t, int32(http.StatusOK), lo.FromPtr(whileRunning.HTTPStatus), "kept while it runs")
-			assert.Nil(t, afterTheEnd.HTTPStatus, "the status is cleared when it ends")
+			assert.Equal(t, whileRunning.HTTPStatus, afterTheEnd.HTTPStatus, "the status remains available on the timeline")
 			assert.Nil(t, afterTheEnd.HTTPBody, "the body is cleared when it ends")
 			assert.Equal(t, c.dropped, afterTheEnd.HTTPDropped, "why the body was dropped stays")
 		})
 	}
 }
 
-// An HTTP step that is the Enrollment's last Step completes it and keeps no response, only why it
-// dropped a body: nothing comes after it to read one.
+// The last HTTP step keeps its status for the timeline and discards the body.
 func TestAnHTTPStepThatCompletesTheEnrollmentKeepsNoResponse(t *testing.T) {
 	f := respondOn(t, fixtures.AutomationRunRespondedBareID)
 	runID := f.runID
@@ -216,7 +214,7 @@ func TestAnHTTPStepThatCompletesTheEnrollmentKeepsNoResponse(t *testing.T) {
 	record := f.record(t, runID, f.call)
 	status := statusOf(t, f.env, runID)
 	assert.Equal(t, automationrun.ProgressStateCompleted, status)
-	assert.Nil(t, record.HTTPStatus)
+	assert.EqualValues(t, http.StatusOK, lo.FromPtr(record.HTTPStatus))
 	assert.Nil(t, record.HTTPBody)
 }
 

@@ -59,6 +59,12 @@ type Handler interface {
 	//
 	// GET /auth/tokens
 	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenList, error)
+	// AutomationPathPreviewsPreview implements AutomationPathPreviews_preview operation.
+	//
+	// Preview one Contact's path through a draft or live Automation without running it.
+	//
+	// POST /automations/{id}/path-preview
+	AutomationPathPreviewsPreview(ctx context.Context, req *PathPreviewInput, params AutomationPathPreviewsPreviewParams) (*PathPreviewResult, error)
 	// AutomationsArchive implements Automations_archive operation.
 	//
 	// Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps
@@ -538,6 +544,12 @@ type Handler interface {
 	//
 	// GET /automations/{automationId}/enrollments
 	EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (*EnrollmentList, error)
+	// EnrollmentsTimeline implements Enrollments_timeline operation.
+	//
+	// Read an Enrollment's recorded path. Needs the automations:read scope.
+	//
+	// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+	EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (*EnrollmentTimeline, error)
 	// EventActionsList implements EventActions_list operation.
 	//
 	// List unique event actions.

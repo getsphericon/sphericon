@@ -75,6 +75,9 @@ const titles: Readonly<Record<string, string | undefined>> = {
     channel: i18n.t(($) => $.analytics.channels.telegram),
   }),
   '/workspaces/$workspaceId/automations': i18n.t(($) => $.nav.automations),
+  '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': i18n.t(
+    ($) => $.automations.enrollmentTimeline,
+  ),
   '/workspaces/$workspaceId/automations/$automationId/report': i18n.t(
     ($) => $.pageTitles.automationReport,
   ),

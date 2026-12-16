@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Sphericon.Generated.Automations.Item.Enrollments.Item.Timeline;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +18,11 @@ namespace Sphericon.Generated.Automations.Item.Enrollments.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithEnrollmentItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The timeline property</summary>
+        public global::Sphericon.Generated.Automations.Item.Enrollments.Item.Timeline.TimelineRequestBuilder Timeline
+        {
+            get => new global::Sphericon.Generated.Automations.Item.Enrollments.Item.Timeline.TimelineRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Automations.Item.Enrollments.Item.WithEnrollmentItemRequestBuilder"/> and sets the default values.
         /// </summary>

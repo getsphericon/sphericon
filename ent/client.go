@@ -2721,6 +2721,22 @@ func (c *AutomationRunClient) QueryStepRecords(_m *AutomationRun) *AutomationSte
 	return query
 }
 
+// QueryOutboundMessages queries the outbound_messages edge of a AutomationRun.
+func (c *AutomationRunClient) QueryOutboundMessages(_m *AutomationRun) *OutboundMessageQuery {
+	query := (&OutboundMessageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(automationrun.Table, automationrun.FieldID, id),
+			sqlgraph.To(outboundmessage.Table, outboundmessage.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, automationrun.OutboundMessagesTable, automationrun.OutboundMessagesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *AutomationRunClient) Hooks() []Hook {
 	return c.hooks.AutomationRun

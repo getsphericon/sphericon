@@ -115,6 +115,7 @@ import { Route as WorkspacesWorkspaceIdSettingsTrackingIdentityRouteImport } fro
 import { Route as WorkspacesWorkspaceIdSettingsTrackingSourcesRouteImport } from './routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport } from './routes/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
@@ -1060,6 +1061,18 @@ const WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute =
+  WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport.update(
+    {
+      id: '/automations/$automationId/enrollments/$enrollmentId',
+      path: '/automations/$automationId/enrollments/$enrollmentId',
+      getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+    } as any,
+  ).lazy(() =>
+    import('./routes/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute =
   WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRouteImport.update({
     id: '/broadcasts/email/$broadcastId/edit',
@@ -1238,6 +1251,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/rules/$ruleId/': typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/tracking/': typeof WorkspacesWorkspaceIdSettingsTrackingIndexRoute
+  '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
   '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
@@ -1344,6 +1358,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/rules/$ruleId': typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   '/workspaces/$workspaceId/segments/$segmentId': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/tracking': typeof WorkspacesWorkspaceIdSettingsTrackingIndexRoute
+  '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
   '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
@@ -1460,6 +1475,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/rules/$ruleId/': typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/tracking/': typeof WorkspacesWorkspaceIdSettingsTrackingIndexRoute
+  '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
   '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
@@ -1575,6 +1591,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/'
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/tracking/'
+    | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
     | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
@@ -1681,6 +1698,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId'
     | '/workspaces/$workspaceId/segments/$segmentId'
     | '/workspaces/$workspaceId/settings/tracking'
+    | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
     | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
@@ -1796,6 +1814,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/'
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/tracking/'
+    | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
     | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
@@ -2575,6 +2594,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': {
+      id: '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
+      path: '/automations/$automationId/enrollments/$enrollmentId'
+      fullPath: '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
     '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': {
       id: '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
       path: '/broadcasts/email/$broadcastId/edit'
@@ -2883,6 +2909,7 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute: typeof WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute
   WorkspacesWorkspaceIdRulesRuleIdIndexRoute: typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
+  WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
   WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
   WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
@@ -2953,6 +2980,8 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdRulesRuleIdIndexRoute,
     WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute:
       WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute,
+    WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute:
+      WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute,
     WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute:
       WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute,
     WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute:

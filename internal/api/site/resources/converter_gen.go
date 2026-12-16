@@ -3000,6 +3000,8 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.Enr
 		siteapiEnrollmentResource.Failure = enrollmentFailure(c, (*source))
 		siteapiEnrollmentResource.Awaited = enrollmentAwaited(c, (*source))
 		siteapiEnrollmentResource.HTTP = enrollmentHTTP(c, (*source))
+		siteapiEnrollmentResource.Timeline = enrollmentTimeline(c, (*source))
+		siteapiEnrollmentResource.EndedAt = optTimestamp((*source).EndedAt)
 		siteapiEnrollmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiEnrollmentResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -4196,6 +4198,13 @@ func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparis
 	siteapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
 	return siteapiPathComparison
 }
+func (c *ConverterImpl) PathPreviewToResource(source automations.PathPreviewResult) site.PathPreviewResult {
+	var siteapiPathPreviewResult site.PathPreviewResult
+	siteapiPathPreviewResult.Steps = c.PreviewStepsToResources(source.Steps)
+	siteapiPathPreviewResult.NextOccurrence = optTimestamp(source.NextOccurrence)
+	siteapiPathPreviewResult.KeyValue = site.NewOptStringFromPtr(source.KeyValue)
+	return siteapiPathPreviewResult
+}
 func (c *ConverterImpl) PathStepSum(source site.AutomationStepSum) site.PathStepSum {
 	var siteapiPathStepSum site.PathStepSum
 	siteapiPathStepSum.Type = c.PathStepType(source.Type)
@@ -4567,6 +4576,76 @@ func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.Presence
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiPresenceOperator
+}
+func (c *ConverterImpl) PreviewMessageButtonToResource(source messaging.TelegramButton) site.PreviewMessageButton {
+	var siteapiPreviewMessageButton site.PreviewMessageButton
+	siteapiPreviewMessageButton.Label = source.Label
+	siteapiPreviewMessageButton.URL = source.URL
+	return siteapiPreviewMessageButton
+}
+func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSend) site.PathPreviewSend {
+	var siteapiPathPreviewSend site.PathPreviewSend
+	siteapiPathPreviewSend.Verdict = c.PreviewVerdictToResource(source.Verdict)
+	siteapiPathPreviewSend.Reason = site.NewOptStringFromPtr(source.Reason)
+	siteapiPathPreviewSend.DeferredUntil = optTimestamp(source.DeferredUntil)
+	siteapiPathPreviewSend.Subject = site.NewOptStringFromPtr(source.Subject)
+	siteapiPathPreviewSend.Text = site.NewOptStringFromPtr(source.Text)
+	siteapiPathPreviewSend.HTML = site.NewOptStringFromPtr(source.HTML)
+	siteapiPathPreviewSend.ImageUrl = site.NewOptStringFromPtr(source.ImageURL)
+	if source.Buttons != nil {
+		siteapiPathPreviewSend.Buttons = make([]site.PreviewMessageButton, len(source.Buttons))
+		for i := 0; i < len(source.Buttons); i++ {
+			siteapiPathPreviewSend.Buttons[i] = c.PreviewMessageButtonToResource(source.Buttons[i])
+		}
+	}
+	return siteapiPathPreviewSend
+}
+func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep) site.PathPreviewStep {
+	var siteapiPathPreviewStep site.PathPreviewStep
+	siteapiPathPreviewStep.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
+	siteapiPathPreviewStep.Kind = source.Kind
+	siteapiPathPreviewStep.ReachedAt = timestamp(source.ReachedAt)
+	siteapiPathPreviewStep.DueAt = optTimestamp(source.DueAt)
+	siteapiPathPreviewStep.WentOn = site.NewOptStringFromPtr(source.WentOn)
+	siteapiPathPreviewStep.PathId = optStepID(source.PathID)
+	siteapiPathPreviewStep.BranchOutcomes = previewBranchOutcomes(source.BranchOutcomes)
+	siteapiPathPreviewStep.HttpHost = site.NewOptStringFromPtr(source.HTTPHost)
+	siteapiPathPreviewStep.Send = previewSend(c, source.Send)
+	siteapiPathPreviewStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
+	siteapiPathPreviewStep.EntryVerdict = site.NewOptStringFromPtr(source.EntryVerdict)
+	siteapiPathPreviewStep.Field = site.NewOptStringFromPtr(source.Field)
+	siteapiPathPreviewStep.EffectReason = site.NewOptStringFromPtr(source.EffectReason)
+	siteapiPathPreviewStep.FieldValue = keptBody(source.FieldValue)
+	if source.RecipientIDs != nil {
+		siteapiPathPreviewStep.RecipientIds = make([]site.EntityId, len(source.RecipientIDs))
+		for i := 0; i < len(source.RecipientIDs); i++ {
+			siteapiPathPreviewStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
+		}
+	}
+	siteapiPathPreviewStep.Notification = site.NewOptStringFromPtr(source.Notification)
+	return siteapiPathPreviewStep
+}
+func (c *ConverterImpl) PreviewStepsToResources(source []automations.PathPreviewStep) []site.PathPreviewStep {
+	var siteapiPathPreviewStepList []site.PathPreviewStep
+	siteapiPathPreviewStepList = make([]site.PathPreviewStep, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiPathPreviewStepList[i] = c.PreviewStepToResource(source[i])
+	}
+	return siteapiPathPreviewStepList
+}
+func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.PreviewVerdict) site.PreviewSendVerdict {
+	var siteapiPreviewSendVerdict site.PreviewSendVerdict
+	switch source {
+	case outboundmessages.PreviewDeferred:
+		siteapiPreviewSendVerdict = site.PreviewSendVerdictDeferred
+	case outboundmessages.PreviewSent:
+		siteapiPreviewSendVerdict = site.PreviewSendVerdictSent
+	case outboundmessages.PreviewSkipped:
+		siteapiPreviewSendVerdict = site.PreviewSendVerdictSkipped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiPreviewSendVerdict
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) site.ProviderLimitSource {
 	var siteapiProviderLimitSource site.ProviderLimitSource
@@ -6241,6 +6320,43 @@ func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiTextOperator
+}
+func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) site.EnrollmentTimelineStep {
+	var siteapiEnrollmentTimelineStep site.EnrollmentTimelineStep
+	siteapiEnrollmentTimelineStep.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
+	siteapiEnrollmentTimelineStep.Kind = source.Kind
+	siteapiEnrollmentTimelineStep.ReachedAt = timestamp(source.ReachedAt)
+	siteapiEnrollmentTimelineStep.LeftAt = optTimestamp(source.LeftAt)
+	siteapiEnrollmentTimelineStep.DueAt = optTimestamp(source.DueAt)
+	siteapiEnrollmentTimelineStep.WentOn = site.NewOptStringFromPtr(source.WentOn)
+	siteapiEnrollmentTimelineStep.PathId = optStepID(source.PathID)
+	siteapiEnrollmentTimelineStep.BranchOutcomes = timelineBranchOutcomes(source.BranchOutcomes)
+	siteapiEnrollmentTimelineStep.Outcome = site.NewOptStringFromPtr(source.Outcome)
+	siteapiEnrollmentTimelineStep.Reason = site.NewOptStringFromPtr(source.Reason)
+	siteapiEnrollmentTimelineStep.HttpStatus = timelineHTTPStatus(source.HTTPStatus)
+	siteapiEnrollmentTimelineStep.DeferredSince = optTimestamp(source.DeferredSince)
+	siteapiEnrollmentTimelineStep.DeferralCause = optDeferralCause(c, source.DeferralCause)
+	siteapiEnrollmentTimelineStep.RetryAt = optTimestamp(source.RetryAt)
+	siteapiEnrollmentTimelineStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
+	siteapiEnrollmentTimelineStep.EntryVerdict = site.NewOptStringFromPtr(source.EntryVerdict)
+	siteapiEnrollmentTimelineStep.Field = site.NewOptStringFromPtr(source.Field)
+	siteapiEnrollmentTimelineStep.FieldValue = keptBody(source.FieldValue)
+	if source.RecipientIDs != nil {
+		siteapiEnrollmentTimelineStep.RecipientIds = make([]site.EntityId, len(source.RecipientIDs))
+		for i := 0; i < len(source.RecipientIDs); i++ {
+			siteapiEnrollmentTimelineStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
+		}
+	}
+	siteapiEnrollmentTimelineStep.Notification = site.NewOptStringFromPtr(source.Notification)
+	return siteapiEnrollmentTimelineStep
+}
+func (c *ConverterImpl) TimelineStepsToResources(source []automations.TimelineStep) []site.EnrollmentTimelineStep {
+	var siteapiEnrollmentTimelineStepList []site.EnrollmentTimelineStep
+	siteapiEnrollmentTimelineStepList = make([]site.EnrollmentTimelineStep, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiEnrollmentTimelineStepList[i] = c.TimelineStepToResource(source[i])
+	}
+	return siteapiEnrollmentTimelineStepList
 }
 func (c *ConverterImpl) TokenMintedToResource(source apitokens.Minted) site.SiteCreateTokenResponse {
 	var siteapiSiteCreateTokenResponse site.SiteCreateTokenResponse

@@ -21,8 +21,8 @@ func (l birthdayLeaf) compile(_ context.Context, c *compiler) (predicate.Contact
 	return c.birthday(l)
 }
 
-func (l tagLeaf) compile(context.Context, *compiler) (predicate.Contact, error) {
-	return tagRule(l), nil
+func (l tagLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
+	return c.tagRule(l), nil
 }
 
 func (l channelStateLeaf) compile(context.Context, *compiler) (predicate.Contact, error) {

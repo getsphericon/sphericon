@@ -1341,3 +1341,14 @@ func reportVersionIn(o externalapi.OptInt32) *int {
 // theAPIVouches is true: goverter has no constant for a field, and a write through the API is the
 // customer's server asserting the keys (ADR 0265).
 func theAPIVouches(externalapi.UpsertContactInput) bool { return true }
+
+// PreviewAutomation translates the scoped Contact and the author's sample data.
+func PreviewAutomation(req *externalapi.PathPreviewInput) automations.PathPreviewInput {
+	return automations.PathPreviewInput{
+		ContactID:       EntityKey(req.ContactId),
+		Draft:           req.Version == externalapi.PathPreviewVersionDraft,
+		WaitOutcomes:    lo.MapValues(req.WaitOutcomes.Or(nil), func(v externalapi.PreviewWaitOutcome, _ string) string { return string(v) }),
+		HTTPSamples:     lo.MapValues(req.HttpSamples.Or(nil), func(v externalapi.JsonObject, _ string) map[string]any { return convert.NumberMap(v) }),
+		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
+	}
+}

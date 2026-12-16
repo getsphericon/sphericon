@@ -830,6 +830,12 @@ func ScopedEntities() []*ScopedEntity {
 						return s.AutomationRun().UpdateOneID(id).AddStepRecordIDs(target).Exec(ctx)
 					},
 				},
+				{
+					Name: "outbound_messages", Target: "OutboundMessage", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AutomationRun().UpdateOneID(id).AddOutboundMessageIDs(target).Exec(ctx)
+					},
+				},
 			},
 		},
 		{
@@ -985,6 +991,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if !reflect.ValueOf(src.HTTPBody).IsZero() {
 					b.SetHTTPBody(src.HTTPBody)
+				}
+				if !reflect.ValueOf(src.Effect).IsZero() {
+					b.SetEffect(src.Effect)
 				}
 				if src.HTTPDropped != nil {
 					b.SetHTTPDropped(*src.HTTPDropped)

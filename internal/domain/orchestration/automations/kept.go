@@ -52,7 +52,7 @@ type KeptResponse struct {
 // none for a run read without them, and for one that has ended, which keeps none. A run with no
 // such record builds no Step index.
 func KeptEvents(run *ent.AutomationRun) []KeptEvent {
-	if run.Edges.Version == nil || len(run.Edges.StepRecords) == 0 {
+	if run.EndedAt != nil || run.Edges.Version == nil || len(run.Edges.StepRecords) == 0 {
 		return nil
 	}
 	kept := keptByName(automationstep.NewIndex(run.Edges.Version.Steps), run.Edges.StepRecords)
@@ -67,7 +67,7 @@ func KeptEvents(run *ent.AutomationRun) []KeptEvent {
 // KeptResponses are the responses the Enrollment run keeps of its HTTP steps, by name in its order,
 // read as KeptEvents reads the copies of Events.
 func KeptResponses(run *ent.AutomationRun) []KeptResponse {
-	if run.Edges.Version == nil || len(run.Edges.StepRecords) == 0 {
+	if run.EndedAt != nil || run.Edges.Version == nil || len(run.Edges.StepRecords) == 0 {
 		return nil
 	}
 	index := automationstep.NewIndex(run.Edges.Version.Steps)
@@ -83,11 +83,13 @@ func KeptResponses(run *ent.AutomationRun) []KeptResponse {
 	return out
 }
 
-// withKept is the read of Enrollments with what KeptEvents and KeptResponses read: their version
-// and their Step records that keep a copy or a response, each in one query for the whole page.
-func withKept(q *ent.AutomationRunQuery) *ent.AutomationRunQuery {
+// withTimeline loads the version, Step records and Outbound messages in batches for the whole page.
+func withTimeline(q *ent.AutomationRunQuery) *ent.AutomationRunQuery {
 	return q.WithVersion().
-		WithStepRecords(func(r *ent.AutomationStepRecordQuery) { r.Where(keeps()) })
+		WithStepRecords(func(r *ent.AutomationStepRecordQuery) {
+			r.Order(ent.Asc(automationsteprecord.FieldReachedAt), ent.Asc(automationsteprecord.FieldID))
+		}).
+		WithOutboundMessages()
 }
 
 // keeps selects the Step records that keep something for the Steps after them: a copy of an

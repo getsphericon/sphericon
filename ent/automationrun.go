@@ -98,9 +98,11 @@ type AutomationRunEdges struct {
 	Firing *RuleFiring `json:"firing,omitempty"`
 	// StepRecords holds the value of the step_records edge.
 	StepRecords []*AutomationStepRecord `json:"step_records,omitempty"`
+	// OutboundMessages holds the value of the outbound_messages edge.
+	OutboundMessages []*OutboundMessage `json:"outbound_messages,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -165,6 +167,15 @@ func (e AutomationRunEdges) StepRecordsOrErr() ([]*AutomationStepRecord, error) 
 		return e.StepRecords, nil
 	}
 	return nil, &NotLoadedError{edge: "step_records"}
+}
+
+// OutboundMessagesOrErr returns the OutboundMessages value or an error if the edge
+// was not loaded in eager-loading.
+func (e AutomationRunEdges) OutboundMessagesOrErr() ([]*OutboundMessage, error) {
+	if e.loadedTypes[6] {
+		return e.OutboundMessages, nil
+	}
+	return nil, &NotLoadedError{edge: "outbound_messages"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -419,6 +430,11 @@ func (_m *AutomationRun) QueryFiring() *RuleFiringQuery {
 // QueryStepRecords queries the "step_records" edge of the AutomationRun entity.
 func (_m *AutomationRun) QueryStepRecords() *AutomationStepRecordQuery {
 	return NewAutomationRunClient(_m.config).QueryStepRecords(_m)
+}
+
+// QueryOutboundMessages queries the "outbound_messages" edge of the AutomationRun entity.
+func (_m *AutomationRun) QueryOutboundMessages() *OutboundMessageQuery {
+	return NewAutomationRunClient(_m.config).QueryOutboundMessages(_m)
 }
 
 // Update returns a builder for updating this AutomationRun.

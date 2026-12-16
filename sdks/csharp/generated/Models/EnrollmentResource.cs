@@ -94,6 +94,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("deferredSince"); }
             set { BackingStore?.Set("deferredSince", value); }
         }
+        /// <summary>When the Enrollment completed, failed, exited or reached its goal.</summary>
+        public DateTimeOffset? EndedAt
+        {
+            get { return BackingStore?.Get<DateTimeOffset?>("endedAt"); }
+            set { BackingStore?.Set("endedAt", value); }
+        }
         /// <summary>Present on a failed Enrollment whose failure an HTTP step recorded</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -192,6 +198,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("resumeAt"); }
             set { BackingStore?.Set("resumeAt", value); }
         }
+        /// <summary>The Steps the Enrollment reached, in order.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.EnrollmentTimelineStep>? Timeline
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.EnrollmentTimelineStep>?>("timeline"); }
+            set { BackingStore?.Set("timeline", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.EnrollmentTimelineStep> Timeline
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.EnrollmentTimelineStep>>("timeline"); }
+            set { BackingStore?.Set("timeline", value); }
+        }
+#endif
         /// <summary>Last update timestamp</summary>
         public DateTimeOffset? UpdatedAt
         {
@@ -231,6 +253,7 @@ namespace Sphericon.Generated.Models
                 { "currentStepId", n => { CurrentStepId = n.GetGuidValue(); } },
                 { "deferralCause", n => { DeferralCause = n.GetEnumValue<global::Sphericon.Generated.Models.DeferralCause>(); } },
                 { "deferredSince", n => { DeferredSince = n.GetDateTimeOffsetValue(); } },
+                { "endedAt", n => { EndedAt = n.GetDateTimeOffsetValue(); } },
                 { "failure", n => { Failure = n.GetObjectValue<global::Sphericon.Generated.Models.EnrollmentFailure>(global::Sphericon.Generated.Models.EnrollmentFailure.CreateFromDiscriminatorValue); } },
                 { "http", n => { Http = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.KeptResponse>(global::Sphericon.Generated.Models.KeptResponse.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
@@ -239,6 +262,7 @@ namespace Sphericon.Generated.Models
                 { "ordinal", n => { Ordinal = n.GetIntValue(); } },
                 { "progressState", n => { ProgressState = n.GetEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>(); } },
                 { "resumeAt", n => { ResumeAt = n.GetDateTimeOffsetValue(); } },
+                { "timeline", n => { Timeline = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EnrollmentTimelineStep>(global::Sphericon.Generated.Models.EnrollmentTimelineStep.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -256,6 +280,7 @@ namespace Sphericon.Generated.Models
             writer.WriteGuidValue("currentStepId", CurrentStepId);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.DeferralCause>("deferralCause", DeferralCause);
             writer.WriteDateTimeOffsetValue("deferredSince", DeferredSince);
+            writer.WriteDateTimeOffsetValue("endedAt", EndedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EnrollmentFailure>("failure", Failure);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.KeptResponse>("http", Http);
             writer.WriteStringValue("id", Id);
@@ -264,6 +289,7 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("ordinal", Ordinal);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>("progressState", ProgressState);
             writer.WriteDateTimeOffsetValue("resumeAt", ResumeAt);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EnrollmentTimelineStep>("timeline", Timeline);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);
         }

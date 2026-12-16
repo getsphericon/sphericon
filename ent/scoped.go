@@ -219,6 +219,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"automation_step_records", "run_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"automation_step_records", "run_id"}]["AutomationRun"] = edgeRef{edge: "step_records", entity: "AutomationStepRecord"}
+	if serves[column{"outbound_messages", "automation_run_id"}] == nil {
+		serves[column{"outbound_messages", "automation_run_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"outbound_messages", "automation_run_id"}]["AutomationRun"] = edgeRef{edge: "outbound_messages", entity: "OutboundMessage"}
 	if serves[column{"automation_skipped_entries", "automation_id"}] == nil {
 		serves[column{"automation_skipped_entries", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -8000,6 +8004,19 @@ func (s *Scoped) refusedParentsAutomationRun(ctx context.Context, err error, ms 
 			}
 		}
 	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.OutboundMessagesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.OutboundMessage.Query().Where(outboundmessage.IDIn(ids...), outboundmessage.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("outbound_messages: OutboundMessage: %w", ErrNotInWorkspace)
+			}
+		}
+	}
 	return err
 }
 
@@ -8536,6 +8553,22 @@ func (x *AutomationRunScopedCreate) AddStepRecords(v ...*AutomationStepRecord) *
 }
 
 const RoleOf_AutomationRunScopedCreate_AddStepRecords = RoleStep
+
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (x *AutomationRunScopedCreate) AddOutboundMessageIDs(ids ...int64) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.AddOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_AddOutboundMessageIDs = RoleStep
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (x *AutomationRunScopedCreate) AddOutboundMessages(v ...*OutboundMessage) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.AddOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_AddOutboundMessages = RoleStep
 
 const (
 	TypeOf_AutomationRunScopedCreate                        = TypeScopedCreate
@@ -9381,6 +9414,46 @@ func (x *AutomationRunScopedUpdateOne) RemoveStepRecords(v ...*AutomationStepRec
 
 const RoleOf_AutomationRunScopedUpdateOne_RemoveStepRecords = RoleStep
 
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (x *AutomationRunScopedUpdateOne) AddOutboundMessageIDs(ids ...int64) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.AddOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_AddOutboundMessageIDs = RoleStep
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (x *AutomationRunScopedUpdateOne) AddOutboundMessages(v ...*OutboundMessage) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.AddOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_AddOutboundMessages = RoleStep
+
+// ClearOutboundMessages clears the "outbound_messages" edges to the OutboundMessage entity.
+func (x *AutomationRunScopedUpdateOne) ClearOutboundMessages() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearOutboundMessages() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearOutboundMessages = RoleStep
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to OutboundMessage entities by IDs.
+func (x *AutomationRunScopedUpdateOne) RemoveOutboundMessageIDs(ids ...int64) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.RemoveOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_RemoveOutboundMessageIDs = RoleStep
+
+// RemoveOutboundMessages removes "outbound_messages" edges to OutboundMessage entities.
+func (x *AutomationRunScopedUpdateOne) RemoveOutboundMessages(v ...*OutboundMessage) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.RemoveOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_RemoveOutboundMessages = RoleStep
+
 // Save updates the AutomationRun.
 func (x *AutomationRunScopedUpdateOne) Save(ctx context.Context) (*AutomationRun, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -9782,6 +9855,46 @@ func (x *AutomationRunScopedUpdate) RemoveStepRecords(v ...*AutomationStepRecord
 }
 
 const RoleOf_AutomationRunScopedUpdate_RemoveStepRecords = RoleStep
+
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (x *AutomationRunScopedUpdate) AddOutboundMessageIDs(ids ...int64) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.AddOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_AddOutboundMessageIDs = RoleStep
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (x *AutomationRunScopedUpdate) AddOutboundMessages(v ...*OutboundMessage) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.AddOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_AddOutboundMessages = RoleStep
+
+// ClearOutboundMessages clears the "outbound_messages" edges to the OutboundMessage entity.
+func (x *AutomationRunScopedUpdate) ClearOutboundMessages() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearOutboundMessages() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearOutboundMessages = RoleStep
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to OutboundMessage entities by IDs.
+func (x *AutomationRunScopedUpdate) RemoveOutboundMessageIDs(ids ...int64) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.RemoveOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_RemoveOutboundMessageIDs = RoleStep
+
+// RemoveOutboundMessages removes "outbound_messages" edges to OutboundMessage entities.
+func (x *AutomationRunScopedUpdate) RemoveOutboundMessages(v ...*OutboundMessage) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.RemoveOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_RemoveOutboundMessages = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *AutomationRunScopedUpdate) build(s *Scoped) *AutomationRunUpdate {
@@ -11043,6 +11156,14 @@ func (x *AutomationStepRecordScopedCreate) SetHTTPBody(v map[string]interface{})
 
 const RoleOf_AutomationStepRecordScopedCreate_SetHTTPBody = RoleStep
 
+// SetEffect sets the "effect" field.
+func (x *AutomationStepRecordScopedCreate) SetEffect(v *automationstep.RecordedEffect) *AutomationStepRecordScopedCreate {
+	x.set = append(x.set, func(b *AutomationStepRecordCreate) { b.SetEffect(v) })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedCreate_SetEffect = RoleStep
+
 // SetHTTPDropped sets the "http_dropped" field.
 func (x *AutomationStepRecordScopedCreate) SetHTTPDropped(v automationstep.BodyDropped) *AutomationStepRecordScopedCreate {
 	x.set = append(x.set, func(b *AutomationStepRecordCreate) { b.SetHTTPDropped(v) })
@@ -11473,6 +11594,22 @@ func (x *AutomationStepRecordScopedUpdateOne) ClearHTTPBody() *AutomationStepRec
 
 const RoleOf_AutomationStepRecordScopedUpdateOne_ClearHTTPBody = RoleStep
 
+// SetEffect sets the "effect" field.
+func (x *AutomationStepRecordScopedUpdateOne) SetEffect(v *automationstep.RecordedEffect) *AutomationStepRecordScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.SetEffect(v) })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdateOne_SetEffect = RoleStep
+
+// ClearEffect clears the value of the "effect" field.
+func (x *AutomationStepRecordScopedUpdateOne) ClearEffect() *AutomationStepRecordScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.ClearEffect() })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdateOne_ClearEffect = RoleStep
+
 // SetHTTPDropped sets the "http_dropped" field.
 func (x *AutomationStepRecordScopedUpdateOne) SetHTTPDropped(v automationstep.BodyDropped) *AutomationStepRecordScopedUpdateOne {
 	x.set = append(x.set, func(b *AutomationStepRecordUpdateOne) { b.SetHTTPDropped(v) })
@@ -11870,6 +12007,22 @@ func (x *AutomationStepRecordScopedUpdate) ClearHTTPBody() *AutomationStepRecord
 }
 
 const RoleOf_AutomationStepRecordScopedUpdate_ClearHTTPBody = RoleStep
+
+// SetEffect sets the "effect" field.
+func (x *AutomationStepRecordScopedUpdate) SetEffect(v *automationstep.RecordedEffect) *AutomationStepRecordScopedUpdate {
+	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.SetEffect(v) })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdate_SetEffect = RoleStep
+
+// ClearEffect clears the value of the "effect" field.
+func (x *AutomationStepRecordScopedUpdate) ClearEffect() *AutomationStepRecordScopedUpdate {
+	x.set = append(x.set, func(b *AutomationStepRecordUpdate) { b.ClearEffect() })
+	return x
+}
+
+const RoleOf_AutomationStepRecordScopedUpdate_ClearEffect = RoleStep
 
 // SetHTTPDropped sets the "http_dropped" field.
 func (x *AutomationStepRecordScopedUpdate) SetHTTPDropped(v automationstep.BodyDropped) *AutomationStepRecordScopedUpdate {

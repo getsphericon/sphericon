@@ -4,11 +4,13 @@ import { userEvent } from 'vitest/browser'
 import type { Locator } from 'vitest/browser'
 
 import {
+  handleSiteAutomationPathPreviewsPreview,
   handleSiteAutomationsGet,
   handleSiteAutomationsPublish,
   handleSiteAutomationsReview,
   handleSiteAutomationsUnknownPath,
   handleSiteAutomationsUpdate,
+  handleSiteContactsList,
   handleSiteEnrollmentsList,
   handleSiteEventsActions,
   handleSiteEventsPropertyKeys,
@@ -41,6 +43,9 @@ import {
   hex,
   inAppAuthor,
   NO_DRAFT_REVIEW,
+  NO_CONTACT_FIELDS,
+  NO_CHANNEL_STATES,
+  TIMESTAMPS,
   page,
   paragraphBlocks,
   stepId,
@@ -73,6 +78,53 @@ const STORED = stored([
   { id: stepId(11), type: 'wait', seconds: 60 },
   { id: stepId(12), type: 'apply_tag', tag: 'vip' },
 ])
+
+test('previews the saved draft for a contact with the sample trigger properties', async () => {
+  const requests: unknown[] = []
+  const { screen, bodies } = await renderEditor(
+    STORED,
+    handleSiteContactsList({
+      body: page([
+        {
+          ...NO_CONTACT_FIELDS,
+          ...NO_CHANNEL_STATES,
+          ...TIMESTAMPS,
+          id: testId(11),
+          email: 'alice@example.com',
+          tags: [],
+          revision: 1,
+        },
+      ]),
+    }),
+    handleSiteAutomationPathPreviewsPreview(async ({ request }) => {
+      requests.push(await request.json())
+      return HttpResponse.json({
+        steps: [{ stepId: stepId(11), kind: 'wait', reachedAt: NOW }],
+        keyValue: 'order-42',
+      })
+    }),
+  )
+
+  await screen.getByRole('button', { name: 'Preview path' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Preview path' })
+  await dialog.getByRole('combobox', { name: 'Contact' }).click()
+  await screen.getByRole('option', { name: 'alice@example.com' }).click()
+  await dialog.getByRole('button', { name: 'Preview assumptions' }).click()
+  await dialog
+    .getByRole('textbox', { name: 'Sample trigger event properties' })
+    .fill('{"order_id":"order-42"}')
+  await dialog.getByRole('button', { name: 'Preview path' }).click()
+
+  await expect.element(dialog.getByText('Enrollment key order-42')).toBeVisible()
+  expect(requests).toMatchObject([
+    {
+      contactId: testId(11),
+      version: 'draft',
+      eventProperties: { order_id: 'order-42' },
+    },
+  ])
+  expect(bodies).toEqual([])
+})
 
 test('saving from the builder sends the name as typed, the trigger and the canvas steps, each with its id', async () => {
   const { screen, bodies } = await renderEditor(STORED)
@@ -460,6 +512,7 @@ test('lists the enrollments an HTTP step failed, with the reason and the respons
           contactId: testId(107),
           progressState: 'failed',
           ordinal: 1,
+          timeline: [],
           awaited: [],
           http: [],
           failure: { kind: 'http_status', status: 503, excerpt: 'upstream unavailable' },

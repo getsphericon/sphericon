@@ -54,6 +54,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteAuditGetRetentionOperation:                      []string{},
 	SiteAuditListOperation:                              []string{},
 	SiteAuditSetRetentionOperation:                      []string{},
+	SiteAutomationPathPreviewsPreviewOperation:          []string{},
 	SiteAutomationReportsGetOperation:                   []string{},
 	SiteAutomationsArchiveOperation:                     []string{},
 	SiteAutomationsCreateOperation:                      []string{},

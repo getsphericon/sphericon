@@ -11,6 +11,9 @@ build: [1456]
 > Amends [[0039-outbound-calls-to-third-party-hooks]] (response data feeding later steps, left out of
 > scope) and follows [[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]].
 
+> **Amended by [[0159-an-enrollment-explains-its-path-and-a-path-preview-shows-one-without-effects]]:**
+> an Enrollment retains an HTTP Step's status code for its timeline after the response body is cleared.
+
 ## Context
 
 An HTTP step POSTs to a URL the author chose and moves on after a 2xx (ADR 0039); what the endpoint

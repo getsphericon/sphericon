@@ -418,6 +418,15 @@ func (UnimplementedHandler) SiteAuthVerifyEmail(ctx context.Context, req *SiteVe
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAutomationPathPreviewsPreview implements SiteAutomationPathPreviews_preview operation.
+//
+// Preview one Contact's path through a draft or live Automation without running it.
+//
+// POST /workspaces/{workspaceId}/automations/{id}/path-preview
+func (UnimplementedHandler) SiteAutomationPathPreviewsPreview(ctx context.Context, req *PathPreviewInput, params SiteAutomationPathPreviewsPreviewParams) (r *PathPreviewResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAutomationReportsGet implements SiteAutomationReports_get operation.
 //
 // The opens and clicks of an automation's messages, with a count per clicked link, and its results

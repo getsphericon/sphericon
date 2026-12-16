@@ -222,6 +222,7 @@ func (AutomationRun) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.SetNull), OwnerKey{Field: "contact_id", OnUpdateCascade: true}),
 		// What the Enrollment kept of each Step it reached (ADR 0124); their key is theirs.
 		edge.From("step_records", AutomationStepRecord.Type).Ref("run"),
+		edge.From("outbound_messages", OutboundMessage.Type).Ref("automation_run"),
 	}
 }
 

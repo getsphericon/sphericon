@@ -17,49 +17,52 @@ import (
 
 // Mutation represents an operation that mutates the AutomationRun nodes in the graph.
 type Mutation struct {
-	op                  ent.Op
-	typ                 string
-	created_at          *time.Time
-	updated_at          *time.Time
-	progress_state      *ProgressState
-	began_at            *time.Time
-	event_action        *string
-	event_properties    *map[string]interface{}
-	trigger_source_id   *string
-	occurrence          *datetrigger.StoredOccurrence
-	addoccurrence       *datetrigger.StoredOccurrence
-	enrolling_run_id    *int64
-	addenrolling_run_id *int64
-	enrolling_step_id   *automationstep.ID
-	chain               *[]int64
-	appendchain         []int64
-	ordinal             *int
-	addordinal          *int
-	key_value           *string
-	ended_at            *time.Time
-	current_step_id     *automationstep.ID
-	resume_at           *time.Time
-	deferred_since      *time.Time
-	deferral_cause      *deferralcause.Cause
-	failure_kind        *FailureKind
-	failure_status      *int
-	addfailure_status   *int
-	failure_excerpt     *string
-	clearedFields       map[string]struct{}
-	workspace           *int64
-	clearedworkspace    bool
-	automation          *int64
-	clearedautomation   bool
-	version             *int64
-	clearedversion      bool
-	contact             *int64
-	clearedcontact      bool
-	firing              *int64
-	clearedfiring       bool
-	step_records        map[int64]struct{}
-	removedstep_records map[int64]struct{}
-	clearedstep_records bool
-	predicates          []predicate.AutomationRun
+	op                       ent.Op
+	typ                      string
+	created_at               *time.Time
+	updated_at               *time.Time
+	progress_state           *ProgressState
+	began_at                 *time.Time
+	event_action             *string
+	event_properties         *map[string]interface{}
+	trigger_source_id        *string
+	occurrence               *datetrigger.StoredOccurrence
+	addoccurrence            *datetrigger.StoredOccurrence
+	enrolling_run_id         *int64
+	addenrolling_run_id      *int64
+	enrolling_step_id        *automationstep.ID
+	chain                    *[]int64
+	appendchain              []int64
+	ordinal                  *int
+	addordinal               *int
+	key_value                *string
+	ended_at                 *time.Time
+	current_step_id          *automationstep.ID
+	resume_at                *time.Time
+	deferred_since           *time.Time
+	deferral_cause           *deferralcause.Cause
+	failure_kind             *FailureKind
+	failure_status           *int
+	addfailure_status        *int
+	failure_excerpt          *string
+	clearedFields            map[string]struct{}
+	workspace                *int64
+	clearedworkspace         bool
+	automation               *int64
+	clearedautomation        bool
+	version                  *int64
+	clearedversion           bool
+	contact                  *int64
+	clearedcontact           bool
+	firing                   *int64
+	clearedfiring            bool
+	step_records             map[int64]struct{}
+	removedstep_records      map[int64]struct{}
+	clearedstep_records      bool
+	outbound_messages        map[int64]struct{}
+	removedoutbound_messages map[int64]struct{}
+	clearedoutbound_messages bool
+	predicates               []predicate.AutomationRun
 }
 
 // NewMutation creates a new Mutation for the AutomationRun entity.
@@ -1065,6 +1068,60 @@ func (m *Mutation) ResetStepRecords() {
 	m.removedstep_records = nil
 }
 
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by ids.
+func (m *Mutation) AddOutboundMessageIDs(ids ...int64) {
+	if m.outbound_messages == nil {
+		m.outbound_messages = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.outbound_messages[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOutboundMessages clears the "outbound_messages" edge to the OutboundMessage entity.
+func (m *Mutation) ClearOutboundMessages() {
+	m.clearedoutbound_messages = true
+}
+
+// OutboundMessagesCleared reports if the "outbound_messages" edge to the OutboundMessage entity was cleared.
+func (m *Mutation) OutboundMessagesCleared() bool {
+	return m.clearedoutbound_messages
+}
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (m *Mutation) RemoveOutboundMessageIDs(ids ...int64) {
+	if m.removedoutbound_messages == nil {
+		m.removedoutbound_messages = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.outbound_messages, ids[i])
+		m.removedoutbound_messages[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOutboundMessages returns the removed IDs of the "outbound_messages" edge to the OutboundMessage entity.
+func (m *Mutation) RemovedOutboundMessagesIDs() (ids []int64) {
+	for id := range m.removedoutbound_messages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OutboundMessagesIDs returns the "outbound_messages" edge IDs in the mutation.
+func (m *Mutation) OutboundMessagesIDs() (ids []int64) {
+	for id := range m.outbound_messages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOutboundMessages resets all changes to the "outbound_messages" edge.
+func (m *Mutation) ResetOutboundMessages() {
+	m.outbound_messages = nil
+	m.clearedoutbound_messages = false
+	m.removedoutbound_messages = nil
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.AutomationRun) {
 	m.predicates = append(m.predicates, ps...)
@@ -1719,7 +1776,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1737,6 +1794,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.step_records != nil {
 		edges = append(edges, EdgeStepRecords)
+	}
+	if m.outbound_messages != nil {
+		edges = append(edges, EdgeOutboundMessages)
 	}
 	return edges
 }
@@ -1771,15 +1831,24 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOutboundMessages:
+		ids := make([]ent.Value, 0, len(m.outbound_messages))
+		for id := range m.outbound_messages {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.removedstep_records != nil {
 		edges = append(edges, EdgeStepRecords)
+	}
+	if m.removedoutbound_messages != nil {
+		edges = append(edges, EdgeOutboundMessages)
 	}
 	return edges
 }
@@ -1794,13 +1863,19 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeOutboundMessages:
+		ids := make([]ent.Value, 0, len(m.removedoutbound_messages))
+		for id := range m.removedoutbound_messages {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1818,6 +1893,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedstep_records {
 		edges = append(edges, EdgeStepRecords)
+	}
+	if m.clearedoutbound_messages {
+		edges = append(edges, EdgeOutboundMessages)
 	}
 	return edges
 }
@@ -1838,6 +1916,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedfiring
 	case EdgeStepRecords:
 		return m.clearedstep_records
+	case EdgeOutboundMessages:
+		return m.clearedoutbound_messages
 	}
 	return false
 }
@@ -1886,6 +1966,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeStepRecords:
 		m.ResetStepRecords()
+		return nil
+	case EdgeOutboundMessages:
+		m.ResetOutboundMessages()
 		return nil
 	}
 	return fmt.Errorf("unknown AutomationRun edge %s", name)

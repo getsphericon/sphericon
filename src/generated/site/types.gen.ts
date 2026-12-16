@@ -5926,6 +5926,14 @@ export type EnrollmentResource = {
    */
   http: Array<KeptResponse>;
   /**
+   * The Steps the Enrollment reached, in order.
+   */
+  timeline: Array<EnrollmentTimelineStep>;
+  /**
+   * When the Enrollment completed, failed, exited or reached its goal.
+   */
+  endedAt?: Timestamp;
+  /**
    * When the Contact was enrolled
    */
   createdAt: Timestamp;
@@ -5933,6 +5941,50 @@ export type EnrollmentResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+};
+
+/**
+ * An Enrollment's recorded path and final state.
+ */
+export type EnrollmentTimeline = {
+  progressState: EnrollmentProgressState;
+  keyValue?: string;
+  timeline: Array<EnrollmentTimelineStep>;
+  endedAt?: Timestamp;
+};
+
+/**
+ * A Step the Enrollment reached, in the order it reached it.
+ */
+export type EnrollmentTimelineStep = {
+  stepId: StepId;
+  kind: string;
+  reachedAt: Timestamp;
+  leftAt?: Timestamp;
+  dueAt?: Timestamp;
+  /**
+   * Why a Wait until advanced immediately.
+   */
+  wentOn?: string;
+  pathId?: StepId;
+  /**
+   * The truth of each Branch Condition, keyed by path ID.
+   */
+  branchOutcomes?: {
+    [key: string]: string;
+  };
+  outcome?: string;
+  reason?: string;
+  httpStatus?: number;
+  deferredSince?: Timestamp;
+  deferralCause?: DeferralCause;
+  retryAt?: Timestamp;
+  targetAutomationId?: EntityId;
+  entryVerdict?: string;
+  field?: string;
+  fieldValue?: JsonObject;
+  recipientIds?: Array<EntityId>;
+  notification?: string;
 };
 
 /**
@@ -8044,6 +8096,74 @@ export type PathComparison = {
 };
 
 /**
+ * Choices for walking an Automation version for a Contact.
+ */
+export type PathPreviewInput = {
+  contactId: EntityId;
+  version: PathPreviewVersion;
+  /**
+   * Assumed outcomes by Wait for event Step ID. Unspecified waits time out.
+   */
+  waitOutcomes?: PreviewWaitOutcomes;
+  /**
+   * Sample 2xx JSON bodies by HTTP Step name.
+   */
+  httpSamples?: PreviewHttpSamples;
+  /**
+   * Sample Trigger Event properties, including the Enrollment key when configured.
+   */
+  eventProperties?: JsonObject;
+};
+
+export type PathPreviewResult = {
+  steps: Array<PathPreviewStep>;
+  nextOccurrence?: Timestamp;
+  keyValue?: string;
+};
+
+/**
+ * The message and sending verdict a send Step would have.
+ */
+export type PathPreviewSend = {
+  verdict: PreviewSendVerdict;
+  reason?: string;
+  deferredUntil?: Timestamp;
+  subject?: string;
+  text?: string;
+  html?: string;
+  imageUrl?: string;
+  buttons?: Array<PreviewMessageButton>;
+};
+
+/**
+ * One Step on the previewed path.
+ */
+export type PathPreviewStep = {
+  stepId: StepId;
+  kind: string;
+  reachedAt: Timestamp;
+  dueAt?: Timestamp;
+  wentOn?: string;
+  pathId?: StepId;
+  branchOutcomes?: {
+    [key: string]: string;
+  };
+  httpHost?: string;
+  send?: PathPreviewSend;
+  targetAutomationId?: EntityId;
+  entryVerdict?: string;
+  field?: string;
+  effectReason?: string;
+  fieldValue?: JsonObject;
+  recipientIds?: Array<EntityId>;
+  notification?: string;
+};
+
+export const PathPreviewVersion = { DRAFT: 'draft', LIVE: 'live' } as const;
+
+export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
+
+/**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
  */
 export type PathStep = ({
@@ -8436,10 +8556,35 @@ export type PresenceTestInput = {
   operator: PresenceOperator;
 };
 
+export type PreviewHttpSamples = {
+  [key: string]: JsonObject;
+};
+
+export type PreviewMessageButton = {
+  label: string;
+  url: string;
+};
+
+export const PreviewSendVerdict = {
+  SENT: 'sent',
+  DEFERRED: 'deferred',
+  SKIPPED: 'skipped'
+} as const;
+
+export type PreviewSendVerdict = typeof PreviewSendVerdict[keyof typeof PreviewSendVerdict];
+
 /**
  * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
  */
 export type PreviewText = string;
+
+export const PreviewWaitOutcome = { ARRIVED: 'arrived', TIMED_OUT: 'timed_out' } as const;
+
+export type PreviewWaitOutcome = typeof PreviewWaitOutcome[keyof typeof PreviewWaitOutcome];
+
+export type PreviewWaitOutcomes = {
+  [key: string]: PreviewWaitOutcome;
+};
 
 /**
  * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
@@ -26839,6 +26984,39 @@ export type SiteAutomationsDeactivateResponses = {
 };
 
 export type SiteAutomationsDeactivateResponse = SiteAutomationsDeactivateResponses[keyof SiteAutomationsDeactivateResponses];
+
+export type SiteAutomationPathPreviewsPreviewData = {
+  body: PathPreviewInput;
+  path: {
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/automations/{id}/path-preview';
+};
+
+export type SiteAutomationPathPreviewsPreviewErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAutomationPathPreviewsPreviewError = SiteAutomationPathPreviewsPreviewErrors[keyof SiteAutomationPathPreviewsPreviewErrors];
+
+export type SiteAutomationPathPreviewsPreviewResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: PathPreviewResult;
+};
+
+export type SiteAutomationPathPreviewsPreviewResponse = SiteAutomationPathPreviewsPreviewResponses[keyof SiteAutomationPathPreviewsPreviewResponses];
 
 export type SiteAutomationsPublishData = {
   body: RevisionInput;

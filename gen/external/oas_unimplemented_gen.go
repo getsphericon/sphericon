@@ -88,6 +88,15 @@ func (UnimplementedHandler) AuthTokensList(ctx context.Context, params AuthToken
 	return r, ht.ErrNotImplemented
 }
 
+// AutomationPathPreviewsPreview implements AutomationPathPreviews_preview operation.
+//
+// Preview one Contact's path through a draft or live Automation without running it.
+//
+// POST /automations/{id}/path-preview
+func (UnimplementedHandler) AutomationPathPreviewsPreview(ctx context.Context, req *PathPreviewInput, params AutomationPathPreviewsPreviewParams) (r *PathPreviewResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AutomationsArchive implements Automations_archive operation.
 //
 // Archive an automation: it leaves the list, enrolls nobody (an active one is deactivated) and keeps
@@ -732,6 +741,15 @@ func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params Enrollmen
 //
 // GET /automations/{automationId}/enrollments
 func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EnrollmentsTimeline implements Enrollments_timeline operation.
+//
+// Read an Enrollment's recorded path. Needs the automations:read scope.
+//
+// GET /automations/{automationId}/enrollments/{enrollmentId}/timeline
+func (UnimplementedHandler) EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (r *EnrollmentTimeline, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

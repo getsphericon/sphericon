@@ -51,6 +51,14 @@ type OutcomesInput struct {
 	Awaited    map[string]map[string]any
 	HTTP       map[string]map[string]any
 	Messages   map[automationstep.ID]SentMessage
+	// Projected is the Contact data a preview changed on the path walked so far.
+	Projected *ProjectedContact
+}
+
+// ProjectedContact overlays fields or tag membership on the Contact queried by a Branch.
+type ProjectedContact struct {
+	Fields map[string]any
+	Tags   map[string]bool
 }
 
 // Outcomes reads what each Condition of in is for its Contact, on its live data, in the order
@@ -77,6 +85,15 @@ func (m *Module) outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) 
 	}
 	now := m.now()
 	read := &compiler{s: s, now: now, trigger: trigger, awaited: in.Awaited, http: in.HTTP, messages: in.Messages}
+	if in.Projected != nil {
+		read.projectedTags = in.Projected.Tags
+		if in.Projected.Fields != nil {
+			read.projectedFields, err = json.Marshal(in.Projected.Fields)
+			if err != nil {
+				return nil, fmt.Errorf("encode projected Custom fields: %w", err)
+			}
+		}
+	}
 	counted := read.counting()
 	type judged struct{ held, asCounted predicate.Contact }
 	preds := make([]judged, len(conds))

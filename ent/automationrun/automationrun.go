@@ -80,6 +80,8 @@ const (
 	EdgeFiring = "firing"
 	// EdgeStepRecords holds the string denoting the step_records edge name in mutations.
 	EdgeStepRecords = "step_records"
+	// EdgeOutboundMessages holds the string denoting the outbound_messages edge name in mutations.
+	EdgeOutboundMessages = "outbound_messages"
 	// Table holds the table name of the automationrun in the database.
 	Table = "automation_runs"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -124,6 +126,13 @@ const (
 	StepRecordsInverseTable = "automation_step_records"
 	// StepRecordsColumn is the table column denoting the step_records relation/edge.
 	StepRecordsColumn = "run_id"
+	// OutboundMessagesTable is the table that holds the outbound_messages relation/edge.
+	OutboundMessagesTable = "outbound_messages"
+	// OutboundMessagesInverseTable is the table name for the OutboundMessage entity.
+	// It exists in this package in order to avoid circular dependency with the "outboundmessage" package.
+	OutboundMessagesInverseTable = "outbound_messages"
+	// OutboundMessagesColumn is the table column denoting the outbound_messages relation/edge.
+	OutboundMessagesColumn = "automation_run_id"
 )
 
 // Columns holds all SQL columns for automationrun fields.
@@ -418,6 +427,20 @@ func ByStepRecords(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newStepRecordsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByOutboundMessagesCount orders the results by outbound_messages count.
+func ByOutboundMessagesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOutboundMessagesStep(), opts...)
+	}
+}
+
+// ByOutboundMessages orders the results by outbound_messages terms.
+func ByOutboundMessages(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOutboundMessagesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -460,29 +483,40 @@ func newStepRecordsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, true, StepRecordsTable, StepRecordsColumn),
 	)
 }
+func newOutboundMessagesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OutboundMessagesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, OutboundMessagesTable, OutboundMessagesColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace       = ""
-	ReadsOf_HasWorkspaceWith   = "Workspace"
-	ReadsOf_ByWorkspaceField   = "Workspace"
-	ReadsOf_HasAutomation      = ""
-	ReadsOf_HasAutomationWith  = "Automation"
-	ReadsOf_ByAutomationField  = "Automation"
-	ReadsOf_HasVersion         = ""
-	ReadsOf_HasVersionWith     = "AutomationVersion"
-	ReadsOf_ByVersionField     = "AutomationVersion"
-	ReadsOf_HasContact         = ""
-	ReadsOf_HasContactWith     = "Contact"
-	ReadsOf_ByContactField     = "Contact"
-	ReadsOf_HasFiring          = ""
-	ReadsOf_HasFiringWith      = "RuleFiring"
-	ReadsOf_ByFiringField      = "RuleFiring"
-	ReadsOf_HasStepRecords     = "AutomationStepRecord"
-	ReadsOf_HasStepRecordsWith = "AutomationStepRecord"
-	ReadsOf_ByStepRecordsCount = "AutomationStepRecord"
-	ReadsOf_ByStepRecords      = "AutomationStepRecord"
+	ReadsOf_HasWorkspace            = ""
+	ReadsOf_HasWorkspaceWith        = "Workspace"
+	ReadsOf_ByWorkspaceField        = "Workspace"
+	ReadsOf_HasAutomation           = ""
+	ReadsOf_HasAutomationWith       = "Automation"
+	ReadsOf_ByAutomationField       = "Automation"
+	ReadsOf_HasVersion              = ""
+	ReadsOf_HasVersionWith          = "AutomationVersion"
+	ReadsOf_ByVersionField          = "AutomationVersion"
+	ReadsOf_HasContact              = ""
+	ReadsOf_HasContactWith          = "Contact"
+	ReadsOf_ByContactField          = "Contact"
+	ReadsOf_HasFiring               = ""
+	ReadsOf_HasFiringWith           = "RuleFiring"
+	ReadsOf_ByFiringField           = "RuleFiring"
+	ReadsOf_HasStepRecords          = "AutomationStepRecord"
+	ReadsOf_HasStepRecordsWith      = "AutomationStepRecord"
+	ReadsOf_ByStepRecordsCount      = "AutomationStepRecord"
+	ReadsOf_ByStepRecords           = "AutomationStepRecord"
+	ReadsOf_HasOutboundMessages     = "OutboundMessage"
+	ReadsOf_HasOutboundMessagesWith = "OutboundMessage"
+	ReadsOf_ByOutboundMessagesCount = "OutboundMessage"
+	ReadsOf_ByOutboundMessages      = "OutboundMessage"
 )
 
 // Values is every value of the ProgressState enum, in the schema's order.

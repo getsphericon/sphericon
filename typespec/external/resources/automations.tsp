@@ -175,3 +175,19 @@ const automationExample: AutomationResource = #{
   createdAt: "2026-03-14T09:00:00Z",
   updatedAt: "2026-03-14T09:30:00Z",
 };
+
+@route("/automations/{id}/path-preview")
+@tag("Automations")
+namespace AutomationPathPreviews {
+  /** Preview one Contact's path through a draft or live Automation without running it. */
+  @post
+  @requiresScopes(#[ApiTokenScope.automationsRead])
+  @effect(Effect.read)
+  @mcp(#{ name: "automations_path_preview" })
+  op preview(
+    /** The Automation whose version to preview. */
+    @path id: EntityId,
+
+    @body input: PathPreviewInput,
+  ): RateLimited<PathPreviewResult> | ApiProblem;
+}

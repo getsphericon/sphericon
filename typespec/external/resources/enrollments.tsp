@@ -35,6 +35,18 @@ namespace Enrollments {
     /** The id of the Enrollment to read */
     @path enrollmentId: EntityId,
   ): RateLimited<EnrollmentResource> | ApiProblem;
+
+  /** Read an Enrollment's recorded path. Needs the automations:read scope. */
+  @get
+  @route("/{enrollmentId}/timeline")
+  @requiresScopes(#[ApiTokenScope.automationsRead])
+  op timeline(
+    /** The id of the Automation the Enrollment belongs to */
+    @path automationId: EntityId,
+
+    /** The id of the Enrollment whose timeline to read */
+    @path enrollmentId: EntityId,
+  ): RateLimited<EnrollmentTimeline> | ApiProblem;
 }
 
 /** A page of an Automation's skipped entries. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
@@ -67,6 +79,7 @@ const enrollmentExample: EnrollmentResource = #{
   contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
   progressState: EnrollmentProgressState.active,
   ordinal: 1,
+  timeline: #[],
   awaited: #[],
   http: #[],
   createdAt: "2026-03-14T09:30:00Z",

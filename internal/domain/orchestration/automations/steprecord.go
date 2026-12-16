@@ -181,6 +181,7 @@ type leaving struct {
 	skipped  automationstep.SkipReason
 	path     *pathTaken
 	response *responseKept
+	effect   *automationstep.RecordedEffect
 }
 
 // responseKept is what an HTTP step keeps of its 2xx response (ADR 0161): the status, and the body
@@ -257,6 +258,9 @@ func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 			).
 			SetLeftAt(now).
 			SetOutcome(automationsteprecord.OutcomeDone)
+		if how.effect != nil {
+			u.SetEffect(how.effect)
+		}
 		switch {
 		case how.skipped != "":
 			u.SetOutcome(automationsteprecord.OutcomeSkipped).SetSkipReason(how.skipped)
@@ -288,7 +292,7 @@ func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 }
 
 // clearKept clears the copies of the Events the Wait for event Steps of the Enrollments runIDs
-// arrived on (ADR 0136) and the responses their HTTP steps kept (ADR 0161), in the move that ends
+// arrived on (ADR 0136) and the response bodies their HTTP steps kept (ADR 0161), in the move that ends
 // them: nothing reads them after, and an Enrollment's records are kept for its reports. The rest of each record
 // stays, why an HTTP step dropped a body included.
 func clearKept(ctx context.Context, s *ent.Scoped, runIDs []int64) error {
@@ -297,7 +301,6 @@ func clearKept(ctx context.Context, s *ent.Scoped, runIDs []int64) error {
 	}
 	return s.AutomationStepRecord().Update().
 		Where(automationsteprecord.RunIDIn(runIDs...), automationsteprecord.HTTPStatusNotNil()).
-		ClearHTTPStatus().
 		ClearHTTPBody().
 		Exec(ctx)
 }
