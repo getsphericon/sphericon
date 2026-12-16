@@ -113,12 +113,12 @@ func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
 			return result.Status
 		})
 		require.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses)
-		env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 	}
 	const qualifying = `{"status":"paid","categories":["books","outdoors"],"products":[{"sku":"Y","quantity":2}]}`
 	params := siteapi.SiteRuleFiringsListParams{WorkspaceId: ws, RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleOutdoorPurchasesID)}
 
 	record(fixtures.ContactAliceEmail, qualifying)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 	first, err := site.SiteRuleFiringsList(ctx, params)
 	require.NoError(t, err)
 	contacts := lo.Map(first.Items, func(firing siteapi.RuleFiringResource, _ int) siteapi.EntityId {
@@ -131,6 +131,7 @@ func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
 	record(fixtures.ContactAliceEmail, `{"status":"paid","categories":["books"],"products":[{"sku":"Y","quantity":2}]}`)
 	record(fixtures.ContactAliceEmail, `{"status":"pending","categories":["outdoors"],"products":[{"sku":"Y","quantity":2}]}`)
 	record(fixtures.ContactBobEmail, qualifying)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 	read, err := site.SiteRuleFiringsList(ctx, params)
 	require.NoError(t, err)
 	firings := lo.Map(read.Items, func(firing siteapi.RuleFiringResource, _ int) siteapi.EntityId {

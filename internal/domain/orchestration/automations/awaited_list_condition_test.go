@@ -45,7 +45,7 @@ func TestAnAwaitedListTestRefusesAnIneligibleSourceAtItsEntry(t *testing.T) {
 
 			fields := refusedFields(t, err)
 
-			assert.ErrorIs(t, err, automations.ErrInvalidStep)
+			require.ErrorIs(t, err, automations.ErrInvalidStep)
 			assert.Contains(t, fields, tc.field)
 		})
 	}
@@ -83,13 +83,13 @@ func TestBranchAndWaitForEventRequireBothEventListsToMatch(t *testing.T) {
 }
 
 // test writes: the trigger enters the Automation, and the purchase and review try to satisfy each wait.
-func tryEventLists(t *testing.T, triggerSKU, purchaseSKU string) (awaitedFlow, int64) {
+func tryEventLists(t *testing.T, triggerSKU, purchaseSKU string) (flow awaitedFlow, runID int64) {
 	t.Helper()
 	env, clock := awaitedEnv(t)
 	ctx, s := t.Context(), env.DB.Scoped(fixtures.OrScenariosID)
 	const automationID = fixtures.AutomationChecksEventListsID
 	version := liveVersionOf(t, env, automationID)
-	flow := awaitedFlow{env: env, automationID: automationID}
+	flow = awaitedFlow{env: env, automationID: automationID}
 	contact := contactIn(t, s, fixtures.ContactOrScenariosBeaID)
 	purchase, branch, review := version.Steps.Steps[0], version.Steps.Steps[1], version.Steps.Steps[2]
 	execute := env.Steps()
@@ -100,16 +100,20 @@ func tryEventLists(t *testing.T, triggerSKU, purchaseSKU string) (awaitedFlow, i
 	}
 
 	emit(version.TriggerAction, triggerSKU)
-	runID := onlyRun(t, env, automationID, contact.ID).ID
+	runID = onlyRun(t, env, automationID, contact.ID).ID
+	// test writes: entering the first Wait lets the purchase supply the saved Event tested later.
 	require.NoError(t, execute.Step(ctx, s, runID, purchase.ID))
 	if purchaseSKU == "" {
 		clock.Advance(waitTimeout)
+		// test writes: taking the timed-out path leaves no saved Event for the tests that follow.
 		require.NoError(t, execute.Step(ctx, s, runID, purchase.ID))
 	} else {
 		clock.Advance(time.Minute)
 		emit(awaitedAction, purchaseSKU)
 	}
+	// test writes: the Branch chooses the path asserted by the caller.
 	require.NoError(t, execute.Step(ctx, s, runID, branch.ID))
+	// test writes: entering the second Wait records whether the review Event can take its arrived path.
 	require.NoError(t, execute.Step(ctx, s, runID, review.ID))
 	clock.Advance(time.Minute)
 	emit("list_test_reviewed", "Y")

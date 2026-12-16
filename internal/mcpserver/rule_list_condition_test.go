@@ -43,7 +43,7 @@ func TestMCPDiscoversAndWritesARuleListCondition(t *testing.T) {
 	madeDraft := object(t, made, "draft")
 	assert.Equal(t, condition, madeDraft["condition"])
 	id := made["id"]
-	revision := made["revision"].(float64)
+	revision := int64(made["revision"].(float64))
 
 	nested := decode(t, `{"kind":"group","combinator":"and","entries":[
 		{"kind":"property","of":{"kind":"trigger"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
@@ -53,7 +53,7 @@ func TestMCPDiscoversAndWritesARuleListCondition(t *testing.T) {
 		]}}}
 	]}`)
 	refused := call(t, session, "rules_update", map[string]any{
-		"id": id, "ifMatch": testhelper.ETag(int64(revision)), "condition": nested,
+		"id": id, "ifMatch": testhelper.ETag(revision), "condition": nested,
 	})
 	require.True(t, refused.IsError, refused.Text)
 	assert.Contains(t, refused.Text, "/condition/entries/0/test/filter/entries/0/entries/0/test")
@@ -62,6 +62,7 @@ func TestMCPDiscoversAndWritesARuleListCondition(t *testing.T) {
 	require.False(t, read.IsError, read.Text)
 	saved := decode(t, read.Text)
 	savedDraft := object(t, saved, "draft")
+	savedRevision := int64(saved["revision"].(float64))
 	assert.Equal(t, condition, savedDraft["condition"])
-	assert.Equal(t, revision, saved["revision"])
+	assert.Equal(t, revision, savedRevision)
 }
