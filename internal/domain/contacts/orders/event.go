@@ -34,11 +34,15 @@ var actions = []string{ActionCompleted, ActionUpdated, ActionRefunded, ActionCan
 // IsOrderAction reports whether action names one of the four order Events.
 func IsOrderAction(action string) bool { return slices.Contains(actions, action) }
 
-// The spec's property names this package reads.
+// OrderIDProperty and CurrencyProperty name the required text properties of Order Completed.
 const (
-	propOrderID  = "order_id"
+	OrderIDProperty  = "order_id"
+	CurrencyProperty = "currency"
+)
+
+// Other Order Event properties read by this package.
+const (
 	propTotal    = "total"
-	propCurrency = "currency"
 	propRefundID = "refund_id"
 	propProducts = "products"
 )
@@ -82,7 +86,7 @@ func IsRefusal(err error) bool { return errors.Is(err, ErrInvalidEvent) }
 // read in its Order's currency once the Order exists.
 func Parse(action string, props map[string]any, fallback *string) (Parsed, error) {
 	var p Parsed
-	id, ok := props[propOrderID].(string)
+	id, ok := props[OrderIDProperty].(string)
 	if !ok || id == "" {
 		return p, refuse("%s: order_id is required and is text", action)
 	}
@@ -126,7 +130,7 @@ func Parse(action string, props map[string]any, fallback *string) (Parsed, error
 // as their lines, so nothing else of a product is kept.
 func Read(props map[string]any) map[string]any {
 	kept := make(map[string]any, 5)
-	for _, name := range []string{propOrderID, propTotal, propCurrency, propRefundID} {
+	for _, name := range []string{OrderIDProperty, propTotal, CurrencyProperty, propRefundID} {
 		if v, ok := props[name]; ok {
 			kept[name] = v
 		}
@@ -161,7 +165,7 @@ func refundIDOf(props map[string]any) (string, error) {
 }
 
 func currencyOf(action string, props map[string]any, fallback *string) (string, error) {
-	switch given := props[propCurrency].(type) {
+	switch given := props[CurrencyProperty].(type) {
 	case nil:
 		if action == ActionCompleted {
 			return "", refuse("%s: currency is required, an ISO 4217 code such as USD", action)

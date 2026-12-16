@@ -50,6 +50,15 @@ module Sphericon
           @backing_store.set("revision", value)
         end
 
+        # Structural warnings of the definition this review would publish. A warning alone never blocks Publish.
+        def structural_warnings
+          @backing_store.get("structuralWarnings")
+        end
+
+        def structural_warnings=(value)
+          @backing_store.set("structuralWarnings", value)
+        end
+
         # Instantiates a new AutomationDraftReview and sets the default values.
         # @return a void
         def initialize
@@ -72,7 +81,8 @@ module Sphericon
           {
             "authors" => ->(n) { @backing_store.set("authors", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::Author.create_from_discriminator_value(pn) })) },
             "hosts" => ->(n) { @backing_store.set("hosts", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ReviewHost.create_from_discriminator_value(pn) })) },
-            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) }
+            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
+            "structuralWarnings" => ->(n) { @backing_store.set("structuralWarnings", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationStructuralWarning.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -85,6 +95,7 @@ module Sphericon
           writer.write_collection_of_object_values("authors", @backing_store.get("authors"))
           writer.write_collection_of_object_values("hosts", @backing_store.get("hosts"))
           writer.write_number_value("revision", @backing_store.get("revision"))
+          writer.write_collection_of_object_values("structuralWarnings", @backing_store.get("structuralWarnings"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

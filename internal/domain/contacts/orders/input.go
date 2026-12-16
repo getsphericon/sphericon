@@ -68,12 +68,12 @@ func CanAttribute(in events.OrderEvent) bool {
 // OrderEvent supplies the recorder with the same financial properties whether the original
 // analytical Event exists or has been erased.
 func (in FinancialInput) OrderEvent() events.OrderEvent {
-	props := map[string]any{propOrderID: in.OrderID}
+	props := map[string]any{OrderIDProperty: in.OrderID}
 	if in.Total != "" {
 		props[propTotal] = json.Number(in.Total)
 	}
 	if in.Currency != "" {
-		props[propCurrency] = in.Currency
+		props[CurrencyProperty] = in.Currency
 	}
 	if in.RefundKey != "" {
 		props[propRefundID] = in.RefundKey

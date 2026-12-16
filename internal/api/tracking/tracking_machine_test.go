@@ -170,13 +170,15 @@ func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 	check := func(human, machine int32) {
 		t.Helper()
-		site := automationReport(t, env, automationID)
+		report := automationReport(t, env, automationID)
+		site := automationEmailFigures(t, report)
 		assert.Equal(t, siteapi.OpenCount{Value: human, Confidence: siteapi.FigureConfidenceLow}, site.Opens)
 		assert.Equal(t, siteapi.OpenCount{Value: machine, Confidence: siteapi.FigureConfidenceLow}, site.MachineOpens)
 		external, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](automationID)})
 		require.NoError(t, err)
-		assert.Equal(t, externalapi.OpenCount{Value: human, Confidence: externalapi.FigureConfidenceLow}, external.Opens)
-		assert.Equal(t, externalapi.OpenCount{Value: machine, Confidence: externalapi.FigureConfidenceLow}, external.MachineOpens)
+		email := externalAutomationEmailFigures(t, external)
+		assert.Equal(t, externalapi.OpenCount{Value: human, Confidence: externalapi.FigureConfidenceLow}, email.Opens)
+		assert.Equal(t, externalapi.OpenCount{Value: machine, Confidence: externalapi.FigureConfidenceLow}, email.MachineOpens)
 	}
 	path := openPath(t, env, id)
 	hit(t, env, path, scannerUA, personAddr)
@@ -188,7 +190,8 @@ func TestAutomationReportsCountRepeatedMachineAndHumanOpensSeparately(t *testing
 	hit(t, env, clickPathTo(t, env, id, linkB), scannerUA, personAddr)
 	check(2, 2)
 	report := automationReport(t, env, automationID)
-	assert.EqualValues(t, 1, report.Clicks)
+	email := automationEmailFigures(t, report)
+	assert.EqualValues(t, 1, email.Clicks)
 	linkURLs := lo.Map(report.Links, func(l siteapi.LinkClicks, _ int) string { return l.URL })
 	assert.Equal(t, []string{linkA}, linkURLs)
 }

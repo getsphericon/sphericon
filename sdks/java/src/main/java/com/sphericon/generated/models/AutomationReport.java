@@ -59,44 +59,12 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore;
     }
     /**
-     * Gets the bounced property value. Messages the provider reported bounced, read from the delivery result stamped on each message
-     * @return a {@link Integer}
+     * Gets the channels property value. Delivery and engagement over the Automation&apos;s whole send history, one block per Channelthat sent, even if a later version removed it.
+     * @return a {@link java.util.List<AutomationChannelFigures>}
      */
     @jakarta.annotation.Nullable
-    public Integer getBounced() {
-        return this.backingStore.get("bounced");
-    }
-    /**
-     * Gets the captured property value. Messages that went through a Test inbox: captured, not delivered; they count as delivered too
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getCaptured() {
-        return this.backingStore.get("captured");
-    }
-    /**
-     * Gets the clicks property value. Clicks recorded on the automation&apos;s emails, every click counted
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getClicks() {
-        return this.backingStore.get("clicks");
-    }
-    /**
-     * Gets the complained property value. Messages a recipient complained about, read from the delivery result stamped on each message
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getComplained() {
-        return this.backingStore.get("complained");
-    }
-    /**
-     * Gets the delivered property value. Messages the provider reported delivered, read from the delivery result stamped on each message
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getDelivered() {
-        return this.backingStore.get("delivered");
+    public java.util.List<AutomationChannelFigures> getChannels() {
+        return this.backingStore.get("channels");
     }
     /**
      * Gets the enrollSteps property value. Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
@@ -112,17 +80,11 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(20);
-        deserializerMap.put("bounced", (n) -> { this.setBounced(n.getIntegerValue()); });
-        deserializerMap.put("captured", (n) -> { this.setCaptured(n.getIntegerValue()); });
-        deserializerMap.put("clicks", (n) -> { this.setClicks(n.getIntegerValue()); });
-        deserializerMap.put("complained", (n) -> { this.setComplained(n.getIntegerValue()); });
-        deserializerMap.put("delivered", (n) -> { this.setDelivered(n.getIntegerValue()); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        deserializerMap.put("channels", (n) -> { this.setChannels(n.getCollectionOfObjectValues(AutomationChannelFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("enrollSteps", (n) -> { this.setEnrollSteps(n.getCollectionOfObjectValues(AutomationEnrollFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("links", (n) -> { this.setLinks(n.getCollectionOfObjectValues(LinkClicks::createFromDiscriminatorValue)); });
-        deserializerMap.put("machineOpens", (n) -> { this.setMachineOpens(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
         deserializerMap.put("notifySteps", (n) -> { this.setNotifySteps(n.getCollectionOfObjectValues(AutomationNotifyFigures::createFromDiscriminatorValue)); });
-        deserializerMap.put("opens", (n) -> { this.setOpens(n.getObjectValue(OpenCount::createFromDiscriminatorValue)); });
         deserializerMap.put("paths", (n) -> { this.setPaths(n.getCollectionOfObjectValues(AutomationPathFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("results", (n) -> { this.setResults(n.getObjectValue(AutomationResults::createFromDiscriminatorValue)); });
         deserializerMap.put("revenue", (n) -> { this.setRevenue(n.getObjectValue(MessageRevenue::createFromDiscriminatorValue)); });
@@ -130,7 +92,6 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("setFieldSteps", (n) -> { this.setSetFieldSteps(n.getCollectionOfObjectValues(AutomationSetFieldFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("splits", (n) -> { this.setSplits(n.getCollectionOfObjectValues(AutomationSplitFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getCollectionOfObjectValues(AutomationStepFigures::createFromDiscriminatorValue)); });
-        deserializerMap.put("unsubscribed", (n) -> { this.setUnsubscribed(n.getObjectValue(AutomationUnsubscribed::createFromDiscriminatorValue)); });
         deserializerMap.put("versionSteps", (n) -> { this.setVersionSteps(n.getCollectionOfObjectValues(AutomationVersionStepFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("waitUntilSteps", (n) -> { this.setWaitUntilSteps(n.getCollectionOfObjectValues(AutomationWaitUntilFigures::createFromDiscriminatorValue)); });
         return deserializerMap;
@@ -144,28 +105,12 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore.get("links");
     }
     /**
-     * Gets the machineOpens property value. Machine opens recorded on the automation&apos;s emails, every open counted
-     * @return a {@link OpenCount}
-     */
-    @jakarta.annotation.Nullable
-    public OpenCount getMachineOpens() {
-        return this.backingStore.get("machineOpens");
-    }
-    /**
      * Gets the notifySteps property value. Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.
      * @return a {@link java.util.List<AutomationNotifyFigures>}
      */
     @jakarta.annotation.Nullable
     public java.util.List<AutomationNotifyFigures> getNotifySteps() {
         return this.backingStore.get("notifySteps");
-    }
-    /**
-     * Gets the opens property value. Human opens recorded on the automation&apos;s emails, every open counted
-     * @return a {@link OpenCount}
-     */
-    @jakarta.annotation.Nullable
-    public OpenCount getOpens() {
-        return this.backingStore.get("opens");
     }
     /**
      * Gets the paths property value. Each path of a Branch (its unknown path included), of a Split and of a Wait for event by itsfork&apos;s Step id and its own id: the enrollments that took it and how many of them reached thegoal, over the automation&apos;s whole history, each summed over every version that had the path.Sorted by the newest of those versions, then by the fork&apos;s place there and the path&apos;s place inthe fork: one entry per path an enrollment took, so a path none took has none
@@ -224,14 +169,6 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         return this.backingStore.get("steps");
     }
     /**
-     * Gets the unsubscribed property value. The unsubscribes recorded through the automation on each Channel, over its whole history: its`&lt;channel&gt;.unsubscribed` Events. An Erasure clears the automation from an erased Contact&apos;sEvents, so their unsubscribes no longer count here
-     * @return a {@link AutomationUnsubscribed}
-     */
-    @jakarta.annotation.Nullable
-    public AutomationUnsubscribed getUnsubscribed() {
-        return this.backingStore.get("unsubscribed");
-    }
-    /**
      * Gets the versionSteps property value. The send Steps&apos; messages by version and Step id, in version order and, within a version, inits Step order
      * @return a {@link java.util.List<AutomationVersionStepFigures>}
      */
@@ -253,16 +190,10 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeIntegerValue("bounced", this.getBounced());
-        writer.writeIntegerValue("captured", this.getCaptured());
-        writer.writeIntegerValue("clicks", this.getClicks());
-        writer.writeIntegerValue("complained", this.getComplained());
-        writer.writeIntegerValue("delivered", this.getDelivered());
+        writer.writeCollectionOfObjectValues("channels", this.getChannels());
         writer.writeCollectionOfObjectValues("enrollSteps", this.getEnrollSteps());
         writer.writeCollectionOfObjectValues("links", this.getLinks());
-        writer.writeObjectValue("machineOpens", this.getMachineOpens());
         writer.writeCollectionOfObjectValues("notifySteps", this.getNotifySteps());
-        writer.writeObjectValue("opens", this.getOpens());
         writer.writeCollectionOfObjectValues("paths", this.getPaths());
         writer.writeObjectValue("results", this.getResults());
         writer.writeObjectValue("revenue", this.getRevenue());
@@ -270,7 +201,6 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         writer.writeCollectionOfObjectValues("setFieldSteps", this.getSetFieldSteps());
         writer.writeCollectionOfObjectValues("splits", this.getSplits());
         writer.writeCollectionOfObjectValues("steps", this.getSteps());
-        writer.writeObjectValue("unsubscribed", this.getUnsubscribed());
         writer.writeCollectionOfObjectValues("versionSteps", this.getVersionSteps());
         writer.writeCollectionOfObjectValues("waitUntilSteps", this.getWaitUntilSteps());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -291,39 +221,11 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore = value;
     }
     /**
-     * Sets the bounced property value. Messages the provider reported bounced, read from the delivery result stamped on each message
-     * @param value Value to set for the bounced property.
+     * Sets the channels property value. Delivery and engagement over the Automation&apos;s whole send history, one block per Channelthat sent, even if a later version removed it.
+     * @param value Value to set for the channels property.
      */
-    public void setBounced(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("bounced", value);
-    }
-    /**
-     * Sets the captured property value. Messages that went through a Test inbox: captured, not delivered; they count as delivered too
-     * @param value Value to set for the captured property.
-     */
-    public void setCaptured(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("captured", value);
-    }
-    /**
-     * Sets the clicks property value. Clicks recorded on the automation&apos;s emails, every click counted
-     * @param value Value to set for the clicks property.
-     */
-    public void setClicks(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("clicks", value);
-    }
-    /**
-     * Sets the complained property value. Messages a recipient complained about, read from the delivery result stamped on each message
-     * @param value Value to set for the complained property.
-     */
-    public void setComplained(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("complained", value);
-    }
-    /**
-     * Sets the delivered property value. Messages the provider reported delivered, read from the delivery result stamped on each message
-     * @param value Value to set for the delivered property.
-     */
-    public void setDelivered(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("delivered", value);
+    public void setChannels(@jakarta.annotation.Nullable final java.util.List<AutomationChannelFigures> value) {
+        this.backingStore.set("channels", value);
     }
     /**
      * Sets the enrollSteps property value. Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.
@@ -340,25 +242,11 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
         this.backingStore.set("links", value);
     }
     /**
-     * Sets the machineOpens property value. Machine opens recorded on the automation&apos;s emails, every open counted
-     * @param value Value to set for the machineOpens property.
-     */
-    public void setMachineOpens(@jakarta.annotation.Nullable final OpenCount value) {
-        this.backingStore.set("machineOpens", value);
-    }
-    /**
      * Sets the notifySteps property value. Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.
      * @param value Value to set for the notifySteps property.
      */
     public void setNotifySteps(@jakarta.annotation.Nullable final java.util.List<AutomationNotifyFigures> value) {
         this.backingStore.set("notifySteps", value);
-    }
-    /**
-     * Sets the opens property value. Human opens recorded on the automation&apos;s emails, every open counted
-     * @param value Value to set for the opens property.
-     */
-    public void setOpens(@jakarta.annotation.Nullable final OpenCount value) {
-        this.backingStore.set("opens", value);
     }
     /**
      * Sets the paths property value. Each path of a Branch (its unknown path included), of a Split and of a Wait for event by itsfork&apos;s Step id and its own id: the enrollments that took it and how many of them reached thegoal, over the automation&apos;s whole history, each summed over every version that had the path.Sorted by the newest of those versions, then by the fork&apos;s place there and the path&apos;s place inthe fork: one entry per path an enrollment took, so a path none took has none
@@ -408,13 +296,6 @@ public class AutomationReport implements AdditionalDataHolder, BackedModel, Pars
      */
     public void setSteps(@jakarta.annotation.Nullable final java.util.List<AutomationStepFigures> value) {
         this.backingStore.set("steps", value);
-    }
-    /**
-     * Sets the unsubscribed property value. The unsubscribes recorded through the automation on each Channel, over its whole history: its`&lt;channel&gt;.unsubscribed` Events. An Erasure clears the automation from an erased Contact&apos;sEvents, so their unsubscribes no longer count here
-     * @param value Value to set for the unsubscribed property.
-     */
-    public void setUnsubscribed(@jakarta.annotation.Nullable final AutomationUnsubscribed value) {
-        this.backingStore.set("unsubscribed", value);
     }
     /**
      * Sets the versionSteps property value. The send Steps&apos; messages by version and Step id, in version order and, within a version, inits Step order

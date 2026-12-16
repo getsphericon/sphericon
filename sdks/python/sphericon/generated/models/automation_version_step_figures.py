@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from uuid import UUID
 
 if TYPE_CHECKING:
+    from .automation_channel_figures import AutomationChannelFigures
     from .deferral_cause_count import DeferralCauseCount
     from .revenue_per_recipient import RevenuePerRecipient
     from .skipped_reason_count import SkippedReasonCount
@@ -21,6 +22,8 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # Delivery and engagement on the Step's Channel in this sending version
+    figures: Optional[AutomationChannelFigures] = None
     # The revenue of the Orders credited to clicks of the version's Step's messages over itstracked messages, as in AutomationStepFigures
     revenue_per_recipient: Optional[RevenuePerRecipient] = None
     # Messages the provider accepted
@@ -56,15 +59,18 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .automation_channel_figures import AutomationChannelFigures
         from .deferral_cause_count import DeferralCauseCount
         from .revenue_per_recipient import RevenuePerRecipient
         from .skipped_reason_count import SkippedReasonCount
 
+        from .automation_channel_figures import AutomationChannelFigures
         from .deferral_cause_count import DeferralCauseCount
         from .revenue_per_recipient import RevenuePerRecipient
         from .skipped_reason_count import SkippedReasonCount
 
         fields: dict[str, Callable[[Any], None]] = {
+            "figures": lambda n : setattr(self, 'figures', n.get_object_value(AutomationChannelFigures)),
             "revenuePerRecipient": lambda n : setattr(self, 'revenue_per_recipient', n.get_object_value(RevenuePerRecipient)),
             "sent": lambda n : setattr(self, 'sent', n.get_int_value()),
             "singleZone": lambda n : setattr(self, 'single_zone', n.get_int_value()),
@@ -85,6 +91,7 @@ class AutomationVersionStepFigures(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_object_value("figures", self.figures)
         writer.write_object_value("revenuePerRecipient", self.revenue_per_recipient)
         writer.write_int_value("sent", self.sent)
         writer.write_int_value("singleZone", self.single_zone)

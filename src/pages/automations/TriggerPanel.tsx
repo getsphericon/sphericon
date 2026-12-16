@@ -2,13 +2,17 @@ import { Input, SegmentedControl, Stack } from '@mantine/core'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { AutomationTriggerInput } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationStructuralWarning,
+  AutomationTriggerInput,
+} from '../../generated/site/types.gen.ts'
 import { zDateTriggerInput, zEventTriggerInput } from '../../generated/site/zod.gen.ts'
 import type { TriggerDraft } from './definition.ts'
 import { ExitEventsControl, GoalEventControl } from './EndEventControls.tsx'
 import { CooldownControl, EnrollmentKeyControl, EntryPolicyControl } from './EntryControls.tsx'
 import { DateOccurrenceForm } from './MomentForms.tsx'
 import { PanelNode } from './stepValidator.ts'
+import { StructuralWarnings } from './StructuralWarnings.tsx'
 import { TriggerControl } from './TriggerControl.tsx'
 import { TriggerFilterControl } from './TriggerFilterControl.tsx'
 import { useControlError } from './useFilterErrors.ts'
@@ -29,9 +33,11 @@ const TRIGGER_KINDS = [
 // are the controls'.
 export function TriggerPanel({
   trigger,
+  structuralWarnings,
   onEdit,
 }: {
   trigger: TriggerDraft
+  structuralWarnings?: AutomationStructuralWarning[] | undefined
   onEdit: (patch: Partial<TriggerDraft>) => void
 }) {
   const { t } = useTranslation()
@@ -100,8 +106,14 @@ export function TriggerPanel({
             error={errorOf('enrollmentKey')}
             onChange={(enrollmentKey) => change('enrollmentKey', { enrollmentKey })}
           />
+          <StructuralWarnings
+            warnings={structuralWarnings?.filter(({ setting }) => setting === 'entryPolicy')}
+          />
         </>
       )}
+      <StructuralWarnings
+        warnings={structuralWarnings?.filter(({ setting }) => setting === 'exitEvents')}
+      />
       <ExitEventsControl
         value={trigger.exits}
         onChange={(exits) => change('exitEvents', { exits })}

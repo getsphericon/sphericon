@@ -21148,6 +21148,29 @@
         "enum": ["active", "inactive"],
         "description": "Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is\nthe live and draft of the automation, not this state."
       },
+      "AutomationChannelFigures": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AutomationEmailFigures"
+          },
+          {
+            "$ref": "#/components/schemas/AutomationSmsFigures"
+          },
+          {
+            "$ref": "#/components/schemas/AutomationTelegramFigures"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "channel",
+          "mapping": {
+            "email": "#/components/schemas/AutomationEmailFigures",
+            "sms": "#/components/schemas/AutomationSmsFigures",
+            "telegram": "#/components/schemas/AutomationTelegramFigures"
+          }
+        },
+        "description": "One Channel's delivery and engagement figures."
+      },
       "AutomationDraftReview": {
         "type": "object",
         "required": ["revision", "authors", "hosts"],
@@ -21169,6 +21192,13 @@
               "$ref": "#/components/schemas/ReviewHost"
             },
             "description": "Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL"
+          },
+          "structuralWarnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationStructuralWarning"
+            },
+            "description": "Structural warnings of the definition this review would publish. A warning alone never blocks Publish."
           }
         },
         "description": "What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks.",
@@ -21195,6 +21225,82 @@
             ]
           }
         ]
+      },
+      "AutomationEmailFigures": {
+        "type": "object",
+        "required": [
+          "clicks",
+          "unsubscribed",
+          "channel",
+          "opens",
+          "machineOpens",
+          "delivered",
+          "bounced",
+          "complained",
+          "captured"
+        ],
+        "properties": {
+          "clicks": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Human click Events on this Channel, including repeated clicks."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages answered by an opt-out. The count survives a Contact's Erasure."
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "opens": {
+            "$ref": "#/components/schemas/OpenCount",
+            "description": "Human open Events, including repeats."
+          },
+          "machineOpens": {
+            "$ref": "#/components/schemas/OpenCount",
+            "description": "Machine open Events, including repeats."
+          },
+          "delivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages with a provider delivery stamp, excluding Test inbox captures."
+          },
+          "bounced": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages with a bounce stamp."
+          },
+          "complained": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages with a complaint stamp."
+          },
+          "captured": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages captured by a Test inbox."
+          }
+        },
+        "description": "Email delivery and engagement for this Automation."
+      },
+      "AutomationEngagementCounts": {
+        "type": "object",
+        "required": ["clicks", "unsubscribed"],
+        "properties": {
+          "clicks": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Human click Events on this Channel, including repeated clicks."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages answered by an opt-out. The count survives a Contact's Erasure."
+          }
+        },
+        "description": "The counts shared by every Channel an Automation has sent on."
       },
       "AutomationEnrollFigures": {
         "type": "object",
@@ -21512,14 +21618,7 @@
       "AutomationReport": {
         "type": "object",
         "required": [
-          "opens",
-          "machineOpens",
-          "clicks",
-          "delivered",
-          "bounced",
-          "complained",
-          "captured",
-          "unsubscribed",
+          "channels",
           "revenue",
           "revenuePerRecipient",
           "links",
@@ -21534,42 +21633,12 @@
           "splits"
         ],
         "properties": {
-          "opens": {
-            "$ref": "#/components/schemas/OpenCount",
-            "description": "Human opens recorded on the automation's emails, every open counted"
-          },
-          "machineOpens": {
-            "$ref": "#/components/schemas/OpenCount",
-            "description": "Machine opens recorded on the automation's emails, every open counted"
-          },
-          "clicks": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Clicks recorded on the automation's emails, every click counted"
-          },
-          "delivered": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Messages the provider reported delivered, read from the delivery result stamped on each message"
-          },
-          "bounced": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Messages the provider reported bounced, read from the delivery result stamped on each message"
-          },
-          "complained": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Messages a recipient complained about, read from the delivery result stamped on each message"
-          },
-          "captured": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Messages that went through a Test inbox: captured, not delivered; they count as delivered too"
-          },
-          "unsubscribed": {
-            "$ref": "#/components/schemas/AutomationUnsubscribed",
-            "description": "The unsubscribes recorded through the automation on each Channel, over its whole history: its\n`<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's\nEvents, so their unsubscribes no longer count here"
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationChannelFigures"
+            },
+            "description": "Delivery and engagement over the Automation's whole send history, one block per Channel\nthat sent, even if a later version removed it."
           },
           "revenue": {
             "$ref": "#/components/schemas/MessageRevenue",
@@ -21650,24 +21719,25 @@
         "description": "An automation's engagement figures over its whole history and its results over a period",
         "examples": [
           {
-            "opens": {
-              "value": 120,
-              "confidence": "low"
-            },
-            "machineOpens": {
-              "value": 35,
-              "confidence": "low"
-            },
-            "clicks": 48,
-            "delivered": 410,
-            "bounced": 6,
-            "complained": 1,
-            "captured": 0,
-            "unsubscribed": {
-              "email": 3,
-              "sms": 0,
-              "telegram": 0
-            },
+            "channels": [
+              {
+                "channel": "email",
+                "opens": {
+                  "value": 120,
+                  "confidence": "low"
+                },
+                "machineOpens": {
+                  "value": 35,
+                  "confidence": "low"
+                },
+                "clicks": 48,
+                "delivered": 410,
+                "bounced": 6,
+                "complained": 1,
+                "captured": 0,
+                "unsubscribed": 3
+              }
+            ],
             "revenue": {
               "reportingCurrency": "USD",
               "orders": 6,
@@ -21969,6 +22039,37 @@
         },
         "description": "How many entries into an automation were skipped, by reason"
       },
+      "AutomationSmsFigures": {
+        "type": "object",
+        "required": ["clicks", "unsubscribed", "channel", "delivered", "undelivered"],
+        "properties": {
+          "clicks": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Human click Events on this Channel, including repeated clicks."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages answered by an opt-out. The count survives a Contact's Erasure."
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "delivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages with a provider delivery stamp."
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages with an undelivered stamp."
+          }
+        },
+        "description": "SMS delivery and engagement for this Automation."
+      },
       "AutomationSplitFigures": {
         "type": "object",
         "required": ["stepId", "version", "conversionWindowDays", "paths", "comparisons", "absent"],
@@ -22112,6 +22213,7 @@
         "type": "object",
         "required": [
           "stepId",
+          "figures",
           "sent",
           "unconfirmed",
           "skipped",
@@ -22124,6 +22226,10 @@
           "stepId": {
             "$ref": "#/components/schemas/StepId",
             "description": "The Step's id, the same in every version"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/AutomationChannelFigures",
+            "description": "Delivery and engagement on the Step's Channel across its sending versions"
           },
           "sent": {
             "type": "integer",
@@ -22255,6 +22361,51 @@
         },
         "description": "The lint warnings of one email step of an automation (ADR 0040)"
       },
+      "AutomationStructuralWarning": {
+        "type": "object",
+        "required": ["code"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/AutomationStructuralWarningCode",
+            "description": "The structure that was found"
+          },
+          "setting": {
+            "$ref": "#/components/schemas/AutomationWarningSetting",
+            "description": "The setting to review, when the warning refers to a setting"
+          },
+          "stepId": {
+            "$ref": "#/components/schemas/StepId",
+            "description": "The Step to review, when the warning refers to a Step"
+          }
+        },
+        "description": "Advice computed from this version's definition. A warning alone never blocks Publish."
+      },
+      "AutomationStructuralWarningCode": {
+        "type": "string",
+        "enum": ["purchase_ending_missing", "send_before_wait", "repeat_order_skipped"],
+        "description": "The structure that an Automation author may want to review before publishing (ADR 0285)"
+      },
+      "AutomationTelegramFigures": {
+        "type": "object",
+        "required": ["clicks", "unsubscribed", "channel"],
+        "properties": {
+          "clicks": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Human click Events on this Channel, including repeated clicks."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Outbound messages answered by an opt-out. The count survives a Contact's Erasure."
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          }
+        },
+        "description": "Telegram engagement for this Automation."
+      },
       "AutomationTrigger": {
         "type": "object",
         "oneOf": [
@@ -22293,28 +22444,6 @@
         },
         "description": "What enrolls a Contact in an automation, by `kind`: an Event matcher or a date"
       },
-      "AutomationUnsubscribed": {
-        "type": "object",
-        "required": ["email", "sms", "telegram"],
-        "properties": {
-          "email": {
-            "type": "integer",
-            "format": "int32",
-            "description": "`email.unsubscribed` Events that name the automation"
-          },
-          "sms": {
-            "type": "integer",
-            "format": "int32",
-            "description": "`sms.unsubscribed` Events that name the automation"
-          },
-          "telegram": {
-            "type": "integer",
-            "format": "int32",
-            "description": "`telegram.unsubscribed` Events that name the automation"
-          }
-        },
-        "description": "An automation's unsubscribes on each Channel it sends on"
-      },
       "AutomationVersion": {
         "type": "object",
         "required": ["number", "trigger", "exitEvents", "goalEvent", "steps"],
@@ -22349,6 +22478,13 @@
           "steps": {
             "$ref": "#/components/schemas/AutomationPath",
             "description": "The version's Steps: its root path"
+          },
+          "structuralWarnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomationStructuralWarning"
+            },
+            "description": "Structural warnings of this exact definition. A warning alone never blocks Publish."
           }
         },
         "description": "One version of an automation's definition: what publishing makes it do (ADR 0065)"
@@ -22358,6 +22494,7 @@
         "required": [
           "version",
           "stepId",
+          "figures",
           "sent",
           "unconfirmed",
           "skipped",
@@ -22375,6 +22512,10 @@
           "stepId": {
             "$ref": "#/components/schemas/StepId",
             "description": "The Step's id"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/AutomationChannelFigures",
+            "description": "Delivery and engagement on the Step's Channel in this sending version"
           },
           "sent": {
             "type": "integer",
@@ -22442,6 +22583,11 @@
           }
         },
         "description": "The enrollments that went on at once from one Wait until on a date instead of waiting, by why:\nread from what each kept when it reached the Step, counted on the moment it left it"
+      },
+      "AutomationWarningSetting": {
+        "type": "string",
+        "enum": ["exitEvents", "entryPolicy"],
+        "description": "The editor setting associated with a structural warning"
       },
       "AwaitedEvent": {
         "type": "object",

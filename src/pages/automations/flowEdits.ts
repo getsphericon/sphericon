@@ -113,9 +113,9 @@ function newEditedStep(
       return { id, kind, draft: { membershipIds: [], text: '' } }
     case 'apply_tag':
     case 'remove_tag':
-    default:
       return { id, kind, draft: { tag: '' } }
   }
+  throw new Error('Unknown editable Step kind')
 }
 
 // A new Wait for event asks for its name and the Event it awaits, a row of which it starts with,

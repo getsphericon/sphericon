@@ -50,9 +50,13 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 	env := testhelper.Setup(t)
 
 	report := automationReport(t, env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HoldingID, apitokens.ScopeAutomationsRead)), externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationHoldingID)})
+	noOpens := externalapi.OpenCount{Confidence: externalapi.FigureConfidenceLow}
 
 	assert.Equal(t, []externalapi.AutomationStepFigures{{
 		StepId: externalapi.StepId(uuid.MustParse(holdingEmailStepID)), Skipped: 1,
+		Figures: externalapi.AutomationChannelFigures{OneOf: externalapi.NewAutomationEmailFiguresAutomationChannelFiguresSum(externalapi.AutomationEmailFigures{
+			Channel: externalapi.AutomationEmailFiguresChannelEmail, Opens: noOpens, MachineOpens: noOpens,
+		})},
 		SkippedByReason: skippedBy(map[externalapi.SkippedReason]int32{externalapi.SkippedReasonSuppressed: 1}),
 		WaitingByCause:  waitingFor(map[externalapi.DeferralCause]int32{externalapi.DeferralCauseProviderLimit: 1}),
 		// Nothing went out, and Holding has no Reporting currency: no Revenue per recipient.

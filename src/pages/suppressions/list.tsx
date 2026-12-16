@@ -58,6 +58,7 @@ const destinationField: Record<
     hint: (t: TFunction) => string
     placeholder: string
     type: 'email' | 'text' | 'tel'
+    canShowErasedNumber: boolean
   }
 > = {
   email: {
@@ -65,18 +66,21 @@ const destinationField: Record<
     hint: (t) => t(($) => $.suppressions.emailHint),
     placeholder: 'blocked@example.com',
     type: 'email',
+    canShowErasedNumber: false,
   },
   telegram: {
     label: (t) => t(($) => $.suppressions.telegramLabel),
     hint: (t) => t(($) => $.suppressions.telegramHint),
     placeholder: '123456789',
     type: 'text',
+    canShowErasedNumber: false,
   },
   sms: {
     label: (t) => t(($) => $.suppressions.smsLabel),
     hint: (t) => t(($) => $.suppressions.smsHint),
     placeholder: '+14155550132',
     type: 'tel',
+    canShowErasedNumber: true,
   },
 }
 
@@ -136,7 +140,8 @@ export function SuppressionsListPage() {
             accessorKey: 'destination',
             header: t(($) => $.suppressions.destinationColumn),
             cell: ({ row: { original: record } }) =>
-              record.channel === 'sms' && isErasedNumber(record.destination) ? (
+              destinationField[record.channel].canShowErasedNumber &&
+              isErasedNumber(record.destination) ? (
                 <Text size="sm" c="dimmed" fs="italic">
                   {t(($) => $.suppressions.erasedNumber)}
                 </Text>

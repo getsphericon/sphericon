@@ -72,10 +72,11 @@ public class AutomationDraftReview implements AdditionalDataHolder, BackedModel,
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("authors", (n) -> { this.setAuthors(n.getCollectionOfObjectValues(Author::createFromDiscriminatorValue)); });
         deserializerMap.put("hosts", (n) -> { this.setHosts(n.getCollectionOfObjectValues(ReviewHost::createFromDiscriminatorValue)); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
+        deserializerMap.put("structuralWarnings", (n) -> { this.setStructuralWarnings(n.getCollectionOfObjectValues(AutomationStructuralWarning::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -95,6 +96,14 @@ public class AutomationDraftReview implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("revision");
     }
     /**
+     * Gets the structuralWarnings property value. Structural warnings of the definition this review would publish. A warning alone never blocks Publish.
+     * @return a {@link java.util.List<AutomationStructuralWarning>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<AutomationStructuralWarning> getStructuralWarnings() {
+        return this.backingStore.get("structuralWarnings");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -103,6 +112,7 @@ public class AutomationDraftReview implements AdditionalDataHolder, BackedModel,
         writer.writeCollectionOfObjectValues("authors", this.getAuthors());
         writer.writeCollectionOfObjectValues("hosts", this.getHosts());
         writer.writeIntegerValue("revision", this.getRevision());
+        writer.writeCollectionOfObjectValues("structuralWarnings", this.getStructuralWarnings());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -140,5 +150,12 @@ public class AutomationDraftReview implements AdditionalDataHolder, BackedModel,
      */
     public void setRevision(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("revision", value);
+    }
+    /**
+     * Sets the structuralWarnings property value. Structural warnings of the definition this review would publish. A warning alone never blocks Publish.
+     * @param value Value to set for the structuralWarnings property.
+     */
+    public void setStructuralWarnings(@jakarta.annotation.Nullable final java.util.List<AutomationStructuralWarning> value) {
+        this.backingStore.set("structuralWarnings", value);
     }
 }

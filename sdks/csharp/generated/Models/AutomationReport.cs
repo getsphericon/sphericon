@@ -22,36 +22,22 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>Messages the provider reported bounced, read from the delivery result stamped on each message</summary>
-        public int? Bounced
+        /// <summary>Delivery and engagement over the Automation&apos;s whole send history, one block per Channelthat sent, even if a later version removed it.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.AutomationChannelFigures>? Channels
         {
-            get { return BackingStore?.Get<int?>("bounced"); }
-            set { BackingStore?.Set("bounced", value); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationChannelFigures>?>("channels"); }
+            set { BackingStore?.Set("channels", value); }
         }
-        /// <summary>Messages that went through a Test inbox: captured, not delivered; they count as delivered too</summary>
-        public int? Captured
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.AutomationChannelFigures> Channels
         {
-            get { return BackingStore?.Get<int?>("captured"); }
-            set { BackingStore?.Set("captured", value); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationChannelFigures>>("channels"); }
+            set { BackingStore?.Set("channels", value); }
         }
-        /// <summary>Clicks recorded on the automation&apos;s emails, every click counted</summary>
-        public int? Clicks
-        {
-            get { return BackingStore?.Get<int?>("clicks"); }
-            set { BackingStore?.Set("clicks", value); }
-        }
-        /// <summary>Messages a recipient complained about, read from the delivery result stamped on each message</summary>
-        public int? Complained
-        {
-            get { return BackingStore?.Get<int?>("complained"); }
-            set { BackingStore?.Set("complained", value); }
-        }
-        /// <summary>Messages the provider reported delivered, read from the delivery result stamped on each message</summary>
-        public int? Delivered
-        {
-            get { return BackingStore?.Get<int?>("delivered"); }
-            set { BackingStore?.Set("delivered", value); }
-        }
+#endif
         /// <summary>Each Enroll step by its Step id, summed over every version that had it: the Enrollments itmade and the entries it skipped, by reason, counted in the current period on the moment theEnrollment left the Step (ADR 0125). In Step id order: one entry per Enroll step anyEnrollment left in the period.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -84,22 +70,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("links", value); }
         }
 #endif
-        /// <summary>Machine opens recorded on the automation&apos;s emails, every open counted</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.OpenCount? MachineOpens
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenCount?>("machineOpens"); }
-            set { BackingStore?.Set("machineOpens", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.OpenCount MachineOpens
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenCount>("machineOpens"); }
-            set { BackingStore?.Set("machineOpens", value); }
-        }
-#endif
         /// <summary>Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -114,22 +84,6 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationNotifyFigures>>("notifySteps"); }
             set { BackingStore?.Set("notifySteps", value); }
-        }
-#endif
-        /// <summary>Human opens recorded on the automation&apos;s emails, every open counted</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.OpenCount? Opens
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenCount?>("opens"); }
-            set { BackingStore?.Set("opens", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.OpenCount Opens
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.OpenCount>("opens"); }
-            set { BackingStore?.Set("opens", value); }
         }
 #endif
         /// <summary>Each path of a Branch (its unknown path included), of a Split and of a Wait for event by itsfork&apos;s Step id and its own id: the enrollments that took it and how many of them reached thegoal, over the automation&apos;s whole history, each summed over every version that had the path.Sorted by the newest of those versions, then by the fork&apos;s place there and the path&apos;s place inthe fork: one entry per path an enrollment took, so a path none took has none</summary>
@@ -244,22 +198,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("steps", value); }
         }
 #endif
-        /// <summary>The unsubscribes recorded through the automation on each Channel, over its whole history: its`&lt;channel&gt;.unsubscribed` Events. An Erasure clears the automation from an erased Contact&apos;sEvents, so their unsubscribes no longer count here</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.AutomationUnsubscribed? Unsubscribed
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationUnsubscribed?>("unsubscribed"); }
-            set { BackingStore?.Set("unsubscribed", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.AutomationUnsubscribed Unsubscribed
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationUnsubscribed>("unsubscribed"); }
-            set { BackingStore?.Set("unsubscribed", value); }
-        }
-#endif
         /// <summary>The send Steps&apos; messages by version and Step id, in version order and, within a version, inits Step order</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -318,16 +256,10 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "bounced", n => { Bounced = n.GetIntValue(); } },
-                { "captured", n => { Captured = n.GetIntValue(); } },
-                { "clicks", n => { Clicks = n.GetIntValue(); } },
-                { "complained", n => { Complained = n.GetIntValue(); } },
-                { "delivered", n => { Delivered = n.GetIntValue(); } },
+                { "channels", n => { Channels = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationChannelFigures>(global::Sphericon.Generated.Models.AutomationChannelFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "enrollSteps", n => { EnrollSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationEnrollFigures>(global::Sphericon.Generated.Models.AutomationEnrollFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "links", n => { Links = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.LinkClicks>(global::Sphericon.Generated.Models.LinkClicks.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "machineOpens", n => { MachineOpens = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
                 { "notifySteps", n => { NotifySteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationNotifyFigures>(global::Sphericon.Generated.Models.AutomationNotifyFigures.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "opens", n => { Opens = n.GetObjectValue<global::Sphericon.Generated.Models.OpenCount>(global::Sphericon.Generated.Models.OpenCount.CreateFromDiscriminatorValue); } },
                 { "paths", n => { Paths = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationPathFigures>(global::Sphericon.Generated.Models.AutomationPathFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "results", n => { Results = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationResults>(global::Sphericon.Generated.Models.AutomationResults.CreateFromDiscriminatorValue); } },
                 { "revenue", n => { Revenue = n.GetObjectValue<global::Sphericon.Generated.Models.MessageRevenue>(global::Sphericon.Generated.Models.MessageRevenue.CreateFromDiscriminatorValue); } },
@@ -335,7 +267,6 @@ namespace Sphericon.Generated.Models
                 { "setFieldSteps", n => { SetFieldSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSetFieldFigures>(global::Sphericon.Generated.Models.AutomationSetFieldFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "splits", n => { Splits = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSplitFigures>(global::Sphericon.Generated.Models.AutomationSplitFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "steps", n => { Steps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStepFigures>(global::Sphericon.Generated.Models.AutomationStepFigures.CreateFromDiscriminatorValue)?.AsList(); } },
-                { "unsubscribed", n => { Unsubscribed = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationUnsubscribed>(global::Sphericon.Generated.Models.AutomationUnsubscribed.CreateFromDiscriminatorValue); } },
                 { "versionSteps", n => { VersionSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationVersionStepFigures>(global::Sphericon.Generated.Models.AutomationVersionStepFigures.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "waitUntilSteps", n => { WaitUntilSteps = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationWaitUntilFigures>(global::Sphericon.Generated.Models.AutomationWaitUntilFigures.CreateFromDiscriminatorValue)?.AsList(); } },
             };
@@ -347,16 +278,10 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("bounced", Bounced);
-            writer.WriteIntValue("captured", Captured);
-            writer.WriteIntValue("clicks", Clicks);
-            writer.WriteIntValue("complained", Complained);
-            writer.WriteIntValue("delivered", Delivered);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationChannelFigures>("channels", Channels);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationEnrollFigures>("enrollSteps", EnrollSteps);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.LinkClicks>("links", Links);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("machineOpens", MachineOpens);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationNotifyFigures>("notifySteps", NotifySteps);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.OpenCount>("opens", Opens);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationPathFigures>("paths", Paths);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationResults>("results", Results);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.MessageRevenue>("revenue", Revenue);
@@ -364,7 +289,6 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSetFieldFigures>("setFieldSteps", SetFieldSteps);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSplitFigures>("splits", Splits);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStepFigures>("steps", Steps);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationUnsubscribed>("unsubscribed", Unsubscribed);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationVersionStepFigures>("versionSteps", VersionSteps);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationWaitUntilFigures>("waitUntilSteps", WaitUntilSteps);
             writer.WriteAdditionalData(AdditionalData);

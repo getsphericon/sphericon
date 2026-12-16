@@ -66,6 +66,7 @@ class AutomationStepFigures implements AdditionalDataHolder, BackedModel, Parsab
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'figures' => fn(ParseNode $n) => $o->setFigures($n->getObjectValue([AutomationChannelFigures::class, 'createFromDiscriminatorValue'])),
             'revenuePerRecipient' => fn(ParseNode $n) => $o->setRevenuePerRecipient($n->getObjectValue([RevenuePerRecipient::class, 'createFromDiscriminatorValue'])),
             'sent' => fn(ParseNode $n) => $o->setSent($n->getIntegerValue()),
             'singleZone' => fn(ParseNode $n) => $o->setSingleZone($n->getIntegerValue()),
@@ -75,6 +76,18 @@ class AutomationStepFigures implements AdditionalDataHolder, BackedModel, Parsab
             'unconfirmed' => fn(ParseNode $n) => $o->setUnconfirmed($n->getIntegerValue()),
             'waitingByCause' => fn(ParseNode $n) => $o->setWaitingByCause($n->getCollectionOfObjectValues([DeferralCauseCount::class, 'createFromDiscriminatorValue'])),
         ];
+    }
+
+    /**
+     * Gets the figures property value. Delivery and engagement on the Step's Channel across its sending versions
+     * @return AutomationChannelFigures|null
+    */
+    public function getFigures(): ?AutomationChannelFigures {
+        $val = $this->getBackingStore()->get('figures');
+        if (is_null($val) || $val instanceof AutomationChannelFigures) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'figures'");
     }
 
     /**
@@ -182,6 +195,7 @@ class AutomationStepFigures implements AdditionalDataHolder, BackedModel, Parsab
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeObjectValue('figures', $this->getFigures());
         $writer->writeObjectValue('revenuePerRecipient', $this->getRevenuePerRecipient());
         $writer->writeIntegerValue('sent', $this->getSent());
         $writer->writeIntegerValue('singleZone', $this->getSingleZone());
@@ -207,6 +221,14 @@ class AutomationStepFigures implements AdditionalDataHolder, BackedModel, Parsab
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the figures property value. Delivery and engagement on the Step's Channel across its sending versions
+     * @param AutomationChannelFigures|null $value Value to set for the figures property.
+    */
+    public function setFigures(?AutomationChannelFigures $value): void {
+        $this->getBackingStore()->set('figures', $value);
     }
 
     /**

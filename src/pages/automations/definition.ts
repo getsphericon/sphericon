@@ -19,6 +19,7 @@ import type {
   EntryPolicy,
   EventMatcher,
   EventMatcherInput,
+  IntegrationChannel,
   MessageEngagement,
   MessageStyle,
   SetFieldStepPropertyInput,
@@ -364,9 +365,8 @@ function flowStepOf(step: AutomationStep): FlowStep {
         kind: 'notify',
         draft: { membershipIds: step.membershipIds, text: step.text },
       }
-    default:
-      return { id, kind: 'kept', step }
   }
+  return { id, kind: 'kept', step }
 }
 
 // The draft of a Set field's stored write: its own kind's, and the other kinds' new.
@@ -599,8 +599,30 @@ export function storedNames(versions: (AutomationVersion | null)[]): Map<string,
 
 // sendsMessage tells whether the Step sends a message on its Channel: the report counts what such a
 // Step sent and skipped, by its id.
-export function sendsMessage(step: FlowStep): boolean {
-  return step.kind === 'email' || step.kind === 'telegram' || step.kind === 'sms'
+export function sendsMessage(
+  step: FlowStep,
+): step is Extract<FlowStep, { kind: IntegrationChannel }> {
+  switch (step.kind) {
+    case 'email':
+    case 'telegram':
+    case 'sms':
+      return true
+    case 'http':
+    case 'wait':
+    case 'wait_until':
+    case 'apply_tag':
+    case 'remove_tag':
+    case 'enroll':
+    case 'set_field':
+    case 'notify':
+    case 'branch':
+    case 'split':
+    case 'wait_for_event':
+    case 'end':
+    case 'kept':
+      break
+  }
+  return false
 }
 
 // holdsKept tells whether the flow holds, at any depth, a Step the editor does not edit: the
@@ -722,9 +744,9 @@ function stepInputOf(step: EditedStep): AutomationStepInput | null {
       return { id, type: 'notify', ...step.draft }
     case 'apply_tag':
     case 'remove_tag':
-    default:
       return { id, type: step.kind, tag: step.draft.tag }
   }
+  throw new Error('Unknown editable Step kind')
 }
 
 // What a Set field's draft writes, by its kind of write: the other kinds' drafts are not sent.

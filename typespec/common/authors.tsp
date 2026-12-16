@@ -194,6 +194,9 @@ model AutomationDraftReview {
 
   /** Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL */
   hosts: ReviewHost[];
+
+  /** Structural warnings of the definition this review would publish. A warning alone never blocks Publish. */
+  structuralWarnings?: AutomationStructuralWarning[];
 }
 
 /** What a person approves when they publish a rule (ADR 0132): who wrote its draft since it was last published, and the hosts its HTTP Actions call. It warns and never blocks. */

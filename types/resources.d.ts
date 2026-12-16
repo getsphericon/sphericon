@@ -675,6 +675,10 @@ export default interface Resources {
         "description": "Some of its email steps have content warnings. They do not stop it from being published.",
         "title": "Publish this automation?"
       },
+      "purchaseEndingWarning": {
+        "message": "This automation can continue after a purchase. Review the Exit events or Goal event so that Order Completed can end the enrollment.",
+        "reviewSettings": "Review exit and goal events"
+      },
       "removeConfirm": "Remove",
       "removePath": "Remove path",
       "removeStep": "Remove step",
@@ -683,6 +687,11 @@ export default interface Resources {
       "removeUnknownPathTitle": "Remove the unknown path",
       "removeWithStepsConfirm": "Removing this {{label}} also removes the step it holds" | "Removing this {{label}} also removes the {{count, number}} steps it holds",
       "removeWithStepsTitle": "Remove {{label}}",
+      "repeatOrderWarning": {
+        "message": "This confirmation can skip a later Order from the same Contact. Review the Entry policy and Enrollment key. The order_id key applies the policy separately to each Order.",
+        "reviewSettings": "Review entry settings",
+        "title": "Entry policy"
+      },
       "report": {
         "allFigures": "All figures",
         "base": {
@@ -769,6 +778,10 @@ export default interface Resources {
         "skippedSendLocked": "Skipped: the date was set by an agent that may not send"
       },
       "searchPlaceholder": "Search by name",
+      "sendBeforeWaitWarning": {
+        "message": "This Step can send before a Wait. Add a Wait before it if Contacts need time to act.",
+        "reviewStep": "Review {{step}}"
+      },
       "setField": {
         "fieldHint": "A custom field of the workspace. A step never creates one.",
         "fieldLabel": "Custom field",
@@ -811,6 +824,7 @@ export default interface Resources {
       "stepEnd": "End",
       "stepEnroll": "Enroll in an automation",
       "stepFigures": {
+        "engagement": "Delivery and engagement",
         "hint": "What each send step sent and skipped, across every version that had it, and each version's share, with why contacts were skipped and what the ones waiting at a step wait for now. A contact skipped at a step (no address, opted out of the channel, or suppressed) moves on to the next step. Revenue per recipient is the revenue credited to clicks of the step's messages over its tracked messages.",
         "notLive": "Not in the live version",
         "sent": "Sent",

@@ -205,7 +205,7 @@
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
 # A send of Globex's Automation that its Test inbox (integration 902) captured: a captured message is
-# stamped delivered, and the Automation's report counts it as captured too. It was sent long before
+# stamped delivered, and the Automation's report counts it under captures. It was sent long before
 # any analytics window, so Globex's rates and usage stay those of its other rows.
 - id: 7300 # fixture: OutboundMessageGlobexAutomationCaptured
   kind: automation
@@ -9540,10 +9540,12 @@
   automation_id: 15560
   automation_version_id: 15560
   automation_version_number: 1
+  automation_step_id: 5d0b1c6e-2f4a-5b8e-9c71-15560a000003
   delivery_state: sent
   tracked: true
   sent_at: '{{daysAgo 29}}'
   claimed_at: '{{daysAgo 29}}'
+  delivered_at: '{{daysAgo 29}}'
   unsubscribed_at: '{{daysAgo 29}}'
   workspace_id: 1555
   created_at: '{{daysAgo 29}}'
@@ -9556,10 +9558,12 @@
   destination: di@ledger.test
   contact_id: 15562
   automation_id: 15560
-  automation_version_id: 15560
-  automation_version_number: 1
+  automation_version_id: 15561
+  automation_version_number: 2
+  automation_step_id: 5d0b1c6e-2f4a-5b8e-9c71-15560a000004
   delivery_state: sent
   tracked: true
+  captured: true
   sent_at: '{{daysAgo 29}}'
   claimed_at: '{{daysAgo 29}}'
   workspace_id: 1555
@@ -9574,10 +9578,12 @@
   automation_id: 15560
   automation_version_id: 15560
   automation_version_number: 1
+  automation_step_id: 5d0b1c6e-2f4a-5b8e-9c71-15560a000004
   delivery_state: sent
   tracked: true
   sent_at: '{{daysAgo 29}}'
   claimed_at: '{{daysAgo 29}}'
+  undelivered_at: '{{daysAgo 29}}'
   unsubscribed_at: '{{daysAgo 29}}'
   workspace_id: 1555
   created_at: '{{daysAgo 29}}'
@@ -9590,6 +9596,7 @@
   automation_id: 15560
   automation_version_id: 15560
   automation_version_number: 1
+  automation_step_id: 5d0b1c6e-2f4a-5b8e-9c71-15560a000005
   delivery_state: sent
   tracked: true
   sent_at: '{{daysAgo 29}}'
@@ -9606,6 +9613,7 @@
   automation_id: 15560
   automation_version_id: 15560
   automation_version_number: 1
+  automation_step_id: 5d0b1c6e-2f4a-5b8e-9c71-15560a000005
   delivery_state: sent
   tracked: true
   sent_at: '{{daysAgo 29}}'

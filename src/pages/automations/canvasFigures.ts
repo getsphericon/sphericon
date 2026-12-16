@@ -1,4 +1,5 @@
 import type {
+  AutomationChannelFigures,
   AutomationPathFigures,
   AutomationReport,
   AutomationStepFigures,
@@ -16,10 +17,10 @@ type PathCounts = Pick<AutomationPathFigures, 'enrollments' | 'goalReached'> & {
   comparison: PathComparison | null
 }
 
-// The report's figures as the canvas reads them: a send Step's by its id, a path's by its fork's id
+// The report's figures as the canvas reads them: a send Step's by its id and Channel, a path's by its fork's id
 // and its own. The report lists only what something went through, so what it leaves out is zero.
 export interface CanvasFigures {
-  step: (stepId: string) => StepCounts
+  step: (stepId: string, channel: AutomationChannelFigures['channel']) => StepCounts
   path: (stepId: string, pathId: string) => PathCounts
 }
 
@@ -33,7 +34,7 @@ function pathKey(stepId: string, pathId: string): string {
 
 // canvasFigures reads the Automation's report for the canvas.
 export function canvasFigures(report: AutomationReport): CanvasFigures {
-  const steps = new Map(report.steps.map((figures) => [figures.stepId, figures]))
+  const steps = new Map(report.steps.map((row) => [`${row.stepId}/${row.figures.channel}`, row]))
   const paths = new Map(
     report.paths.map((figures) => [pathKey(figures.stepId, figures.pathId), figures]),
   )
@@ -45,7 +46,7 @@ export function canvasFigures(report: AutomationReport): CanvasFigures {
     ),
   )
   return {
-    step: (stepId) => steps.get(stepId) ?? NO_MESSAGES,
+    step: (stepId, channel) => steps.get(`${stepId}/${channel}`) ?? NO_MESSAGES,
     path: (stepId, pathId) => {
       const key = pathKey(stepId, pathId)
       const taken = paths.get(key)

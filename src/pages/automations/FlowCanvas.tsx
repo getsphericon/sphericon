@@ -208,9 +208,9 @@ function stepDetail(step: FlowStep): string {
     case 'branch':
     case 'end':
     case 'kept':
-    default:
-      return ''
+      break
   }
+  return ''
 }
 
 // What a send Step sent and skipped, by its id over every version that had it; nothing for a Step
@@ -222,7 +222,7 @@ function useStepFigures(step: FlowStep): string | null {
   if (figures === null || !sendsMessage(step)) {
     return null
   }
-  const { sent, skipped } = figures.step(step.id)
+  const { sent, skipped } = figures.step(step.id, step.kind)
   return t(($) => $.automations.nodeFigures, {
     sent: formatNumber(sent),
     skipped: formatNumber(skipped),

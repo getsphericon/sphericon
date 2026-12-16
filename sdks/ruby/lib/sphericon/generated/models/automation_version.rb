@@ -59,6 +59,15 @@ module Sphericon
           @backing_store.set("steps", value)
         end
 
+        # Structural warnings of this exact definition. A warning alone never blocks Publish.
+        def structural_warnings
+          @backing_store.get("structuralWarnings")
+        end
+
+        def structural_warnings=(value)
+          @backing_store.set("structuralWarnings", value)
+        end
+
         # What enrolls a contact
         def trigger
           @backing_store.get("trigger")
@@ -92,6 +101,7 @@ module Sphericon
             "goalEvent" => ->(n) { @backing_store.set("goalEvent", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventMatcher.create_from_discriminator_value(pn) })) },
             "number" => ->(n) { @backing_store.set("number", n.get_number_value) },
             "steps" => ->(n) { @backing_store.set("steps", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationPath.create_from_discriminator_value(pn) })) },
+            "structuralWarnings" => ->(n) { @backing_store.set("structuralWarnings", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationStructuralWarning.create_from_discriminator_value(pn) })) },
             "trigger" => ->(n) { @backing_store.set("trigger", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationTrigger.create_from_discriminator_value(pn) })) }
           }
         end
@@ -106,6 +116,7 @@ module Sphericon
           writer.write_object_value("goalEvent", @backing_store.get("goalEvent"))
           writer.write_number_value("number", @backing_store.get("number"))
           writer.write_object_value("steps", @backing_store.get("steps"))
+          writer.write_collection_of_object_values("structuralWarnings", @backing_store.get("structuralWarnings"))
           writer.write_object_value("trigger", @backing_store.get("trigger"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

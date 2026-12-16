@@ -386,11 +386,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   (`src/pages/contacts/TelegramSection.tsx`, the Contact's Telegram card) selects and does not
   branch. Not read: a Channel's own folder (`src/pages/broadcasts/email/`, `sms/`, `telegram/`),
   `src/components/conditions/` (a condition's `kind` names a Contact field, not a Channel), tests
-  and generated code. Its listed exceptions, each in `ignores` until it is decided on its own:
-  Automation steps (`src/pages/automations/messageSteps.ts`, `stepWarnings.ts`), Integrations
-  (`src/pages/workspace/IntegrationsSection.tsx`, `integrationFields.tsx`) and Suppressions
-  (`src/pages/suppressions/list.tsx`). A new Channel adds its contract value to the rule's literals
-  and its folder to the `ignores` and the path test.
+  and generated code. A new Channel adds its contract value to the rule's literals and its folder
+  to the `ignores` and the path test.
 - **Rule 15, `no-common-refusal-in-handlers` (ast-grep).** A handler in `internal/api/site`,
   `internal/api/external`, `internal/api/staff` or `ee/api/**` names no `validation.RefusalError`,
   `validation.FieldsError` or `validation.Message` and nothing of `liveuse`, and never spells `"workspace not found"`: it returns

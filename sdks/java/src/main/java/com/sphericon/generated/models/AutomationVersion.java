@@ -72,11 +72,12 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
         deserializerMap.put("exitEvents", (n) -> { this.setExitEvents(n.getCollectionOfObjectValues(EventMatcher::createFromDiscriminatorValue)); });
         deserializerMap.put("goalEvent", (n) -> { this.setGoalEvent(n.getObjectValue(EventMatcher::createFromDiscriminatorValue)); });
         deserializerMap.put("number", (n) -> { this.setNumber(n.getIntegerValue()); });
         deserializerMap.put("steps", (n) -> { this.setSteps(n.getObjectValue(AutomationPath::createFromDiscriminatorValue)); });
+        deserializerMap.put("structuralWarnings", (n) -> { this.setStructuralWarnings(n.getCollectionOfObjectValues(AutomationStructuralWarning::createFromDiscriminatorValue)); });
         deserializerMap.put("trigger", (n) -> { this.setTrigger(n.getObjectValue(AutomationTrigger::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -105,6 +106,14 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
         return this.backingStore.get("steps");
     }
     /**
+     * Gets the structuralWarnings property value. Structural warnings of this exact definition. A warning alone never blocks Publish.
+     * @return a {@link java.util.List<AutomationStructuralWarning>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<AutomationStructuralWarning> getStructuralWarnings() {
+        return this.backingStore.get("structuralWarnings");
+    }
+    /**
      * Gets the trigger property value. What enrolls a contact
      * @return a {@link AutomationTrigger}
      */
@@ -122,6 +131,7 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
         writer.writeObjectValue("goalEvent", this.getGoalEvent());
         writer.writeIntegerValue("number", this.getNumber());
         writer.writeObjectValue("steps", this.getSteps());
+        writer.writeCollectionOfObjectValues("structuralWarnings", this.getStructuralWarnings());
         writer.writeObjectValue("trigger", this.getTrigger());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -167,6 +177,13 @@ public class AutomationVersion implements AdditionalDataHolder, BackedModel, Par
      */
     public void setSteps(@jakarta.annotation.Nullable final AutomationPath value) {
         this.backingStore.set("steps", value);
+    }
+    /**
+     * Sets the structuralWarnings property value. Structural warnings of this exact definition. A warning alone never blocks Publish.
+     * @param value Value to set for the structuralWarnings property.
+     */
+    public void setStructuralWarnings(@jakarta.annotation.Nullable final java.util.List<AutomationStructuralWarning> value) {
+        this.backingStore.set("structuralWarnings", value);
     }
     /**
      * Sets the trigger property value. What enrolls a contact

@@ -247,6 +247,7 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
     steps: [
       {
         stepId: sms.id,
+        figures: { channel: 'sms', delivered: 0, undelivered: 0, clicks: 0, unsubscribed: 0 },
         sent: 1204,
         unconfirmed: 0,
         skipped: 12,
@@ -257,6 +258,7 @@ test("a send Step's node shows what it sent and skipped by its id, none of them 
       },
       {
         stepId: stepId(99),
+        figures: { channel: 'telegram', clicks: 0, unsubscribed: 0 },
         sent: 7,
         unconfirmed: 0,
         skipped: 3,

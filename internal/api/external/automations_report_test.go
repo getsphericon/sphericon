@@ -75,7 +75,11 @@ func TestExternalAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 
 	report := automationReport(t, c, externalapi.AutomationsReportParams{ID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 
-	assert.Equal(t, externalapi.FigureConfidenceLow, report.Opens.Confidence)
+	email, ok := lo.Find(report.Channels, func(block externalapi.AutomationChannelFigures) bool {
+		return block.OneOf.IsAutomationEmailFigures()
+	})
+	require.True(t, ok, "missing email report figures")
+	assert.Equal(t, externalapi.FigureConfidenceLow, email.OneOf.AutomationEmailFigures.Opens.Confidence)
 	assert.Equal(t, externalapi.AutomationReportPeriod30d, report.Results.Period)
 	dates := lo.Map(report.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.Date })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 30), dates)

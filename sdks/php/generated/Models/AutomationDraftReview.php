@@ -83,6 +83,7 @@ class AutomationDraftReview implements AdditionalDataHolder, BackedModel, Parsab
             'authors' => fn(ParseNode $n) => $o->setAuthors($n->getCollectionOfObjectValues([Author::class, 'createFromDiscriminatorValue'])),
             'hosts' => fn(ParseNode $n) => $o->setHosts($n->getCollectionOfObjectValues([ReviewHost::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
+            'structuralWarnings' => fn(ParseNode $n) => $o->setStructuralWarnings($n->getCollectionOfObjectValues([AutomationStructuralWarning::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -113,6 +114,20 @@ class AutomationDraftReview implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
+     * Gets the structuralWarnings property value. Structural warnings of the definition this review would publish. A warning alone never blocks Publish.
+     * @return array<AutomationStructuralWarning>|null
+    */
+    public function getStructuralWarnings(): ?array {
+        $val = $this->getBackingStore()->get('structuralWarnings');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, AutomationStructuralWarning::class);
+            /** @var array<AutomationStructuralWarning>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'structuralWarnings'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -120,6 +135,7 @@ class AutomationDraftReview implements AdditionalDataHolder, BackedModel, Parsab
         $writer->writeCollectionOfObjectValues('authors', $this->getAuthors());
         $writer->writeCollectionOfObjectValues('hosts', $this->getHosts());
         $writer->writeIntegerValue('revision', $this->getRevision());
+        $writer->writeCollectionOfObjectValues('structuralWarnings', $this->getStructuralWarnings());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -161,6 +177,14 @@ class AutomationDraftReview implements AdditionalDataHolder, BackedModel, Parsab
     */
     public function setRevision(?int $value): void {
         $this->getBackingStore()->set('revision', $value);
+    }
+
+    /**
+     * Sets the structuralWarnings property value. Structural warnings of the definition this review would publish. A warning alone never blocks Publish.
+     * @param array<AutomationStructuralWarning>|null $value Value to set for the structuralWarnings property.
+    */
+    public function setStructuralWarnings(?array $value): void {
+        $this->getBackingStore()->set('structuralWarnings', $value);
     }
 
 }

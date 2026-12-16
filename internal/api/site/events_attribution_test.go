@@ -61,16 +61,36 @@ func TestTheEventsListFiltersByAutomation(t *testing.T) {
 	}, unsubscribes)
 }
 
-// ledgerUnsubscribed is the Ledger Automation's report figure of unsubscribes on each Channel,
-// after the jobs that carry an unsubscribe by a link to its message have run.
-func ledgerUnsubscribed(t *testing.T, env *testhelper.TestEnv) siteapi.AutomationUnsubscribed {
+// ledgerReport reads the report after the jobs that stamp message opt-outs have run.
+func ledgerReport(t *testing.T, env *testhelper.TestEnv) *siteapi.AutomationReport {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	report, err := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail).SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
 		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LedgerID), AutomationId: idStr(fixtures.AutomationLedgerID),
 	})
 	require.NoError(t, err)
-	return report.Unsubscribed
+	return report
+}
+
+type unsubscribedCounts struct{ Email, SMS, Telegram int32 }
+
+func ledgerUnsubscribed(t *testing.T, env *testhelper.TestEnv) unsubscribedCounts {
+	t.Helper()
+	report := ledgerReport(t, env)
+	return unsubscribedCounts{
+		Email:    channelReportFigures(t, report, siteapi.AutomationEmailFiguresAutomationChannelFiguresSum).AutomationEmailFigures.Unsubscribed,
+		Telegram: channelReportFigures(t, report, siteapi.AutomationTelegramFiguresAutomationChannelFiguresSum).AutomationTelegramFigures.Unsubscribed,
+		SMS:      channelReportFigures(t, report, siteapi.AutomationSmsFiguresAutomationChannelFiguresSum).AutomationSmsFigures.Unsubscribed,
+	}
+}
+
+func channelReportFigures(t *testing.T, report *siteapi.AutomationReport, channel siteapi.AutomationChannelFiguresSumType) siteapi.AutomationChannelFiguresSum {
+	t.Helper()
+	got, ok := lo.Find(report.Channels, func(f siteapi.AutomationChannelFigures) bool {
+		return f.OneOf.Type == channel
+	})
+	require.True(t, ok, "missing %s report figures", channel)
+	return got.OneOf
 }
 
 // ledgerEmailUnsubscribes lists the Ledger Automation's email.unsubscribed Events: the rows the
@@ -90,7 +110,7 @@ func TestTheAutomationReportCountsItsUnsubscribesByChannel(t *testing.T) {
 
 	got := ledgerUnsubscribed(t, env)
 
-	assert.Equal(t, siteapi.AutomationUnsubscribed{Email: 1, SMS: 1, Telegram: 2}, got)
+	assert.Equal(t, unsubscribedCounts{Email: 1, SMS: 1, Telegram: 2}, got)
 }
 
 // A person who follows the unsubscribe link of an Automation's email is counted toward that
@@ -107,7 +127,7 @@ func TestAnUnsubscribeByTheLinkOfAnAutomationMessageRaisesItsCount(t *testing.T)
 	require.NoError(t, err)
 	got := ledgerUnsubscribed(t, env)
 
-	assert.Equal(t, siteapi.AutomationUnsubscribed{Email: 2, SMS: 1, Telegram: 2}, got)
+	assert.Equal(t, unsubscribedCounts{Email: 2, SMS: 1, Telegram: 2}, got)
 }
 
 // A member's opt-out of the Automation by hand names no message, so it counts nothing.
@@ -119,7 +139,7 @@ func TestAnOptOutOfAnAutomationByHandDoesNotRaiseItsCount(t *testing.T) {
 	require.NoError(t, err)
 	got := ledgerUnsubscribed(t, env)
 
-	assert.Equal(t, siteapi.AutomationUnsubscribed{Email: 1, SMS: 1, Telegram: 2}, got)
+	assert.Equal(t, unsubscribedCounts{Email: 1, SMS: 1, Telegram: 2}, got)
 }
 
 // An Erasure anonymises the Events and leaves the delivery record: the figure still counts the

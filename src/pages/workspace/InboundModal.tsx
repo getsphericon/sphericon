@@ -21,6 +21,7 @@ import {
 import { GenericReport } from '../../generated/site/types.gen.ts'
 import type {
   InboundAdapterName,
+  IntegrationProvider,
   SiteInbound,
   SiteInboundInput,
   SiteIntegrationResource,
@@ -73,6 +74,14 @@ function retiringOf(saved: SiteInbound | null): readonly string[] {
 }
 
 // The words of the modal that a Telegram bot's differ in.
+const INBOUND_IS_MANAGED: Record<IntegrationProvider, boolean> = {
+  inbox: false,
+  ses: false,
+  smtp: false,
+  telegram: true,
+  twilio: false,
+}
+
 function useInboundTexts(telegram: boolean) {
   const { t } = useTranslation()
   return {
@@ -102,7 +111,7 @@ function InboundForm({
   const confirm = useConfirmation()
   const path = { workspaceId, id }
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path }))
-  const telegram = data.provider === 'telegram'
+  const telegram = INBOUND_IS_MANAGED[data.provider]
   // The read is the write's shape: its secrets are blank and its secretsSet and secretsRetiring
   // are taken and ignored by a write.
   const values: InboundValues = data

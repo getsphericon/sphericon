@@ -152,7 +152,7 @@ func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) e
 }
 
 func (m *Module) adjust(ctx context.Context, s *ent.Scoped, in events.OrderEvent) error {
-	orderID, _ := in.Properties[propOrderID].(string)
+	orderID, _ := in.Properties[OrderIDProperty].(string)
 	found, err := s.Order().Query().Where(order.OrderID(orderID)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return m.hold(ctx, s, in)
@@ -181,7 +181,7 @@ func (m *Module) adjust(ctx context.Context, s *ent.Scoped, in events.OrderEvent
 // hold keeps an Updated, Refunded or Cancelled as sent, to be read when its Order Completed
 // arrives.
 func (m *Module) hold(ctx context.Context, s *ent.Scoped, in events.OrderEvent) error {
-	orderID, _ := in.Properties[propOrderID].(string)
+	orderID, _ := in.Properties[OrderIDProperty].(string)
 	micro, nanos := sourceTime(in.OccurredAt)
 	props := Read(in.Properties)
 	if amount := props[propTotal]; amount != nil {

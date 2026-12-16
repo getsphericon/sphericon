@@ -60,63 +60,17 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the bounced property value. Messages the provider reported bounced, read from the delivery result stamped on each message
-     * @return int|null
+     * Gets the channels property value. Delivery and engagement over the Automation's whole send history, one block per Channelthat sent, even if a later version removed it.
+     * @return array<AutomationChannelFigures>|null
     */
-    public function getBounced(): ?int {
-        $val = $this->getBackingStore()->get('bounced');
-        if (is_null($val) || is_int($val)) {
+    public function getChannels(): ?array {
+        $val = $this->getBackingStore()->get('channels');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, AutomationChannelFigures::class);
+            /** @var array<AutomationChannelFigures>|null $val */
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'bounced'");
-    }
-
-    /**
-     * Gets the captured property value. Messages that went through a Test inbox: captured, not delivered; they count as delivered too
-     * @return int|null
-    */
-    public function getCaptured(): ?int {
-        $val = $this->getBackingStore()->get('captured');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'captured'");
-    }
-
-    /**
-     * Gets the clicks property value. Clicks recorded on the automation's emails, every click counted
-     * @return int|null
-    */
-    public function getClicks(): ?int {
-        $val = $this->getBackingStore()->get('clicks');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'clicks'");
-    }
-
-    /**
-     * Gets the complained property value. Messages a recipient complained about, read from the delivery result stamped on each message
-     * @return int|null
-    */
-    public function getComplained(): ?int {
-        $val = $this->getBackingStore()->get('complained');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'complained'");
-    }
-
-    /**
-     * Gets the delivered property value. Messages the provider reported delivered, read from the delivery result stamped on each message
-     * @return int|null
-    */
-    public function getDelivered(): ?int {
-        $val = $this->getBackingStore()->get('delivered');
-        if (is_null($val) || is_int($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'delivered'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'channels'");
     }
 
     /**
@@ -140,16 +94,10 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'bounced' => fn(ParseNode $n) => $o->setBounced($n->getIntegerValue()),
-            'captured' => fn(ParseNode $n) => $o->setCaptured($n->getIntegerValue()),
-            'clicks' => fn(ParseNode $n) => $o->setClicks($n->getIntegerValue()),
-            'complained' => fn(ParseNode $n) => $o->setComplained($n->getIntegerValue()),
-            'delivered' => fn(ParseNode $n) => $o->setDelivered($n->getIntegerValue()),
+            'channels' => fn(ParseNode $n) => $o->setChannels($n->getCollectionOfObjectValues([AutomationChannelFigures::class, 'createFromDiscriminatorValue'])),
             'enrollSteps' => fn(ParseNode $n) => $o->setEnrollSteps($n->getCollectionOfObjectValues([AutomationEnrollFigures::class, 'createFromDiscriminatorValue'])),
             'links' => fn(ParseNode $n) => $o->setLinks($n->getCollectionOfObjectValues([LinkClicks::class, 'createFromDiscriminatorValue'])),
-            'machineOpens' => fn(ParseNode $n) => $o->setMachineOpens($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
             'notifySteps' => fn(ParseNode $n) => $o->setNotifySteps($n->getCollectionOfObjectValues([AutomationNotifyFigures::class, 'createFromDiscriminatorValue'])),
-            'opens' => fn(ParseNode $n) => $o->setOpens($n->getObjectValue([OpenCount::class, 'createFromDiscriminatorValue'])),
             'paths' => fn(ParseNode $n) => $o->setPaths($n->getCollectionOfObjectValues([AutomationPathFigures::class, 'createFromDiscriminatorValue'])),
             'results' => fn(ParseNode $n) => $o->setResults($n->getObjectValue([AutomationResults::class, 'createFromDiscriminatorValue'])),
             'revenue' => fn(ParseNode $n) => $o->setRevenue($n->getObjectValue([MessageRevenue::class, 'createFromDiscriminatorValue'])),
@@ -157,7 +105,6 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
             'setFieldSteps' => fn(ParseNode $n) => $o->setSetFieldSteps($n->getCollectionOfObjectValues([AutomationSetFieldFigures::class, 'createFromDiscriminatorValue'])),
             'splits' => fn(ParseNode $n) => $o->setSplits($n->getCollectionOfObjectValues([AutomationSplitFigures::class, 'createFromDiscriminatorValue'])),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getCollectionOfObjectValues([AutomationStepFigures::class, 'createFromDiscriminatorValue'])),
-            'unsubscribed' => fn(ParseNode $n) => $o->setUnsubscribed($n->getObjectValue([AutomationUnsubscribed::class, 'createFromDiscriminatorValue'])),
             'versionSteps' => fn(ParseNode $n) => $o->setVersionSteps($n->getCollectionOfObjectValues([AutomationVersionStepFigures::class, 'createFromDiscriminatorValue'])),
             'waitUntilSteps' => fn(ParseNode $n) => $o->setWaitUntilSteps($n->getCollectionOfObjectValues([AutomationWaitUntilFigures::class, 'createFromDiscriminatorValue'])),
         ];
@@ -178,18 +125,6 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the machineOpens property value. Machine opens recorded on the automation's emails, every open counted
-     * @return OpenCount|null
-    */
-    public function getMachineOpens(): ?OpenCount {
-        $val = $this->getBackingStore()->get('machineOpens');
-        if (is_null($val) || $val instanceof OpenCount) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'machineOpens'");
-    }
-
-    /**
      * Gets the notifySteps property value. Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.
      * @return array<AutomationNotifyFigures>|null
     */
@@ -201,18 +136,6 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'notifySteps'");
-    }
-
-    /**
-     * Gets the opens property value. Human opens recorded on the automation's emails, every open counted
-     * @return OpenCount|null
-    */
-    public function getOpens(): ?OpenCount {
-        $val = $this->getBackingStore()->get('opens');
-        if (is_null($val) || $val instanceof OpenCount) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'opens'");
     }
 
     /**
@@ -308,18 +231,6 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the unsubscribed property value. The unsubscribes recorded through the automation on each Channel, over its whole history: its`<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact'sEvents, so their unsubscribes no longer count here
-     * @return AutomationUnsubscribed|null
-    */
-    public function getUnsubscribed(): ?AutomationUnsubscribed {
-        $val = $this->getBackingStore()->get('unsubscribed');
-        if (is_null($val) || $val instanceof AutomationUnsubscribed) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'unsubscribed'");
-    }
-
-    /**
      * Gets the versionSteps property value. The send Steps' messages by version and Step id, in version order and, within a version, inits Step order
      * @return array<AutomationVersionStepFigures>|null
     */
@@ -352,16 +263,10 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeIntegerValue('bounced', $this->getBounced());
-        $writer->writeIntegerValue('captured', $this->getCaptured());
-        $writer->writeIntegerValue('clicks', $this->getClicks());
-        $writer->writeIntegerValue('complained', $this->getComplained());
-        $writer->writeIntegerValue('delivered', $this->getDelivered());
+        $writer->writeCollectionOfObjectValues('channels', $this->getChannels());
         $writer->writeCollectionOfObjectValues('enrollSteps', $this->getEnrollSteps());
         $writer->writeCollectionOfObjectValues('links', $this->getLinks());
-        $writer->writeObjectValue('machineOpens', $this->getMachineOpens());
         $writer->writeCollectionOfObjectValues('notifySteps', $this->getNotifySteps());
-        $writer->writeObjectValue('opens', $this->getOpens());
         $writer->writeCollectionOfObjectValues('paths', $this->getPaths());
         $writer->writeObjectValue('results', $this->getResults());
         $writer->writeObjectValue('revenue', $this->getRevenue());
@@ -369,7 +274,6 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeCollectionOfObjectValues('setFieldSteps', $this->getSetFieldSteps());
         $writer->writeCollectionOfObjectValues('splits', $this->getSplits());
         $writer->writeCollectionOfObjectValues('steps', $this->getSteps());
-        $writer->writeObjectValue('unsubscribed', $this->getUnsubscribed());
         $writer->writeCollectionOfObjectValues('versionSteps', $this->getVersionSteps());
         $writer->writeCollectionOfObjectValues('waitUntilSteps', $this->getWaitUntilSteps());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -392,43 +296,11 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the bounced property value. Messages the provider reported bounced, read from the delivery result stamped on each message
-     * @param int|null $value Value to set for the bounced property.
+     * Sets the channels property value. Delivery and engagement over the Automation's whole send history, one block per Channelthat sent, even if a later version removed it.
+     * @param array<AutomationChannelFigures>|null $value Value to set for the channels property.
     */
-    public function setBounced(?int $value): void {
-        $this->getBackingStore()->set('bounced', $value);
-    }
-
-    /**
-     * Sets the captured property value. Messages that went through a Test inbox: captured, not delivered; they count as delivered too
-     * @param int|null $value Value to set for the captured property.
-    */
-    public function setCaptured(?int $value): void {
-        $this->getBackingStore()->set('captured', $value);
-    }
-
-    /**
-     * Sets the clicks property value. Clicks recorded on the automation's emails, every click counted
-     * @param int|null $value Value to set for the clicks property.
-    */
-    public function setClicks(?int $value): void {
-        $this->getBackingStore()->set('clicks', $value);
-    }
-
-    /**
-     * Sets the complained property value. Messages a recipient complained about, read from the delivery result stamped on each message
-     * @param int|null $value Value to set for the complained property.
-    */
-    public function setComplained(?int $value): void {
-        $this->getBackingStore()->set('complained', $value);
-    }
-
-    /**
-     * Sets the delivered property value. Messages the provider reported delivered, read from the delivery result stamped on each message
-     * @param int|null $value Value to set for the delivered property.
-    */
-    public function setDelivered(?int $value): void {
-        $this->getBackingStore()->set('delivered', $value);
+    public function setChannels(?array $value): void {
+        $this->getBackingStore()->set('channels', $value);
     }
 
     /**
@@ -448,27 +320,11 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the machineOpens property value. Machine opens recorded on the automation's emails, every open counted
-     * @param OpenCount|null $value Value to set for the machineOpens property.
-    */
-    public function setMachineOpens(?OpenCount $value): void {
-        $this->getBackingStore()->set('machineOpens', $value);
-    }
-
-    /**
      * Sets the notifySteps property value. Each Notify step by its Step id, summed over every version that had it: the Enrollments whoseNotice it queued and those it skipped, by reason, counted in the current period on the momentthe Enrollment left the Step (ADR 0125). In Step id order: one entry per Notify step anyEnrollment left in the period.
      * @param array<AutomationNotifyFigures>|null $value Value to set for the notifySteps property.
     */
     public function setNotifySteps(?array $value): void {
         $this->getBackingStore()->set('notifySteps', $value);
-    }
-
-    /**
-     * Sets the opens property value. Human opens recorded on the automation's emails, every open counted
-     * @param OpenCount|null $value Value to set for the opens property.
-    */
-    public function setOpens(?OpenCount $value): void {
-        $this->getBackingStore()->set('opens', $value);
     }
 
     /**
@@ -525,14 +381,6 @@ class AutomationReport implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSteps(?array $value): void {
         $this->getBackingStore()->set('steps', $value);
-    }
-
-    /**
-     * Sets the unsubscribed property value. The unsubscribes recorded through the automation on each Channel, over its whole history: its`<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact'sEvents, so their unsubscribes no longer count here
-     * @param AutomationUnsubscribed|null $value Value to set for the unsubscribed property.
-    */
-    public function setUnsubscribed(?AutomationUnsubscribed $value): void {
-        $this->getBackingStore()->set('unsubscribed', $value);
     }
 
     /**

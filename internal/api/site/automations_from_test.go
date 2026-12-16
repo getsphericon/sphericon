@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -19,8 +20,17 @@ func TestSitePublishingAnAutomationFromAnUnverifiedFromIsRefused(t *testing.T) {
 	c := env.SiteActor(t, fixtures.LapsedOwnerEmail)
 	ctx := t.Context()
 
-	_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(fixtures.AutomationLapsedWinBackID)))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LapsedID), ID: idStr(fixtures.AutomationLapsedWinBackID)})
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.LapsedID)
+	id := idStr(fixtures.AutomationLapsedWinBackID)
+	draft, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("Checkout Started")),
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspace, ID: id})
+	require.NoError(t, err)
+	require.NotEmpty(t, draft.Draft.Value.StructuralWarnings)
+	assert.Equal(t, "purchase_ending_missing", string(draft.Draft.Value.StructuralWarnings[0].Code))
+
+	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
+		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspace, ID: id})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeUnverifiedFrom, refused.Code)

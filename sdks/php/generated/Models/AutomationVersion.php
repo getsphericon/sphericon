@@ -84,6 +84,7 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
             'goalEvent' => fn(ParseNode $n) => $o->setGoalEvent($n->getObjectValue([EventMatcher::class, 'createFromDiscriminatorValue'])),
             'number' => fn(ParseNode $n) => $o->setNumber($n->getIntegerValue()),
             'steps' => fn(ParseNode $n) => $o->setSteps($n->getObjectValue([AutomationPath::class, 'createFromDiscriminatorValue'])),
+            'structuralWarnings' => fn(ParseNode $n) => $o->setStructuralWarnings($n->getCollectionOfObjectValues([AutomationStructuralWarning::class, 'createFromDiscriminatorValue'])),
             'trigger' => fn(ParseNode $n) => $o->setTrigger($n->getObjectValue([AutomationTrigger::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -125,6 +126,20 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the structuralWarnings property value. Structural warnings of this exact definition. A warning alone never blocks Publish.
+     * @return array<AutomationStructuralWarning>|null
+    */
+    public function getStructuralWarnings(): ?array {
+        $val = $this->getBackingStore()->get('structuralWarnings');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, AutomationStructuralWarning::class);
+            /** @var array<AutomationStructuralWarning>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'structuralWarnings'");
+    }
+
+    /**
      * Gets the trigger property value. What enrolls a contact
      * @return AutomationTrigger|null
     */
@@ -145,6 +160,7 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('goalEvent', $this->getGoalEvent());
         $writer->writeIntegerValue('number', $this->getNumber());
         $writer->writeObjectValue('steps', $this->getSteps());
+        $writer->writeCollectionOfObjectValues('structuralWarnings', $this->getStructuralWarnings());
         $writer->writeObjectValue('trigger', $this->getTrigger());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -195,6 +211,14 @@ class AutomationVersion implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSteps(?AutomationPath $value): void {
         $this->getBackingStore()->set('steps', $value);
+    }
+
+    /**
+     * Sets the structuralWarnings property value. Structural warnings of this exact definition. A warning alone never blocks Publish.
+     * @param array<AutomationStructuralWarning>|null $value Value to set for the structuralWarnings property.
+    */
+    public function setStructuralWarnings(?array $value): void {
+        $this->getBackingStore()->set('structuralWarnings', $value);
     }
 
     /**

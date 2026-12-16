@@ -1,6 +1,7 @@
 import { Group, SegmentedControl, SimpleGrid, Stack, Table, Tabs, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { sumBy } from 'es-toolkit'
+import type { TFunction } from 'i18next'
 import { startTransition, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
+import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import {
@@ -20,12 +22,14 @@ import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  AutomationChannelFigures,
   AutomationReport,
   AutomationReportPeriod,
   AutomationStep,
   DeferralCauseCount,
+  OpenCount,
 } from '../../generated/site/types.gen.ts'
-import { zAutomationReportPeriod, zBroadcastChannel } from '../../generated/site/zod.gen.ts'
+import { zAutomationReportPeriod } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { ResultsCards, ResultsTable } from './ResultsFigures.tsx'
@@ -97,13 +101,22 @@ function StepFigures({
               <Table.Th>{t(($) => $.automations.stepFigures.skipped)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.waiting)}</Table.Th>
               <Table.Th>{t(($) => $.messageRevenue.perRecipient)}</Table.Th>
+              <Table.Th>{t(($) => $.automations.stepFigures.engagement)}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {rows.map((figures) => (
-              <Table.Tr key={`${figures.version ?? ''}:${figures.stepId}`}>
+              <Table.Tr
+                key={`${figures.version ?? ''}:${figures.stepId}:${figures.figures.channel}`}
+              >
                 {figures.version !== null && <Table.Td>{figures.version}</Table.Td>}
-                <Table.Td>{reportedStepLabel(t, liveSteps, figures.stepId)}</Table.Td>
+                <Table.Td>
+                  {reportedStepLabel(t, liveSteps, {
+                    stepId: figures.stepId,
+                    channel: figures.figures.channel,
+                  })}
+                  <Text size="sm">{t(($) => $.broadcasts.channels[figures.figures.channel])}</Text>
+                </Table.Td>
                 <Table.Td>
                   {formatNumber(figures.sent)}
                   {figures.singleZone > 0 && (
@@ -125,6 +138,9 @@ function StepFigures({
                 </Table.Td>
                 <Table.Td>
                   <RevenuePerRecipientFigure figure={figures.revenuePerRecipient} />
+                </Table.Td>
+                <Table.Td>
+                  <StepEngagement figures={figures.figures} />
                 </Table.Td>
               </Table.Tr>
             ))}
@@ -171,7 +187,7 @@ function WaitUntilFigures({
           <Table.Tbody>
             {report.waitUntilSteps.map((figures) => (
               <Table.Tr key={figures.stepId}>
-                <Table.Td>{reportedStepLabel(t, liveSteps, figures.stepId)}</Table.Td>
+                <Table.Td>{reportedStepLabel(t, liveSteps, { stepId: figures.stepId })}</Table.Td>
                 <Table.Td>{formatNumber(figures.past)}</Table.Td>
                 <Table.Td>{formatNumber(figures.noDate)}</Table.Td>
                 <Table.Td>{formatNumber(figures.beyondBound)}</Table.Td>
@@ -184,37 +200,108 @@ function WaitUntilFigures({
   )
 }
 
-// The opt-outs by a link in an Automation's messages, with a link per Channel any were recorded on to
-// the people who unsubscribed there (ADR 0213).
-function UnsubscribedCard({
+interface EngagementMetrics {
+  counts: { label: string; value: number }[]
+  opens?: { human: OpenCount; machine: OpenCount }
+}
+
+function engagementMetrics(t: TFunction, figures: AutomationChannelFigures): EngagementMetrics {
+  switch (figures.channel) {
+    case 'email':
+      return {
+        counts: [
+          { label: t(($) => $.automations.delivered), value: figures.delivered },
+          { label: t(($) => $.automations.bounced), value: figures.bounced },
+          { label: t(($) => $.automations.complained), value: figures.complained },
+          { label: t(($) => $.automations.captured), value: figures.captured },
+        ],
+        opens: { human: figures.opens, machine: figures.machineOpens },
+      }
+    case 'sms':
+      return {
+        counts: [
+          { label: t(($) => $.automations.delivered), value: figures.delivered },
+          { label: t(($) => $.analytics.sms.undelivered), value: figures.undelivered },
+        ],
+      }
+    case 'telegram':
+      return { counts: [] }
+  }
+  throw new Error('Unexpected channel figures', { cause: figures satisfies never })
+}
+
+function StepEngagement({ figures }: { figures: AutomationChannelFigures }) {
+  const { t } = useTranslation()
+  const { formatNumber } = useFormat()
+  const { counts, opens } = engagementMetrics(t, figures)
+  return (
+    <Stack gap={2}>
+      {counts.map(({ label, value }) => (
+        <Text key={label} size="sm">
+          {label} {formatNumber(value)}
+        </Text>
+      ))}
+      {opens !== undefined && (
+        <>
+          <Text size="sm">
+            {t(($) => $.automations.opens)} <OpenFigure figure={opens.human} compact />
+          </Text>
+          <Text size="sm">
+            {t(($) => $.openFigure.machineOpens)} <OpenFigure figure={opens.machine} compact />
+          </Text>
+        </>
+      )}
+      <Text size="sm">
+        {t(($) => $.automations.clicks)} {formatNumber(figures.clicks)}
+      </Text>
+      <Text size="sm">
+        {t(($) => $.automations.unsubscribed)} {formatNumber(figures.unsubscribed)}
+      </Text>
+    </Stack>
+  )
+}
+
+function ChannelEngagement({
   workspaceId,
   automationId,
-  report,
+  figures,
 }: {
   workspaceId: string
   automationId: string
-  report: AutomationReport
+  figures: AutomationChannelFigures
 }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
-  const counts = report.unsubscribed
-  const channels = zBroadcastChannel.options.filter((channel) => counts[channel] > 0)
+  const channel = figures.channel
+  const { counts, opens } = engagementMetrics(t, figures)
+  const channelLabel = t(($) => $.broadcasts.channels[channel])
   return (
-    <StatCard
-      label={t(($) => $.automations.unsubscribed)}
-      value={sumBy(channels, (channel) => counts[channel])}
-    >
-      {channels.map((channel) => (
-        <Text key={channel} size="xs">
-          <UnsubscribesLink workspaceId={workspaceId} channel={channel} send={{ automationId }}>
-            {t(($) => $.automations.unsubscribedOn, {
-              channel: t(($) => $.broadcasts.channels[channel]),
-              n: formatNumber(counts[channel]),
-            })}
-          </UnsubscribesLink>
-        </Text>
-      ))}
-    </StatCard>
+    <Stack gap="xs" component="section" aria-label={channelLabel}>
+      <Title order={5}>{channelLabel}</Title>
+      <SimpleGrid cols={{ base: 2, sm: 3 }}>
+        {opens !== undefined && (
+          <StatCard label={t(($) => $.automations.opens)} value={opens.human}>
+            <MachineOpensLine figure={opens.machine} />
+          </StatCard>
+        )}
+        {counts.map(({ label, value }) => (
+          <StatCard key={label} label={label} value={value} />
+        ))}
+        <StatCard label={t(($) => $.automations.clicks)} value={figures.clicks} />
+        <StatCard label={t(($) => $.automations.unsubscribed)} value={figures.unsubscribed}>
+          {figures.unsubscribed > 0 && (
+            <Text size="xs">
+              <UnsubscribesLink workspaceId={workspaceId} channel={channel} send={{ automationId }}>
+                {t(($) => $.automations.unsubscribedOn, {
+                  channel: channelLabel,
+                  n: formatNumber(figures.unsubscribed),
+                })}
+              </UnsubscribesLink>
+            </Text>
+          )}
+        </StatCard>
+      </SimpleGrid>
+    </Stack>
   )
 }
 
@@ -232,28 +319,31 @@ function Engagement({
   const { locale } = useFormat()
   const revenue = formatMessageRevenue(report.revenue, locale)
   return (
-    <Stack gap="xs">
-      <Text size="sm" c="dimmed">
-        {t(($) => $.automations.engagementHint)}
-      </Text>
-      <SimpleGrid cols={{ base: 2, sm: 3 }}>
-        <StatCard label={t(($) => $.automations.opens)} value={report.opens}>
-          <MachineOpensLine figure={report.machineOpens} />
-        </StatCard>
-        <StatCard label={t(($) => $.automations.clicks)} value={report.clicks} />
-        <StatCard label={t(($) => $.automations.delivered)} value={report.delivered} />
-        <StatCard label={t(($) => $.automations.bounced)} value={report.bounced} />
-        <StatCard label={t(($) => $.automations.complained)} value={report.complained} />
-        <StatCard label={t(($) => $.automations.captured)} value={report.captured} />
-        <UnsubscribedCard workspaceId={workspaceId} automationId={automationId} report={report} />
-        {revenue !== null && (
-          <>
-            <StatCard label={t(($) => $.messageRevenue.orders)} value={report.revenue.orders} />
-            <StatCard label={t(($) => $.messageRevenue.revenue)} value={revenue} />
-            <RevenuePerRecipientCard figure={report.revenuePerRecipient} />
-          </>
-        )}
-      </SimpleGrid>
+    <Stack gap="lg">
+      {report.channels.length === 0 ? (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.automations.report.noSends)}
+        </Text>
+      ) : (
+        <Text size="sm" c="dimmed">
+          {t(($) => $.automations.engagementHint)}
+        </Text>
+      )}
+      {report.channels.map((figures) => (
+        <ChannelEngagement
+          key={figures.channel}
+          workspaceId={workspaceId}
+          automationId={automationId}
+          figures={figures}
+        />
+      ))}
+      {revenue !== null && (
+        <SimpleGrid cols={{ base: 2, sm: 3 }}>
+          <StatCard label={t(($) => $.messageRevenue.orders)} value={report.revenue.orders} />
+          <StatCard label={t(($) => $.messageRevenue.revenue)} value={revenue} />
+          <RevenuePerRecipientCard figure={report.revenuePerRecipient} />
+        </SimpleGrid>
+      )}
     </Stack>
   )
 }

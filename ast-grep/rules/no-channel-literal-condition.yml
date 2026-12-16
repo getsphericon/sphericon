@@ -53,11 +53,3 @@ ignores:
   - src/pages/broadcasts/telegram/**
   # A condition's `kind` names a Contact field ('sms', 'telegram'), not a Channel.
   - src/components/conditions/**
-  # Automation steps: a message step's kind is its Channel. Waits for its own decision.
-  - src/pages/automations/messageSteps.ts
-  - src/pages/automations/stepWarnings.ts
-  # Integrations: the list groups and configures providers by Channel. Waits for its own decision.
-  - src/pages/workspace/IntegrationsSection.tsx
-  - src/pages/workspace/integrationFields.tsx
-  # Suppressions: an erased phone number shows only on SMS. Waits for its own decision.
-  - src/pages/suppressions/list.tsx

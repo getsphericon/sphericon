@@ -320,6 +320,14 @@ export const zAuthorKind = z.enum([
 export const zAutomationActivityState = z.enum(['active', 'inactive']);
 
 /**
+ * The counts shared by every Channel an Automation has sent on.
+ */
+export const zAutomationEngagementCounts = z.object({
+  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * How many entries an Enroll step skipped, by reason. They are the entry checks' reasons, in their order, `inactiveTarget`, the target being inactive or archived, and `dateTrigger`, the target's live version having a date Trigger: no check is made then, and nothing is recorded in the target.
  */
 export const zAutomationEnrollSkippedCounts = z.object({
@@ -422,13 +430,38 @@ export const zAutomationSkippedCounts = z.object({
 });
 
 /**
- * An automation's unsubscribes on each Channel it sends on
+ * SMS delivery and engagement for this Automation.
  */
-export const zAutomationUnsubscribed = z.object({
-  email: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  sms: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  telegram: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+export const zAutomationSmsFigures = z.object({
+  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  channel: z.enum(['sms']),
+  delivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  undelivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
+
+/**
+ * The structure that an Automation author may want to review before publishing (ADR 0285)
+ */
+export const zAutomationStructuralWarningCode = z.enum([
+  'purchase_ending_missing',
+  'send_before_wait',
+  'repeat_order_skipped'
+]);
+
+/**
+ * Telegram engagement for this Automation.
+ */
+export const zAutomationTelegramFigures = z.object({
+  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  channel: z.enum(['telegram'])
+});
+
+/**
+ * The editor setting associated with a structural warning
+ */
+export const zAutomationWarningSetting = z.enum(['exitEvents', 'entryPolicy']);
 
 /**
  * The user name an HTTP basic auth callback is posted with
@@ -2261,6 +2294,30 @@ export const zOpenCount = z.object({
   value: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   confidence: zFigureConfidence
 });
+
+/**
+ * Email delivery and engagement for this Automation.
+ */
+export const zAutomationEmailFigures = z.object({
+  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  channel: z.enum(['email']),
+  opens: zOpenCount,
+  machineOpens: zOpenCount,
+  delivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  complained: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  captured: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * One Channel's delivery and engagement figures.
+ */
+export const zAutomationChannelFigures = z.discriminatedUnion('channel', [
+  zAutomationEmailFigures.extend({ channel: z.literal('email') }),
+  zAutomationSmsFigures.extend({ channel: z.literal('sms') }),
+  zAutomationTelegramFigures.extend({ channel: z.literal('telegram') })
+]);
 
 /**
  * An open rate and the confidence in its signal
@@ -6255,6 +6312,15 @@ export const zAutomationStepWarnings = z.object({
 });
 
 /**
+ * Advice computed from this version's definition. A warning alone never blocks Publish.
+ */
+export const zAutomationStructuralWarning = z.object({
+  code: zAutomationStructuralWarningCode,
+  setting: zAutomationWarningSetting.exactOptional(),
+  stepId: zStepId.exactOptional()
+});
+
+/**
  * The enrollments that went on at once from one Wait until on a date instead of waiting, by why:
  * read from what each kept when it reached the Step, counted on the moment it left it
  */
@@ -7220,7 +7286,8 @@ export const zAuthor = z.object({
 export const zAutomationDraftReview = z.object({
   revision: zRevision,
   authors: z.array(zAuthor),
-  hosts: z.array(zReviewHost)
+  hosts: z.array(zReviewHost),
+  structuralWarnings: z.array(zAutomationStructuralWarning).exactOptional()
 });
 
 /**
@@ -7580,6 +7647,7 @@ export const zAutomationResults = z.object({
  */
 export const zAutomationStepFigures = z.object({
   stepId: zStepId,
+  figures: zAutomationChannelFigures,
   sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   unconfirmed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   skipped: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -7595,6 +7663,7 @@ export const zAutomationStepFigures = z.object({
 export const zAutomationVersionStepFigures = z.object({
   version: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   stepId: zStepId,
+  figures: zAutomationChannelFigures,
   sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   unconfirmed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   skipped: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -7608,14 +7677,7 @@ export const zAutomationVersionStepFigures = z.object({
  * An automation's engagement figures over its whole history and its results over a period
  */
 export const zAutomationReport = z.object({
-  opens: zOpenCount,
-  machineOpens: zOpenCount,
-  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  delivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  complained: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  captured: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  unsubscribed: zAutomationUnsubscribed,
+  channels: z.array(zAutomationChannelFigures),
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient,
   links: z.array(zLinkClicks),
@@ -10028,7 +10090,8 @@ export const zAutomationVersion = z.object({
   trigger: zAutomationTrigger,
   exitEvents: z.array(z.lazy((): any => zEventMatcher)),
   goalEvent: z.lazy((): any => zEventMatcher).nullable(),
-  steps: zAutomationPath
+  steps: zAutomationPath,
+  structuralWarnings: z.array(zAutomationStructuralWarning).exactOptional()
 });
 
 /**

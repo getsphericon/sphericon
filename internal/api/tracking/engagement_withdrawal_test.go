@@ -95,7 +95,8 @@ func TestARefusalKeepsTheEnrollmentItsDestinationsOpenStarted(t *testing.T) {
 	trackingGet(t, env, openPath(t, env, message))
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	before := automationReport(t, env, fixtures.AutomationOnOpenID)
-	require.EqualValues(t, 1, before.Opens.Value, "the open was counted")
+	emailBefore := automationEmailFigures(t, before)
+	require.EqualValues(t, 1, emailBefore.Opens.Value, "the open was counted")
 	require.EqualValues(t, 1, before.Results.Current.Entered, "the open enrolled the Contact")
 
 	acme := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsWrite))
@@ -108,6 +109,7 @@ func TestARefusalKeepsTheEnrollmentItsDestinationsOpenStarted(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	after := automationReport(t, env, fixtures.AutomationOnOpenID)
-	assert.Zero(t, after.Opens.Value, "the open is gone")
+	emailAfter := automationEmailFigures(t, after)
+	assert.Zero(t, emailAfter.Opens.Value, "the open is gone")
 	assert.Equal(t, before.Results.Current.Entered, after.Results.Current.Entered, "the Enrollment stays")
 }

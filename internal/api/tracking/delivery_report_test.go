@@ -54,12 +54,12 @@ func TestAutomationReportCountsTheDeliveryResult(t *testing.T) {
 	env := testhelper.Setup(t)
 	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID))
 
-	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
+	email := automationEmailFigures(t, automationReport(t, env, fixtures.AutomationWelcomeSeriesID))
 
-	assert.EqualValues(t, 1, report.Opens.Value)
+	assert.EqualValues(t, 1, email.Opens.Value)
 	// Two messages of the Automation: both delivered, one bounced, one complained. The other
 	// Automation's message is not its figure.
-	assert.EqualValues(t, 2, report.Delivered)
-	assert.EqualValues(t, 1, report.Bounced)
-	assert.EqualValues(t, 1, report.Complained)
+	assert.EqualValues(t, 2, email.Delivered)
+	assert.EqualValues(t, 1, email.Bounced)
+	assert.EqualValues(t, 1, email.Complained)
 }

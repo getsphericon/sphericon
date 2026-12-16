@@ -1481,6 +1481,8 @@ const (
 	AutomationLapsedWinBackName = "Win-back"
 	// AutomationLapsedWinBackVersionID is from fixtures/automation_versions.
 	AutomationLapsedWinBackVersionID = 900400
+	// AutomationLedgerCurrentVersionID is from fixtures/automation_versions.
+	AutomationLedgerCurrentVersionID = 15561
 	// AutomationLedgerID is from fixtures/automations.
 	AutomationLedgerID = 15560
 	// AutomationLedgerName is from fixtures/automations.

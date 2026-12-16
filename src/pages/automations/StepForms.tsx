@@ -390,7 +390,7 @@ export function StepForm({
       return <NotifyForm step={step} {...props} />
     case 'apply_tag':
     case 'remove_tag':
-    default:
       return <TagForm step={step} {...props} />
   }
+  throw new Error('Unknown editable Step kind')
 }

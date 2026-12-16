@@ -16,6 +16,7 @@ import { allSteps } from './definition.ts'
 import type { Flow } from './definition.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { namedStepWarnings } from './stepWarnings.ts'
+import { StructuralWarnings } from './StructuralWarnings.tsx'
 import { editedFlow } from './submission.ts'
 
 // PublishReview is what an Automation's Publish confirms: the review of its draft, and the
@@ -38,7 +39,7 @@ export function PublishReview({
   return (
     <ReviewConfirmation
       consequence={t(($) => $.automations.publishReview.consequence)}
-      review={<Review automationId={automationId} />}
+      review={<Review automationId={automationId} flow={checks?.flow} />}
       confirmLabel={t(($) => $.draft.publish)}
       onCancel={onCancel}
       onConfirm={onConfirm}
@@ -58,12 +59,21 @@ export function PublishReview({
 }
 
 // The review of the stored draft, read afresh just before the confirmation opens.
-function Review({ automationId }: { automationId: string }) {
+function Review({ automationId, flow }: { automationId: string; flow?: Flow | undefined }) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
     siteAutomationsReviewOptions({ path: { workspaceId, id: automationId } }),
   )
-  return <ReviewBlock authors={data.authors} hosts={data.hosts} />
+  const { data: automation } = useSuspenseQuery(
+    siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
+  )
+  const version = flow ?? editedFlow(automation)
+  return (
+    <>
+      <ReviewBlock authors={data.authors} hosts={data.hosts} />
+      <StructuralWarnings warnings={data.structuralWarnings} steps={allSteps(version.path)} />
+    </>
+  )
 }
 
 // The warnings of the stored version Publish arms, read with the review before the confirmation
