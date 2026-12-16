@@ -72,7 +72,7 @@ module Sphericon
           {
             "key" => ->(n) { @backing_store.set("key", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::FilterPropertyLeafKind)) },
-            "test" => ->(n) { @backing_store.set("test", n.get_object_value(->(pn) { Sphericon::Generated::Models::PropertyTest.create_from_discriminator_value(pn) })) }
+            "test" => ->(n) { @backing_store.set("test", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventPropertyTest.create_from_discriminator_value(pn) })) }
           }
         end
 

@@ -733,6 +733,12 @@ const (
 	AutomationInEventideArchivedWinBackID = 988000
 	// AutomationInEventideArchivedWinBackName is from fixtures/automations.
 	AutomationInEventideArchivedWinBackName = "EventideWinBack"
+	// AutomationIndependentProductMatchesID is from fixtures/automations.
+	AutomationIndependentProductMatchesID = 930044
+	// AutomationIndependentProductMatchesName is from fixtures/automations.
+	AutomationIndependentProductMatchesName = "Independent product matches"
+	// AutomationIndependentProductMatchesVersionID is from fixtures/automation_versions.
+	AutomationIndependentProductMatchesVersionID = 930044
 	// AutomationInitechArchivedID is from fixtures/automations.
 	AutomationInitechArchivedID = 302
 	// AutomationInitechArchivedName is from fixtures/automations.
@@ -1635,6 +1641,12 @@ const (
 	AutomationOnboardingDripVersion1ID = 106
 	// AutomationOnboardingDripVersion2ID is from fixtures/automation_versions.
 	AutomationOnboardingDripVersion2ID = 1060
+	// AutomationOneQualifyingProductID is from fixtures/automations.
+	AutomationOneQualifyingProductID = 930043
+	// AutomationOneQualifyingProductName is from fixtures/automations.
+	AutomationOneQualifyingProductName = "One qualifying product"
+	// AutomationOneQualifyingProductVersionID is from fixtures/automation_versions.
+	AutomationOneQualifyingProductVersionID = 930043
 	// AutomationOptinOnMarketingConfirmedID is from fixtures/automations.
 	AutomationOptinOnMarketingConfirmedID = 975050
 	// AutomationOptinOnMarketingConfirmedName is from fixtures/automations.

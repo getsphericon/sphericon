@@ -25,7 +25,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { and, eventActions, page, propertyIs, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
-import { emptyGroup } from './condition.ts'
+import { emptyGroup, toCondition } from './condition.ts'
 import type { ConditionDraft } from './condition.ts'
 import { ConditionBuilder } from './ConditionBuilder.tsx'
 
@@ -734,4 +734,58 @@ test('the last Order keeps the line filter of its test when it is edited', async
         test: { measure: 'last', when: { kind: 'moment', operator: 'before' }, line },
       },
     ])
+})
+
+test('an Event filter keeps two independent list tests and lets me edit a plain element', async () => {
+  const { screen, onChange } = await renderBuilder(emptyGroup, { place: 'eventFilter' })
+  await screen.getByRole('button', { name: 'Add rule' }).click()
+  await screen.getByLabelText('Event property name').fill('products')
+  await screen.getByRole('combobox', { name: 'Operator' }).click()
+  await screen.getByRole('option', { name: 'has an element matching' }).click()
+  await screen.getByRole('button', { name: 'Edit element filter' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Add rule' }).click()
+  await dialog.getByLabelText('Element property name').fill('sku')
+  await dialog.getByRole('textbox', { name: 'Value' }).fill('Y')
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  const objectTest = {
+    kind: 'property',
+    key: 'products',
+    test: { kind: 'list', filter: and(propertyIs('sku', 'Y')) },
+  }
+  await expect.poll(() => onChange.mock.lastCall?.[0].entries).toEqual([objectTest])
+
+  const saved = toCondition(onChange.mock.lastCall?.[0] ?? emptyGroup, 'eventFilter')
+  expect(saved?.entries).toEqual([objectTest])
+  await screen.unmount()
+  const reopened = await renderBuilder(saved ?? emptyGroup, { place: 'eventFilter' })
+  await reopened.screen.getByRole('button', { name: 'Add rule' }).click()
+  await reopened.screen.getByLabelText('Event property name').last().fill('products')
+  await reopened.screen.getByRole('combobox', { name: 'Operator' }).last().click()
+  await reopened.screen.getByRole('option', { name: 'has an element matching' }).click()
+  await reopened.screen.getByRole('button', { name: 'Edit element filter' }).click()
+  const second = reopened.screen.getByRole('dialog')
+  await second.getByRole('button', { name: 'Add rule' }).click()
+  await second.getByRole('combobox', { name: 'Field' }).click()
+  await reopened.screen.getByRole('option', { name: 'Element value' }).click()
+  await second.getByRole('textbox', { name: 'Value' }).fill('outdoors')
+  await second.getByRole('button', { name: 'Done' }).click()
+
+  const savedEntries = () =>
+    toCondition(reopened.onChange.mock.lastCall?.[0] ?? emptyGroup, 'eventFilter')?.entries
+  await expect.poll(savedEntries).toEqual([
+    objectTest,
+    {
+      kind: 'property',
+      key: 'products',
+      test: {
+        kind: 'list',
+        filter: and({
+          kind: 'property',
+          test: { kind: 'text', operator: 'eq', value: 'outdoors' },
+        }),
+      },
+    },
+  ])
 })

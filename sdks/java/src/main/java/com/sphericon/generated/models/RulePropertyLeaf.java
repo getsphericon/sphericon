@@ -68,7 +68,7 @@ public class RulePropertyLeaf implements AdditionalDataHolder, BackedModel, Pars
         deserializerMap.put("key", (n) -> { this.setKey(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(RulePropertyLeafKind::forValue)); });
         deserializerMap.put("of", (n) -> { this.setOf(n.getObjectValue(RulePropertySource::createFromDiscriminatorValue)); });
-        deserializerMap.put("test", (n) -> { this.setTest(n.getObjectValue(PropertyTest::createFromDiscriminatorValue)); });
+        deserializerMap.put("test", (n) -> { this.setTest(n.getObjectValue(EventPropertyTest::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -97,10 +97,10 @@ public class RulePropertyLeaf implements AdditionalDataHolder, BackedModel, Pars
     }
     /**
      * Gets the test property value. What it asks of the property&apos;s value
-     * @return a {@link PropertyTest}
+     * @return a {@link EventPropertyTest}
      */
     @jakarta.annotation.Nullable
-    public PropertyTest getTest() {
+    public EventPropertyTest getTest() {
         return this.backingStore.get("test");
     }
     /**
@@ -155,7 +155,7 @@ public class RulePropertyLeaf implements AdditionalDataHolder, BackedModel, Pars
      * Sets the test property value. What it asks of the property&apos;s value
      * @param value Value to set for the test property.
      */
-    public void setTest(@jakarta.annotation.Nullable final PropertyTest value) {
+    public void setTest(@jakarta.annotation.Nullable final EventPropertyTest value) {
         this.backingStore.set("test", value);
     }
 }

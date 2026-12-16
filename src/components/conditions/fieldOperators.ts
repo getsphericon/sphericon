@@ -9,7 +9,7 @@ import {
   StateOperator,
 } from '../../generated/site/types.gen.ts'
 import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
-import { leafTests, namedOperator, operatorName, testOperators } from './condition.ts'
+import { leafTests, listOperator, namedOperator, operatorName, testOperators } from './condition.ts'
 import type { NamedOperator, TestKind } from './condition.ts'
 
 // The builder's operators, each the operator of a test the contract names (condition.ts reads them
@@ -79,8 +79,11 @@ export function orderBoundOperators(labels: Record<EventCountOperator, string>):
 
 // A Rule's Event property has no declared type: it is tested as text, compared as a number or
 // tested for presence. Its key is typed in its value, which every operator shows, presence too.
-export function propertyOperators(t: TFunction): Operator[] {
-  return operatorsOfTests(t, leafTests.property, false)
+export function propertyOperators(t: TFunction, { event = false, plain = false } = {}): Operator[] {
+  const operators = operatorsOfTests(t, leafTests.property, plain)
+  return event
+    ? [...operators, { name: listOperator, label: t(($) => $.conditions.listOperator) }]
+    : operators
 }
 
 // An Engagement tracking consent is granted or denied, or none is recorded: it is or is not a state

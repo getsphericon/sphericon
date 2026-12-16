@@ -134,6 +134,7 @@ export function BranchForm({
       ...messageFields(t, messageStepsOf(infoOf, root, step.id)),
       ...propertySourceFields(t, awaitedBefore(root, step.id), {
         idOf: awaitedFieldId,
+        event: true,
         labelOf: (name) => t(($) => $.conditions.awaitedProperty, { name }),
       }),
       ...propertySourceFields(t, httpBefore(root, step.id), {

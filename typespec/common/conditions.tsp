@@ -178,6 +178,35 @@ union PropertyTestInput {
   presence: PresenceTestInput,
 }
 
+/** A test that holds when at least one element of a list passes the whole filter.
+ * Separate list tests may match different elements. A missing key, a value that is not
+ * a list, or an empty list fails the test. */
+model ListTestOf<Filter> {
+  kind: "list";
+  filter: Filter;
+}
+
+model ListTest is ListTestOf<ElementFilter>;
+model ListTestInput is ListTestOf<ElementFilterInput>;
+
+/** What a test asks of an Event property, including a filter of one list element. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union EventPropertyTest {
+  text: TextTest,
+  number: NumberTest,
+  presence: PresenceTest,
+  list: ListTest,
+}
+
+/** What a test asks of an Event property, including a filter of one list element. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union EventPropertyTestInput {
+  text: TextTestInput,
+  number: NumberTestInput,
+  presence: PresenceTestInput,
+  list: ListTestInput,
+}
+
 /** How a test of a Contact's Engagement tracking consent compares it with a state: it reads as
  * the state, or it does not */
 enum StateOperator {
@@ -684,26 +713,29 @@ model OrderLeaf is OrderLeafOf<OrderTest>;
 model OrderLeafInput is OrderLeafOf<OrderTestInput>;
 model SentByLeafInput is SentByLeaf;
 model StepMessageLeafInput is StepMessageLeaf;
-model RulePropertyLeaf is PropertyLeafOf<RulePropertySource, PropertyTest>;
-model BranchPropertyLeaf is PropertyLeafOf<BranchPropertySource, PropertyTest>;
+model RulePropertyLeaf is PropertyLeafOf<RulePropertySource, EventPropertyTest>;
+model BranchPropertyLeaf is PropertyLeafOf<
+  BranchPropertySource,
+  EventPropertyTest
+>;
 model BranchPropertyLeafInput is PropertyLeafOf<
   BranchPropertySourceInput,
-  PropertyTestInput
+  EventPropertyTestInput
 >;
 model RulePropertyLeafInput is PropertyLeafOf<
   RulePropertySourceInput,
-  PropertyTestInput
+  EventPropertyTestInput
 >;
 model WaitForEventPropertyLeaf is PropertyLeafOf<
   WaitForEventPropertySource,
-  PropertyTest
+  EventPropertyTest
 >;
 model WaitForEventPropertyLeafInput is PropertyLeafOf<
   WaitForEventPropertySourceInput,
-  PropertyTestInput
+  EventPropertyTestInput
 >;
-model FilterPropertyLeaf is FilterPropertyLeafOf<PropertyTest>;
-model FilterPropertyLeafInput is FilterPropertyLeafOf<PropertyTestInput>;
+model FilterPropertyLeaf is FilterPropertyLeafOf<EventPropertyTest>;
+model FilterPropertyLeafInput is FilterPropertyLeafOf<EventPropertyTestInput>;
 model LineFilterPropertyLeaf is LineFilterPropertyLeafOf<PropertyTest>;
 model LineFilterPropertyLeafInput
   is LineFilterPropertyLeafOf<PropertyTestInput>;
@@ -917,6 +949,38 @@ model EventFilter is ConditionOf<EventFilterNode>;
 /** An Event matcher's filter (ADR 0133): the tests of the Event's own properties it holds. A
  * property the Event lacks, or holds with another type, fails its test, so a `not` over it holds. */
 model EventFilterInput is ConditionOf<EventFilterNodeInput>;
+
+/** A scalar test of the current list element. Omitting the key tests the element itself.
+ * Providing a key tests that literal key on an object element. */
+model ElementPropertyLeafOf<Test> {
+  kind: "property";
+
+  @minLength(1)
+  key?: string;
+
+  test: Test;
+}
+
+model ElementPropertyLeaf is ElementPropertyLeafOf<PropertyTest>;
+model ElementPropertyLeafInput is ElementPropertyLeafOf<PropertyTestInput>;
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union ElementFilterNode {
+  group: ElementFilter,
+  property: ElementPropertyLeaf,
+}
+
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union ElementFilterNodeInput {
+  group: ElementFilterInput,
+  property: ElementPropertyLeafInput,
+}
+
+/** The tests one list element must pass. The filter can group scalar tests and negate a group. */
+model ElementFilter is ConditionOf<ElementFilterNode>;
+
+/** The tests one list element must pass. The filter can group scalar tests and negate a group. */
+model ElementFilterInput is ConditionOf<ElementFilterNodeInput>;
 
 /** An entry of a line filter, by `kind`: a test of a key of one line of an Order, or a nested group.
  * A line holds no sender and no Contact, so nothing else is admitted (ADR 0180). */

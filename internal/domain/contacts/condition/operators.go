@@ -41,7 +41,7 @@ func textOperatorOf(op conditiontree.TextOperator) (textOperator, error) {
 		// path and hands the path the answer (pathBuilder.contains).
 		return textOperator{
 			contact: func(f textField, want string) predicate.Contact { return f.contains(want) },
-			path:    func(b *pathBuilder, key, want string) string { return b.contains(key, want) + " == true" },
+			path:    func(b *pathBuilder, key, want string) string { return b.contains(key, want) },
 		}, nil
 	case conditiontree.TextBeginsWith:
 		return textOperator{
@@ -52,7 +52,7 @@ func textOperatorOf(op conditiontree.TextOperator) (textOperator, error) {
 	return textOperator{}, fmt.Errorf("unknown text operator %q", op)
 }
 
-// propertyTest is a test a property test takes (text, presence or number), written as the
+// propertyTest is a test a property test takes (text, presence, number or an element filter), written as the
 // predicate on the value @ of the property key in an SQL/JSON path. Each guards the value's type
 // first.
 type propertyTest interface {

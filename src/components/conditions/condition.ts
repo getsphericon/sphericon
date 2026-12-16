@@ -34,6 +34,9 @@ import type {
   ChannelStateLeafInput,
   CustomFieldLeafInput,
   EngagementTrackingLeafInput,
+  ElementFilter,
+  ElementFilterInput,
+  ElementFilterNode,
   EventFilter,
   EventFilterInput,
   EventFilterNode,
@@ -69,6 +72,7 @@ import {
   zBranchConditionInput,
   zCustomFieldTestInput,
   zEngagementTrackingTestInput,
+  zElementFilterInput,
   zEventFilterInput,
   zEventLeaf,
   zLineFilterInput,
@@ -91,6 +95,7 @@ interface PlaceConditions {
   rule: RuleConditionInput
   branch: BranchConditionInput
   waitForEvent: WaitForEventConditionInput
+  elementFilter: ElementFilterInput
   eventFilter: EventFilterInput
   lineFilter: LineFilterInput
 }
@@ -98,7 +103,7 @@ export type ConditionPlace = keyof PlaceConditions
 
 // A filter's property tests name no subject: they test the one Event or line it is about.
 export function isFilterPlace(place: ConditionPlace): boolean {
-  return place === 'eventFilter' || place === 'lineFilter'
+  return place === 'eventFilter' || place === 'lineFilter' || place === 'elementFilter'
 }
 
 // A Condition the builder loads: a Segment's, a Rule's, a Branch path's, a Wait for event's or an
@@ -108,12 +113,14 @@ export type AnyCondition =
   | RuleCondition
   | BranchCondition
   | WaitForEventCondition
+  | ElementFilter
   | EventFilter
   | LineFilter
   | SegmentConditionInput
   | RuleConditionInput
   | BranchConditionInput
   | WaitForEventConditionInput
+  | ElementFilterInput
   | EventFilterInput
   | LineFilterInput
 
@@ -134,6 +141,10 @@ export const subjectFields = {
   tag: 'tag',
   property: 'property',
 } as const
+export const elementPropertyField = 'elementProperty'
+export const elementValueField = 'elementValue'
+export const listOperator = 'list'
+
 const customFieldIdPrefix = 'customField:'
 const eventFieldPrefix = 'event:'
 const trackingFieldPrefix = 'engagementTracking:'
@@ -408,6 +419,12 @@ export function propertyValueOf(key: string, value: unknown): PropertyValue {
   return value === undefined ? { key } : { key, value }
 }
 
+// A list test stores its nested element draft alongside the list's property key.
+export function elementFilterDraft(value: unknown): ConditionDraft {
+  const parsed = zConditionDraft.safeParse(value)
+  return parsed.success ? parsed.data : emptyGroup
+}
+
 // The withinLast test is edited as the builder operator "withinLast", its value the number of
 // days; the API has no operator for it, only the test's kind. Every other operator's name is the
 // API's, and the names of the typed tests are disjoint, so the operator alone tells the test.
@@ -540,9 +557,14 @@ function toOrderRule(node: OrderNode): Omit<RuleType, 'id'> {
 }
 
 // A node of a Condition the builder loads: read, sent, or a draft it handed out.
-type AnyNode = BranchConditionNode | EventFilterNode | LineFilterNode | NodeDraft
+type AnyNode =
+  | BranchConditionNode
+  | EventFilterNode
+  | LineFilterNode
+  | ElementFilterNode
+  | NodeDraft
 
-function toRule(node: Exclude<AnyNode, { kind: 'group' }>, id: string): RuleType {
+function toRule(node: Exclude<AnyNode, { kind: 'group' }>, id: string, element: boolean): RuleType {
   let rule: Omit<RuleType, 'id'>
   switch (node.kind) {
     case 'attribute':
@@ -574,11 +596,18 @@ function toRule(node: Exclude<AnyNode, { kind: 'group' }>, id: string): RuleType
       rule = toOrderRule(node)
       break
     case 'property': {
-      const { operator, value } = testRule(node.test)
+      const { operator, value } =
+        node.test.kind === 'list'
+          ? { operator: listOperator, value: node.test.filter }
+          : testRule(node.test)
+      let field = propertyFieldOf('of' in node ? node.of : undefined)
+      if (element) {
+        field = node.key === undefined ? elementValueField : elementPropertyField
+      }
       rule = {
-        field: propertyFieldOf('of' in node ? node.of : undefined),
+        field,
         operator,
-        value: propertyValueOf(node.key ?? '', value),
+        value: field === elementValueField ? value : propertyValueOf(node.key ?? '', value),
       }
       break
     }
@@ -597,14 +626,20 @@ function toRule(node: Exclude<AnyNode, { kind: 'group' }>, id: string): RuleType
 // the builder's tree back. Each rule and group is named by its place ("root.1.0"):
 // react-querybuilder keys its rows by id and gives a row with none a random one on each render, so a
 // Condition loaded twice keeps its rows, and the inputs in them.
-export function toQuery(condition: AnyCondition | ConditionDraft, id = 'root'): RuleGroupType {
+export function toQuery(
+  condition: AnyCondition | ConditionDraft,
+  id = 'root',
+  element = false,
+): RuleGroupType {
   const entries: readonly AnyNode[] = condition.entries
   return {
     id,
     combinator: condition.combinator,
     ...(condition.not === undefined ? {} : { not: condition.not }),
     rules: entries.map((node, at) =>
-      node.kind === 'group' ? toQuery(node, `${id}.${at}`) : toRule(node, `${id}.${at}`),
+      node.kind === 'group'
+        ? toQuery(node, `${id}.${at}`, element)
+        : toRule(node, `${id}.${at}`, element),
     ),
   }
 }
@@ -631,6 +666,10 @@ type OrderDraft = Omit<OrderLeafInput, 'test'> & {
     | (Omit<Blank<OrderRevenueTestInput, 'amount' | 'currency'>, 'line'> & LineDraft)
     | { measure: 'last'; when: OrderLastDraft; line?: ConditionDraft }
 }
+type PropertyDraft<T extends { key: unknown; test: unknown }> = Omit<T, 'key' | 'test'> & {
+  key?: string
+  test: TestDraft | { kind: 'list'; filter: ConditionDraft }
+}
 type NodeDraft =
   | Tested<AttributeLeafInput>
   | Tested<BirthdayLeafInput>
@@ -640,8 +679,8 @@ type NodeDraft =
   | Tested<CustomFieldLeafInput>
   | (Omit<Blank<EventLeafInput, 'times'>, 'filter'> & { filter?: ConditionDraft })
   | OrderDraft
-  | Blank<Tested<BranchPropertyLeafInput>, 'key'>
-  | Blank<Tested<FilterPropertyLeafInput>, 'key'>
+  | PropertyDraft<BranchPropertyLeafInput>
+  | PropertyDraft<FilterPropertyLeafInput>
   | SentByLeafInput
   | StepMessageLeafInput
   | ConditionDraft
@@ -834,9 +873,21 @@ function toChannelStateLeaf(rule: RuleType): NodeDraft[] {
 
 function toPropertyLeaf(rule: RuleType): NodeDraft[] {
   const { key, value } = propertyValue(rule.value)
-  const test = takes(leafTests.property, toTest(rule.operator, value))
+  const test =
+    rule.operator === listOperator
+      ? { kind: 'list' as const, filter: elementFilterDraft(value) }
+      : takes(
+          leafTests.property,
+          toTest(rule.operator, rule.field === elementValueField ? rule.value : value),
+        )
   if (test === undefined) {
     return []
+  }
+  if (rule.field === elementValueField) {
+    return [{ kind: 'property', test }]
+  }
+  if (rule.field === elementPropertyField) {
+    return [{ kind: 'property', key, test }]
   }
   return [
     { kind: 'property', of: propertySourceOf(rule.field), ...(key === '' ? {} : { key }), test },
@@ -918,7 +969,12 @@ export function leafKindOf(field: string): LeafKind | undefined {
   if (field.startsWith(stepMessageFieldPrefix)) {
     return 'stepMessage'
   }
-  if (field.startsWith(awaitedFieldPrefix) || field.startsWith(httpFieldPrefix)) {
+  if (
+    field === elementValueField ||
+    field === elementPropertyField ||
+    field.startsWith(awaitedFieldPrefix) ||
+    field.startsWith(httpFieldPrefix)
+  ) {
     return 'property'
   }
   return attributeByName.has(field) ? 'attribute' : subjectKinds.get(field)
@@ -1001,6 +1057,7 @@ const conditionSchemas: { [P in ConditionPlace]: z.ZodType<PlaceConditions[P]> }
   rule: zRuleConditionInput,
   branch: zBranchConditionInput,
   waitForEvent: zWaitForEventConditionInput,
+  elementFilter: zElementFilterInput,
   eventFilter: zEventFilterInput,
   lineFilter: zLineFilterInput,
 }

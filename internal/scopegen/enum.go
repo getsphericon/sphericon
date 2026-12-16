@@ -365,6 +365,7 @@ var ConditionKinds = Table{
 				}},
 				{Schema: "EventFilterNode", List: "EventFilterKinds", Doc: []string{"EventFilterKinds is every Kind an Event filter admits."}},
 				{Schema: "LineFilterNode", List: "LineFilterKinds", Doc: []string{"LineFilterKinds is every Kind a line filter admits."}},
+				{Schema: "ElementFilterNode", List: "ElementFilterKinds", Doc: []string{"ElementFilterKinds is every Kind a list element filter admits."}},
 			},
 		},
 		Discriminators{
@@ -377,7 +378,8 @@ var ConditionKinds = Table{
 				{Schema: "CustomFieldTest", List: "CustomFieldTests", Doc: []string{
 					"CustomFieldTests is every TestKind a Custom field leaf takes, whichever its field's type.",
 				}},
-				{Schema: "PropertyTest", List: "PropertyTests", Doc: []string{"PropertyTests is every TestKind a property leaf takes."}},
+				{Schema: "PropertyTest", List: "PropertyTests", Doc: []string{"PropertyTests is every scalar TestKind a property leaf takes."}},
+				{Schema: "EventPropertyTest", List: "EventPropertyTests", Doc: []string{"EventPropertyTests is every TestKind a test of an Event property takes."}},
 				{Schema: "EngagementTrackingTest", List: "EngagementTrackingTests", Doc: []string{
 					"EngagementTrackingTests is every TestKind an engagementTracking leaf takes.",
 				}},

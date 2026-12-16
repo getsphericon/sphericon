@@ -9,6 +9,11 @@ import (
 	"strings"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/conditionbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -33,7 +38,7 @@ type filterGroup struct {
 // filterNode is an entry of a filter's group: a nested group, a property test or a sent-by test.
 type filterNode interface{ isFilterNode() }
 
-// filterLeaf tests the property key of the object the filter is about.
+// filterLeaf tests a property key, or the element itself when the key is omitted.
 type filterLeaf struct {
 	key  string
 	test propertyTest
@@ -53,17 +58,31 @@ func (sentByLeaf) isFilterNode()  {}
 // decodeFilter reads a stored filter into its typed tree, refusing what it cannot read with the
 // path of the entry ("entry 0: entry 2: …"), as decode does for the other places.
 func decodeFilter(g conditiontree.Group) (filterGroup, error) {
-	return decodeFilterOf(g, conditiontree.EventFilterKinds)
+	return decodeFilterOf(g, eventFilter)
 }
 
+// filterPlace is the vocabulary a property filter admits. An element filter may test the
+// current element directly by omitting its key.
+type filterPlace struct {
+	kinds   []conditiontree.Kind
+	tests   []conditiontree.TestKind
+	element bool
+}
+
+var (
+	eventFilter   = filterPlace{kinds: conditiontree.EventFilterKinds, tests: conditiontree.EventPropertyTests}
+	lineFilter    = filterPlace{kinds: conditiontree.LineFilterKinds, tests: conditiontree.PropertyTests}
+	elementFilter = filterPlace{kinds: conditiontree.ElementFilterKinds, tests: conditiontree.PropertyTests, element: true}
+)
+
 // decodeFilterOf is decodeFilter of a filter of a place that admits the entry kinds.
-func decodeFilterOf(g conditiontree.Group, kinds []conditiontree.Kind) (filterGroup, error) {
+func decodeFilterOf(g conditiontree.Group, place filterPlace) (filterGroup, error) {
 	if err := checkGroup(g); err != nil {
 		return filterGroup{}, err
 	}
 	d := filterGroup{combinator: g.Combinator, not: g.Not, entries: make([]filterNode, 0, len(g.Entries))}
 	for i, raw := range g.Entries {
-		n, err := decodeFilterEntry(raw, kinds)
+		n, err := decodeFilterEntry(raw, place)
 		if err != nil {
 			return filterGroup{}, fmt.Errorf("entry %d: %w", i, err)
 		}
@@ -74,12 +93,12 @@ func decodeFilterOf(g conditiontree.Group, kinds []conditiontree.Kind) (filterGr
 
 // decodeFilterEntry reads an entries[] item of a filter by its `kind`: a nested group, a property
 // test, which names no subject, or a sent-by test, the kinds the filter admits.
-func decodeFilterEntry(raw json.RawMessage, kinds []conditiontree.Kind) (filterNode, error) {
+func decodeFilterEntry(raw json.RawMessage, place filterPlace) (filterNode, error) {
 	var e entry
 	if err := json.Unmarshal(raw, &e); err != nil {
 		return nil, fmt.Errorf("malformed entry: %w", err)
 	}
-	if !slices.Contains(kinds, e.Kind) {
+	if !slices.Contains(place.kinds, e.Kind) {
 		return nil, fmt.Errorf("unknown entry kind %q", e.Kind)
 	}
 	if e.Kind == conditiontree.KindGroup {
@@ -87,7 +106,7 @@ func decodeFilterEntry(raw json.RawMessage, kinds []conditiontree.Kind) (filterN
 		if err := json.Unmarshal(raw, &g); err != nil {
 			return nil, fmt.Errorf("malformed group: %w", err)
 		}
-		return decodeFilterOf(g, kinds)
+		return decodeFilterOf(g, place)
 	}
 	if e.Kind == conditiontree.KindSentBy {
 		return decodeSentBy(raw)
@@ -95,7 +114,17 @@ func decodeFilterEntry(raw json.RawMessage, kinds []conditiontree.Kind) (filterN
 	if e.Of != nil {
 		return nil, errors.New("a filter's property test names no subject")
 	}
-	key, t, err := decodePropertyTest(e)
+	key := lo.FromPtr(e.Key)
+	if place.element {
+		if e.Key != nil {
+			if err := validation.MinLength(fieldname.Key, key, conditionbounds.ElementPropertyKeyMinLength); err != nil {
+				return nil, err
+			}
+		}
+	} else if err := CheckPropertyKey(key); err != nil {
+		return nil, err
+	}
+	t, err := decodePropertyTest(e.Test, place.tests)
 	if err != nil {
 		return nil, err
 	}
@@ -188,12 +217,12 @@ type Path struct {
 	contains []containsTest
 }
 
-// containsTest is a contains test of the property key with the operand, whose answer on the object
-// is the path's variable name.
+// containsTest binds the answer for one property, or the matching text values from one list.
 type containsTest struct {
 	name    string
 	key     string
 	operand string
+	list    string
 }
 
 // CompileEventFilter reads the filter of the Events of action, an Event matcher's or an event
@@ -217,7 +246,7 @@ func CompileEventFilter(action string, f conditiontree.EventFilter) (Path, error
 // tree it cannot read (an entry other than a group or a property test that names no subject), and
 // compiles it to its path, which Postgres runs on each line.
 func CompileLineFilter(f conditiontree.LineFilter) (Path, error) {
-	tree, err := decodeFilterOf(f.Group, conditiontree.LineFilterKinds)
+	tree, err := decodeFilterOf(f.Group, lineFilter)
 	if err != nil {
 		return Path{}, err
 	}
@@ -244,11 +273,9 @@ func (p Path) On(target func(b *sql.Builder)) *sql.Predicate {
 	})
 }
 
-// vars writes the path's variables: the bound object of the keys and values, and the answer of each
-// contains test on target, a boolean. A contains test holds where the object's property key is a
-// text that holds the operand, whatever their case: both bound arguments, compared by strpos, so no
-// character of either is read as a pattern. A property that is no text, or is missing, answers
-// false, and the path's own guard of its type fails the test there too.
+// vars binds the keys and operands and the result of each contains test. A test of a top-level
+// property binds a boolean, and a test of an element binds the list's matching text values.
+// Both use strpos on lowercase text so the operand is a literal substring.
 func (p Path) vars(b *sql.Builder, target func(b *sql.Builder)) {
 	if len(p.contains) == 0 {
 		b.Arg(string(p.Vars)).WriteString("::jsonb")
@@ -259,11 +286,35 @@ func (p Path) vars(b *sql.Builder, target func(b *sql.Builder)) {
 		if i > 0 {
 			b.WriteString(", ")
 		}
-		b.Arg(c.name).WriteString("::text, COALESCE(strpos(lower(")
+		b.Arg(c.name).WriteString("::text, ")
+		if c.list != "" {
+			c.elementMatches(b, target)
+			continue
+		}
+		b.WriteString("COALESCE(strpos(lower(")
 		target(b)
 		b.WriteString(" ->> ").Arg(c.key).WriteString("::text), lower(").Arg(c.operand).WriteString("::text)) > 0, false)")
 	}
 	b.WriteString("))")
+}
+
+// elementMatches binds the exact text values that pass contains on this list. The path compares
+// each candidate's own value with those values, keeping all tests on the same element.
+func (c containsTest) elementMatches(b *sql.Builder, target func(*sql.Builder)) {
+	// raw sql: ent has no JSON array expansion or literal JSONPath substring test.
+	b.WriteString("(SELECT COALESCE(jsonb_agg(DISTINCT matched.value), '[]'::jsonb) FROM (SELECT ")
+	if c.key == "" {
+		b.WriteString("item.element")
+	} else {
+		b.WriteString("item.element -> ").Arg(c.key).WriteString("::text")
+	}
+	b.WriteString(" AS value FROM jsonb_array_elements(CASE WHEN jsonb_typeof(")
+	target(b)
+	b.WriteString(" -> ").Arg(c.list).WriteString("::text) = 'array' THEN ")
+	target(b)
+	b.WriteString(" -> ").Arg(c.list).WriteString("::text ELSE '[]'::jsonb END) AS item(element)) AS matched")
+	b.WriteString(" WHERE jsonb_typeof(matched.value) = 'string'")
+	b.WriteString(" AND strpos(lower(matched.value #>> '{}'), lower(").Arg(c.operand).WriteString("::text)) > 0)")
 }
 
 // Document is the target of a path that is a JSON object given with the query, bound as one of
@@ -274,12 +325,12 @@ func Document(doc json.RawMessage) func(b *sql.Builder) {
 	}
 }
 
-// pathBuilder writes the expressions of a path and binds the keys and values they test as its
-// variables, $v0, $v1, …, and the answers of its contains tests as $c0, $c1, …, so that none is
-// spliced into it.
+// pathBuilder binds the keys and values a path tests and the results of its contains tests.
+// elementList is the enclosing list key while compiling an element filter.
 type pathBuilder struct {
-	vars  map[string]any
-	tests []containsTest
+	vars        map[string]any
+	tests       []containsTest
+	elementList string
 }
 
 func newPathBuilder() *pathBuilder { return &pathBuilder{vars: map[string]any{}} }
@@ -291,12 +342,14 @@ func (b *pathBuilder) bind(v any) string {
 	return "$" + name
 }
 
-// contains makes the contains test of the property key with the operand a variable of the path,
-// which the statement answers (Path.vars), and returns its name.
+// contains compares the current value with the result of a contains test supplied by Path.vars.
 func (b *pathBuilder) contains(key, operand string) string {
 	name := "c" + strconv.Itoa(len(b.tests))
-	b.tests = append(b.tests, containsTest{name: name, key: key, operand: operand})
-	return "$" + name
+	b.tests = append(b.tests, containsTest{name: name, key: key, operand: operand, list: b.elementList})
+	if b.elementList != "" {
+		return "@ == $" + name + "[*]"
+	}
+	return "$" + name + " == true"
 }
 
 // always is a predicate every object holds, which an empty group is: the path has no true literal.
@@ -328,11 +381,26 @@ func (b *pathBuilder) node(n filterNode) string {
 	case filterGroup:
 		return b.group(n)
 	case filterLeaf:
+		if n.key == "" {
+			return n.test.path(b, "")
+		}
 		return b.property(n.key, n.test)
 	case sentByLeaf:
 		return b.property(n.property(), keyTest{id: n.id})
 	}
 	return "!" + always
+}
+
+// listTest applies one scalar filter to each element of the array at the property key.
+type listTest struct{ filter filterGroup }
+
+func (listTest) isTest() {}
+
+func (t listTest) path(b *pathBuilder, key string) string {
+	b.elementList = key
+	expr := b.group(t.filter)
+	b.elementList = ""
+	return `@.type() == "array" && exists(@[*] ? (` + expr + "))"
 }
 
 // keyTest holds for a JSON number that is the key id: the `broadcastId` or `automationId` a

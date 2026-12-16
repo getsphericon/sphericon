@@ -22881,7 +22881,7 @@
             "description": "The property's key"
           },
           "test": {
-            "$ref": "#/components/schemas/PropertyTest",
+            "$ref": "#/components/schemas/EventPropertyTest",
             "description": "What it asks of the property's value"
           }
         },
@@ -22904,7 +22904,7 @@
             "description": "The property's key"
           },
           "test": {
-            "$ref": "#/components/schemas/PropertyTestInput",
+            "$ref": "#/components/schemas/EventPropertyTestInput",
             "description": "What it asks of the property's value"
           }
         },
@@ -27614,6 +27614,132 @@
         ],
         "additionalProperties": false
       },
+      "ElementFilter": {
+        "type": "object",
+        "required": ["kind", "combinator", "entries"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["group"]
+          },
+          "combinator": {
+            "$ref": "#/components/schemas/ConditionCombinator",
+            "description": "How the entries combine"
+          },
+          "not": {
+            "type": "boolean",
+            "description": "Negate the whole group"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ElementFilterNode"
+            },
+            "description": "The group's tests and nested groups"
+          }
+        },
+        "description": "The tests one list element must pass. The filter can group scalar tests and negate a group."
+      },
+      "ElementFilterInput": {
+        "type": "object",
+        "required": ["kind", "combinator", "entries"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["group"]
+          },
+          "combinator": {
+            "$ref": "#/components/schemas/ConditionCombinator",
+            "description": "How the entries combine"
+          },
+          "not": {
+            "type": "boolean",
+            "description": "Negate the whole group"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ElementFilterNodeInput"
+            },
+            "description": "The group's tests and nested groups"
+          }
+        },
+        "description": "The tests one list element must pass. The filter can group scalar tests and negate a group.",
+        "additionalProperties": false
+      },
+      "ElementFilterNode": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ElementFilter"
+          },
+          {
+            "$ref": "#/components/schemas/ElementPropertyLeaf"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "property": "#/components/schemas/ElementPropertyLeaf",
+            "group": "#/components/schemas/ElementFilter"
+          }
+        }
+      },
+      "ElementFilterNodeInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ElementFilterInput"
+          },
+          {
+            "$ref": "#/components/schemas/ElementPropertyLeafInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "property": "#/components/schemas/ElementPropertyLeafInput",
+            "group": "#/components/schemas/ElementFilterInput"
+          }
+        }
+      },
+      "ElementPropertyLeaf": {
+        "type": "object",
+        "required": ["kind", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "test": {
+            "$ref": "#/components/schemas/PropertyTest"
+          }
+        },
+        "description": "A scalar test of the current list element. Omitting the key tests the element itself.\nProviding a key tests that literal key on an object element."
+      },
+      "ElementPropertyLeafInput": {
+        "type": "object",
+        "required": ["kind", "test"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["property"]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "test": {
+            "$ref": "#/components/schemas/PropertyTestInput"
+          }
+        },
+        "description": "A scalar test of the current list element. Omitting the key tests the element itself.\nProviding a key tests that literal key on an object element.",
+        "additionalProperties": false
+      },
       "EmailAddress": {
         "type": "string",
         "maxLength": 320,
@@ -28559,6 +28685,60 @@
         "description": "An Event matcher that ends an enrollment or that a Wait for event awaits (ADR 0133), as a\nrequest writes it",
         "additionalProperties": false
       },
+      "EventPropertyTest": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextTest"
+          },
+          {
+            "$ref": "#/components/schemas/NumberTest"
+          },
+          {
+            "$ref": "#/components/schemas/PresenceTest"
+          },
+          {
+            "$ref": "#/components/schemas/ListTest"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "text": "#/components/schemas/TextTest",
+            "number": "#/components/schemas/NumberTest",
+            "presence": "#/components/schemas/PresenceTest",
+            "list": "#/components/schemas/ListTest"
+          }
+        },
+        "description": "What a test asks of an Event property, including a filter of one list element."
+      },
+      "EventPropertyTestInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TextTestInput"
+          },
+          {
+            "$ref": "#/components/schemas/NumberTestInput"
+          },
+          {
+            "$ref": "#/components/schemas/PresenceTestInput"
+          },
+          {
+            "$ref": "#/components/schemas/ListTestInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "text": "#/components/schemas/TextTestInput",
+            "number": "#/components/schemas/NumberTestInput",
+            "presence": "#/components/schemas/PresenceTestInput",
+            "list": "#/components/schemas/ListTestInput"
+          }
+        },
+        "description": "What a test asks of an Event property, including a filter of one list element."
+      },
       "EventSourcePlatform": {
         "type": "string",
         "enum": ["segment", "rudderstack"],
@@ -28666,7 +28846,7 @@
             "description": "The property's key"
           },
           "test": {
-            "$ref": "#/components/schemas/PropertyTest",
+            "$ref": "#/components/schemas/EventPropertyTest",
             "description": "What it asks of the property's value"
           }
         },
@@ -28685,7 +28865,7 @@
             "description": "The property's key"
           },
           "test": {
-            "$ref": "#/components/schemas/PropertyTestInput",
+            "$ref": "#/components/schemas/EventPropertyTestInput",
             "description": "What it asks of the property's value"
           }
         },
@@ -29707,6 +29887,35 @@
           }
         },
         "description": "One finding of the lint over a message's rendered HTML. `message` is fixed text of the\nserver; `element` and `detail` quote the message and are untrusted data."
+      },
+      "ListTest": {
+        "type": "object",
+        "required": ["kind", "filter"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["list"]
+          },
+          "filter": {
+            "$ref": "#/components/schemas/ElementFilter"
+          }
+        },
+        "description": "A test that holds when at least one element of a list passes the whole filter.\nSeparate list tests may match different elements. A missing key, a value that is not\na list, or an empty list fails the test."
+      },
+      "ListTestInput": {
+        "type": "object",
+        "required": ["kind", "filter"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["list"]
+          },
+          "filter": {
+            "$ref": "#/components/schemas/ElementFilterInput"
+          }
+        },
+        "description": "A test that holds when at least one element of a list passes the whole filter.\nSeparate list tests may match different elements. A missing key, a value that is not\na list, or an empty list fails the test.",
+        "additionalProperties": false
       },
       "LocalDateTime": {
         "type": "string",
@@ -32300,7 +32509,7 @@
             "description": "The property's key"
           },
           "test": {
-            "$ref": "#/components/schemas/PropertyTest",
+            "$ref": "#/components/schemas/EventPropertyTest",
             "description": "What it asks of the property's value"
           }
         },
@@ -32323,7 +32532,7 @@
             "description": "The property's key"
           },
           "test": {
-            "$ref": "#/components/schemas/PropertyTestInput",
+            "$ref": "#/components/schemas/EventPropertyTestInput",
             "description": "What it asks of the property's value"
           }
         },
@@ -48731,7 +48940,7 @@
             "description": "The property's key"
           },
           "test": {
-            "$ref": "#/components/schemas/PropertyTest",
+            "$ref": "#/components/schemas/EventPropertyTest",
             "description": "What it asks of the property's value"
           }
         },
@@ -48754,7 +48963,7 @@
             "description": "The property's key"
           },
           "test": {
-            "$ref": "#/components/schemas/PropertyTestInput",
+            "$ref": "#/components/schemas/EventPropertyTestInput",
             "description": "What it asks of the property's value"
           }
         },

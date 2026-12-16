@@ -8096,6 +8096,15 @@
   workspace_id: 938200
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
+# The earlier qualifying purchase in the list-filter Trigger test.
+- id: 938211
+  contact_id: 938211
+  action: list_filter_order_completed
+  properties: '{"products":[{"sku":"Y","quantity":2}]}'
+  source_id: 'fixture:list-filter-order'
+  workspace_id: 938200
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
 # SqExportSource: an Event on each of the Contact's two Visitors, the tracker's and the RudderStack source's.
 - id: 974020 # fixture: EventSqExportSourceTrackerViewed
   contact_id: 974020

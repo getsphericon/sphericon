@@ -403,3 +403,87 @@ func TestALineFilterRefusesWhatALineHasNoValueFor(t *testing.T) {
 		})
 	}
 }
+
+func listTest(filter conditiontree.Group) leaf {
+	return leaf{"kind": "list", "filter": filter}
+}
+
+func TestEventFilterRequiresTheWholeListFilterOnOneElement(t *testing.T) {
+	env := testhelper.Setup(t)
+	sku := prop("sku", text("eq", "Y"))
+	multiple := prop("quantity", number("gt", 1))
+	together := filterOf(prop("products", listTest(groupOf(conditiontree.And, false, sku, multiple))))
+	independent := filterOf(
+		prop("products", listTest(groupOf(conditiontree.And, false, sku))),
+		prop("products", listTest(groupOf(conditiontree.And, false, multiple))),
+	)
+
+	split := `{"products":[{"sku":"Y","quantity":1},{"sku":"Z","quantity":3}]}`
+	togetherOnSplit := filterHolds(t, env, together, split)
+	assert.False(t, togetherOnSplit)
+	independentOnSplit := filterHolds(t, env, independent, split)
+	assert.True(t, independentOnSplit)
+	laterMatch := filterHolds(t, env, together, `{"products":[{"sku":"Z","quantity":1},{"sku":"Y","quantity":2}]}`)
+	assert.True(t, laterMatch)
+}
+
+func TestListFilterContainsMatchesTheCurrentElementsOwnText(t *testing.T) {
+	env := testhelper.Setup(t)
+	tests := groupOf(conditiontree.And, false,
+		groupOf(conditiontree.Or, false, prop("sku[0].label", text("contains", "%Y_["))),
+		prop("quantity", number("gt", 1)),
+	)
+	filter := filterOf(prop("items.v1", listTest(tests)))
+
+	for name, tc := range map[string]filterCase{
+		"separate elements": {`{"items.v1":[{"sku[0].label":"x%y_[","quantity":1},{"sku[0].label":"xx","quantity":3}]}`, false},
+		"the same element":  {`{"items.v1":[7,{"sku[0].label":"x%Y_[","quantity":3}]}`, true},
+		"no matching text":  {`{"items.v1":[{"sku[0].label":"xy","quantity":3}]}`, false},
+		"lone object":       {`{"items.v1":{"sku[0].label":"x%y_[","quantity":3}}`, false},
+		"null":              {`{"items.v1":null}`, false},
+	} {
+		matched := filterHolds(t, env, filter, tc.doc)
+		assert.Equal(t, tc.want, matched, name)
+	}
+}
+
+func TestListFilterPreservesTypesAndTheScopeOfNegation(t *testing.T) {
+	env := testhelper.Setup(t)
+	plain := func(test leaf) leaf { return leaf{"kind": "property", "test": test} }
+	sku := prop("sku", text("eq", "Y"))
+	noY := conditiontree.EventFilter{Group: groupOf(conditiontree.And, true,
+		prop("products", listTest(groupOf(conditiontree.And, false, sku))),
+	)}
+	someNotY := filterOf(prop("products", listTest(groupOf(conditiontree.And, true, sku))))
+	mixed := `{"products":[{"sku":"Y"},{"sku":"Z"}]}`
+
+	mixedHasNonY := filterHolds(t, env, someNotY, mixed)
+	assert.True(t, mixedHasNonY)
+	mixedHasNoY := filterHolds(t, env, noY, mixed)
+	assert.False(t, mixedHasNoY)
+
+	for _, doc := range []string{`{}`, `{"products":null}`, `{"products":[]}`, `{"products":"Y"}`, `{"products":{"sku":"Y"}}`} {
+		someMatch := filterHolds(t, env, someNotY, doc)
+		assert.False(t, someMatch, doc)
+		noneMatch := filterHolds(t, env, noY, doc)
+		assert.True(t, noneMatch, doc)
+	}
+
+	hasNullKey := filterOf(prop("products", listTest(groupOf(conditiontree.And, false, prop("sku", presence("notSet"))))))
+	missingKey := filterHolds(t, env, hasNullKey, `{"products":[{},null]}`)
+	assert.False(t, missingKey)
+	nullKey := filterHolds(t, env, hasNullKey, `{"products":[{},{"sku":null}]}`)
+	assert.True(t, nullKey)
+
+	numeric := filterOf(prop("products", listTest(groupOf(conditiontree.And, false, plain(number("gt", 1))))))
+	numericCoercion := filterHolds(t, env, numeric, `{"products":["2",[2],true,null,1]}`)
+	assert.False(t, numericCoercion)
+	numericMatch := filterHolds(t, env, numeric, `{"products":["2",[2],true,null,1,2]}`)
+	assert.True(t, numericMatch)
+
+	tags := filterOf(prop("products", listTest(groupOf(conditiontree.And, false, plain(text("contains", "%Y_["))))))
+	nestedText := filterHolds(t, env, tags, `{"products":[["x%y_["],{"value":"x%y_["}]}`)
+	assert.False(t, nestedText)
+	plainText := filterHolds(t, env, tags, `{"products":["xy","x%y_["]}`)
+	assert.True(t, plainText)
+}

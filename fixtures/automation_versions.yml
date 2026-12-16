@@ -1900,6 +1900,30 @@
   updated_at: '{{daysAgo 3}}'
   entry_policy: once
   cooldown_seconds: 3600
+- id: 930043 # fixture: AutomationOneQualifyingProductVersion
+  automation_id: 930043
+  trigger_action: list_filter_order_completed
+  trigger_filter: '{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},{"kind":"property","key":"quantity","test":{"kind":"number","operator":"gt","value":1}}]}}}]}'
+  version: 1
+  publication_state: live
+  steps: '{"id":"77106c09-2260-4e1d-a5cc-dc0f796d8568","steps":[]}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 930044 # fixture: AutomationIndependentProductMatchesVersion
+  automation_id: 930044
+  trigger_action: list_filter_order_completed
+  trigger_filter: '{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}},{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"quantity","test":{"kind":"number","operator":"gt","value":1}}]}}}]}'
+  version: 1
+  publication_state: live
+  steps: '{"id":"d5728a17-5145-4c72-a551-d5b2804e828a","steps":[]}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600
 - id: 930051 # fixture: AutomationWaitsForOrderVersion
   automation_id: 930051
   trigger_action: waits_plain_started

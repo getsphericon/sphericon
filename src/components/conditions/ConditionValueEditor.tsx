@@ -1,15 +1,22 @@
-import { Autocomplete, Group, Select, TextInput } from '@mantine/core'
+import { Autocomplete, Button, Group, Modal, Select, Stack, Text, TextInput } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
+import { IconFilter } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
+  elementFilterDraft,
+  elementPropertyField,
+  elementValueField,
   leafKindOf,
+  listOperator,
   namedOperator,
   orderMeasureOf,
   propertyValue,
   propertyValueOf,
 } from './condition.ts'
+import { ErrorLine } from './ErrorLine.tsx'
 import { EventCountEditor } from './EventCountEditor.tsx'
 import { isPresence } from './fieldOperators.ts'
 import { OrderCountEditor } from './OrderCountEditor.tsx'
@@ -33,7 +40,12 @@ export function ConditionValueEditor(props: MantineValueEditorProps) {
       editor = <OrderEditor {...props} />
       break
     case 'property':
-      editor = <PropertyEditor {...props} />
+      editor =
+        props.field === elementValueField ? (
+          <PlainValueEditor {...props} error={ruleErrors(props.validation).rest} />
+        ) : (
+          <PropertyEditor {...props} />
+        )
       break
     case 'attribute':
     case 'birthday':
@@ -78,9 +90,13 @@ function PropertyEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const context: ValueEditorContext = props.context ?? {}
   const { key, value } = propertyValue(props.value)
-  const keyLabel = t(($) => $.segments.propertyKeyLabel)
+  const keyLabel =
+    props.field === elementPropertyField
+      ? t(($) => $.conditions.elementPropertyName)
+      : t(($) => $.segments.propertyKeyLabel)
   const presence = isPresence(props.operator)
-  const errors = ruleErrors(props.validation, ['key'])
+  const filterPath = 'test.filter'
+  const errors = ruleErrors(props.validation, ['key', filterPath])
   const keyError = errors.at('key') ?? (presence ? errors.rest : undefined)
   const keys = context.propertyKeys ?? []
   let keyEditor: ReactNode
@@ -120,12 +136,18 @@ function PropertyEditor(props: MantineValueEditorProps) {
       />
     )
   }
+  let valueEditor: ReactNode
+  if (props.operator === listOperator) {
+    valueEditor = <ElementFilterButton {...props} propertyKey={key} value={value} />
+  } else if (!presence) {
+    valueEditor = (
+      <PropertyValueEditor {...props} propertyKey={key} value={value} error={errors.rest} />
+    )
+  }
   return (
     <Group gap="xs" wrap="nowrap" align="flex-start">
       {keyEditor}
-      {presence ? null : (
-        <PropertyValueEditor {...props} propertyKey={key} value={value} error={errors.rest} />
-      )}
+      {valueEditor}
     </Group>
   )
 }
@@ -152,4 +174,43 @@ function PropertyValueEditor(
     )
   }
   return <PlainValueEditor {...rest} value={value} handleOnChange={change} error={error} />
+}
+
+// ElementFilterButton opens the tests that share a single element of this list.
+function ElementFilterButton(props: MantineValueEditorProps & { propertyKey: string }) {
+  const { t } = useTranslation()
+  const [opened, { open, close }] = useDisclosure(false)
+  const context: ValueEditorContext = props.context ?? {}
+  const { elementFilterEditor: Editor, workspaceId } = context
+  if (Editor === undefined || workspaceId === undefined) {
+    return null
+  }
+  const filter = elementFilterDraft(props.value)
+  const errors = ruleErrors(props.validation, ['key'])
+  const title = t(($) => $.conditions.elementFilterTitle)
+  return (
+    <Stack gap={0}>
+      <Button variant="subtle" leftSection={<IconFilter size={16} />} onClick={open}>
+        {filter.entries.length === 0
+          ? t(($) => $.conditions.elementFilterButton)
+          : t(($) => $.conditions.elementFilterTests, { count: filter.entries.length })}
+      </Button>
+      {opened ? null : <ErrorLine message={errors.rest} />}
+      <Modal opened={opened} onClose={close} size="xl" title={title}>
+        <Stack>
+          <Text variant="description">{t(($) => $.conditions.elementFilterDescription)}</Text>
+          <Editor
+            workspaceId={workspaceId}
+            label={title}
+            value={filter}
+            onChange={(draft) => props.handleOnChange(propertyValueOf(props.propertyKey, draft))}
+            errors={errors.under('test.filter')}
+          />
+          <Group justify="flex-end">
+            <Button onClick={close}>{t(($) => $.segments.lineFilterDone)}</Button>
+          </Group>
+        </Stack>
+      </Modal>
+    </Stack>
+  )
 }

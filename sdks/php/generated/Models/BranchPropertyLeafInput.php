@@ -53,7 +53,7 @@ class BranchPropertyLeafInput implements BackedModel, Parsable
             'key' => fn(ParseNode $n) => $o->setKey($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(BranchPropertyLeafInput_kind::class)),
             'of' => fn(ParseNode $n) => $o->setOf($n->getObjectValue([BranchPropertySourceInput::class, 'createFromDiscriminatorValue'])),
-            'test' => fn(ParseNode $n) => $o->setTest($n->getObjectValue([PropertyTestInput::class, 'createFromDiscriminatorValue'])),
+            'test' => fn(ParseNode $n) => $o->setTest($n->getObjectValue([EventPropertyTestInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -95,11 +95,11 @@ class BranchPropertyLeafInput implements BackedModel, Parsable
 
     /**
      * Gets the test property value. What it asks of the property's value
-     * @return PropertyTestInput|null
+     * @return EventPropertyTestInput|null
     */
-    public function getTest(): ?PropertyTestInput {
+    public function getTest(): ?EventPropertyTestInput {
         $val = $this->getBackingStore()->get('test');
-        if (is_null($val) || $val instanceof PropertyTestInput) {
+        if (is_null($val) || $val instanceof EventPropertyTestInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'test'");
@@ -150,9 +150,9 @@ class BranchPropertyLeafInput implements BackedModel, Parsable
 
     /**
      * Sets the test property value. What it asks of the property's value
-     * @param PropertyTestInput|null $value Value to set for the test property.
+     * @param EventPropertyTestInput|null $value Value to set for the test property.
     */
-    public function setTest(?PropertyTestInput $value): void {
+    public function setTest(?EventPropertyTestInput $value): void {
         $this->getBackingStore()->set('test', $value);
     }
 

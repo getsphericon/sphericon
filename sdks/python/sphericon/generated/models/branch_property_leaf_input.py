@@ -8,7 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .branch_property_leaf_input_kind import BranchPropertyLeafInput_kind
     from .branch_property_source_input import BranchPropertySourceInput
-    from .property_test_input import PropertyTestInput
+    from .event_property_test_input import EventPropertyTestInput
 
 @dataclass
 class BranchPropertyLeafInput(BackedModel, Parsable):
@@ -25,7 +25,7 @@ class BranchPropertyLeafInput(BackedModel, Parsable):
     # Whose property it is
     of: Optional[BranchPropertySourceInput] = None
     # What it asks of the property's value
-    test: Optional[PropertyTestInput] = None
+    test: Optional[EventPropertyTestInput] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> BranchPropertyLeafInput:
@@ -45,17 +45,17 @@ class BranchPropertyLeafInput(BackedModel, Parsable):
         """
         from .branch_property_leaf_input_kind import BranchPropertyLeafInput_kind
         from .branch_property_source_input import BranchPropertySourceInput
-        from .property_test_input import PropertyTestInput
+        from .event_property_test_input import EventPropertyTestInput
 
         from .branch_property_leaf_input_kind import BranchPropertyLeafInput_kind
         from .branch_property_source_input import BranchPropertySourceInput
-        from .property_test_input import PropertyTestInput
+        from .event_property_test_input import EventPropertyTestInput
 
         fields: dict[str, Callable[[Any], None]] = {
             "key": lambda n : setattr(self, 'key', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(BranchPropertyLeafInput_kind)),
             "of": lambda n : setattr(self, 'of', n.get_object_value(BranchPropertySourceInput)),
-            "test": lambda n : setattr(self, 'test', n.get_object_value(PropertyTestInput)),
+            "test": lambda n : setattr(self, 'test', n.get_object_value(EventPropertyTestInput)),
         }
         return fields
     

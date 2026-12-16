@@ -9,6 +9,8 @@ import {
 import type {
   CustomFieldTest,
   EngagementTrackingTest,
+  ElementFilter,
+  ElementFilterNode,
   EventFilter,
   EventFilterNode,
   EventLeaf,
@@ -30,7 +32,7 @@ export interface ConditionWords {
   formatMoney: (minorUnits: number, currency: string) => string
 }
 
-type Group = SegmentCondition | EventFilter | LineFilter
+type Group = SegmentCondition | EventFilter | LineFilter | ElementFilter
 
 // conditionText is a Segment's Condition in one line of words, for a page that shows it without the
 // builder: each test as its subject, the builder's word for its operator and its value; a nested
@@ -164,6 +166,12 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
     return text
   }
 
+  function elementNode(entry: ElementFilterNode): string {
+    return entry.kind === 'group'
+      ? bracketed(entry, elementNode)
+      : typed(entry.key ?? t(($) => $.conditions.elementValue), entry.test)
+  }
+
   function filterNode(entry: EventFilterNode): string {
     let text: string
     switch (entry.kind) {
@@ -171,7 +179,13 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
         text = bracketed(entry, filterNode)
         break
       case 'property':
-        text = typed(entry.key, entry.test)
+        text =
+          entry.test.kind === 'list'
+            ? t(($) => $.segments.conditionText.list, {
+                key: entry.key,
+                filter: joined(entry.test.filter, elementNode),
+              })
+            : typed(entry.key, entry.test)
         break
       case 'sentBy':
         text = t(($) => $.conditions.sentBy[entry.sender])

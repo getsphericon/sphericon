@@ -67,7 +67,7 @@ class FilterPropertyLeaf implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'key' => fn(ParseNode $n) => $o->setKey($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(FilterPropertyLeaf_kind::class)),
-            'test' => fn(ParseNode $n) => $o->setTest($n->getObjectValue([PropertyTest::class, 'createFromDiscriminatorValue'])),
+            'test' => fn(ParseNode $n) => $o->setTest($n->getObjectValue([EventPropertyTest::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -97,11 +97,11 @@ class FilterPropertyLeaf implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the test property value. What it asks of the property's value
-     * @return PropertyTest|null
+     * @return EventPropertyTest|null
     */
-    public function getTest(): ?PropertyTest {
+    public function getTest(): ?EventPropertyTest {
         $val = $this->getBackingStore()->get('test');
-        if (is_null($val) || $val instanceof PropertyTest) {
+        if (is_null($val) || $val instanceof EventPropertyTest) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'test'");
@@ -152,9 +152,9 @@ class FilterPropertyLeaf implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the test property value. What it asks of the property's value
-     * @param PropertyTest|null $value Value to set for the test property.
+     * @param EventPropertyTest|null $value Value to set for the test property.
     */
-    public function setTest(?PropertyTest $value): void {
+    public function setTest(?EventPropertyTest $value): void {
         $this->getBackingStore()->set('test', $value);
     }
 

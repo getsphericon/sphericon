@@ -41,11 +41,19 @@ export function messageFields(t: TFunction, steps: readonly MessageStep[]): Fiel
 export function propertySourceFields(
   t: TFunction,
   names: readonly string[],
-  { idOf, labelOf }: { idOf: (name: string) => string; labelOf: (name: string) => string },
+  {
+    idOf,
+    labelOf,
+    event = false,
+  }: {
+    idOf: (name: string) => string
+    labelOf: (name: string) => string
+    event?: boolean
+  },
 ): Field[] {
   return names.map((name) => ({
     name: idOf(name),
     label: labelOf(name),
-    operators: propertyOperators(t),
+    operators: propertyOperators(t, { event }),
   }))
 }

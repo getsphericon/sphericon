@@ -3,6 +3,12 @@
 // Package conditionbounds is the bounds of the contract that its owner checks (ADR 0264).
 package conditionbounds
 
+// ElementPropertyKey is a literal key of an object element.
+// From site ElementPropertyLeafInput.key.
+const (
+	ElementPropertyKeyMinLength = 1
+)
+
 // WithinDays is how many days back a condition looks: an Event count's window or a moment's within the last days.
 // From site EventLeafInput.withinDays, site WithinLastTestInput.days, site OrderCountTestInput.withinDays, site OrderRevenueTestInput.withinDays.
 const (
@@ -30,8 +36,9 @@ const (
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"WithinDaysMin":         {"internal/domain/contacts/condition"},
-	"ChannelStatesMinItems": {"internal/domain/contacts/condition"},
-	"EventTimesMin":         {"internal/domain/contacts/condition"},
-	"RevenueAmountMin":      {"internal/domain/contacts/condition"},
+	"ElementPropertyKeyMinLength": {"internal/domain/contacts/condition"},
+	"WithinDaysMin":               {"internal/domain/contacts/condition"},
+	"ChannelStatesMinItems":       {"internal/domain/contacts/condition"},
+	"EventTimesMin":               {"internal/domain/contacts/condition"},
+	"RevenueAmountMin":            {"internal/domain/contacts/condition"},
 }

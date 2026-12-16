@@ -31,6 +31,9 @@ export interface LineFilterEditorProps {
   errors?: readonly Refusal[]
 }
 
+// An element filter has the same editor inputs as a line filter.
+export type ElementFilterEditorProps = LineFilterEditorProps
+
 // What the builder hands its value editor through the query builder's context.
 export interface ValueEditorContext {
   propertyValues?: PropertyValues
@@ -44,4 +47,5 @@ export interface ValueEditorContext {
   eventFilterEditor?: ComponentType<EventFilterEditorProps>
   // The line filter editor, which an order test's value editor reads; absent where no order test is.
   lineFilterEditor?: ComponentType<LineFilterEditorProps>
+  elementFilterEditor?: ComponentType<ElementFilterEditorProps>
 }

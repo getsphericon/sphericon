@@ -6,8 +6,8 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .event_property_test import EventPropertyTest
     from .filter_property_leaf_kind import FilterPropertyLeaf_kind
-    from .property_test import PropertyTest
 
 @dataclass
 class FilterPropertyLeaf(AdditionalDataHolder, BackedModel, Parsable):
@@ -24,7 +24,7 @@ class FilterPropertyLeaf(AdditionalDataHolder, BackedModel, Parsable):
     # The kind property
     kind: Optional[FilterPropertyLeaf_kind] = None
     # What it asks of the property's value
-    test: Optional[PropertyTest] = None
+    test: Optional[EventPropertyTest] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> FilterPropertyLeaf:
@@ -42,16 +42,16 @@ class FilterPropertyLeaf(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .event_property_test import EventPropertyTest
         from .filter_property_leaf_kind import FilterPropertyLeaf_kind
-        from .property_test import PropertyTest
 
+        from .event_property_test import EventPropertyTest
         from .filter_property_leaf_kind import FilterPropertyLeaf_kind
-        from .property_test import PropertyTest
 
         fields: dict[str, Callable[[Any], None]] = {
             "key": lambda n : setattr(self, 'key', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(FilterPropertyLeaf_kind)),
-            "test": lambda n : setattr(self, 'test', n.get_object_value(PropertyTest)),
+            "test": lambda n : setattr(self, 'test', n.get_object_value(EventPropertyTest)),
         }
         return fields
     

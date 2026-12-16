@@ -17,7 +17,10 @@ import (
 
 // An Event filter as a client writes it.
 const paidOrderFilter = `{"kind":"group","combinator":"and","entries":[
-	{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"paid"}}
+	{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"paid"}},
+	{"kind":"property","key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
+		{"kind":"property","test":{"kind":"text","operator":"eq","value":"outdoors"}}
+	]}}}
 ]}`
 
 // The Trigger round-trips through /api as {kind: "event", action, filter} (ADR 0133), with the
@@ -52,6 +55,17 @@ func TestExternalTriggerRefusesWhatItDoesNotHoldByItsPath(t *testing.T) {
 			]}`), &filter))
 			trigger["filter"] = filter
 		}, "/trigger/filter/entries/0"},
+		{"a nested list test", func(trigger map[string]any) {
+			var filter map[string]any
+			require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[
+				{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
+					{"kind":"group","combinator":"and","entries":[
+						{"kind":"property","key":"options","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[]}}}
+					]}
+				]}}}
+			]}`), &filter))
+			trigger["filter"] = filter
+		}, "/trigger/filter/entries/0/test/filter/entries/0/entries/0/test"},
 		{"an unknown field of the Trigger", func(trigger map[string]any) { trigger["event"] = "order.completed" }, "/trigger/event"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
