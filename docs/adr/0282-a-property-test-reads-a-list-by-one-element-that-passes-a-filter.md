@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2868]
 ---
 
 # A property test reads a list by one element that passes a filter
