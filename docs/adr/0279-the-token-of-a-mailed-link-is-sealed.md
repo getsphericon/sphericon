@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2873]
 ---
 
 # The token of a mailed link is sealed
