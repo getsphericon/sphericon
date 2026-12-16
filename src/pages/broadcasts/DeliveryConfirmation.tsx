@@ -12,6 +12,7 @@ import {
   siteBroadcastsReviewOptions,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { ProblemCode } from '../../generated/site/types.gen.ts'
 import type {
   BroadcastChannel,
   ReviewRefusal,
@@ -112,7 +113,7 @@ export function DeliveryConfirmation({
             {refusals.map((r) => (
               <List.Item key={`${r.code}${r.field ?? ''}${r.message}`}>
                 {r.message}
-                {r.code === 'consent_statement_required' && (
+                {r.code === ProblemCode.CONSENT_STATEMENT_REQUIRED && (
                   <>
                     {' '}
                     <AnchorLink to={settingsRoute.to} params={{ workspaceId }}>

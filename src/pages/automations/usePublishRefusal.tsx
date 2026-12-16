@@ -40,17 +40,13 @@ export function usePublishRefusal(workspaceId: string) {
   }
 
   return (error: unknown): boolean => {
-    if (isPostalAddressRequiredError(error)) {
+    // The postal address and the Consent statement are both set on the general settings page.
+    if (isPostalAddressRequiredError(error) || isConsentStatementRequiredError(error)) {
       return refuse(
         error,
-        t(($) => $.postalAddressNotice.link),
-        () => void navigate({ to: settingsRoute.to, params: { workspaceId } }),
-      )
-    }
-    if (isConsentStatementRequiredError(error)) {
-      return refuse(
-        error,
-        t(($) => $.consentStatementNotice.link),
+        isPostalAddressRequiredError(error)
+          ? t(($) => $.postalAddressNotice.link)
+          : t(($) => $.consentStatementNotice.link),
         () => void navigate({ to: settingsRoute.to, params: { workspaceId } }),
       )
     }
