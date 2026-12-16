@@ -328,7 +328,8 @@ func TestEnrollingAPasskeyRestoresAccessThroughUserOwnedTokens(t *testing.T) {
 		assert.Equal(t, externalapi.ProblemCodeSecondFactorRequired, refused.Code)
 	}
 
-	scoped := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ArmedBearerID, apitokens.ScopeBroadcastsRead))
+	scopedToken := credentials.APIToken.Value(fixtures.ArmedBearerScopedTokenPrefix, fixtures.ArmedBearerScopedTokenSecret)
+	scoped := env.ExternalWithToken(t, scopedToken)
 	_, err := scoped.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
 
@@ -336,7 +337,7 @@ func TestEnrollingAPasskeyRestoresAccessThroughUserOwnedTokens(t *testing.T) {
 	authenticator := env.NewAuthenticator(t)
 	creation, registration := begin(t, env, owner)
 	// test writes: enrolling a Passkey is the operation that restores both credentials
-	added := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, rita, registration,
+	added := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, owner, registration,
 		finishBody(t, fixtures.ArmedBearerOwnerPassword, "Owner’s laptop", authenticator.Attest(creation)))
 	require.Equal(t, http.StatusOK, added.Code, added.Body.String())
 
