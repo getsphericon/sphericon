@@ -3404,9 +3404,9 @@
     "browserSdkLink": "Browser SDK (@sphericon/analytics)",
     "confirmedOptIn": {
       "affirmConfirm": "Turn on",
-      "affirmDescription": "By turning this on you confirm that every address you can email now agreed to receive your email. Each one is recorded as confirmed (grandfathered), including addresses that did not confirm while the setting was on before. From then on a new address gets email only after it confirms.",
+      "affirmDescription": "By turning this on, you state that everyone you can email now agreed to receive your marketing email. We record each of those addresses that still lacks confirmation as “Grandfathered” on your word, even if it went unconfirmed the last time this setting was on. Only “Double opt-in” proves that the person confirmed their consent using a link sent to their address.",
       "affirmTitle": "Turn on confirmed opt-in?",
-      "description": "Email reaches an address only once it confirms, by the link of a confirmation email. Turning it off keeps every confirmation.",
+      "description": "When this is on, we send marketing email only to confirmed addresses. Only “Double opt-in” shows that the recipient used an emailed link to confirm consent. For imported confirmations (“Recorded with evidence”) and “Grandfathered” confirmations, we take your word that the person agreed. Turning this off keeps every confirmation.",
       "editEmail": "Edit confirmation email",
       "emailDescription": "The email a confirmation request sends. Its Confirm button, the line that nothing happens if the person did not ask, and your postal address when you have one are added for you.",
       "emailRequired": "Set up the confirmation email above to turn this on",
