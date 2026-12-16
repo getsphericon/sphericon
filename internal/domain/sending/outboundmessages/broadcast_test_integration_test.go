@@ -2,6 +2,7 @@ package outboundmessages_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -189,4 +191,35 @@ func TestBroadcastTestSendWithoutAVerifiedDomainDoesNotFallBackToTheSystemSender
 	require.ErrorIs(t, err, outboundmessages.ErrHeld)
 	require.ErrorContains(t, err, "no integration of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default")
 	assert.Empty(t, env.SystemMail.Messages())
+}
+
+// A provider of the Workspace's own that does not take the Test send (here a host that does not
+// resolve) is the author's to fix: the Test send is refused, in words that do not name the network,
+// and the cause stays in the error for the log.
+func TestBroadcastTestSendItsIntegrationsProviderDoesNotTakeIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	own := &testhelper.CapturingSender{}
+	unreachable := errors.New("smtp: dial: lookup smtp.example.com: no such host")
+	own.SetErr(unreachable)
+
+	_, err := broadcastTestVia(env, perIntegration{fixtures.IntegrationAcmePostmarkID: own}, idOf(fixtures.IntegrationAcmePostmarkID))
+
+	require.ErrorIs(t, err, outboundmessages.ErrTestRefused)
+	require.ErrorIs(t, err, unreachable)
+	shown, ok := validation.Shown(err)
+	assert.True(t, ok)
+	assert.Equal(t, "the test send was not sent: the integration's provider did not accept it: check the integration's settings and try again", shown)
+}
+
+// A System sender that fails is the Instance's fault, not the author's: the error is no refusal.
+func TestBroadcastTestSendTheSystemSenderFailsIsNoRefusal(t *testing.T) {
+	env := testhelper.Setup(t)
+	down := errors.New("system smtp is down")
+	env.SystemMail.SetErr(down)
+	via := perIntegration{fixtures.IntegrationGlobexID: &testhelper.CapturingSender{}}
+
+	_, err := globexBroadcastTestVia(env, fixtures.OwnerJaneEmail, via, idOf(fixtures.IntegrationGlobexID))
+
+	require.ErrorIs(t, err, down)
+	assert.NotErrorIs(t, err, outboundmessages.ErrTestRefused)
 }

@@ -77,7 +77,7 @@ func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 
 	marys := personalTokensOf(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
 	marysIDs := lo.Map(marys, func(r siteapi.SitePersonalTokenResource, _ int) siteapi.EntityId { return r.ID })
-	assert.Equal(t, []siteapi.EntityId{minted.Resource.ID, testhelper.EID[siteapi.EntityId](fixtures.AcmeMaryPersonalTokenID)}, marysIDs, "the minted one, then the one Mary holds already")
+	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.AcmeMaryPersonalTokenID), minted.Resource.ID}, marysIDs, "the one Mary holds already, then the minted one")
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceTokens, err := john.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})

@@ -49,19 +49,20 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 	}
 }
 
-// A provider failure on a test send is a fault of the send, not a refusal of the request: a 500
-// that says nothing of the cause, and the broadcast stays a draft.
+// A failure of the Workspace's own provider on a test send is the author's to fix: a 400 that says
+// where to look and nothing of the cause, and the broadcast stays a draft.
 func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, authorScopes...)
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 
-	// test writes: 500 naming no cause, nothing sent, and the draft stays a draft
+	// test writes: a refusal naming no cause, nothing sent, and the draft stays a draft
 	_, err := testhelper.TestSendEmailBroadcast(ctx, c, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
 		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
-	failed := testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)
-	assert.False(t, failed.Detail.IsSet(), "the 500 names no cause")
+	failed := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, failed.Detail.Value, "check the integration's settings")
+	assert.NotContains(t, failed.Detail.Value, "smtp unavailable", "the refusal names no cause")
 	assert.Empty(t, env.CustomerMail.Messages())
 	assert.Equal(t, broadcast.SendStateDraft, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).SendState)
 }

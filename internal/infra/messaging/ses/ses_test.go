@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -295,9 +296,9 @@ func TestSendClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *testing.T
 	msg := messaging.EmailMessage{Unsigned: true, To: "rcpt@example.com", Subject: "s", Text: "x"}
 
 	t.Run("a connection closed after the request was read is ambiguous", func(t *testing.T) {
-		hits := 0
+		var hits atomic.Int32 // the client may return before the handler does
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			hits++
+			hits.Add(1)
 			_, copyErr := io.Copy(io.Discard, r.Body)
 			assert.NoError(t, copyErr)
 			conn, _, err := w.(http.Hijacker).Hijack()
@@ -307,7 +308,7 @@ func TestSendClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *testing.T
 		t.Cleanup(srv.Close)
 		_, err := build(t, srv.URL).Send(t.Context(), msg)
 		require.ErrorIs(t, err, messaging.ErrAmbiguous)
-		assert.Equal(t, 1, hits, "the SDK does not send an ambiguous request again")
+		assert.Equal(t, int32(1), hits.Load(), "the SDK does not send an ambiguous request again")
 	})
 
 	t.Run("an answer that never came is ambiguous", func(t *testing.T) {

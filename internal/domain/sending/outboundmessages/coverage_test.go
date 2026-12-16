@@ -689,14 +689,6 @@ func TestSendTestOutcomes(t *testing.T) {
 		assert.Equal(t, outboundmessages.Held, res.Outcome)
 		assert.Equal(t, holdreason.UnverifiedDomain, res.Hold)
 	})
-
-	t.Run("provider error is returned", func(t *testing.T) {
-		env := testhelper.Setup(t)
-		env.CustomerMail.SetErr(errors.New("smtp unavailable"))
-		_, err := newModule(env).SendTest(ctx, env.DB.Scoped(fixtures.AcmeID), req)
-		require.ErrorContains(t, err, "test send to preview@example.com")
-		assert.ErrorContains(t, err, "smtp unavailable")
-	})
 }
 
 func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
