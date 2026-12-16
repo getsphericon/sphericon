@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
@@ -217,6 +218,33 @@ func decodeSkipping(g conditiontree.Group) group {
 		d.entries = append(d.entries, n)
 	}
 	return d
+}
+
+// AwaitedReference identifies the name a property test reads and the field naming it.
+type AwaitedReference struct {
+	Name  string
+	Field string
+}
+
+// AwaitedReferences locates the awaited sources in a Condition so a save can report an
+// ineligible reference at its entry. A malformed entry names no source.
+func AwaitedReferences(g conditiontree.Group) []AwaitedReference {
+	var refs []AwaitedReference
+	var walk func(conditiontree.Group, string)
+	walk = func(g conditiontree.Group, prefix string) {
+		for i, raw := range g.Entries {
+			at := prefix + fieldpath.Index(fieldname.Entries, i)
+			n, err := decodeEntry(raw, everyPlace, func(sub conditiontree.Group) (node, error) {
+				walk(sub, at+".")
+				return nil, nil
+			})
+			if l, ok := n.(propertyLeaf); err == nil && ok && l.of == conditiontree.SourceAwaited {
+				refs = append(refs, AwaitedReference{Name: l.name, Field: validation.Nested(at, validation.Nested(fieldname.Of, fieldname.Name))})
+			}
+		}
+	}
+	walk(g, "")
+	return refs
 }
 
 // entry is a stored entries[] item: a nested group or a leaf, as its `kind` says, with the fields

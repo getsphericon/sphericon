@@ -135,7 +135,7 @@ func TestAStepRefusalOfAnotherRuleNamesItsField(t *testing.T) {
 		},
 		"a branch path whose awaited test names no wait for event": {
 			automationstep.Root(waitNamed(t, purchaseID, "purchase", nil), judging(t, awaitedOver100("refund"))),
-			"steps.steps[1].paths[0].condition",
+			"steps.steps[1].paths[0].condition.entries[0].of.name",
 		},
 		"an awaited event that is infrastructure": {
 			automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, eventmatcher.Matcher{Action: systemevent.EmailSent})),

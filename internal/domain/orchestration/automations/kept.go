@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -191,12 +192,12 @@ func checkAwaitedTests(steps automationstep.Path) error {
 		switch p := st.Payload.(type) {
 		case automationstep.Branch:
 			for i, path := range p.Paths {
-				why := awaitedProblem(steps, st.ID, path.Condition.Group, "the branch")
-				if why == "" {
-					why = responseProblem(steps, st.ID, path.Condition.Group)
+				at := pathField(i, fieldname.Condition)
+				if field, why := awaitedProblem(steps, st.ID, path.Condition.Group, "the branch"); why != "" {
+					return refuseAt(st, validation.Nested(at, field), fmt.Sprintf("path %d: %s", i+1, why))
 				}
-				if why != "" {
-					return refuseAt(st, pathField(i, fieldname.Condition), fmt.Sprintf("path %d: %s", i+1, why))
+				if why := responseProblem(steps, st.ID, path.Condition.Group); why != "" {
+					return refuseAt(st, at, fmt.Sprintf("path %d: %s", i+1, why))
 				}
 			}
 		case automationstep.SetField:
@@ -205,7 +206,7 @@ func checkAwaitedTests(steps automationstep.Path) error {
 			}
 			switch p.Value.Source {
 			case conditiontree.SourceAwaited:
-				if why := awaitedNamesProblem(steps, st.ID, []string{p.Value.Name}, "the awaited event the set field step copies from", "it"); why != "" {
+				if why := awaitedNameProblem(awaitedStepsBefore(steps, st.ID), p.Value.Name, "the awaited event the set field step copies from", "it"); why != "" {
 					return refuse(st, why)
 				}
 			case conditiontree.SourceHttp:
@@ -219,8 +220,9 @@ func checkAwaitedTests(steps automationstep.Path) error {
 			if cond == nil {
 				continue
 			}
-			if why := awaitedProblem(steps, st.ID, cond.Group, "it"); why != "" {
-				return refuse(st, "the condition: "+why)
+			if field, why := awaitedProblem(steps, st.ID, cond.Group, "it"); why != "" {
+				at := validation.Nested(fieldname.Awaits, fieldname.Condition)
+				return refuseAt(st, validation.Nested(at, field), "the condition: "+why)
 			}
 		}
 	}
@@ -231,16 +233,22 @@ func checkAwaitedTests(steps automationstep.Path) error {
 // Step at in steps (named before in the refusal), cannot: the name it reads is held by no Wait for
 // event that can come before the Step, or by one on an open or a click, which keeps none; "" when
 // every test can.
-func awaitedProblem(steps automationstep.Path, at automationstep.ID, g conditiontree.Group, before string) string {
-	return awaitedNamesProblem(steps, at, condition.AwaitedNames(g), "the awaited event test", before)
+func awaitedProblem(steps automationstep.Path, at automationstep.ID, g conditiontree.Group, before string) (field, why string) {
+	refs := condition.AwaitedReferences(g)
+	if len(refs) == 0 {
+		return "", ""
+	}
+	keeps := awaitedStepsBefore(steps, at)
+	for _, ref := range refs {
+		if why := awaitedNameProblem(keeps, ref.Name, "the awaited event test", before); why != "" {
+			return ref.Field, why
+		}
+	}
+	return "", ""
 }
 
-// awaitedNamesProblem is why the first of names, which what (a test, a Set field's source) reads, is
-// no Wait for event that keeps a copy before the Step at in steps: "" when each is one.
-func awaitedNamesProblem(steps automationstep.Path, at automationstep.ID, names []string, what, before string) string {
-	if len(names) == 0 {
-		return ""
-	}
+// awaitedStepsBefore records which earlier waits keep a copy when they arrive.
+func awaitedStepsBefore(steps automationstep.Path, at automationstep.ID) map[string]bool {
 	keeps := map[string]bool{}
 	for _, st := range automationstep.Before(steps, at) {
 		if w, ok := st.Payload.(automationstep.WaitForEvent); ok {
@@ -248,14 +256,17 @@ func awaitedNamesProblem(steps automationstep.Path, at automationstep.ID, names 
 			keeps[w.Name] = !onMessage
 		}
 	}
-	for _, name := range names {
-		onEvent, found := keeps[name]
-		switch {
-		case !found:
-			return fmt.Sprintf("%s names %q, which is no wait for event before %s", what, name, before)
-		case !onEvent:
-			return fmt.Sprintf("%s names %q, a wait for an open or a click, which keeps no event", what, name)
-		}
+	return keeps
+}
+
+// awaitedNameProblem is the refusal of a reference to a wait that cannot supply a copy.
+func awaitedNameProblem(keeps map[string]bool, name, what, before string) string {
+	onEvent, found := keeps[name]
+	switch {
+	case !found:
+		return fmt.Sprintf("%s names %q, which is no wait for event before %s", what, name, before)
+	case !onEvent:
+		return fmt.Sprintf("%s names %q, a wait for an open or a click, which keeps no event", what, name)
 	}
 	return ""
 }

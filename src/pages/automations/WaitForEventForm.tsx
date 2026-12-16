@@ -2,6 +2,8 @@ import { Input, SegmentedControl, Stack } from '@mantine/core'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { propertySourceFields } from '../../components/conditions/branchFields.ts'
+import { awaitedFieldId } from '../../components/conditions/condition.ts'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
 import { refusalsUnder } from '../../forms/refusals.ts'
@@ -10,6 +12,7 @@ import { useRefusals } from '../../forms/useRefusals.ts'
 import { zMessageEngagement, zWaitForEventStepInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
+import { awaitedBefore } from './awaitedNames.ts'
 import { AWAITED_FORMS } from './definition.ts'
 import type {
   AwaitedForm,
@@ -51,6 +54,15 @@ export function WaitForEventForm({
   const { workspaceId } = workspaceRoute.useParams()
   const infoOf = useStepInfo()
   const messageSteps = useMemo(() => messageStepsOf(infoOf, root, step.id), [infoOf, root, step.id])
+  const awaitedFields = useMemo(
+    () =>
+      propertySourceFields(t, awaitedBefore(root, step.id), {
+        idOf: awaitedFieldId,
+        event: true,
+        labelOf: (name) => t(($) => $.conditions.awaitedProperty, { name }),
+      }),
+    [t, root, step.id],
+  )
   const schemaOf = useWaitForEventSchema()
   const schema = useMemo(() => schemaOf(messageSteps), [schemaOf, messageSteps])
   const form = usePanelForm({ draft: step.draft, schema, onEdit })
@@ -184,6 +196,7 @@ export function WaitForEventForm({
                   workspaceId={workspaceId}
                   label={t(($) => $.automations.waitForEvent.conditionLabel)}
                   place="waitForEvent"
+                  extraFields={awaitedFields}
                 />
               </Input.Wrapper>
             )}

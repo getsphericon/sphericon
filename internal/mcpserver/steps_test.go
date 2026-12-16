@@ -315,3 +315,43 @@ func TestMCPWritesAndReadsBackASetFieldOfAnAwaitedEvent(t *testing.T) {
 	assert.Equal(t, map[string]any{"kind": "awaited", "name": "purchase"}, value["subject"])
 	assert.True(t, refused.IsError, "a Wait for event no Step before it names is refused")
 }
+
+func TestMCPWritesAndReadsBackAnAwaitedListTest(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
+	const condition = `{"kind":"group","combinator":"and","entries":[
+		{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"products","test":{"kind":"list","filter":{
+			"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]
+		}}}
+	]}`
+	var steps map[string]any
+	require.NoError(t, json.Unmarshal([]byte(`{"steps":[
+		{"type":"wait_for_event","name":"purchase","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"action":"order.created"}]},
+			"arrived":{"steps":[]},"timedOut":{"steps":[]}},
+		{"type":"wait_for_event","name":"review","timeoutSeconds":3600,"awaits":{"kind":"event","matchers":[{"action":"review.posted"}],"condition":`+condition+`},
+			"arrived":{"steps":[]},"timedOut":{"steps":[]}}
+	]}`), &steps))
+	created := call(t, s, "automations_create", map[string]any{
+		"name": "Reviews after a purchase", "trigger": map[string]any{"kind": "event", "action": "signup"}, "steps": steps,
+	})
+	require.False(t, created.IsError, created.Text)
+	var made struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
+
+	got := call(t, s, "automations_get", map[string]any{"id": made.ID})
+
+	require.False(t, got.IsError, got.Text)
+	var read struct {
+		Draft struct {
+			Steps readSteps `json:"steps"`
+		} `json:"draft"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
+	require.Len(t, read.Draft.Steps.Steps, 2)
+	awaits := read.Draft.Steps.Steps[1]["awaits"].(map[string]any)
+	raw, err := json.Marshal(awaits["condition"])
+	require.NoError(t, err)
+	assert.JSONEq(t, condition, string(raw))
+}
