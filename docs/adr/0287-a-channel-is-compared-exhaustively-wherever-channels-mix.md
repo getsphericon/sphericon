@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2871]
+build: [2891]
 ---
 
 # A Channel is compared exhaustively wherever Channels mix

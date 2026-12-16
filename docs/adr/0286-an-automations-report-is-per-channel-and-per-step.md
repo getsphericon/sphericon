@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [2871]
+build: [2889, 2890]
 ---
 
 # An Automation's report is per Channel and per Step
