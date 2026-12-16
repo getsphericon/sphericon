@@ -166,6 +166,7 @@ func TestDestinationRoutesRefuseAlteredWrongPurposeAndFormerSignedTokens(t *test
 			assert.Equal(t, pagelinks.Confirm().On(cfg.AppURL), resp.Header().Get("Location"))
 
 			anon := env.SiteAnonymous(t)
+			// test writes: the confirmation operation must refuse an invalid token before recording consent.
 			err := anon.SitePublicConfirmationsPerform(t.Context(), siteapi.SitePublicConfirmationsPerformParams{Token: tokens.confirm})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest, "the confirmation operation refuses the link")
 		})

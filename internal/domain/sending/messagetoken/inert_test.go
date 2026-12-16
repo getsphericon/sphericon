@@ -15,10 +15,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-func tokenOf(t testing.TB, link, after string) string {
-	t.Helper()
+func tokenOf(tb testing.TB, link, after string) string {
+	tb.Helper()
 	_, token, ok := strings.Cut(link, after)
-	require.True(t, ok, "%q lacks %q", link, after)
+	require.True(tb, ok, "%q lacks %q", link, after)
 	return token
 }
 

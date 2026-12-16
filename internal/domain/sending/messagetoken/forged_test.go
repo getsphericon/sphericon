@@ -38,6 +38,7 @@ func testCipher(t *testing.T) *secrets.Cipher {
 }
 
 func newTracker(t *testing.T) *messagetoken.Tracker {
+	t.Helper()
 	return messagetoken.New(testCipher(t), forgeSecret, "https://app.test", time.Now)
 }
 
