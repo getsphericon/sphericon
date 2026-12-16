@@ -1,6 +1,27 @@
 import type { MessageStep } from '../../components/conditions/branchFields.ts'
+import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
 import { allSteps, sendsMessage, stepsBefore } from './definition.ts'
 import type { FlowPath, FlowStep } from './definition.ts'
+
+const MATCHES_OPENS: Record<IntegrationChannel, boolean> = {
+  email: true,
+  sms: false,
+  telegram: false,
+}
+
+export function messageSubject(step: FlowStep): string {
+  if (!sendsMessage(step)) {
+    return ''
+  }
+  switch (step.kind) {
+    case 'email':
+      return step.draft.subject
+    case 'sms':
+    case 'telegram':
+      break
+  }
+  return ''
+}
 
 // messageStepsOf are the send Steps whose message the Step of the id may test (a Branch) or await
 // (a Wait for event): those an Enrollment may have passed when it reaches it (ADR 0122), each named
@@ -16,12 +37,12 @@ export function messageStepsOf(
     .filter((step) => sendsMessage(step))
     .map((step) => {
       const kind = infoOf(step).label
-      const named =
-        step.kind === 'email' && step.draft.subject !== '' ? `${kind}: ${step.draft.subject}` : kind
+      const subject = messageSubject(step)
+      const named = subject === '' ? kind : `${kind}: ${subject}`
       return {
         id: step.id,
         label: `${places.indexOf(step.id) + 1}. ${named}`,
-        opens: step.kind === 'email',
+        opens: MATCHES_OPENS[step.kind],
       }
     })
 }

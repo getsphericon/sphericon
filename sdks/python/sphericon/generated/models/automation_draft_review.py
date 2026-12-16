@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .author import Author
+    from .automation_structural_warning import AutomationStructuralWarning
     from .review_host import ReviewHost
 
 @dataclass
@@ -25,6 +26,8 @@ class AutomationDraftReview(AdditionalDataHolder, BackedModel, Parsable):
     hosts: Optional[list[ReviewHost]] = None
     # The automation's revision the review was computed on (ADR 0119): Publish names the revision it approves
     revision: Optional[int] = None
+    # Structural warnings of the definition this review would publish. A warning alone never blocks Publish.
+    structural_warnings: Optional[list[AutomationStructuralWarning]] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AutomationDraftReview:
@@ -43,15 +46,18 @@ class AutomationDraftReview(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .author import Author
+        from .automation_structural_warning import AutomationStructuralWarning
         from .review_host import ReviewHost
 
         from .author import Author
+        from .automation_structural_warning import AutomationStructuralWarning
         from .review_host import ReviewHost
 
         fields: dict[str, Callable[[Any], None]] = {
             "authors": lambda n : setattr(self, 'authors', n.get_collection_of_object_values(Author)),
             "hosts": lambda n : setattr(self, 'hosts', n.get_collection_of_object_values(ReviewHost)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
+            "structuralWarnings": lambda n : setattr(self, 'structural_warnings', n.get_collection_of_object_values(AutomationStructuralWarning)),
         }
         return fields
     
@@ -66,6 +72,7 @@ class AutomationDraftReview(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_collection_of_object_values("authors", self.authors)
         writer.write_collection_of_object_values("hosts", self.hosts)
         writer.write_int_value("revision", self.revision)
+        writer.write_collection_of_object_values("structuralWarnings", self.structural_warnings)
         writer.write_additional_data_value(self.additional_data)
     
 

@@ -785,15 +785,29 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	siteapiSiteAutomationResource.Ended = endedCount(source.Ended)
 	return siteapiSiteAutomationResource, nil
 }
-func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefinition.Review) site.AutomationDraftReview {
+func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) site.AutomationDraftReview {
 	var siteapiAutomationDraftReview site.AutomationDraftReview
-	siteapiAutomationDraftReview.Revision = revision(source.Revision)
-	siteapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
-	siteapiAutomationDraftReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
-	for i := 0; i < len(source.Hosts); i++ {
-		siteapiAutomationDraftReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	siteapiAutomationDraftReview.Revision = revision(source.Review.Revision)
+	siteapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Review.Authors)
+	siteapiAutomationDraftReview.Hosts = make([]site.ReviewHost, len(source.Review.Hosts))
+	for i := 0; i < len(source.Review.Hosts); i++ {
+		siteapiAutomationDraftReview.Hosts[i] = c.ReviewHostToResource(source.Review.Hosts[i])
 	}
+	siteapiAutomationDraftReview.StructuralWarnings = c.AutomationStructuralWarningsToResources(source.StructuralWarnings)
 	return siteapiAutomationDraftReview
+}
+func (c *ConverterImpl) AutomationEmailFiguresToResource(source automations.ChannelFigures) site.AutomationEmailFigures {
+	var siteapiAutomationEmailFigures site.AutomationEmailFigures
+	siteapiAutomationEmailFigures.Clicks = count(source.Clicks)
+	siteapiAutomationEmailFigures.Unsubscribed = count(source.Unsubscribed)
+	siteapiAutomationEmailFigures.Channel = automationEmailFiguresChannel(source.Channel)
+	siteapiAutomationEmailFigures.Opens = openCount(source.Opens)
+	siteapiAutomationEmailFigures.MachineOpens = openCount(source.MachineOpens)
+	siteapiAutomationEmailFigures.Delivered = count(source.Delivered)
+	siteapiAutomationEmailFigures.Bounced = count(source.Bounced)
+	siteapiAutomationEmailFigures.Complained = count(source.Complained)
+	siteapiAutomationEmailFigures.Captured = count(source.Captured)
+	return siteapiAutomationEmailFigures
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) site.AutomationHttpHeader {
 	var siteapiAutomationHttpHeader site.AutomationHttpHeader
@@ -845,64 +859,62 @@ func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.Repo
 }
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) site.AutomationReport {
 	var siteapiAutomationReport site.AutomationReport
-	siteapiAutomationReport.Opens = openCount(source.Opens)
-	siteapiAutomationReport.MachineOpens = openCount(source.MachineOpens)
-	siteapiAutomationReport.Clicks = count(source.Clicks)
-	siteapiAutomationReport.Delivered = count(source.Delivered)
-	siteapiAutomationReport.Bounced = count(source.Bounced)
-	siteapiAutomationReport.Complained = count(source.Complained)
-	siteapiAutomationReport.Captured = count(source.Captured)
-	siteapiAutomationReport.Unsubscribed = c.automationsUnsubscribedToSiteapiAutomationUnsubscribed(source.Unsubscribed)
+	if source.Channels != nil {
+		siteapiAutomationReport.Channels = make([]site.AutomationChannelFigures, len(source.Channels))
+		for i := 0; i < len(source.Channels); i++ {
+			siteapiAutomationReport.Channels[i] = automationChannelFigure(c, source.Channels[i])
+		}
+	}
 	siteapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
 	siteapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	siteapiAutomationReport.Links = c.LinkClicksToResource(source.Links)
 	siteapiAutomationReport.Results = c.AutomationResultsToResource(source.Results)
 	if source.Steps != nil {
 		siteapiAutomationReport.Steps = make([]site.AutomationStepFigures, len(source.Steps))
-		for i := 0; i < len(source.Steps); i++ {
-			siteapiAutomationReport.Steps[i] = c.automationsStepFiguresToSiteapiAutomationStepFigures(source.Steps[i])
+		for j := 0; j < len(source.Steps); j++ {
+			siteapiAutomationReport.Steps[j] = c.automationsStepFiguresToSiteapiAutomationStepFigures(source.Steps[j])
 		}
 	}
 	if source.VersionSteps != nil {
 		siteapiAutomationReport.VersionSteps = make([]site.AutomationVersionStepFigures, len(source.VersionSteps))
-		for j := 0; j < len(source.VersionSteps); j++ {
-			siteapiAutomationReport.VersionSteps[j] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[j])
+		for k := 0; k < len(source.VersionSteps); k++ {
+			siteapiAutomationReport.VersionSteps[k] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[k])
 		}
 	}
 	if source.Paths != nil {
 		siteapiAutomationReport.Paths = make([]site.AutomationPathFigures, len(source.Paths))
-		for k := 0; k < len(source.Paths); k++ {
-			siteapiAutomationReport.Paths[k] = c.automationsPathFiguresToSiteapiAutomationPathFigures(source.Paths[k])
+		for l := 0; l < len(source.Paths); l++ {
+			siteapiAutomationReport.Paths[l] = c.automationsPathFiguresToSiteapiAutomationPathFigures(source.Paths[l])
 		}
 	}
 	if source.WaitUntilSteps != nil {
 		siteapiAutomationReport.WaitUntilSteps = make([]site.AutomationWaitUntilFigures, len(source.WaitUntilSteps))
-		for l := 0; l < len(source.WaitUntilSteps); l++ {
-			siteapiAutomationReport.WaitUntilSteps[l] = c.automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source.WaitUntilSteps[l])
+		for m := 0; m < len(source.WaitUntilSteps); m++ {
+			siteapiAutomationReport.WaitUntilSteps[m] = c.automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source.WaitUntilSteps[m])
 		}
 	}
 	if source.EnrollSteps != nil {
 		siteapiAutomationReport.EnrollSteps = make([]site.AutomationEnrollFigures, len(source.EnrollSteps))
-		for m := 0; m < len(source.EnrollSteps); m++ {
-			siteapiAutomationReport.EnrollSteps[m] = c.automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source.EnrollSteps[m])
+		for n := 0; n < len(source.EnrollSteps); n++ {
+			siteapiAutomationReport.EnrollSteps[n] = c.automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source.EnrollSteps[n])
 		}
 	}
 	if source.SetFieldSteps != nil {
 		siteapiAutomationReport.SetFieldSteps = make([]site.AutomationSetFieldFigures, len(source.SetFieldSteps))
-		for n := 0; n < len(source.SetFieldSteps); n++ {
-			siteapiAutomationReport.SetFieldSteps[n] = c.automationsSetFieldFiguresToSiteapiAutomationSetFieldFigures(source.SetFieldSteps[n])
+		for o := 0; o < len(source.SetFieldSteps); o++ {
+			siteapiAutomationReport.SetFieldSteps[o] = c.automationsSetFieldFiguresToSiteapiAutomationSetFieldFigures(source.SetFieldSteps[o])
 		}
 	}
 	if source.NotifySteps != nil {
 		siteapiAutomationReport.NotifySteps = make([]site.AutomationNotifyFigures, len(source.NotifySteps))
-		for o := 0; o < len(source.NotifySteps); o++ {
-			siteapiAutomationReport.NotifySteps[o] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[o])
+		for p := 0; p < len(source.NotifySteps); p++ {
+			siteapiAutomationReport.NotifySteps[p] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[p])
 		}
 	}
 	if source.Splits != nil {
 		siteapiAutomationReport.Splits = make([]site.AutomationSplitFigures, len(source.Splits))
-		for p := 0; p < len(source.Splits); p++ {
-			siteapiAutomationReport.Splits[p] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[p])
+		for q := 0; q < len(source.Splits); q++ {
+			siteapiAutomationReport.Splits[q] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[q])
 		}
 	}
 	return siteapiAutomationReport
@@ -930,6 +942,15 @@ func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) 
 	}
 	return siteapiAutomationResults
 }
+func (c *ConverterImpl) AutomationSmsFiguresToResource(source automations.ChannelFigures) site.AutomationSmsFigures {
+	var siteapiAutomationSmsFigures site.AutomationSmsFigures
+	siteapiAutomationSmsFigures.Clicks = count(source.Clicks)
+	siteapiAutomationSmsFigures.Unsubscribed = count(source.Unsubscribed)
+	siteapiAutomationSmsFigures.Channel = automationSmsFiguresChannel(source.Channel)
+	siteapiAutomationSmsFigures.Delivered = count(source.Delivered)
+	siteapiAutomationSmsFigures.Undelivered = count(source.Undelivered)
+	return siteapiAutomationSmsFigures
+}
 func (c *ConverterImpl) AutomationStepWarningsToResource(source automations.StepWarnings) site.AutomationStepWarnings {
 	var siteapiAutomationStepWarnings site.AutomationStepWarnings
 	siteapiAutomationStepWarnings.StepId = c.automationstepIDToSiteapiStepId(source.Step)
@@ -943,6 +964,28 @@ func (c *ConverterImpl) AutomationStepsWarningsToResource(source []automations.S
 		siteapiAutomationStepWarningsList[i] = c.AutomationStepWarningsToResource(source[i])
 	}
 	return siteapiAutomationStepWarningsList
+}
+func (c *ConverterImpl) AutomationStructuralWarningToResource(source automations.StructuralWarning) site.AutomationStructuralWarning {
+	var siteapiAutomationStructuralWarning site.AutomationStructuralWarning
+	siteapiAutomationStructuralWarning.Code = structuralWarningCode(source.Code)
+	siteapiAutomationStructuralWarning.Setting = structuralWarningSetting(source.Setting)
+	siteapiAutomationStructuralWarning.StepId = optStepID(source.StepID)
+	return siteapiAutomationStructuralWarning
+}
+func (c *ConverterImpl) AutomationStructuralWarningsToResources(source []automations.StructuralWarning) []site.AutomationStructuralWarning {
+	var siteapiAutomationStructuralWarningList []site.AutomationStructuralWarning
+	siteapiAutomationStructuralWarningList = make([]site.AutomationStructuralWarning, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiAutomationStructuralWarningList[i] = c.AutomationStructuralWarningToResource(source[i])
+	}
+	return siteapiAutomationStructuralWarningList
+}
+func (c *ConverterImpl) AutomationTelegramFiguresToResource(source automations.ChannelFigures) site.AutomationTelegramFigures {
+	var siteapiAutomationTelegramFigures site.AutomationTelegramFigures
+	siteapiAutomationTelegramFigures.Clicks = count(source.Clicks)
+	siteapiAutomationTelegramFigures.Unsubscribed = count(source.Unsubscribed)
+	siteapiAutomationTelegramFigures.Channel = automationTelegramFiguresChannel(source.Channel)
+	return siteapiAutomationTelegramFigures
 }
 func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteAutomationResource, error) {
 	var siteapiSiteAutomationResource site.SiteAutomationResource
@@ -973,6 +1016,7 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 	var siteapiAutomationVersionStepFigures site.AutomationVersionStepFigures
 	siteapiAutomationVersionStepFigures.Version = count(source.Version)
 	siteapiAutomationVersionStepFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepFigures.StepID)
+	siteapiAutomationVersionStepFigures.Figures = automationChannelFigure(c, source.StepFigures.Figures)
 	siteapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
 	siteapiAutomationVersionStepFigures.Unconfirmed = count(source.StepFigures.Unconfirmed)
 	siteapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
@@ -1016,6 +1060,7 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 			return siteapiAutomationVersion, err
 		}
 		siteapiAutomationVersion.Steps = siteapiAutomationPath
+		siteapiAutomationVersion.StructuralWarnings = automationStructuralWarnings(c, source)
 	}
 	return siteapiAutomationVersion, nil
 }
@@ -6764,6 +6809,7 @@ func (c *ConverterImpl) automationsSplitPathFiguresToSiteapiAutomationSplitPathF
 func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(source automations.StepFigures) site.AutomationStepFigures {
 	var siteapiAutomationStepFigures site.AutomationStepFigures
 	siteapiAutomationStepFigures.StepId = c.automationstepIDToSiteapiStepId(source.StepID)
+	siteapiAutomationStepFigures.Figures = automationChannelFigure(c, source.Figures)
 	siteapiAutomationStepFigures.Sent = count(source.Sent)
 	siteapiAutomationStepFigures.Unconfirmed = count(source.Unconfirmed)
 	siteapiAutomationStepFigures.Skipped = count(source.Skipped)
@@ -6782,13 +6828,6 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 	siteapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	siteapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiAutomationStepFigures
-}
-func (c *ConverterImpl) automationsUnsubscribedToSiteapiAutomationUnsubscribed(source automations.Unsubscribed) site.AutomationUnsubscribed {
-	var siteapiAutomationUnsubscribed site.AutomationUnsubscribed
-	siteapiAutomationUnsubscribed.Email = count(source.Email)
-	siteapiAutomationUnsubscribed.SMS = count(source.SMS)
-	siteapiAutomationUnsubscribed.Telegram = count(source.Telegram)
-	return siteapiAutomationUnsubscribed
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) site.AutomationWaitUntilFigures {
 	var siteapiAutomationWaitUntilFigures site.AutomationWaitUntilFigures

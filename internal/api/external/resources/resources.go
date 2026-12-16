@@ -110,6 +110,18 @@ func automationVersionOrNull(c Converter, v *ent.AutomationVersion) (externalapi
 	return externalapi.NewNilAutomationVersion(res), nil
 }
 
+func automationStructuralWarnings(c Converter, v *ent.AutomationVersion) []externalapi.AutomationStructuralWarning {
+	return c.AutomationStructuralWarningsToResources(automations.StructuralWarnings(v))
+}
+
+func structuralWarningCode(code string) externalapi.AutomationStructuralWarningCode {
+	return externalapi.AutomationStructuralWarningCode(code)
+}
+
+func structuralWarningSetting(setting string) externalapi.OptAutomationWarningSetting {
+	return convert.OptNonZero[externalapi.OptAutomationWarningSetting](externalapi.AutomationWarningSetting(setting))
+}
+
 // automationPath maps a version's steps into the typed path DTO, through the automations module's
 // masked view of each step.
 func automationPath(c Converter, steps automationstep.Path) (externalapi.AutomationPath, error) {
@@ -381,6 +393,10 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend emailBlocks
 // goverter:extend broadcastStyle
 // goverter:extend openCount
+// goverter:extend automationChannelFigure
+// goverter:extend automationEmailFiguresChannel
+// goverter:extend automationSmsFiguresChannel
+// goverter:extend automationTelegramFiguresChannel
 // goverter:extend nilOpenCount
 // goverter:extend nilOpenRate
 // goverter:extend nilInt32
@@ -743,6 +759,7 @@ type Converter interface {
 	// The review of an Automation's draft (ADR 0132): the revision it was read on, its unapproved
 	// authors and the hosts the version would reach.
 	// goverter:useEmptyOnNil:slice
+	// goverter:autoMap Review
 	AutomationDraftReviewToResource(source automations.Review) externalapi.AutomationDraftReview
 	// The review of a Rule's draft (ADR 0132), as an Automation's.
 	// goverter:useEmptyOnNil:slice
@@ -763,6 +780,12 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	RevenuePerRecipientToResource(source orders.PerRecipient) externalapi.RevenuePerRecipient
 	AutomationReportToResource(source automations.Report) externalapi.AutomationReport
+	// goverter:map Channel | automationEmailFiguresChannel
+	AutomationEmailFiguresToResource(source automations.ChannelFigures) externalapi.AutomationEmailFigures
+	// goverter:map Channel | automationSmsFiguresChannel
+	AutomationSmsFiguresToResource(source automations.ChannelFigures) externalapi.AutomationSmsFigures
+	// goverter:map Channel | automationTelegramFiguresChannel
+	AutomationTelegramFiguresToResource(source automations.ChannelFigures) externalapi.AutomationTelegramFigures
 	// goverter:autoMap StepFigures
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
@@ -869,7 +892,14 @@ type Converter interface {
 	// goverter:map . Trigger | automationTrigger
 	// goverter:map . ExitEvents | automationExits
 	// goverter:map Goal GoalEvent | automationGoal
+	// goverter:map . StructuralWarnings | automationStructuralWarnings
 	AutomationVersionToResource(source *ent.AutomationVersion) (externalapi.AutomationVersion, error)
+	// goverter:map Code | structuralWarningCode
+	// goverter:map Setting | structuralWarningSetting
+	// goverter:map StepID StepId | optStepID
+	AutomationStructuralWarningToResource(source automations.StructuralWarning) externalapi.AutomationStructuralWarning
+	// goverter:useEmptyOnNil:slice
+	AutomationStructuralWarningsToResources(source []automations.StructuralWarning) []externalapi.AutomationStructuralWarning
 	// goverter:map Steps | automationStepViews
 	AutomationPathToResource(source automations.PathView) (externalapi.AutomationPath, error)
 	// The arms of a Step, the module's masked view of each kind, which automationStepViews wraps.

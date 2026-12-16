@@ -848,6 +848,148 @@ test('Publish shows the warnings of the email steps beside the review, and still
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
 })
 
+test('a purchase ending warning points to its settings and appears in Publish review', async () => {
+  const warnings = [{ code: 'purchase_ending_missing', setting: 'exitEvents' }] as const
+  const automation: SiteAutomationResource = {
+    ...draftAutomation([]),
+    draft: {
+      number: 1,
+      trigger: eventTrigger('Cart Updated'),
+      exitEvents: [],
+      goalEvent: null,
+      steps: { id: stepId(1), steps: [] },
+      structuralWarnings: [...warnings],
+    },
+  }
+  const { screen } = await renderEditor(
+    automation,
+    handleSiteAutomationsReview({
+      body: { ...NO_DRAFT_REVIEW, structuralWarnings: [...warnings] },
+    }),
+  )
+
+  await screen.getByRole('button', { name: 'Review exit and goal events' }).click()
+  const panel = panelOf(screen, 'Trigger')
+  await expect.element(panel.getByText(/can continue after a purchase/)).toBeVisible()
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  const review = screen.getByRole('dialog', { name: 'Publish this automation?' })
+  await expect.element(review.getByText(/can continue after a purchase/)).toBeVisible()
+  await expect.element(review.getByRole('button', { name: 'Publish' })).toBeEnabled()
+})
+
+test('a repeat Order warning points to the entry settings and appears in Publish review', async () => {
+  const warnings = [{ code: 'repeat_order_skipped', setting: 'entryPolicy' }] as const
+  const automation: SiteAutomationResource = {
+    ...draftAutomation([]),
+    draft: {
+      number: 1,
+      trigger: eventTrigger('Order Completed'),
+      exitEvents: [],
+      goalEvent: null,
+      steps: {
+        id: stepId(1),
+        steps: [
+          {
+            id: stepId(11),
+            type: 'sms',
+            text: 'Order received',
+            linkTracking: true,
+            integrationId: null,
+          },
+        ],
+      },
+      structuralWarnings: [...warnings],
+    },
+  }
+  const { screen } = await renderEditor(
+    automation,
+    handleSiteAutomationsReview({
+      body: { ...NO_DRAFT_REVIEW, structuralWarnings: [...warnings] },
+    }),
+  )
+
+  await screen.getByRole('button', { name: 'Review entry settings' }).click()
+  const panel = panelOf(screen, 'Trigger')
+  await expect.element(panel.getByText(/can skip a later Order/)).toBeVisible()
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  const review = screen.getByRole('dialog', { name: 'Publish this automation?' })
+  await expect.element(review.getByText('Entry policy')).toBeVisible()
+  await expect.element(review.getByText(/can skip a later Order/)).toBeVisible()
+  await expect.element(review.getByRole('button', { name: 'Publish' })).toBeEnabled()
+})
+
+test('a send-before-wait warning identifies the send Step in the builder and Publish review', async () => {
+  const warnings = [{ code: 'send_before_wait', stepId: stepId(11) }] as const
+  const automation: SiteAutomationResource = {
+    ...draftAutomation([]),
+    draft: {
+      number: 1,
+      trigger: eventTrigger('Cart Updated'),
+      exitEvents: [{ action: 'Order Completed' }],
+      goalEvent: null,
+      steps: {
+        id: stepId(1),
+        steps: [
+          {
+            id: stepId(11),
+            type: 'sms',
+            text: 'Still shopping?',
+            linkTracking: true,
+            integrationId: null,
+          },
+        ],
+      },
+      structuralWarnings: [...warnings],
+    },
+  }
+  const { screen } = await renderEditor(
+    automation,
+    handleSiteAutomationsReview({
+      body: { ...NO_DRAFT_REVIEW, structuralWarnings: [...warnings] },
+    }),
+  )
+
+  await screen.getByRole('button', { name: 'Review 1. Send SMS' }).click()
+  const panel = panelOf(screen, 'Send SMS')
+  await expect.element(panel.getByText(/can send before a Wait/)).toBeVisible()
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  const review = screen.getByRole('dialog', { name: 'Publish this automation?' })
+  await expect.element(review.getByText('1. Send SMS')).toBeVisible()
+  await expect.element(review.getByText(/can send before a Wait/)).toBeVisible()
+  await expect.element(review.getByRole('button', { name: 'Publish' })).toBeEnabled()
+})
+
+test('structural warnings follow the saved definition after an edit', async () => {
+  const draft = {
+    number: 1,
+    trigger: eventTrigger('Cart Updated'),
+    exitEvents: [],
+    goalEvent: null,
+    steps: { id: stepId(1), steps: [] },
+    structuralWarnings: [{ code: 'purchase_ending_missing', setting: 'exitEvents' }],
+  } satisfies NonNullable<SiteAutomationResource['draft']>
+  const initial = { ...draftAutomation([]), draft }
+  const saved = {
+    ...initial,
+    revision: initial.revision + 1,
+    draft: {
+      ...draft,
+      trigger: eventTrigger('Order Completed'),
+      structuralWarnings: [],
+    },
+  }
+  const { screen } = await renderEditor(initial, handleSiteAutomationsUpdate({ body: saved }))
+
+  await screen.getByRole('button', { name: 'Review exit and goal events' }).click()
+  const warning = panelOf(screen, 'Trigger').getByText(/can continue after a purchase/)
+  await expect.element(warning).toBeVisible()
+  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('Order Completed')
+  await expect.element(warning).not.toBeInTheDocument()
+  await save(screen)
+  await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
+  await expect.element(warning).not.toBeInTheDocument()
+})
+
 // The builder's Publish names the revision its review was read on, not the one the builder read
 // (ADR 0205); a draft changed again while the review is open is refused, and the refusal is said.
 test('Publish names the revision its review was read on, and a refusal is said', async () => {

@@ -1,5 +1,6 @@
 import type { AutomationStepWarnings } from '../../generated/site/types.gen.ts'
 import type { FlowStep } from './definition.ts'
+import { messageSubject } from './messageSteps.ts'
 
 // A step's lint warnings under the name the Publish review shows them by.
 export type NamedStepWarnings = AutomationStepWarnings & { label: string }
@@ -15,10 +16,9 @@ export function namedStepWarnings(
   return warnings
     .map((entry) => {
       const step = steps.find((candidate) => candidate.id === entry.stepId)
+      const subject = step === undefined ? '' : messageSubject(step)
       const label =
-        step?.kind === 'email' && step.draft.subject !== ''
-          ? `${names.kind(step)}: ${step.draft.subject}`
-          : names.fallback
+        step !== undefined && subject !== '' ? `${names.kind(step)}: ${subject}` : names.fallback
       const place = step === undefined ? steps.length : steps.indexOf(step)
       return { entry: { ...entry, label }, place }
     })

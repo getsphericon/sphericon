@@ -6,7 +6,7 @@ import type * as z from 'zod'
 
 import { withFieldGroup } from '../../forms/useAppForm.ts'
 import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
-import { isSes, isSesKind, isTwilio, isTwilioKind } from './configKinds.ts'
+import { isTwilio, isTwilioKind } from './configKinds.ts'
 import type { TwilioKind } from './configKinds.ts'
 
 // An Integration's config as a form holds it: the write's, which a read is (ADR 0206).
@@ -58,216 +58,234 @@ export const ConfigFields = withFieldGroup({
       description: [hint, keep].filter(Boolean).join(' ') || undefined,
     })
 
-    if (kind === 'telegram') {
-      return (
-        <group.AppField name="config.token">
-          {(field) => (
-            <field.TextField
-              label={t(($) => $.settings.integrations.fields.token)}
-              {...secret(t(($) => $.settings.integrations.fields.tokenHint))}
-            />
-          )}
-        </group.AppField>
-      )
-    }
-    if (isTwilioKind(kind)) {
-      return (
-        <>
-          <group.AppField name="config.accountSid">
+    switch (kind) {
+      case 'telegram':
+        return (
+          <group.AppField name="config.token">
             {(field) => (
               <field.TextField
-                label={t(($) => $.settings.integrations.fields.accountSid)}
-                placeholder="AC…"
-                withAsterisk
+                label={t(($) => $.settings.integrations.fields.token)}
+                {...secret(t(($) => $.settings.integrations.fields.tokenHint))}
               />
             )}
           </group.AppField>
-          <group.AppField name="config">
-            {(field) => {
-              const config = field.state.value
-              return isTwilio(config) ? (
-                // The credential is the config's kind, so a switch replaces the config (a plain
-                // field of `kind` would leave the other kind's fields in a closed shape), which
-                // field.SegmentedControlField, bound to one string field, cannot do.
-                <SegmentedControl
-                  aria-label={t(($) => $.settings.integrations.fields.twilioCredential)}
-                  value={config.kind}
-                  data={Object.entries(credentialLabels).map(([value, label]) => ({
-                    value,
-                    label,
-                  }))}
-                  onChange={(value) => {
-                    if (isTwilioKind(value)) {
-                      field.handleChange(rebuiltAsTwilioKind(config, value))
+        )
+      case 'twilioApiKey':
+      case 'twilioAuthToken':
+        return (
+          <>
+            <group.AppField name="config.accountSid">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.accountSid)}
+                  placeholder="AC…"
+                  withAsterisk
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="config">
+              {(field) => {
+                const config = field.state.value
+                return isTwilio(config) ? (
+                  // The credential is the config's kind, so a switch replaces the config (a plain
+                  // field of `kind` would leave the other kind's fields in a closed shape), which
+                  // field.SegmentedControlField, bound to one string field, cannot do.
+                  <SegmentedControl
+                    aria-label={t(($) => $.settings.integrations.fields.twilioCredential)}
+                    value={config.kind}
+                    data={Object.entries(credentialLabels).map(([value, label]) => ({
+                      value,
+                      label,
+                    }))}
+                    onChange={(value) => {
+                      if (isTwilioKind(value)) {
+                        field.handleChange(rebuiltAsTwilioKind(config, value))
+                      }
+                    }}
+                  />
+                ) : null
+              }}
+            </group.AppField>
+            {kind === 'twilioApiKey' ? (
+              <>
+                <Group grow align="flex-start">
+                  <group.AppField name="config.apiKeySid">
+                    {(field) => (
+                      <field.TextField
+                        label={t(($) => $.settings.integrations.fields.apiKeySid)}
+                        placeholder="SK…"
+                        withAsterisk
+                      />
+                    )}
+                  </group.AppField>
+                  <group.AppField name="config.secret">
+                    {(field) => (
+                      <field.TextField
+                        label={t(($) => $.settings.integrations.fields.apiKeySecret)}
+                        {...secret()}
+                      />
+                    )}
+                  </group.AppField>
+                </Group>
+                {authToken}
+              </>
+            ) : (
+              <group.AppField name="config.secret">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.integrations.fields.authToken)}
+                    {...secret(t(($) => $.settings.integrations.fields.authTokenSendsHint))}
+                  />
+                )}
+              </group.AppField>
+            )}
+            <group.AppField name="config.from">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.smsFrom)}
+                  description={t(($) => $.settings.integrations.fields.smsFromHint)}
+                  withAsterisk
+                />
+              )}
+            </group.AppField>
+            <Text variant="description" c="dimmed" size="sm">
+              {t(($) => $.settings.integrations.carrierRegistration)}
+            </Text>
+          </>
+        )
+      case 'ses':
+      case 'sesCompatible':
+        return (
+          <>
+            {kind === 'sesCompatible' ? (
+              <group.AppField name="config.endpoint">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.integrations.fields.endpoint)}
+                    description={t(($) => $.settings.integrations.fields.endpointHint)}
+                    placeholder="https://email.example.com"
+                    withAsterisk
+                  />
+                )}
+              </group.AppField>
+            ) : null}
+            <Group grow align="flex-start">
+              <group.AppField name="config.region">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.integrations.fields.region)}
+                    withAsterisk
+                  />
+                )}
+              </group.AppField>
+              <group.AppField name="config.accessKeyId">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.integrations.fields.accessKeyId)}
+                    description={
+                      accessKeyIdLast4
+                        ? t(($) => $.settings.integrations.fields.accessKeyIdStored, {
+                            last4: accessKeyIdLast4,
+                          })
+                        : undefined
                     }
-                  }}
-                />
-              ) : null
-            }}
-          </group.AppField>
-          {kind === 'twilioApiKey' ? (
-            <>
-              <Group grow align="flex-start">
-                <group.AppField name="config.apiKeySid">
-                  {(field) => (
-                    <field.TextField
-                      label={t(($) => $.settings.integrations.fields.apiKeySid)}
-                      placeholder="SK…"
-                      withAsterisk
-                    />
-                  )}
-                </group.AppField>
-                <group.AppField name="config.secret">
-                  {(field) => (
-                    <field.TextField
-                      label={t(($) => $.settings.integrations.fields.apiKeySecret)}
-                      {...secret()}
-                    />
-                  )}
-                </group.AppField>
-              </Group>
-              {authToken}
-            </>
-          ) : (
-            <group.AppField name="config.secret">
+                    withAsterisk={!stored}
+                  />
+                )}
+              </group.AppField>
+              <group.AppField name="config.secretAccessKey">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.integrations.fields.secretAccessKey)}
+                    {...secret()}
+                  />
+                )}
+              </group.AppField>
+            </Group>
+            <group.AppField name="config.from">
               {(field) => (
                 <field.TextField
-                  label={t(($) => $.settings.integrations.fields.authToken)}
-                  {...secret(t(($) => $.settings.integrations.fields.authTokenSendsHint))}
-                />
-              )}
-            </group.AppField>
-          )}
-          <group.AppField name="config.from">
-            {(field) => (
-              <field.TextField
-                label={t(($) => $.settings.integrations.fields.smsFrom)}
-                description={t(($) => $.settings.integrations.fields.smsFromHint)}
-                withAsterisk
-              />
-            )}
-          </group.AppField>
-          <Text variant="description" c="dimmed" size="sm">
-            {t(($) => $.settings.integrations.carrierRegistration)}
-          </Text>
-        </>
-      )
-    }
-    if (isSesKind(kind)) {
-      return (
-        <>
-          {kind === 'sesCompatible' ? (
-            <group.AppField name="config.endpoint">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.integrations.fields.endpoint)}
-                  description={t(($) => $.settings.integrations.fields.endpointHint)}
-                  placeholder="https://email.example.com"
+                  label={t(($) => $.settings.integrations.fields.from)}
                   withAsterisk
                 />
               )}
             </group.AppField>
-          ) : null}
-          <Group grow align="flex-start">
-            <group.AppField name="config.region">
+            <group.AppField name="config.configurationSet">
               {(field) => (
                 <field.TextField
-                  label={t(($) => $.settings.integrations.fields.region)}
+                  label={t(($) => $.settings.integrations.fields.configurationSet)}
+                  description={t(($) => $.settings.integrations.fields.configurationSetHint)}
+                />
+              )}
+            </group.AppField>
+          </>
+        )
+      case 'smtp':
+        return (
+          <>
+            <Group grow>
+              <group.AppField name="config.host">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.integrations.fields.host)}
+                    withAsterisk
+                  />
+                )}
+              </group.AppField>
+              <group.AppField name="config.port">
+                {(field) => (
+                  <field.NumberField
+                    label={t(($) => $.settings.integrations.fields.port)}
+                    withAsterisk
+                    // A port is a number that names, not a quantity: it is never grouped.
+                    thousandSeparator={false}
+                    allowDecimal={false}
+                  />
+                )}
+              </group.AppField>
+            </Group>
+            <Group grow align="flex-start">
+              <group.AppField name="config.username">
+                {(field) => (
+                  <field.TextField label={t(($) => $.settings.integrations.fields.username)} />
+                )}
+              </group.AppField>
+              <group.AppField name="config.password">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.settings.integrations.fields.password)}
+                    {...secret()}
+                    withAsterisk={false}
+                  />
+                )}
+              </group.AppField>
+            </Group>
+            <group.AppField name="config.from">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.from)}
                   withAsterisk
                 />
               )}
             </group.AppField>
-            <group.AppField name="config.accessKeyId">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.integrations.fields.accessKeyId)}
-                  description={
-                    accessKeyIdLast4
-                      ? t(($) => $.settings.integrations.fields.accessKeyIdStored, {
-                          last4: accessKeyIdLast4,
-                        })
-                      : undefined
-                  }
-                  withAsterisk={!stored}
-                />
-              )}
-            </group.AppField>
-            <group.AppField name="config.secretAccessKey">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.integrations.fields.secretAccessKey)}
-                  {...secret()}
-                />
-              )}
-            </group.AppField>
-          </Group>
-          <group.AppField name="config.from">
-            {(field) => (
-              <field.TextField label={t(($) => $.settings.integrations.fields.from)} withAsterisk />
-            )}
-          </group.AppField>
-          <group.AppField name="config.configurationSet">
-            {(field) => (
-              <field.TextField
-                label={t(($) => $.settings.integrations.fields.configurationSet)}
-                description={t(($) => $.settings.integrations.fields.configurationSetHint)}
-              />
-            )}
-          </group.AppField>
-        </>
-      )
-    }
-    if (kind === 'smtp') {
-      return (
-        <>
-          <Group grow>
-            <group.AppField name="config.host">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.integrations.fields.host)}
-                  withAsterisk
-                />
-              )}
-            </group.AppField>
-            <group.AppField name="config.port">
-              {(field) => (
-                <field.NumberField
-                  label={t(($) => $.settings.integrations.fields.port)}
-                  withAsterisk
-                  // A port is a number that names, not a quantity: it is never grouped.
-                  thousandSeparator={false}
-                  allowDecimal={false}
-                />
-              )}
-            </group.AppField>
-          </Group>
-          <Group grow align="flex-start">
-            <group.AppField name="config.username">
-              {(field) => (
-                <field.TextField label={t(($) => $.settings.integrations.fields.username)} />
-              )}
-            </group.AppField>
-            <group.AppField name="config.password">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.settings.integrations.fields.password)}
-                  {...secret()}
-                  withAsterisk={false}
-                />
-              )}
-            </group.AppField>
-          </Group>
-          <group.AppField name="config.from">
-            {(field) => (
-              <field.TextField label={t(($) => $.settings.integrations.fields.from)} withAsterisk />
-            )}
-          </group.AppField>
-        </>
-      )
+          </>
+        )
+      case 'inbox':
+        break
     }
     return null
   },
 })
+
+const HAS_FROM_NAME: Record<ConfigValues['kind'], boolean> = {
+  smtp: true,
+  ses: true,
+  sesCompatible: true,
+  inbox: false,
+  telegram: false,
+  twilioApiKey: false,
+  twilioAuthToken: false,
+}
 
 // FromNameField is an email provider's From name, which the connect form keeps in its advanced
 // settings and the credentials form shows last.
@@ -275,11 +293,8 @@ export const FromNameField = withFieldGroup({
   defaultValues: noConfig,
   render: function Render({ group }) {
     const { t } = useTranslation()
-    const email = useSelector(
-      group.store,
-      (state) => state.values.config.kind === 'smtp' || isSes(state.values.config),
-    )
-    return email ? (
+    const hasFromName = useSelector(group.store, (state) => HAS_FROM_NAME[state.values.config.kind])
+    return hasFromName ? (
       <group.AppField name="config.fromName">
         {(field) => <field.TextField label={t(($) => $.settings.integrations.fields.fromName)} />}
       </group.AppField>

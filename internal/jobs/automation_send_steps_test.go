@@ -63,11 +63,15 @@ func versionStepCounts(figures []externalapi.AutomationVersionStepFigures) []ext
 	})
 }
 
-// sendStep is a send Step's figures as the report gives them: none waiting, and every Skipped
-// reason at zero but the ones skipped names.
+// sendStep is an email Step's figures as the report gives them: no delivery or engagement observed,
+// none waiting, and every Skipped reason at zero but the ones skipped names.
 func sendStep(stepID externalapi.StepId, sent int32, skipped map[externalapi.SkippedReason]int32) externalapi.AutomationStepFigures {
+	noOpens := externalapi.OpenCount{Confidence: externalapi.FigureConfidenceLow}
 	return externalapi.AutomationStepFigures{
 		StepId: stepID, Sent: sent, Skipped: lo.Sum(lo.Values(skipped)),
+		Figures: externalapi.AutomationChannelFigures{OneOf: externalapi.NewAutomationEmailFiguresAutomationChannelFiguresSum(externalapi.AutomationEmailFigures{
+			Channel: externalapi.AutomationEmailFiguresChannelEmail, Opens: noOpens, MachineOpens: noOpens,
+		})},
 		SkippedByReason: lo.Map(externalapi.SkippedReason("").AllValues(), func(r externalapi.SkippedReason, _ int) externalapi.SkippedReasonCount {
 			return externalapi.SkippedReasonCount{Reason: r, Count: skipped[r]}
 		}),
@@ -81,7 +85,7 @@ func sendStep(stepID externalapi.StepId, sent int32, skipped map[externalapi.Ski
 func versionSendStep(version int32, stepID externalapi.StepId, sent int32, skipped map[externalapi.SkippedReason]int32) externalapi.AutomationVersionStepFigures {
 	f := sendStep(stepID, sent, skipped)
 	return externalapi.AutomationVersionStepFigures{
-		Version: version, StepId: f.StepId, Sent: f.Sent, Skipped: f.Skipped,
+		Version: version, StepId: f.StepId, Figures: f.Figures, Sent: f.Sent, Skipped: f.Skipped,
 		SkippedByReason: f.SkippedByReason, WaitingByCause: f.WaitingByCause,
 	}
 }

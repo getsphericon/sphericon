@@ -7352,12 +7352,12 @@
 - id: 15562 # fixture: EventLedgerAutomationClicked
   email: bo@ledger.test
   action: email.clicked
-  properties: '{"automationId":15560,"url":"https://ledger.test/"}'
+  properties: '{"automationId":15560,"outboundMessageId":15560,"url":"https://ledger.test/"}'
   automation_id: 15560
   url: 'https://ledger.test/'
   workspace_id: 1555
-  occurred_at: '{{daysAgo 30}}'
-  created_at: '{{daysAgo 30}}'
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
 - id: 15563 # fixture: EventLedgerAutomationEmailUnsubscribed
   email: bo@ledger.test
   action: email.unsubscribed

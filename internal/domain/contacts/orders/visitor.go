@@ -29,7 +29,7 @@ func (m *Module) AttachVisitorIn(ctx context.Context, s *ent.Scoped, visitor eve
 		return fmt.Errorf("read the Visitor's completed orders: %w", err)
 	}
 	ids := lo.FilterMap(completions, func(c *ent.Event, _ int) (string, bool) {
-		id, ok := c.Properties[propOrderID].(string)
+		id, ok := c.Properties[OrderIDProperty].(string)
 		return id, ok
 	})
 	if len(ids) == 0 {

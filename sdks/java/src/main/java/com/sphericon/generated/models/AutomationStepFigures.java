@@ -65,7 +65,8 @@ public class AutomationStepFigures implements AdditionalDataHolder, BackedModel,
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
+        deserializerMap.put("figures", (n) -> { this.setFigures(n.getObjectValue(AutomationChannelFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("revenuePerRecipient", (n) -> { this.setRevenuePerRecipient(n.getObjectValue(RevenuePerRecipient::createFromDiscriminatorValue)); });
         deserializerMap.put("sent", (n) -> { this.setSent(n.getIntegerValue()); });
         deserializerMap.put("singleZone", (n) -> { this.setSingleZone(n.getIntegerValue()); });
@@ -75,6 +76,14 @@ public class AutomationStepFigures implements AdditionalDataHolder, BackedModel,
         deserializerMap.put("unconfirmed", (n) -> { this.setUnconfirmed(n.getIntegerValue()); });
         deserializerMap.put("waitingByCause", (n) -> { this.setWaitingByCause(n.getCollectionOfObjectValues(DeferralCauseCount::createFromDiscriminatorValue)); });
         return deserializerMap;
+    }
+    /**
+     * Gets the figures property value. Delivery and engagement on the Step&apos;s Channel across its sending versions
+     * @return a {@link AutomationChannelFigures}
+     */
+    @jakarta.annotation.Nullable
+    public AutomationChannelFigures getFigures() {
+        return this.backingStore.get("figures");
     }
     /**
      * Gets the revenuePerRecipient property value. The revenue of the Orders credited to clicks of the Step&apos;s messages over its tracked messages,over every version that had the Step (ADR 0191): every Automation credit names its Step, so theSteps&apos; amounts and tracked messages add up to the automation&apos;s `revenuePerRecipient`
@@ -146,6 +155,7 @@ public class AutomationStepFigures implements AdditionalDataHolder, BackedModel,
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeObjectValue("figures", this.getFigures());
         writer.writeObjectValue("revenuePerRecipient", this.getRevenuePerRecipient());
         writer.writeIntegerValue("sent", this.getSent());
         writer.writeIntegerValue("singleZone", this.getSingleZone());
@@ -170,6 +180,13 @@ public class AutomationStepFigures implements AdditionalDataHolder, BackedModel,
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the figures property value. Delivery and engagement on the Step&apos;s Channel across its sending versions
+     * @param value Value to set for the figures property.
+     */
+    public void setFigures(@jakarta.annotation.Nullable final AutomationChannelFigures value) {
+        this.backingStore.set("figures", value);
     }
     /**
      * Sets the revenuePerRecipient property value. The revenue of the Orders credited to clicks of the Step&apos;s messages over its tracked messages,over every version that had the Step (ADR 0191): every Automation credit names its Step, so theSteps&apos; amounts and tracked messages add up to the automation&apos;s `revenuePerRecipient`

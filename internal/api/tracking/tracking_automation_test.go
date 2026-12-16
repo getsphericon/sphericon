@@ -35,6 +35,15 @@ func automationReport(t *testing.T, env *testhelper.TestEnv, automationID int64)
 	return report
 }
 
+func automationEmailFigures(t *testing.T, report *siteapi.AutomationReport) siteapi.AutomationEmailFigures {
+	t.Helper()
+	email, ok := lo.Find(report.Channels, func(block siteapi.AutomationChannelFigures) bool {
+		return block.OneOf.IsAutomationEmailFigures()
+	})
+	require.True(t, ok, "missing email report figures")
+	return email.OneOf.AutomationEmailFigures
+}
+
 func TestAutomationOpensAndClicksAreEventsCarryingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -125,9 +134,10 @@ func TestAutomationReportShowsOpensClicksAndTheLinkTable(t *testing.T) {
 	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationOnOpenID))
 
 	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.Equal(t, siteapi.FigureConfidenceLow, report.Opens.Confidence)
-	assert.EqualValues(t, 2, report.Opens.Value)
-	assert.EqualValues(t, 3, report.Clicks)
+	email := automationEmailFigures(t, report)
+	assert.Equal(t, siteapi.FigureConfidenceLow, email.Opens.Confidence)
+	assert.EqualValues(t, 2, email.Opens.Value)
+	assert.EqualValues(t, 3, email.Clicks)
 	links := map[string]int32{}
 	for _, l := range report.Links {
 		links[l.URL] = l.Clicks
@@ -149,9 +159,20 @@ func TestAnOpen500DaysOldCountsInItsAutomationsReport(t *testing.T) {
 		AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationWelcomeSeriesID)})
 	require.NoError(t, err)
 
-	assert.Equal(t, int32(1), site.Opens.Value)
-	assert.Equal(t, int32(1), external.Opens.Value)
+	siteEmail := automationEmailFigures(t, site)
+	externalEmail := externalAutomationEmailFigures(t, external)
+	assert.Equal(t, int32(1), siteEmail.Opens.Value)
+	assert.Equal(t, int32(1), externalEmail.Opens.Value)
 	siteKeys, externalKeys := keysOf(t, site), keysOf(t, external)
 	assert.NotContains(t, siteKeys, "eventsRetentionDays")
 	assert.NotContains(t, externalKeys, "eventsRetentionDays")
+}
+
+func externalAutomationEmailFigures(t *testing.T, report *externalapi.AutomationReport) externalapi.AutomationEmailFigures {
+	t.Helper()
+	block, ok := lo.Find(report.Channels, func(block externalapi.AutomationChannelFigures) bool {
+		return block.OneOf.IsAutomationEmailFigures()
+	})
+	require.True(t, ok, "missing email report figures")
+	return block.OneOf.AutomationEmailFigures
 }

@@ -9,10 +9,10 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// An automation&apos;s unsubscribes on each Channel it sends on
+    /// Advice computed from this version&apos;s definition. A warning alone never blocks Publish.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class AutomationUnsubscribed : IAdditionalDataHolder, IBackedModel, IParsable
+    public partial class AutomationStructuralWarning : IAdditionalDataHolder, IBackedModel, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
@@ -22,28 +22,28 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>`email.unsubscribed` Events that name the automation</summary>
-        public int? Email
+        /// <summary>The structure that was found</summary>
+        public global::Sphericon.Generated.Models.AutomationStructuralWarningCode? Code
         {
-            get { return BackingStore?.Get<int?>("email"); }
-            set { BackingStore?.Set("email", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationStructuralWarningCode?>("code"); }
+            set { BackingStore?.Set("code", value); }
         }
-        /// <summary>`sms.unsubscribed` Events that name the automation</summary>
-        public int? Sms
+        /// <summary>The setting to review, when the warning refers to a setting</summary>
+        public global::Sphericon.Generated.Models.AutomationWarningSetting? Setting
         {
-            get { return BackingStore?.Get<int?>("sms"); }
-            set { BackingStore?.Set("sms", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationWarningSetting?>("setting"); }
+            set { BackingStore?.Set("setting", value); }
         }
-        /// <summary>`telegram.unsubscribed` Events that name the automation</summary>
-        public int? Telegram
+        /// <summary>The Step to review, when the warning refers to a Step</summary>
+        public Guid? StepId
         {
-            get { return BackingStore?.Get<int?>("telegram"); }
-            set { BackingStore?.Set("telegram", value); }
+            get { return BackingStore?.Get<Guid?>("stepId"); }
+            set { BackingStore?.Set("stepId", value); }
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AutomationUnsubscribed"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AutomationStructuralWarning"/> and sets the default values.
         /// </summary>
-        public AutomationUnsubscribed()
+        public AutomationStructuralWarning()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
             AdditionalData = new Dictionary<string, object>();
@@ -51,12 +51,12 @@ namespace Sphericon.Generated.Models
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationUnsubscribed"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationStructuralWarning"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Sphericon.Generated.Models.AutomationUnsubscribed CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Sphericon.Generated.Models.AutomationStructuralWarning CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Sphericon.Generated.Models.AutomationUnsubscribed();
+            return new global::Sphericon.Generated.Models.AutomationStructuralWarning();
         }
         /// <summary>
         /// The deserialization information for the current model
@@ -66,9 +66,9 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "email", n => { Email = n.GetIntValue(); } },
-                { "sms", n => { Sms = n.GetIntValue(); } },
-                { "telegram", n => { Telegram = n.GetIntValue(); } },
+                { "code", n => { Code = n.GetEnumValue<global::Sphericon.Generated.Models.AutomationStructuralWarningCode>(); } },
+                { "setting", n => { Setting = n.GetEnumValue<global::Sphericon.Generated.Models.AutomationWarningSetting>(); } },
+                { "stepId", n => { StepId = n.GetGuidValue(); } },
             };
         }
         /// <summary>
@@ -78,9 +78,9 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("email", Email);
-            writer.WriteIntValue("sms", Sms);
-            writer.WriteIntValue("telegram", Telegram);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.AutomationStructuralWarningCode>("code", Code);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.AutomationWarningSetting>("setting", Setting);
+            writer.WriteGuidValue("stepId", StepId);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -65,7 +65,8 @@ public class AutomationVersionStepFigures implements AdditionalDataHolder, Backe
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
+        deserializerMap.put("figures", (n) -> { this.setFigures(n.getObjectValue(AutomationChannelFigures::createFromDiscriminatorValue)); });
         deserializerMap.put("revenuePerRecipient", (n) -> { this.setRevenuePerRecipient(n.getObjectValue(RevenuePerRecipient::createFromDiscriminatorValue)); });
         deserializerMap.put("sent", (n) -> { this.setSent(n.getIntegerValue()); });
         deserializerMap.put("singleZone", (n) -> { this.setSingleZone(n.getIntegerValue()); });
@@ -76,6 +77,14 @@ public class AutomationVersionStepFigures implements AdditionalDataHolder, Backe
         deserializerMap.put("version", (n) -> { this.setVersion(n.getIntegerValue()); });
         deserializerMap.put("waitingByCause", (n) -> { this.setWaitingByCause(n.getCollectionOfObjectValues(DeferralCauseCount::createFromDiscriminatorValue)); });
         return deserializerMap;
+    }
+    /**
+     * Gets the figures property value. Delivery and engagement on the Step&apos;s Channel in this sending version
+     * @return a {@link AutomationChannelFigures}
+     */
+    @jakarta.annotation.Nullable
+    public AutomationChannelFigures getFigures() {
+        return this.backingStore.get("figures");
     }
     /**
      * Gets the revenuePerRecipient property value. The revenue of the Orders credited to clicks of the version&apos;s Step&apos;s messages over itstracked messages, as in AutomationStepFigures
@@ -155,6 +164,7 @@ public class AutomationVersionStepFigures implements AdditionalDataHolder, Backe
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeObjectValue("figures", this.getFigures());
         writer.writeObjectValue("revenuePerRecipient", this.getRevenuePerRecipient());
         writer.writeIntegerValue("sent", this.getSent());
         writer.writeIntegerValue("singleZone", this.getSingleZone());
@@ -180,6 +190,13 @@ public class AutomationVersionStepFigures implements AdditionalDataHolder, Backe
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the figures property value. Delivery and engagement on the Step&apos;s Channel in this sending version
+     * @param value Value to set for the figures property.
+     */
+    public void setFigures(@jakarta.annotation.Nullable final AutomationChannelFigures value) {
+        this.backingStore.set("figures", value);
     }
     /**
      * Sets the revenuePerRecipient property value. The revenue of the Orders credited to clicks of the version&apos;s Step&apos;s messages over itstracked messages, as in AutomationStepFigures

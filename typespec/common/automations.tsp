@@ -1122,6 +1122,31 @@ model EventMatcherInput {
   filter?: EventFilterInput;
 }
 
+/** The structure that an Automation author may want to review before publishing (ADR 0285) */
+enum AutomationStructuralWarningCode {
+  purchase_ending_missing,
+  send_before_wait,
+  repeat_order_skipped,
+}
+
+/** The editor setting associated with a structural warning */
+enum AutomationWarningSetting {
+  exitEvents,
+  entryPolicy,
+}
+
+/** Advice computed from this version's definition. A warning alone never blocks Publish. */
+model AutomationStructuralWarning {
+  /** The structure that was found */
+  code: AutomationStructuralWarningCode;
+
+  /** The setting to review, when the warning refers to a setting */
+  setting?: AutomationWarningSetting;
+
+  /** The Step to review, when the warning refers to a Step */
+  stepId?: StepId;
+}
+
 /** One version of an automation's definition: what publishing makes it do (ADR 0065) */
 model AutomationVersion {
   /** 1 for the first version, plus one per version after it */
@@ -1140,6 +1165,9 @@ model AutomationVersion {
 
   /** The version's Steps: its root path */
   steps: AutomationPath;
+
+  /** Structural warnings of this exact definition. A warning alone never blocks Publish. */
+  structuralWarnings?: AutomationStructuralWarning[];
 }
 
 /** Request body for creating an automation (always created inactive) */
@@ -1313,28 +1341,80 @@ model AutomationResults {
   series: AutomationResultsPoint[];
 }
 
-/** An automation's unsubscribes on each Channel it sends on */
-model AutomationUnsubscribed {
-  /** `email.unsubscribed` Events that name the automation */
-  email: int32;
+/** The counts shared by every Channel an Automation has sent on. */
+model AutomationEngagementCounts {
+  /** Human click Events on this Channel, including repeated clicks. */
+  clicks: int32;
 
-  /** `sms.unsubscribed` Events that name the automation */
-  sms: int32;
+  /** Outbound messages answered by an opt-out. The count survives a Contact's Erasure. */
+  unsubscribed: int32;
+}
 
-  /** `telegram.unsubscribed` Events that name the automation */
-  telegram: int32;
+/** Email delivery and engagement for this Automation. */
+model AutomationEmailFigures {
+  ...AutomationEngagementCounts;
+  channel: "email";
+
+  /** Human open Events, including repeats. */
+  opens: OpenCount;
+
+  /** Machine open Events, including repeats. */
+  machineOpens: OpenCount;
+
+  /** Outbound messages with a provider delivery stamp, excluding Test inbox captures. */
+  delivered: int32;
+
+  /** Outbound messages with a bounce stamp. */
+  bounced: int32;
+
+  /** Outbound messages with a complaint stamp. */
+  complained: int32;
+
+  /** Outbound messages captured by a Test inbox. */
+  captured: int32;
+}
+
+/** SMS delivery and engagement for this Automation. */
+model AutomationSmsFigures {
+  ...AutomationEngagementCounts;
+  channel: "sms";
+
+  /** Outbound messages with a provider delivery stamp. */
+  delivered: int32;
+
+  /** Outbound messages with an undelivered stamp. */
+  undelivered: int32;
+}
+
+/** Telegram engagement for this Automation. */
+model AutomationTelegramFigures {
+  ...AutomationEngagementCounts;
+  channel: "telegram";
+}
+
+/** One Channel's delivery and engagement figures. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
+union AutomationChannelFigures {
+  email: AutomationEmailFigures,
+  sms: AutomationSmsFigures,
+  telegram: AutomationTelegramFigures,
 }
 
 /** An automation's engagement figures over its whole history and its results over a period */
 @example(#{
-  opens: #{ value: 120, confidence: FigureConfidence.low },
-  machineOpens: #{ value: 35, confidence: FigureConfidence.low },
-  clicks: 48,
-  delivered: 410,
-  bounced: 6,
-  complained: 1,
-  captured: 0,
-  unsubscribed: #{ email: 3, sms: 0, telegram: 0 },
+  channels: #[
+    #{
+      channel: "email",
+      opens: #{ value: 120, confidence: FigureConfidence.low },
+      machineOpens: #{ value: 35, confidence: FigureConfidence.low },
+      clicks: 48,
+      delivered: 410,
+      bounced: 6,
+      complained: 1,
+      captured: 0,
+      unsubscribed: 3,
+    }
+  ],
   revenue: #{ reportingCurrency: "USD", orders: 6, amount: 29400 },
   revenuePerRecipient: #{
     reportingCurrency: "USD",
@@ -1360,31 +1440,9 @@ model AutomationUnsubscribed {
   splits: #[],
 })
 model AutomationReport {
-  /** Human opens recorded on the automation's emails, every open counted */
-  opens: OpenCount;
-
-  /** Machine opens recorded on the automation's emails, every open counted */
-  machineOpens: OpenCount;
-
-  /** Clicks recorded on the automation's emails, every click counted */
-  clicks: int32;
-
-  /** Messages the provider reported delivered, read from the delivery result stamped on each message */
-  delivered: int32;
-
-  /** Messages the provider reported bounced, read from the delivery result stamped on each message */
-  bounced: int32;
-
-  /** Messages a recipient complained about, read from the delivery result stamped on each message */
-  complained: int32;
-
-  /** Messages that went through a Test inbox: captured, not delivered; they count as delivered too */
-  captured: int32;
-
-  /** The unsubscribes recorded through the automation on each Channel, over its whole history: its
-   * `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's
-   * Events, so their unsubscribes no longer count here */
-  unsubscribed: AutomationUnsubscribed;
+  /** Delivery and engagement over the Automation's whole send history, one block per Channel
+   * that sent, even if a later version removed it. */
+  channels: AutomationChannelFigures[];
 
   /** Orders credited to the automation and their net revenue, over its whole history (ADR 0064) */
   revenue: MessageRevenue;
@@ -1699,6 +1757,9 @@ model AutomationStepFigures {
   /** The Step's id, the same in every version */
   stepId: StepId;
 
+  /** Delivery and engagement on the Step's Channel across its sending versions */
+  figures: AutomationChannelFigures;
+
   /** Messages the provider accepted */
   sent: int32;
 
@@ -1735,6 +1796,9 @@ model AutomationVersionStepFigures {
 
   /** The Step's id */
   stepId: StepId;
+
+  /** Delivery and engagement on the Step's Channel in this sending version */
+  figures: AutomationChannelFigures;
 
   /** Messages the provider accepted */
   sent: int32;

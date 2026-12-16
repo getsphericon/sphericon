@@ -55,6 +55,14 @@ const BLANK_CONFIG: Record<ConnectTile, ConfigValues> = {
   },
 }
 
+const SHOW_TELEGRAM_WARNING: Record<ConnectTile, boolean> = {
+  ses: false,
+  sesCompatible: false,
+  smtp: false,
+  telegram: true,
+  twilio: false,
+}
+
 // The form that connects a provider, mounted per tile. The server names an Integration left
 // unnamed after where it sends from, and makes the first of a Channel its default; a later one is
 // the default when asked (`hasActive` offers the choice).
@@ -117,7 +125,7 @@ export function CreateIntegrationForm({
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
-        {tile === 'telegram' ? (
+        {SHOW_TELEGRAM_WARNING[tile] ? (
           <Alert
             color="yellow"
             variant="light"

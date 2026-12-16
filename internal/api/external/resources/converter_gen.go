@@ -505,14 +505,15 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	externalapiAutomationResource.Ended = endedCount(source.Ended)
 	return externalapiAutomationResource, nil
 }
-func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefinition.Review) external.AutomationDraftReview {
+func (c *ConverterImpl) AutomationDraftReviewToResource(source automations.Review) external.AutomationDraftReview {
 	var externalapiAutomationDraftReview external.AutomationDraftReview
-	externalapiAutomationDraftReview.Revision = revision(source.Revision)
-	externalapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
-	externalapiAutomationDraftReview.Hosts = make([]external.ReviewHost, len(source.Hosts))
-	for i := 0; i < len(source.Hosts); i++ {
-		externalapiAutomationDraftReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	externalapiAutomationDraftReview.Revision = revision(source.Review.Revision)
+	externalapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Review.Authors)
+	externalapiAutomationDraftReview.Hosts = make([]external.ReviewHost, len(source.Review.Hosts))
+	for i := 0; i < len(source.Review.Hosts); i++ {
+		externalapiAutomationDraftReview.Hosts[i] = c.ReviewHostToResource(source.Review.Hosts[i])
 	}
+	externalapiAutomationDraftReview.StructuralWarnings = c.AutomationStructuralWarningsToResources(source.StructuralWarnings)
 	return externalapiAutomationDraftReview
 }
 func (c *ConverterImpl) AutomationETagged(source *ent.Automation) (external.AutomationsGetOKHeaders, error) {
@@ -526,6 +527,19 @@ func (c *ConverterImpl) AutomationETagged(source *ent.Automation) (external.Auto
 		externalapiAutomationsGetOKHeaders.Response = externalapiAutomationResource
 	}
 	return externalapiAutomationsGetOKHeaders, nil
+}
+func (c *ConverterImpl) AutomationEmailFiguresToResource(source automations.ChannelFigures) external.AutomationEmailFigures {
+	var externalapiAutomationEmailFigures external.AutomationEmailFigures
+	externalapiAutomationEmailFigures.Clicks = count(source.Clicks)
+	externalapiAutomationEmailFigures.Unsubscribed = count(source.Unsubscribed)
+	externalapiAutomationEmailFigures.Channel = automationEmailFiguresChannel(source.Channel)
+	externalapiAutomationEmailFigures.Opens = openCount(source.Opens)
+	externalapiAutomationEmailFigures.MachineOpens = openCount(source.MachineOpens)
+	externalapiAutomationEmailFigures.Delivered = count(source.Delivered)
+	externalapiAutomationEmailFigures.Bounced = count(source.Bounced)
+	externalapiAutomationEmailFigures.Complained = count(source.Complained)
+	externalapiAutomationEmailFigures.Captured = count(source.Captured)
+	return externalapiAutomationEmailFigures
 }
 func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
 	var externalapiAutomationHttpHeader external.AutomationHttpHeader
@@ -587,69 +601,67 @@ func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.Repo
 }
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) external.AutomationReport {
 	var externalapiAutomationReport external.AutomationReport
-	externalapiAutomationReport.Opens = openCount(source.Opens)
-	externalapiAutomationReport.MachineOpens = openCount(source.MachineOpens)
-	externalapiAutomationReport.Clicks = count(source.Clicks)
-	externalapiAutomationReport.Delivered = count(source.Delivered)
-	externalapiAutomationReport.Bounced = count(source.Bounced)
-	externalapiAutomationReport.Complained = count(source.Complained)
-	externalapiAutomationReport.Captured = count(source.Captured)
-	externalapiAutomationReport.Unsubscribed = c.automationsUnsubscribedToExternalapiAutomationUnsubscribed(source.Unsubscribed)
+	if source.Channels != nil {
+		externalapiAutomationReport.Channels = make([]external.AutomationChannelFigures, len(source.Channels))
+		for i := 0; i < len(source.Channels); i++ {
+			externalapiAutomationReport.Channels[i] = automationChannelFigure(c, source.Channels[i])
+		}
+	}
 	externalapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
 	externalapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	if source.Links != nil {
 		externalapiAutomationReport.Links = make([]external.LinkClicks, len(source.Links))
-		for i := 0; i < len(source.Links); i++ {
-			externalapiAutomationReport.Links[i] = c.linkclickClicksToExternalapiLinkClicks(source.Links[i])
+		for j := 0; j < len(source.Links); j++ {
+			externalapiAutomationReport.Links[j] = c.linkclickClicksToExternalapiLinkClicks(source.Links[j])
 		}
 	}
 	externalapiAutomationReport.Results = c.AutomationResultsToResource(source.Results)
 	if source.Steps != nil {
 		externalapiAutomationReport.Steps = make([]external.AutomationStepFigures, len(source.Steps))
-		for j := 0; j < len(source.Steps); j++ {
-			externalapiAutomationReport.Steps[j] = c.automationsStepFiguresToExternalapiAutomationStepFigures(source.Steps[j])
+		for k := 0; k < len(source.Steps); k++ {
+			externalapiAutomationReport.Steps[k] = c.automationsStepFiguresToExternalapiAutomationStepFigures(source.Steps[k])
 		}
 	}
 	if source.VersionSteps != nil {
 		externalapiAutomationReport.VersionSteps = make([]external.AutomationVersionStepFigures, len(source.VersionSteps))
-		for k := 0; k < len(source.VersionSteps); k++ {
-			externalapiAutomationReport.VersionSteps[k] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[k])
+		for l := 0; l < len(source.VersionSteps); l++ {
+			externalapiAutomationReport.VersionSteps[l] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[l])
 		}
 	}
 	if source.Paths != nil {
 		externalapiAutomationReport.Paths = make([]external.AutomationPathFigures, len(source.Paths))
-		for l := 0; l < len(source.Paths); l++ {
-			externalapiAutomationReport.Paths[l] = c.automationsPathFiguresToExternalapiAutomationPathFigures(source.Paths[l])
+		for m := 0; m < len(source.Paths); m++ {
+			externalapiAutomationReport.Paths[m] = c.automationsPathFiguresToExternalapiAutomationPathFigures(source.Paths[m])
 		}
 	}
 	if source.WaitUntilSteps != nil {
 		externalapiAutomationReport.WaitUntilSteps = make([]external.AutomationWaitUntilFigures, len(source.WaitUntilSteps))
-		for m := 0; m < len(source.WaitUntilSteps); m++ {
-			externalapiAutomationReport.WaitUntilSteps[m] = c.automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source.WaitUntilSteps[m])
+		for n := 0; n < len(source.WaitUntilSteps); n++ {
+			externalapiAutomationReport.WaitUntilSteps[n] = c.automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source.WaitUntilSteps[n])
 		}
 	}
 	if source.EnrollSteps != nil {
 		externalapiAutomationReport.EnrollSteps = make([]external.AutomationEnrollFigures, len(source.EnrollSteps))
-		for n := 0; n < len(source.EnrollSteps); n++ {
-			externalapiAutomationReport.EnrollSteps[n] = c.automationsEnrollFiguresToExternalapiAutomationEnrollFigures(source.EnrollSteps[n])
+		for o := 0; o < len(source.EnrollSteps); o++ {
+			externalapiAutomationReport.EnrollSteps[o] = c.automationsEnrollFiguresToExternalapiAutomationEnrollFigures(source.EnrollSteps[o])
 		}
 	}
 	if source.SetFieldSteps != nil {
 		externalapiAutomationReport.SetFieldSteps = make([]external.AutomationSetFieldFigures, len(source.SetFieldSteps))
-		for o := 0; o < len(source.SetFieldSteps); o++ {
-			externalapiAutomationReport.SetFieldSteps[o] = c.automationsSetFieldFiguresToExternalapiAutomationSetFieldFigures(source.SetFieldSteps[o])
+		for p := 0; p < len(source.SetFieldSteps); p++ {
+			externalapiAutomationReport.SetFieldSteps[p] = c.automationsSetFieldFiguresToExternalapiAutomationSetFieldFigures(source.SetFieldSteps[p])
 		}
 	}
 	if source.NotifySteps != nil {
 		externalapiAutomationReport.NotifySteps = make([]external.AutomationNotifyFigures, len(source.NotifySteps))
-		for p := 0; p < len(source.NotifySteps); p++ {
-			externalapiAutomationReport.NotifySteps[p] = c.automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source.NotifySteps[p])
+		for q := 0; q < len(source.NotifySteps); q++ {
+			externalapiAutomationReport.NotifySteps[q] = c.automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source.NotifySteps[q])
 		}
 	}
 	if source.Splits != nil {
 		externalapiAutomationReport.Splits = make([]external.AutomationSplitFigures, len(source.Splits))
-		for q := 0; q < len(source.Splits); q++ {
-			externalapiAutomationReport.Splits[q] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[q])
+		for r := 0; r < len(source.Splits); r++ {
+			externalapiAutomationReport.Splits[r] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[r])
 		}
 	}
 	return externalapiAutomationReport
@@ -676,6 +688,37 @@ func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) 
 		}
 	}
 	return externalapiAutomationResults
+}
+func (c *ConverterImpl) AutomationSmsFiguresToResource(source automations.ChannelFigures) external.AutomationSmsFigures {
+	var externalapiAutomationSmsFigures external.AutomationSmsFigures
+	externalapiAutomationSmsFigures.Clicks = count(source.Clicks)
+	externalapiAutomationSmsFigures.Unsubscribed = count(source.Unsubscribed)
+	externalapiAutomationSmsFigures.Channel = automationSmsFiguresChannel(source.Channel)
+	externalapiAutomationSmsFigures.Delivered = count(source.Delivered)
+	externalapiAutomationSmsFigures.Undelivered = count(source.Undelivered)
+	return externalapiAutomationSmsFigures
+}
+func (c *ConverterImpl) AutomationStructuralWarningToResource(source automations.StructuralWarning) external.AutomationStructuralWarning {
+	var externalapiAutomationStructuralWarning external.AutomationStructuralWarning
+	externalapiAutomationStructuralWarning.Code = structuralWarningCode(source.Code)
+	externalapiAutomationStructuralWarning.Setting = structuralWarningSetting(source.Setting)
+	externalapiAutomationStructuralWarning.StepId = optStepID(source.StepID)
+	return externalapiAutomationStructuralWarning
+}
+func (c *ConverterImpl) AutomationStructuralWarningsToResources(source []automations.StructuralWarning) []external.AutomationStructuralWarning {
+	var externalapiAutomationStructuralWarningList []external.AutomationStructuralWarning
+	externalapiAutomationStructuralWarningList = make([]external.AutomationStructuralWarning, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiAutomationStructuralWarningList[i] = c.AutomationStructuralWarningToResource(source[i])
+	}
+	return externalapiAutomationStructuralWarningList
+}
+func (c *ConverterImpl) AutomationTelegramFiguresToResource(source automations.ChannelFigures) external.AutomationTelegramFigures {
+	var externalapiAutomationTelegramFigures external.AutomationTelegramFigures
+	externalapiAutomationTelegramFigures.Clicks = count(source.Clicks)
+	externalapiAutomationTelegramFigures.Unsubscribed = count(source.Unsubscribed)
+	externalapiAutomationTelegramFigures.Channel = automationTelegramFiguresChannel(source.Channel)
+	return externalapiAutomationTelegramFigures
 }
 func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.AutomationResource, error) {
 	var externalapiAutomationResource external.AutomationResource
@@ -705,6 +748,7 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 	var externalapiAutomationVersionStepFigures external.AutomationVersionStepFigures
 	externalapiAutomationVersionStepFigures.Version = count(source.Version)
 	externalapiAutomationVersionStepFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepFigures.StepID)
+	externalapiAutomationVersionStepFigures.Figures = automationChannelFigure(c, source.StepFigures.Figures)
 	externalapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
 	externalapiAutomationVersionStepFigures.Unconfirmed = count(source.StepFigures.Unconfirmed)
 	externalapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
@@ -748,6 +792,7 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 			return externalapiAutomationVersion, err
 		}
 		externalapiAutomationVersion.Steps = externalapiAutomationPath
+		externalapiAutomationVersion.StructuralWarnings = automationStructuralWarnings(c, source)
 	}
 	return externalapiAutomationVersion, nil
 }
@@ -4454,6 +4499,7 @@ func (c *ConverterImpl) automationsSplitPathFiguresToExternalapiAutomationSplitP
 func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures(source automations.StepFigures) external.AutomationStepFigures {
 	var externalapiAutomationStepFigures external.AutomationStepFigures
 	externalapiAutomationStepFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationStepFigures.Figures = automationChannelFigure(c, source.Figures)
 	externalapiAutomationStepFigures.Sent = count(source.Sent)
 	externalapiAutomationStepFigures.Unconfirmed = count(source.Unconfirmed)
 	externalapiAutomationStepFigures.Skipped = count(source.Skipped)
@@ -4472,13 +4518,6 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	externalapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationStepFigures
-}
-func (c *ConverterImpl) automationsUnsubscribedToExternalapiAutomationUnsubscribed(source automations.Unsubscribed) external.AutomationUnsubscribed {
-	var externalapiAutomationUnsubscribed external.AutomationUnsubscribed
-	externalapiAutomationUnsubscribed.Email = count(source.Email)
-	externalapiAutomationUnsubscribed.SMS = count(source.SMS)
-	externalapiAutomationUnsubscribed.Telegram = count(source.Telegram)
-	return externalapiAutomationUnsubscribed
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) external.AutomationWaitUntilFigures {
 	var externalapiAutomationWaitUntilFigures external.AutomationWaitUntilFigures

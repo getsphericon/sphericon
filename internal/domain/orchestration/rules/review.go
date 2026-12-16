@@ -17,7 +17,8 @@ type Review = versioneddefinition.Review
 // Publish of the Rule would refuse, with the same error and field (ADR 0203), so the confirmation of
 // the Publish never opens for a draft that cannot be published.
 func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
-	return m.life.Review(ctx, s, id)
+	result, err := m.life.Review(ctx, s, id)
+	return result.Review, err
 }
 
 // approvalOf is how a Publish of the module's Rules approves what it makes live (ADR 0132).

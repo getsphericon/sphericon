@@ -60,6 +60,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("revision"); }
             set { BackingStore?.Set("revision", value); }
         }
+        /// <summary>Structural warnings of the definition this review would publish. A warning alone never blocks Publish.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.AutomationStructuralWarning>? StructuralWarnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationStructuralWarning>?>("structuralWarnings"); }
+            set { BackingStore?.Set("structuralWarnings", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.AutomationStructuralWarning> StructuralWarnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationStructuralWarning>>("structuralWarnings"); }
+            set { BackingStore?.Set("structuralWarnings", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AutomationDraftReview"/> and sets the default values.
         /// </summary>
@@ -89,6 +105,7 @@ namespace Sphericon.Generated.Models
                 { "authors", n => { Authors = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.Author>(global::Sphericon.Generated.Models.Author.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "hosts", n => { Hosts = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewHost>(global::Sphericon.Generated.Models.ReviewHost.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
+                { "structuralWarnings", n => { StructuralWarnings = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStructuralWarning>(global::Sphericon.Generated.Models.AutomationStructuralWarning.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
         /// <summary>
@@ -101,6 +118,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.Author>("authors", Authors);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ReviewHost>("hosts", Hosts);
             writer.WriteIntValue("revision", Revision);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStructuralWarning>("structuralWarnings", StructuralWarnings);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

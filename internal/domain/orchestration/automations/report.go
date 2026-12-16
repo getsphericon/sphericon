@@ -24,22 +24,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // Report is an Automation's engagement figures and its Results over a period. Every open and
 // click is an Event (ADR 0053), so these are repeat counts over the Automation's whole history
 // (ADR 0215); the engagement figures are not cut to the period.
 type Report struct {
-	Opens, MachineOpens, Clicks int
-	// Delivered, Bounced and Complained count the Automation's Outbound messages by their
-	// delivery result stamp (ADR 0053), never by Events.
-	Delivered, Bounced, Complained int
-	// Captured counts the messages that went through a sender delivering nowhere outside (a Test
-	// inbox): captured, not delivered.
-	Captured int
-	// Unsubscribed counts the unsubscribes recorded through the Automation on each Channel.
-	Unsubscribed Unsubscribed
+	// Channels lists delivery and engagement for the Channels that have sent.
+	Channels []ChannelFigures
 	// Revenue is the Orders credited to the Automation and their net revenue in the Reporting
 	// currency (ADR 0064), nil Currency until it is chosen.
 	Revenue orders.Revenue
@@ -140,6 +132,7 @@ type PathFigures struct {
 // sent messages a Sending window judged by a single zone (ADR 0134). RevenuePerRecipient is the
 // revenue credited to clicks of the Step's messages over its tracked messages (ADR 0191).
 type StepFigures struct {
+	Figures             ChannelFigures
 	StepID              automationstep.ID
 	Sent, Skipped       int
 	Unconfirmed         int
@@ -147,41 +140,6 @@ type StepFigures struct {
 	WaitingByCause      []closedset.Count[deferralcause.Cause]
 	SingleZone          int
 	RevenuePerRecipient orders.PerRecipient
-}
-
-// Unsubscribed is the opt-outs by a link in a message an Automation sent, on each Channel it sends
-// on, over its whole history. It is attribution, as a Broadcast's is: the stamp
-// (outbound_messages.unsubscribed_at) is on the anonymous delivery record, so the count survives an
-// Erasure, which anonymises the Events. An opt-out of the Automation by hand names no message and
-// counts nothing.
-type Unsubscribed struct {
-	Email, SMS, Telegram int
-}
-
-// unsubscribedThrough counts the Automation's messages stamped as answered by an opt-out, by Channel.
-func unsubscribedThrough(ctx context.Context, s *ent.Scoped, id int64) (Unsubscribed, error) {
-	var rows []struct {
-		Channel channels.Channel `json:"channel"`
-		Count   int              `json:"count"`
-	}
-	err := s.OutboundMessage().Query().
-		Where(outboundmessage.AutomationID(id), outboundmessage.UnsubscribedAtNotNil()).
-		GroupBy(outboundmessage.FieldChannel).Aggregate(ent.Count()).Scan(ctx, &rows)
-	if err != nil {
-		return Unsubscribed{}, err
-	}
-	var out Unsubscribed
-	for _, row := range rows {
-		switch row.Channel {
-		case channels.Email:
-			out.Email = row.Count
-		case channels.SMS:
-			out.SMS = row.Count
-		case channels.Telegram:
-			out.Telegram = row.Count
-		}
-	}
-	return out, nil
 }
 
 // VersionStepFigures is StepFigures for one send Step of one version; Version is the version's
@@ -215,39 +173,11 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repor
 	if err != nil {
 		return Report{}, err
 	}
-	var opens []struct {
-		Machine bool `json:"machine"`
-		Count   int  `json:"count"`
-	}
-	err = s.Event().Query().
-		Where(event.ActionEQ(systemevent.EmailOpened), event.AutomationID(id)).
-		GroupBy(event.FieldMachine).Aggregate(ent.Count()).Scan(ctx, &opens)
-	if err != nil {
-		return Report{}, err
-	}
 	links, err := m.clicks.ByLink(ctx, s, linkclick.Between{}, event.AutomationID(id))
 	if err != nil {
 		return Report{}, err
 	}
-	var delivery []struct {
-		Delivered  int `json:"delivered"`
-		Bounced    int `json:"bounced"`
-		Complained int `json:"complained"`
-		Captured   int `json:"captured"`
-	}
-	err = s.OutboundMessage().Query().
-		Where(outboundmessage.AutomationID(id)).
-		Aggregate(
-			aggregates.CountSet(outboundmessage.FieldDeliveredAt, "delivered"),
-			aggregates.CountSet(outboundmessage.FieldBouncedAt, "bounced"),
-			aggregates.CountSet(outboundmessage.FieldComplainedAt, "complained"),
-			aggregates.CountTrue(outboundmessage.FieldCaptured, "captured"),
-		).
-		Scan(ctx, &delivery)
-	if err != nil {
-		return Report{}, err
-	}
-	unsubscribed, err := unsubscribedThrough(ctx, s, id)
+	channelFigures, byOrigin, err := channelFiguresOf(ctx, s, id)
 	if err != nil {
 		return Report{}, err
 	}
@@ -272,24 +202,19 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repor
 	if err != nil {
 		return Report{}, err
 	}
+	for origin, figures := range byOrigin {
+		key := origin.versionStep
+		if key.VersionID == 0 || key.StepID == (automationstep.ID{}) {
+			continue
+		}
+		countsOf(sent, key).deliveryEngagement = figures
+	}
 	if err := waitingByStep(ctx, s, id, sent); err != nil {
 		return Report{}, err
 	}
 	report := Report{
-		Clicks: linkclick.Total(links), Links: links, Revenue: revenue.Of(id), Results: results,
-		Unsubscribed:        unsubscribed,
+		Channels: channelFigures, Links: links, Revenue: revenue.Of(id), Results: results,
 		RevenuePerRecipient: revenue.PerRecipient(tracked.Where(sentBy(id)), id),
-	}
-	for _, row := range opens {
-		if row.Machine {
-			report.MachineOpens = row.Count
-		} else {
-			report.Opens = row.Count
-		}
-	}
-	if len(delivery) > 0 {
-		report.Delivered, report.Bounced, report.Complained = delivery[0].Delivered, delivery[0].Bounced, delivery[0].Complained
-		report.Captured = delivery[0].Captured
 	}
 	if err := stepFiguresOf(ctx, s, id, sent, tracked, stepAmounts, messageSamples{clicked: clicked, spreads: earned.Spreads}, &report); err != nil {
 		return Report{}, err
@@ -589,13 +514,18 @@ func wentOnByStep(ctx context.Context, s *ent.Scoped, id int64, w reportday.Wind
 // whose send waits there now by cause, and the sent messages a Sending window judged by a single
 // zone.
 type sentSkipped struct {
+	deliveryEngagement                     ChannelFigures
 	sent, skipped, unconfirmed, singleZone int
 	skippedBy                              map[skipreason.Reason]int
 	waiting                                map[deferralcause.Cause]int
 }
 
-// add adds o's counts to c's.
+// add adds counts for the same Channel.
 func (c *sentSkipped) add(o *sentSkipped) {
+	if c.deliveryEngagement.Channel == "" {
+		c.deliveryEngagement.Channel = o.deliveryEngagement.Channel
+	}
+	c.deliveryEngagement.add(o.deliveryEngagement)
 	c.sent += o.sent
 	c.skipped += o.skipped
 	c.unconfirmed += o.unconfirmed
@@ -611,7 +541,7 @@ func (c *sentSkipped) add(o *sentSkipped) {
 // figures is c as the figures of the send Step stepID, naming every reason and cause.
 func (c *sentSkipped) figures(stepID automationstep.ID) StepFigures {
 	return StepFigures{
-		StepID: stepID, Sent: c.sent, Unconfirmed: c.unconfirmed, Skipped: c.skipped, SingleZone: c.singleZone,
+		StepID: stepID, Figures: c.deliveryEngagement, Sent: c.sent, Unconfirmed: c.unconfirmed, Skipped: c.skipped, SingleZone: c.singleZone,
 		SkippedByReason: closedset.Counts(skipreason.All(), c.skippedBy), WaitingByCause: closedset.Counts(deferralcause.All(), c.waiting),
 	}
 }
@@ -646,6 +576,7 @@ func countsOf(sent map[automationstep.VersionStep]*sentSkipped, k automationstep
 // Step id that sent them, on every Channel, the skipped ones by their Skipped reason too.
 func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationstep.VersionStep]*sentSkipped, error) {
 	var rows []struct {
+		Channel       channels.Channel              `json:"channel"`
 		VersionID     int64                         `json:"automation_version_id"`
 		StepID        automationstep.ID             `json:"automation_step_id"`
 		DeliveryState outboundmessage.DeliveryState `json:"delivery_state"`
@@ -656,9 +587,10 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationste
 	err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.AutomationID(id),
+			outboundmessage.AutomationVersionIDNotNil(), outboundmessage.AutomationStepIDNotNil(),
 			outboundmessage.DeliveryStateIn(handedover.With(outboundmessage.DeliveryStateSkipped)...),
 		).
-		GroupBy(outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason).
+		GroupBy(outboundmessage.FieldChannel, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason).
 		Aggregate(ent.Count(), aggregates.CountEQ(outboundmessage.FieldWindowZones, string(outboundmessage.WindowZonesOneZone), "single_zone")).
 		Scan(ctx, &rows)
 	if err != nil {
@@ -667,6 +599,7 @@ func sentByStep(ctx context.Context, s *ent.Scoped, id int64) (map[automationste
 	sent := map[automationstep.VersionStep]*sentSkipped{}
 	for _, r := range rows {
 		c := countsOf(sent, automationstep.VersionStep{VersionID: r.VersionID, StepID: r.StepID})
+		c.deliveryEngagement.Channel = r.Channel
 		switch r.DeliveryState {
 		case outboundmessage.DeliveryStateSent:
 			c.sent += r.Count
@@ -715,13 +648,13 @@ func waitingByStep(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 
 // stepFiguresOf sets the report's Steps and VersionSteps from what each version's send Steps
 // sent and earned: per version in version order, then each Step's place in its version, a Step the
-// version no longer holds after the ones it does; and summed by Step id, in the order of the newest
-// version that had each Step.
+// version no longer holds after the ones it does; and summed by Step id and Channel, in the order
+// of the newest version that had each Step on that Channel.
 //
 // A Step's Revenue per recipient (ADR 0191) is keyed as its figures are (ADR 0122): what the Orders
 // module counts of the credits that name the Step's version and id (amounts), over the tracked
-// messages the Step sent in that version (tracked). A Step's figure by its id is
-// that of every version that had it together.
+// messages the Step sent in that version (tracked). Each total includes the Step's versions
+// on its Channel.
 func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automationstep.VersionStep]*sentSkipped,
 	tracked trackedSends, amounts orders.Amounts[automationstep.VersionStep], samples messageSamples, report *Report,
 ) error {
@@ -740,6 +673,10 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 		place := map[automationstep.ID]int{}
 		for pos, st := range automationstep.All(v.Steps) {
 			place[st.ID] = pos
+			key := automationstep.VersionStep{VersionID: v.ID, StepID: st.ID}
+			if counts := sent[key]; counts != nil && counts.deliveryEngagement.Channel == "" {
+				counts.deliveryEngagement.Channel, _ = st.Kind().Channel()
+			}
 		}
 		keys := lo.Filter(lo.Keys(sent), func(k automationstep.VersionStep, _ int) bool { return k.VersionID == v.ID })
 		slices.SortFunc(keys, func(a, b automationstep.VersionStep) int {
@@ -754,24 +691,31 @@ func stepFiguresOf(ctx context.Context, s *ent.Scoped, id int64, sent map[automa
 			})
 		}
 	}
-	var order []automationstep.ID
-	sums := map[automationstep.ID]*sentSkipped{}
-	versionsOf := map[automationstep.ID][]automationstep.VersionStep{}
+	type channelStep struct {
+		stepID  automationstep.ID
+		channel channels.Channel
+	}
+	var order []channelStep
+	sums := map[channelStep]*sentSkipped{}
+	versionsOf := map[channelStep][]automationstep.VersionStep{}
 	for _, keys := range slices.Backward(byVersion) {
 		for _, k := range keys {
-			sum, ok := sums[k.StepID]
+			counts := sent[k]
+			key := channelStep{stepID: k.StepID, channel: counts.deliveryEngagement.Channel}
+			sum, ok := sums[key]
 			if !ok {
 				sum = &sentSkipped{}
-				sums[k.StepID] = sum
-				order = append(order, k.StepID)
+				sums[key] = sum
+				order = append(order, key)
 			}
-			sum.add(sent[k])
-			versionsOf[k.StepID] = append(versionsOf[k.StepID], k)
+			sum.add(counts)
+			versionsOf[key] = append(versionsOf[key], k)
 		}
 	}
-	report.Steps = lo.Map(order, func(stepID automationstep.ID, _ int) StepFigures {
-		figures := sums[stepID].figures(stepID)
-		figures.RevenuePerRecipient = amounts.PerRecipient(tracked.Of(sendersOf(id, versionsOf[stepID]...)...), versionsOf[stepID]...)
+	report.Steps = lo.Map(order, func(key channelStep, _ int) StepFigures {
+		figures := sums[key].figures(key.stepID)
+		versions := versionsOf[key]
+		figures.RevenuePerRecipient = amounts.PerRecipient(tracked.Of(sendersOf(id, versions...)...), versions...)
 		return figures
 	})
 	return nil

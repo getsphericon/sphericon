@@ -11,31 +11,31 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * An automation&apos;s unsubscribes on each Channel it sends on
+ * Telegram engagement for this Automation.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel, Parsable {
+public class AutomationTelegramFigures implements AdditionalDataHolder, BackedModel, Parsable {
     /**
      * Stores model information.
      */
     @jakarta.annotation.Nonnull
     protected BackingStore backingStore;
     /**
-     * Instantiates a new {@link AutomationUnsubscribed} and sets the default values.
+     * Instantiates a new {@link AutomationTelegramFigures} and sets the default values.
      */
-    public AutomationUnsubscribed() {
+    public AutomationTelegramFigures() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
         this.setAdditionalData(new HashMap<>());
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param parseNode The parse node to use to read the discriminator value and create the object
-     * @return a {@link AutomationUnsubscribed}
+     * @return a {@link AutomationTelegramFigures}
      */
     @jakarta.annotation.Nonnull
-    public static AutomationUnsubscribed createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+    public static AutomationTelegramFigures createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
-        return new AutomationUnsubscribed();
+        return new AutomationTelegramFigures();
     }
     /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
@@ -59,12 +59,20 @@ public class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel
         return this.backingStore;
     }
     /**
-     * Gets the email property value. `email.unsubscribed` Events that name the automation
+     * Gets the channel property value. The channel property
+     * @return a {@link AutomationTelegramFiguresChannel}
+     */
+    @jakarta.annotation.Nullable
+    public AutomationTelegramFiguresChannel getChannel() {
+        return this.backingStore.get("channel");
+    }
+    /**
+     * Gets the clicks property value. Human click Events on this Channel, including repeated clicks.
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
-    public Integer getEmail() {
-        return this.backingStore.get("email");
+    public Integer getClicks() {
+        return this.backingStore.get("clicks");
     }
     /**
      * The deserialization information for the current model
@@ -73,26 +81,18 @@ public class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
-        deserializerMap.put("email", (n) -> { this.setEmail(n.getIntegerValue()); });
-        deserializerMap.put("sms", (n) -> { this.setSms(n.getIntegerValue()); });
-        deserializerMap.put("telegram", (n) -> { this.setTelegram(n.getIntegerValue()); });
+        deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(AutomationTelegramFiguresChannel::forValue)); });
+        deserializerMap.put("clicks", (n) -> { this.setClicks(n.getIntegerValue()); });
+        deserializerMap.put("unsubscribed", (n) -> { this.setUnsubscribed(n.getIntegerValue()); });
         return deserializerMap;
     }
     /**
-     * Gets the sms property value. `sms.unsubscribed` Events that name the automation
+     * Gets the unsubscribed property value. Outbound messages answered by an opt-out. The count survives a Contact&apos;s Erasure.
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
-    public Integer getSms() {
-        return this.backingStore.get("sms");
-    }
-    /**
-     * Gets the telegram property value. `telegram.unsubscribed` Events that name the automation
-     * @return a {@link Integer}
-     */
-    @jakarta.annotation.Nullable
-    public Integer getTelegram() {
-        return this.backingStore.get("telegram");
+    public Integer getUnsubscribed() {
+        return this.backingStore.get("unsubscribed");
     }
     /**
      * Serializes information the current object
@@ -100,9 +100,9 @@ public class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeIntegerValue("email", this.getEmail());
-        writer.writeIntegerValue("sms", this.getSms());
-        writer.writeIntegerValue("telegram", this.getTelegram());
+        writer.writeEnumValue("channel", this.getChannel());
+        writer.writeIntegerValue("clicks", this.getClicks());
+        writer.writeIntegerValue("unsubscribed", this.getUnsubscribed());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -121,24 +121,24 @@ public class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel
         this.backingStore = value;
     }
     /**
-     * Sets the email property value. `email.unsubscribed` Events that name the automation
-     * @param value Value to set for the email property.
+     * Sets the channel property value. The channel property
+     * @param value Value to set for the channel property.
      */
-    public void setEmail(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("email", value);
+    public void setChannel(@jakarta.annotation.Nullable final AutomationTelegramFiguresChannel value) {
+        this.backingStore.set("channel", value);
     }
     /**
-     * Sets the sms property value. `sms.unsubscribed` Events that name the automation
-     * @param value Value to set for the sms property.
+     * Sets the clicks property value. Human click Events on this Channel, including repeated clicks.
+     * @param value Value to set for the clicks property.
      */
-    public void setSms(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("sms", value);
+    public void setClicks(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("clicks", value);
     }
     /**
-     * Sets the telegram property value. `telegram.unsubscribed` Events that name the automation
-     * @param value Value to set for the telegram property.
+     * Sets the unsubscribed property value. Outbound messages answered by an opt-out. The count survives a Contact&apos;s Erasure.
+     * @param value Value to set for the unsubscribed property.
      */
-    public void setTelegram(@jakarta.annotation.Nullable final Integer value) {
-        this.backingStore.set("telegram", value);
+    public void setUnsubscribed(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("unsubscribed", value);
     }
 }

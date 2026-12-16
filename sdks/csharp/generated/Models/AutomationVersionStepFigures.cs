@@ -22,6 +22,22 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>Delivery and engagement on the Step&apos;s Channel in this sending version</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AutomationChannelFigures? Figures
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationChannelFigures?>("figures"); }
+            set { BackingStore?.Set("figures", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AutomationChannelFigures Figures
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationChannelFigures>("figures"); }
+            set { BackingStore?.Set("figures", value); }
+        }
+#endif
         /// <summary>The revenue of the Orders credited to clicks of the version&apos;s Step&apos;s messages over itstracked messages, as in AutomationStepFigures</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -132,6 +148,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "figures", n => { Figures = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationChannelFigures>(global::Sphericon.Generated.Models.AutomationChannelFigures.CreateFromDiscriminatorValue); } },
                 { "revenuePerRecipient", n => { RevenuePerRecipient = n.GetObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>(global::Sphericon.Generated.Models.RevenuePerRecipient.CreateFromDiscriminatorValue); } },
                 { "sent", n => { Sent = n.GetIntValue(); } },
                 { "singleZone", n => { SingleZone = n.GetIntValue(); } },
@@ -150,6 +167,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationChannelFigures>("figures", Figures);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.RevenuePerRecipient>("revenuePerRecipient", RevenuePerRecipient);
             writer.WriteIntValue("sent", Sent);
             writer.WriteIntValue("singleZone", SingleZone);

@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .automation_path import AutomationPath
+    from .automation_structural_warning import AutomationStructuralWarning
     from .automation_trigger import AutomationTrigger
     from .event_matcher import EventMatcher
 
@@ -28,6 +29,8 @@ class AutomationVersion(AdditionalDataHolder, BackedModel, Parsable):
     number: Optional[int] = None
     # The version's Steps: its root path
     steps: Optional[AutomationPath] = None
+    # Structural warnings of this exact definition. A warning alone never blocks Publish.
+    structural_warnings: Optional[list[AutomationStructuralWarning]] = None
     # What enrolls a contact
     trigger: Optional[AutomationTrigger] = None
     
@@ -48,10 +51,12 @@ class AutomationVersion(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .automation_path import AutomationPath
+        from .automation_structural_warning import AutomationStructuralWarning
         from .automation_trigger import AutomationTrigger
         from .event_matcher import EventMatcher
 
         from .automation_path import AutomationPath
+        from .automation_structural_warning import AutomationStructuralWarning
         from .automation_trigger import AutomationTrigger
         from .event_matcher import EventMatcher
 
@@ -60,6 +65,7 @@ class AutomationVersion(AdditionalDataHolder, BackedModel, Parsable):
             "goalEvent": lambda n : setattr(self, 'goal_event', n.get_object_value(EventMatcher)),
             "number": lambda n : setattr(self, 'number', n.get_int_value()),
             "steps": lambda n : setattr(self, 'steps', n.get_object_value(AutomationPath)),
+            "structuralWarnings": lambda n : setattr(self, 'structural_warnings', n.get_collection_of_object_values(AutomationStructuralWarning)),
             "trigger": lambda n : setattr(self, 'trigger', n.get_object_value(AutomationTrigger)),
         }
         return fields
@@ -76,6 +82,7 @@ class AutomationVersion(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("goalEvent", self.goal_event)
         writer.write_int_value("number", self.number)
         writer.write_object_value("steps", self.steps)
+        writer.write_collection_of_object_values("structuralWarnings", self.structural_warnings)
         writer.write_object_value("trigger", self.trigger)
         writer.write_additional_data_value(self.additional_data)
     

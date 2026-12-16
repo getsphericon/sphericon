@@ -151,14 +151,20 @@ func (l *Lifecycle[O, V, E, B]) get(ctx context.Context, s *ent.Scoped, id int64
 	return row, db.NotFoundAs(err, l.errs.NotFound)
 }
 
-// Review reads what a Publish of the object id would approve (ADR 0132). It is what the Publish is
-// confirmed on, so it refuses what that Publish would refuse, with the same error (ADR 0203): an
-// object the table takes no Publish of (NotFound, Archived, NothingToPublish), and a version the
+// ReviewedVersion holds the approval review and the exact version read under the Workspace lock.
+type ReviewedVersion[V any] struct {
+	Review  Review
+	Version *V
+}
+
+// Review reads what a Publish of the object id would approve (ADR 0132) and the version it reviewed.
+// The Publish is confirmed on this review, so the review fails with the same error (ADR 0203): a
+// refusal from the object table (NotFound, Archived, NothingToPublish), or a version the
 // definition finds unpublishable, read under the Workspace lock as Publish reads it. A revision is
 // not checked: the review is what names the one the Publish will. An object Publish would leave as
 // it is (live and active, no draft) is reviewed without the check, as Publish makes no move.
-func (l *Lifecycle[O, V, E, B]) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
-	var r Review
+func (l *Lifecycle[O, V, E, B]) Review(ctx context.Context, s *ent.Scoped, id int64) (ReviewedVersion[V], error) {
+	var result ReviewedVersion[V]
 	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
 		st, err := l.read(ctx, l.def.Store(ts), id)
@@ -168,10 +174,11 @@ func (l *Lifecycle[O, V, E, B]) Review(ctx context.Context, s *ent.Scoped, id in
 		if _, _, err := l.publishable(ctx, wl, st, false); err != nil {
 			return err
 		}
-		r, err = l.approval.review(ctx, ts, st)
+		result.Version = lo.CoalesceOrEmpty(st.Draft, st.Live)
+		result.Review, err = l.approval.review(ctx, ts, st)
 		return err
 	})
-	return r, err
+	return result, err
 }
 
 // Create stores a new, inactive object whose definition is its draft, version 1: nothing is live
@@ -290,6 +297,7 @@ func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int6
 // an archived one is unarchived before it is published (Archived). revision is the one of what the
 // editor shows (ADR 0119): an object that moved past it is RevisionChanged and nothing is published.
 func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, revision int64) (*O, error) {
+	var published *O
 	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
 		st, err := l.read(ctx, l.def.Store(ts), id)
@@ -297,15 +305,22 @@ func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, 
 			return err
 		}
 		version, writes, err := l.publishable(ctx, wl, st, st.Revision != revision)
-		if err != nil || !writes {
-			return err // refused, or live and active already
+		if err != nil {
+			return err
 		}
-		return l.publish(ctx, wl, st, version)
+		if writes {
+			if err := l.publish(ctx, wl, st, version); err != nil {
+				return err
+			}
+		}
+		// Return the version this Publish made live while the Workspace lock still holds.
+		published, err = l.get(ctx, ts, id)
+		return err
 	})
 	if err != nil {
 		return nil, err
 	}
-	return l.get(ctx, s, id)
+	return published, nil
 }
 
 // publishable is the check of a Publish of st, which its Review runs too (ADR 0203): the refusal the

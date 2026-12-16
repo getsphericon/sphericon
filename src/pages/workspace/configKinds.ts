@@ -11,14 +11,10 @@ const TWILIO_KINDS = ['twilioApiKey', 'twilioAuthToken'] as const
 export type TwilioKind = (typeof TWILIO_KINDS)[number]
 
 // An SES config: Amazon SES or an SES-compatible service.
-export function isSesKind(kind: string): kind is (typeof SES_KINDS)[number] {
-  return SES_KINDS.some((k) => k === kind)
-}
-
 export function isSes<T extends Kinded>(
   config: T,
 ): config is Extract<T, { kind: (typeof SES_KINDS)[number] }> {
-  return isSesKind(config.kind)
+  return SES_KINDS.some((kind) => kind === config.kind)
 }
 
 // A Twilio config: it sends with an API key or with the account's Auth Token.

@@ -76,6 +76,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("steps", value); }
         }
 #endif
+        /// <summary>Structural warnings of this exact definition. A warning alone never blocks Publish.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::Sphericon.Generated.Models.AutomationStructuralWarning>? StructuralWarnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationStructuralWarning>?>("structuralWarnings"); }
+            set { BackingStore?.Set("structuralWarnings", value); }
+        }
+#nullable restore
+#else
+        public List<global::Sphericon.Generated.Models.AutomationStructuralWarning> StructuralWarnings
+        {
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationStructuralWarning>>("structuralWarnings"); }
+            set { BackingStore?.Set("structuralWarnings", value); }
+        }
+#endif
         /// <summary>What enrolls a contact</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -122,6 +138,7 @@ namespace Sphericon.Generated.Models
                 { "goalEvent", n => { GoalEvent = n.GetObjectValue<global::Sphericon.Generated.Models.EventMatcher>(global::Sphericon.Generated.Models.EventMatcher.CreateFromDiscriminatorValue); } },
                 { "number", n => { Number = n.GetIntValue(); } },
                 { "steps", n => { Steps = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationPath>(global::Sphericon.Generated.Models.AutomationPath.CreateFromDiscriminatorValue); } },
+                { "structuralWarnings", n => { StructuralWarnings = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStructuralWarning>(global::Sphericon.Generated.Models.AutomationStructuralWarning.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "trigger", n => { Trigger = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationTrigger>(global::Sphericon.Generated.Models.AutomationTrigger.CreateFromDiscriminatorValue); } },
             };
         }
@@ -136,6 +153,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EventMatcher>("goalEvent", GoalEvent);
             writer.WriteIntValue("number", Number);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationPath>("steps", Steps);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationStructuralWarning>("structuralWarnings", StructuralWarnings);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationTrigger>("trigger", Trigger);
             writer.WriteAdditionalData(AdditionalData);
         }

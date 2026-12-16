@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Group, Modal, Paper, Stack } from '@mantine/core'
+import { Alert, Box, Button, Group, Modal, Paper, ScrollArea, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useRef, useState } from 'react'
@@ -21,6 +21,7 @@ import {
   siteAutomationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  AutomationStructuralWarning,
   EmailBlock,
   MessageStyle,
   SiteAutomationResource,
@@ -54,6 +55,7 @@ import {
   updateTrigger,
   updateWaitForEvent,
 } from './flowEdits.ts'
+import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { useNodeErrors } from './nodeErrors.ts'
 import { atDraftRows, refusalFields, refusalMessage, refusedNodes } from './refusedNodes.ts'
 import { useStepInfo } from './stepKinds.ts'
@@ -61,6 +63,7 @@ import { StepPanel } from './StepPanel.tsx'
 import type { ForkControls } from './StepPanel.tsx'
 import { PanelNode } from './stepValidator.ts'
 import type { PanelNodeValue } from './stepValidator.ts'
+import { StructuralWarnings, StructuralWarningsNotice } from './StructuralWarnings.tsx'
 import { automationSubmission, editedFlow, flowSnapshot, isUnsaved } from './submission.ts'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -100,6 +103,7 @@ export function AutomationBuilder({
   // The flow the canvas draws and the panel edits: the canvas's own state (a widget's shape, not
   // the API's), started from the read and put back to the Automation each Save or Revert answers.
   const [flow, setFlow] = useState(() => editedFlow(automation))
+  const [saved, setSaved] = useState(automation)
   const edit = (change: (current: Flow) => Flow) => setFlow(change)
   // The node whose panel is open.
   const [selected, setSelected] = useState<string | null>(null)
@@ -143,6 +147,7 @@ export function AutomationBuilder({
 
   // The canvas as the Automation a write answered holds it, its name with it.
   const reset = (answered: SiteAutomationResource) => {
+    setSaved(answered)
     setFlow(editedFlow(answered))
     form.reset({ name: answered.name })
     setTouched(new Set())
@@ -218,14 +223,14 @@ export function AutomationBuilder({
   }
 
   const name = useSelector(form.store, (state) => state.values.name)
-  const stored = useMemo(() => editedFlow(automation), [automation])
-  // Each flow is serialized when it changes: the stored one with the read, the canvas's with an
-  // edit, and a keystroke in the name serializes neither.
-  const storedSnapshot = useMemo(() => flowSnapshot(stored), [stored])
-  const flowShown = useMemo(() => flowSnapshot(flow), [flow])
+  const { storedName, storedSnapshot, flowShown, structuralWarnings } = useStoredDefinition(
+    automation,
+    saved,
+    flow,
+  )
   const unsaved = isUnsaved(
     { name, snapshot: flowShown },
-    { name: automation.name, snapshot: storedSnapshot },
+    { name: storedName, snapshot: storedSnapshot },
   )
   const writing = update.isPending || publish.isPending || revert.isPending
   // A picture still uploading has no address in its step's message yet: Save and Publish wait.
@@ -460,6 +465,7 @@ export function AutomationBuilder({
                 selected={selected}
                 editable={editable}
                 refusal={refused.get(selected) ?? null}
+                structuralWarnings={structuralWarnings}
                 lint={lint.find((entry) => entry.stepId === selected)?.warnings}
                 onTrigger={(patch) =>
                   edit((current) => updateTrigger(current, { ...current.trigger, ...patch }))
@@ -475,18 +481,84 @@ export function AutomationBuilder({
               />
             </PanelNode>
           )}
-          <Stack pos="absolute" bottom={16} left={16} maw={420} gap="xs">
-            {kept && (
-              <Alert color="yellow" title={t(($) => $.automations.keptReadOnlyTitle)}>
-                {t(($) => $.automations.keptReadOnly)}
-              </Alert>
-            )}
-            {/* Publish is refused until the Workspace has a postal address (ADR 0156) while the
-              flow holds an email step, saved or not. */}
-            {sendsEmail && <PostalAddressNotice workspaceId={workspaceId} />}
-          </Stack>
+          <EditorNotices
+            workspaceId={workspaceId}
+            flow={flow}
+            kept={kept}
+            sendsEmail={sendsEmail}
+            selected={selected}
+            onSelect={setSelected}
+            structuralWarnings={structuralWarnings}
+          />
         </Box>
       </Stack>
     </Modal>
+  )
+}
+
+function useStoredDefinition(
+  automation: SiteAutomationResource,
+  saved: SiteAutomationResource,
+  flow: Flow,
+) {
+  const stored = saved.revision >= automation.revision ? saved : automation
+  // Compare definitions separately from the name so warnings only follow the saved definition.
+  const storedSnapshot = useMemo(() => flowSnapshot(editedFlow(stored)), [stored])
+  const flowShown = useMemo(() => flowSnapshot(flow), [flow])
+  const structuralWarnings =
+    flowShown === storedSnapshot ? ((stored.draft ?? stored.live)?.structuralWarnings ?? []) : []
+  return { storedName: stored.name, storedSnapshot, flowShown, structuralWarnings }
+}
+
+function EditorNotices({
+  workspaceId,
+  flow,
+  kept,
+  sendsEmail,
+  selected,
+  onSelect,
+  structuralWarnings,
+}: {
+  workspaceId: string
+  flow: Flow
+  kept: boolean
+  sendsEmail: boolean
+  selected: string | null
+  onSelect: (id: string) => void
+  structuralWarnings: AutomationStructuralWarning[]
+}) {
+  const { t } = useTranslation()
+  return (
+    <ScrollArea.Autosize
+      pos="absolute"
+      bottom={16}
+      left={16}
+      maw={420}
+      mah="50%"
+      viewportProps={{ tabIndex: 0 }}
+    >
+      <Stack gap="xs">
+        <StructuralWarningsNotice
+          warnings={structuralWarnings.filter(({ stepId }) => stepId === undefined)}
+          settingsOpen={selected === TRIGGER_NODE_ID}
+          onOpenSettings={() => onSelect(TRIGGER_NODE_ID)}
+        />
+        <StructuralWarnings
+          warnings={structuralWarnings.filter(
+            ({ stepId }) => stepId !== undefined && stepId !== selected,
+          )}
+          steps={allSteps(flow.path)}
+          onOpenStep={onSelect}
+        />
+        {kept && (
+          <Alert color="yellow" title={t(($) => $.automations.keptReadOnlyTitle)}>
+            {t(($) => $.automations.keptReadOnly)}
+          </Alert>
+        )}
+        {/* Publish is refused until the Workspace has a postal address (ADR 0156) while the
+            flow holds an email step, saved or not. */}
+        {sendsEmail && <PostalAddressNotice workspaceId={workspaceId} />}
+      </Stack>
+    </ScrollArea.Autosize>
   )
 }

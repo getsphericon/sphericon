@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import type { AutomationStep } from '../../generated/site/types.gen.ts'
+import type { AutomationChannelFigures, AutomationStep } from '../../generated/site/types.gen.ts'
 
 // A step by its kind, with the subject of an email or the Tag of a tag step.
 export function stepLabel(t: TFunction, step: AutomationStep): string {
@@ -46,9 +46,9 @@ function stepDetail(step: AutomationStep): string {
     case 'telegram':
     case 'wait':
     case 'wait_until':
-    default:
-      return ''
+      break
   }
+  return ''
 }
 
 // A Step of the report named by its id (ADR 0122): its place and label in the live version, or that
@@ -56,9 +56,11 @@ function stepDetail(step: AutomationStep): string {
 export function reportedStepLabel(
   t: TFunction,
   liveSteps: AutomationStep[],
-  stepId: string,
+  { stepId, channel }: { stepId: string; channel?: AutomationChannelFigures['channel'] },
 ): string {
-  const place = liveSteps.findIndex((step) => step.id === stepId)
+  const place = liveSteps.findIndex(
+    (step) => step.id === stepId && (channel === undefined || step.type === channel),
+  )
   const step = liveSteps[place]
   return step === undefined
     ? t(($) => $.automations.stepFigures.notLive)

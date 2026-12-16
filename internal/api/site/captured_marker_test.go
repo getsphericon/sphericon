@@ -76,7 +76,7 @@ func TestTheAutomationReportCountsTheMessagesCapturedInATestInbox(t *testing.T) 
 	})
 	require.NoError(t, err)
 
-	report := out
-	assert.Equal(t, int32(1), report.Captured)
-	assert.Equal(t, int32(1), report.Delivered)
+	email := channelReportFigures(t, out, siteapi.AutomationEmailFiguresAutomationChannelFiguresSum).AutomationEmailFigures
+	assert.Equal(t, int32(1), email.Captured)
+	assert.Zero(t, email.Delivered)
 }

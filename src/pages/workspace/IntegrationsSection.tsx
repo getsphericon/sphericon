@@ -46,6 +46,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   IntegrationChannel,
+  IntegrationConfig,
   IntegrationProvider,
   SiteIntegrationResource,
   SiteWorkspaceResource,
@@ -58,7 +59,6 @@ import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/
 import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
-import { isTwilio } from './configKinds.ts'
 import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { InboundModal } from './InboundModal.tsx'
 import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
@@ -104,11 +104,27 @@ function channelOf(tile: Tile | null): IntegrationChannel {
   return tile === null ? 'email' : CHANNEL_OF[providerOf(tile)]
 }
 
-// The place of each Channel in the list's groups: keyed by every Channel, as TILE_RANK is.
-const CHANNEL_RANK: Record<IntegrationChannel, number> = { email: 0, telegram: 1, sms: 2 }
+// The order of the list's Channel groups and whether a lone group has a heading.
+const CHANNEL_GROUPS: Record<IntegrationChannel, { rank: number; titleWhenAlone: boolean }> = {
+  email: { rank: 0, titleWhenAlone: false },
+  telegram: { rank: 1, titleWhenAlone: true },
+  sms: { rank: 2, titleWhenAlone: true },
+}
 
 // The Channels of the contract in the order the list groups them.
-const CHANNELS = zIntegrationChannel.options.toSorted((a, b) => CHANNEL_RANK[a] - CHANNEL_RANK[b])
+const CHANNELS = zIntegrationChannel.options.toSorted(
+  (a, b) => CHANNEL_GROUPS[a].rank - CHANNEL_GROUPS[b].rank,
+)
+
+const HAS_CREDENTIALS: Record<IntegrationConfig['kind'], boolean> = {
+  smtp: true,
+  ses: true,
+  sesCompatible: true,
+  inbox: false,
+  telegram: true,
+  twilioApiKey: true,
+  twilioAuthToken: true,
+}
 
 // The Workspace's providers, read by the list and by the create form. A deleted one is not listed.
 const integrationsOptions = (workspaceId: string) =>
@@ -141,7 +157,7 @@ function IntegrationsList({
   const selected = records.find((record) => record.id === issuesId)
   // A row opens the form of its credentials, which a manager reaches and an inbox has none of.
   const credentials = (record: SiteIntegrationResource) =>
-    canManage && record.config.kind !== 'inbox'
+    canManage && HAS_CREDENTIALS[record.config.kind]
       ? linkOptions({ to: credentialsRoute.to, params: { workspaceId, integrationId: record.id } })
       : null
   const historyOffered = useAuditLogOffered(workspaceId, records.length > 0)
@@ -162,7 +178,7 @@ function IntegrationsList({
     <>
       {groups.map(({ channel, rows }) => (
         <Stack key={channel} gap="xs" mb="md">
-          {!channelFilter && (groups.length > 1 || channel !== 'email') ? (
+          {!channelFilter && (groups.length > 1 || CHANNEL_GROUPS[channel].titleWhenAlone) ? (
             <Title order={5}>{channelLabels[channel]}</Title>
           ) : null}
           <DataTable
@@ -187,10 +203,19 @@ function IntegrationsList({
                 id: 'provider',
                 header: t(($) => $.settings.integrations.providerLabel),
                 accessorFn: (record) => {
-                  if (record.config.kind === 'telegram') {
-                    return `@${record.config.username}`
+                  switch (record.config.kind) {
+                    case 'telegram':
+                      return `@${record.config.username}`
+                    case 'twilioApiKey':
+                    case 'twilioAuthToken':
+                      return record.config.from
+                    case 'smtp':
+                    case 'ses':
+                    case 'sesCompatible':
+                    case 'inbox':
+                      break
                   }
-                  return isTwilio(record.config) ? record.config.from : record.provider
+                  return record.provider
                 },
               },
               {
@@ -230,7 +255,7 @@ function IntegrationsList({
                       ) : null}
                       {canManage ? (
                         <>
-                          {record.config.kind === 'inbox' ? null : (
+                          {HAS_CREDENTIALS[record.config.kind] ? (
                             <MenuItemLink
                               leftSection={<IconKey size={16} />}
                               to={credentialsRoute.to}
@@ -238,7 +263,7 @@ function IntegrationsList({
                             >
                               {t(($) => $.settings.integrations.credentials.open)}
                             </MenuItemLink>
-                          )}
+                          ) : null}
                           <Menu.Item
                             leftSection={<IconAdjustments size={16} />}
                             onClick={() => onEditLimits(record)}

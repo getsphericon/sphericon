@@ -23,6 +23,15 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
+        # Delivery and engagement on the Step's Channel across its sending versions
+        def figures
+          @backing_store.get("figures")
+        end
+
+        def figures=(value)
+          @backing_store.set("figures", value)
+        end
+
         # The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,over every version that had the Step (ADR 0191): every Automation credit names its Step, so theSteps' amounts and tracked messages add up to the automation's `revenuePerRecipient`
         def revenue_per_recipient
           @backing_store.get("revenuePerRecipient")
@@ -115,6 +124,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "figures" => ->(n) { @backing_store.set("figures", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationChannelFigures.create_from_discriminator_value(pn) })) },
             "revenuePerRecipient" => ->(n) { @backing_store.set("revenuePerRecipient", n.get_object_value(->(pn) { Sphericon::Generated::Models::RevenuePerRecipient.create_from_discriminator_value(pn) })) },
             "sent" => ->(n) { @backing_store.set("sent", n.get_number_value) },
             "singleZone" => ->(n) { @backing_store.set("singleZone", n.get_number_value) },
@@ -132,6 +142,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_object_value("figures", @backing_store.get("figures"))
           writer.write_object_value("revenuePerRecipient", @backing_store.get("revenuePerRecipient"))
           writer.write_number_value("sent", @backing_store.get("sent"))
           writer.write_number_value("singleZone", @backing_store.get("singleZone"))

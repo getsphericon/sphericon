@@ -2689,6 +2689,119 @@ func (s *AutomationActivityState) UnmarshalText(data []byte) error {
 	}
 }
 
+// One Channel's delivery and engagement figures.
+// Ref: #/components/schemas/AutomationChannelFigures
+type AutomationChannelFigures struct {
+	OneOf AutomationChannelFiguresSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AutomationChannelFigures) GetOneOf() AutomationChannelFiguresSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AutomationChannelFigures) SetOneOf(val AutomationChannelFiguresSum) {
+	s.OneOf = val
+}
+
+// AutomationChannelFiguresSum represents sum type.
+type AutomationChannelFiguresSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                      AutomationChannelFiguresSumType
+	AutomationEmailFigures    AutomationEmailFigures
+	AutomationSmsFigures      AutomationSmsFigures
+	AutomationTelegramFigures AutomationTelegramFigures
+}
+
+// AutomationChannelFiguresSumType is oneOf type of AutomationChannelFiguresSum.
+type AutomationChannelFiguresSumType string
+
+// Possible values for AutomationChannelFiguresSumType.
+const (
+	AutomationEmailFiguresAutomationChannelFiguresSum    AutomationChannelFiguresSumType = "email"
+	AutomationSmsFiguresAutomationChannelFiguresSum      AutomationChannelFiguresSumType = "sms"
+	AutomationTelegramFiguresAutomationChannelFiguresSum AutomationChannelFiguresSumType = "telegram"
+)
+
+// IsAutomationEmailFigures reports whether AutomationChannelFiguresSum is AutomationEmailFigures.
+func (s AutomationChannelFiguresSum) IsAutomationEmailFigures() bool {
+	return s.Type == AutomationEmailFiguresAutomationChannelFiguresSum
+}
+
+// IsAutomationSmsFigures reports whether AutomationChannelFiguresSum is AutomationSmsFigures.
+func (s AutomationChannelFiguresSum) IsAutomationSmsFigures() bool {
+	return s.Type == AutomationSmsFiguresAutomationChannelFiguresSum
+}
+
+// IsAutomationTelegramFigures reports whether AutomationChannelFiguresSum is AutomationTelegramFigures.
+func (s AutomationChannelFiguresSum) IsAutomationTelegramFigures() bool {
+	return s.Type == AutomationTelegramFiguresAutomationChannelFiguresSum
+}
+
+// SetAutomationEmailFigures sets AutomationChannelFiguresSum to AutomationEmailFigures.
+func (s *AutomationChannelFiguresSum) SetAutomationEmailFigures(v AutomationEmailFigures) {
+	s.Type = AutomationEmailFiguresAutomationChannelFiguresSum
+	s.AutomationEmailFigures = v
+}
+
+// GetAutomationEmailFigures returns AutomationEmailFigures and true boolean if AutomationChannelFiguresSum is AutomationEmailFigures.
+func (s AutomationChannelFiguresSum) GetAutomationEmailFigures() (v AutomationEmailFigures, ok bool) {
+	if !s.IsAutomationEmailFigures() {
+		return v, false
+	}
+	return s.AutomationEmailFigures, true
+}
+
+// NewAutomationEmailFiguresAutomationChannelFiguresSum returns new AutomationChannelFiguresSum from AutomationEmailFigures.
+func NewAutomationEmailFiguresAutomationChannelFiguresSum(v AutomationEmailFigures) AutomationChannelFiguresSum {
+	var s AutomationChannelFiguresSum
+	s.SetAutomationEmailFigures(v)
+	return s
+}
+
+// SetAutomationSmsFigures sets AutomationChannelFiguresSum to AutomationSmsFigures.
+func (s *AutomationChannelFiguresSum) SetAutomationSmsFigures(v AutomationSmsFigures) {
+	s.Type = AutomationSmsFiguresAutomationChannelFiguresSum
+	s.AutomationSmsFigures = v
+}
+
+// GetAutomationSmsFigures returns AutomationSmsFigures and true boolean if AutomationChannelFiguresSum is AutomationSmsFigures.
+func (s AutomationChannelFiguresSum) GetAutomationSmsFigures() (v AutomationSmsFigures, ok bool) {
+	if !s.IsAutomationSmsFigures() {
+		return v, false
+	}
+	return s.AutomationSmsFigures, true
+}
+
+// NewAutomationSmsFiguresAutomationChannelFiguresSum returns new AutomationChannelFiguresSum from AutomationSmsFigures.
+func NewAutomationSmsFiguresAutomationChannelFiguresSum(v AutomationSmsFigures) AutomationChannelFiguresSum {
+	var s AutomationChannelFiguresSum
+	s.SetAutomationSmsFigures(v)
+	return s
+}
+
+// SetAutomationTelegramFigures sets AutomationChannelFiguresSum to AutomationTelegramFigures.
+func (s *AutomationChannelFiguresSum) SetAutomationTelegramFigures(v AutomationTelegramFigures) {
+	s.Type = AutomationTelegramFiguresAutomationChannelFiguresSum
+	s.AutomationTelegramFigures = v
+}
+
+// GetAutomationTelegramFigures returns AutomationTelegramFigures and true boolean if AutomationChannelFiguresSum is AutomationTelegramFigures.
+func (s AutomationChannelFiguresSum) GetAutomationTelegramFigures() (v AutomationTelegramFigures, ok bool) {
+	if !s.IsAutomationTelegramFigures() {
+		return v, false
+	}
+	return s.AutomationTelegramFigures, true
+}
+
+// NewAutomationTelegramFiguresAutomationChannelFiguresSum returns new AutomationChannelFiguresSum from AutomationTelegramFigures.
+func NewAutomationTelegramFiguresAutomationChannelFiguresSum(v AutomationTelegramFigures) AutomationChannelFiguresSum {
+	var s AutomationChannelFiguresSum
+	s.SetAutomationTelegramFigures(v)
+	return s
+}
+
 // What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was
 // last published, and the hosts it reaches. It warns and never blocks.
 // Ref: #/components/schemas/AutomationDraftReview
@@ -2704,6 +2817,9 @@ type AutomationDraftReview struct {
 	// by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never
 	// its URL.
 	Hosts []ReviewHost `json:"hosts"`
+	// Structural warnings of the definition this review would publish. A warning alone never blocks
+	// Publish.
+	StructuralWarnings []AutomationStructuralWarning `json:"structuralWarnings"`
 }
 
 // GetRevision returns the value of Revision.
@@ -2721,6 +2837,11 @@ func (s *AutomationDraftReview) GetHosts() []ReviewHost {
 	return s.Hosts
 }
 
+// GetStructuralWarnings returns the value of StructuralWarnings.
+func (s *AutomationDraftReview) GetStructuralWarnings() []AutomationStructuralWarning {
+	return s.StructuralWarnings
+}
+
 // SetRevision sets the value of Revision.
 func (s *AutomationDraftReview) SetRevision(val Revision) {
 	s.Revision = val
@@ -2734,6 +2855,157 @@ func (s *AutomationDraftReview) SetAuthors(val []Author) {
 // SetHosts sets the value of Hosts.
 func (s *AutomationDraftReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
+}
+
+// SetStructuralWarnings sets the value of StructuralWarnings.
+func (s *AutomationDraftReview) SetStructuralWarnings(val []AutomationStructuralWarning) {
+	s.StructuralWarnings = val
+}
+
+// Email delivery and engagement for this Automation.
+// Ref: #/components/schemas/AutomationEmailFigures
+type AutomationEmailFigures struct {
+	// Human click Events on this Channel, including repeated clicks.
+	Clicks int32 `json:"clicks"`
+	// Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+	Unsubscribed int32                         `json:"unsubscribed"`
+	Channel      AutomationEmailFiguresChannel `json:"channel"`
+	// Human open Events, including repeats.
+	Opens OpenCount `json:"opens"`
+	// Machine open Events, including repeats.
+	MachineOpens OpenCount `json:"machineOpens"`
+	// Outbound messages with a provider delivery stamp, excluding Test inbox captures.
+	Delivered int32 `json:"delivered"`
+	// Outbound messages with a bounce stamp.
+	Bounced int32 `json:"bounced"`
+	// Outbound messages with a complaint stamp.
+	Complained int32 `json:"complained"`
+	// Outbound messages captured by a Test inbox.
+	Captured int32 `json:"captured"`
+}
+
+// GetClicks returns the value of Clicks.
+func (s *AutomationEmailFigures) GetClicks() int32 {
+	return s.Clicks
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AutomationEmailFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationEmailFigures) GetChannel() AutomationEmailFiguresChannel {
+	return s.Channel
+}
+
+// GetOpens returns the value of Opens.
+func (s *AutomationEmailFigures) GetOpens() OpenCount {
+	return s.Opens
+}
+
+// GetMachineOpens returns the value of MachineOpens.
+func (s *AutomationEmailFigures) GetMachineOpens() OpenCount {
+	return s.MachineOpens
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *AutomationEmailFigures) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetBounced returns the value of Bounced.
+func (s *AutomationEmailFigures) GetBounced() int32 {
+	return s.Bounced
+}
+
+// GetComplained returns the value of Complained.
+func (s *AutomationEmailFigures) GetComplained() int32 {
+	return s.Complained
+}
+
+// GetCaptured returns the value of Captured.
+func (s *AutomationEmailFigures) GetCaptured() int32 {
+	return s.Captured
+}
+
+// SetClicks sets the value of Clicks.
+func (s *AutomationEmailFigures) SetClicks(val int32) {
+	s.Clicks = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AutomationEmailFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationEmailFigures) SetChannel(val AutomationEmailFiguresChannel) {
+	s.Channel = val
+}
+
+// SetOpens sets the value of Opens.
+func (s *AutomationEmailFigures) SetOpens(val OpenCount) {
+	s.Opens = val
+}
+
+// SetMachineOpens sets the value of MachineOpens.
+func (s *AutomationEmailFigures) SetMachineOpens(val OpenCount) {
+	s.MachineOpens = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *AutomationEmailFigures) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetBounced sets the value of Bounced.
+func (s *AutomationEmailFigures) SetBounced(val int32) {
+	s.Bounced = val
+}
+
+// SetComplained sets the value of Complained.
+func (s *AutomationEmailFigures) SetComplained(val int32) {
+	s.Complained = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *AutomationEmailFigures) SetCaptured(val int32) {
+	s.Captured = val
+}
+
+type AutomationEmailFiguresChannel string
+
+const (
+	AutomationEmailFiguresChannelEmail AutomationEmailFiguresChannel = "email"
+)
+
+// AllValues returns all AutomationEmailFiguresChannel values.
+func (AutomationEmailFiguresChannel) AllValues() []AutomationEmailFiguresChannel {
+	return []AutomationEmailFiguresChannel{
+		AutomationEmailFiguresChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationEmailFiguresChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationEmailFiguresChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationEmailFiguresChannel) UnmarshalText(data []byte) error {
+	switch AutomationEmailFiguresChannel(data) {
+	case AutomationEmailFiguresChannelEmail:
+		*s = AutomationEmailFiguresChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // What one Enroll step did in the current period, over every version that had it.
@@ -3367,24 +3639,9 @@ func (s *AutomationPeriodResults) SetRevenuePerRecipient(val RevenuePerRecipient
 // An automation's engagement figures over its whole history and its results over a period.
 // Ref: #/components/schemas/AutomationReport
 type AutomationReport struct {
-	// Human opens recorded on the automation's emails, every open counted.
-	Opens OpenCount `json:"opens"`
-	// Machine opens recorded on the automation's emails, every open counted.
-	MachineOpens OpenCount `json:"machineOpens"`
-	// Clicks recorded on the automation's emails, every click counted.
-	Clicks int32 `json:"clicks"`
-	// Messages the provider reported delivered, read from the delivery result stamped on each message.
-	Delivered int32 `json:"delivered"`
-	// Messages the provider reported bounced, read from the delivery result stamped on each message.
-	Bounced int32 `json:"bounced"`
-	// Messages a recipient complained about, read from the delivery result stamped on each message.
-	Complained int32 `json:"complained"`
-	// Messages that went through a Test inbox: captured, not delivered; they count as delivered too.
-	Captured int32 `json:"captured"`
-	// The unsubscribes recorded through the automation on each Channel, over its whole history: its
-	// `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's Events,
-	// so their unsubscribes no longer count here.
-	Unsubscribed AutomationUnsubscribed `json:"unsubscribed"`
+	// Delivery and engagement over the Automation's whole send history, one block per Channel that sent,
+	// even if a later version removed it.
+	Channels []AutomationChannelFigures `json:"channels"`
 	// Orders credited to the automation and their net revenue, over its whole history (ADR 0064).
 	Revenue MessageRevenue `json:"revenue"`
 	// The automation's attributed revenue over its tracked messages on every channel, over its whole
@@ -3433,44 +3690,9 @@ type AutomationReport struct {
 	Splits []AutomationSplitFigures `json:"splits"`
 }
 
-// GetOpens returns the value of Opens.
-func (s *AutomationReport) GetOpens() OpenCount {
-	return s.Opens
-}
-
-// GetMachineOpens returns the value of MachineOpens.
-func (s *AutomationReport) GetMachineOpens() OpenCount {
-	return s.MachineOpens
-}
-
-// GetClicks returns the value of Clicks.
-func (s *AutomationReport) GetClicks() int32 {
-	return s.Clicks
-}
-
-// GetDelivered returns the value of Delivered.
-func (s *AutomationReport) GetDelivered() int32 {
-	return s.Delivered
-}
-
-// GetBounced returns the value of Bounced.
-func (s *AutomationReport) GetBounced() int32 {
-	return s.Bounced
-}
-
-// GetComplained returns the value of Complained.
-func (s *AutomationReport) GetComplained() int32 {
-	return s.Complained
-}
-
-// GetCaptured returns the value of Captured.
-func (s *AutomationReport) GetCaptured() int32 {
-	return s.Captured
-}
-
-// GetUnsubscribed returns the value of Unsubscribed.
-func (s *AutomationReport) GetUnsubscribed() AutomationUnsubscribed {
-	return s.Unsubscribed
+// GetChannels returns the value of Channels.
+func (s *AutomationReport) GetChannels() []AutomationChannelFigures {
+	return s.Channels
 }
 
 // GetRevenue returns the value of Revenue.
@@ -3533,44 +3755,9 @@ func (s *AutomationReport) GetSplits() []AutomationSplitFigures {
 	return s.Splits
 }
 
-// SetOpens sets the value of Opens.
-func (s *AutomationReport) SetOpens(val OpenCount) {
-	s.Opens = val
-}
-
-// SetMachineOpens sets the value of MachineOpens.
-func (s *AutomationReport) SetMachineOpens(val OpenCount) {
-	s.MachineOpens = val
-}
-
-// SetClicks sets the value of Clicks.
-func (s *AutomationReport) SetClicks(val int32) {
-	s.Clicks = val
-}
-
-// SetDelivered sets the value of Delivered.
-func (s *AutomationReport) SetDelivered(val int32) {
-	s.Delivered = val
-}
-
-// SetBounced sets the value of Bounced.
-func (s *AutomationReport) SetBounced(val int32) {
-	s.Bounced = val
-}
-
-// SetComplained sets the value of Complained.
-func (s *AutomationReport) SetComplained(val int32) {
-	s.Complained = val
-}
-
-// SetCaptured sets the value of Captured.
-func (s *AutomationReport) SetCaptured(val int32) {
-	s.Captured = val
-}
-
-// SetUnsubscribed sets the value of Unsubscribed.
-func (s *AutomationReport) SetUnsubscribed(val AutomationUnsubscribed) {
-	s.Unsubscribed = val
+// SetChannels sets the value of Channels.
+func (s *AutomationReport) SetChannels(val []AutomationChannelFigures) {
+	s.Channels = val
 }
 
 // SetRevenue sets the value of Revenue.
@@ -4022,6 +4209,104 @@ func (s *AutomationSkippedCounts) SetSendLocked(val int32) {
 	s.SendLocked = val
 }
 
+// SMS delivery and engagement for this Automation.
+// Ref: #/components/schemas/AutomationSmsFigures
+type AutomationSmsFigures struct {
+	// Human click Events on this Channel, including repeated clicks.
+	Clicks int32 `json:"clicks"`
+	// Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+	Unsubscribed int32                       `json:"unsubscribed"`
+	Channel      AutomationSmsFiguresChannel `json:"channel"`
+	// Outbound messages with a provider delivery stamp.
+	Delivered int32 `json:"delivered"`
+	// Outbound messages with an undelivered stamp.
+	Undelivered int32 `json:"undelivered"`
+}
+
+// GetClicks returns the value of Clicks.
+func (s *AutomationSmsFigures) GetClicks() int32 {
+	return s.Clicks
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AutomationSmsFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationSmsFigures) GetChannel() AutomationSmsFiguresChannel {
+	return s.Channel
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *AutomationSmsFigures) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *AutomationSmsFigures) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
+// SetClicks sets the value of Clicks.
+func (s *AutomationSmsFigures) SetClicks(val int32) {
+	s.Clicks = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AutomationSmsFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationSmsFigures) SetChannel(val AutomationSmsFiguresChannel) {
+	s.Channel = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *AutomationSmsFigures) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *AutomationSmsFigures) SetUndelivered(val int32) {
+	s.Undelivered = val
+}
+
+type AutomationSmsFiguresChannel string
+
+const (
+	AutomationSmsFiguresChannelSMS AutomationSmsFiguresChannel = "sms"
+)
+
+// AllValues returns all AutomationSmsFiguresChannel values.
+func (AutomationSmsFiguresChannel) AllValues() []AutomationSmsFiguresChannel {
+	return []AutomationSmsFiguresChannel{
+		AutomationSmsFiguresChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationSmsFiguresChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationSmsFiguresChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationSmsFiguresChannel) UnmarshalText(data []byte) error {
+	switch AutomationSmsFiguresChannel(data) {
+	case AutomationSmsFiguresChannelSMS:
+		*s = AutomationSmsFiguresChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Split of one version, its paths compared with the first (ADR 0192). The figures are those of that
 // version's enrollments alone.
 // Ref: #/components/schemas/AutomationSplitFigures
@@ -4175,6 +4460,8 @@ func (s *AutomationStep) SetOneOf(val AutomationStepSum) {
 type AutomationStepFigures struct {
 	// The Step's id, the same in every version.
 	StepId StepId `json:"stepId"`
+	// Delivery and engagement on the Step's Channel across its sending versions.
+	Figures AutomationChannelFigures `json:"figures"`
 	// Messages the provider accepted.
 	Sent int32 `json:"sent"`
 	// Messages handed to the provider whose answer never came (ADR 0245): never sent again, and the
@@ -4201,6 +4488,11 @@ type AutomationStepFigures struct {
 // GetStepId returns the value of StepId.
 func (s *AutomationStepFigures) GetStepId() StepId {
 	return s.StepId
+}
+
+// GetFigures returns the value of Figures.
+func (s *AutomationStepFigures) GetFigures() AutomationChannelFigures {
+	return s.Figures
 }
 
 // GetSent returns the value of Sent.
@@ -4241,6 +4533,11 @@ func (s *AutomationStepFigures) GetRevenuePerRecipient() RevenuePerRecipient {
 // SetStepId sets the value of StepId.
 func (s *AutomationStepFigures) SetStepId(val StepId) {
 	s.StepId = val
+}
+
+// SetFigures sets the value of Figures.
+func (s *AutomationStepFigures) SetFigures(val AutomationChannelFigures) {
+	s.Figures = val
 }
 
 // SetSent sets the value of Sent.
@@ -5161,6 +5458,171 @@ func (s *AutomationStepWarnings) SetWarnings(val []LintFinding) {
 	s.Warnings = val
 }
 
+// Advice computed from this version's definition. A warning alone never blocks Publish.
+// Ref: #/components/schemas/AutomationStructuralWarning
+type AutomationStructuralWarning struct {
+	// The structure that was found.
+	Code AutomationStructuralWarningCode `json:"code"`
+	// The setting to review, when the warning refers to a setting.
+	Setting OptAutomationWarningSetting `json:"setting"`
+	// The Step to review, when the warning refers to a Step.
+	StepId OptStepId `json:"stepId"`
+}
+
+// GetCode returns the value of Code.
+func (s *AutomationStructuralWarning) GetCode() AutomationStructuralWarningCode {
+	return s.Code
+}
+
+// GetSetting returns the value of Setting.
+func (s *AutomationStructuralWarning) GetSetting() OptAutomationWarningSetting {
+	return s.Setting
+}
+
+// GetStepId returns the value of StepId.
+func (s *AutomationStructuralWarning) GetStepId() OptStepId {
+	return s.StepId
+}
+
+// SetCode sets the value of Code.
+func (s *AutomationStructuralWarning) SetCode(val AutomationStructuralWarningCode) {
+	s.Code = val
+}
+
+// SetSetting sets the value of Setting.
+func (s *AutomationStructuralWarning) SetSetting(val OptAutomationWarningSetting) {
+	s.Setting = val
+}
+
+// SetStepId sets the value of StepId.
+func (s *AutomationStructuralWarning) SetStepId(val OptStepId) {
+	s.StepId = val
+}
+
+// The structure that an Automation author may want to review before publishing (ADR 0285).
+// Ref: #/components/schemas/AutomationStructuralWarningCode
+type AutomationStructuralWarningCode string
+
+const (
+	AutomationStructuralWarningCodePurchaseEndingMissing AutomationStructuralWarningCode = "purchase_ending_missing"
+	AutomationStructuralWarningCodeSendBeforeWait        AutomationStructuralWarningCode = "send_before_wait"
+	AutomationStructuralWarningCodeRepeatOrderSkipped    AutomationStructuralWarningCode = "repeat_order_skipped"
+)
+
+// AllValues returns all AutomationStructuralWarningCode values.
+func (AutomationStructuralWarningCode) AllValues() []AutomationStructuralWarningCode {
+	return []AutomationStructuralWarningCode{
+		AutomationStructuralWarningCodePurchaseEndingMissing,
+		AutomationStructuralWarningCodeSendBeforeWait,
+		AutomationStructuralWarningCodeRepeatOrderSkipped,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationStructuralWarningCode) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationStructuralWarningCodePurchaseEndingMissing:
+		return []byte(s), nil
+	case AutomationStructuralWarningCodeSendBeforeWait:
+		return []byte(s), nil
+	case AutomationStructuralWarningCodeRepeatOrderSkipped:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationStructuralWarningCode) UnmarshalText(data []byte) error {
+	switch AutomationStructuralWarningCode(data) {
+	case AutomationStructuralWarningCodePurchaseEndingMissing:
+		*s = AutomationStructuralWarningCodePurchaseEndingMissing
+		return nil
+	case AutomationStructuralWarningCodeSendBeforeWait:
+		*s = AutomationStructuralWarningCodeSendBeforeWait
+		return nil
+	case AutomationStructuralWarningCodeRepeatOrderSkipped:
+		*s = AutomationStructuralWarningCodeRepeatOrderSkipped
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Telegram engagement for this Automation.
+// Ref: #/components/schemas/AutomationTelegramFigures
+type AutomationTelegramFigures struct {
+	// Human click Events on this Channel, including repeated clicks.
+	Clicks int32 `json:"clicks"`
+	// Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+	Unsubscribed int32                            `json:"unsubscribed"`
+	Channel      AutomationTelegramFiguresChannel `json:"channel"`
+}
+
+// GetClicks returns the value of Clicks.
+func (s *AutomationTelegramFigures) GetClicks() int32 {
+	return s.Clicks
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AutomationTelegramFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationTelegramFigures) GetChannel() AutomationTelegramFiguresChannel {
+	return s.Channel
+}
+
+// SetClicks sets the value of Clicks.
+func (s *AutomationTelegramFigures) SetClicks(val int32) {
+	s.Clicks = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AutomationTelegramFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationTelegramFigures) SetChannel(val AutomationTelegramFiguresChannel) {
+	s.Channel = val
+}
+
+type AutomationTelegramFiguresChannel string
+
+const (
+	AutomationTelegramFiguresChannelTelegram AutomationTelegramFiguresChannel = "telegram"
+)
+
+// AllValues returns all AutomationTelegramFiguresChannel values.
+func (AutomationTelegramFiguresChannel) AllValues() []AutomationTelegramFiguresChannel {
+	return []AutomationTelegramFiguresChannel{
+		AutomationTelegramFiguresChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationTelegramFiguresChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationTelegramFiguresChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationTelegramFiguresChannel) UnmarshalText(data []byte) error {
+	switch AutomationTelegramFiguresChannel(data) {
+	case AutomationTelegramFiguresChannelTelegram:
+		*s = AutomationTelegramFiguresChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What enrolls a Contact in an automation, by `kind`: an Event matcher or a date.
 // Ref: #/components/schemas/AutomationTrigger
 type AutomationTrigger struct {
@@ -5329,47 +5791,6 @@ func NewDateTriggerAutomationTriggerSum(v DateTrigger) AutomationTriggerSum {
 	return s
 }
 
-// An automation's unsubscribes on each Channel it sends on.
-// Ref: #/components/schemas/AutomationUnsubscribed
-type AutomationUnsubscribed struct {
-	// `email.unsubscribed` Events that name the automation.
-	Email int32 `json:"email"`
-	// `sms.unsubscribed` Events that name the automation.
-	SMS int32 `json:"sms"`
-	// `telegram.unsubscribed` Events that name the automation.
-	Telegram int32 `json:"telegram"`
-}
-
-// GetEmail returns the value of Email.
-func (s *AutomationUnsubscribed) GetEmail() int32 {
-	return s.Email
-}
-
-// GetSMS returns the value of SMS.
-func (s *AutomationUnsubscribed) GetSMS() int32 {
-	return s.SMS
-}
-
-// GetTelegram returns the value of Telegram.
-func (s *AutomationUnsubscribed) GetTelegram() int32 {
-	return s.Telegram
-}
-
-// SetEmail sets the value of Email.
-func (s *AutomationUnsubscribed) SetEmail(val int32) {
-	s.Email = val
-}
-
-// SetSMS sets the value of SMS.
-func (s *AutomationUnsubscribed) SetSMS(val int32) {
-	s.SMS = val
-}
-
-// SetTelegram sets the value of Telegram.
-func (s *AutomationUnsubscribed) SetTelegram(val int32) {
-	s.Telegram = val
-}
-
 // One version of an automation's definition: what publishing makes it do (ADR 0065).
 // Ref: #/components/schemas/AutomationVersion
 type AutomationVersion struct {
@@ -5385,6 +5806,8 @@ type AutomationVersion struct {
 	GoalEvent NilEventMatcher `json:"goalEvent"`
 	// The version's Steps: its root path.
 	Steps AutomationPath `json:"steps"`
+	// Structural warnings of this exact definition. A warning alone never blocks Publish.
+	StructuralWarnings []AutomationStructuralWarning `json:"structuralWarnings"`
 }
 
 // GetNumber returns the value of Number.
@@ -5412,6 +5835,11 @@ func (s *AutomationVersion) GetSteps() AutomationPath {
 	return s.Steps
 }
 
+// GetStructuralWarnings returns the value of StructuralWarnings.
+func (s *AutomationVersion) GetStructuralWarnings() []AutomationStructuralWarning {
+	return s.StructuralWarnings
+}
+
 // SetNumber sets the value of Number.
 func (s *AutomationVersion) SetNumber(val int32) {
 	s.Number = val
@@ -5437,6 +5865,11 @@ func (s *AutomationVersion) SetSteps(val AutomationPath) {
 	s.Steps = val
 }
 
+// SetStructuralWarnings sets the value of StructuralWarnings.
+func (s *AutomationVersion) SetStructuralWarnings(val []AutomationStructuralWarning) {
+	s.StructuralWarnings = val
+}
+
 // The messages one version's send Step sent.
 // Ref: #/components/schemas/AutomationVersionStepFigures
 type AutomationVersionStepFigures struct {
@@ -5444,6 +5877,8 @@ type AutomationVersionStepFigures struct {
 	Version int32 `json:"version"`
 	// The Step's id.
 	StepId StepId `json:"stepId"`
+	// Delivery and engagement on the Step's Channel in this sending version.
+	Figures AutomationChannelFigures `json:"figures"`
 	// Messages the provider accepted.
 	Sent int32 `json:"sent"`
 	// Messages handed to the provider whose answer never came, as in AutomationStepFigures.
@@ -5470,6 +5905,11 @@ func (s *AutomationVersionStepFigures) GetVersion() int32 {
 // GetStepId returns the value of StepId.
 func (s *AutomationVersionStepFigures) GetStepId() StepId {
 	return s.StepId
+}
+
+// GetFigures returns the value of Figures.
+func (s *AutomationVersionStepFigures) GetFigures() AutomationChannelFigures {
+	return s.Figures
 }
 
 // GetSent returns the value of Sent.
@@ -5515,6 +5955,11 @@ func (s *AutomationVersionStepFigures) SetVersion(val int32) {
 // SetStepId sets the value of StepId.
 func (s *AutomationVersionStepFigures) SetStepId(val StepId) {
 	s.StepId = val
+}
+
+// SetFigures sets the value of Figures.
+func (s *AutomationVersionStepFigures) SetFigures(val AutomationChannelFigures) {
+	s.Figures = val
 }
 
 // SetSent sets the value of Sent.
@@ -5604,6 +6049,49 @@ func (s *AutomationWaitUntilFigures) SetNoDate(val int32) {
 // SetBeyondBound sets the value of BeyondBound.
 func (s *AutomationWaitUntilFigures) SetBeyondBound(val int32) {
 	s.BeyondBound = val
+}
+
+// The editor setting associated with a structural warning.
+// Ref: #/components/schemas/AutomationWarningSetting
+type AutomationWarningSetting string
+
+const (
+	AutomationWarningSettingExitEvents  AutomationWarningSetting = "exitEvents"
+	AutomationWarningSettingEntryPolicy AutomationWarningSetting = "entryPolicy"
+)
+
+// AllValues returns all AutomationWarningSetting values.
+func (AutomationWarningSetting) AllValues() []AutomationWarningSetting {
+	return []AutomationWarningSetting{
+		AutomationWarningSettingExitEvents,
+		AutomationWarningSettingEntryPolicy,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationWarningSetting) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationWarningSettingExitEvents:
+		return []byte(s), nil
+	case AutomationWarningSettingEntryPolicy:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationWarningSetting) UnmarshalText(data []byte) error {
+	switch AutomationWarningSetting(data) {
+	case AutomationWarningSettingExitEvents:
+		*s = AutomationWarningSettingExitEvents
+		return nil
+	case AutomationWarningSettingEntryPolicy:
+		*s = AutomationWarningSettingEntryPolicy
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A Wait for event waits for an Event one of its Event matchers matches, on the Contact its Condition,
@@ -29611,6 +30099,71 @@ func NewOptAutomationTriggerInputFromPtr(v *AutomationTriggerInput) OptAutomatio
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptAutomationTriggerInput) Ptr() *AutomationTriggerInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptAutomationWarningSetting returns new OptAutomationWarningSetting with value set to v.
+func NewOptAutomationWarningSetting(v AutomationWarningSetting) OptAutomationWarningSetting {
+	return OptAutomationWarningSetting{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAutomationWarningSetting is optional AutomationWarningSetting.
+type OptAutomationWarningSetting struct {
+	Value AutomationWarningSetting
+	Set   bool
+}
+
+// IsSet returns true if OptAutomationWarningSetting was set.
+func (o OptAutomationWarningSetting) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAutomationWarningSetting) Reset() {
+	var v AutomationWarningSetting
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAutomationWarningSetting) SetTo(v AutomationWarningSetting) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAutomationWarningSetting) Get() (v AutomationWarningSetting, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAutomationWarningSetting) Or(d AutomationWarningSetting) AutomationWarningSetting {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAutomationWarningSettingFromPtr returns new OptAutomationWarningSetting with value set to *v.
+//
+// A nil v is not set.
+func NewOptAutomationWarningSettingFromPtr(v *AutomationWarningSetting) OptAutomationWarningSetting {
+	if v == nil {
+		return OptAutomationWarningSetting{}
+	}
+	return NewOptAutomationWarningSetting(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAutomationWarningSetting) Ptr() *AutomationWarningSetting {
 	v, ok := o.Get()
 	if !ok {
 		return nil

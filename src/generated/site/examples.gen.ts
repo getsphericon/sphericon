@@ -69,24 +69,25 @@ export function automationDraftReviewExample() {
 
 export function automationReportExample() {
   return {
-    opens: {
-      value: 120,
-      confidence: 'low'
-    },
-    machineOpens: {
-      value: 35,
-      confidence: 'low'
-    },
-    clicks: 48,
-    delivered: 410,
-    bounced: 6,
-    complained: 1,
-    captured: 0,
-    unsubscribed: {
-      email: 3,
-      sms: 0,
-      telegram: 0
-    },
+    channels: [
+      {
+        channel: 'email',
+        opens: {
+          value: 120,
+          confidence: 'low'
+        },
+        machineOpens: {
+          value: 35,
+          confidence: 'low'
+        },
+        clicks: 48,
+        delivered: 410,
+        bounced: 6,
+        complained: 1,
+        captured: 0,
+        unsubscribed: 3
+      }
+    ],
     revenue: {
       reportingCurrency: 'USD',
       orders: 6,

@@ -11,9 +11,9 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * An automation's unsubscribes on each Channel it sends on
+ * Advice computed from this version's definition. A warning alone never blocks Publish.
 */
-class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel, Parsable 
+class AutomationStructuralWarning implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -21,7 +21,7 @@ class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel, Parsa
     private BackingStore $backingStore;
     
     /**
-     * Instantiates a new AutomationUnsubscribed and sets the default values.
+     * Instantiates a new AutomationStructuralWarning and sets the default values.
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
@@ -31,10 +31,10 @@ class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel, Parsa
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
-     * @return AutomationUnsubscribed
+     * @return AutomationStructuralWarning
     */
-    public static function createFromDiscriminatorValue(ParseNode $parseNode): AutomationUnsubscribed {
-        return new AutomationUnsubscribed();
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): AutomationStructuralWarning {
+        return new AutomationStructuralWarning();
     }
 
     /**
@@ -59,15 +59,15 @@ class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the email property value. `email.unsubscribed` Events that name the automation
-     * @return int|null
+     * Gets the code property value. The structure that was found
+     * @return AutomationStructuralWarningCode|null
     */
-    public function getEmail(): ?int {
-        $val = $this->getBackingStore()->get('email');
-        if (is_null($val) || is_int($val)) {
+    public function getCode(): ?AutomationStructuralWarningCode {
+        $val = $this->getBackingStore()->get('code');
+        if (is_null($val) || $val instanceof AutomationStructuralWarningCode) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'email'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'code'");
     }
 
     /**
@@ -77,34 +77,34 @@ class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel, Parsa
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'email' => fn(ParseNode $n) => $o->setEmail($n->getIntegerValue()),
-            'sms' => fn(ParseNode $n) => $o->setSms($n->getIntegerValue()),
-            'telegram' => fn(ParseNode $n) => $o->setTelegram($n->getIntegerValue()),
+            'code' => fn(ParseNode $n) => $o->setCode($n->getEnumValue(AutomationStructuralWarningCode::class)),
+            'setting' => fn(ParseNode $n) => $o->setSetting($n->getEnumValue(AutomationWarningSetting::class)),
+            'stepId' => fn(ParseNode $n) => $o->setStepId($n->getStringValue()),
         ];
     }
 
     /**
-     * Gets the sms property value. `sms.unsubscribed` Events that name the automation
-     * @return int|null
+     * Gets the setting property value. The setting to review, when the warning refers to a setting
+     * @return AutomationWarningSetting|null
     */
-    public function getSms(): ?int {
-        $val = $this->getBackingStore()->get('sms');
-        if (is_null($val) || is_int($val)) {
+    public function getSetting(): ?AutomationWarningSetting {
+        $val = $this->getBackingStore()->get('setting');
+        if (is_null($val) || $val instanceof AutomationWarningSetting) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'sms'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'setting'");
     }
 
     /**
-     * Gets the telegram property value. `telegram.unsubscribed` Events that name the automation
-     * @return int|null
+     * Gets the stepId property value. The Step to review, when the warning refers to a Step
+     * @return string|null
     */
-    public function getTelegram(): ?int {
-        $val = $this->getBackingStore()->get('telegram');
-        if (is_null($val) || is_int($val)) {
+    public function getStepId(): ?string {
+        $val = $this->getBackingStore()->get('stepId');
+        if (is_null($val) || is_string($val)) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'telegram'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'stepId'");
     }
 
     /**
@@ -112,9 +112,9 @@ class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel, Parsa
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
-        $writer->writeIntegerValue('email', $this->getEmail());
-        $writer->writeIntegerValue('sms', $this->getSms());
-        $writer->writeIntegerValue('telegram', $this->getTelegram());
+        $writer->writeEnumValue('code', $this->getCode());
+        $writer->writeEnumValue('setting', $this->getSetting());
+        $writer->writeStringValue('stepId', $this->getStepId());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -135,27 +135,27 @@ class AutomationUnsubscribed implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the email property value. `email.unsubscribed` Events that name the automation
-     * @param int|null $value Value to set for the email property.
+     * Sets the code property value. The structure that was found
+     * @param AutomationStructuralWarningCode|null $value Value to set for the code property.
     */
-    public function setEmail(?int $value): void {
-        $this->getBackingStore()->set('email', $value);
+    public function setCode(?AutomationStructuralWarningCode $value): void {
+        $this->getBackingStore()->set('code', $value);
     }
 
     /**
-     * Sets the sms property value. `sms.unsubscribed` Events that name the automation
-     * @param int|null $value Value to set for the sms property.
+     * Sets the setting property value. The setting to review, when the warning refers to a setting
+     * @param AutomationWarningSetting|null $value Value to set for the setting property.
     */
-    public function setSms(?int $value): void {
-        $this->getBackingStore()->set('sms', $value);
+    public function setSetting(?AutomationWarningSetting $value): void {
+        $this->getBackingStore()->set('setting', $value);
     }
 
     /**
-     * Sets the telegram property value. `telegram.unsubscribed` Events that name the automation
-     * @param int|null $value Value to set for the telegram property.
+     * Sets the stepId property value. The Step to review, when the warning refers to a Step
+     * @param string|null $value Value to set for the stepId property.
     */
-    public function setTelegram(?int $value): void {
-        $this->getBackingStore()->set('telegram', $value);
+    public function setStepId(?string $value): void {
+        $this->getBackingStore()->set('stepId', $value);
     }
 
 }

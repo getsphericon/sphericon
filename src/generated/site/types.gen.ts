@@ -657,6 +657,17 @@ export const AutomationActivityState = { ACTIVE: 'active', INACTIVE: 'inactive' 
 export type AutomationActivityState = typeof AutomationActivityState[keyof typeof AutomationActivityState];
 
 /**
+ * One Channel's delivery and engagement figures.
+ */
+export type AutomationChannelFigures = ({
+  channel: 'email';
+} & AutomationEmailFigures) | ({
+  channel: 'sms';
+} & AutomationSmsFigures) | ({
+  channel: 'telegram';
+} & AutomationTelegramFigures);
+
+/**
  * What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks.
  */
 export type AutomationDraftReview = {
@@ -672,6 +683,63 @@ export type AutomationDraftReview = {
    * Every host the links and images of the draft's messages reach (the live version's when it has no draft), and the host of every HTTP step URL the draft adds against the live version, each once and by name, then the links whose host is decided per recipient. An HTTP step shows only its host, never its URL
    */
   hosts: Array<ReviewHost>;
+  /**
+   * Structural warnings of the definition this review would publish. A warning alone never blocks Publish.
+   */
+  structuralWarnings?: Array<AutomationStructuralWarning>;
+};
+
+/**
+ * Email delivery and engagement for this Automation.
+ */
+export type AutomationEmailFigures = {
+  /**
+   * Human click Events on this Channel, including repeated clicks.
+   */
+  clicks: number;
+  /**
+   * Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+   */
+  unsubscribed: number;
+  channel: 'email';
+  /**
+   * Human open Events, including repeats.
+   */
+  opens: OpenCount;
+  /**
+   * Machine open Events, including repeats.
+   */
+  machineOpens: OpenCount;
+  /**
+   * Outbound messages with a provider delivery stamp, excluding Test inbox captures.
+   */
+  delivered: number;
+  /**
+   * Outbound messages with a bounce stamp.
+   */
+  bounced: number;
+  /**
+   * Outbound messages with a complaint stamp.
+   */
+  complained: number;
+  /**
+   * Outbound messages captured by a Test inbox.
+   */
+  captured: number;
+};
+
+/**
+ * The counts shared by every Channel an Automation has sent on.
+ */
+export type AutomationEngagementCounts = {
+  /**
+   * Human click Events on this Channel, including repeated clicks.
+   */
+  clicks: number;
+  /**
+   * Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+   */
+  unsubscribed: number;
 };
 
 /**
@@ -936,39 +1004,10 @@ export type AutomationPeriodResults = {
  */
 export type AutomationReport = {
   /**
-   * Human opens recorded on the automation's emails, every open counted
+   * Delivery and engagement over the Automation's whole send history, one block per Channel
+   * that sent, even if a later version removed it.
    */
-  opens: OpenCount;
-  /**
-   * Machine opens recorded on the automation's emails, every open counted
-   */
-  machineOpens: OpenCount;
-  /**
-   * Clicks recorded on the automation's emails, every click counted
-   */
-  clicks: number;
-  /**
-   * Messages the provider reported delivered, read from the delivery result stamped on each message
-   */
-  delivered: number;
-  /**
-   * Messages the provider reported bounced, read from the delivery result stamped on each message
-   */
-  bounced: number;
-  /**
-   * Messages a recipient complained about, read from the delivery result stamped on each message
-   */
-  complained: number;
-  /**
-   * Messages that went through a Test inbox: captured, not delivered; they count as delivered too
-   */
-  captured: number;
-  /**
-   * The unsubscribes recorded through the automation on each Channel, over its whole history: its
-   * `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's
-   * Events, so their unsubscribes no longer count here
-   */
-  unsubscribed: AutomationUnsubscribed;
+  channels: Array<AutomationChannelFigures>;
   /**
    * Orders credited to the automation and their net revenue, over its whole history (ADR 0064)
    */
@@ -1221,6 +1260,29 @@ export type AutomationSkippedCounts = {
 };
 
 /**
+ * SMS delivery and engagement for this Automation.
+ */
+export type AutomationSmsFigures = {
+  /**
+   * Human click Events on this Channel, including repeated clicks.
+   */
+  clicks: number;
+  /**
+   * Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+   */
+  unsubscribed: number;
+  channel: 'sms';
+  /**
+   * Outbound messages with a provider delivery stamp.
+   */
+  delivered: number;
+  /**
+   * Outbound messages with an undelivered stamp.
+   */
+  undelivered: number;
+};
+
+/**
  * A Split of one version, its paths compared with the first (ADR 0192). The figures are those of
  * that version's enrollments alone
  */
@@ -1317,6 +1379,10 @@ export type AutomationStepFigures = {
    */
   stepId: StepId;
   /**
+   * Delivery and engagement on the Step's Channel across its sending versions
+   */
+  figures: AutomationChannelFigures;
+  /**
    * Messages the provider accepted
    */
   sent: number;
@@ -1403,6 +1469,53 @@ export type AutomationStepWarnings = {
 };
 
 /**
+ * Advice computed from this version's definition. A warning alone never blocks Publish.
+ */
+export type AutomationStructuralWarning = {
+  /**
+   * The structure that was found
+   */
+  code: AutomationStructuralWarningCode;
+  /**
+   * The setting to review, when the warning refers to a setting
+   */
+  setting?: AutomationWarningSetting;
+  /**
+   * The Step to review, when the warning refers to a Step
+   */
+  stepId?: StepId;
+};
+
+/**
+ * The structure that an Automation author may want to review before publishing (ADR 0285)
+ */
+export const AutomationStructuralWarningCode = {
+  PURCHASE_ENDING_MISSING: 'purchase_ending_missing',
+  SEND_BEFORE_WAIT: 'send_before_wait',
+  REPEAT_ORDER_SKIPPED: 'repeat_order_skipped'
+} as const;
+
+/**
+ * The structure that an Automation author may want to review before publishing (ADR 0285)
+ */
+export type AutomationStructuralWarningCode = typeof AutomationStructuralWarningCode[keyof typeof AutomationStructuralWarningCode];
+
+/**
+ * Telegram engagement for this Automation.
+ */
+export type AutomationTelegramFigures = {
+  /**
+   * Human click Events on this Channel, including repeated clicks.
+   */
+  clicks: number;
+  /**
+   * Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+   */
+  unsubscribed: number;
+  channel: 'telegram';
+};
+
+/**
  * What enrolls a Contact in an automation, by `kind`: an Event matcher or a date
  */
 export type AutomationTrigger = ({
@@ -1419,24 +1532,6 @@ export type AutomationTriggerInput = ({
 } & EventTriggerInput) | ({
   kind: 'date';
 } & DateTriggerInput);
-
-/**
- * An automation's unsubscribes on each Channel it sends on
- */
-export type AutomationUnsubscribed = {
-  /**
-   * `email.unsubscribed` Events that name the automation
-   */
-  email: number;
-  /**
-   * `sms.unsubscribed` Events that name the automation
-   */
-  sms: number;
-  /**
-   * `telegram.unsubscribed` Events that name the automation
-   */
-  telegram: number;
-};
 
 /**
  * One version of an automation's definition: what publishing makes it do (ADR 0065)
@@ -1464,6 +1559,10 @@ export type AutomationVersion = {
    * The version's Steps: its root path
    */
   steps: AutomationPath;
+  /**
+   * Structural warnings of this exact definition. A warning alone never blocks Publish.
+   */
+  structuralWarnings?: Array<AutomationStructuralWarning>;
 };
 
 /**
@@ -1478,6 +1577,10 @@ export type AutomationVersionStepFigures = {
    * The Step's id
    */
   stepId: StepId;
+  /**
+   * Delivery and engagement on the Step's Channel in this sending version
+   */
+  figures: AutomationChannelFigures;
   /**
    * Messages the provider accepted
    */
@@ -1534,6 +1637,16 @@ export type AutomationWaitUntilFigures = {
    */
   beyondBound: number;
 };
+
+/**
+ * The editor setting associated with a structural warning
+ */
+export const AutomationWarningSetting = { EXIT_EVENTS: 'exitEvents', ENTRY_POLICY: 'entryPolicy' } as const;
+
+/**
+ * The editor setting associated with a structural warning
+ */
+export type AutomationWarningSetting = typeof AutomationWarningSetting[keyof typeof AutomationWarningSetting];
 
 /**
  * A Wait for event waits for an Event one of its Event matchers matches, on the Contact its

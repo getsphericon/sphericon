@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
-import type { LintFinding } from '../../generated/site/types.gen.ts'
+import type { AutomationStructuralWarning, LintFinding } from '../../generated/site/types.gen.ts'
 import { automationTags } from '../../utils/mergeTags.ts'
 import { awaitedBefore, httpBefore, keptWarnings } from './awaitedNames.ts'
 import { allSteps, forkPaths } from './definition.ts'
@@ -36,6 +36,7 @@ import { BranchForm, SplitForm } from './ForkForms.tsx'
 import type { NodeRefusal } from './refusedNodes.ts'
 import { StepForm } from './StepForms.tsx'
 import { useStepInfo } from './stepKinds.ts'
+import { StructuralWarnings } from './StructuralWarnings.tsx'
 import { TriggerPanel } from './TriggerPanel.tsx'
 import { WaitForEventForm } from './WaitForEventForm.tsx'
 
@@ -127,6 +128,7 @@ export function StepPanel({
   editable,
   refusal,
   lint,
+  structuralWarnings,
   onTrigger,
   onStep,
   forks,
@@ -141,6 +143,7 @@ export function StepPanel({
   refusal: NodeRefusal | null
   // The lint's warnings of what is selected as it was last saved (ADR 0188), when it has any.
   lint?: LintFinding[] | undefined
+  structuralWarnings?: AutomationStructuralWarning[] | undefined
   onTrigger: (patch: Partial<TriggerDraft>) => void
   onStep: (step: EditedStep) => void
   forks: ForkControls
@@ -217,9 +220,18 @@ export function StepPanel({
             <LintWarnings warnings={lint} />
           </Box>
         )}
+        {step !== undefined && (
+          <StructuralWarnings
+            warnings={structuralWarnings?.filter(({ stepId }) => stepId === step.id)}
+          />
+        )}
         <Fieldset disabled={!editable} variant="unstyled" m={0} miw={0}>
           {step === undefined ? (
-            <TriggerPanel trigger={flow.trigger} onEdit={onTrigger} />
+            <TriggerPanel
+              trigger={flow.trigger}
+              structuralWarnings={structuralWarnings?.filter(({ stepId }) => stepId === undefined)}
+              onEdit={onTrigger}
+            />
           ) : (
             <StepBody root={flow.path} step={step} onStep={onStep} forks={forks} />
           )}

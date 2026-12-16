@@ -18,8 +18,9 @@ import (
 // contact compiles it to a predicate on a Contact attribute, path to the comparison of a property's
 // value @, a string, in an SQL/JSON path (ADR 0180).
 type textOperator struct {
-	contact func(f textField, want string) predicate.Contact
-	path    func(b *pathBuilder, key, want string) string
+	contact         func(f textField, want string) predicate.Contact
+	path            func(b *pathBuilder, key, want string) string
+	emptyOnNonempty conditiontree.Truth
 }
 
 // textOperatorOf is what op means, or a refusal of an operator outside the contract.
@@ -27,26 +28,30 @@ func textOperatorOf(op conditiontree.TextOperator) (textOperator, error) {
 	switch op {
 	case conditiontree.TextEq:
 		return textOperator{
-			contact: func(f textField, want string) predicate.Contact { return f.eq(want) },
-			path:    func(b *pathBuilder, _, want string) string { return "@ == " + b.bind(want) },
+			emptyOnNonempty: conditiontree.TruthFalse,
+			contact:         func(f textField, want string) predicate.Contact { return f.eq(want) },
+			path:            func(b *pathBuilder, _, want string) string { return "@ == " + b.bind(want) },
 		}, nil
 	case conditiontree.TextNeq:
 		return textOperator{
-			contact: func(f textField, want string) predicate.Contact { return f.neq(want) },
-			path:    func(b *pathBuilder, _, want string) string { return "@ != " + b.bind(want) },
+			emptyOnNonempty: conditiontree.TruthTrue,
+			contact:         func(f textField, want string) predicate.Contact { return f.neq(want) },
+			path:            func(b *pathBuilder, _, want string) string { return "@ != " + b.bind(want) },
 		}, nil
 	case conditiontree.TextContains:
 		// A case-insensitive substring. The path has no operator for it that takes a variable
 		// (like_regex takes its pattern only as a literal), so the statement decides it beside the
 		// path and hands the path the answer (pathBuilder.contains).
 		return textOperator{
-			contact: func(f textField, want string) predicate.Contact { return f.contains(want) },
-			path:    func(b *pathBuilder, key, want string) string { return b.contains(key, want) },
+			emptyOnNonempty: conditiontree.TruthTrue,
+			contact:         func(f textField, want string) predicate.Contact { return f.contains(want) },
+			path:            func(b *pathBuilder, key, want string) string { return b.contains(key, want) },
 		}, nil
 	case conditiontree.TextBeginsWith:
 		return textOperator{
-			contact: func(f textField, want string) predicate.Contact { return f.beginsWith(want) },
-			path:    func(b *pathBuilder, _, want string) string { return "@ starts with " + b.bind(want) },
+			emptyOnNonempty: conditiontree.TruthTrue,
+			contact:         func(f textField, want string) predicate.Contact { return f.beginsWith(want) },
+			path:            func(b *pathBuilder, _, want string) string { return "@ starts with " + b.bind(want) },
 		}, nil
 	}
 	return textOperator{}, fmt.Errorf("unknown text operator %q", op)

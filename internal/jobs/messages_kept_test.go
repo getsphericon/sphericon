@@ -37,6 +37,7 @@ func TestOldMessagesOutliveTheDailyJobs(t *testing.T) {
 
 	require.NotEmpty(t, rowsBefore.recipients, "the sent Broadcast has recipients")
 	require.NotEmpty(t, rowsBefore.automation, "the Onboarding drip has messages")
+	require.NotEmpty(t, automationBefore.Channels, "the Onboarding drip has channel figures")
 	assert.Equal(t, rowsBefore, rowsAfter)
 	assert.Equal(t, broadcastBefore, broadcastAfter)
 	assert.Equal(t, automationBefore, automationAfter)
@@ -72,11 +73,11 @@ func sentBroadcastReport(t *testing.T, api *externalapi.Client) *externalapi.Bro
 // automationFigures is what an Automation's report counts from its messages: their delivery stamps,
 // what each Step sent and skipped, and the revenue over the tracked ones.
 type automationFigures struct {
-	Delivered, Bounced, Complained, Captured int32
-	Revenue                                  externalapi.MessageRevenue
-	RevenuePerRecipient                      externalapi.RevenuePerRecipient
-	Steps                                    []externalapi.AutomationStepFigures
-	VersionSteps                             []externalapi.AutomationVersionStepFigures
+	Channels            []externalapi.AutomationChannelFigures
+	Revenue             externalapi.MessageRevenue
+	RevenuePerRecipient externalapi.RevenuePerRecipient
+	Steps               []externalapi.AutomationStepFigures
+	VersionSteps        []externalapi.AutomationVersionStepFigures
 }
 
 func onboardingReport(t *testing.T, api *externalapi.Client) automationFigures {
@@ -84,8 +85,8 @@ func onboardingReport(t *testing.T, api *externalapi.Client) automationFigures {
 	r, err := api.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{ID: testhelper.EID[externalapi.EntityId](fixtures.AutomationOnboardingDripID)})
 	require.NoError(t, err)
 	return automationFigures{
-		Delivered: r.Delivered, Bounced: r.Bounced, Complained: r.Complained, Captured: r.Captured,
-		Revenue: r.Revenue, RevenuePerRecipient: r.RevenuePerRecipient, Steps: r.Steps, VersionSteps: r.VersionSteps,
+		Channels: r.Channels,
+		Revenue:  r.Revenue, RevenuePerRecipient: r.RevenuePerRecipient, Steps: r.Steps, VersionSteps: r.VersionSteps,
 	}
 }
 

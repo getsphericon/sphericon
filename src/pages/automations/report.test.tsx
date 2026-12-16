@@ -121,7 +121,13 @@ test('shows the automation and the contacts enrolled in it', async () => {
   await expect.element(screen.getByText('Welcome series')).toBeInTheDocument()
   await expectAccessible()
   await screen.getByRole('tab', { name: 'Engagement · all time' }).click()
-  await expect.element(screen.getByText('Machine opens')).toBeVisible()
+  await expect
+    .element(
+      screen
+        .getByRole('tabpanel', { name: 'Engagement · all time' })
+        .getByText('No step has sent a message yet'),
+    )
+    .toBeVisible()
   await screen.getByRole('tab', { name: 'Enrollments' }).click()
   await expect.element(screen.getByText(testId(42))).toBeVisible()
   await expect.element(screen.getByRole('cell', { name: 'Completed' })).toBeInTheDocument()
@@ -158,14 +164,21 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
     }),
     handleSiteAutomationReportsGet({
       body: {
-        opens: openFigure(12),
-        machineOpens: openFigure(17),
-        clicks: 9,
-        delivered: 31,
-        bounced: 4,
-        complained: 5,
-        captured: 8,
-        unsubscribed: { email: 2, sms: 0, telegram: 1 },
+        channels: [
+          {
+            channel: 'email',
+            opens: openFigure(12),
+            machineOpens: openFigure(17),
+            clicks: 7,
+            delivered: 31,
+            bounced: 4,
+            complained: 5,
+            captured: 8,
+            unsubscribed: 2,
+          },
+          { channel: 'telegram', clicks: 2, unsubscribed: 1 },
+          { channel: 'sms', delivered: 0, undelivered: 6, clicks: 0, unsubscribed: 0 },
+        ],
         revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
         revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
         links: [
@@ -189,6 +202,8 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   await screen.getByRole('tab', { name: 'Engagement · all time' }).click()
+  await expect.element(screen.getByRole('heading', { name: 'Email', exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Telegram', exact: true })).toBeVisible()
   // The opens and the machine opens are both low-confidence figures: this is the opens'.
   const opens = screen.getByRole('paragraph').filter({ hasText: /^12 Low confidence$/ })
   await expect.element(opens.getByText('Low confidence', { exact: true })).toBeVisible()
@@ -205,7 +220,12 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
       ),
     )
     .toBeVisible()
-  await expect.element(screen.getByText('Delivered', { exact: true })).toBeInTheDocument()
+  const emailBlock = screen.getByRole('region', { name: 'Email', exact: true })
+  const smsBlock = screen.getByRole('region', { name: 'SMS', exact: true })
+  await expect.element(emailBlock.getByText('Delivered', { exact: true })).toBeVisible()
+  await expect
+    .element(smsBlock.getByRole('article', { name: 'Undelivered' }).getByText('6', { exact: true }))
+    .toBeVisible()
   await expect.element(screen.getByText('31', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('4', { exact: true })).toBeInTheDocument()
@@ -215,10 +235,10 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await expect.element(screen.getByText('8', { exact: true })).toBeInTheDocument()
   // The unsubscribes on each Channel lead to the people who unsubscribed (ADR 0213); a Channel
   // none unsubscribed on has no link.
-  const unsubscribed = screen.getByRole('article', { name: 'Unsubscribed', exact: true })
-  await expect.element(unsubscribed.getByText('3', { exact: true })).toBeVisible()
-  const email = unsubscribed.getByRole('link', { name: 'Email: 2' })
-  const telegram = unsubscribed.getByRole('link', { name: 'Telegram: 1' })
+  const email = emailBlock.getByRole('link', { name: 'Email: 2' })
+  const telegram = screen
+    .getByRole('region', { name: 'Telegram', exact: true })
+    .getByRole('link', { name: 'Telegram: 1' })
   await expect.element(email).toBeVisible()
   await expect.element(telegram).toBeVisible()
   expect(linkTarget(email.element())).toEqual({
@@ -229,7 +249,6 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
     path: '/workspaces/101/activity',
     search: { action: 'telegram.unsubscribed', automationId: testId(1) },
   })
-  await expect.element(unsubscribed.getByRole('link', { name: /^SMS/ })).not.toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Clicked links' }).click()
   await expect.element(screen.getByText('https://dest.test/a')).toBeVisible()
   await expect.element(screen.getByText('https://dest.test/b')).toBeVisible()
@@ -321,6 +340,7 @@ test('hides the revenue per recipient with the revenue until the reporting curre
     handleSiteAutomationReportsGet({
       body: {
         ...NO_AUTOMATION_REPORT,
+        channels: [{ channel: 'telegram', clicks: 1, unsubscribed: 0 }],
         revenue: NO_CURRENCY,
         results: {
           ...NO_AUTOMATION_RESULTS,
@@ -334,6 +354,7 @@ test('hides the revenue per recipient with the revenue until the reporting curre
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
+  await screen.getByRole('tab', { name: 'Engagement · all time' }).click()
   await expect.element(screen.getByText('Clicks', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Orders', { exact: true })).not.toBeInTheDocument()
   await expect
@@ -947,6 +968,16 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
       ],
     },
   }
+  const emailFigures = {
+    channel: 'email' as const,
+    delivered: 0,
+    bounced: 0,
+    complained: 0,
+    captured: 0,
+    opens: { value: 0, confidence: 'low' as const },
+    machineOpens: { value: 0, confidence: 'low' as const },
+    unsubscribed: 0,
+  }
   worker.use(
     handleSiteAutomationsGet({ body: { ...PENDING, live, draft: null } }),
     handleSiteAutomationReportsGet({
@@ -955,6 +986,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
         steps: [
           {
             stepId: stepId(11),
+            figures: { ...emailFigures, clicks: 6 },
             sent: 41,
             unconfirmed: 5,
             skipped: 3,
@@ -971,6 +1003,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           },
           {
             stepId: stepId(13),
+            figures: { channel: 'telegram', clicks: 3, unsubscribed: 0 },
             sent: 17,
             unconfirmed: 0,
             skipped: 29,
@@ -984,6 +1017,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           {
             version: 1,
             stepId: stepId(13),
+            figures: { channel: 'telegram', clicks: 3, unsubscribed: 0 },
             sent: 17,
             unconfirmed: 0,
             skipped: 29,
@@ -995,6 +1029,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           {
             version: 1,
             stepId: stepId(11),
+            figures: { ...emailFigures, clicks: 4 },
             sent: 20,
             unconfirmed: 0,
             skipped: 3,
@@ -1012,6 +1047,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
           {
             version: 2,
             stepId: stepId(11),
+            figures: { ...emailFigures, clicks: 2 },
             sent: 21,
             unconfirmed: 2,
             skipped: 0,
@@ -1038,20 +1074,41 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
 
   await screen.getByRole('tab', { name: 'Steps' }).click()
   await expect.element(screen.getByText('Send steps')).toBeVisible()
+  const email = screen.getByRole('row', { name: /^1\. Send email: Welcome aboard/ })
+  const emailCells = email.getByRole('cell')
+  await expect.element(emailCells.nth(0).getByText('Email', { exact: true })).toBeVisible()
+  await expect.element(emailCells.nth(1)).toHaveTextContent('41')
+  await expect.element(emailCells.nth(2)).toHaveTextContent('5')
+  await expect.element(emailCells.nth(3)).toMatchTextContent(/^3\s*Suppressed: 3$/)
+  await expect.element(emailCells.nth(4)).toMatchTextContent(/^2\s*Provider limit: 2$/)
+  await expect.element(emailCells.nth(5)).toHaveTextContent('$0.76')
+  await expect.element(emailCells.nth(6).getByText('Clicks 6', { exact: true })).toBeVisible()
+
+  const removed = screen.getByRole('row', { name: /^Not in the live version/ })
+  const removedCells = removed.getByRole('cell')
+  await expect.element(removedCells.nth(0).getByText('Telegram', { exact: true })).toBeVisible()
+  await expect.element(removedCells.nth(1)).toHaveTextContent('17')
+  await expect.element(removedCells.nth(2)).toHaveTextContent('0')
+  await expect.element(removedCells.nth(3)).toHaveTextContent('29')
+  await expect.element(removedCells.nth(4)).toHaveTextContent('0')
+  await expect.element(removedCells.nth(5)).toHaveTextContent('-')
+  await expect.element(removedCells.nth(6).getByText('Clicks 3', { exact: true })).toBeVisible()
   await expect
-    .element(screen.getByRole('row', { name: /^1\. Send email: Welcome aboard 41 5 3.* \$0\.76$/ }))
-    .toBeVisible()
-  await expect.element(screen.getByText('Suppressed: 3')).toBeVisible()
-  await expect.element(screen.getByText('Provider limit: 2')).toBeVisible()
-  await expect
-    .element(screen.getByRole('row', { name: 'Not in the live version 17 0 29 0 -' }))
+    .element(removedCells.nth(6).getByText('Unsubscribed 0', { exact: true }))
     .toBeVisible()
 
   // More than one version sent: each version's share is a switch away.
   await screen.getByText('By version', { exact: true }).click()
-  await expect
-    .element(screen.getByRole('row', { name: '2 1. Send email: Welcome aboard 21 2 0 0 $1.00' }))
-    .toBeVisible()
+  const firstVersion = screen.getByRole('row', { name: /^1 1\. Send email: Welcome aboard/ })
+  await expect.element(firstVersion.getByText('Clicks 4', { exact: true })).toBeVisible()
+  const secondVersion = screen.getByRole('row', { name: /^2 1\. Send email: Welcome aboard/ })
+  const versionCells = secondVersion.getByRole('cell')
+  await expect.element(versionCells.nth(2)).toHaveTextContent('21')
+  await expect.element(versionCells.nth(3)).toHaveTextContent('2')
+  await expect.element(versionCells.nth(4)).toHaveTextContent('0')
+  await expect.element(versionCells.nth(5)).toHaveTextContent('0')
+  await expect.element(versionCells.nth(6)).toHaveTextContent('$1.00')
+  await expect.element(versionCells.nth(7).getByText('Clicks 2', { exact: true })).toBeVisible()
 })
 
 test('an archived automation is read-only: it offers no edit and no publish', async () => {

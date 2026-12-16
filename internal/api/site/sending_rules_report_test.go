@@ -89,15 +89,19 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 	none := siteapi.RevenuePerRecipient{
 		ReportingCurrency: siteapi.NilCurrencyCode{Null: true}, Value: siteapi.NilFloat64{Null: true}, CreditClosesAt: siteapi.NilTimestamp{Null: true},
 	}
+	noOpens := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
 	figures := siteapi.AutomationStepFigures{
 		StepId: siteapi.StepId(uuid.MustParse(holdingEmailStepID)), Skipped: 1,
+		Figures: siteapi.AutomationChannelFigures{OneOf: siteapi.NewAutomationEmailFiguresAutomationChannelFiguresSum(siteapi.AutomationEmailFigures{
+			Channel: siteapi.AutomationEmailFiguresChannelEmail, Opens: noOpens, MachineOpens: noOpens,
+		})},
 		SkippedByReason:     skippedBy(map[siteapi.SkippedReason]int32{siteapi.SkippedReasonSuppressed: 1}),
 		WaitingByCause:      waitingFor(map[siteapi.DeferralCause]int32{siteapi.DeferralCauseProviderLimit: 1}),
 		RevenuePerRecipient: none,
 	}
 	assert.Equal(t, []siteapi.AutomationStepFigures{figures}, report.Steps)
 	assert.Equal(t, []siteapi.AutomationVersionStepFigures{{
-		Version: 1, StepId: figures.StepId, Skipped: 1,
+		Version: 1, StepId: figures.StepId, Figures: figures.Figures, Skipped: 1,
 		SkippedByReason: figures.SkippedByReason, WaitingByCause: figures.WaitingByCause, RevenuePerRecipient: none,
 	}}, report.VersionSteps)
 }

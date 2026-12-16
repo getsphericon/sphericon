@@ -166,9 +166,9 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
       case 'sms':
       case 'end':
       case 'kept':
-      default:
-        return null
+        break
     }
+    return null
   }
 
   return (current) => {
