@@ -129,10 +129,10 @@ func TestALiftIsAuditedWithoutTheAddress(t *testing.T) {
 		Diff       map[string]any
 	}
 	entries := lo.FilterMap(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) (audited, bool) {
-		return audited{Actor: string(e.Actor.Kind), TargetType: e.TargetType, TargetID: e.TargetID, Diff: e.Diff}, e.Action == events.ActionUnsubscribeLift
+		return audited{Actor: e.Actor.Kind, TargetType: e.TargetType, TargetID: e.TargetID, Diff: e.Diff}, e.Action == events.ActionUnsubscribeLift
 	})
 	assert.Equal(t, []audited{{
-		Actor: string(events.ActorAPIToken), TargetType: unsubscribe.Label, TargetID: strconv.FormatInt(standing.ID, 10),
+		Actor: events.ActorAPIToken, TargetType: unsubscribe.Label, TargetID: strconv.FormatInt(standing.ID, 10),
 		Diff: map[string]any{"channel": "email", "sendingSource": "broadcasts"},
 	}}, entries, "one entry: the second lift found nothing to lift")
 	all := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
