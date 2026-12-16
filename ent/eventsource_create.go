@@ -120,6 +120,20 @@ func (_c *EventSourceCreate) SetNillableKeyIssuedAt(v *time.Time) *EventSourceCr
 	return _c
 }
 
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (_c *EventSourceCreate) SetLastDeliveredAt(v time.Time) *EventSourceCreate {
+	_c.mutation.SetLastDeliveredAt(v)
+	return _c
+}
+
+// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
+func (_c *EventSourceCreate) SetNillableLastDeliveredAt(v *time.Time) *EventSourceCreate {
+	if v != nil {
+		_c.SetLastDeliveredAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *EventSourceCreate) SetID(v int64) *EventSourceCreate {
 	_c.mutation.SetID(v)
@@ -291,6 +305,10 @@ func (_c *EventSourceCreate) createSpec() (*EventSource, *sqlgraph.CreateSpec) {
 		_spec.SetField(eventsource.FieldKeyIssuedAt, field.TypeTime, value)
 		_node.KeyIssuedAt = &value
 	}
+	if value, ok := _c.mutation.LastDeliveredAt(); ok {
+		_spec.SetField(eventsource.FieldLastDeliveredAt, field.TypeTime, value)
+		_node.LastDeliveredAt = &value
+	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -454,6 +472,24 @@ func (u *EventSourceUpsert) ClearKeyIssuedAt() *EventSourceUpsert {
 	return u
 }
 
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (u *EventSourceUpsert) SetLastDeliveredAt(v time.Time) *EventSourceUpsert {
+	u.Set(eventsource.FieldLastDeliveredAt, v)
+	return u
+}
+
+// UpdateLastDeliveredAt sets the "last_delivered_at" field to the value that was provided on create.
+func (u *EventSourceUpsert) UpdateLastDeliveredAt() *EventSourceUpsert {
+	u.SetExcluded(eventsource.FieldLastDeliveredAt)
+	return u
+}
+
+// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
+func (u *EventSourceUpsert) ClearLastDeliveredAt() *EventSourceUpsert {
+	u.SetNull(eventsource.FieldLastDeliveredAt)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -599,6 +635,27 @@ func (u *EventSourceUpsertOne) UpdateKeyIssuedAt() *EventSourceUpsertOne {
 func (u *EventSourceUpsertOne) ClearKeyIssuedAt() *EventSourceUpsertOne {
 	return u.Update(func(s *EventSourceUpsert) {
 		s.ClearKeyIssuedAt()
+	})
+}
+
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (u *EventSourceUpsertOne) SetLastDeliveredAt(v time.Time) *EventSourceUpsertOne {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.SetLastDeliveredAt(v)
+	})
+}
+
+// UpdateLastDeliveredAt sets the "last_delivered_at" field to the value that was provided on create.
+func (u *EventSourceUpsertOne) UpdateLastDeliveredAt() *EventSourceUpsertOne {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.UpdateLastDeliveredAt()
+	})
+}
+
+// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
+func (u *EventSourceUpsertOne) ClearLastDeliveredAt() *EventSourceUpsertOne {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.ClearLastDeliveredAt()
 	})
 }
 
@@ -913,6 +970,27 @@ func (u *EventSourceUpsertBulk) UpdateKeyIssuedAt() *EventSourceUpsertBulk {
 func (u *EventSourceUpsertBulk) ClearKeyIssuedAt() *EventSourceUpsertBulk {
 	return u.Update(func(s *EventSourceUpsert) {
 		s.ClearKeyIssuedAt()
+	})
+}
+
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (u *EventSourceUpsertBulk) SetLastDeliveredAt(v time.Time) *EventSourceUpsertBulk {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.SetLastDeliveredAt(v)
+	})
+}
+
+// UpdateLastDeliveredAt sets the "last_delivered_at" field to the value that was provided on create.
+func (u *EventSourceUpsertBulk) UpdateLastDeliveredAt() *EventSourceUpsertBulk {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.UpdateLastDeliveredAt()
+	})
+}
+
+// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
+func (u *EventSourceUpsertBulk) ClearLastDeliveredAt() *EventSourceUpsertBulk {
+	return u.Update(func(s *EventSourceUpsert) {
+		s.ClearLastDeliveredAt()
 	})
 }
 

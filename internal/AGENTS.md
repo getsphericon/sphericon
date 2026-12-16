@@ -180,7 +180,7 @@ tested in `internal/domain/orchestration/removalcheck` against `Module[*removalc
 all or nothing, and `internal/usecase/needsattentionreport` every Kind of the report as an item,
 while each owner tests the rule of its own attention read (`broadcasts` which Broadcasts are held
 or failed and the pacing of the scheduled ones against the Send cap, `automations` which Automations
-cannot send and their failed runs, `sendingdomains` which domains are not bulk-ready and which
+cannot send and their failed runs, `eventsources` which Event sources are quiet, `sendingdomains` which domains are not bulk-ready and which
 envelopes are broken, `integrations` the provider standings and limits, `abusedetector` what the
 freeze tier judges), `internal/usecase/orderrecording` the window an Order's credit is looked for
 over, the Order it is stored on and what the reports make of it, while which click earns the credit

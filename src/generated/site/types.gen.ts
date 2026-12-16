@@ -234,7 +234,8 @@ export const AttentionKind = {
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
-  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain'
+  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
+  EVENT_SOURCE_QUIET: 'eventSourceQuiet'
 } as const;
 
 /**
@@ -11220,6 +11221,21 @@ export type SiteAttentionBroadcastSubject = {
 };
 
 /**
+ * An Event source a Needs attention item is about, named by the platform it receives from
+ */
+export type SiteAttentionEventSourceSubject = {
+  type: 'eventSource';
+  /**
+   * The Event source's id
+   */
+  id: EntityId;
+  /**
+   * The platform it receives from
+   */
+  platform: EventSourcePlatform;
+};
+
+/**
  * An Integration a Needs attention item is about, with the Channel whose settings page holds it
  */
 export type SiteAttentionIntegrationSubject = {
@@ -11355,7 +11371,9 @@ export type SiteAttentionSubject = ({
   type: 'automation';
 } & SiteAttentionAutomationSubject) | ({
   type: 'webhookEndpoint';
-} & SiteAttentionWebhookEndpointSubject);
+} & SiteAttentionWebhookEndpointSubject) | ({
+  type: 'eventSource';
+} & SiteAttentionEventSourceSubject);
 
 /**
  * Any other object a Needs attention item is about, of the given `type`
@@ -13878,6 +13896,10 @@ export type SiteEventSourceResource = {
    * Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim
    */
   serverOnly: boolean;
+  /**
+   * When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has
+   */
+  lastDeliveredAt: Timestamp | null;
   /**
    * Creation timestamp: the platform's first connect
    */

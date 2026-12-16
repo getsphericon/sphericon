@@ -34,6 +34,8 @@ type EventSource struct {
 	ServerOnly bool `json:"server_only,omitempty"`
 	// KeyIssuedAt holds the value of the "key_issued_at" field.
 	KeyIssuedAt *time.Time `json:"key_issued_at,omitempty"`
+	// LastDeliveredAt holds the value of the "last_delivered_at" field.
+	LastDeliveredAt *time.Time `json:"last_delivered_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the EventSourceQuery when eager-loading is set.
 	Edges        EventSourceEdges `json:"edges"`
@@ -82,7 +84,7 @@ func (*EventSource) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case eventsource.FieldPlatform, eventsource.FieldKeyPrefix, eventsource.FieldKeyHash:
 			values[i] = new(sql.NullString)
-		case eventsource.FieldCreatedAt, eventsource.FieldUpdatedAt, eventsource.FieldKeyIssuedAt:
+		case eventsource.FieldCreatedAt, eventsource.FieldUpdatedAt, eventsource.FieldKeyIssuedAt, eventsource.FieldLastDeliveredAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -156,6 +158,13 @@ func (_m *EventSource) assignValues(columns []string, values []any) error {
 				_m.KeyIssuedAt = new(time.Time)
 				*_m.KeyIssuedAt = value.Time
 			}
+		case eventsource.FieldLastDeliveredAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field last_delivered_at", values[i])
+			} else if value.Valid {
+				_m.LastDeliveredAt = new(time.Time)
+				*_m.LastDeliveredAt = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -226,6 +235,11 @@ func (_m *EventSource) String() string {
 	builder.WriteString(", ")
 	if v := _m.KeyIssuedAt; v != nil {
 		builder.WriteString("key_issued_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.LastDeliveredAt; v != nil {
+		builder.WriteString("last_delivered_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteByte(')')

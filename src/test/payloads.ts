@@ -680,10 +680,11 @@ const ATTENTION_SUBJECT_TYPE = {
   sendingDomainNotBulkReady: 'sendingDomain',
   postalAddressMissing: null,
   mailboxProviderRejectsSendingDomain: 'sendingDomain',
+  eventSourceQuiet: 'eventSource',
 } as const satisfies Record<SiteAttentionItem['kind'], AttentionSubjectType | null>
 
 // An item of the Needs attention read with no figures, about the object given (a Broadcast and an
-// Integration are email ones); a kind about the Workspace as a whole has no subject. A test spreads
+// Integration are email ones, an Event source is Segment's and has no name); a kind about the Workspace as a whole has no subject. A test spreads
 // only what differs: `{ ...attentionItem(...), count: 2 }`.
 export function attentionItem(
   { kind, severity }: Pick<SiteAttentionItem, 'kind' | 'severity'>,
@@ -694,6 +695,8 @@ export function attentionItem(
   let subject: SiteAttentionSubject | null = null
   if (type === 'broadcast' || type === 'integration') {
     subject = { type, id, name, channel: 'email' }
+  } else if (type === 'eventSource') {
+    subject = { type, id, platform: 'segment' }
   } else if (type !== null) {
     subject = { type, id, name }
   }

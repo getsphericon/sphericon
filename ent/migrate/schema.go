@@ -2186,6 +2186,7 @@ var (
 		{Name: "key_hash", Type: field.TypeString, Nullable: true},
 		{Name: "server_only", Type: field.TypeBool, Default: false},
 		{Name: "key_issued_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_delivered_at", Type: field.TypeTime, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// EventSourcesTable holds the schema information for the "event_sources" table.
@@ -2196,7 +2197,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "event_sources_workspaces_event_sources",
-				Columns:    []*schema.Column{EventSourcesColumns[8]},
+				Columns:    []*schema.Column{EventSourcesColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2205,7 +2206,7 @@ var (
 			{
 				Name:    "eventsource_workspace_id_platform",
 				Unique:  true,
-				Columns: []*schema.Column{EventSourcesColumns[8], EventSourcesColumns[3]},
+				Columns: []*schema.Column{EventSourcesColumns[9], EventSourcesColumns[3]},
 			},
 		},
 	}

@@ -5,7 +5,8 @@
 // (credentials.EventSourceKey, VerifySecret). IssueKey makes the Event source if there is none, and
 // answers a new Key once, as the first connect and a regeneration alike; RevokeKey takes the Key away
 // (the disconnect) and leaves the Event source, so its Visitors and its dedup namespace continue when
-// a Key is issued again. An Event source without a Key resolves for no one.
+// a Key is issued again. An Event source without a Key resolves for no one. RecordDelivery keeps when an
+// Event source last delivered, and Quiet reads the ones that stopped.
 //
 // It holds the raw *ent.Client for Resolve alone: a presented Key names its Event source, and with
 // it the Workspace, before any scope exists. Every other function takes a *ent.Scoped.
@@ -40,6 +41,17 @@ var constraints = db.Declare(
 
 // Platform is a customer data platform an Event source receives from.
 type Platform = eventsource.Platform
+
+// A Quiet Event source (GLOSSARY) delivered within quietMemory and has delivered nothing for
+// quietAfter.
+const (
+	quietAfter  = 24 * time.Hour
+	quietMemory = 7 * 24 * time.Hour
+)
+
+// deliveryGranularity is how old the recorded delivery gets before the next one is recorded, so that a
+// platform that sends many messages a second does not queue them behind the one row.
+const deliveryGranularity = time.Minute
 
 // Issued is an Event source with its Key, shown to the caller once: only the prefix and a hash of
 // the Key are stored.
@@ -143,6 +155,34 @@ func (m *Module) SetServerOnly(ctx context.Context, s *ent.Scoped, platform Plat
 		return err
 	})
 	return out, err
+}
+
+// RecordDelivery records that the Event source delivered now: the intake calls it for an Event or an
+// Identify it took. A delivery within a minute of the recorded one changes nothing.
+func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, id int64) error {
+	now := m.now()
+	return s.EventSource().Update().
+		Where(eventsource.ID(id), eventsource.Or(
+			eventsource.LastDeliveredAtIsNil(),
+			eventsource.LastDeliveredAtLTE(now.Add(-deliveryGranularity)),
+		)).
+		SetLastDeliveredAt(now).
+		Exec(ctx)
+}
+
+// Quiet returns the Workspace's Quiet Event sources, oldest first: connected, with a last delivery in
+// the last 7 days and none for 24 hours. One without a Key is disconnected by a member's choice, and
+// one that never delivered has not stopped, so neither is quiet.
+func (m *Module) Quiet(ctx context.Context, s *ent.Scoped) ([]*ent.EventSource, error) {
+	now := m.now()
+	return s.EventSource().Query().
+		Where(
+			eventsource.KeyPrefixNotNil(),
+			eventsource.LastDeliveredAtLTE(now.Add(-quietAfter)),
+			eventsource.LastDeliveredAtGTE(now.Add(-quietMemory)),
+		).
+		Order(ent.Asc(eventsource.FieldID)).
+		All(ctx)
 }
 
 // Resolve is the connected Event source a presented Key names, with its Workspace loaded

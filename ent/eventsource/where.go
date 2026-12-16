@@ -90,6 +90,11 @@ func KeyIssuedAt(v time.Time) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldKeyIssuedAt, v))
 }
 
+// LastDeliveredAt applies equality check predicate on the "last_delivered_at" field. It's identical to LastDeliveredAtEQ.
+func LastDeliveredAt(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldEQ(FieldLastDeliveredAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.EventSource {
 	return predicate.EventSource(sql.FieldEQ(FieldCreatedAt, v))
@@ -418,6 +423,56 @@ func KeyIssuedAtIsNil() predicate.EventSource {
 // KeyIssuedAtNotNil applies the NotNil predicate on the "key_issued_at" field.
 func KeyIssuedAtNotNil() predicate.EventSource {
 	return predicate.EventSource(sql.FieldNotNull(FieldKeyIssuedAt))
+}
+
+// LastDeliveredAtEQ applies the EQ predicate on the "last_delivered_at" field.
+func LastDeliveredAtEQ(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldEQ(FieldLastDeliveredAt, v))
+}
+
+// LastDeliveredAtNEQ applies the NEQ predicate on the "last_delivered_at" field.
+func LastDeliveredAtNEQ(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldNEQ(FieldLastDeliveredAt, v))
+}
+
+// LastDeliveredAtIn applies the In predicate on the "last_delivered_at" field.
+func LastDeliveredAtIn(vs ...time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldIn(FieldLastDeliveredAt, vs...))
+}
+
+// LastDeliveredAtNotIn applies the NotIn predicate on the "last_delivered_at" field.
+func LastDeliveredAtNotIn(vs ...time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldNotIn(FieldLastDeliveredAt, vs...))
+}
+
+// LastDeliveredAtGT applies the GT predicate on the "last_delivered_at" field.
+func LastDeliveredAtGT(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldGT(FieldLastDeliveredAt, v))
+}
+
+// LastDeliveredAtGTE applies the GTE predicate on the "last_delivered_at" field.
+func LastDeliveredAtGTE(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldGTE(FieldLastDeliveredAt, v))
+}
+
+// LastDeliveredAtLT applies the LT predicate on the "last_delivered_at" field.
+func LastDeliveredAtLT(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldLT(FieldLastDeliveredAt, v))
+}
+
+// LastDeliveredAtLTE applies the LTE predicate on the "last_delivered_at" field.
+func LastDeliveredAtLTE(v time.Time) predicate.EventSource {
+	return predicate.EventSource(sql.FieldLTE(FieldLastDeliveredAt, v))
+}
+
+// LastDeliveredAtIsNil applies the IsNil predicate on the "last_delivered_at" field.
+func LastDeliveredAtIsNil() predicate.EventSource {
+	return predicate.EventSource(sql.FieldIsNull(FieldLastDeliveredAt))
+}
+
+// LastDeliveredAtNotNil applies the NotNil predicate on the "last_delivered_at" field.
+func LastDeliveredAtNotNil() predicate.EventSource {
+	return predicate.EventSource(sql.FieldNotNull(FieldLastDeliveredAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

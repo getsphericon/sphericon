@@ -21,6 +21,7 @@ const segment: SiteEventSourceResource = {
   keyPrefix: 'abcdefghij12',
   keyIssuedAt: TIMESTAMPS.createdAt,
   serverOnly: false,
+  lastDeliveredAt: null,
   createdAt: TIMESTAMPS.createdAt,
 }
 
@@ -143,4 +144,20 @@ test('declares the Event source server-only and says what it means', async () =>
   await expect.element(toggle).toBeChecked()
   expect(sent).toEqual({ serverOnly: true })
   await expectAccessible()
+})
+
+test('each Event source says when it last delivered, or that it never has', async () => {
+  worker.use(
+    handleSiteEventSourcesList({
+      body: [
+        { ...disconnected, lastDeliveredAt: '2026-01-01T00:00:00Z' },
+        { ...segment, id: testId(8), platform: 'rudderstack' },
+      ],
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<EventSourcesSection workspaceId="101" />)
+
+  await expect.element(screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
+  await expect.element(screen.getByText('Nothing delivered yet')).toBeVisible()
 })

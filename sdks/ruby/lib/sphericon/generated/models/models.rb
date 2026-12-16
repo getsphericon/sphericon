@@ -121,6 +121,7 @@ module Sphericon
       autoload :EventLeafInputKind, ::File.expand_path("event_leaf_input_kind", __dir__)
       autoload :EventLeafKind, ::File.expand_path("event_leaf_kind", __dir__)
       autoload :EventResultStatus, ::File.expand_path("event_result_status", __dir__)
+      autoload :EventSourcePlatform, ::File.expand_path("event_source_platform", __dir__)
       autoload :EventTriggerInputKind, ::File.expand_path("event_trigger_input_kind", __dir__)
       autoload :EventTriggerKind, ::File.expand_path("event_trigger_kind", __dir__)
       autoload :FigureConfidence, ::File.expand_path("figure_confidence", __dir__)

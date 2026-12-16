@@ -5,7 +5,9 @@ import type { AttentionKind, SiteAttentionItem } from '../generated/site/types.g
 import type { useFormat } from '../hooks/useFormat.ts'
 import { holdExplanation } from './hold.ts'
 
-const nameOf = (item: SiteAttentionItem) => item.subject?.name ?? ''
+// nameOf is the name of the object an item is about; an Event source has none, its platform names it.
+export const nameOf = ({ subject }: SiteAttentionItem) =>
+  subject !== null && 'name' in subject ? subject.name : ''
 
 type Format = ReturnType<typeof useFormat>
 
@@ -60,6 +62,7 @@ export const ACTION_LABELS = {
   postalAddress: (t: TFunction) => t(($) => $.attention.actions.postalAddress),
   webhooks: (t: TFunction) => t(($) => $.attention.actions.webhooks),
   suppressions: (t: TFunction) => t(($) => $.attention.actions.suppressions),
+  eventSources: (t: TFunction) => t(($) => $.attention.actions.eventSources),
 }
 
 export type Action = keyof typeof ACTION_LABELS
@@ -249,6 +252,24 @@ export const KINDS = {
           rejections: item.count,
           code: item.statusCode ?? t(($) => $.attention.notGiven),
           answer: item.providerAnswer ?? t(($) => $.attention.notGiven),
+        }),
+      }
+    },
+  },
+  // One row per Event source: each has its own last delivery.
+  eventSourceQuiet: {
+    grouped: false,
+    action: 'eventSources',
+    say: (t, [{ subject, since }], format) => {
+      const platform =
+        subject?.type === 'eventSource'
+          ? t(($) => $.settings.eventSources.platforms[subject.platform])
+          : ''
+      return {
+        title: t(($) => $.attention.kinds.eventSourceQuiet.title, { platform }),
+        detail: t(($) => $.attention.kinds.eventSourceQuiet.detail, {
+          platform,
+          since: since ? format.formatDateTime(since) : '',
         }),
       }
     },

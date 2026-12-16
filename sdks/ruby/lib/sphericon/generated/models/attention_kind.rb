@@ -24,7 +24,8 @@ module Sphericon
         IntegrationNoInboundAdapter: "integrationNoInboundAdapter",
         PostalAddressMissing: "postalAddressMissing",
         NotifyCapReached: "notifyCapReached",
-        MailboxProviderRejectsSendingDomain: "mailboxProviderRejectsSendingDomain"
+        MailboxProviderRejectsSendingDomain: "mailboxProviderRejectsSendingDomain",
+        EventSourceQuiet: "eventSourceQuiet"
       }.freeze
     end
   end

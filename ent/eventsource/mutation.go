@@ -14,22 +14,23 @@ import (
 
 // Mutation represents an operation that mutates the EventSource nodes in the graph.
 type Mutation struct {
-	op               ent.Op
-	typ              string
-	created_at       *time.Time
-	updated_at       *time.Time
-	platform         *Platform
-	key_prefix       *string
-	key_hash         *string
-	server_only      *bool
-	key_issued_at    *time.Time
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	visitors         map[int64]struct{}
-	removedvisitors  map[int64]struct{}
-	clearedvisitors  bool
-	predicates       []predicate.EventSource
+	op                ent.Op
+	typ               string
+	created_at        *time.Time
+	updated_at        *time.Time
+	platform          *Platform
+	key_prefix        *string
+	key_hash          *string
+	server_only       *bool
+	key_issued_at     *time.Time
+	last_delivered_at *time.Time
+	clearedFields     map[string]struct{}
+	workspace         *int64
+	clearedworkspace  bool
+	visitors          map[int64]struct{}
+	removedvisitors   map[int64]struct{}
+	clearedvisitors   bool
+	predicates        []predicate.EventSource
 }
 
 // NewMutation creates a new Mutation for the EventSource entity.
@@ -237,6 +238,38 @@ func (m *Mutation) ResetKeyIssuedAt() {
 	delete(m.clearedFields, FieldKeyIssuedAt)
 }
 
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (m *Mutation) SetLastDeliveredAt(t time.Time) {
+	m.last_delivered_at = &t
+}
+
+// LastDeliveredAt returns the value of the "last_delivered_at" field in the mutation.
+func (m *Mutation) LastDeliveredAt() (r time.Time, exists bool) {
+	v := m.last_delivered_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
+func (m *Mutation) ClearLastDeliveredAt() {
+	m.last_delivered_at = nil
+	m.clearedFields[FieldLastDeliveredAt] = struct{}{}
+}
+
+// LastDeliveredAtCleared returns if the "last_delivered_at" field was cleared in this mutation.
+func (m *Mutation) LastDeliveredAtCleared() bool {
+	_, ok := m.clearedFields[FieldLastDeliveredAt]
+	return ok
+}
+
+// ResetLastDeliveredAt resets all changes to the "last_delivered_at" field.
+func (m *Mutation) ResetLastDeliveredAt() {
+	m.last_delivered_at = nil
+	delete(m.clearedFields, FieldLastDeliveredAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -352,7 +385,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -376,6 +409,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.key_issued_at != nil {
 		fields = append(fields, FieldKeyIssuedAt)
+	}
+	if m.last_delivered_at != nil {
+		fields = append(fields, FieldLastDeliveredAt)
 	}
 	return fields
 }
@@ -401,6 +437,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ServerOnly()
 	case FieldKeyIssuedAt:
 		return m.KeyIssuedAt()
+	case FieldLastDeliveredAt:
+		return m.LastDeliveredAt()
 	}
 	return nil, false
 }
@@ -473,6 +511,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetKeyIssuedAt(v)
 		return nil
+	case FieldLastDeliveredAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastDeliveredAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown EventSource field %s", name)
 }
@@ -515,6 +560,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldKeyIssuedAt) {
 		fields = append(fields, FieldKeyIssuedAt)
 	}
+	if m.FieldCleared(FieldLastDeliveredAt) {
+		fields = append(fields, FieldLastDeliveredAt)
+	}
 	return fields
 }
 
@@ -537,6 +585,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldKeyIssuedAt:
 		m.ClearKeyIssuedAt()
+		return nil
+	case FieldLastDeliveredAt:
+		m.ClearLastDeliveredAt()
 		return nil
 	}
 	return fmt.Errorf("unknown EventSource nullable field %s", name)
@@ -569,6 +620,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldKeyIssuedAt:
 		m.ResetKeyIssuedAt()
+		return nil
+	case FieldLastDeliveredAt:
+		m.ResetLastDeliveredAt()
 		return nil
 	}
 	return fmt.Errorf("unknown EventSource field %s", name)

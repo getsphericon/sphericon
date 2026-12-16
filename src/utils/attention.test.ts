@@ -9,7 +9,7 @@ import type { SiteAttentionItem } from '../generated/site/types.gen.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { attentionItem, testId } from '../test/payloads.ts'
 import { makeQueryClient } from '../test/renderWithProviders.tsx'
-import { attentionRows, KINDS } from './attention.ts'
+import { attentionRows, KINDS, nameOf } from './attention.ts'
 
 // What a row of the read says, in the page's own words: the hook gives the `t` and the formats
 // the page hands to a kind's `say`.
@@ -164,6 +164,16 @@ test.each<Row>([
     title: "This workspace's daily sending limit will slow Summer sale",
     detail: expect.stringMatching(
       /^It goes to about 1,200 contacts and, with what is scheduled before it, is expected to finish by .*2026/,
+    ),
+  },
+  {
+    kind: 'eventSourceQuiet',
+    severity: 'degraded',
+    names: [''],
+    over: { since: '2026-06-02T10:00:00Z' },
+    title: 'No events recorded from Segment for a day',
+    detail: expect.stringMatching(
+      /^No events since .*2026.*, so automations they trigger do not start\. If Segment sends in batches/,
     ),
   },
   {
@@ -347,7 +357,7 @@ test.each<Row>([
 ])('$names.length $kind items are one row that counts them: "$title"', async (row) => {
   const { rows, said } = await say(itemsOf(row))
 
-  expect(rows.map((one) => one.items.map((item) => item.subject?.name))).toEqual([row.names])
+  expect(rows.map((one) => one.items.map(nameOf))).toEqual([row.names])
   expect(said).toEqual({ title: row.title, detail: row.detail })
 })
 

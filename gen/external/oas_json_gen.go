@@ -2161,6 +2161,168 @@ func (s *AttentionContentRefusals) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *AttentionEventSourceObject) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AttentionEventSourceObject) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("type")
+		s.Type.Encode(e)
+	}
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("platform")
+		s.Platform.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfAttentionEventSourceObject = [3]string{
+	0: "type",
+	1: "id",
+	2: "platform",
+}
+
+// Decode decodes AttentionEventSourceObject from json.
+func (s *AttentionEventSourceObject) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AttentionEventSourceObject to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "type":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Type.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "id":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "platform":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Platform.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"platform\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AttentionEventSourceObject")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAttentionEventSourceObject) {
+					name = jsonFieldsNameOfAttentionEventSourceObject[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AttentionEventSourceObject) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AttentionEventSourceObject) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AttentionEventSourceObjectType as json.
+func (s AttentionEventSourceObjectType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AttentionEventSourceObjectType from json.
+func (s *AttentionEventSourceObjectType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AttentionEventSourceObjectType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AttentionEventSourceObjectType(v) {
+	case AttentionEventSourceObjectTypeEventSource:
+		*s = AttentionEventSourceObjectTypeEventSource
+	default:
+		*s = AttentionEventSourceObjectType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AttentionEventSourceObjectType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AttentionEventSourceObjectType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *AttentionIntegrationObject) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -2614,6 +2776,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindNotifyCapReached
 	case AttentionKindMailboxProviderRejectsSendingDomain:
 		*s = AttentionKindMailboxProviderRejectsSendingDomain
+	case AttentionKindEventSourceQuiet:
+		*s = AttentionKindEventSourceQuiet
 	default:
 		*s = AttentionKind(v)
 	}
@@ -2863,6 +3027,20 @@ func (s AttentionObjectSum) encodeFields(e *jx.Encoder) {
 				s.ID.Encode(e)
 			}
 		}
+	case AttentionEventSourceObjectAttentionObjectSum:
+		e.FieldStart("type")
+		e.Str("eventSource")
+		{
+			s := s.AttentionEventSourceObject
+			{
+				e.FieldStart("id")
+				s.ID.Encode(e)
+			}
+			{
+				e.FieldStart("platform")
+				s.Platform.Encode(e)
+			}
+		}
 	}
 }
 
@@ -2907,6 +3085,9 @@ func (s *AttentionObjectSum) Decode(d *jx.Decoder) error {
 				case "webhookEndpoint":
 					s.Type = AttentionWebhookEndpointObjectAttentionObjectSum
 					found = true
+				case "eventSource":
+					s.Type = AttentionEventSourceObjectAttentionObjectSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -2943,6 +3124,10 @@ func (s *AttentionObjectSum) Decode(d *jx.Decoder) error {
 		}
 	case AttentionWebhookEndpointObjectAttentionObjectSum:
 		if err := s.AttentionWebhookEndpointObject.Decode(d); err != nil {
+			return err
+		}
+	case AttentionEventSourceObjectAttentionObjectSum:
+		if err := s.AttentionEventSourceObject.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -45867,6 +46052,46 @@ func (s EventResultStatus) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *EventResultStatus) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EventSourcePlatform as json.
+func (s EventSourcePlatform) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes EventSourcePlatform from json.
+func (s *EventSourcePlatform) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EventSourcePlatform to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch EventSourcePlatform(v) {
+	case EventSourcePlatformSegment:
+		*s = EventSourcePlatformSegment
+	case EventSourcePlatformRudderstack:
+		*s = EventSourcePlatformRudderstack
+	default:
+		*s = EventSourcePlatform(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EventSourcePlatform) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EventSourcePlatform) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

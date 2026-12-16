@@ -75,6 +75,11 @@ enum AttentionKind {
    * Sending domain; `mailboxProvider`, `count` (the rejections) and `statusCode` (the most
    * frequent) say the rest, and it has no `since`. It is never sent to a Webhook endpoint. */
   mailboxProviderRejectsSendingDomain,
+
+  /** A Quiet Event source: a connected Event source that delivered in the last 7 days and has
+   * delivered nothing for 24 hours, so Automations its Events trigger do not start. `since` is
+   * when it last delivered. A platform that sends in batches looks quiet between them. */
+  eventSourceQuiet,
 }
 
 /**

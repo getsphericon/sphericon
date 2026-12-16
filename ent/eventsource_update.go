@@ -110,6 +110,26 @@ func (_u *EventSourceUpdate) ClearKeyIssuedAt() *EventSourceUpdate {
 	return _u
 }
 
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (_u *EventSourceUpdate) SetLastDeliveredAt(v time.Time) *EventSourceUpdate {
+	_u.mutation.SetLastDeliveredAt(v)
+	return _u
+}
+
+// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
+func (_u *EventSourceUpdate) SetNillableLastDeliveredAt(v *time.Time) *EventSourceUpdate {
+	if v != nil {
+		_u.SetLastDeliveredAt(*v)
+	}
+	return _u
+}
+
+// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
+func (_u *EventSourceUpdate) ClearLastDeliveredAt() *EventSourceUpdate {
+	_u.mutation.ClearLastDeliveredAt()
+	return _u
+}
+
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (_u *EventSourceUpdate) AddVisitorIDs(ids ...int64) *EventSourceUpdate {
 	_u.mutation.AddVisitorIDs(ids...)
@@ -246,6 +266,12 @@ func (_u *EventSourceUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if _u.mutation.KeyIssuedAtCleared() {
 		_spec.ClearField(eventsource.FieldKeyIssuedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LastDeliveredAt(); ok {
+		_spec.SetField(eventsource.FieldLastDeliveredAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastDeliveredAtCleared() {
+		_spec.ClearField(eventsource.FieldLastDeliveredAt, field.TypeTime)
 	}
 	if _u.mutation.VisitorsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -391,6 +417,26 @@ func (_u *EventSourceUpdateOne) SetNillableKeyIssuedAt(v *time.Time) *EventSourc
 // ClearKeyIssuedAt clears the value of the "key_issued_at" field.
 func (_u *EventSourceUpdateOne) ClearKeyIssuedAt() *EventSourceUpdateOne {
 	_u.mutation.ClearKeyIssuedAt()
+	return _u
+}
+
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (_u *EventSourceUpdateOne) SetLastDeliveredAt(v time.Time) *EventSourceUpdateOne {
+	_u.mutation.SetLastDeliveredAt(v)
+	return _u
+}
+
+// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
+func (_u *EventSourceUpdateOne) SetNillableLastDeliveredAt(v *time.Time) *EventSourceUpdateOne {
+	if v != nil {
+		_u.SetLastDeliveredAt(*v)
+	}
+	return _u
+}
+
+// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
+func (_u *EventSourceUpdateOne) ClearLastDeliveredAt() *EventSourceUpdateOne {
+	_u.mutation.ClearLastDeliveredAt()
 	return _u
 }
 
@@ -560,6 +606,12 @@ func (_u *EventSourceUpdateOne) sqlSave(ctx context.Context) (_node *EventSource
 	}
 	if _u.mutation.KeyIssuedAtCleared() {
 		_spec.ClearField(eventsource.FieldKeyIssuedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.LastDeliveredAt(); ok {
+		_spec.SetField(eventsource.FieldLastDeliveredAt, field.TypeTime, value)
+	}
+	if _u.mutation.LastDeliveredAtCleared() {
+		_spec.ClearField(eventsource.FieldLastDeliveredAt, field.TypeTime)
 	}
 	if _u.mutation.VisitorsCleared() {
 		edge := &sqlgraph.EdgeSpec{

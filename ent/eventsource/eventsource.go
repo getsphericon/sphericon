@@ -31,6 +31,8 @@ const (
 	FieldServerOnly = "server_only"
 	// FieldKeyIssuedAt holds the string denoting the key_issued_at field in the database.
 	FieldKeyIssuedAt = "key_issued_at"
+	// FieldLastDeliveredAt holds the string denoting the last_delivered_at field in the database.
+	FieldLastDeliveredAt = "last_delivered_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeVisitors holds the string denoting the visitors edge name in mutations.
@@ -64,6 +66,7 @@ var Columns = []string{
 	FieldKeyHash,
 	FieldServerOnly,
 	FieldKeyIssuedAt,
+	FieldLastDeliveredAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -160,6 +163,11 @@ func ByServerOnly(opts ...sql.OrderTermOption) OrderOption {
 // ByKeyIssuedAt orders the results by the key_issued_at field.
 func ByKeyIssuedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKeyIssuedAt, opts...).ToFunc()
+}
+
+// ByLastDeliveredAt orders the results by the last_delivered_at field.
+func ByLastDeliveredAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastDeliveredAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

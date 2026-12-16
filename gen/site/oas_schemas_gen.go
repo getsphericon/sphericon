@@ -803,6 +803,7 @@ const (
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
+	AttentionKindEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
 )
 
 // AllValues returns all AttentionKind values.
@@ -828,6 +829,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindPostalAddressMissing,
 		AttentionKindNotifyCapReached,
 		AttentionKindMailboxProviderRejectsSendingDomain,
+		AttentionKindEventSourceQuiet,
 	}
 }
 
@@ -873,6 +875,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindNotifyCapReached:
 		return []byte(s), nil
 	case AttentionKindMailboxProviderRejectsSendingDomain:
+		return []byte(s), nil
+	case AttentionKindEventSourceQuiet:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -941,6 +945,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindMailboxProviderRejectsSendingDomain:
 		*s = AttentionKindMailboxProviderRejectsSendingDomain
+		return nil
+	case AttentionKindEventSourceQuiet:
+		*s = AttentionKindEventSourceQuiet
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -48000,6 +48007,80 @@ func (s *SiteAttentionBroadcastSubjectType) UnmarshalText(data []byte) error {
 	}
 }
 
+// An Event source a Needs attention item is about, named by the platform it receives from.
+// Ref: #/components/schemas/SiteAttentionEventSourceSubject
+type SiteAttentionEventSourceSubject struct {
+	Type SiteAttentionEventSourceSubjectType `json:"type"`
+	// The Event source's id.
+	ID EntityId `json:"id"`
+	// The platform it receives from.
+	Platform EventSourcePlatform `json:"platform"`
+}
+
+// GetType returns the value of Type.
+func (s *SiteAttentionEventSourceSubject) GetType() SiteAttentionEventSourceSubjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *SiteAttentionEventSourceSubject) GetID() EntityId {
+	return s.ID
+}
+
+// GetPlatform returns the value of Platform.
+func (s *SiteAttentionEventSourceSubject) GetPlatform() EventSourcePlatform {
+	return s.Platform
+}
+
+// SetType sets the value of Type.
+func (s *SiteAttentionEventSourceSubject) SetType(val SiteAttentionEventSourceSubjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteAttentionEventSourceSubject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetPlatform sets the value of Platform.
+func (s *SiteAttentionEventSourceSubject) SetPlatform(val EventSourcePlatform) {
+	s.Platform = val
+}
+
+type SiteAttentionEventSourceSubjectType string
+
+const (
+	SiteAttentionEventSourceSubjectTypeEventSource SiteAttentionEventSourceSubjectType = "eventSource"
+)
+
+// AllValues returns all SiteAttentionEventSourceSubjectType values.
+func (SiteAttentionEventSourceSubjectType) AllValues() []SiteAttentionEventSourceSubjectType {
+	return []SiteAttentionEventSourceSubjectType{
+		SiteAttentionEventSourceSubjectTypeEventSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAttentionEventSourceSubjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAttentionEventSourceSubjectTypeEventSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAttentionEventSourceSubjectType) UnmarshalText(data []byte) error {
+	switch SiteAttentionEventSourceSubjectType(data) {
+	case SiteAttentionEventSourceSubjectTypeEventSource:
+		*s = SiteAttentionEventSourceSubjectTypeEventSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // An Integration a Needs attention item is about, with the Channel whose settings page holds it.
 // Ref: #/components/schemas/SiteAttentionIntegrationSubject
 type SiteAttentionIntegrationSubject struct {
@@ -48451,6 +48532,7 @@ type SiteAttentionSubjectSum struct {
 	SiteAttentionIntegrationSubject           SiteAttentionIntegrationSubject
 	SiteAttentionAutomationSubject            SiteAttentionAutomationSubject
 	SiteAttentionWebhookEndpointSubject       SiteAttentionWebhookEndpointSubject
+	SiteAttentionEventSourceSubject           SiteAttentionEventSourceSubject
 }
 
 // SiteAttentionSubjectSumType is oneOf type of SiteAttentionSubjectSum.
@@ -48464,6 +48546,7 @@ const (
 	SiteAttentionIntegrationSubjectSiteAttentionSubjectSum           SiteAttentionSubjectSumType = "integration"
 	SiteAttentionAutomationSubjectSiteAttentionSubjectSum            SiteAttentionSubjectSumType = "automation"
 	SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum       SiteAttentionSubjectSumType = "webhookEndpoint"
+	SiteAttentionEventSourceSubjectSiteAttentionSubjectSum           SiteAttentionSubjectSumType = "eventSource"
 )
 
 // IsSiteAttentionBroadcastSubject reports whether SiteAttentionSubjectSum is SiteAttentionBroadcastSubject.
@@ -48494,6 +48577,11 @@ func (s SiteAttentionSubjectSum) IsSiteAttentionAutomationSubject() bool {
 // IsSiteAttentionWebhookEndpointSubject reports whether SiteAttentionSubjectSum is SiteAttentionWebhookEndpointSubject.
 func (s SiteAttentionSubjectSum) IsSiteAttentionWebhookEndpointSubject() bool {
 	return s.Type == SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum
+}
+
+// IsSiteAttentionEventSourceSubject reports whether SiteAttentionSubjectSum is SiteAttentionEventSourceSubject.
+func (s SiteAttentionSubjectSum) IsSiteAttentionEventSourceSubject() bool {
+	return s.Type == SiteAttentionEventSourceSubjectSiteAttentionSubjectSum
 }
 
 // SetSiteAttentionBroadcastSubject sets SiteAttentionSubjectSum to SiteAttentionBroadcastSubject.
@@ -48619,6 +48707,27 @@ func (s SiteAttentionSubjectSum) GetSiteAttentionWebhookEndpointSubject() (v Sit
 func NewSiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum(v SiteAttentionWebhookEndpointSubject) SiteAttentionSubjectSum {
 	var s SiteAttentionSubjectSum
 	s.SetSiteAttentionWebhookEndpointSubject(v)
+	return s
+}
+
+// SetSiteAttentionEventSourceSubject sets SiteAttentionSubjectSum to SiteAttentionEventSourceSubject.
+func (s *SiteAttentionSubjectSum) SetSiteAttentionEventSourceSubject(v SiteAttentionEventSourceSubject) {
+	s.Type = SiteAttentionEventSourceSubjectSiteAttentionSubjectSum
+	s.SiteAttentionEventSourceSubject = v
+}
+
+// GetSiteAttentionEventSourceSubject returns SiteAttentionEventSourceSubject and true boolean if SiteAttentionSubjectSum is SiteAttentionEventSourceSubject.
+func (s SiteAttentionSubjectSum) GetSiteAttentionEventSourceSubject() (v SiteAttentionEventSourceSubject, ok bool) {
+	if !s.IsSiteAttentionEventSourceSubject() {
+		return v, false
+	}
+	return s.SiteAttentionEventSourceSubject, true
+}
+
+// NewSiteAttentionEventSourceSubjectSiteAttentionSubjectSum returns new SiteAttentionSubjectSum from SiteAttentionEventSourceSubject.
+func NewSiteAttentionEventSourceSubjectSiteAttentionSubjectSum(v SiteAttentionEventSourceSubject) SiteAttentionSubjectSum {
+	var s SiteAttentionSubjectSum
+	s.SetSiteAttentionEventSourceSubject(v)
 	return s
 }
 
@@ -56224,6 +56333,9 @@ type SiteEventSourceResource struct {
 	// in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another
 	// Contact holds is left out and the rest is written. Off by default, when an Identify is a claim.
 	ServerOnly bool `json:"serverOnly"`
+	// When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included;
+	// a refused or ignored call delivers nothing. Null while it never has.
+	LastDeliveredAt NilTimestamp `json:"lastDeliveredAt"`
 	// Creation timestamp: the platform's first connect.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -56251,6 +56363,11 @@ func (s *SiteEventSourceResource) GetKeyIssuedAt() NilTimestamp {
 // GetServerOnly returns the value of ServerOnly.
 func (s *SiteEventSourceResource) GetServerOnly() bool {
 	return s.ServerOnly
+}
+
+// GetLastDeliveredAt returns the value of LastDeliveredAt.
+func (s *SiteEventSourceResource) GetLastDeliveredAt() NilTimestamp {
+	return s.LastDeliveredAt
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -56281,6 +56398,11 @@ func (s *SiteEventSourceResource) SetKeyIssuedAt(val NilTimestamp) {
 // SetServerOnly sets the value of ServerOnly.
 func (s *SiteEventSourceResource) SetServerOnly(val bool) {
 	s.ServerOnly = val
+}
+
+// SetLastDeliveredAt sets the value of LastDeliveredAt.
+func (s *SiteEventSourceResource) SetLastDeliveredAt(val NilTimestamp) {
+	s.LastDeliveredAt = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.

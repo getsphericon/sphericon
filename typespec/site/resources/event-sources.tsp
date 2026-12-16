@@ -3,15 +3,6 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** A customer data platform an Event source receives from (ADR 0236) */
-enum EventSourcePlatform {
-  /** Segment */
-  segment,
-
-  /** RudderStack */
-  rudderstack,
-}
-
 /** A Workspace's Event source of a platform: its door for the Events and Identify calls the platform forwards (ADR 0236). It is made on the platform's first connect and kept for its Visitors; what is managed is its Key, which is never returned again after it is shown. Without a Key the Event source is disconnected: its intake answers 401 */
 model SiteEventSourceResource {
   /** Unique identifier */
@@ -28,6 +19,9 @@ model SiteEventSourceResource {
 
   /** Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim */
   serverOnly: boolean;
+
+  /** When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has */
+  lastDeliveredAt: Timestamp | null;
 
   /** Creation timestamp: the platform's first connect */
   createdAt: Timestamp;

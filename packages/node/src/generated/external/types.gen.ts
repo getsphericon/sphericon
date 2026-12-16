@@ -294,6 +294,18 @@ export type AttentionContentRefusals = {
 };
 
 /**
+ * An Event source that needs attention.
+ */
+export type AttentionEventSourceObject = {
+  type: 'eventSource';
+  id: EntityId;
+  /**
+   * The platform it receives from.
+   */
+  platform: EventSourcePlatform;
+};
+
+/**
  * Any other object that needs attention, of the given `type`.
  */
 export type AttentionIntegrationObject = {
@@ -368,7 +380,8 @@ export const AttentionKind = {
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
-  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain'
+  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
+  EVENT_SOURCE_QUIET: 'eventSourceQuiet'
 } as const;
 
 /**
@@ -395,7 +408,9 @@ export type AttentionObject = ({
   type: 'automation';
 } & AttentionAutomationObject) | ({
   type: 'webhookEndpoint';
-} & AttentionWebhookEndpointObject);
+} & AttentionWebhookEndpointObject) | ({
+  type: 'eventSource';
+} & AttentionEventSourceObject);
 
 /**
  * The type of object a Needs attention item identifies.
@@ -406,7 +421,8 @@ export const AttentionObjectType = {
   INTEGRATION: 'integration',
   BROADCAST: 'broadcast',
   AUTOMATION: 'automation',
-  WEBHOOK_ENDPOINT: 'webhookEndpoint'
+  WEBHOOK_ENDPOINT: 'webhookEndpoint',
+  EVENT_SOURCE: 'eventSource'
 } as const;
 
 /**
@@ -574,6 +590,7 @@ export const AttentionWebhookKind = {
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
   MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
+  EVENT_SOURCE_QUIET: 'eventSourceQuiet',
   WORKSPACE_SUSPENDED: 'workspaceSuspended',
   STAFF_HOLD: 'staffHold'
 } as const;
@@ -593,6 +610,7 @@ export const AttentionWebhookObjectType = {
   BROADCAST: 'broadcast',
   AUTOMATION: 'automation',
   WEBHOOK_ENDPOINT: 'webhookEndpoint',
+  EVENT_SOURCE: 'eventSource',
   WORKSPACE: 'workspace'
 } as const;
 
@@ -7989,6 +8007,16 @@ export const EventResultStatus = { ACCEPTED: 'accepted', FAILED: 'failed' } as c
  * Outcome of one Event of a request
  */
 export type EventResultStatus = typeof EventResultStatus[keyof typeof EventResultStatus];
+
+/**
+ * A customer data platform an Event source receives from (ADR 0236)
+ */
+export const EventSourcePlatform = { SEGMENT: 'segment', RUDDERSTACK: 'rudderstack' } as const;
+
+/**
+ * A customer data platform an Event source receives from (ADR 0236)
+ */
+export type EventSourcePlatform = typeof EventSourcePlatform[keyof typeof EventSourcePlatform];
 
 /**
  * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on

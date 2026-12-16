@@ -257,6 +257,7 @@ import (
 // goverter:extend attentionIntegrationType
 // goverter:extend attentionAutomationType
 // goverter:extend attentionWebhookEndpointType
+// goverter:extend attentionEventSourceType
 // goverter:extend linkOwner
 // goverter:extend broadcastOwnerKind
 // goverter:extend automationOwnerKind
@@ -479,6 +480,7 @@ type Converter interface {
 	AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionIntegrationSubject
 	AttentionAutomationSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionAutomationSubject
 	AttentionWebhookEndpointSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionWebhookEndpointSubject
+	AttentionEventSourceSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionEventSourceSubject
 
 	// goverter:useEmptyOnNil:slice
 	ContactTimelineToResource(source *analyticsreport.ContactTimeline) *siteapi.SiteContactTimeline
@@ -2566,6 +2568,8 @@ func attentionSubject(c Converter, s needsattentionreport.Subject) siteapi.SiteA
 		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionAutomationSubjectSiteAttentionSubjectSum(c.AttentionAutomationSubjectToResource(s))}
 	case needsattentionreport.ObjectWebhookEndpoint:
 		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum(c.AttentionWebhookEndpointSubjectToResource(s))}
+	case needsattentionreport.ObjectEventSource:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionEventSourceSubjectSiteAttentionSubjectSum(c.AttentionEventSourceSubjectToResource(s))}
 	}
 	return siteapi.SiteAttentionSubject{}
 }
@@ -2602,6 +2606,11 @@ func attentionWebhookEndpointType(needsattentionreport.ObjectType) siteapi.SiteA
 
 func optAttentionContentRefusals(c Converter, v *needsattentionreport.ContentRefusals) siteapi.OptAttentionContentRefusals {
 	return convert.OptVia[siteapi.OptAttentionContentRefusals](v, c.AttentionContentRefusalsToResource)
+}
+
+// attentionEventSourceType is the discriminator of an Event source subject's arm.
+func attentionEventSourceType(needsattentionreport.ObjectType) siteapi.SiteAttentionEventSourceSubjectType {
+	return siteapi.SiteAttentionEventSourceSubjectTypeEventSource
 }
 
 // nilAttentionBounces is the hard bounces of a Broadcast held for them, absent on every other item.

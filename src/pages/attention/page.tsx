@@ -18,14 +18,13 @@ import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/sett
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/email.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
+import { Route as sourcesRoute } from '../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
-import { ACTION_LABELS, KINDS } from '../../utils/attention.ts'
+import { ACTION_LABELS, KINDS, nameOf } from '../../utils/attention.ts'
 import type { Action, AttentionRow } from '../../utils/attention.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelRoutes } from '../../utils/channelRoutes.ts'
-
-const nameOf = (item: SiteAttentionItem) => item.subject?.name ?? ''
 
 interface Subject {
   workspaceId: string
@@ -97,6 +96,7 @@ const ACTIONS = {
   postalAddress: workspacePage(generalRoute.to),
   webhooks: workspacePage(webhooksRoute.to),
   suppressions: workspacePage(suppressionsRoute.to),
+  eventSources: workspacePage(sourcesRoute.to),
 } as const satisfies Record<Action, { object: boolean; link: (subject: Subject) => unknown }>
 
 // ActionLink is the link to where an item is fixed; label is its text in place of the action's

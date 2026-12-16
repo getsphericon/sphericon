@@ -21,4 +21,5 @@ class AttentionKind(str, Enum):
     PostalAddressMissing = "postalAddressMissing",
     NotifyCapReached = "notifyCapReached",
     MailboxProviderRejectsSendingDomain = "mailboxProviderRejectsSendingDomain",
+    EventSourceQuiet = "eventSourceQuiet",
 

@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { handleSiteAttentionGet } from '../../generated/site/msw.gen.ts'
 import { BroadcastChannel, MailboxProvider } from '../../generated/site/types.gen.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
+import { Route as sourcesRoute } from '../../routes/workspaces/$workspaceId/settings/tracking/sources.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { attentionItem, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -613,4 +614,32 @@ test('a provider rejecting a Sending domain says the provider, the domain, the c
   await expect
     .element(screen.getByRole('link', { name: 'Open domains' }).first())
     .toHaveAttribute('href', '/workspaces/101/settings/domains')
+})
+
+test('each Quiet Event source is a row of its own that opens the Event sources', async () => {
+  const quiet = attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, testId(1))
+  worker.use(
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          { ...quiet, since: '2026-06-02T10:00:00Z' },
+          {
+            ...quiet,
+            since: '2026-06-03T10:00:00Z',
+            subject: { type: 'eventSource', id: testId(2), platform: 'rudderstack' },
+          },
+        ],
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  await expect
+    .element(screen.getByText('No events recorded from RudderStack for a day'))
+    .toBeVisible()
+  await expect.element(screen.getByText('No events recorded from Segment for a day')).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open event sources' }))
+    .toHaveAttribute('href', routeMount(sourcesRoute, { workspaceId: '101' }).initialPath)
 })

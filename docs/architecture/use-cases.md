@@ -194,7 +194,7 @@ in the owner's terms: `sendingdomains` the domains that lost their verification,
 not bulk-ready, `integrations` each enabled Integration's provider standing and spent Provider limit, `broadcasts` the
 held and failed Broadcasts and the scheduled ones the Send cap will not let out in full (`ScheduledOverSendCap`, which
 paces them against the bucket the send path drains), `automations` the active Automations that cannot send and their
-failed runs, `webhookendpoints` the disabled endpoints and `outboundmessages` the Send cap that applies and a missing
+failed runs, `webhookendpoints` the disabled endpoints, `eventsources` the Quiet Event sources and `outboundmessages` the Send cap that applies and a missing
 postal address. The use case keeps only what is the report's: the Kinds, their severity, the merge and the order. It
 also compares blocked items for subscribed Webhook endpoints (ADR 0187), running only the reads whose Kinds can be
 blocked. The Event log (`eventlog`) serves a page of the feed with what each row names (the

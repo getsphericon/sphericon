@@ -20824,7 +20824,8 @@
           "integrationNoInboundAdapter",
           "postalAddressMissing",
           "notifyCapReached",
-          "mailboxProviderRejectsSendingDomain"
+          "mailboxProviderRejectsSendingDomain",
+          "eventSourceQuiet"
         ],
         "description": "What a Needs attention item is about"
       },
@@ -35922,6 +35923,25 @@
         },
         "description": "A Broadcast a Needs attention item is about, with the Channel whose pages open it"
       },
+      "SiteAttentionEventSourceSubject": {
+        "type": "object",
+        "required": ["type", "id", "platform"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["eventSource"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Event source's id"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/EventSourcePlatform",
+            "description": "The platform it receives from"
+          }
+        },
+        "description": "An Event source a Needs attention item is about, named by the platform it receives from"
+      },
       "SiteAttentionIntegrationSubject": {
         "type": "object",
         "required": ["type", "id", "name", "channel"],
@@ -36150,6 +36170,9 @@
           },
           {
             "$ref": "#/components/schemas/SiteAttentionWebhookEndpointSubject"
+          },
+          {
+            "$ref": "#/components/schemas/SiteAttentionEventSourceSubject"
           }
         ],
         "discriminator": {
@@ -36160,7 +36183,8 @@
             "sendingDomainEnvelope": "#/components/schemas/SiteAttentionSendingDomainEnvelopeSubject",
             "integration": "#/components/schemas/SiteAttentionIntegrationSubject",
             "automation": "#/components/schemas/SiteAttentionAutomationSubject",
-            "webhookEndpoint": "#/components/schemas/SiteAttentionWebhookEndpointSubject"
+            "webhookEndpoint": "#/components/schemas/SiteAttentionWebhookEndpointSubject",
+            "eventSource": "#/components/schemas/SiteAttentionEventSourceSubject"
           }
         },
         "description": "The object a Needs attention item is about, by `type`"
@@ -40094,7 +40118,15 @@
       },
       "SiteEventSourceResource": {
         "type": "object",
-        "required": ["id", "platform", "keyPrefix", "keyIssuedAt", "serverOnly", "createdAt"],
+        "required": [
+          "id",
+          "platform",
+          "keyPrefix",
+          "keyIssuedAt",
+          "serverOnly",
+          "lastDeliveredAt",
+          "createdAt"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -40129,6 +40161,17 @@
           "serverOnly": {
             "type": "boolean",
             "description": "Whether the Event source is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim"
+          },
+          "lastDeliveredAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",

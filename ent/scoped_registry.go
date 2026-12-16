@@ -2887,6 +2887,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.KeyIssuedAt != nil {
 					b.SetKeyIssuedAt(*src.KeyIssuedAt)
 				}
+				if src.LastDeliveredAt != nil {
+					b.SetLastDeliveredAt(*src.LastDeliveredAt)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.EventSource().CreateBulk(b).Save(ctx)
