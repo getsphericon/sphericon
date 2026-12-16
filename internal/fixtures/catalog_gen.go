@@ -17773,6 +17773,18 @@ const (
 	TopicGlobexID = 900
 	// TopicGlobexName is from fixtures/topics.
 	TopicGlobexName = "Globex announcements"
+	// TopicJlTgBobID is from fixtures/topics.
+	TopicJlTgBobID = 922150
+	// TopicJlTgBobName is from fixtures/topics.
+	TopicJlTgBobName = "Telegram news"
+	// TopicJtTelegramID is from fixtures/topics.
+	TopicJtTelegramID = 919450
+	// TopicJtTelegramName is from fixtures/topics.
+	TopicJtTelegramName = "Telegram news"
+	// TopicLacunaTelegramID is from fixtures/topics.
+	TopicLacunaTelegramID = 960150
+	// TopicLacunaTelegramName is from fixtures/topics.
+	TopicLacunaTelegramName = "Telegram news"
 	// TopicProductUpdatesID is from fixtures/topics.
 	TopicProductUpdatesID = 2
 	// TopicProductUpdatesName is from fixtures/topics.

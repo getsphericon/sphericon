@@ -109,6 +109,7 @@ func (telegram) stop(ctx context.Context, tx Tx, m inbound.InboundMessage, via s
 		}
 		e.OutboundMessageID = msg.ID
 		e.BroadcastID, e.AutomationID = lo.FromPtr(msg.BroadcastID), lo.FromPtr(msg.AutomationID)
+		e.TopicID = lo.FromPtr(outboundmessages.SourceTopicID(msg))
 	}
 	return tx.Pub.Publish(ctx, e)
 }

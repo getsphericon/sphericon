@@ -50,3 +50,23 @@
   workspace_id: 1
   created_at: '{{daysAgo 100}}'
   updated_at: '{{daysAgo 100}}'
+
+# The Topics of the Telegram scenarios (ADR 0276): a Telegram message of a sender in one is covered by it.
+- id: 922150 # fixture: TopicJlTgBob
+  revision: 1
+  name: Telegram news
+  workspace_id: 922101
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+- id: 919450 # fixture: TopicJtTelegram
+  revision: 1
+  name: Telegram news
+  workspace_id: 919400
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'
+- id: 960150 # fixture: TopicLacunaTelegram
+  revision: 1
+  name: Telegram news
+  workspace_id: 96
+  created_at: '{{daysAgo 100}}'
+  updated_at: '{{daysAgo 100}}'

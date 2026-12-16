@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // Subscribers applies the consent reaction in the publication's transaction. The bus owns
@@ -49,10 +50,16 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 		}
 		return nil
 	case *sendingevents.TelegramStopObserved:
+		// Only the press of a Topic message's button leaves a narrower source; every other stop is of
+		// everything, the zero Source (ADR 0077).
+		var source sendingsource.Source
+		if e.TopicID != 0 {
+			source = sendingsource.Topic(e.TopicID)
+		}
 		return m.StopTelegram(ctx, s, TelegramStop{
 			Destination: e.Destination, IntegrationID: e.IntegrationID, Sequence: e.Sequence, Via: e.Via,
 			OutboundMessageID: e.OutboundMessageID, ContactID: e.ContactID, BroadcastID: e.BroadcastID, AutomationID: e.AutomationID,
-			At: env.OccurredAt, DedupKey: e.DedupID,
+			At: env.OccurredAt, DedupKey: e.DedupID, Source: source,
 		})
 	case *sendingevents.SmsStartObserved:
 		applied, err := m.confirmations.StartSMSIn(ctx, s, e.Phone, consentstamps.At(env.OccurredAt))

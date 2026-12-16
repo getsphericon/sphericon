@@ -49,8 +49,8 @@ func stampRef(c *ent.OutboundMessageScopedCreate, ref Ref) {
 type BroadcastRef struct {
 	BroadcastID int64
 	RecipientID int64
-	// TopicID is the Topic the Broadcast belongs to (ADR 0276), 0 for none, and only an email's: the
-	// message is then sent under the Topic, whose opt-out stops it with `broadcasts`: the Topic is its
+	// TopicID is the Topic the Broadcast belongs to (ADR 0276), 0 for none, and only an email's or a
+	// Telegram message's (eligibility.BroadcastTopic): the message is then sent under the Topic, whose opt-out stops it with `broadcasts`: the Topic is its
 	// Sending source, stamped on it and signed into its unsubscribe link, and it goes on naming the
 	// Broadcast, whose report counts the unsubscribe.
 	TopicID int64
