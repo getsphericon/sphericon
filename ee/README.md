@@ -2,7 +2,7 @@
 
 This directory holds **sphericon Enterprise** features. Everything under `ee/` is
 **source-available but not open source** — it is governed by [`ee/LICENSE`](./LICENSE),
-_not_ the AGPL-3.0 that covers the rest of the repository. See
+separately from the core under Elastic License 2.0. See
 [`../LICENSING.md`](../LICENSING.md) for the boundary.
 
 ## What lives here
@@ -15,7 +15,7 @@ Commercial, enterprise-targeted capabilities. Planned:
 
 ## How it ships
 
-Enterprise code compiles into the **same single binary** as the open core. The
+Enterprise code compiles into the **same single binary** as the free core. The
 features stay locked until a valid **license key** is present at runtime — so we
 distribute one artifact to everyone and unlock Enterprise functionality per
 subscription (the Cal.com / GitLab model). There is no separate "enterprise build".

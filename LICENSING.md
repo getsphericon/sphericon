@@ -1,19 +1,32 @@
 # Licensing
 
-sphericon is **open-core**: the core is free and open source, and a small set of
-enterprise features is commercial.
+## Core
 
-## The split
+The [Elastic License 2.0](LICENSE) (ELv2) covers this repository except for the SDKs,
+Enterprise code and third-party components listed below. The core is source-available.
+You can run it on your infrastructure for free, including for your own business,
+without a license key. You can modify and redistribute it under ELv2.
 
-- **Open core — GNU AGPL-3.0.** Everything in this repository is licensed under the
-  GNU Affero General Public License v3.0 (see [`LICENSE`](./LICENSE)) **except** the
-  files noted below. You can self-host, modify, and run the core freely; if you offer
-  it as a network service, the AGPL requires you to publish your source.
+You may not offer a hosted or managed service that gives third parties access to any
+substantial set of Sphericon features. The same restriction applies when customers
+access those features through your own interface or API. For example, a store can run
+its own campaigns and hire a consultant to maintain its installation. Selling access
+to a hosted campaign builder and audience manager requires separate permission.
 
-- **Enterprise Edition — commercial.** Everything under [`ee/`](./ee/) (and any file
-  carrying an explicit "sphericon Enterprise Edition License" header) is **source-available
-  but not open source**, governed by [`ee/LICENSE`](./ee/LICENSE). It may be used in
-  production only with a valid sphericon Enterprise subscription (license key).
+Keep license controls and notices intact. See the full terms in [LICENSE](LICENSE).
+Earlier versions retain the licenses under which they were distributed.
+
+## SDKs
+
+The [browser SDK](packages/analytics/LICENSE), [Node.js client](packages/node/LICENSE)
+and [server SDKs](sdks/README.md) each carry the MIT license. You can include them
+in commercial applications. Keep the MIT notice with copies or substantial portions.
+
+## Enterprise Edition
+
+The [commercial license](ee/LICENSE) covers `ee/` and files explicitly marked with the
+sphericon Enterprise Edition License. Production use of Enterprise features requires a
+valid subscription covering that use.
 
 ## How Enterprise ships
 

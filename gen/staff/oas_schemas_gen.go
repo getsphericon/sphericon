@@ -3289,7 +3289,7 @@ type StaffLicense struct {
 	// has lapsed (ADR 0035). The console shows an Enterprise section only while `staff` is among them.
 	Features []StaffLicenseFeature `json:"features"`
 	// When the Instance's license key expired, set only while it has lapsed: the Instance then runs the
-	// open-source core, and nothing Enterprise is deleted (ADR 0035).
+	// free core, and nothing Enterprise is deleted (ADR 0035).
 	ExpiredAt OptTimestamp `json:"expiredAt"`
 }
 

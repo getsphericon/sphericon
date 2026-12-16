@@ -6,7 +6,7 @@
 // claim and the optional expiry is the standard `exp`. Verification needs only the
 // public key, so nothing secret ships.
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package licensekey
 
 import (
@@ -131,7 +131,7 @@ func Load(key string, pub ed25519.PublicKey, now time.Time, log *slog.Logger) (*
 		return nil, err
 	}
 	if at, ok := l.LapsedAt(); ok {
-		log.Warn("the license key expired: running the open-source core until a valid key is set",
+		log.Warn("the license key expired: running the free core until a valid key is set",
 			"expired", at.UTC().Format(time.DateOnly))
 	}
 	return l, nil

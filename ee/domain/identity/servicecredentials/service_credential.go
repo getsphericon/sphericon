@@ -6,7 +6,7 @@
 // A credential belongs to no Workspace, so the module works on the raw *ent.Client (the closed
 // list of docs/architecture/workspace-scoping.md). Every entry point checks the `staff` license feature.
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package servicecredentials
 
 import (

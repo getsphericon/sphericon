@@ -2,7 +2,7 @@
   "name": "sphericon/sdk",
   "description": "PHP client for the Sphericon external API",
   "type": "library",
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "require": {
     "php": "^8.2",
     "microsoft/kiota-bundle": "^2.3"

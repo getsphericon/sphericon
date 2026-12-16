@@ -48,6 +48,9 @@ RUN apk add --no-cache ca-certificates tzdata \
 # scratch: no shell and no package manager, only the static binary (CGO_ENABLED=0), the CA roots
 # for outbound TLS, the zoneinfo a TZ setting reads, an empty /tmp and the directory of uploads.
 FROM scratch
+COPY LICENSE LICENSING.md /usr/share/licenses/sphericon/
+COPY ee/LICENSE /usr/share/licenses/sphericon/ee/
+COPY packages/analytics/LICENSE /usr/share/licenses/sphericon/packages/analytics/
 COPY --from=rootfs /rootfs/ /
 # The directory a volume of uploaded pictures mounts on (compose.yaml): a new volume takes its owner,
 # so the unprivileged process can write there.

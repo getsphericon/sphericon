@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Marketing Automation",
-  "license": "AGPL-3.0-only",
+  "license": "Elastic-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/getsphericon/sphericon.git"

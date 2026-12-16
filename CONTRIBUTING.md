@@ -11,7 +11,7 @@ the domain language in [`GLOSSARY.md`](GLOSSARY.md) and the decisions behind it 
 
 Every contributor signs the [Contributor License Agreement](CLA.md) once, before a pull
 request can be merged. It lets the Project Owner distribute your contribution under any
-license, which sphericon needs as an open-core project (AGPL core, commercial `ee/`).
+license. See [Licensing](LICENSING.md) for the core, SDK and Enterprise terms.
 You keep the copyright in your work.
 
 When you open your first pull request, the CLA assistant comments on it. Reply with the

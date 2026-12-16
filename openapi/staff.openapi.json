@@ -4216,7 +4216,7 @@
           },
           "expiredAt": {
             "$ref": "#/components/schemas/Timestamp",
-            "description": "When the Instance's license key expired, set only while it has lapsed: the Instance then\nruns the open-source core, and nothing Enterprise is deleted (ADR 0035)."
+            "description": "When the Instance's license key expired, set only while it has lapsed: the Instance then\nruns the free core, and nothing Enterprise is deleted (ADR 0035)."
           }
         },
         "description": "The Instance's License as the console needs it: which Enterprise features are on. Every signed-in\nStaff member reads it, with no permission (ADR 0226), since which Enterprise sections the console\noffers depends on it."

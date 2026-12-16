@@ -36,6 +36,13 @@ builds:
 archives:
   - id: default
     formats: [tar.gz]
+    files:
+      - README.md
+      - CHANGELOG.md
+      - LICENSE
+      - LICENSING.md
+      - ee/LICENSE
+      - packages/analytics/LICENSE
     name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
 
 checksum:
@@ -51,6 +58,11 @@ dockers_v2:
     tags:
       - '{{ .Version }}'
     dockerfile: Dockerfile.release
+    extra_files:
+      - LICENSE
+      - LICENSING.md
+      - ee/LICENSE
+      - packages/analytics/LICENSE
     platforms:
       - linux/amd64
       - linux/arm64

@@ -88,8 +88,8 @@ surfaces answer any origin without credentials either way.
 before the rotation. Empty outside a rotation.
  - `SPHERICON_SESSION_TTL` (default: `24h`) - The lifetime of a site session, a Go duration such as `12h`: both the token's expiry and the
 cookie's, with no refresh (ADR 0020).
- - `SPHERICON_LICENSE_KEY` - The Enterprise Edition license key (ADR 0014), a JWT signed with Ed25519. Empty runs the open
-core. An expired key also runs the open core and logs a warning (ADR 0035); a malformed key or
+ - `SPHERICON_LICENSE_KEY` - The Enterprise Edition license key (ADR 0014), a JWT signed with Ed25519. Empty runs the free
+core. An expired key also runs the free core and logs a warning (ADR 0035); a malformed key or
 one whose signature does not verify stops the start.
  - `SPHERICON_SMTP_HOST` - The host of the SMTP relay the Instance's own mail goes through when
 `SPHERICON_SYSTEM_EMAIL_PROVIDER` is `smtp`. Empty leaves the Instance without outbound mail.

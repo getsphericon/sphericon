@@ -4,7 +4,7 @@
 // an Enterprise module or use case, which checks the License itself. Only the wiring builds it, and
 // hands its Extension to the core's job client.
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package jobs
 
 import (

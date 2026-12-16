@@ -7,7 +7,7 @@
 // nothing. Licensed or not, it clears the client's address and user agent of every entry older than
 // ClientWindow (ADR 0050).
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package auditlogretention
 
 import (

@@ -1691,7 +1691,7 @@ A reversible Workspace state that **freezes all outbound sending** — every one
 send surfaces (Broadcast, Automation, Transactional) refuses while it is set — as a
 platform reputation-protection measure against an abusive sender. It is _not_ a lockout:
 login, dashboard reads, `/api` reads, and `/collect` tracking keep working, so the owner can
-still see the suspension and appeal. Enforced in the **core** send path (the AGPL binary is
+still see the suspension and appeal. Enforced in the **core** send path (the application binary is
 the only reliable choke point). It records **attribution**: the actor that set it (an
 automated abuse detector — actor `system` — or a platform Staff member) and a reason. The
 automated path only fires above a minimum send volume (a rate is noise at low volume),

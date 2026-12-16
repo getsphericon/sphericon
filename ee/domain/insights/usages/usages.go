@@ -14,7 +14,7 @@
 // period, whether it is still open and the prior row, so a high-water mark can keep the
 // peak it already stored. Nothing else changes: the schema holds the metric as a string.
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package usages
 
 import (

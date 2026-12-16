@@ -6,9 +6,8 @@ Copyright (c) 2026 sphericon
 
 This license governs everything in this directory (the `ee/` tree, and any
 file that carries an explicit "sphericon Enterprise Edition License" header).
-The rest of the sphericon repository is licensed separately under the GNU AGPL-3.0
-(see the LICENSE file at the repository root and LICENSING.md). Where this
-license applies, it supersedes the AGPL-3.0 for the covered files.
+The core is separately licensed under the Elastic License 2.0. See
+LICENSING.md at the repository root for the scope of each license.
 
 ----------------------------------------------------------------------
 

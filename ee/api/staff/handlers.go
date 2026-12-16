@@ -4,7 +4,7 @@
 // A handler receives the request, calls the module ee/domain/insights/workspaceoversight and maps what it returns; the
 // Edition (ee) builds the surfaces and the composition root mounts them.
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package staff
 
 import (

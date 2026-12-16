@@ -24,7 +24,7 @@
 // (Module.AuditEntries) and the reputation rates (Module.WorkspaceDeliverability). Every entry
 // point checks the `staff` license feature.
 //
-// Governed by ee/LICENSE, not the AGPL.
+// Governed by ee/LICENSE.
 package workspaceoversight
 
 import (

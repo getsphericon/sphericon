@@ -164,7 +164,7 @@ func ObserveReleaseAvailable(latest func(context.Context) (string, error)) (func
 func ObserveLicenseExpired(expired func() bool) (func() error, error) {
 	meter := otel.GetMeterProvider().Meter("sphericon")
 	gauge, err := meter.Int64ObservableGauge("sphericon_license_expired",
-		otelmetric.WithDescription("1 when the license key has expired and the Instance runs the open-source core."))
+		otelmetric.WithDescription("1 when the license key has expired and the Instance runs the free core."))
 	if err != nil {
 		return nil, err
 	}
