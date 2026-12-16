@@ -46,7 +46,7 @@ func TestExternalAnOptOutHoldsWhicheverFormOfTheAddressIsSentTo(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeSuppressionsWrite)
 
-	_, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "Anna@bücher.de"}, externalapi.UnsubscribesCreateParams{})
+	_, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "Anna@bücher.de", SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
 	verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "anna@xn--bcher-kva.de", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
