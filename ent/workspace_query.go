@@ -85,6 +85,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -112,6 +113,7 @@ type WorkspaceQuery struct {
 	withContactDates                   *ContactDateQuery
 	withSegments                       *SegmentQuery
 	withSegmentAuthors                 *SegmentAuthorQuery
+	withTopics                         *TopicQuery
 	withEvents                         *EventQuery
 	withTrackingAttempts               *TrackingAttemptQuery
 	withEventJournalEntries            *EventJournalEntryQuery
@@ -370,6 +372,28 @@ func (_q *WorkspaceQuery) QuerySegmentAuthors() *SegmentAuthorQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(segmentauthor.Table, segmentauthor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.SegmentAuthorsTable, workspace.SegmentAuthorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTopics chains the current query on the "topics" edge.
+func (_q *WorkspaceQuery) QueryTopics() *TopicQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.TopicsTable, workspace.TopicsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2204,6 +2228,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withContactDates:                   _q.withContactDates.Clone(),
 		withSegments:                       _q.withSegments.Clone(),
 		withSegmentAuthors:                 _q.withSegmentAuthors.Clone(),
+		withTopics:                         _q.withTopics.Clone(),
 		withEvents:                         _q.withEvents.Clone(),
 		withTrackingAttempts:               _q.withTrackingAttempts.Clone(),
 		withEventJournalEntries:            _q.withEventJournalEntries.Clone(),
@@ -2359,6 +2384,17 @@ func (_q *WorkspaceQuery) WithSegmentAuthors(opts ...func(*SegmentAuthorQuery)) 
 		opt(query)
 	}
 	_q.withSegmentAuthors = query
+	return _q
+}
+
+// WithTopics tells the query-builder to eager-load the nodes that are connected to
+// the "topics" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithTopics(opts ...func(*TopicQuery)) *WorkspaceQuery {
+	query := (&TopicClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTopics = query
 	return _q
 }
 
@@ -3254,7 +3290,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [81]bool{
+		loadedTypes = [82]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3262,6 +3298,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withContactDates != nil,
 			_q.withSegments != nil,
 			_q.withSegmentAuthors != nil,
+			_q.withTopics != nil,
 			_q.withEvents != nil,
 			_q.withTrackingAttempts != nil,
 			_q.withEventJournalEntries != nil,
@@ -3405,6 +3442,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadSegmentAuthors(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.SegmentAuthors = []*SegmentAuthor{} },
 			func(n *Workspace, e *SegmentAuthor) { n.Edges.SegmentAuthors = append(n.Edges.SegmentAuthors, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTopics; query != nil {
+		if err := _q.loadTopics(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.Topics = []*Topic{} },
+			func(n *Workspace, e *Topic) { n.Edges.Topics = append(n.Edges.Topics, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -4161,6 +4205,36 @@ func (_q *WorkspaceQuery) loadSegmentAuthors(ctx context.Context, query *Segment
 	}
 	query.Where(predicate.SegmentAuthor(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.SegmentAuthorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadTopics(ctx context.Context, query *TopicQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Topic)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(topic.FieldWorkspaceID)
+	}
+	query.Where(predicate.Topic(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.TopicsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

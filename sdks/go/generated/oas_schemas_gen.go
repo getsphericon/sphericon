@@ -463,6 +463,8 @@ const (
 	ApiTokenScopeEventsWrite           ApiTokenScope = "events:write"
 	ApiTokenScopeSegmentsRead          ApiTokenScope = "segments:read"
 	ApiTokenScopeSegmentsWrite         ApiTokenScope = "segments:write"
+	ApiTokenScopeTopicsRead            ApiTokenScope = "topics:read"
+	ApiTokenScopeTopicsWrite           ApiTokenScope = "topics:write"
 	ApiTokenScopeBroadcastsRead        ApiTokenScope = "broadcasts:read"
 	ApiTokenScopeBroadcastsWrite       ApiTokenScope = "broadcasts:write"
 	ApiTokenScopeAutomationsRead       ApiTokenScope = "automations:read"
@@ -508,6 +510,8 @@ func (ApiTokenScope) AllValues() []ApiTokenScope {
 		ApiTokenScopeEventsWrite,
 		ApiTokenScopeSegmentsRead,
 		ApiTokenScopeSegmentsWrite,
+		ApiTokenScopeTopicsRead,
+		ApiTokenScopeTopicsWrite,
 		ApiTokenScopeBroadcastsRead,
 		ApiTokenScopeBroadcastsWrite,
 		ApiTokenScopeAutomationsRead,
@@ -562,6 +566,10 @@ func (s ApiTokenScope) MarshalText() ([]byte, error) {
 	case ApiTokenScopeSegmentsRead:
 		return []byte(s), nil
 	case ApiTokenScopeSegmentsWrite:
+		return []byte(s), nil
+	case ApiTokenScopeTopicsRead:
+		return []byte(s), nil
+	case ApiTokenScopeTopicsWrite:
 		return []byte(s), nil
 	case ApiTokenScopeBroadcastsRead:
 		return []byte(s), nil
@@ -659,6 +667,12 @@ func (s *ApiTokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case ApiTokenScopeSegmentsWrite:
 		*s = ApiTokenScopeSegmentsWrite
+		return nil
+	case ApiTokenScopeTopicsRead:
+		*s = ApiTokenScopeTopicsRead
+		return nil
+	case ApiTokenScopeTopicsWrite:
+		*s = ApiTokenScopeTopicsWrite
 		return nil
 	case ApiTokenScopeBroadcastsRead:
 		*s = ApiTokenScopeBroadcastsRead
@@ -2531,6 +2545,11 @@ const (
 	AuditActionTagCreate                   AuditAction = "tag.create"
 	AuditActionTagUpdate                   AuditAction = "tag.update"
 	AuditActionTagDelete                   AuditAction = "tag.delete"
+	AuditActionTopicCreate                 AuditAction = "topic.create"
+	AuditActionTopicUpdate                 AuditAction = "topic.update"
+	AuditActionTopicDelete                 AuditAction = "topic.delete"
+	AuditActionTopicArchive                AuditAction = "topic.archive"
+	AuditActionTopicUnarchive              AuditAction = "topic.unarchive"
 	AuditActionTrackingDomainCreate        AuditAction = "tracking_domain.create"
 	AuditActionTrackingDomainUpdate        AuditAction = "tracking_domain.update"
 	AuditActionTrackingDomainDelete        AuditAction = "tracking_domain.delete"
@@ -2637,6 +2656,11 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionTagCreate,
 		AuditActionTagUpdate,
 		AuditActionTagDelete,
+		AuditActionTopicCreate,
+		AuditActionTopicUpdate,
+		AuditActionTopicDelete,
+		AuditActionTopicArchive,
+		AuditActionTopicUnarchive,
 		AuditActionTrackingDomainCreate,
 		AuditActionTrackingDomainUpdate,
 		AuditActionTrackingDomainDelete,
@@ -2838,6 +2862,16 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionTagUpdate:
 		return []byte(s), nil
 	case AuditActionTagDelete:
+		return []byte(s), nil
+	case AuditActionTopicCreate:
+		return []byte(s), nil
+	case AuditActionTopicUpdate:
+		return []byte(s), nil
+	case AuditActionTopicDelete:
+		return []byte(s), nil
+	case AuditActionTopicArchive:
+		return []byte(s), nil
+	case AuditActionTopicUnarchive:
 		return []byte(s), nil
 	case AuditActionTrackingDomainCreate:
 		return []byte(s), nil
@@ -3143,6 +3177,21 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionTagDelete:
 		*s = AuditActionTagDelete
+		return nil
+	case AuditActionTopicCreate:
+		*s = AuditActionTopicCreate
+		return nil
+	case AuditActionTopicUpdate:
+		*s = AuditActionTopicUpdate
+		return nil
+	case AuditActionTopicDelete:
+		*s = AuditActionTopicDelete
+		return nil
+	case AuditActionTopicArchive:
+		*s = AuditActionTopicArchive
+		return nil
+	case AuditActionTopicUnarchive:
+		*s = AuditActionTopicUnarchive
 		return nil
 	case AuditActionTrackingDomainCreate:
 		*s = AuditActionTrackingDomainCreate
@@ -19165,6 +19214,24 @@ func (s *CreateTemplateInput) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 
+// Request body for creating a topic.
+// Ref: #/components/schemas/CreateTopicInput
+type CreateTopicInput struct {
+	// The name a person reads when they leave the topic; unique among the workspace's topics that are not
+	// archived.
+	Name Name `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateTopicInput) GetName() Name {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *CreateTopicInput) SetName(val Name) {
+	s.Name = val
+}
+
 // A Twilio account sending with an API key as a create writes it: its secret is required.
 // Ref: #/components/schemas/CreateTwilioApiKeyConfigInput
 type CreateTwilioApiKeyConfigInput struct {
@@ -19428,9 +19495,12 @@ type CreateUnsubscribeInput struct {
 	// number with its country code on `sms` (stored in E.164). A Telegram opt-out covers every bot of the
 	// Workspace; an SMS opt-out covers every sender of the Workspace.
 	Destination string `json:"destination"`
-	// The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived
-	// or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is
-	// accepted: a person stops all of the Workspace's messages on the Channel.
+	// The sending source to opt out of: `broadcasts`, an Automation of the Workspace, archived or not, or
+	// `everything` (leave entirely). Required on `email`, with no default: a request without it is refused
+	// with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who
+	// left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram`
+	// and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace's
+	// messages on the Channel.
 	SendingSource OptSendingSourceInput `json:"sendingSource"`
 }
 
@@ -40308,7 +40378,8 @@ func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
 // bot (block), a send the provider refused because the person had stopped at the provider
 // (refused_send), an opt-out recorded by hand in the app or through the API, which reached the
 // Workspace by another route (manual), or one brought by an import from another platform (imported),
-// or one carried from the Contact's previous email or phone when it changed (address_change).
+// one carried from the Contact's previous email or phone when it changed (address_change), or one a
+// Rule's Action or an Automation's Step recorded (action, ADR 0277).
 // Ref: #/components/schemas/OptOutVia
 type OptOutVia string
 
@@ -40322,6 +40393,7 @@ const (
 	OptOutViaManual        OptOutVia = "manual"
 	OptOutViaImported      OptOutVia = "imported"
 	OptOutViaAddressChange OptOutVia = "address_change"
+	OptOutViaAction        OptOutVia = "action"
 )
 
 // AllValues returns all OptOutVia values.
@@ -40336,6 +40408,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaManual,
 		OptOutViaImported,
 		OptOutViaAddressChange,
+		OptOutViaAction,
 	}
 }
 
@@ -40359,6 +40432,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaImported:
 		return []byte(s), nil
 	case OptOutViaAddressChange:
+		return []byte(s), nil
+	case OptOutViaAction:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -40394,6 +40469,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaAddressChange:
 		*s = OptOutViaAddressChange
+		return nil
+	case OptOutViaAction:
+		*s = OptOutViaAction
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -45511,6 +45589,162 @@ func (s *RecordEventsResultHeaders) SetResponse(val RecordEventsResult) {
 	s.Response = val
 }
 
+// An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending
+// source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it
+// leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow.
+// Its `via` is `action`. A Contact with no Destination on the Channel is skipped with
+// `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action
+// that lifts an opt-out, and the Event it records fires no Rule.
+// Ref: #/components/schemas/RecordOptOutAction
+type RecordOptOutAction struct {
+	Type RecordOptOutActionType `json:"type"`
+	// The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace,
+	// as one by any route does.
+	Channel ChannelStateChannel `json:"channel"`
+	// What the Contact leaves.
+	SendingSource SendingSource `json:"sendingSource"`
+}
+
+// GetType returns the value of Type.
+func (s *RecordOptOutAction) GetType() RecordOptOutActionType {
+	return s.Type
+}
+
+// GetChannel returns the value of Channel.
+func (s *RecordOptOutAction) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *RecordOptOutAction) GetSendingSource() SendingSource {
+	return s.SendingSource
+}
+
+// SetType sets the value of Type.
+func (s *RecordOptOutAction) SetType(val RecordOptOutActionType) {
+	s.Type = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *RecordOptOutAction) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *RecordOptOutAction) SetSendingSource(val SendingSource) {
+	s.SendingSource = val
+}
+
+// An Action that records an opt-out, as a request writes it. It is checked when saved as the API's
+// create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes
+// `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+// Ref: #/components/schemas/RecordOptOutActionInput
+type RecordOptOutActionInput struct {
+	Type RecordOptOutActionInputType `json:"type"`
+	// The Channel whose Destination opts out.
+	Channel ChannelStateChannel `json:"channel"`
+	// What the Contact leaves.
+	SendingSource SendingSourceInput `json:"sendingSource"`
+}
+
+// GetType returns the value of Type.
+func (s *RecordOptOutActionInput) GetType() RecordOptOutActionInputType {
+	return s.Type
+}
+
+// GetChannel returns the value of Channel.
+func (s *RecordOptOutActionInput) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *RecordOptOutActionInput) GetSendingSource() SendingSourceInput {
+	return s.SendingSource
+}
+
+// SetType sets the value of Type.
+func (s *RecordOptOutActionInput) SetType(val RecordOptOutActionInputType) {
+	s.Type = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *RecordOptOutActionInput) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *RecordOptOutActionInput) SetSendingSource(val SendingSourceInput) {
+	s.SendingSource = val
+}
+
+type RecordOptOutActionInputType string
+
+const (
+	RecordOptOutActionInputTypeRecordOptOut RecordOptOutActionInputType = "record_opt_out"
+)
+
+// AllValues returns all RecordOptOutActionInputType values.
+func (RecordOptOutActionInputType) AllValues() []RecordOptOutActionInputType {
+	return []RecordOptOutActionInputType{
+		RecordOptOutActionInputTypeRecordOptOut,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RecordOptOutActionInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case RecordOptOutActionInputTypeRecordOptOut:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RecordOptOutActionInputType) UnmarshalText(data []byte) error {
+	switch RecordOptOutActionInputType(data) {
+	case RecordOptOutActionInputTypeRecordOptOut:
+		*s = RecordOptOutActionInputTypeRecordOptOut
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type RecordOptOutActionType string
+
+const (
+	RecordOptOutActionTypeRecordOptOut RecordOptOutActionType = "record_opt_out"
+)
+
+// AllValues returns all RecordOptOutActionType values.
+func (RecordOptOutActionType) AllValues() []RecordOptOutActionType {
+	return []RecordOptOutActionType{
+		RecordOptOutActionTypeRecordOptOut,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s RecordOptOutActionType) MarshalText() ([]byte, error) {
+	switch s {
+	case RecordOptOutActionTypeRecordOptOut:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *RecordOptOutActionType) UnmarshalText(data []byte) error {
+	switch RecordOptOutActionType(data) {
+	case RecordOptOutActionTypeRecordOptOut:
+		*s = RecordOptOutActionTypeRecordOptOut
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The answer to recording an Engagement tracking consent: what became of the observation and the
 // consent that stands after it, with the id the consent is read by.
 // Ref: #/components/schemas/RecordedEngagementTrackingConsent
@@ -46275,13 +46509,14 @@ func (s *RuleActionInput) SetOneOf(val RuleActionInputSum) {
 // RuleActionInputSum represents sum type.
 type RuleActionInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                 RuleActionInputSumType
-	ApplyTagActionInput  ApplyTagActionInput
-	RemoveTagActionInput RemoveTagActionInput
-	EnrollActionInput    EnrollActionInput
-	HttpActionInput      HttpActionInput
-	NotifyActionInput    NotifyActionInput
-	SetFieldActionInput  SetFieldActionInput
+	Type                    RuleActionInputSumType
+	ApplyTagActionInput     ApplyTagActionInput
+	RemoveTagActionInput    RemoveTagActionInput
+	EnrollActionInput       EnrollActionInput
+	HttpActionInput         HttpActionInput
+	NotifyActionInput       NotifyActionInput
+	SetFieldActionInput     SetFieldActionInput
+	RecordOptOutActionInput RecordOptOutActionInput
 }
 
 // RuleActionInputSumType is oneOf type of RuleActionInputSum.
@@ -46289,12 +46524,13 @@ type RuleActionInputSumType string
 
 // Possible values for RuleActionInputSumType.
 const (
-	ApplyTagActionInputRuleActionInputSum  RuleActionInputSumType = "apply_tag"
-	RemoveTagActionInputRuleActionInputSum RuleActionInputSumType = "remove_tag"
-	EnrollActionInputRuleActionInputSum    RuleActionInputSumType = "enroll"
-	HttpActionInputRuleActionInputSum      RuleActionInputSumType = "http"
-	NotifyActionInputRuleActionInputSum    RuleActionInputSumType = "notify"
-	SetFieldActionInputRuleActionInputSum  RuleActionInputSumType = "set_field"
+	ApplyTagActionInputRuleActionInputSum     RuleActionInputSumType = "apply_tag"
+	RemoveTagActionInputRuleActionInputSum    RuleActionInputSumType = "remove_tag"
+	EnrollActionInputRuleActionInputSum       RuleActionInputSumType = "enroll"
+	HttpActionInputRuleActionInputSum         RuleActionInputSumType = "http"
+	NotifyActionInputRuleActionInputSum       RuleActionInputSumType = "notify"
+	SetFieldActionInputRuleActionInputSum     RuleActionInputSumType = "set_field"
+	RecordOptOutActionInputRuleActionInputSum RuleActionInputSumType = "record_opt_out"
 )
 
 // IsApplyTagActionInput reports whether RuleActionInputSum is ApplyTagActionInput.
@@ -46325,6 +46561,11 @@ func (s RuleActionInputSum) IsNotifyActionInput() bool {
 // IsSetFieldActionInput reports whether RuleActionInputSum is SetFieldActionInput.
 func (s RuleActionInputSum) IsSetFieldActionInput() bool {
 	return s.Type == SetFieldActionInputRuleActionInputSum
+}
+
+// IsRecordOptOutActionInput reports whether RuleActionInputSum is RecordOptOutActionInput.
+func (s RuleActionInputSum) IsRecordOptOutActionInput() bool {
+	return s.Type == RecordOptOutActionInputRuleActionInputSum
 }
 
 // SetApplyTagActionInput sets RuleActionInputSum to ApplyTagActionInput.
@@ -46453,6 +46694,27 @@ func NewSetFieldActionInputRuleActionInputSum(v SetFieldActionInput) RuleActionI
 	return s
 }
 
+// SetRecordOptOutActionInput sets RuleActionInputSum to RecordOptOutActionInput.
+func (s *RuleActionInputSum) SetRecordOptOutActionInput(v RecordOptOutActionInput) {
+	s.Type = RecordOptOutActionInputRuleActionInputSum
+	s.RecordOptOutActionInput = v
+}
+
+// GetRecordOptOutActionInput returns RecordOptOutActionInput and true boolean if RuleActionInputSum is RecordOptOutActionInput.
+func (s RuleActionInputSum) GetRecordOptOutActionInput() (v RecordOptOutActionInput, ok bool) {
+	if !s.IsRecordOptOutActionInput() {
+		return v, false
+	}
+	return s.RecordOptOutActionInput, true
+}
+
+// NewRecordOptOutActionInputRuleActionInputSum returns new RuleActionInputSum from RecordOptOutActionInput.
+func NewRecordOptOutActionInputRuleActionInputSum(v RecordOptOutActionInput) RuleActionInputSum {
+	var s RuleActionInputSum
+	s.SetRecordOptOutActionInput(v)
+	return s
+}
+
 // What one Action did when a Rule fired.
 // Ref: #/components/schemas/RuleActionResult
 type RuleActionResult struct {
@@ -46554,13 +46816,14 @@ func (s *RuleActionStatus) UnmarshalText(data []byte) error {
 // RuleActionSum represents sum type.
 type RuleActionSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type            RuleActionSumType
-	ApplyTagAction  ApplyTagAction
-	RemoveTagAction RemoveTagAction
-	EnrollAction    EnrollAction
-	HttpAction      HttpAction
-	NotifyAction    NotifyAction
-	SetFieldAction  SetFieldAction
+	Type               RuleActionSumType
+	ApplyTagAction     ApplyTagAction
+	RemoveTagAction    RemoveTagAction
+	EnrollAction       EnrollAction
+	HttpAction         HttpAction
+	NotifyAction       NotifyAction
+	SetFieldAction     SetFieldAction
+	RecordOptOutAction RecordOptOutAction
 }
 
 // RuleActionSumType is oneOf type of RuleActionSum.
@@ -46568,12 +46831,13 @@ type RuleActionSumType string
 
 // Possible values for RuleActionSumType.
 const (
-	ApplyTagActionRuleActionSum  RuleActionSumType = "apply_tag"
-	RemoveTagActionRuleActionSum RuleActionSumType = "remove_tag"
-	EnrollActionRuleActionSum    RuleActionSumType = "enroll"
-	HttpActionRuleActionSum      RuleActionSumType = "http"
-	NotifyActionRuleActionSum    RuleActionSumType = "notify"
-	SetFieldActionRuleActionSum  RuleActionSumType = "set_field"
+	ApplyTagActionRuleActionSum     RuleActionSumType = "apply_tag"
+	RemoveTagActionRuleActionSum    RuleActionSumType = "remove_tag"
+	EnrollActionRuleActionSum       RuleActionSumType = "enroll"
+	HttpActionRuleActionSum         RuleActionSumType = "http"
+	NotifyActionRuleActionSum       RuleActionSumType = "notify"
+	SetFieldActionRuleActionSum     RuleActionSumType = "set_field"
+	RecordOptOutActionRuleActionSum RuleActionSumType = "record_opt_out"
 )
 
 // IsApplyTagAction reports whether RuleActionSum is ApplyTagAction.
@@ -46593,6 +46857,9 @@ func (s RuleActionSum) IsNotifyAction() bool { return s.Type == NotifyActionRule
 
 // IsSetFieldAction reports whether RuleActionSum is SetFieldAction.
 func (s RuleActionSum) IsSetFieldAction() bool { return s.Type == SetFieldActionRuleActionSum }
+
+// IsRecordOptOutAction reports whether RuleActionSum is RecordOptOutAction.
+func (s RuleActionSum) IsRecordOptOutAction() bool { return s.Type == RecordOptOutActionRuleActionSum }
 
 // SetApplyTagAction sets RuleActionSum to ApplyTagAction.
 func (s *RuleActionSum) SetApplyTagAction(v ApplyTagAction) {
@@ -46720,17 +46987,39 @@ func NewSetFieldActionRuleActionSum(v SetFieldAction) RuleActionSum {
 	return s
 }
 
+// SetRecordOptOutAction sets RuleActionSum to RecordOptOutAction.
+func (s *RuleActionSum) SetRecordOptOutAction(v RecordOptOutAction) {
+	s.Type = RecordOptOutActionRuleActionSum
+	s.RecordOptOutAction = v
+}
+
+// GetRecordOptOutAction returns RecordOptOutAction and true boolean if RuleActionSum is RecordOptOutAction.
+func (s RuleActionSum) GetRecordOptOutAction() (v RecordOptOutAction, ok bool) {
+	if !s.IsRecordOptOutAction() {
+		return v, false
+	}
+	return s.RecordOptOutAction, true
+}
+
+// NewRecordOptOutActionRuleActionSum returns new RuleActionSum from RecordOptOutAction.
+func NewRecordOptOutActionRuleActionSum(v RecordOptOutAction) RuleActionSum {
+	var s RuleActionSum
+	s.SetRecordOptOutAction(v)
+	return s
+}
+
 // Kind of Rule action.
 // Ref: #/components/schemas/RuleActionType
 type RuleActionType string
 
 const (
-	RuleActionTypeApplyTag  RuleActionType = "apply_tag"
-	RuleActionTypeRemoveTag RuleActionType = "remove_tag"
-	RuleActionTypeEnroll    RuleActionType = "enroll"
-	RuleActionTypeHTTP      RuleActionType = "http"
-	RuleActionTypeNotify    RuleActionType = "notify"
-	RuleActionTypeSetField  RuleActionType = "set_field"
+	RuleActionTypeApplyTag     RuleActionType = "apply_tag"
+	RuleActionTypeRemoveTag    RuleActionType = "remove_tag"
+	RuleActionTypeEnroll       RuleActionType = "enroll"
+	RuleActionTypeHTTP         RuleActionType = "http"
+	RuleActionTypeNotify       RuleActionType = "notify"
+	RuleActionTypeSetField     RuleActionType = "set_field"
+	RuleActionTypeRecordOptOut RuleActionType = "record_opt_out"
 )
 
 // AllValues returns all RuleActionType values.
@@ -46742,6 +47031,7 @@ func (RuleActionType) AllValues() []RuleActionType {
 		RuleActionTypeHTTP,
 		RuleActionTypeNotify,
 		RuleActionTypeSetField,
+		RuleActionTypeRecordOptOut,
 	}
 }
 
@@ -46759,6 +47049,8 @@ func (s RuleActionType) MarshalText() ([]byte, error) {
 	case RuleActionTypeNotify:
 		return []byte(s), nil
 	case RuleActionTypeSetField:
+		return []byte(s), nil
+	case RuleActionTypeRecordOptOut:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -46785,6 +47077,9 @@ func (s *RuleActionType) UnmarshalText(data []byte) error {
 		return nil
 	case RuleActionTypeSetField:
 		*s = RuleActionTypeSetField
+		return nil
+	case RuleActionTypeRecordOptOut:
+		*s = RuleActionTypeRecordOptOut
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -59729,6 +60024,323 @@ type TimeZoneName string
 
 type Timestamp time.Time
 
+// A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts
+// no total: follow `nextCursor` until it is null.
+// Ref: #/components/schemas/TopicList
+type TopicList struct {
+	Items []TopicResource `json:"items"`
+	// Pass as `cursor` for the next page; null on the last page.
+	NextCursor NilString `json:"nextCursor"`
+}
+
+// GetItems returns the value of Items.
+func (s *TopicList) GetItems() []TopicResource {
+	return s.Items
+}
+
+// GetNextCursor returns the value of NextCursor.
+func (s *TopicList) GetNextCursor() NilString {
+	return s.NextCursor
+}
+
+// SetItems sets the value of Items.
+func (s *TopicList) SetItems(val []TopicResource) {
+	s.Items = val
+}
+
+// SetNextCursor sets the value of NextCursor.
+func (s *TopicList) SetNextCursor(val NilString) {
+	s.NextCursor = val
+}
+
+// TopicListHeaders wraps TopicList with response headers.
+type TopicListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           TopicList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TopicListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TopicListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TopicListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TopicListHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *TopicListHeaders) GetResponse() TopicList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TopicListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TopicListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TopicListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TopicListHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TopicListHeaders) SetResponse(val TopicList) {
+	s.Response = val
+}
+
+// Topic resource: a subject a person can leave as a whole, named for the people who read it (ADR 0276).
+// Ref: #/components/schemas/TopicResource
+type TopicResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// The name a person reads when they leave the topic.
+	Name string `json:"name"`
+	// When the topic was archived; null while it is kept.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *TopicResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *TopicResource) GetName() string {
+	return s.Name
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *TopicResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *TopicResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *TopicResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *TopicResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *TopicResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *TopicResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *TopicResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *TopicResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *TopicResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *TopicResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// TopicResourceHeaders wraps TopicResource with response headers.
+type TopicResourceHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	Location           string
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           TopicResource
+}
+
+// GetETag returns the value of ETag.
+func (s *TopicResourceHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TopicResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetLocation returns the value of Location.
+func (s *TopicResourceHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TopicResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TopicResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TopicResourceHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *TopicResourceHeaders) GetResponse() TopicResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TopicResourceHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TopicResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetLocation sets the value of Location.
+func (s *TopicResourceHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TopicResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TopicResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TopicResourceHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TopicResourceHeaders) SetResponse(val TopicResource) {
+	s.Response = val
+}
+
+// TopicsGetOKHeaders wraps TopicResource with response headers.
+type TopicsGetOKHeaders struct {
+	ETag               string
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptApiVersion
+	Response           TopicResource
+}
+
+// GetETag returns the value of ETag.
+func (s *TopicsGetOKHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TopicsGetOKHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TopicsGetOKHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TopicsGetOKHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TopicsGetOKHeaders) GetSphericonVersion() OptApiVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *TopicsGetOKHeaders) GetResponse() TopicResource {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *TopicsGetOKHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TopicsGetOKHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TopicsGetOKHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TopicsGetOKHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TopicsGetOKHeaders) SetSphericonVersion(val OptApiVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TopicsGetOKHeaders) SetResponse(val TopicResource) {
+	s.Response = val
+}
+
 // The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it
 // retired), so every one is in one response, with no cursor and no total.
 // Ref: #/components/schemas/TrackingDomainList
@@ -62187,6 +62799,24 @@ func (s *UpdateTemplateInput) SetStyle(val OptMessageStyleInput) {
 // SetDoc sets the value of Doc.
 func (s *UpdateTemplateInput) SetDoc(val []EmailBlock) {
 	s.Doc = val
+}
+
+// Request body for renaming a topic.
+// Ref: #/components/schemas/UpdateTopicInput
+type UpdateTopicInput struct {
+	// The name a person reads when they leave the topic; unique among the workspace's topics that are not
+	// archived.
+	Name OptName `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *UpdateTopicInput) GetName() OptName {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *UpdateTopicInput) SetName(val OptName) {
+	s.Name = val
 }
 
 // Request body for updating a webhook endpoint.

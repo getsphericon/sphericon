@@ -25,7 +25,8 @@ import (
 var ErrUnknownAutomation = validation.RefuseField(fieldname.SendingSource, "consent: unknown automation in sendingSource", i18n.ErrorsSendingSourceAutomationUnknown)
 
 // OptOutInput is an opt-out recorded by hand: the Channel, the destination that opted out and the
-// sending source it opted out of (the zero Source is the Channel's default).
+// sending source it opted out of. The zero Source is `everything` on telegram and sms, the only
+// source they take, and a refusal on email, where the caller names what the person left (ADR 0277).
 type OptOutInput struct {
 	Channel     channels.Channel
 	Destination string
@@ -34,8 +35,10 @@ type OptOutInput struct {
 
 // OptOut records by hand, now, that the destination opted out on the Channel from a sending
 // source: on email Unsubscribe, on telegram the Channel stops' TelegramUnsubscribe, on sms their
-// SMSUnsubscribe. The zero source is the Channel's default: `broadcasts` on email, `everything` on
-// telegram and sms, where a person stops all of the Workspace's messages. Idempotent.
+// SMSUnsubscribe. The zero source is `everything` on telegram and sms, where a person stops all of
+// the Workspace's messages. On email it has no default: `broadcasts` is too little for a caller who
+// means all marketing and `everything` too much for one who means a newsletter, so the zero source
+// is refused (validation.ErrSendingSourceInvalid) and nothing is recorded. Idempotent.
 func (u *UseCase) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.Unsubscribe, error) {
 	hand := channelstop.HandStop{
 		Destination: in.Destination, Source: cmp.Or(in.Source, sendingsource.Everything()), Via: events.UnsubscribedByManual,
@@ -47,7 +50,7 @@ func (u *UseCase) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*e
 		return u.stops.SMSUnsubscribe(ctx, s, hand)
 	case channels.Email:
 	}
-	return u.Unsubscribe(ctx, s, in.Destination, cmp.Or(in.Source, sendingsource.Broadcasts()))
+	return u.Unsubscribe(ctx, s, in.Destination, in.Source)
 }
 
 // Unsubscribe records by hand, now, an opt-out of an email address from a sending source (OptOut on
@@ -71,8 +74,14 @@ func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination st
 // unsubscribeChecked records Unsubscribe's opt-out of dest, an address in its stored form, from a
 // source its caller has checked.
 func (u *UseCase) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source) error {
+	return u.unsubscribeVia(ctx, s, dest, source, events.UnsubscribedByManual)
+}
+
+// unsubscribeVia is unsubscribeChecked for an opt-out made the way via names (one of
+// events.UnsubscribedBy*).
+func (u *UseCase) unsubscribeVia(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source, via string) error {
 	target := linktarget.Unsubscribe{Channel: channels.Email, Source: source, Destination: dest, WorkspaceID: s.WorkspaceID()}
-	return u.record(ctx, s, target, stop{via: events.UnsubscribedByManual, at: u.now(), byHand: true})
+	return u.record(ctx, s, target, stop{via: via, at: u.now(), byHand: true})
 }
 
 // checkSource holds an Automation's source to an Automation of the Workspace, archived or not

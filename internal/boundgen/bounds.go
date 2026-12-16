@@ -565,6 +565,7 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "SkippedEntries_list", Parameter: limit, Doc: "is the size of a page of the skipped entries of an Automation a read returns."},
 	{Spec: external, Operation: "Tags_list", Parameter: limit, Doc: "is the size of a page of the Tags a read returns."},
 	{Spec: external, Operation: "Tags_listForContact", Parameter: limit, Doc: "is the size of a page of the Tags of a Contact a read returns."},
+	{Spec: external, Operation: "Topics_list", Parameter: limit, Doc: "is the size of a page of the Topics a read returns."},
 	{Spec: external, Operation: "Templates_list", Parameter: limit, Doc: "is the size of a page of the Templates a read returns."},
 	{Spec: external, Operation: "Webhooks_list", Parameter: limit, Doc: "is the size of a page of the Webhook endpoints a read returns."},
 	{Spec: external, Operation: "SendingDomainRates_list", Parameter: "windowDays", Doc: "is how many days of a Sending domain's rates a read returns."},

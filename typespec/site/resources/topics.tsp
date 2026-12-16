@@ -1,0 +1,50 @@
+import "../../common/cursor-pages.tsp";
+
+using TypeSpec.Http;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
+using TypeSpec.OpenAPI;
+
+namespace Sphericon;
+
+/** Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205) */
+@takesTheRead(SiteTopicResource)
+model SiteUpdateTopicInput {
+  ...UpdateTopicInput;
+}
+
+/** Topic resource used by the site UI (ADR 0276) */
+@resource("topics")
+@segment("topics")
+@parentResource(SiteWorkspaceResource)
+model SiteTopicResource {
+  /** Unique identifier */
+  @key
+  id: EntityId;
+
+  /** The name a person reads when they leave the topic */
+  name: string;
+
+  /** When the topic was archived; null while it is kept */
+  archivedAt: Timestamp | null;
+
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+
+  /** Creation timestamp */
+  createdAt: Timestamp;
+
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+@tag("Site Topics")
+interface SiteTopics
+  extends WorkspaceCrudArchivable<
+      SiteTopicResource,
+      CreateTopicInput,
+      SiteUpdateTopicInput,
+      #[],
+      #[],
+      ArchivedFilter & SiteListSearch
+    > {}

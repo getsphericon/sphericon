@@ -108,6 +108,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
@@ -279,6 +280,7 @@ func checkColumn(t, c string) error {
 			suppression.Table:                   suppression.ValidColumn,
 			tag.Table:                           tag.ValidColumn,
 			testsendreceipt.Table:               testsendreceipt.ValidColumn,
+			topic.Table:                         topic.ValidColumn,
 			trackedlink.Table:                   trackedlink.ValidColumn,
 			trackingattempt.Table:               trackingattempt.ValidColumn,
 			trackingdomain.Table:                trackingdomain.ValidColumn,

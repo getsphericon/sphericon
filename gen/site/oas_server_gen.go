@@ -1714,6 +1714,43 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/tokens/{id}
 	SiteTokensUpdate(ctx context.Context, req *SiteUpdateTokenInput, params SiteTokensUpdateParams) (*SiteApiTokenResource, error)
+	// SiteTopicsArchive implements SiteTopics_archive operation.
+	//
+	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+	// with 409 while live work uses it.
+	//
+	// POST /workspaces/{workspaceId}/topics/{id}/archive
+	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (*SiteTopicResource, error)
+	// SiteTopicsCreate implements SiteTopics_create operation.
+	//
+	// Create a resource from the site UI.
+	//
+	// POST /workspaces/{workspaceId}/topics
+	SiteTopicsCreate(ctx context.Context, req *CreateTopicInput, params SiteTopicsCreateParams) (*SiteTopicResource, error)
+	// SiteTopicsGet implements SiteTopics_get operation.
+	//
+	// Get a resource by ID for the site UI.
+	//
+	// GET /workspaces/{workspaceId}/topics/{id}
+	SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (*SiteTopicResource, error)
+	// SiteTopicsList implements SiteTopics_list operation.
+	//
+	// List resources for the site UI.
+	//
+	// GET /workspaces/{workspaceId}/topics
+	SiteTopicsList(ctx context.Context, params SiteTopicsListParams) (*SiteTopicsListOK, error)
+	// SiteTopicsUnarchive implements SiteTopics_unarchive operation.
+	//
+	// Restore an archived resource.
+	//
+	// POST /workspaces/{workspaceId}/topics/{id}/unarchive
+	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (*SiteTopicResource, error)
+	// SiteTopicsUpdate implements SiteTopics_update operation.
+	//
+	// Update a resource from the site UI.
+	//
+	// PUT /workspaces/{workspaceId}/topics/{id}
+	SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) (*SiteTopicResource, error)
 	// SiteTrackingDomainsList implements SiteTrackingDomains_list operation.
 	//
 	// List the Workspace's Tracking domains: the current one, the replacement, then the retired ones.

@@ -2625,6 +2625,8 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) e
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.OptOutVia {
 	var externalapiOptOutVia external.OptOutVia
 	switch source {
+	case unsubscribe.ViaAction:
+		externalapiOptOutVia = external.OptOutViaAction
 	case unsubscribe.ViaAddressChange:
 		externalapiOptOutVia = external.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:
@@ -2922,6 +2924,8 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 		externalapiRuleActionType = external.RuleActionTypeHTTP
 	case ruleaction.Notify:
 		externalapiRuleActionType = external.RuleActionTypeNotify
+	case ruleaction.RecordOptOut:
+		externalapiRuleActionType = external.RuleActionTypeRecordOptOut
 	case ruleaction.RemoveTag:
 		externalapiRuleActionType = external.RuleActionTypeRemoveTag
 	case ruleaction.SetField:
@@ -3900,6 +3904,44 @@ func (c *ConverterImpl) TokenMinted(source apitokens.Minted) external.CreateApiT
 	externalapiCreateApiTokenResponseHeaders.Location = tokenLocation(source.Token)
 	externalapiCreateApiTokenResponseHeaders.Response = c.MintedToResponse(source)
 	return externalapiCreateApiTokenResponseHeaders
+}
+func (c *ConverterImpl) TopicCreated(source *ent.Topic) (external.TopicResourceHeaders, error) {
+	var externalapiTopicResourceHeaders external.TopicResourceHeaders
+	if source != nil {
+		externalapiTopicResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTopicResourceHeaders.Location = topicLocation((*source).ID)
+		externalapiTopicResourceHeaders.Response = topicResource(c, source)
+	}
+	return externalapiTopicResourceHeaders, nil
+}
+func (c *ConverterImpl) TopicETagged(source *ent.Topic) (external.TopicsGetOKHeaders, error) {
+	var externalapiTopicsGetOKHeaders external.TopicsGetOKHeaders
+	if source != nil {
+		externalapiTopicsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiTopicsGetOKHeaders.Response = topicResource(c, source)
+	}
+	return externalapiTopicsGetOKHeaders, nil
+}
+func (c *ConverterImpl) TopicList(source pagination.NewestPage[*ent.Topic]) *external.TopicList {
+	var externalapiTopicList external.TopicList
+	externalapiTopicList.Items = make([]external.TopicResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiTopicList.Items[i] = c.TopicToResource(source.Items[i])
+	}
+	externalapiTopicList.NextCursor = omitEmpty(source.Next)
+	return &externalapiTopicList
+}
+func (c *ConverterImpl) TopicToResource(source *ent.Topic) external.TopicResource {
+	var externalapiTopicResource external.TopicResource
+	if source != nil {
+		externalapiTopicResource.ID = EntityID((*source).ID)
+		externalapiTopicResource.Name = (*source).Name
+		externalapiTopicResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiTopicResource.Revision = revision((*source).Revision)
+		externalapiTopicResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiTopicResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiTopicResource
 }
 func (c *ConverterImpl) TrackingDomainCreated(source external.TrackingDomainResource) external.TrackingDomainResourceHeaders {
 	var externalapiTrackingDomainResourceHeaders external.TrackingDomainResourceHeaders

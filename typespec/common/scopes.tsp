@@ -43,6 +43,8 @@ enum GrantableScope {
   eventsWrite: "events:write",
   segmentsRead: "segments:read",
   segmentsWrite: "segments:write",
+  topicsRead: "topics:read",
+  topicsWrite: "topics:write",
   broadcastsRead: "broadcasts:read",
   broadcastsWrite: "broadcasts:write",
   automationsRead: "automations:read",

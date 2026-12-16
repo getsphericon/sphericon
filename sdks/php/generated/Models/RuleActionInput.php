@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RemoveTagActionInput, SetFieldActionInput
+ * Composed type wrapper for classes ApplyTagActionInput, EnrollActionInput, HttpActionInput, NotifyActionInput, RecordOptOutActionInput, RemoveTagActionInput, SetFieldActionInput
 */
 class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -45,6 +45,8 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setHttpActionInput(new HttpActionInput());
             } else if ('notify' === $mappingValue) {
                 $result->setNotifyActionInput(new NotifyActionInput());
+            } else if ('record_opt_out' === $mappingValue) {
+                $result->setRecordOptOutActionInput(new RecordOptOutActionInput());
             } else if ('remove_tag' === $mappingValue) {
                 $result->setRemoveTagActionInput(new RemoveTagActionInput());
             } else if ('set_field' === $mappingValue) {
@@ -99,6 +101,8 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getHttpActionInput()->getFieldDeserializers();
         } else if ($this->getNotifyActionInput() !== null) {
             return $this->getNotifyActionInput()->getFieldDeserializers();
+        } else if ($this->getRecordOptOutActionInput() !== null) {
+            return $this->getRecordOptOutActionInput()->getFieldDeserializers();
         } else if ($this->getRemoveTagActionInput() !== null) {
             return $this->getRemoveTagActionInput()->getFieldDeserializers();
         } else if ($this->getSetFieldActionInput() !== null) {
@@ -129,6 +133,18 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'notifyActionInput'");
+    }
+
+    /**
+     * Gets the RecordOptOutActionInput property value. Composed type representation for type RecordOptOutActionInput
+     * @return RecordOptOutActionInput|null
+    */
+    public function getRecordOptOutActionInput(): ?RecordOptOutActionInput {
+        $val = $this->getBackingStore()->get('recordOptOutActionInput');
+        if (is_null($val) || $val instanceof RecordOptOutActionInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'recordOptOutActionInput'");
     }
 
     /**
@@ -168,6 +184,8 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getHttpActionInput());
         } else if ($this->getNotifyActionInput() !== null) {
             $writer->writeObjectValue(null, $this->getNotifyActionInput());
+        } else if ($this->getRecordOptOutActionInput() !== null) {
+            $writer->writeObjectValue(null, $this->getRecordOptOutActionInput());
         } else if ($this->getRemoveTagActionInput() !== null) {
             $writer->writeObjectValue(null, $this->getRemoveTagActionInput());
         } else if ($this->getSetFieldActionInput() !== null) {
@@ -213,6 +231,14 @@ class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setNotifyActionInput(?NotifyActionInput $value): void {
         $this->getBackingStore()->set('notifyActionInput', $value);
+    }
+
+    /**
+     * Sets the RecordOptOutActionInput property value. Composed type representation for type RecordOptOutActionInput
+     * @param RecordOptOutActionInput|null $value Value to set for the RecordOptOutActionInput property.
+    */
+    public function setRecordOptOutActionInput(?RecordOptOutActionInput $value): void {
+        $this->getBackingStore()->set('recordOptOutActionInput', $value);
     }
 
     /**

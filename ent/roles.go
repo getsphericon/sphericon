@@ -5904,6 +5904,58 @@ const (
 	RoleOf_TestSendReceipt_Update                 = RoleStart
 )
 
+// The types ent generates for Topic.
+const (
+	TypeOf_Topic             = TypeEntity
+	TypeOf_Topics            = TypeOther
+	TypeOf_TopicEdges        = TypeOther
+	EntityOf_TopicEdges      = "Topic"
+	TypeOf_TopicMutation     = TypeOther
+	TypeOf_TopicClient       = TypeClient
+	TypeOf_TopicQuery        = TypeQuery
+	TypeOf_TopicSelect       = TypeQuery
+	TypeOf_TopicGroupBy      = TypeQuery
+	TypeOf_TopicCreate       = TypeCreate
+	TypeOf_TopicCreateBulk   = TypeCreate
+	TypeOf_TopicUpdate       = TypeUpdate
+	TypeOf_TopicUpdateOne    = TypeUpdate
+	TypeOf_TopicDelete       = TypeDelete
+	TypeOf_TopicDeleteOne    = TypeDelete
+	EntityOf_Topics          = "Topic"
+	EntityOf_Topic           = "Topic"
+	EntityOf_TopicMutation   = "Topic"
+	EntityOf_TopicClient     = "Topic"
+	EntityOf_TopicQuery      = "Topic"
+	EntityOf_TopicSelect     = "Topic"
+	EntityOf_TopicGroupBy    = "Topic"
+	EntityOf_TopicCreate     = "Topic"
+	EntityOf_TopicCreateBulk = "Topic"
+	EntityOf_TopicUpdate     = "Topic"
+	EntityOf_TopicUpdateOne  = "Topic"
+	EntityOf_TopicDelete     = "Topic"
+	EntityOf_TopicDeleteOne  = "Topic"
+)
+
+// The reads and the writes ent's methods for Topic start.
+const (
+	RoleOf_TopicClient_Create         = RoleStart
+	RoleOf_TopicClient_CreateBulk     = RoleStart
+	RoleOf_TopicClient_MapCreateBulk  = RoleStart
+	RoleOf_TopicClient_Update         = RoleStart
+	RoleOf_TopicClient_UpdateOne      = RoleStart
+	RoleOf_TopicClient_Delete         = RoleStart
+	RoleOf_TopicClient_Query          = RoleRead
+	RoleOf_TopicClient_UpdateOneID    = RoleStart
+	RoleOf_TopicClient_DeleteOne      = RoleStart
+	RoleOf_TopicClient_DeleteOneID    = RoleStart
+	RoleOf_TopicClient_Get            = RoleRead
+	RoleOf_TopicClient_GetX           = RoleRead
+	RoleOf_TopicClient_QueryWorkspace = RoleRead
+	RoleOf_Topic_QueryWorkspace       = RoleRead
+	RoleOf_TopicQuery_QueryWorkspace  = RoleRead
+	RoleOf_Topic_Update               = RoleStart
+)
+
 // The types ent generates for TrackedLink.
 const (
 	TypeOf_TrackedLink             = TypeEntity
@@ -6753,6 +6805,9 @@ const (
 	RoleOf_WorkspaceClient_QuerySegmentAuthors                 = RoleRead
 	RoleOf_Workspace_QuerySegmentAuthors                       = RoleRead
 	RoleOf_WorkspaceQuery_QuerySegmentAuthors                  = RoleRead
+	RoleOf_WorkspaceClient_QueryTopics                         = RoleRead
+	RoleOf_Workspace_QueryTopics                               = RoleRead
+	RoleOf_WorkspaceQuery_QueryTopics                          = RoleRead
 	RoleOf_WorkspaceClient_QueryEvents                         = RoleRead
 	RoleOf_Workspace_QueryEvents                               = RoleRead
 	RoleOf_WorkspaceQuery_QueryEvents                          = RoleRead

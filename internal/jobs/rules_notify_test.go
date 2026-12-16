@@ -79,7 +79,7 @@ func fireNotify(t *testing.T, env *testhelper.TestEnv, contactID int64, sourceID
 		return env.Unscoped.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyX(ctx)
 	}
 	// test writes: running the Firing's Actions, as the Actions job does, is the step under test
-	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fired[0]))
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, s, fired[0]))
 	return env.Unscoped.RuleFiring.GetX(ctx, fired[0])
 }
 
@@ -222,7 +222,7 @@ func TestARunAgainOfTheSameFiringNotifiesOnce(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, fired)
 	// test writes: running the finished Firing again is the operation under test
-	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), f.ID))
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), f.ID))
 
 	assert.Equal(t, []string{ownerAddress}, recipients(env))
 	outcomes := notifyOutcomes(t, env, contactID)

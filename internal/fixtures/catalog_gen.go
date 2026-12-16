@@ -17225,6 +17225,22 @@ const (
 	TokyoOwnerName = "Tokyo owner"
 	// TokyoOwnerPassword is from fixtures/users.
 	TokyoOwnerPassword = "password"
+	// TopicArchivedID is from fixtures/topics.
+	TopicArchivedID = 3
+	// TopicArchivedName is from fixtures/topics.
+	TopicArchivedName = "Old announcements"
+	// TopicGlobexID is from fixtures/topics.
+	TopicGlobexID = 900
+	// TopicGlobexName is from fixtures/topics.
+	TopicGlobexName = "Globex announcements"
+	// TopicProductUpdatesID is from fixtures/topics.
+	TopicProductUpdatesID = 2
+	// TopicProductUpdatesName is from fixtures/topics.
+	TopicProductUpdatesName = "Product updates"
+	// TopicPromotionsID is from fixtures/topics.
+	TopicPromotionsID = 1
+	// TopicPromotionsName is from fixtures/topics.
+	TopicPromotionsName = "Promotions"
 	// TrackChannelsCollectKey is from fixtures/workspaces.
 	TrackChannelsCollectKey = "omck_test_trackchannels_collect_key"
 	// TrackChannelsID is from fixtures/workspaces.

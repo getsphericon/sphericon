@@ -23,6 +23,7 @@ import (
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	suppressions "github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	topics "github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -1266,6 +1267,10 @@ func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.Persona
 		tokenscopePersonalScope = tokenscope.PersonalScopeTemplatesRead
 	case site.PersonalScopeTemplatesWrite:
 		tokenscopePersonalScope = tokenscope.PersonalScopeTemplatesWrite
+	case site.PersonalScopeTopicsRead:
+		tokenscopePersonalScope = tokenscope.PersonalScopeTopicsRead
+	case site.PersonalScopeTopicsWrite:
+		tokenscopePersonalScope = tokenscope.PersonalScopeTopicsWrite
 	case site.PersonalScopeTrackingDomainsRead:
 		tokenscopePersonalScope = tokenscope.PersonalScopeTrackingDomainsRead
 	case site.PersonalScopeTrackingDomainsWrite:
@@ -1338,6 +1343,7 @@ func (c *InputsImpl) RuleAction(source site.SiteRuleActionInput) ruleaction.Acti
 	ruleactionAction.EnrollMember = ruleEnrollIn(source)
 	ruleactionAction.NotifyMember = ruleNotifyIn(source)
 	ruleactionAction.SetFieldMember = ruleSetFieldIn(source)
+	ruleactionAction.OptOutMember = ruleOptOutIn(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = stringIn(source.Tag)
 	ruleactionAction.ID = stringIn(source.ID)
@@ -1354,6 +1360,8 @@ func (c *InputsImpl) RuleActionType(source site.RuleActionType) ruleaction.Type 
 		ruleactionType = ruleaction.HTTP
 	case site.RuleActionTypeNotify:
 		ruleactionType = ruleaction.Notify
+	case site.RuleActionTypeRecordOptOut:
+		ruleactionType = ruleaction.RecordOptOut
 	case site.RuleActionTypeRemoveTag:
 		ruleactionType = ruleaction.RemoveTag
 	case site.RuleActionTypeSetField:
@@ -1398,6 +1406,7 @@ func (c *InputsImpl) RuleEditAction(source site.SiteRuleActionEdit) ruleaction.A
 	ruleactionAction.EnrollMember = ruleEnrollEditIn(source)
 	ruleactionAction.NotifyMember = ruleNotifyEditIn(source)
 	ruleactionAction.SetFieldMember = ruleSetFieldEditIn(source)
+	ruleactionAction.OptOutMember = ruleOptOutEditIn(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = source.Tag
 	ruleactionAction.ID = source.ID
@@ -1980,6 +1989,27 @@ func (c *InputsImpl) TokenCreate(source *site.SiteCreateTokenInput) apitokens.In
 		apitokensInput.ExpiresAt = timestampPtrIn((*source).ExpiresAt)
 	}
 	return apitokensInput
+}
+func (c *InputsImpl) TopicCreate(source *site.CreateTopicInput) topics.CreateInput {
+	var topicsCreateInput topics.CreateInput
+	if source != nil {
+		topicsCreateInput.Name = nameIn((*source).Name)
+	}
+	return topicsCreateInput
+}
+func (c *InputsImpl) TopicUpdate(source *site.SiteUpdateTopicInput) topics.UpdateInput {
+	var topicsUpdateInput topics.UpdateInput
+	if source != nil {
+		topicsUpdateInput.Revision = noRevision((*source).Revision)
+		topicsUpdateInput.Name = namePatch((*source).Name)
+	}
+	return topicsUpdateInput
+}
+func (c *InputsImpl) TopicsListFilter(source site.SiteTopicsListParams) topics.ListFilter {
+	var topicsListFilter topics.ListFilter
+	topicsListFilter.Archived = boolIn(source.Archived)
+	topicsListFilter.Search = stringIn(source.Search)
+	return topicsListFilter
 }
 func (c *InputsImpl) TransactionalListFilter(source site.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter {
 	var outboundmessagesTransactionalListFilter outboundmessages.TransactionalListFilter

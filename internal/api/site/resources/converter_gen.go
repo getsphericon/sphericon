@@ -3879,6 +3879,8 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) s
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) site.OptOutVia {
 	var siteapiOptOutVia site.OptOutVia
 	switch source {
+	case unsubscribe.ViaAction:
+		siteapiOptOutVia = site.OptOutViaAction
 	case unsubscribe.ViaAddressChange:
 		siteapiOptOutVia = site.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:
@@ -4224,6 +4226,10 @@ func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope)
 		siteapiPersonalScope = site.PersonalScopeTemplatesRead
 	case tokenscope.PersonalScopeTemplatesWrite:
 		siteapiPersonalScope = site.PersonalScopeTemplatesWrite
+	case tokenscope.PersonalScopeTopicsRead:
+		siteapiPersonalScope = site.PersonalScopeTopicsRead
+	case tokenscope.PersonalScopeTopicsWrite:
+		siteapiPersonalScope = site.PersonalScopeTopicsWrite
 	case tokenscope.PersonalScopeTrackingDomainsRead:
 		siteapiPersonalScope = site.PersonalScopeTrackingDomainsRead
 	case tokenscope.PersonalScopeTrackingDomainsWrite:
@@ -4559,6 +4565,8 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 		siteapiRuleActionType = site.RuleActionTypeHTTP
 	case ruleaction.Notify:
 		siteapiRuleActionType = site.RuleActionTypeNotify
+	case ruleaction.RecordOptOut:
+		siteapiRuleActionType = site.RuleActionTypeRecordOptOut
 	case ruleaction.RemoveTag:
 		siteapiRuleActionType = site.RuleActionTypeRemoveTag
 	case ruleaction.SetField:
@@ -5909,6 +5917,30 @@ func (c *ConverterImpl) TokensToResources(source []*ent.ApiToken) []site.SiteApi
 		siteapiSiteApiTokenResourceList[i] = c.TokenToResource(source[i])
 	}
 	return siteapiSiteApiTokenResourceList
+}
+func (c *ConverterImpl) TopicToResource(source *ent.Topic) site.SiteTopicResource {
+	var siteapiSiteTopicResource site.SiteTopicResource
+	if source != nil {
+		siteapiSiteTopicResource.ID = EntityID((*source).ID)
+		siteapiSiteTopicResource.Name = (*source).Name
+		siteapiSiteTopicResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		siteapiSiteTopicResource.Revision = revision((*source).Revision)
+		siteapiSiteTopicResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteTopicResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return siteapiSiteTopicResource
+}
+func (c *ConverterImpl) TopicsListPage(source pagination.Page[*ent.Topic]) *site.SiteTopicsListOK {
+	var siteapiSiteTopicsListOK site.SiteTopicsListOK
+	siteapiSiteTopicsListOK.Items = make([]site.SiteTopicResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteTopicsListOK.Items[i] = c.TopicToResource(source.Items[i])
+	}
+	siteapiSiteTopicsListOK.Page = count(source.Page)
+	siteapiSiteTopicsListOK.PageSize = count(source.PageSize)
+	siteapiSiteTopicsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteTopicsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteTopicsListOK
 }
 func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTrackingAttempt {
 	var siteapiSiteTrackingAttempt site.SiteTrackingAttempt

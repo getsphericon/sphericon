@@ -148,6 +148,9 @@
       "name": "Site Legal Documents"
     },
     {
+      "name": "Site Topics"
+    },
+    {
       "name": "Site Templates"
     },
     {
@@ -18611,6 +18614,431 @@
         "x-required-permissions": ["tokens:manage"]
       }
     },
+    "/workspaces/{workspaceId}/topics": {
+      "get": {
+        "operationId": "SiteTopics_list",
+        "description": "List resources for the site UI",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/ArchivedFilter"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteTopicResource"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Topics"],
+        "x-required-permissions": []
+      },
+      "post": {
+        "operationId": "SiteTopics_create",
+        "description": "Create a resource from the site UI",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceParentKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteTopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Topics"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTopicInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/topics/{id}": {
+      "get": {
+        "operationId": "SiteTopics_get",
+        "description": "Get a resource by ID for the site UI",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteTopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Topics"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteTopics_update",
+        "description": "Update a resource from the site UI",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteTopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Topics"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateTopicInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/topics/{id}/archive": {
+      "post": {
+        "operationId": "SiteTopics_archive",
+        "description": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteTopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Topics"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/topics/{id}/unarchive": {
+      "post": {
+        "operationId": "SiteTopics_unarchive",
+        "description": "Restore an archived resource",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteTopicResourceKey.id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteTopicResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Topics"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/tracking-domains": {
       "get": {
         "operationId": "SiteTrackingDomains_list",
@@ -20302,6 +20730,33 @@
         },
         "explode": false
       },
+      "SiteTopicResourceKey.id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteTopicResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteTopicResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "SiteTransactionalEmailResourceParentKey": {
         "name": "workspaceId",
         "in": "path",
@@ -20405,6 +20860,8 @@
           "events:write",
           "segments:read",
           "segments:write",
+          "topics:read",
+          "topics:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -20761,6 +21218,11 @@
           "tag.create",
           "tag.update",
           "tag.delete",
+          "topic.create",
+          "topic.update",
+          "topic.delete",
+          "topic.archive",
+          "topic.unarchive",
           "tracking_domain.create",
           "tracking_domain.update",
           "tracking_domain.delete",
@@ -26919,6 +27381,23 @@
           }
         ]
       },
+      "CreateTopicInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The name a person reads when they leave the topic; unique among the workspace's topics that are not archived"
+          }
+        },
+        "description": "Request body for creating a topic",
+        "examples": [
+          {
+            "name": "Promotions"
+          }
+        ],
+        "additionalProperties": false
+      },
       "CreateTwilioApiKeyConfigInput": {
         "type": "object",
         "required": ["kind", "accountSid", "apiKeySid", "secret", "from"],
@@ -28882,6 +29361,8 @@
           "events:write",
           "segments:read",
           "segments:write",
+          "topics:read",
+          "topics:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -28929,6 +29410,12 @@
           },
           {
             "scope": "segments:write"
+          },
+          {
+            "scope": "topics:read"
+          },
+          {
+            "scope": "topics:write"
           },
           {
             "scope": "broadcasts:read"
@@ -30391,9 +30878,10 @@
           "refused_send",
           "manual",
           "imported",
-          "address_change"
+          "address_change",
+          "action"
         ],
-        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)"
+        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)"
       },
       "OrderCountTest": {
         "type": "object",
@@ -30908,6 +31396,8 @@
           "events:write",
           "segments:read",
           "segments:write",
+          "topics:read",
+          "topics:write",
           "broadcasts:read",
           "broadcasts:write",
           "automations:read",
@@ -31595,6 +32085,44 @@
         },
         "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is\nundefined: when the denominator is zero, and for the Complaint rate while its denominator is\nunder the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always\nshow."
       },
+      "RecordOptOutAction": {
+        "type": "object",
+        "required": ["type", "channel", "sendingSource"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSource",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule."
+      },
+      "RecordOptOutActionInput": {
+        "type": "object",
+        "required": ["type", "channel", "sendingSource"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSourceInput",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not."
+      },
       "RegionalFormat": {
         "type": "string",
         "maxLength": 35,
@@ -31887,6 +32415,9 @@
           },
           {
             "$ref": "#/components/schemas/SetFieldAction"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutAction"
           }
         ],
         "discriminator": {
@@ -31897,7 +32428,8 @@
             "enroll": "#/components/schemas/EnrollAction",
             "http": "#/components/schemas/HttpAction",
             "notify": "#/components/schemas/NotifyAction",
-            "set_field": "#/components/schemas/SetFieldAction"
+            "set_field": "#/components/schemas/SetFieldAction",
+            "record_opt_out": "#/components/schemas/RecordOptOutAction"
           }
         },
         "description": "One Action of a Rule, run in order when the Rule fires, by `type`"
@@ -31922,6 +32454,9 @@
           },
           {
             "$ref": "#/components/schemas/SetFieldActionInput"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutActionInput"
           }
         ],
         "discriminator": {
@@ -31932,7 +32467,8 @@
             "enroll": "#/components/schemas/EnrollActionInput",
             "http": "#/components/schemas/HttpActionInput",
             "notify": "#/components/schemas/NotifyActionInput",
-            "set_field": "#/components/schemas/SetFieldActionInput"
+            "set_field": "#/components/schemas/SetFieldActionInput",
+            "record_opt_out": "#/components/schemas/RecordOptOutActionInput"
           }
         },
         "description": "One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused."
@@ -31964,7 +32500,15 @@
       },
       "RuleActionType": {
         "type": "string",
-        "enum": ["apply_tag", "remove_tag", "enroll", "http", "notify", "set_field"],
+        "enum": [
+          "apply_tag",
+          "remove_tag",
+          "enroll",
+          "http",
+          "notify",
+          "set_field",
+          "record_opt_out"
+        ],
         "description": "Kind of Rule action"
       },
       "RuleActivityState": {
@@ -41472,6 +42016,9 @@
           "field",
           "valueKind",
           "propertyKey",
+          "optOutChannel",
+          "optOutSourceKind",
+          "optOutAutomationId",
           "id",
           "url",
           "body",
@@ -41528,6 +42075,25 @@
             "type": "string",
             "description": "The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)"
           },
+          "optOutChannel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out (record_opt_out)"
+          },
+          "optOutSourceKind": {
+            "$ref": "#/components/schemas/SendingSourceKind",
+            "description": "What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only."
+          },
+          "optOutAutomationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind"
+          },
           "id": {
             "type": "string",
             "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
@@ -41573,6 +42139,9 @@
           "field",
           "valueKind",
           "propertyKey",
+          "optOutChannel",
+          "optOutSourceKind",
+          "optOutAutomationId",
           "id",
           "url",
           "headers",
@@ -41629,6 +42198,25 @@
             "type": "string",
             "description": "The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)"
           },
+          "optOutChannel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out (record_opt_out)"
+          },
+          "optOutSourceKind": {
+            "$ref": "#/components/schemas/SendingSourceKind",
+            "description": "What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only."
+          },
+          "optOutAutomationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind"
+          },
           "id": {
             "type": "string",
             "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
@@ -41676,6 +42264,9 @@
           "field",
           "valueKind",
           "propertyKey",
+          "optOutChannel",
+          "optOutSourceKind",
+          "optOutAutomationId",
           "id",
           "url",
           "headers",
@@ -41738,6 +42329,28 @@
             "type": "string",
             "description": "The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)",
             "default": ""
+          },
+          "optOutChannel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out (record_opt_out)",
+            "default": "email"
+          },
+          "optOutSourceKind": {
+            "$ref": "#/components/schemas/SendingSourceKind",
+            "description": "What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.",
+            "default": "everything"
+          },
+          "optOutAutomationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind",
+            "default": null
           },
           "id": {
             "type": "string",
@@ -41838,6 +42451,28 @@
             "type": "string",
             "description": "The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)",
             "default": ""
+          },
+          "optOutChannel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out (record_opt_out)",
+            "default": "email"
+          },
+          "optOutSourceKind": {
+            "$ref": "#/components/schemas/SendingSourceKind",
+            "description": "What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.",
+            "default": "everything"
+          },
+          "optOutAutomationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind",
+            "default": null
           },
           "id": {
             "type": "string",
@@ -44470,6 +45105,44 @@
         "description": "Request body for the Test send of an SMS broadcast",
         "additionalProperties": false
       },
+      "SiteTopicResource": {
+        "type": "object",
+        "required": ["id", "name", "archivedAt", "revision", "createdAt", "updatedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name a person reads when they leave the topic"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the topic was archived; null while it is kept"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "Topic resource used by the site UI (ADR 0276)"
+      },
       "SiteTrackingAttempt": {
         "type": "object",
         "required": [
@@ -45717,6 +46390,32 @@
           }
         },
         "description": "Rename an API token",
+        "additionalProperties": false
+      },
+      "SiteUpdateTopicInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The name a person reads when they leave the topic; unique among the workspace's topics that are not archived"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateWebhookInput": {
@@ -48453,6 +49152,21 @@
         "examples": [
           {
             "subject": "Welcome aboard, {{ firstName }}"
+          }
+        ]
+      },
+      "UpdateTopicInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "The name a person reads when they leave the topic; unique among the workspace's topics that are not archived"
+          }
+        },
+        "description": "Request body for renaming a topic",
+        "examples": [
+          {
+            "name": "Offers and promotions"
           }
         ]
       },

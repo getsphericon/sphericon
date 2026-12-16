@@ -10,6 +10,8 @@ class ApiTokenScope(str, Enum):
     EventsWrite = "events:write",
     SegmentsRead = "segments:read",
     SegmentsWrite = "segments:write",
+    TopicsRead = "topics:read",
+    TopicsWrite = "topics:write",
     BroadcastsRead = "broadcasts:read",
     BroadcastsWrite = "broadcasts:write",
     AutomationsRead = "automations:read",

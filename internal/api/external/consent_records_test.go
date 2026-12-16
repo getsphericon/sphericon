@@ -27,7 +27,7 @@ func TestExternalConsentRecordsAreReadBackByTheIDTheirCreateAnswered(t *testing.
 
 	suppressed, err := c.SuppressionsCreate(ctx, &externalapi.CreateSuppressionInput{Destination: "read-back@example.com"}, externalapi.SuppressionsCreateParams{})
 	require.NoError(t, err)
-	unsubscribed, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "read-back@example.com"}, externalapi.UnsubscribesCreateParams{})
+	unsubscribed, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "read-back@example.com", SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 	confirmed, err := c.ConfirmationsCreate(ctx, smsConsent("+1 415 555 0901"), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
@@ -126,7 +126,7 @@ func TestExternalDestinationLookupAnswersTheStateOfAnAddressWithAndWithoutAConta
 
 		_, err := c.SuppressionsCreate(ctx, &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail}, externalapi.SuppressionsCreateParams{})
 		require.NoError(t, err)
-		_, err = c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesCreateParams{})
+		_, err = c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 		require.NoError(t, err)
 		_, err = c.EngagementTrackingCreate(ctx, trackingOf(fixtures.ContactAliceEmail, externalapi.EngagementTrackingStateDenied, trackingAt), externalapi.EngagementTrackingCreateParams{})
 		require.NoError(t, err)

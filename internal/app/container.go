@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -519,6 +520,7 @@ var infraPackage = do.Package(
 			Staff:                 do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
+			Unsubscribes:          do.MustInvoke[*unsubscriberecording.UseCase](i),
 			Users:                 do.MustInvoke[*users.Module](i),
 			UnverifiedPrune:       do.MustInvoke[*unverifieduserprune.UseCase](i),
 			SecondFactor:          do.MustInvoke[*secondfactors.Module](i),
@@ -865,6 +867,9 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
 		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*topics.Module, error) {
+		return topics.New(do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contactsexport.Module, error) {
 		return contactsexport.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i), eligibility.New(),
@@ -1495,6 +1500,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Segments:             do.MustInvoke[*segments.Module](i),
 		SegmentSaving:        do.MustInvoke[*segmentsaving.UseCase](i),
 		SegmentPreview:       do.MustInvoke[*segmentpreview.UseCase](i),
+		Topics:               do.MustInvoke[*topics.Module](i),
 		EmailPreview:         do.MustInvoke[*emailpreview.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),

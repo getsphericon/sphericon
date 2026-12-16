@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ApplyTagActionInput}, {@link EnrollActionInput}, {@link HttpActionInput}, {@link NotifyActionInput}, {@link RemoveTagActionInput}, {@link SetFieldActionInput}
+ * Composed type wrapper for classes {@link ApplyTagActionInput}, {@link EnrollActionInput}, {@link HttpActionInput}, {@link NotifyActionInput}, {@link RecordOptOutActionInput}, {@link RemoveTagActionInput}, {@link SetFieldActionInput}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -46,6 +46,8 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
                 result.setHttpActionInput(new HttpActionInput());
             } else if ("notify".equalsIgnoreCase(mappingValue)) {
                 result.setNotifyActionInput(new NotifyActionInput());
+            } else if ("record_opt_out".equalsIgnoreCase(mappingValue)) {
+                result.setRecordOptOutActionInput(new RecordOptOutActionInput());
             } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
                 result.setRemoveTagActionInput(new RemoveTagActionInput());
             } else if ("set_field".equalsIgnoreCase(mappingValue)) {
@@ -92,6 +94,8 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
             return this.getHttpActionInput().getFieldDeserializers();
         } else if (this.getNotifyActionInput() != null) {
             return this.getNotifyActionInput().getFieldDeserializers();
+        } else if (this.getRecordOptOutActionInput() != null) {
+            return this.getRecordOptOutActionInput().getFieldDeserializers();
         } else if (this.getRemoveTagActionInput() != null) {
             return this.getRemoveTagActionInput().getFieldDeserializers();
         } else if (this.getSetFieldActionInput() != null) {
@@ -114,6 +118,14 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
     @jakarta.annotation.Nullable
     public NotifyActionInput getNotifyActionInput() {
         return this.backingStore.get("notifyActionInput");
+    }
+    /**
+     * Gets the RecordOptOutActionInput property value. Composed type representation for type {@link RecordOptOutActionInput}
+     * @return a {@link RecordOptOutActionInput}
+     */
+    @jakarta.annotation.Nullable
+    public RecordOptOutActionInput getRecordOptOutActionInput() {
+        return this.backingStore.get("recordOptOutActionInput");
     }
     /**
      * Gets the RemoveTagActionInput property value. Composed type representation for type {@link RemoveTagActionInput}
@@ -145,6 +157,8 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
             writer.writeObjectValue(null, this.getHttpActionInput());
         } else if (this.getNotifyActionInput() != null) {
             writer.writeObjectValue(null, this.getNotifyActionInput());
+        } else if (this.getRecordOptOutActionInput() != null) {
+            writer.writeObjectValue(null, this.getRecordOptOutActionInput());
         } else if (this.getRemoveTagActionInput() != null) {
             writer.writeObjectValue(null, this.getRemoveTagActionInput());
         } else if (this.getSetFieldActionInput() != null) {
@@ -186,6 +200,13 @@ public class RuleActionInput implements BackedModel, ComposedTypeWrapper, Parsab
      */
     public void setNotifyActionInput(@jakarta.annotation.Nullable final NotifyActionInput value) {
         this.backingStore.set("notifyActionInput", value);
+    }
+    /**
+     * Sets the RecordOptOutActionInput property value. Composed type representation for type {@link RecordOptOutActionInput}
+     * @param value Value to set for the RecordOptOutActionInput property.
+     */
+    public void setRecordOptOutActionInput(@jakarta.annotation.Nullable final RecordOptOutActionInput value) {
+        this.backingStore.set("recordOptOutActionInput", value);
     }
     /**
      * Sets the RemoveTagActionInput property value. Composed type representation for type {@link RemoveTagActionInput}
