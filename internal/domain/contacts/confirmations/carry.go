@@ -36,6 +36,15 @@ func (m *Module) Carry(ctx context.Context, s *ent.Scoped, in CarryInput) (bool,
 		}
 		return false, err
 	}
+	// The new address's stamp is held before the opt-out is read, as LiftRecorded holds it before the row
+	// it reads: an opt-out of everything that commits at the same time is either before this read, and
+	// seen, or waits for it. Every writer of the key takes its stamp before the Contact's key-share lock
+	// (Add, recordIn), which the update of the Contact this runs after does not conflict with, and Carry
+	// takes no stamp but this one, so no two writers wait for each other. recordIn holds it again
+	// below, which is free.
+	if _, err := m.stamps.Hold(ctx, s, consentstamps.Everything(channels.Email, in.To)); err != nil {
+		return false, err
+	}
 	left, err := m.unsubs.OptedOutOfEverything(ctx, s, channels.Email, in.To)
 	if err != nil || left {
 		return false, err
