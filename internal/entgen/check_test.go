@@ -206,6 +206,7 @@ func TestEveryEntityTakesTimeMixin(t *testing.T) {
 // A pair of references where one names a child of the other has an owner key, or is listed here
 // with the reason it has none (ADR 0250). A new pair fails until it is one or the other.
 func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
+	const consentStater = "two different people: the row's User is its own, and the Workspace's User is who stated that its list consented (consent_stated_by, ADR 0268); they need not agree"
 	listed := map[string]string{
 		// The Event's and the Order's version references are history that a key would not make
 		// truer, and the events table is the largest: their single writers and a fixture test keep them.
@@ -221,6 +222,16 @@ func TestEveryOwnerPairIsDeclaredOrListedWithItsReason(t *testing.T) {
 		"Notify.contact+firing":                             "notifies.ForRule writes the Contact and the Firing of the Action that runs, both from the Firing the Runner hands over; no check compares the Firing's Contact with it",
 		"AutomationSkippedEntry.contact+firing":             "automations.recordSkip checks that the Firing its cause names belongs to the entry's Contact and refuses the write otherwise (TestASkippedEntryOfAFiringOfAnotherContactIsRefused); no key, the table being written once per skip and never moved",
 		"BroadcastAuthor.user+broadcast":                    "two different people: an author is who changed the Broadcast, and the Broadcast's own User is who accepted its bounces (bounces_accepted_by, ADR 0269); they need not agree",
+		"AutomationAuthor.user+workspace":                   consentStater,
+		"Broadcast.bounces_accepter+workspace":              consentStater,
+		"BroadcastAuthor.user+workspace":                    consentStater,
+		"Contact.user+workspace":                            consentStater,
+		"EmailTemplateAuthor.user+workspace":                consentStater,
+		"Invitation.inviter+workspace":                      consentStater,
+		"KnownHost.user+workspace":                          consentStater,
+		"Membership.user+workspace":                         consentStater,
+		"RuleAuthor.user+workspace":                         consentStater,
+		"SegmentAuthor.user+workspace":                      consentStater,
 		"CapturedMessage.automation+outbound_message":       "capturedmessages.Capture copies both from the send's origin (messaging.Origin), written by the one send; a capped Test inbox, trimmed to its newest rows",
 		"CapturedMessage.integration+outbound_message":      "Capture writes its own Integration (the capturer's) beside the message the origin names; a capped Test inbox, and nothing compares the Integration with the message's",
 		"Binding.contact+visitor":                           "a Binding names a Contact or a Visitor, never both: StoreStartToken refuses both, createBinding and rebind write one, HandOver clears the Visitor when it sets the Contact; nothing in the database says exactly one, no CHECK being allowed",
