@@ -325,7 +325,7 @@ func TestAnExportListsTheTopicsLeftAndImportsAsNothingElsewhere(t *testing.T) {
 
 	assert.Contains(t, strings.Split(row[slices.Index(header, "email.optedOutScopes")], ","), sendingsource.Topic(fixtures.TopicPromotionsID).String())
 	_, err = time.Parse(time.RFC3339, row[slices.Index(header, "email.optedOutAt")])
-	assert.NoError(t, err, "the time of the latest opt-out is written")
+	require.NoError(t, err, "the time of the latest opt-out is written")
 	require.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
 	assert.NotContains(t, scopes(states[fixtures.ContactAliceEmail][channels.Email]), sendingsource.Topic(fixtures.TopicPromotionsID), "no opt-out of a Topic comes back")
 }
