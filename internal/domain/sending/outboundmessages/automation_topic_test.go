@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -26,17 +25,6 @@ func stepUnder(t *testing.T, env *testhelper.TestEnv, key string, topicID int64)
 	ref.TopicID = topicID
 	req.Ref = ref
 	return req
-}
-
-func TestASendCheckedUnderATopicTheAutomationHasLeftClaimsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	const key = "step-moved"
-
-	_, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), stepUnder(t, env, key, fixtures.TopicPromotionsID))
-
-	require.ErrorIs(t, err, outboundmessages.ErrSourceMoved, "the Automation has no Topic, the send was checked under one")
-	assert.False(t, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey(key)).ExistX(t.Context()), "nothing is claimed")
-	assert.Empty(t, env.CustomerMail.Messages())
 }
 
 func TestATakeoverRestampsTheSourceTheAttemptSendsUnder(t *testing.T) {

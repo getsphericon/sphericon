@@ -676,7 +676,10 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.Automa
 	var res outboundmessages.Result
 	err = m.fence(ctx, s, run.ID, func(ctx context.Context) error {
 		var sendErr error
-		res, sendErr = m.out.Send(ctx, s, outboundmessages.AutomationStep(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run)))
+		req := outboundmessages.AutomationStep(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run))
+		// The claim holds the Automation's Topic as this send read it (ErrSourceMoved, ADR 0276).
+		req.HoldSource = holdsTopic(a.ID, req.Ref.(outboundmessages.AutomationRef).TopicID, content.Channel())
+		res, sendErr = m.out.Send(ctx, s, req)
 		return sendErr
 	})
 	if stale(err) {

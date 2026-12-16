@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -161,8 +160,10 @@ func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest 
 	}
 	var n newRow
 	err := m.caps.Within(ctx, s, in, func(l *ent.DestinationLocked, sts frequencycap.Standings) error {
-		if err := m.holdSender(ctx, l.Scope(), req); err != nil {
-			return err
+		if req.HoldSource != nil {
+			if err := req.HoldSource(ctx, l.Scope()); err != nil {
+				return err
+			}
 		}
 		room := lo.Filter(targets, func(t target, _ int) bool { return !sts.Over(t.dest) })
 		if len(room) == 0 {
@@ -186,32 +187,6 @@ func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest 
 		return werr
 	})
 	return n, err
-}
-
-// holdSender re-reads, in the claim's transaction and under a lock the Automation's own Topic change
-// conflicts with, the Topic of the Automation an Automation send is for, and refuses the claim
-// (ErrSourceMoved) when it is not the one the send was checked under (ADR 0276): the send read the
-// Automation before this transaction, so a change may have landed since, and a message must never go
-// out under a Topic its Automation has left, nor be checked against one it has not. The lock is FOR
-// KEY SHARE, which the change takes FOR UPDATE against (automations.writeTopic) and no other write of
-// the Automation conflicts with, Deactivate and Archive included: those hold the Automation's row
-// while they wait for the Enrollments' fence (FenceOn), which this send holds, and a lock they
-// conflicted with would wait for them while they wait for the send. Held to the claim's commit, it
-// makes the change either wait for this claim, and then see the message it counts as sent, or
-// commit first, and then be seen here. A message of any other kind has nothing to hold.
-func (m *Module) holdSender(ctx context.Context, s *ent.Scoped, req Request) error {
-	ref, ok := req.Ref.(AutomationRef)
-	if !ok || m.topicHold == nil {
-		return nil
-	}
-	topicID, err := m.topicHold.Hold(ctx, s, ref.AutomationID)
-	if err != nil {
-		return err
-	}
-	if eligibility.AutomationTopic(req.Channel(), topicID) != ref.TopicID {
-		return ErrSourceMoved
-	}
-	return nil
 }
 
 // decideOverCap decides, under the locks, a send none of whose targets has a place under its

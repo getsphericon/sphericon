@@ -1071,7 +1071,6 @@ var sendingPackage = do.Package(
 	// Workspace's behalf, for every send surface.
 	do.Lazy(func(i do.Injector) (*outboundmessages.Module, error) {
 		deps := outboundmessages.Deps{
-			TopicHold:  automations.NewTopicHold(),
 			Bots:       do.MustInvoke[*messaging.Resolver](i),
 			SMS:        do.MustInvoke[*messaging.Resolver](i),
 			TestBudget: do.MustInvoke[*throttle.Attempts](i),
