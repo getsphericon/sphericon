@@ -118,7 +118,7 @@ func (env *TestEnv) unfencedSteps() *automations.StepExecution {
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}
-	return automations.NewStepExecution(env.Bus, Module[*outboundmessages.Module](env), Module[*contacts.Module](env), Module[*notifies.Module](env),
+	return automations.NewStepExecution(env.Bus, Module[*outboundmessages.Module](env), Module[*contacts.Module](env), Module[*notifies.Module](env), nil,
 		unfenced, env.Cipher, nil, Module[app.Clock](env))
 }
 

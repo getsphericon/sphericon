@@ -19,6 +19,7 @@ import {
   zContactImportRefusalChannel,
 } from '../../generated/site/zod.gen.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
+import { takesNarrowSource } from '../../utils/optOutChannels.ts'
 import { consentChannels, keepsBroadcasts, timesFacts } from './importFacts.ts'
 import { blankMapping, columnHeading } from './importMapping.ts'
 
@@ -119,7 +120,7 @@ export const FactColumnFields = withForm({
         disabled:
           (value === 'suppression' && !canSuppress) ||
           (value === 'unsubscribeBroadcasts' && !keepsBroadcasts[column.channel]) ||
-          (value === 'unsubscribeTopic' && column.channel !== 'email'),
+          (value === 'unsubscribeTopic' && !takesNarrowSource[column.channel]),
       }))
       return (
         <Stack gap="xs">

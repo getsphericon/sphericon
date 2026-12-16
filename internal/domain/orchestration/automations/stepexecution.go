@@ -86,7 +86,8 @@ type StepExecution struct {
 	// notify does a Notify step (notifyStep).
 	notify *notifies.Module
 	// optOuter records a Record opt-out step's Unsubscribe (optOutStep), the use case above the
-	// Automations (UseOptOuter).
+	// Automations, which imports them: the layer that builds both gives it (as the Rules' Runner is
+	// given its rules.OptOuter).
 	optOuter rules.OptOuter
 	// conditions reads a Branch's Conditions for the enrolled Contact (branch).
 	conditions *condition.Module
@@ -98,19 +99,14 @@ type StepExecution struct {
 // one transaction; out sends an email step and acts as the `system` actor for a tag step; people
 // is the contacts module, which changes a Contact's Tags for a tag step and a Custom field for a
 // Set field step and publishes in the transaction of the bus the move runs in, so it is built over
-// the same bus; notify does a Notify step; fence orders a send
+// the same bus; notify does a Notify step; optOuter records a Record opt-out step's Unsubscribe (ADR 0277); fence orders a send
 // against an exit of the Enrollment; cipher opens an HTTP step's sealed secrets and client makes
 // its call; now is the Instance clock, read to honour an Enrollment's resume time and to time a
 // wait.
-func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, people *contacts.Module, notify *notifies.Module, fence Fencer, cipher *secrets.Cipher, client webhook.Doer, now func() time.Time) *StepExecution {
-	return &StepExecution{bus: bus, out: out, contacts: people, notify: notify, fence: fence, cipher: cipher, client: client, now: now,
+func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, people *contacts.Module, notify *notifies.Module, optOuter rules.OptOuter, fence Fencer, cipher *secrets.Cipher, client webhook.Doer, now func() time.Time) *StepExecution {
+	return &StepExecution{bus: bus, out: out, contacts: people, notify: notify, optOuter: optOuter, fence: fence, cipher: cipher, client: client, now: now,
 		enrollmentEvents: newEnrollmentEvents(), conditions: condition.New(now), trees: newVersionTrees()}
 }
-
-// UseOptOuter gives the Step execution the one that records a Record opt-out step's Unsubscribe
-// (ADR 0277). It is the use case that records an Unsubscribe by hand, which imports the Automations,
-// so the layer that builds both fills it, as the Rules' Runner is given its (rules.OptOuter).
-func (m *StepExecution) UseOptOuter(o rules.OptOuter) { m.optOuter = o }
 
 // OnEventInput is an Event of a Contact handed to the Automations: the Contact and the Event.
 type OnEventInput struct {
@@ -606,9 +602,6 @@ func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.
 	}})
 }
 
-// errNoOptOuter is a Record opt-out step run by a Step execution that was given no one to record it.
-var errNoOptOuter = errors.New("automations: a record opt-out step has no opt-outer (UseOptOuter)")
-
 // optOutStep runs a Record opt-out step (ADR 0277): the Contact's own Destination on the Channel
 // opts out of the Sending source through the use case that records an Unsubscribe by hand, `via`
 // `action`, so Confirmation and Event effects are the same as for other routes. It runs
@@ -618,9 +611,6 @@ var errNoOptOuter = errors.New("automations: a record opt-out step has no opt-ou
 // for eligibility when their Steps run. The Event the opt-out records carries the
 // Enrollment's chain, so it may fire a Rule, once: an opt-out publishes only when it is new.
 func (m *StepExecution) optOutStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.OptOut) error {
-	if m.optOuter == nil {
-		return m.fail(ctx, s, run.ID, errNoOptOuter)
-	}
 	out, err := m.optOuter.OptOut(ctx, s, rules.OptOutInput{ContactID: run.ContactID, Channel: p.Channel, Source: p.SendingSource})
 	if err != nil {
 		return err

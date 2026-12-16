@@ -16,6 +16,7 @@ import {
   zWaitStepInput,
 } from '../../generated/site/zod.gen.ts'
 import { i18n } from '../../i18n.ts'
+import { takesNarrowSource } from '../../utils/optOutChannels.ts'
 import type { EditedKind, StepDrafts } from './definition.ts'
 
 // The rules each Step's form checks over the draft the form holds, as it changes and before a Save
@@ -97,10 +98,7 @@ export const stepSchemas = {
       if (draft.sourceKind === 'topic' && draft.topicId === '') {
         context.addIssue({ code: 'custom', path: ['topicId'], input: '' })
       }
-      if (
-        draft.channel !== ChannelStateChannel.EMAIL &&
-        draft.sourceKind !== SendingSourceKind.EVERYTHING
-      ) {
+      if (!takesNarrowSource[draft.channel] && draft.sourceKind !== SendingSourceKind.EVERYTHING) {
         context.addIssue({
           code: 'custom',
           path: ['sourceKind'],

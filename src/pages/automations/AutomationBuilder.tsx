@@ -26,7 +26,7 @@ import type {
   MessageStyle,
   SiteAutomationResource,
 } from '../../generated/site/types.gen.ts'
-import { zName } from '../../generated/site/zod.gen.ts'
+import { zEntityId, zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
@@ -81,7 +81,7 @@ import { useUnknownPaths } from './useUnknownPaths.ts'
 
 // The bar's name, checked as the Save's body checks it; a blank one is refused by the server, under
 // the field.
-const automationName = z.object({ name: zName, topicId: z.string().nullable() })
+const automationName = z.object({ name: zName, topicId: zEntityId.nullable() })
 
 interface AutomationBuilderProps {
   workspaceId: string
