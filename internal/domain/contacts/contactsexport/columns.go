@@ -53,7 +53,7 @@ const (
 	// ChannelState): may_receive, needs_confirmation, opted_out, suppressed, or "" for none.
 	PartState = "state"
 	// PartOptedOutScopes is the scopes the Destination opted out of, one CSV record (csvfile.List):
-	// everything, broadcasts, automation:<id>.
+	// everything, broadcasts, automation:<id>, topic:<id>.
 	PartOptedOutScopes = "optedOutScopes"
 	// PartOptedOutAt is when the Destination last opted out: the latest of its scopes.
 	PartOptedOutAt = "optedOutAt"

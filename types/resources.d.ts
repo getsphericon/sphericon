@@ -2024,6 +2024,7 @@ export default interface Resources {
           "telegram": "Telegram"
         },
         "chooseColumn": "Choose a column",
+        "chooseTopic": "Choose a topic",
         "consentValues": "Values that mean consent",
         "countsRefusals": "{{optedOut}} opt-outs and {{suppressed}} suppressions recorded",
         "denied": "Values that mean tracking is refused",
@@ -2044,7 +2045,8 @@ export default interface Resources {
         "refusals": {
           "suppression": "A suppression (bounced, complained)",
           "unsubscribeBroadcasts": "An unsubscribe from broadcasts",
-          "unsubscribeEverything": "An unsubscribe from everything"
+          "unsubscribeEverything": "An unsubscribe from everything",
+          "unsubscribeTopic": "An unsubscribe from a topic"
         },
         "removeValueOf": "Remove value {{at}} of {{column}}",
         "source": "Source",
@@ -2052,6 +2054,8 @@ export default interface Resources {
         "timeOf": "Times the column",
         "timeOfColumn": "The column {{column}} times",
         "timeOfHint": "A time that is blank, unreadable or in the future is dropped and reported, and the fact recorded as of now",
+        "topic": "Topic",
+        "topicOf": "The topic value {{at}} of {{column}} leaves",
         "value": "Cell value",
         "valueOf": "Value {{at}} of {{column}}",
         "valuePlaceholder": "unsubscribed",

@@ -151,7 +151,7 @@ func contactImportFactColumn(c Converter, col csvimport.Column, format siteapi.N
 	case csvimport.KindRefusal:
 		values := make([]siteapi.ContactImportRefusalValue, len(fact.Refusals))
 		for i, v := range fact.Refusals {
-			values[i] = siteapi.ContactImportRefusalValue{Value: v.Value, Refusal: c.ContactImportRefusal(v.Refusal)}
+			values[i] = siteapi.ContactImportRefusalValue{Value: v.Value, Refusal: c.ContactImportRefusal(v.Refusal), TopicId: nilEntityID(v.TopicID)}
 		}
 		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportRefusalColumnContactImportColumnSum(siteapi.ContactImportRefusalColumn{
 			Kind: siteapi.ContactImportRefusalColumnKindRefusal, Channel: c.ContactImportRefusalChannel(fact.Channel), Values: values,
@@ -202,7 +202,7 @@ func contactImportFactColumnIn(c Inputs, col *siteapi.ContactImportColumnInput) 
 		v := col.OneOf.ContactImportRefusalColumnInput
 		values := make([]csvimport.RefusalValue, len(v.Values))
 		for i, value := range v.Values {
-			values[i] = csvimport.RefusalValue{Value: value.Value, Refusal: c.ContactImportRefusalIn(value.Refusal)}
+			values[i] = csvimport.RefusalValue{Value: value.Value, Refusal: c.ContactImportRefusalIn(value.Refusal), TopicID: convert.KeyPtr[siteapi.EntityId](value.TopicId)}
 		}
 		return csvimport.Column{Kind: csvimport.KindRefusal, Fact: &csvimport.Fact{Channel: c.ContactImportRefusalChannelIn(v.Channel), Refusals: values}}
 	case siteapi.ContactImportConsentColumnInputContactImportColumnInputSum:
