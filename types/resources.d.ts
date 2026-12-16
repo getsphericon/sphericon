@@ -446,6 +446,7 @@ export default interface Resources {
       "templateUpdate": "Changed a template",
       "topicArchive": "Archived a topic",
       "topicCreate": "Created a topic",
+      "topicDelete": "Deleted a topic",
       "topicUnarchive": "Unarchived a topic",
       "topicUpdate": "Changed a topic",
       "trackingDomainCreate": "Created a tracking domain",
