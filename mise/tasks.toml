@@ -1161,7 +1161,8 @@ depends_post = ["check:contract:stop"]
 # operation answers 403. The omtk_ token format is omtk_<prefix>_<secret>.
 run = [
   "mise daemons start contract",
-  '''uvx schemathesis run openapi/external.openapi.json --url "http://localhost:$CONTRACT_PORT/api" -H "Authorization: Bearer omtk_contractfz01_contract-token-secret-000000000000000000" --max-examples 25 --workers 2''',
+  # Since 4.32, link inference calls urlsplit on arbitrary JSON strings and crashes on "http://[".
+  '''uvx schemathesis@4.31.1 run openapi/external.openapi.json --url "http://localhost:$CONTRACT_PORT/api" -H "Authorization: Bearer omtk_contractfz01_contract-token-secret-000000000000000000" --max-examples 25 --workers 2''',
 ]
 
 ["check:contract:prepare"]
