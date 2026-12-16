@@ -26520,6 +26520,8 @@ func (s *ContactImportRefusal) Decode(d *jx.Decoder) error {
 		*s = ContactImportRefusalUnsubscribeEverything
 	case ContactImportRefusalUnsubscribeBroadcasts:
 		*s = ContactImportRefusalUnsubscribeBroadcasts
+	case ContactImportRefusalUnsubscribeTopic:
+		*s = ContactImportRefusalUnsubscribeTopic
 	case ContactImportRefusalSuppression:
 		*s = ContactImportRefusalSuppression
 	default:
@@ -26949,11 +26951,16 @@ func (s *ContactImportRefusalValue) encodeFields(e *jx.Encoder) {
 		e.FieldStart("refusal")
 		s.Refusal.Encode(e)
 	}
+	{
+		e.FieldStart("topicId")
+		s.TopicId.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfContactImportRefusalValue = [2]string{
+var jsonFieldsNameOfContactImportRefusalValue = [3]string{
 	0: "value",
 	1: "refusal",
+	2: "topicId",
 }
 
 // Decode decodes ContactImportRefusalValue from json.
@@ -26987,6 +26994,16 @@ func (s *ContactImportRefusalValue) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"refusal\"")
 			}
+		case "topicId":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.TopicId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -26997,7 +27014,7 @@ func (s *ContactImportRefusalValue) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -27060,11 +27077,16 @@ func (s *ContactImportRefusalValueInput) encodeFields(e *jx.Encoder) {
 		e.FieldStart("refusal")
 		s.Refusal.Encode(e)
 	}
+	{
+		e.FieldStart("topicId")
+		s.TopicId.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfContactImportRefusalValueInput = [2]string{
+var jsonFieldsNameOfContactImportRefusalValueInput = [3]string{
 	0: "value",
 	1: "refusal",
+	2: "topicId",
 }
 
 // Decode decodes ContactImportRefusalValueInput from json.
@@ -27098,6 +27120,16 @@ func (s *ContactImportRefusalValueInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"refusal\"")
 			}
+		case "topicId":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.TopicId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
+			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -27108,7 +27140,7 @@ func (s *ContactImportRefusalValueInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

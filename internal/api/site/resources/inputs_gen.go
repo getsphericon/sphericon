@@ -628,6 +628,8 @@ func (c *InputsImpl) ContactImportRefusalIn(source site.ContactImportRefusal) cs
 		csvimportRefusal = csvimport.RefusalBroadcasts
 	case site.ContactImportRefusalUnsubscribeEverything:
 		csvimportRefusal = csvimport.RefusalEverything
+	case site.ContactImportRefusalUnsubscribeTopic:
+		csvimportRefusal = csvimport.RefusalTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

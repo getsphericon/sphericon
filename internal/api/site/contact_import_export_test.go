@@ -1,9 +1,11 @@
 package site_test
 
 import (
+	"encoding/csv"
 	"encoding/json"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -17,8 +19,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -296,4 +300,32 @@ func TestARefusalNamedTwiceInACellIsRecordedOnce(t *testing.T) {
 	done := runImport(t, env, owner, imp, mappingInput(t, imp))
 
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 1, Created: 1, OptedOut: 1}, done.Counts)
+}
+
+// The export lists a Topic a Contact's address left among its opted-out scopes, with the time of the
+// latest, and the same file imports into another Workspace with no error and records no opt-out of
+// a Topic: its id is the exporting Workspace's own, as an Automation's is (ADR 0276).
+func TestAnExportListsTheTopicsLeftAndImportsAsNothingElsewhere(t *testing.T) {
+	env := testhelper.Setup(t)
+	writer := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	// test writes: the opt-out of a Topic is the input of the export under test, and no fixture holds one
+	_, err := writer.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+		Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Topic(fixtures.TopicPromotionsID)),
+	}, externalapi.UnsubscribesCreateParams{})
+	require.NoError(t, err)
+	file := acmeExport(t, env)
+
+	records, err := csv.NewReader(strings.NewReader(file)).ReadAll()
+	require.NoError(t, err)
+	header := records[0]
+	row, ok := lo.Find(records[1:], func(r []string) bool { return r[slices.Index(header, "email")] == fixtures.ContactAliceEmail })
+	require.True(t, ok)
+	done := importIntoGlobex(t, env, file)
+	_, states := globexStates(t, env)
+
+	assert.Contains(t, strings.Split(row[slices.Index(header, "email.optedOutScopes")], ","), sendingsource.Topic(fixtures.TopicPromotionsID).String())
+	_, err = time.Parse(time.RFC3339, row[slices.Index(header, "email.optedOutAt")])
+	require.NoError(t, err, "the time of the latest opt-out is written")
+	require.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
+	assert.NotContains(t, scopes(states[fixtures.ContactAliceEmail][channels.Email]), sendingsource.Topic(fixtures.TopicPromotionsID), "no opt-out of a Topic comes back")
 }

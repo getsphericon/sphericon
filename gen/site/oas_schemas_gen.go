@@ -15339,8 +15339,9 @@ func (s *ContactImportProgressState) UnmarshalText(data []byte) error {
 	}
 }
 
-// What a value of a refusal column records: an Unsubscribe of `everything` or of `broadcasts` (not on
-// SMS, where a person stops everything), recorded as imported, which only the person can lift; or a
+// What a value of a refusal column records: an Unsubscribe of `everything`, of `broadcasts` (not on
+// SMS, where a person stops everything) or of one Topic (`unsubscribeTopic`, email only, ADR 0276: the
+// Topic is the value's `topicId`), recorded as imported, which only the person can lift; or a
 // Suppression of the `manual` reason, which needs `suppressions:manage`.
 // Ref: #/components/schemas/ContactImportRefusal
 type ContactImportRefusal string
@@ -15348,6 +15349,7 @@ type ContactImportRefusal string
 const (
 	ContactImportRefusalUnsubscribeEverything ContactImportRefusal = "unsubscribeEverything"
 	ContactImportRefusalUnsubscribeBroadcasts ContactImportRefusal = "unsubscribeBroadcasts"
+	ContactImportRefusalUnsubscribeTopic      ContactImportRefusal = "unsubscribeTopic"
 	ContactImportRefusalSuppression           ContactImportRefusal = "suppression"
 )
 
@@ -15356,6 +15358,7 @@ func (ContactImportRefusal) AllValues() []ContactImportRefusal {
 	return []ContactImportRefusal{
 		ContactImportRefusalUnsubscribeEverything,
 		ContactImportRefusalUnsubscribeBroadcasts,
+		ContactImportRefusalUnsubscribeTopic,
 		ContactImportRefusalSuppression,
 	}
 }
@@ -15366,6 +15369,8 @@ func (s ContactImportRefusal) MarshalText() ([]byte, error) {
 	case ContactImportRefusalUnsubscribeEverything:
 		return []byte(s), nil
 	case ContactImportRefusalUnsubscribeBroadcasts:
+		return []byte(s), nil
+	case ContactImportRefusalUnsubscribeTopic:
 		return []byte(s), nil
 	case ContactImportRefusalSuppression:
 		return []byte(s), nil
@@ -15382,6 +15387,9 @@ func (s *ContactImportRefusal) UnmarshalText(data []byte) error {
 		return nil
 	case ContactImportRefusalUnsubscribeBroadcasts:
 		*s = ContactImportRefusalUnsubscribeBroadcasts
+		return nil
+	case ContactImportRefusalUnsubscribeTopic:
+		*s = ContactImportRefusalUnsubscribeTopic
 		return nil
 	case ContactImportRefusalSuppression:
 		*s = ContactImportRefusalSuppression
@@ -15597,6 +15605,9 @@ type ContactImportRefusalValue struct {
 	// holding a comma-separated list.
 	Value   string               `json:"value"`
 	Refusal ContactImportRefusal `json:"refusal"`
+	// The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null
+	// on any other refusal.
+	TopicId NilEntityId `json:"topicId"`
 }
 
 // GetValue returns the value of Value.
@@ -15609,6 +15620,11 @@ func (s *ContactImportRefusalValue) GetRefusal() ContactImportRefusal {
 	return s.Refusal
 }
 
+// GetTopicId returns the value of TopicId.
+func (s *ContactImportRefusalValue) GetTopicId() NilEntityId {
+	return s.TopicId
+}
+
 // SetValue sets the value of Value.
 func (s *ContactImportRefusalValue) SetValue(val string) {
 	s.Value = val
@@ -15619,6 +15635,11 @@ func (s *ContactImportRefusalValue) SetRefusal(val ContactImportRefusal) {
 	s.Refusal = val
 }
 
+// SetTopicId sets the value of TopicId.
+func (s *ContactImportRefusalValue) SetTopicId(val NilEntityId) {
+	s.TopicId = val
+}
+
 // A cell value of a refusal column and what it records.
 // Ref: #/components/schemas/ContactImportRefusalValueInput
 type ContactImportRefusalValueInput struct {
@@ -15626,6 +15647,9 @@ type ContactImportRefusalValueInput struct {
 	// holding a comma-separated list.
 	Value   string               `json:"value"`
 	Refusal ContactImportRefusal `json:"refusal"`
+	// The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null
+	// on any other refusal.
+	TopicId NilEntityId `json:"topicId"`
 }
 
 // GetValue returns the value of Value.
@@ -15638,6 +15662,11 @@ func (s *ContactImportRefusalValueInput) GetRefusal() ContactImportRefusal {
 	return s.Refusal
 }
 
+// GetTopicId returns the value of TopicId.
+func (s *ContactImportRefusalValueInput) GetTopicId() NilEntityId {
+	return s.TopicId
+}
+
 // SetValue sets the value of Value.
 func (s *ContactImportRefusalValueInput) SetValue(val string) {
 	s.Value = val
@@ -15646,6 +15675,11 @@ func (s *ContactImportRefusalValueInput) SetValue(val string) {
 // SetRefusal sets the value of Refusal.
 func (s *ContactImportRefusalValueInput) SetRefusal(val ContactImportRefusal) {
 	s.Refusal = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *ContactImportRefusalValueInput) SetTopicId(val NilEntityId) {
+	s.TopicId = val
 }
 
 // A column whose cells name the Tags a row adds, separated by commas; a Tag holding a comma is quoted.
