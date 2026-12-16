@@ -195,8 +195,8 @@ func messageOriginOf(channel channels.Channel, versionID *int64, stepID *automat
 }
 
 func coalesceColumns(first, fallback string) sql.Querier {
+	// raw sql: ent has no COALESCE expression for grouping by an Event column with a message fallback.
 	return sql.ExprFunc(func(b *sql.Builder) {
-		// raw sql: ent has no COALESCE expression for grouping by an Event column with a message fallback.
 		b.WriteString("COALESCE(").Ident(first).Comma().Ident(fallback).WriteByte(')')
 	})
 }
