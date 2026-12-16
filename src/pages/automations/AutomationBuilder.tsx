@@ -29,6 +29,7 @@ import type {
 import { zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
@@ -74,7 +75,6 @@ import {
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useRefusedNodes } from './useRefusedNodes.ts'
-import { useTopicOptions } from './useTopicOptions.ts'
 import { useUnknownPaths } from './useUnknownPaths.ts'
 
 // The bar's name, checked as the Save's body checks it; a blank one is refused by the server, under
