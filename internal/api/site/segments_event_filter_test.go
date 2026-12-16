@@ -282,3 +282,40 @@ func TestSiteSegmentLeavesOutAFilteredClickOfAnUntrackedAddress(t *testing.T) {
 	assert.Equal(t, int32(2), previewNegated.UnknownEngagement, "under the negation too")
 	assert.Equal(t, everyone.Count, accounted, "matched, not matched and left out are everyone")
 }
+
+func TestSiteSegmentCountsMatchingEventsRatherThanMatchingElements(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	workspace := testhelper.EID[siteapi.EntityId](fixtures.DunderID)
+	const leaf = `{"kind":"event","action":"segment_purchase_completed","operator":"atLeast","times":2,"withinDays":7,
+		"filter":{"kind":"group","combinator":"and","entries":[
+			{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
+				{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},
+				{"kind":"property","key":"quantity","test":{"kind":"number","operator":"gt","value":1}}
+			]}}}
+		]}}`
+	seg, err := createDunderSegment(t, c, "Bought multiple units twice", leaf)
+	require.NoError(t, err)
+	stored, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: workspace, ID: seg.ID})
+	require.NoError(t, err)
+
+	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`, testhelper.JSONOf(t, &stored.Condition))
+	assert.Equal(t, []string{fixtures.DunderPaidBuyerEmail}, dunderMembers(t, c, seg))
+	assert.EqualValues(t, 1, previewOne(t, c, leaf).Count)
+	for _, example := range []struct {
+		email string
+		count int32
+	}{
+		{fixtures.DunderPaidBuyerEmail, 1},
+		{fixtures.DunderPendingBuyerEmail, 0},    // Two matching lines on one recent Event; the second is too old.
+		{fixtures.DunderStatuslessBuyerEmail, 0}, // Split checks across two lines; the matching lines are on another action.
+	} {
+		// Preview returns a count. Narrow it to a known Contact to verify its identity.
+		cond := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+
+			`{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"`+example.email+`"}},`+leaf+`]}`)
+		preview, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(cond)},
+			siteapi.SiteSegmentsPreviewParams{WorkspaceId: workspace})
+		require.NoError(t, err)
+		assert.Equal(t, example.count, preview.Count, example.email)
+	}
+}

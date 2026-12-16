@@ -203,3 +203,38 @@ func TestMCPWritesExitAndGoalEventsAsEventMatchers(t *testing.T) {
 	assert.True(t, refused.IsError)
 	assert.Contains(t, refused.Text, "/goalEvent/filter/entries/0")
 }
+
+func TestMCPStoresAnEventCountWithAListFilter(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
+	const def = `{"kind":"group","combinator":"and","entries":[
+		{"kind":"event","action":"order.completed","operator":"atLeast","times":2,"withinDays":7,
+		 "filter":{"kind":"group","combinator":"and","entries":[
+			{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
+				{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},
+				{"kind":"group","combinator":"or","not":true,"entries":[
+					{"kind":"property","key":"quantity","test":{"kind":"number","operator":"lte","value":1}}
+				]}
+			]}}}
+		]}}
+	]}`
+	defs := listedDefs(t, listedTools(t, s)["segments_create"])
+	assert.Contains(t, defs, "ListTestInput")
+	assert.Contains(t, defs, "ElementFilterNodeInput")
+	var condition map[string]any
+	require.NoError(t, json.Unmarshal([]byte(def), &condition))
+
+	created := call(t, s, "segments_create", map[string]any{"name": "Repeat buyers", "condition": condition})
+	require.False(t, created.IsError, created.Text)
+	var made struct {
+		ID string `json:"id"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
+	stored := call(t, s, "segments_get", map[string]any{"id": made.ID})
+	require.False(t, stored.IsError, stored.Text)
+	var read struct {
+		Condition json.RawMessage `json:"condition"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(stored.Text), &read))
+	assert.JSONEq(t, def, string(read.Condition))
+}
