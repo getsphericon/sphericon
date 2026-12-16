@@ -1063,5 +1063,7 @@ func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string, keep ...strin
 	if err != nil {
 		return err
 	}
-	return fixtures.Load(context.Background(), txDB, cipher, empty)
+	// txDB is rolled back and its database goes on to the next test and the next package: the
+	// sequences, which a rollback does not restore, stay as they are.
+	return fixtures.LoadKeepingSequences(context.Background(), txDB, cipher, empty)
 }

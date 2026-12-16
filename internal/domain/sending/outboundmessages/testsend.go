@@ -47,7 +47,8 @@ const TestSubjectPrefix = "[Test] "
 var (
 	// ErrHeld: the source cannot send right now (a Hold); it clears once the hold is lifted.
 	ErrHeld = validation.Refuse("outbound: sending is held", i18n.ErrorsSendingHeld)
-	// ErrTestRefused: the System sender will not make this Test send (ADR 0041).
+	// ErrTestRefused: the System sender will not make this Test send (ADR 0041), or the Workspace's
+	// own provider did not take it.
 	ErrTestRefused = validation.Refuse("outbound: the test send is refused", i18n.ErrorsTestSendRefused)
 	// ErrNoTestSend: the Broadcast is not of the Channel whose Test send was asked. Telegram has no
 	// Test send at all: the author would need a Binding of their own (ADR 0080).
@@ -292,8 +293,11 @@ func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content Email
 // sendTestMessage sends a rendered Test message through the email adapter sender, as as, to the
 // address to, and reports it Sent. No Outbound message is recorded. Its Test origin is echoed by
 // providers in callbacks. The provider's refusal is not classified: only a From whose Sending domain
-// the signer found unverified holds a Test send (a race with the gate); any other refusal is
-// returned as the error it is.
+// the signer found unverified holds a Test send (a race with the gate). Any other failure of the
+// Workspace's own Integration (a host that does not answer, credentials it refuses) is the author's to
+// fix, so it is ErrTestRefused, as an SMS Test send's is; the cause, which may name the network the
+// server is in, stays in the error for the log and out of the refusal's message. A failure of the
+// System sender is the Instance's and is returned as the error it is, and so is a cancelled request.
 func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, sender Adapter, as sendAs, msg messaging.EmailMessage, to string) (Result, error) {
 	var pending *ent.TestSendReceipt
 	if route.DeliversOutside && route.Integration != nil {
@@ -313,11 +317,17 @@ func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route
 	if errors.Is(err, messaging.ErrUnverifiedSendingDomain) {
 		return Result{Outcome: Held, Hold: holdreason.UnverifiedDomain}, nil
 	}
+	if err != nil && route.Integration != nil && ctx.Err() == nil {
+		return Result{}, fmt.Errorf("%w: %w", ErrTestRefused.With(testNotTaken), err)
+	}
 	if err != nil {
 		return Result{}, fmt.Errorf("outbound: test send to %s: %w", to, err)
 	}
 	return Result{Outcome: Sent, From: as.address.String()}, nil
 }
+
+// testNotTaken is what the author is told when the Integration's provider did not take a Test send.
+const testNotTaken = "the integration's provider did not accept it: check the integration's settings and try again"
 
 // askingUser is the User a Test send is asked for by: the scope's actor when it is a User. Any other
 // actor (an API token, MCP's Agent connection) is no User a Test send from the System sender may go to.

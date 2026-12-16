@@ -25,6 +25,17 @@ func Load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 	return load(ctx, sqlDB, cipher, dir, now)
 }
 
+// LoadKeepingSequences is Load that leaves every sequence where it stands, for a load inside a
+// transaction that is rolled back: Postgres does not roll a sequence back, so one moved to 100000
+// there stays below the highest fixture ids for every later user of the database.
+func LoadKeepingSequences(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string) error {
+	now, err := DatabaseNow(ctx, sqlDB)
+	if err != nil {
+		return err
+	}
+	return loadRows(sqlDB, cipher, dir, now, testfixtures.SkipResetSequences())
+}
+
 // LoadAt is Load with the rows dated from now: a caller that loads more than one database names
 // one instant for all of them, so a row's calendar day is the same in each, and a test can read
 // the day a fixture fell on from that instant, not from a clock that may have passed midnight
@@ -57,6 +68,16 @@ func Seed(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 
 // load is LoadAt with the extra options of the fixture library opts.
 func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, opts ...func(*testfixtures.Loader) error) error {
+	if err := loadRows(sqlDB, cipher, dir, now, append(opts, testfixtures.ResetSequencesTo(100000))...); err != nil {
+		return err
+	}
+	// raw sql: sequences are database state, which ent has no API for
+	_, err := sqlDB.ExecContext(ctx, keepSequencesAheadOfRows)
+	return err
+}
+
+// loadRows replaces the rows of the tables dir names; opts say what becomes of the sequences.
+func loadRows(sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, opts ...func(*testfixtures.Loader) error) error {
 	loader, err := testfixtures.New(append([]func(*testfixtures.Loader) error{
 		testfixtures.Database(sqlDB),
 		testfixtures.Dialect("postgres"),
@@ -68,17 +89,11 @@ func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 		testfixtures.Template(),
 		testfixtures.TemplateFuncs(TemplateFuncs(cipher, now)),
 		testfixtures.Directory(dir),
-		testfixtures.ResetSequencesTo(100000),
 	}, opts...)...)
 	if err != nil {
 		return err
 	}
-	if err := loader.Load(); err != nil {
-		return err
-	}
-	// raw sql: sequences are database state, which ent has no API for
-	_, err = sqlDB.ExecContext(ctx, keepSequencesAheadOfRows)
-	return err
+	return loader.Load()
 }
 
 // keepSequencesAheadOfRows undoes what ResetSequencesTo does to a table the fixtures do not own, such as
