@@ -1229,9 +1229,9 @@ func (UnimplementedHandler) SiteEventsPropertyKeys(ctx context.Context, params S
 // but the flow cookie also names the User, and the shared callback adds the provider's subject to that
 // User whatever email the provider reports; the owner is then mailed a notice with a link that undoes
 // it. The browser is sent on to `redirectUrl`; the callback lands on the account security page, with
-// the `error` code of a refusal (see SiteSigninError). 403 on a wrong or missing proof (a wrong
-// password feeds the Login throttle: 429 while its delay runs), 404 for a provider that is not
-// configured.
+// the `error` code of a refusal (see SiteSigninError). 400 on a blank password of a User who has one,
+// 403 on a wrong password (it feeds the Login throttle: 429 while its delay runs) or, for a User with
+// none, no fresh proof, 404 for a provider that is not configured.
 //
 // POST /me/identities/link
 func (UnimplementedHandler) SiteIdentitiesLink(ctx context.Context, req *SiteIdentityLinkInput) (r *SiteIdentityLinkStartedHeaders, _ error) {

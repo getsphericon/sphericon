@@ -2331,7 +2331,7 @@
     "/me/identities/link": {
       "post": {
         "operationId": "SiteIdentities_link",
-        "description": "Start linking another Sign-in provider account to the authenticated User, proving the\npassword (or a fresh provider login or Passkey check) as adding a Passkey does. Works like\n`start` of a sign-in, but the flow cookie also names the User, and the shared callback\nadds the provider's subject to that User whatever email the provider reports; the owner\nis then mailed a notice with a link that undoes it. The browser is sent on to\n`redirectUrl`; the callback lands on the account security page, with the `error` code\nof a refusal (see SiteSigninError). 403 on a wrong or missing proof (a wrong password\nfeeds the Login throttle: 429 while its delay runs), 404 for a provider that is not\nconfigured.",
+        "description": "Start linking another Sign-in provider account to the authenticated User, proving the\npassword (or a fresh provider login or Passkey check) as adding a Passkey does. Works like\n`start` of a sign-in, but the flow cookie also names the User, and the shared callback\nadds the provider's subject to that User whatever email the provider reports; the owner\nis then mailed a notice with a link that undoes it. The browser is sent on to\n`redirectUrl`; the callback lands on the account security page, with the `error` code\nof a refusal (see SiteSigninError). 400 on a blank password of a User who has one, 403 on\na wrong password (it feeds the Login throttle: 429 while its delay runs) or, for a User with\nnone, no fresh proof, 404 for a provider that is not\nconfigured.",
         "parameters": [],
         "responses": {
           "200": {
@@ -48341,7 +48341,6 @@
           },
           "newPassword": {
             "type": "string",
-            "minLength": 1,
             "description": "New password; absent keeps the current one, and a blank one is refused (400)"
           },
           "id": {

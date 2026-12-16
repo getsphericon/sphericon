@@ -161,7 +161,8 @@ func TestAWrongCodeDeletesNothingAndCountsOnTheLoginBudgetAndAMissingOneDoesNotC
 
 	missing := deleteUser(t, sam, input(siteapi.OptString{}))
 	refused := testhelper.SiteRefusal(t, missing, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/code")
+	details := testhelper.FieldDetails(refused.Errors)
+	assert.Contains(t, details, "/code")
 	for range 3 {
 		wrong := deleteUser(t, sam, input(siteapi.NewOptString("000000")))
 		testhelper.SiteRefusal(t, wrong, http.StatusForbidden)

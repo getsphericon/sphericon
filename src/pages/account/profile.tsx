@@ -19,7 +19,7 @@ import {
   siteUserUpdateMeMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
-import { zSiteEmailChangeInput, zSiteUpdateMeInput } from '../../generated/site/zod.gen.ts'
+import { zSiteEmailChangeInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { resolveLocale } from '../../i18n.ts'
@@ -118,9 +118,6 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '' },
     validators: {
-      // The form always sends both passwords, which the contract makes optional for a profile change
-      // without one: `required()` types them as the form holds them and adds no check.
-      onDynamic: zSiteUpdateMeInput.pick({ currentPassword: true, newPassword: true }).required(),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },

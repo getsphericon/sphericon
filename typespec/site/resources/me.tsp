@@ -71,7 +71,6 @@ model SiteUpdateMeInput {
   currentPassword?: string;
 
   /** New password; absent keeps the current one, and a blank one is refused (400) */
-  @minLength(1)
   newPassword?: string;
 }
 

@@ -18,7 +18,7 @@ import type {
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
+import { fieldProblems, problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -259,6 +259,27 @@ test('regenerates the recovery codes with the password', async () => {
     .toBeInTheDocument()
   await expect.element(screen.getByText(codes[1])).toBeInTheDocument()
   expect(calls).toEqual([{ op: 'regenerate', body: { currentPassword: 'pw-123456' } }])
+})
+
+test('a refused password of new recovery codes shows under its field, with no toast', async () => {
+  serveSecurity([], on, {
+    overrides: {
+      regenerate: () =>
+        problem(400, {
+          errors: fieldProblems({ currentPassword: ['current password is required'] }),
+        }),
+    },
+  })
+  const { screen } = await renderPage()
+
+  await screen.getByRole('button', { name: 'Generate new codes' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Generate new codes' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^Current password/))
+    .toHaveAccessibleDescription('current password is required')
+  const toasts = screen.getByText('Could not generate recovery codes').elements()
+  expect(toasts).toEqual([])
 })
 
 test('disables the second factor with the password and a code', async () => {

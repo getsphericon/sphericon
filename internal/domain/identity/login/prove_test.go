@@ -58,10 +58,11 @@ func TestProvingABlankPasswordIsRefusedAndNotCounted(t *testing.T) {
 	for range 3 {
 		fields, ok := errors.AsType[*validation.FieldsError](r.proveErr(t, fixtures.OwnerJohnEmail, hash, ""))
 		require.True(t, ok)
-		assert.Equal(t, []string{"currentPassword"}, lo.Map(fields.Fields, func(f validation.FieldRefusal, _ int) string { return f.Name }))
+		names := lo.Map(fields.Fields, func(f validation.FieldRefusal, _ int) string { return f.Name })
+		assert.Equal(t, []string{"currentPassword"}, names)
 	}
-	require.NoError(t, r.module.ProvePassword(t.Context(), login.ProvePasswordInput{Address: fixtures.OwnerJohnEmail, PasswordHash: hash, Password: fixtures.OwnerJohnPassword}),
-		"blank passwords leave the budget whole")
+	err := r.module.ProvePassword(t.Context(), login.ProvePasswordInput{Address: fixtures.OwnerJohnEmail, PasswordHash: hash, Password: fixtures.OwnerJohnPassword})
+	require.NoError(t, err, "blank passwords leave the budget whole")
 }
 
 func hashOf(t *testing.T, password string) string {

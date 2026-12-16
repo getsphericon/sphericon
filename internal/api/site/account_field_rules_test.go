@@ -157,17 +157,28 @@ func TestChangingToAShortPasswordIsRefusedAndKeepsTheOldOne(t *testing.T) {
 }
 
 // A blank new password is no password, so it is refused rather than read as no change: the answer
-// would otherwise say that the password changed. The request is raw, since the client checks the
-// contract's bound itself.
+// would otherwise say that the password changed.
 func TestChangingToABlankPasswordIsRefusedUnderItsField(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
-	rec := sendWithSession(t, env, http.MethodPut, "/site/me", session,
-		`{"currentPassword":"`+fixtures.OwnerJohnPassword+`","newPassword":""}`)
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
+		CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword), NewPassword: siteapi.NewOptString(""),
+	})
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	details := testhelper.FieldDetails(problem.Errors)
+	assert.Contains(t, details, "/newPassword")
+}
 
-	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
-	assert.Contains(t, rec.Body.String(), `"pointer":"/newPassword"`)
+// Only the field left blank is refused: the name given is not called missing.
+func TestAcceptingAnInvitationWithoutAPasswordRefusesThePasswordAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
+		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Newcomer"), Password: siteapi.NewOptString(""), SignupItems: testhelper.RequiredSignupAnswers()},
+		siteapi.SitePublicInvitationsAcceptParams{Token: fixtures.InvitationAcmeNewcomerToken})
+	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	details := testhelper.FieldDetails(problem.Errors)
+	assert.Equal(t, map[string][]string{"/password": {"password is required"}}, details)
 }
 
 func TestInvitingAnUnreachableAddressIsRefused(t *testing.T) {

@@ -9974,7 +9974,7 @@ export const zSiteUpdateMeInput = z.strictObject({
   timezone: zTimeZoneName.nullable().exactOptional(),
   regionalFormat: zRegionalFormat.nullable().exactOptional(),
   currentPassword: z.string().exactOptional(),
-  newPassword: z.string().min(1).exactOptional(),
+  newPassword: z.string().exactOptional(),
   id: z.unknown().exactOptional(),
   email: z.unknown().exactOptional(),
   emailVerified: z.unknown().exactOptional(),

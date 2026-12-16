@@ -43,8 +43,18 @@ var (
 	ErrPasswordRequired = validation.RefuseField(fieldname.Password, "users: password is required", i18n.ErrorsPasswordRequired)
 )
 
-// credentialsRequired refuses the acceptance on both fields.
-func credentialsRequired() error { return formLabels.Fields(ErrNameRequired, ErrPasswordRequired) }
+// credentialsRequired refuses the acceptance on each of the two fields left blank, nil when both are
+// given.
+func credentialsRequired(name, password string) error {
+	var nameErr, passwordErr error
+	if name == "" {
+		nameErr = ErrNameRequired
+	}
+	if password == "" {
+		passwordErr = ErrPasswordRequired
+	}
+	return formLabels.Fields(nameErr, passwordErr)
+}
 
 // InvitationAcceptance is what the person who follows an Invitation link gives.
 type InvitationAcceptance struct {
@@ -180,8 +190,8 @@ func (a *Module) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitatio
 		return u, false, ownSession(email, sessionEmail)
 	}
 	name := strings.TrimSpace(account.name)
-	if name == "" || account.password == "" {
-		return nil, false, credentialsRequired()
+	if err := credentialsRequired(name, account.password); err != nil {
+		return nil, false, err
 	}
 	if account.refused != nil {
 		return nil, false, account.refused

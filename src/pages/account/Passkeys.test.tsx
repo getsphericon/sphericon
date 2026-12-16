@@ -125,6 +125,20 @@ test('a blank name, or one of spaces, starts no registration', async () => {
   expect(registration.start).not.toHaveBeenCalled()
 })
 
+test('a blank password of a User who has one starts no registration', async () => {
+  serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
+  const { screen } = await renderWithRouter(<Passkeys />)
+
+  await screen.getByRole('button', { name: 'Add passkey' }).click()
+  await screen.getByLabelText(/^Name this passkey/).fill('Laptop')
+  await screen.getByRole('button', { name: 'Continue' }).click()
+
+  await expect
+    .element(screen.getByLabelText(/^Current password/))
+    .toHaveAccessibleDescription('This field is required')
+  expect(registration.start).not.toHaveBeenCalled()
+})
+
 test('a User with no password adds one after a fresh provider login, with no password field', async () => {
   serve({ items: [], available: true, passwordSet: false, identityProofFresh: true })
   registration.start.mockResolvedValue(ATTESTATION)

@@ -22,8 +22,9 @@ const (
 	// CodeConfirmationEmailRequired).
 	KindConflict
 	// KindDenied is a caller with a valid credential that does not get the step: a Role without the
-	// Permission it needs (CodePermissionRequired, ADR 0061), a proof not given (the current password,
-	// a fresh identity proof, a Passkey of their own), an address not proven yet
+	// Permission it needs (CodePermissionRequired, ADR 0061), a proof that does not hold (a wrong
+	// current password, no fresh identity proof, no Passkey of their own; a blank password is a
+	// refused field, KindRefused), an address not proven yet
 	// (CodeEmailVerificationRequired, ADR 0030), a User the Two-factor requirement withholds
 	// (CodeSecondFactorRequired, ADR 0020), or not the one the subject is for.
 	KindDenied
