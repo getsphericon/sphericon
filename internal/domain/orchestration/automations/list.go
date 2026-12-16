@@ -134,9 +134,9 @@ func SendsEmail() predicate.Automation {
 // HasPriorMarketingEmailArming includes superseded versions because they were published once, and
 // also includes the versions of paused and archived Automations.
 func (m *Module) HasPriorMarketingEmailArming(ctx context.Context, s *ent.Scoped) (bool, error) {
-	return s.AutomationVersion().Query().
-		Where(automationversion.PublicationStateIn(automationversion.PublicationStateLive, automationversion.PublicationStateSuperseded), versionHasEmailStep).
-		Exist(ctx)
+	//nolint:forbidigo // The live and draft helpers do not include superseded versions from arming history.
+	published := automationversion.PublicationStateIn(automationversion.PublicationStateLive, automationversion.PublicationStateSuperseded)
+	return s.AutomationVersion().Query().Where(published, versionHasEmailStep).Exist(ctx)
 }
 
 func versionHasEmailStep(s *sql.Selector) {

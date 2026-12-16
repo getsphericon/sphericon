@@ -47,7 +47,9 @@ func TestMarketingEmailUpgradeLocksCompletedBroadcastWorkspaceOnce(t *testing.T)
 func assertUpgradeNoticeAndAudit(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	var recipients []string
-	for _, notice := range env.SystemMail.Messages() {
+	messages := env.SystemMail.Messages()
+	for i := range messages {
+		notice := &messages[i]
 		if notice.Subject == "Two-factor authentication is required for SqWithdraw" {
 			recipients = append(recipients, notice.To)
 			assert.Contains(t, notice.Text, "previously armed marketing email")
@@ -137,7 +139,9 @@ func TestMarketingEmailUpgradeRequiresArmingEvidenceAndSaaS(t *testing.T) {
 
 func upgradeNoticeBodies(env *testhelper.TestEnv, workspaceName string) map[string]string {
 	bodies := map[string]string{}
-	for _, notice := range env.SystemMail.Messages() {
+	messages := env.SystemMail.Messages()
+	for i := range messages {
+		notice := &messages[i]
 		if notice.Subject == "Two-factor authentication is required for "+workspaceName {
 			bodies[notice.To] = notice.Text
 		}
@@ -147,7 +151,9 @@ func upgradeNoticeBodies(env *testhelper.TestEnv, workspaceName string) map[stri
 
 func upgradeNoticeRecipients(env *testhelper.TestEnv, workspaceName string) []string {
 	var recipients []string
-	for _, notice := range env.SystemMail.Messages() {
+	messages := env.SystemMail.Messages()
+	for i := range messages {
+		notice := &messages[i]
 		if notice.Subject == "Two-factor authentication is required for "+workspaceName {
 			recipients = append(recipients, notice.To)
 		}
@@ -159,9 +165,9 @@ func workspaceOf(t *testing.T, c *siteapi.Client, id siteapi.EntityId) siteapi.S
 	t.Helper()
 	list, err := c.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	for _, ws := range list {
-		if ws.ID == id {
-			return ws
+	for i := range list {
+		if list[i].ID == id {
+			return list[i]
 		}
 	}
 	require.Failf(t, "workspace not listed", "%s", id)

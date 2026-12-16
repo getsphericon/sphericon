@@ -84,7 +84,9 @@ func TestConcurrentMarketingArmingStartsOneGraceAndNotifiesOnce(t *testing.T) {
 func assertMarketingArmingNoticeAndAudit(t *testing.T, env *testhelper.TestEnv, wantDeadline bool) {
 	t.Helper()
 	var recipients []string
-	for _, notice := range env.SystemMail.Messages() {
+	messages := env.SystemMail.Messages()
+	for i := range messages {
+		notice := &messages[i]
 		if notice.Subject != "Two-factor authentication is required for UnstatedConfirming" {
 			continue
 		}

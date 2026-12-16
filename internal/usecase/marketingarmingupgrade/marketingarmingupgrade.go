@@ -17,7 +17,7 @@ import (
 
 // BroadcastHistory reads retained scheduling evidence for Broadcasts returned to draft.
 type BroadcastHistory interface {
-	PreviouslyScheduledBroadcasts(context.Context, *ent.Scoped) ([]int64, error)
+	PreviouslyScheduledBroadcasts(ctx context.Context, s *ent.Scoped) ([]int64, error)
 }
 
 // UseCase applies the arming policy during startup, after migrations and before serving.

@@ -1784,12 +1784,17 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 	if err != nil {
 		return err
 	}
-	for _, step := range sendSteps(version) {
-		if step.Channel() == channels.Email {
-			if err := v.m.out.RecordMarketingArmedIn(ctx, l, channels.Email); err != nil {
-				return err
-			}
-			break
+	hasEmail := slices.ContainsFunc(sendSteps(version), func(step SendStep) bool {
+		switch step.Channel() {
+		case channels.Email:
+			return true
+		case channels.SMS, channels.Telegram:
+		}
+		return false
+	})
+	if hasEmail {
+		if err := v.m.out.RecordMarketingArmedIn(ctx, l, channels.Email); err != nil {
+			return err
 		}
 	}
 	return v.m.bus.PublishIn(ctx, s, &orchestrationevents.AutomationPublished{
