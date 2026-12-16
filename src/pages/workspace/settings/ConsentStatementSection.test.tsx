@@ -39,6 +39,7 @@ test('an admin states it after a confirmation that says what is affirmed', async
   await expect
     .element(screen.getByText(/agreed to receive its marketing. It is stated once/))
     .toBeInTheDocument()
+  await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'State' }).click()
 
   await expect.poll(() => sent).toEqual(['1'])

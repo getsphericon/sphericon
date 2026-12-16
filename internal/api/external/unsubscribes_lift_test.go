@@ -1,8 +1,10 @@
 package external_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -18,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -104,6 +107,38 @@ func TestTheServerLiftsTheOptOutItRecorded(t *testing.T) {
 	history := aliceHistory(t, c)
 	sayServer := lo.ContainsBy(history, func(line string) bool { return strings.HasSuffix(line, " returned source=broadcasts via=api") })
 	assert.True(t, sayServer, "the return says the server made it")
+}
+
+// The lift is in the Audit log under the token that asked, naming what it lifted and never the address;
+// a lift that finds nothing to lift records nothing.
+func TestALiftIsAuditedWithoutTheAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
+	optOutByAPI(t, c, sendingsource.Broadcasts())
+	standing := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).OnlyX(t.Context())
+
+	_, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+	require.NoError(t, err)
+	_, err = c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+	require.NoError(t, err)
+
+	type audited struct {
+		Actor      string
+		TargetType string
+		TargetID   string
+		Diff       map[string]any
+	}
+	entries := lo.FilterMap(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) (audited, bool) {
+		return audited{Actor: string(e.Actor.Kind), TargetType: e.TargetType, TargetID: e.TargetID, Diff: e.Diff}, e.Action == events.ActionUnsubscribeLift
+	})
+	assert.Equal(t, []audited{{
+		Actor: string(events.ActorAPIToken), TargetType: unsubscribe.Label, TargetID: strconv.FormatInt(standing.ID, 10),
+		Diff: map[string]any{"channel": "email", "sendingSource": "broadcasts"},
+	}}, entries, "one entry: the second lift found nothing to lift")
+	all := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	raw, err := json.Marshal(all)
+	require.NoError(t, err)
+	assert.NotContains(t, string(raw), fixtures.ContactAliceEmail)
 }
 
 // An opt-out of a Sending source is lifted alone: another source and a Suppression stand.
@@ -314,4 +349,50 @@ func TestAManualOptOutCarriedToANewAddressIsNotLiftedThere(t *testing.T) {
 	_, err := c.UnsubscribesLift(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: moved}, externalapi.UnsubscribesLiftParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, events.UnsubscribedByManual, refused.Via.Value)
+}
+
+// A takeover is no second unsubscribe: the person's link, followed from a Broadcast's message after the
+// server recorded the opt-out, leaves the Broadcast's count of unsubscribes where it was.
+func TestATakeoverLeavesABroadcastsUnsubscribeCountUnchanged(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsWrite))
+	// test writes: the server's opt-out is the standing row the person's link then takes over
+	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+		Destination: fixtures.ContactBystanderEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts()),
+	}, externalapi.UnsubscribesCreateParams{})
+	require.NoError(t, err)
+
+	// test writes: the link followed from the Broadcast's message is the takeover under test
+	err = testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(t.Context(), env.DB.Scoped(fixtures.InitechID), linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactBystanderEmail,
+		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactBystanderID, BroadcastID: fixtures.BroadcastInitechID,
+		OutboundMessageID: fixtures.OutboundMessageBystanderID,
+	})
+	require.NoError(t, err)
+
+	row := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactBystanderEmail)).OnlyX(t.Context())
+	assert.Equal(t, unsubscribe.ViaLink, lo.FromPtr(row.Via), "the link took the row over")
+	counted := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
+	assert.Empty(t, counted, "no unsubscribe is counted against the Broadcast")
+	recipient := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientBystanderID)
+	assert.Nil(t, recipient.UnsubscribedAt)
+}
+
+// A Member's opt-out and a mailbox provider's one-click request take over an `api` one as the person's
+// link does: the standing row says how the person stopped, and the server can no longer lift it.
+func TestAMembersAndAMailboxProvidersOptOutTakeOverAnAPIOne(t *testing.T) {
+	for _, via := range []string{events.UnsubscribedByManual, events.UnsubscribedByOneClick} {
+		t.Run(via, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+			optOutByAPI(t, c, sendingsource.Broadcasts())
+			aliceOptsOutBy(t, env, via)
+
+			standing := aliceOptOutVias(t, env)
+			assert.Equal(t, map[string]string{"broadcasts": via}, standing)
+			_, err := c.UnsubscribesLift(t.Context(), liftBody(sendingsource.Broadcasts()), externalapi.UnsubscribesLiftParams{})
+			refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+			assert.Equal(t, via, refused.Via.Value)
+		})
+	}
 }

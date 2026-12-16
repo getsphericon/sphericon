@@ -9,8 +9,11 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -68,4 +71,28 @@ func TestChangingAConfirmedContactsEmailInTheEditorLeavesTheNewAddressMailable(t
 	for _, queued := range env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()) {
 		assert.NotEqual(t, systemevent.MarketingConfirmed, queued.Name, "no webhook endpoint receives it")
 	}
+}
+
+// The control of the test above: an ordinary Confirmation, the person's own click on the link in the
+// confirmation email, does queue the evaluation of the Automations and the webhook delivery.
+func TestAnOrdinaryConfirmationQueuesItsAutomationAndItsWebhook(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	anon := env.SiteAnonymous(t)
+	expired := env.ExpiredConfirmToken(t, linktarget.Confirmation{
+		Destination: fixtures.ContactSqConfirmerLeftEmail, WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerLeftID,
+	})
+	_, err := anon.SitePublicConfirmationsRenew(ctx, siteapi.SitePublicConfirmationsRenewParams{Token: expired})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+	token := confirmLinkToken.FindStringSubmatch(env.CustomerMail.Messages()[0].HTML)[1]
+
+	// test writes: the person's click on the confirmation link is the operation under test
+	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: token})
+	require.NoError(t, err)
+
+	evaluated := lo.Map(env.JobsOf(t, jobs.EvaluateTriggerArgs{}.Kind()), func(args map[string]any, _ int) any { return args["action"] })
+	assert.Contains(t, evaluated, any(systemevent.MarketingConfirmed), "the Automations are evaluated for it")
+	delivered := lo.Map(env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()), func(e events.Envelope, _ int) string { return e.Name })
+	assert.Contains(t, delivered, systemevent.MarketingConfirmed, "the webhook endpoint receives it")
 }

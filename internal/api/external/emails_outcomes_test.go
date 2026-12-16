@@ -230,3 +230,17 @@ func TestExternalEmailsSendRetryOfAnUnconfirmedSendMakesNoSecondProviderCall(t *
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessage.DeliveryStateUnconfirmed, rec.DeliveryState)
 }
+
+// A Transactional send is no marketing: it goes out from a Workspace that has not stated its Consent statement.
+func TestExternalEmailsSendGoesOutWithoutTheConsentStatement(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UnstatedID, apitokens.ScopeEmailsSend))
+
+	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
+		TemplateId: entityIDString(fixtures.TemplateUnstatedReceiptID), Destination: "receipt@example.com",
+	}, externalapi.EmailsSendParams{})
+
+	require.NoError(t, err)
+	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())
+	assert.Equal(t, []string{"receipt@example.com"}, recipients)
+}
