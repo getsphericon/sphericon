@@ -1,12 +1,14 @@
 package outboundmessages_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -49,4 +51,28 @@ func TestATakeoverRestampsTheSourceTheAttemptSendsUnder(t *testing.T) {
 	assert.Equal(t, left.ID, taken.ID, "the claim is taken over")
 	assert.Equal(t, sendingsource.KindTopic, *taken.SendingSource, "the row says what its link and its eligibility used")
 	assert.Equal(t, int64(fixtures.TopicPromotionsID), *taken.TopicID)
+}
+
+// A takeover holds the sender as a new claim does: an attempt whose Topic is no longer the
+// Automation's must not take over a claim and send under the source it read.
+func TestATakeoverIsRefusedWhenTheSenderMovedSinceTheAttemptReadIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	m := newModule(env)
+	const key = "step-takeover-moved"
+	env.CustomerMail.SetErr(errors.New("down"))
+	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), stepUnder(t, env, key, 0))
+	require.Error(t, err, "the attempt leaves a released claim")
+	left := byKey(t, env, key)
+	env.CustomerMail.SetErr(nil)
+	before := env.CustomerMail.Messages()
+	req := stepUnder(t, env, key, 0)
+	req.HoldSource = func(context.Context, *ent.Scoped) error { return outboundmessages.ErrSourceMoved }
+
+	_, err = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+
+	require.ErrorIs(t, err, outboundmessages.ErrSourceMoved)
+	kept := byKey(t, env, key)
+	assert.Equal(t, left.Attempt, kept.Attempt, "the claim was not taken over")
+	assert.Equal(t, before, env.CustomerMail.Messages(), "nothing was sent")
 }
