@@ -43,7 +43,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 	}
 	var blocked []webhookendpoints.BlockedItem
 	// aboutWorkspace adds a blocked item whose object is the Workspace itself: its standing, or a
-	// missing postal address (ADR 0209). A zero start is the first observation's.
+	// missing postal address or Consent statement (ADR 0209, ADR 0268). A zero start is the first observation's.
 	aboutWorkspace := func(kind orchestrationevents.AttentionKind, start time.Time) {
 		blocked = append(blocked, webhookendpoints.BlockedItem{
 			Kind: kind, ObjectType: orchestrationevents.AttentionObjectWorkspace,
@@ -55,7 +55,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 			continue
 		}
 		start := lo.FromPtr(item.Since)
-		if item.Kind == KindPostalAddressMissing {
+		if item.Kind == KindPostalAddressMissing || item.Kind == KindConsentStatementMissing {
 			aboutWorkspace(orchestrationevents.AttentionKind(item.Kind), start)
 			continue
 		}

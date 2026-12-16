@@ -891,6 +891,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "postalAddressMissing":
 		return nil
+	case "consentStatementMissing":
+		return nil
 	case "notifyCapReached":
 		return nil
 	case "mailboxProviderRejectsSendingDomain":

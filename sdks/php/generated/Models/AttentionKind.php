@@ -23,6 +23,7 @@ class AttentionKind extends Enum {
     public const SENDING_DOMAIN_NOT_BULK_READY = "sendingDomainNotBulkReady";
     public const INTEGRATION_NO_INBOUND_ADAPTER = "integrationNoInboundAdapter";
     public const POSTAL_ADDRESS_MISSING = "postalAddressMissing";
+    public const CONSENT_STATEMENT_MISSING = "consentStatementMissing";
     public const NOTIFY_CAP_REACHED = "notifyCapReached";
     public const MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN = "mailboxProviderRejectsSendingDomain";
     public const EVENT_SOURCE_QUIET = "eventSourceQuiet";

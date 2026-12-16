@@ -165,3 +165,15 @@ func TestAttentionGetShowsTheHardBouncesOfABroadcastHeldForThem(t *testing.T) {
 	assert.EqualValues(t, 20, held.Bounces.Value.Sent)
 	assert.EqualValues(t, 5, held.Bounces.Value.Left)
 }
+
+func TestAttentionGetShowsMissingConsentStatement(t *testing.T) {
+	env := testhelper.Setup(t)
+	report, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeAttentionRead)).AttentionGet(t.Context())
+	require.NoError(t, err)
+	assert.Contains(t, report.Items, externalapi.AttentionItem{
+		Kind: externalapi.AttentionKindConsentStatementMissing, Severity: externalapi.AttentionSeverityBlocked,
+		Object: externalapi.NilAttentionObject{Null: true}, Since: externalapi.NilTimestamp{Null: true},
+		Count: 1, MailboxProvider: externalapi.NilMailboxProvider{Null: true}, StatusCode: externalapi.NilString{Null: true},
+		Bounces: externalapi.NilAttentionBounces{Null: true}, Abuse: externalapi.NilAbuseWarning{Null: true},
+	})
+}

@@ -26,7 +26,13 @@ func HasConsentStatement(ws *ent.Workspace) bool {
 // recipient then holds a Confirmation) and has no statement. Every caller that arms marketing email,
 // shows the gap or reports it asks this, never the parts.
 func (a ConsentAsked) Required(ws *ent.Workspace) bool {
-	return bool(a) && !ws.RequireConfirmedOptIn && !HasConsentStatement(ws)
+	return !ws.RequireConfirmedOptIn && a.RequiredWithoutConfirmedOptIn(ws)
+}
+
+// RequiredWithoutConfirmedOptIn is Required as it would read with confirmed opt-in off: whether
+// turning the policy off makes the statement required (ADR 0268), so the same request asks for it.
+func (a ConsentAsked) RequiredWithoutConfirmedOptIn(ws *ent.Workspace) bool {
+	return bool(a) && !HasConsentStatement(ws)
 }
 
 // StateConsent records that userID stated, for the scoped Workspace, that the people it mails agreed

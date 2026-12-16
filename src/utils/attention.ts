@@ -60,6 +60,7 @@ export const ACTION_LABELS = {
   broadcast: (t: TFunction) => t(($) => $.attention.actions.broadcast),
   automation: (t: TFunction) => t(($) => $.attention.actions.automation),
   postalAddress: (t: TFunction) => t(($) => $.attention.actions.postalAddress),
+  consentStatement: (t: TFunction) => t(($) => $.attention.actions.consentStatement),
   webhooks: (t: TFunction) => t(($) => $.attention.actions.webhooks),
   suppressions: (t: TFunction) => t(($) => $.attention.actions.suppressions),
   eventSources: (t: TFunction) => t(($) => $.attention.actions.eventSources),
@@ -280,6 +281,14 @@ export const KINDS = {
     say: (t) => ({
       title: t(($) => $.attention.kinds.postalAddressMissing.title),
       detail: t(($) => $.attention.kinds.postalAddressMissing.detail),
+    }),
+  },
+  consentStatementMissing: {
+    grouped: false,
+    action: 'consentStatement',
+    say: (t) => ({
+      title: t(($) => $.attention.kinds.consentStatementMissing.title),
+      detail: t(($) => $.attention.kinds.consentStatementMissing.detail),
     }),
   },
 } as const satisfies Record<AttentionKind, Kind>

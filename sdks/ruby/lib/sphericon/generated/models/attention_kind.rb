@@ -23,6 +23,7 @@ module Sphericon
         SendingDomainNotBulkReady: "sendingDomainNotBulkReady",
         IntegrationNoInboundAdapter: "integrationNoInboundAdapter",
         PostalAddressMissing: "postalAddressMissing",
+        ConsentStatementMissing: "consentStatementMissing",
         NotifyCapReached: "notifyCapReached",
         MailboxProviderRejectsSendingDomain: "mailboxProviderRejectsSendingDomain",
         EventSourceQuiet: "eventSourceQuiet"

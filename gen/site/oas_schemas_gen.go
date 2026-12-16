@@ -801,6 +801,7 @@ const (
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
+	AttentionKindConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionKindEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
@@ -827,6 +828,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindPostalAddressMissing,
+		AttentionKindConsentStatementMissing,
 		AttentionKindNotifyCapReached,
 		AttentionKindMailboxProviderRejectsSendingDomain,
 		AttentionKindEventSourceQuiet,
@@ -871,6 +873,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindIntegrationNoInboundAdapter:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
+		return []byte(s), nil
+	case AttentionKindConsentStatementMissing:
 		return []byte(s), nil
 	case AttentionKindNotifyCapReached:
 		return []byte(s), nil
@@ -939,6 +943,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
+		return nil
+	case AttentionKindConsentStatementMissing:
+		*s = AttentionKindConsentStatementMissing
 		return nil
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
@@ -62205,6 +62212,8 @@ type SiteRequireSecondFactorInput struct {
 	ConsentStatement jx.Raw `json:"consentStatement"`
 	// The resource's `consentStatementRequired` as read: taken and ignored.
 	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
+	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
+	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -62288,6 +62297,11 @@ func (s *SiteRequireSecondFactorInput) GetConsentStatement() jx.Raw {
 // GetConsentStatementRequired returns the value of ConsentStatementRequired.
 func (s *SiteRequireSecondFactorInput) GetConsentStatementRequired() jx.Raw {
 	return s.ConsentStatementRequired
+}
+
+// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteRequireSecondFactorInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
+	return s.ConsentStatementRequiredWithoutConfirmedOptIn
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -62443,6 +62457,11 @@ func (s *SiteRequireSecondFactorInput) SetConsentStatement(val jx.Raw) {
 // SetConsentStatementRequired sets the value of ConsentStatementRequired.
 func (s *SiteRequireSecondFactorInput) SetConsentStatementRequired(val jx.Raw) {
 	s.ConsentStatementRequired = val
+}
+
+// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteRequireSecondFactorInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
+	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
@@ -66207,8 +66226,16 @@ func (s *SiteSesSnsFormInputForm) UnmarshalText(data []byte) error {
 type SiteSetConfirmedOptInInput struct {
 	// On: email reaches an address only once it holds a Confirmation. Turning it on affirms that the
 	// Workspace's current mailable list consented, and records a `grandfathered` Confirmation for every
-	// address mailable now; off keeps every Confirmation.
+	// address mailable now; off keeps every Confirmation. Turning it off can make the Consent statement
+	// required (`consentStatementRequired` of the Workspace); then the same request states it with
+	// `statesConsent`, and without it the request is refused with 409 `consent_statement_required` and the
+	// policy stays on.
 	Enabled bool `json:"enabled"`
+	// Turning it off: state, in the same request, that the people the Workspace mails agreed to receive
+	// its marketing (ADR 0268). The policy and the statement are written together, and a refused request
+	// changes neither. Ignored when nothing is asked: the policy goes on, a statement exists, or the
+	// Instance asks for none.
+	StatesConsent OptBool `json:"statesConsent"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `name` as read: taken and ignored.
@@ -66223,6 +66250,8 @@ type SiteSetConfirmedOptInInput struct {
 	ConsentStatement jx.Raw `json:"consentStatement"`
 	// The resource's `consentStatementRequired` as read: taken and ignored.
 	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
+	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
+	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -66278,6 +66307,11 @@ func (s *SiteSetConfirmedOptInInput) GetEnabled() bool {
 	return s.Enabled
 }
 
+// GetStatesConsent returns the value of StatesConsent.
+func (s *SiteSetConfirmedOptInInput) GetStatesConsent() OptBool {
+	return s.StatesConsent
+}
+
 // GetID returns the value of ID.
 func (s *SiteSetConfirmedOptInInput) GetID() jx.Raw {
 	return s.ID
@@ -66311,6 +66345,11 @@ func (s *SiteSetConfirmedOptInInput) GetConsentStatement() jx.Raw {
 // GetConsentStatementRequired returns the value of ConsentStatementRequired.
 func (s *SiteSetConfirmedOptInInput) GetConsentStatementRequired() jx.Raw {
 	return s.ConsentStatementRequired
+}
+
+// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteSetConfirmedOptInInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
+	return s.ConsentStatementRequiredWithoutConfirmedOptIn
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -66438,6 +66477,11 @@ func (s *SiteSetConfirmedOptInInput) SetEnabled(val bool) {
 	s.Enabled = val
 }
 
+// SetStatesConsent sets the value of StatesConsent.
+func (s *SiteSetConfirmedOptInInput) SetStatesConsent(val OptBool) {
+	s.StatesConsent = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteSetConfirmedOptInInput) SetID(val jx.Raw) {
 	s.ID = val
@@ -66471,6 +66515,11 @@ func (s *SiteSetConfirmedOptInInput) SetConsentStatement(val jx.Raw) {
 // SetConsentStatementRequired sets the value of ConsentStatementRequired.
 func (s *SiteSetConfirmedOptInInput) SetConsentStatementRequired(val jx.Raw) {
 	s.ConsentStatementRequired = val
+}
+
+// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteSetConfirmedOptInInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
+	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
@@ -66643,6 +66692,8 @@ type SiteSetEngagementTrackingDefaultInput struct {
 	ConsentStatement jx.Raw `json:"consentStatement"`
 	// The resource's `consentStatementRequired` as read: taken and ignored.
 	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
+	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
+	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `linkIdentityEnabled` as read: taken and ignored.
@@ -66729,6 +66780,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) GetConsentStatement() jx.Raw {
 // GetConsentStatementRequired returns the value of ConsentStatementRequired.
 func (s *SiteSetEngagementTrackingDefaultInput) GetConsentStatementRequired() jx.Raw {
 	return s.ConsentStatementRequired
+}
+
+// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteSetEngagementTrackingDefaultInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
+	return s.ConsentStatementRequiredWithoutConfirmedOptIn
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -66886,6 +66942,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetConsentStatementRequired(val 
 	s.ConsentStatementRequired = val
 }
 
+// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteSetEngagementTrackingDefaultInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
+	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
+}
+
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
 func (s *SiteSetEngagementTrackingDefaultInput) SetRequireConfirmedOptIn(val jx.Raw) {
 	s.RequireConfirmedOptIn = val
@@ -67025,6 +67086,8 @@ type SiteSetLinkIdentityInput struct {
 	ConsentStatement jx.Raw `json:"consentStatement"`
 	// The resource's `consentStatementRequired` as read: taken and ignored.
 	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
+	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
+	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -67114,6 +67177,11 @@ func (s *SiteSetLinkIdentityInput) GetConsentStatement() jx.Raw {
 // GetConsentStatementRequired returns the value of ConsentStatementRequired.
 func (s *SiteSetLinkIdentityInput) GetConsentStatementRequired() jx.Raw {
 	return s.ConsentStatementRequired
+}
+
+// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteSetLinkIdentityInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
+	return s.ConsentStatementRequiredWithoutConfirmedOptIn
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -67269,6 +67337,11 @@ func (s *SiteSetLinkIdentityInput) SetConsentStatement(val jx.Raw) {
 // SetConsentStatementRequired sets the value of ConsentStatementRequired.
 func (s *SiteSetLinkIdentityInput) SetConsentStatementRequired(val jx.Raw) {
 	s.ConsentStatementRequired = val
+}
+
+// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteSetLinkIdentityInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
+	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
@@ -74310,6 +74383,8 @@ type SiteUpdateWorkspaceInput struct {
 	ConsentStatement jx.Raw `json:"consentStatement"`
 	// The resource's `consentStatementRequired` as read: taken and ignored.
 	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
+	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
+	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -74393,6 +74468,11 @@ func (s *SiteUpdateWorkspaceInput) GetConsentStatement() jx.Raw {
 // GetConsentStatementRequired returns the value of ConsentStatementRequired.
 func (s *SiteUpdateWorkspaceInput) GetConsentStatementRequired() jx.Raw {
 	return s.ConsentStatementRequired
+}
+
+// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteUpdateWorkspaceInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
+	return s.ConsentStatementRequiredWithoutConfirmedOptIn
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -74548,6 +74628,11 @@ func (s *SiteUpdateWorkspaceInput) SetConsentStatement(val jx.Raw) {
 // SetConsentStatementRequired sets the value of ConsentStatementRequired.
 func (s *SiteUpdateWorkspaceInput) SetConsentStatementRequired(val jx.Raw) {
 	s.ConsentStatementRequired = val
+}
+
+// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteUpdateWorkspaceInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
+	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
@@ -75350,6 +75435,10 @@ type SiteWorkspaceResource struct {
 	// Send of an email Broadcast and Publish of an Automation with an email send step are a 409
 	// consent_statement_required.
 	ConsentStatementRequired bool `json:"consentStatementRequired"`
+	// Whether turning confirmed opt-in off would make the Consent statement required: the Instance asks
+	// for it and none is stated. The switch then states it in the same request (`statesConsent` of the
+	// switch's input).
+	ConsentStatementRequiredWithoutConfirmedOptIn bool `json:"consentStatementRequiredWithoutConfirmedOptIn"`
 	// Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR 0013). Off
 	// until an Owner or Admin turns it on in the console, which needs the confirmation email set up.
 	RequireConfirmedOptIn bool `json:"requireConfirmedOptIn"`
@@ -75465,6 +75554,11 @@ func (s *SiteWorkspaceResource) GetConsentStatement() NilSiteConsentStatement {
 // GetConsentStatementRequired returns the value of ConsentStatementRequired.
 func (s *SiteWorkspaceResource) GetConsentStatementRequired() bool {
 	return s.ConsentStatementRequired
+}
+
+// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteWorkspaceResource) GetConsentStatementRequiredWithoutConfirmedOptIn() bool {
+	return s.ConsentStatementRequiredWithoutConfirmedOptIn
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -75622,6 +75716,11 @@ func (s *SiteWorkspaceResource) SetConsentStatementRequired(val bool) {
 	s.ConsentStatementRequired = val
 }
 
+// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteWorkspaceResource) SetConsentStatementRequiredWithoutConfirmedOptIn(val bool) {
+	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
+}
+
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
 func (s *SiteWorkspaceResource) SetRequireConfirmedOptIn(val bool) {
 	s.RequireConfirmedOptIn = val
@@ -75759,6 +75858,8 @@ type SiteWorkspaceTimezoneInput struct {
 	ConsentStatement jx.Raw `json:"consentStatement"`
 	// The resource's `consentStatementRequired` as read: taken and ignored.
 	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
+	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
+	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
 	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
 	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
@@ -75842,6 +75943,11 @@ func (s *SiteWorkspaceTimezoneInput) GetConsentStatement() jx.Raw {
 // GetConsentStatementRequired returns the value of ConsentStatementRequired.
 func (s *SiteWorkspaceTimezoneInput) GetConsentStatementRequired() jx.Raw {
 	return s.ConsentStatementRequired
+}
+
+// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteWorkspaceTimezoneInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
+	return s.ConsentStatementRequiredWithoutConfirmedOptIn
 }
 
 // GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
@@ -75997,6 +76103,11 @@ func (s *SiteWorkspaceTimezoneInput) SetConsentStatement(val jx.Raw) {
 // SetConsentStatementRequired sets the value of ConsentStatementRequired.
 func (s *SiteWorkspaceTimezoneInput) SetConsentStatementRequired(val jx.Raw) {
 	s.ConsentStatementRequired = val
+}
+
+// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
+func (s *SiteWorkspaceTimezoneInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
+	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
 }
 
 // SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.

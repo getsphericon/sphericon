@@ -160,8 +160,9 @@ func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) 
 }
 
 // Severity is what happens to sending now (ADR 0209): a Workspace without a postal address sends no
-// marketing email, so its item is blocked; a Sending domain without DMARC has its bulk mail rejected
-// or spam-foldered, so its item is degraded. Fixtures: Postless has no address, and its Sending
+// marketing email, and so does one without a Consent statement where it is required (ADR 0268), so
+// their items are blocked; a Sending domain without DMARC has its bulk mail rejected or
+// spam-foldered, so its item is degraded. Fixtures: Postless has no address and no statement, and its Sending
 // domain mail.postless.test was checked and has no DMARC record, its active Automation cannot send
 // without the address and its default Integration names no Inbound adapter.
 func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T) {
@@ -177,6 +178,7 @@ func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T)
 	assert.Equal(t, []graded{
 		{siteapi.AttentionKindAutomationCannotSend, siteapi.AttentionSeverityBlocked},
 		{siteapi.AttentionKindPostalAddressMissing, siteapi.AttentionSeverityBlocked},
+		{siteapi.AttentionKindConsentStatementMissing, siteapi.AttentionSeverityBlocked},
 		{siteapi.AttentionKindIntegrationNoInboundAdapter, siteapi.AttentionSeverityDegraded},
 		{siteapi.AttentionKindSendingDomainNotBulkReady, siteapi.AttentionSeverityDegraded},
 	}, got)

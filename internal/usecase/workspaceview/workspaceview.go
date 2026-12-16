@@ -69,6 +69,10 @@ type Summary struct {
 	// ConsentStatementRequired is whether the Workspace must still state that its list consented
 	// before its marketing email is armed (outboundmessages.Module.ConsentStatementRequired, ADR 0268).
 	ConsentStatementRequired bool
+	// ConsentStatementRequiredWithoutConfirmedOptIn is whether turning confirmed opt-in off would
+	// make it required, so the switch asks for it in the same request
+	// (outboundmessages.Module.ConsentStatementRequiredWithoutConfirmedOptIn).
+	ConsentStatementRequiredWithoutConfirmedOptIn bool
 	// ConsentStatedBy is the email of the User who stated it, nil while it is not stated or once that
 	// User is deleted.
 	ConsentStatedBy *emailaddress.Address
@@ -442,8 +446,9 @@ func (u *UseCase) summaryOf(ws *ent.Workspace, held []*ent.Hold, sendCap *provid
 		SMSMaxLength:    u.outbound.SMSLengthLimit(),
 		TrackingTarget:  u.trackingDomains.Target(),
 
-		ConsentStatementRequired: u.outbound.ConsentStatementRequired(ws),
-		ConsentStatedBy:          statedBy,
+		ConsentStatementRequired:                      u.outbound.ConsentStatementRequired(ws),
+		ConsentStatementRequiredWithoutConfirmedOptIn: u.outbound.ConsentStatementRequiredWithoutConfirmedOptIn(ws),
+		ConsentStatedBy:                               statedBy,
 
 		SecondFactorRequirementGraceEndsAt: secondfactors.RequirementGraceEnds(ws.SecondFactorRequiredAt),
 	}

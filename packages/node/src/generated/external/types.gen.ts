@@ -379,6 +379,7 @@ export const AttentionKind = {
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  CONSENT_STATEMENT_MISSING: 'consentStatementMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
   MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
   EVENT_SOURCE_QUIET: 'eventSourceQuiet'
@@ -588,6 +589,7 @@ export const AttentionWebhookKind = {
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  CONSENT_STATEMENT_MISSING: 'consentStatementMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
   MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
   EVENT_SOURCE_QUIET: 'eventSourceQuiet',

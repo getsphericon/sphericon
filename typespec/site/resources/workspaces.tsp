@@ -79,6 +79,11 @@ model SiteWorkspaceResource {
    * are a 409 consent_statement_required. */
   consentStatementRequired: boolean;
 
+  /** Whether turning confirmed opt-in off would make the Consent statement required: the Instance
+   * asks for it and none is stated. The switch then states it in the same request
+   * (`statesConsent` of the switch's input). */
+  consentStatementRequiredWithoutConfirmedOptIn: boolean;
+
   /** Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation
    * email set up. */
@@ -249,8 +254,17 @@ model SiteUpdateWorkspaceInput {
 model SiteSetConfirmedOptInInput {
   /** On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
    * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
-   * for every address mailable now; off keeps every Confirmation. */
+   * for every address mailable now; off keeps every Confirmation. Turning it off can make the
+   * Consent statement required (`consentStatementRequired` of the Workspace); then the same request
+   * states it with `statesConsent`, and without it the request is refused with 409
+   * `consent_statement_required` and the policy stays on. */
   enabled: boolean;
+
+  /** Turning it off: state, in the same request, that the people the Workspace mails agreed to
+   * receive its marketing (ADR 0268). The policy and the statement are written together, and a
+   * refused request changes neither. Ignored when nothing is asked: the policy goes on, a statement
+   * exists, or the Instance asks for none. */
+  statesConsent?: boolean;
 }
 
 /** Set the Engagement tracking default (ADR 0120) */

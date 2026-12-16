@@ -248,6 +248,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		externalapiAttentionKind = external.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConsentStatementMissing:
+		externalapiAttentionKind = external.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
 		externalapiAttentionKind = external.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:

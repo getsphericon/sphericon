@@ -95,8 +95,9 @@ type ContentRefusals struct {
 type Item struct {
 	Kind     Kind
 	Severity Severity
-	// Subject is the object the item is about; nil for the Workspace's own Send cap and postal
-	// address; the observer publishes a missing postal address as about the Workspace (ADR 0209).
+	// Subject is the object the item is about; nil for the Workspace's own Send cap, postal
+	// address and Consent statement; the observer publishes a missing postal address or statement as
+	// about the Workspace (ADR 0209).
 	Subject *Subject
 	// Count is how many the item stands for: failed runs of an Automation, the estimated audience
 	// of a Broadcast over the Send cap, 1 for the rest.
@@ -137,7 +138,7 @@ func severitiesOf(kind Kind) []Severity {
 	case KindSendingDomainEnvelopeBroken:
 		return lo.Uniq(lo.Values(severityOnMXFailure))
 	case KindSendingDomainVerificationLost, KindIntegrationProviderStopped, KindIntegrationProviderRefused,
-		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing:
+		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing, KindConsentStatementMissing:
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
 		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
@@ -231,6 +232,7 @@ func (m *UseCase) readers() []reader {
 		{m.disabledWebhooks, []Kind{KindWebhookDisabled}},
 		{m.domainsNotBulkReady, []Kind{KindSendingDomainNotBulkReady}},
 		{m.postalAddressMissing, []Kind{KindPostalAddressMissing}},
+		{m.consentStatementMissing, []Kind{KindConsentStatementMissing}},
 		{m.notifyCap, []Kind{KindNotifyCapReached}},
 		{m.providerRejections, []Kind{KindMailboxProviderRejectsSendingDomain}},
 		{m.quietEventSources, []Kind{KindEventSourceQuiet}},
@@ -469,6 +471,17 @@ func (m *UseCase) postalAddressMissing(ctx context.Context, s *ent.Scoped, repor
 		return nil, err
 	}
 	return []Item{{Kind: KindPostalAddressMissing, Count: 1}}, nil
+}
+
+// consentStatementMissing reads whether the Workspace's marketing email lacks the Consent statement
+// it needs (ADR 0268), by the rule the refusal uses. Nothing stores when it became required, so the
+// item has no since.
+func (m *UseCase) consentStatementMissing(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	missing, err := m.out.ConsentStatementMissing(ctx, s, report.ws)
+	if err != nil || !missing {
+		return nil, err
+	}
+	return []Item{{Kind: KindConsentStatementMissing, Count: 1}}, nil
 }
 
 // failedRuns reads, per kept Automation, the runs that failed recently, counted and dated by the

@@ -20887,6 +20887,7 @@
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "postalAddressMissing",
+          "consentStatementMissing",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
           "eventSourceQuiet"
@@ -42222,6 +42223,9 @@
           "consentStatementRequired": {
             "description": "The resource's `consentStatementRequired` as read: taken and ignored"
           },
+          "consentStatementRequiredWithoutConfirmedOptIn": {
+            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
+          },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
           },
@@ -43878,7 +43882,11 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "description": "On: email reaches an address only once it holds a Confirmation. Turning it on affirms that\nthe Workspace's current mailable list consented, and records a `grandfathered` Confirmation\nfor every address mailable now; off keeps every Confirmation."
+            "description": "On: email reaches an address only once it holds a Confirmation. Turning it on affirms that\nthe Workspace's current mailable list consented, and records a `grandfathered` Confirmation\nfor every address mailable now; off keeps every Confirmation. Turning it off can make the\nConsent statement required (`consentStatementRequired` of the Workspace); then the same request\nstates it with `statesConsent`, and without it the request is refused with 409\n`consent_statement_required` and the policy stays on."
+          },
+          "statesConsent": {
+            "type": "boolean",
+            "description": "Turning it off: state, in the same request, that the people the Workspace mails agreed to\nreceive its marketing (ADR 0268). The policy and the statement are written together, and a\nrefused request changes neither. Ignored when nothing is asked: the policy goes on, a statement\nexists, or the Instance asks for none."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -43900,6 +43908,9 @@
           },
           "consentStatementRequired": {
             "description": "The resource's `consentStatementRequired` as read: taken and ignored"
+          },
+          "consentStatementRequiredWithoutConfirmedOptIn": {
+            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
           },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
@@ -44021,6 +44032,9 @@
           "consentStatementRequired": {
             "description": "The resource's `consentStatementRequired` as read: taken and ignored"
           },
+          "consentStatementRequiredWithoutConfirmedOptIn": {
+            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
+          },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
           },
@@ -44130,6 +44144,9 @@
           },
           "consentStatementRequired": {
             "description": "The resource's `consentStatementRequired` as read: taken and ignored"
+          },
+          "consentStatementRequiredWithoutConfirmedOptIn": {
+            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
           },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
@@ -46862,6 +46879,9 @@
           "consentStatementRequired": {
             "description": "The resource's `consentStatementRequired` as read: taken and ignored"
           },
+          "consentStatementRequiredWithoutConfirmedOptIn": {
+            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
+          },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
           },
@@ -47180,6 +47200,7 @@
           "timezone",
           "consentStatement",
           "consentStatementRequired",
+          "consentStatementRequiredWithoutConfirmedOptIn",
           "requireConfirmedOptIn",
           "engagementTrackingDefault",
           "linkIdentityEnabled",
@@ -47246,6 +47267,10 @@
           "consentStatementRequired": {
             "type": "boolean",
             "description": "Whether the Consent statement is still required before marketing email is armed: the Instance\nasks for it, the Workspace does not require confirmed opt-in and none is stated. While true,\nSchedule and Send of an email Broadcast and Publish of an Automation with an email send step\nare a 409 consent_statement_required."
+          },
+          "consentStatementRequiredWithoutConfirmedOptIn": {
+            "type": "boolean",
+            "description": "Whether turning confirmed opt-in off would make the Consent statement required: the Instance\nasks for it and none is stated. The switch then states it in the same request\n(`statesConsent` of the switch's input)."
           },
           "requireConfirmedOptIn": {
             "type": "boolean",
@@ -47430,6 +47455,9 @@
           },
           "consentStatementRequired": {
             "description": "The resource's `consentStatementRequired` as read: taken and ignored"
+          },
+          "consentStatementRequiredWithoutConfirmedOptIn": {
+            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
           },
           "requireConfirmedOptIn": {
             "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"

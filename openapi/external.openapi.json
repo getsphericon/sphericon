@@ -15327,6 +15327,7 @@
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "postalAddressMissing",
+          "consentStatementMissing",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
           "eventSourceQuiet"
@@ -15634,6 +15635,7 @@
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "postalAddressMissing",
+          "consentStatementMissing",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
           "eventSourceQuiet",

@@ -303,6 +303,7 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     revision: 1,
     consentStatement: null,
     consentStatementRequired: false,
+    consentStatementRequiredWithoutConfirmedOptIn: false,
     postalAddress: {
       country: 'DE',
       line1: '1 Test Street',
@@ -681,6 +682,7 @@ const ATTENTION_SUBJECT_TYPE = {
   webhookDisabled: 'webhookEndpoint',
   sendingDomainNotBulkReady: 'sendingDomain',
   postalAddressMissing: null,
+  consentStatementMissing: null,
   mailboxProviderRejectsSendingDomain: 'sendingDomain',
   eventSourceQuiet: 'eventSource',
 } as const satisfies Record<SiteAttentionItem['kind'], AttentionSubjectType | null>

@@ -43,6 +43,12 @@ func (m *Module) PostalAddressMissing(ctx context.Context, s *ent.Scoped, ws *en
 	if workspaces.HasPostalAddress(ws) {
 		return false, nil
 	}
+	return hasEmailIntegration(ctx, s)
+}
+
+// hasEmailIntegration reports whether the Workspace of s has an email Integration: the Workspaces
+// whose marketing email Needs attention reports for what arming it still lacks.
+func hasEmailIntegration(ctx context.Context, s *ent.Scoped) (bool, error) {
 	return s.Integration().Query().Where(integration.ChannelEQ(channels.Email)).Exist(ctx)
 }
 

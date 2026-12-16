@@ -3066,11 +3066,13 @@
   attribution_window_days: 5
 # JcPostlessObserved: a Workspace with an email Integration and no postal address whose webhook endpoint already observes the
 # Needs attention changes (it holds its baseline) and has stored no item: an observer that ran before the missing address was an item
-# of its own. TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun (internal/jobs) reads it.
+# of its own. TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun (internal/jobs) reads it. It has a Consent
+# statement, so the missing address is its one item; TestAMissingConsentStatementDeliversTheWorkspace clears it.
 - id: 928000 # fixture: JcPostlessObserved
   revision: 1
   name: Jc postless observed
   collect_key: omck_test_jcpostlessobserved_collect_key
+  consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track

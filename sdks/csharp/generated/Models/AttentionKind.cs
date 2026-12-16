@@ -79,6 +79,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         PostalAddressMissing,
         #pragma warning restore CS1591
+        [EnumMember(Value = "consentStatementMissing")]
+        #pragma warning disable CS1591
+        ConsentStatementMissing,
+        #pragma warning restore CS1591
         [EnumMember(Value = "notifyCapReached")]
         #pragma warning disable CS1591
         NotifyCapReached,

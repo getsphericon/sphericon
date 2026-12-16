@@ -251,6 +251,7 @@ export default interface Resources {
         "automation": "Open the automation",
         "broadcast": "Open the broadcast",
         "channel": "Open channel settings",
+        "consentStatement": "State that the list agreed",
         "credentials": "Save its credentials",
         "domains": "Open domains",
         "eventSources": "Open event sources",
@@ -275,6 +276,10 @@ export default interface Resources {
           "detailBounces": "{{hardBounces, number}} of {{sent, number}} messages sent bounced hard, and {{left, number}} recipients are left. Open the broadcast to continue it or cancel it.",
           "detailContentRefusals": "{{refused, number}} texts were refused for their content, {{sent, number}} were sent, and {{left, number}} recipients are left. Open the broadcast to continue or cancel it.",
           "title": "{{name}} is on hold" | "{{count, number}} broadcasts are on hold"
+        },
+        "consentStatementMissing": {
+          "detail": "Its marketing email cannot be scheduled, sent or published until an owner or admin states that the people on its list agreed to receive it",
+          "title": "This workspace has not stated that its list agreed to its marketing"
         },
         "deliverabilityWarning": {
           "detail": "That is over the warning limit. Clean your list and check the sending domain before your email provider acts on it.",
@@ -3232,6 +3237,9 @@ export default interface Resources {
         "on": "On: email reaches an address only once it confirms",
         "saveErrorTitle": "Could not save the confirmation email",
         "saved": "Confirmed opt-in updated",
+        "stateConfirm": "Turn off and state",
+        "stateDescription": "Without confirmed opt-in, marketing email is sent only after you state that the people on this workspace's list agreed to receive its marketing. By turning it off you state it. It is stated once and cannot be withdrawn. It records no consent for any one contact.",
+        "stateTitle": "Turn off confirmed opt-in and state that your list agreed?",
         "subjectLabel": "Subject",
         "switchLabel": "Require confirmed opt-in",
         "title": "Confirmed opt-in"

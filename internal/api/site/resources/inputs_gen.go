@@ -428,6 +428,7 @@ func (c *InputsImpl) ConfirmedOptInSet(source *site.SiteSetConfirmedOptInInput) 
 	if source != nil {
 		workspaceviewSetConfirmedOptInInput.Revision = noRevision((*source).Revision)
 		workspaceviewSetConfirmedOptInInput.On = (*source).Enabled
+		workspaceviewSetConfirmedOptInInput.StatesConsent = boolIn((*source).StatesConsent)
 	}
 	return workspaceviewSetConfirmedOptInInput
 }

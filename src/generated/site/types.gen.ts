@@ -233,6 +233,7 @@ export const AttentionKind = {
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  CONSENT_STATEMENT_MISSING: 'consentStatementMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
   MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
   EVENT_SOURCE_QUIET: 'eventSourceQuiet'
@@ -15453,6 +15454,10 @@ export type SiteRequireSecondFactorInput = {
    */
   consentStatementRequired?: unknown;
   /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -16718,9 +16723,19 @@ export type SiteSetConfirmedOptInInput = {
   /**
    * On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
    * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
-   * for every address mailable now; off keeps every Confirmation.
+   * for every address mailable now; off keeps every Confirmation. Turning it off can make the
+   * Consent statement required (`consentStatementRequired` of the Workspace); then the same request
+   * states it with `statesConsent`, and without it the request is refused with 409
+   * `consent_statement_required` and the policy stays on.
    */
   enabled: boolean;
+  /**
+   * Turning it off: state, in the same request, that the people the Workspace mails agreed to
+   * receive its marketing (ADR 0268). The policy and the statement are written together, and a
+   * refused request changes neither. Ignored when nothing is asked: the policy goes on, a statement
+   * exists, or the Instance asks for none.
+   */
+  statesConsent?: boolean;
   /**
    * The resource's `id` as read: taken and ignored
    */
@@ -16749,6 +16764,10 @@ export type SiteSetConfirmedOptInInput = {
    * The resource's `consentStatementRequired` as read: taken and ignored
    */
   consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
   /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
@@ -16900,6 +16919,10 @@ export type SiteSetEngagementTrackingDefaultInput = {
    */
   consentStatementRequired?: unknown;
   /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -17036,6 +17059,10 @@ export type SiteSetLinkIdentityInput = {
    * The resource's `consentStatementRequired` as read: taken and ignored
    */
   consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
   /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
@@ -19257,6 +19284,10 @@ export type SiteUpdateWorkspaceInput = {
    */
   consentStatementRequired?: unknown;
   /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -19573,6 +19604,12 @@ export type SiteWorkspaceResource = {
    */
   consentStatementRequired: boolean;
   /**
+   * Whether turning confirmed opt-in off would make the Consent statement required: the Instance
+   * asks for it and none is stated. The switch then states it in the same request
+   * (`statesConsent` of the switch's input).
+   */
+  consentStatementRequiredWithoutConfirmedOptIn: boolean;
+  /**
    * Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation
    * email set up.
@@ -19735,6 +19772,10 @@ export type SiteWorkspaceTimezoneInput = {
    * The resource's `consentStatementRequired` as read: taken and ignored
    */
   consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
   /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */

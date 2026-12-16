@@ -94,6 +94,7 @@ const ACTIONS = {
       }),
   },
   postalAddress: workspacePage(generalRoute.to),
+  consentStatement: workspacePage(generalRoute.to),
   webhooks: workspacePage(webhooksRoute.to),
   suppressions: workspacePage(suppressionsRoute.to),
   eventSources: workspacePage(sourcesRoute.to),

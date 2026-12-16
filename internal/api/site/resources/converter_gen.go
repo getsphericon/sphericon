@@ -523,6 +523,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		siteapiAttentionKind = site.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConsentStatementMissing:
+		siteapiAttentionKind = site.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
 		siteapiAttentionKind = site.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:
@@ -6532,6 +6534,7 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 	siteapiSiteWorkspaceResource.Timezone = workspaceTimezone(pString3)
 	siteapiSiteWorkspaceResource.ConsentStatement = consentStatement(c, source.Summary)
 	siteapiSiteWorkspaceResource.ConsentStatementRequired = source.Summary.ConsentStatementRequired
+	siteapiSiteWorkspaceResource.ConsentStatementRequiredWithoutConfirmedOptIn = source.Summary.ConsentStatementRequiredWithoutConfirmedOptIn
 	var pBool *bool
 	if source.Summary.Workspace != nil {
 		pBool = &source.Summary.Workspace.RequireConfirmedOptIn
