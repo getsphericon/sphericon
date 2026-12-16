@@ -97,26 +97,7 @@ func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
 	intake := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
-	const action = "list_checkout"
-	const condition = `{"kind":"group","combinator":"and","entries":[
-		{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` + fixtures.ContactAliceEmail + `"}},
-		{"kind":"property","of":{"kind":"trigger"},"key":"status","test":{"kind":"text","operator":"eq","value":"paid"}},
-		` + ruleCategory + `,
-		{"kind":"property","of":{"kind":"trigger"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
-			{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},
-			{"kind":"property","key":"quantity","test":{"kind":"number","operator":"gt","value":1}}
-		]}}}
-	]}`
-
-	created, err := site.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Outdoor purchases"), TriggerEvents: []string{action},
-		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "outdoors")},
-		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, condition)),
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: ws})
-	require.NoError(t, err)
-	_, err = site.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteRulesPublishParams{WorkspaceId: ws, ID: created.ID})
-	require.NoError(t, err)
+	const action = "outdoor_list_checkout"
 
 	record := func(email, body string) {
 		t.Helper()
@@ -135,7 +116,7 @@ func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
 		env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 	}
 	const qualifying = `{"status":"paid","categories":["books","outdoors"],"products":[{"sku":"Y","quantity":2}]}`
-	params := siteapi.SiteRuleFiringsListParams{WorkspaceId: ws, RuleId: created.ID}
+	params := siteapi.SiteRuleFiringsListParams{WorkspaceId: ws, RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleOutdoorPurchasesID)}
 
 	record(fixtures.ContactAliceEmail, qualifying)
 	first, err := site.SiteRuleFiringsList(ctx, params)

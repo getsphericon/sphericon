@@ -4408,3 +4408,34 @@
   updated_at: '{{daysAgo 10}}'
   entry_policy: once
   cooldown_seconds: 3600
+
+- id: 938299
+  automation_id: 938299
+  trigger_action: list_test_started
+  version: 1
+  publication_state: live
+  steps: >-
+    {"id":"ed302c0d-ed75-49c5-b365-dab090d30200","steps":[
+      {"id":"ed302c0d-ed75-49c5-b365-dab090d30201","type":"wait_for_event","name":"purchase","timeoutSeconds":3600,
+        "awaits":{"kind":"event","matchers":[{"action":"order.created"}]},
+        "arrived":{"id":"ed302c0d-ed75-49c5-b365-dab090d30202","steps":[]},
+        "timedOut":{"id":"ed302c0d-ed75-49c5-b365-dab090d30203","steps":[]}},
+      {"id":"ed302c0d-ed75-49c5-b365-dab090d30204","type":"branch","paths":[
+        {"id":"ed302c0d-ed75-49c5-b365-dab090d30205","steps":[],"condition":{"kind":"group","combinator":"and","entries":[
+          {"kind":"property","of":{"kind":"trigger"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Z"}}]}}},
+          {"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}}
+        ]}}
+      ],"otherwise":{"id":"ed302c0d-ed75-49c5-b365-dab090d30206","steps":[]}},
+      {"id":"ed302c0d-ed75-49c5-b365-dab090d30207","type":"wait_for_event","name":"review","timeoutSeconds":3600,
+        "awaits":{"kind":"event","matchers":[{"action":"list_test_reviewed"}],"condition":{"kind":"group","combinator":"and","entries":[
+          {"kind":"property","of":{"kind":"trigger"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Z"}}]}}},
+          {"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}}
+        ]}},
+        "arrived":{"id":"ed302c0d-ed75-49c5-b365-dab090d30208","steps":[]},
+        "timedOut":{"id":"ed302c0d-ed75-49c5-b365-dab090d30209","steps":[]}}
+    ]}
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+  entry_policy: once
+  cooldown_seconds: 3600

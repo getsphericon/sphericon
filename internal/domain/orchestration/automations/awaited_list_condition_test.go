@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/samber/lo"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
 func awaitedProductList(name string) string {
@@ -45,83 +43,75 @@ func TestAnAwaitedListTestRefusesAnIneligibleSourceAtItsEntry(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			err := saveVersion(t, env, tc.path)
 
-			require.ErrorIs(t, err, automations.ErrInvalidStep)
-			assert.Contains(t, refusedFields(t, err), tc.field)
+			fields := refusedFields(t, err)
+
+			assert.ErrorIs(t, err, automations.ErrInvalidStep)
+			assert.Contains(t, fields, tc.field)
 		})
 	}
 }
 
-func TestBranchAndWaitForEventTestTheOriginalAndSavedEventLists(t *testing.T) {
-	const started, reviewed = "list_test_started", "list_test_reviewed"
-	const triggerHasZ = `{"kind":"property","of":{"kind":"trigger"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Z"}}]}}}`
+func TestBranchAndWaitForEventMatchTheOriginalAndSavedEventLists(t *testing.T) {
+	// test writes: the Events enter the Automation and take both waits' arrived paths.
+	flow, runID := tryEventLists(t, "Z", "Y")
+	branchRecord, branch := flow.recordOf(t, runID, 1)
+	waitRecord, wait := flow.recordOf(t, runID, 2)
+
+	assert.Equal(t, branch.Payload.(automationstep.Branch).Paths[0].ID, lo.FromPtr(branchRecord.PathID))
+	assert.Equal(t, wait.Payload.(automationstep.WaitForEvent).Arrived.ID, lo.FromPtr(waitRecord.PathID))
+}
+
+func TestBranchAndWaitForEventRequireBothEventListsToMatch(t *testing.T) {
 	for _, tc := range []struct {
 		name              string
 		trigger, purchase string
-		matches           bool
 	}{
-		{name: "each test reads its own source", trigger: "Z", purchase: "Y", matches: true},
 		{name: "the lists are reversed", trigger: "Y", purchase: "Z"},
 		{name: "only the arrival has the matching list", trigger: "Y", purchase: "Y"},
 		{name: "there is no saved purchase", trigger: "Z"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			env, clock := awaitedEnv(t)
-			ctx, s := t.Context(), env.DB.Scoped(fixtures.OrScenariosID)
-			m := testhelper.Module[*automations.Module](env)
-			contact := contactIn(t, s, fixtures.ContactOrScenariosBeaID)
-
-			productTests := []string{triggerHasZ, awaitedProductList("purchase")}
-			review := automationstep.Step{ID: reviewID, Payload: automationstep.WaitForEvent{
-				Name: "review", TimeoutSeconds: int(waitTimeout / time.Second),
-				Awaits: automationstep.AwaitedEvent{
-					Matchers: []eventmatcher.Matcher{{Action: reviewed}}, Condition: waitCondition(t, productTests...),
-				},
-				Arrived: automationstep.Root(), TimedOut: automationstep.Root(),
-			}}
-			steps := automationstep.Root(waitNamed(t, purchaseID, "purchase", nil), judging(t, productTests...), review)
-			draft, err := m.Create(ctx, s, automations.CreateInput{
-				Name: "Checks the original order and purchase", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: started}}, Steps: &steps,
-			})
-			require.NoError(t, err)
-			_, err = m.Publish(ctx, s, draft.ID, draft.Revision)
-			require.NoError(t, err)
-
-			flow := awaitedFlow{env: env, automationID: draft.ID}
-			execute := env.Steps()
-			emit := func(action, sku string) {
-				handStored(t, env, contact.ID, action, collected(contact.ID, action, clock.Now(), map[string]any{
-					"products": []map[string]any{{"sku": sku}},
-				}))
-			}
-			// test writes: the three Events enter the Enrollment and try to take each wait's arrived path.
-			emit(started, tc.trigger)
-			runID := onlyRun(t, env, draft.ID, contact.ID).ID
-			require.NoError(t, execute.Step(ctx, s, runID, purchaseID))
-			if tc.purchase == "" {
-				clock.Advance(waitTimeout)
-				require.NoError(t, execute.Step(ctx, s, runID, purchaseID))
-			} else {
-				clock.Advance(time.Minute)
-				emit(awaitedAction, tc.purchase)
-			}
-			require.NoError(t, execute.Step(ctx, s, runID, judgeID))
-			require.NoError(t, execute.Step(ctx, s, runID, reviewID))
+			// test writes: the Events enter the Automation but do not qualify for the Branch or the later Wait.
+			flow, runID := tryEventLists(t, tc.trigger, tc.purchase)
 			branchRecord, branch := flow.recordOf(t, runID, 1)
-			payload := branch.Payload.(automationstep.Branch)
-			want := payload.Otherwise.ID
-			if tc.matches {
-				want = payload.Paths[0].ID
-			}
-			assert.Equal(t, want, lo.FromPtr(branchRecord.PathID))
+			waitRecord, _ := flow.recordOf(t, runID, 2)
 
-			clock.Advance(time.Minute)
-			emit(reviewed, "Y")
-			waitRecord, wait := flow.recordOf(t, runID, 2)
-			if tc.matches {
-				assert.Equal(t, wait.Payload.(automationstep.WaitForEvent).Arrived.ID, lo.FromPtr(waitRecord.PathID))
-			} else {
-				assert.Nil(t, waitRecord.PathID)
-			}
+			assert.Equal(t, branch.Payload.(automationstep.Branch).Otherwise.ID, lo.FromPtr(branchRecord.PathID))
+			assert.Nil(t, waitRecord.PathID)
 		})
 	}
+}
+
+// test writes: the trigger enters the Automation, and the purchase and review try to satisfy each wait.
+func tryEventLists(t *testing.T, triggerSKU, purchaseSKU string) (awaitedFlow, int64) {
+	t.Helper()
+	env, clock := awaitedEnv(t)
+	ctx, s := t.Context(), env.DB.Scoped(fixtures.OrScenariosID)
+	const automationID = fixtures.AutomationChecksEventListsID
+	version := liveVersionOf(t, env, automationID)
+	flow := awaitedFlow{env: env, automationID: automationID}
+	contact := contactIn(t, s, fixtures.ContactOrScenariosBeaID)
+	purchase, branch, review := version.Steps.Steps[0], version.Steps.Steps[1], version.Steps.Steps[2]
+	execute := env.Steps()
+	emit := func(action, sku string) {
+		handStored(t, env, contact.ID, action, collected(contact.ID, action, clock.Now(), map[string]any{
+			"products": []map[string]any{{"sku": sku}},
+		}))
+	}
+
+	emit(version.TriggerAction, triggerSKU)
+	runID := onlyRun(t, env, automationID, contact.ID).ID
+	require.NoError(t, execute.Step(ctx, s, runID, purchase.ID))
+	if purchaseSKU == "" {
+		clock.Advance(waitTimeout)
+		require.NoError(t, execute.Step(ctx, s, runID, purchase.ID))
+	} else {
+		clock.Advance(time.Minute)
+		emit(awaitedAction, purchaseSKU)
+	}
+	require.NoError(t, execute.Step(ctx, s, runID, branch.ID))
+	require.NoError(t, execute.Step(ctx, s, runID, review.ID))
+	clock.Advance(time.Minute)
+	emit("list_test_reviewed", "Y")
+	return flow, runID
 }

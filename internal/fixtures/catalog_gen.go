@@ -287,6 +287,10 @@ const (
 	AutomationCartwheelCartUntrackedVersionID = 996102
 	// AutomationCartwheelCartVersionID is from fixtures/automation_versions.
 	AutomationCartwheelCartVersionID = 996100
+	// AutomationChecksEventListsID is from fixtures/automations.
+	AutomationChecksEventListsID = 938299
+	// AutomationChecksEventListsName is from fixtures/automations.
+	AutomationChecksEventListsName = "Checks the original order and purchase"
 	// AutomationControlledEmailsThenTagID is from fixtures/automations.
 	AutomationControlledEmailsThenTagID = 904100
 	// AutomationControlledEmailsThenTagName is from fixtures/automations.
@@ -14393,6 +14397,10 @@ const (
 	RuleOuroborosEnrollOnGoalName = "Enroll on a goal"
 	// RuleOuroborosEnrollOnGoalVersionID is from fixtures/rule_versions.
 	RuleOuroborosEnrollOnGoalVersionID = 15530
+	// RuleOutdoorPurchasesID is from fixtures/rules.
+	RuleOutdoorPurchasesID = 1070003
+	// RuleOutdoorPurchasesName is from fixtures/rules.
+	RuleOutdoorPurchasesName = "Outdoor purchases"
 	// RulePromotersID is from fixtures/rules.
 	RulePromotersID = 130
 	// RulePromotersName is from fixtures/rules.

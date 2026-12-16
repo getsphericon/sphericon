@@ -2946,3 +2946,13 @@
   workspace_id: 903500
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+
+# OrScenarios: a Branch and a second Wait for event test lists on the triggering Event and the saved purchase.
+- id: 938299 # fixture: AutomationChecksEventLists
+  revision: 1
+  name: Checks the original order and purchase
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 938200
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
