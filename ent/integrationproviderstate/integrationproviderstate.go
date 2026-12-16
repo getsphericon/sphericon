@@ -24,6 +24,8 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldIntegrationID holds the string denoting the integration_id field in the database.
 	FieldIntegrationID = "integration_id"
+	// FieldLastDeliveryNoticeAt holds the string denoting the last_delivery_notice_at field in the database.
+	FieldLastDeliveryNoticeAt = "last_delivery_notice_at"
 	// FieldProviderMaxPerSecond holds the string denoting the provider_max_per_second field in the database.
 	FieldProviderMaxPerSecond = "provider_max_per_second"
 	// FieldProviderMaxPerDay holds the string denoting the provider_max_per_day field in the database.
@@ -67,6 +69,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldIntegrationID,
+	FieldLastDeliveryNoticeAt,
 	FieldProviderMaxPerSecond,
 	FieldProviderMaxPerDay,
 	FieldProviderEnforcement,
@@ -133,6 +136,11 @@ func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 // ByIntegrationID orders the results by the integration_id field.
 func ByIntegrationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIntegrationID, opts...).ToFunc()
+}
+
+// ByLastDeliveryNoticeAt orders the results by the last_delivery_notice_at field.
+func ByLastDeliveryNoticeAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastDeliveryNoticeAt, opts...).ToFunc()
 }
 
 // ByProviderMaxPerSecond orders the results by the provider_max_per_second field.

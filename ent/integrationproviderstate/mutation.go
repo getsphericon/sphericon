@@ -19,6 +19,7 @@ type Mutation struct {
 	typ                        string
 	created_at                 *time.Time
 	updated_at                 *time.Time
+	last_delivery_notice_at    *time.Time
 	provider_max_per_second    *int
 	addprovider_max_per_second *int
 	provider_max_per_day       *int
@@ -124,6 +125,38 @@ func (m *Mutation) IntegrationID() (r int64, exists bool) {
 // ResetIntegrationID resets all changes to the "integration_id" field.
 func (m *Mutation) ResetIntegrationID() {
 	m.integration = nil
+}
+
+// SetLastDeliveryNoticeAt sets the "last_delivery_notice_at" field.
+func (m *Mutation) SetLastDeliveryNoticeAt(t time.Time) {
+	m.last_delivery_notice_at = &t
+}
+
+// LastDeliveryNoticeAt returns the value of the "last_delivery_notice_at" field in the mutation.
+func (m *Mutation) LastDeliveryNoticeAt() (r time.Time, exists bool) {
+	v := m.last_delivery_notice_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastDeliveryNoticeAt clears the value of the "last_delivery_notice_at" field.
+func (m *Mutation) ClearLastDeliveryNoticeAt() {
+	m.last_delivery_notice_at = nil
+	m.clearedFields[FieldLastDeliveryNoticeAt] = struct{}{}
+}
+
+// LastDeliveryNoticeAtCleared returns if the "last_delivery_notice_at" field was cleared in this mutation.
+func (m *Mutation) LastDeliveryNoticeAtCleared() bool {
+	_, ok := m.clearedFields[FieldLastDeliveryNoticeAt]
+	return ok
+}
+
+// ResetLastDeliveryNoticeAt resets all changes to the "last_delivery_notice_at" field.
+func (m *Mutation) ResetLastDeliveryNoticeAt() {
+	m.last_delivery_notice_at = nil
+	delete(m.clearedFields, FieldLastDeliveryNoticeAt)
 }
 
 // SetProviderMaxPerSecond sets the "provider_max_per_second" field.
@@ -467,7 +500,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -479,6 +512,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.integration != nil {
 		fields = append(fields, FieldIntegrationID)
+	}
+	if m.last_delivery_notice_at != nil {
+		fields = append(fields, FieldLastDeliveryNoticeAt)
 	}
 	if m.provider_max_per_second != nil {
 		fields = append(fields, FieldProviderMaxPerSecond)
@@ -517,6 +553,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case FieldIntegrationID:
 		return m.IntegrationID()
+	case FieldLastDeliveryNoticeAt:
+		return m.LastDeliveryNoticeAt()
 	case FieldProviderMaxPerSecond:
 		return m.ProviderMaxPerSecond()
 	case FieldProviderMaxPerDay:
@@ -574,6 +612,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIntegrationID(v)
+		return nil
+	case FieldLastDeliveryNoticeAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastDeliveryNoticeAt(v)
 		return nil
 	case FieldProviderMaxPerSecond:
 		v, ok := value.(int)
@@ -681,6 +726,9 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldLastDeliveryNoticeAt) {
+		fields = append(fields, FieldLastDeliveryNoticeAt)
+	}
 	if m.FieldCleared(FieldProviderMaxPerSecond) {
 		fields = append(fields, FieldProviderMaxPerSecond)
 	}
@@ -713,6 +761,9 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldLastDeliveryNoticeAt:
+		m.ClearLastDeliveryNoticeAt()
+		return nil
 	case FieldProviderMaxPerSecond:
 		m.ClearProviderMaxPerSecond()
 		return nil
@@ -750,6 +801,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldIntegrationID:
 		m.ResetIntegrationID()
+		return nil
+	case FieldLastDeliveryNoticeAt:
+		m.ResetLastDeliveryNoticeAt()
 		return nil
 	case FieldProviderMaxPerSecond:
 		m.ResetProviderMaxPerSecond()

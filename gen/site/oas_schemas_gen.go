@@ -814,6 +814,7 @@ const (
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
+	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionKindConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
@@ -841,6 +842,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindWebhookDisabled,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
+		AttentionKindIntegrationSilentIngestHook,
 		AttentionKindPostalAddressMissing,
 		AttentionKindConsentStatementMissing,
 		AttentionKindNotifyCapReached,
@@ -885,6 +887,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
 	case AttentionKindIntegrationNoInboundAdapter:
+		return []byte(s), nil
+	case AttentionKindIntegrationSilentIngestHook:
 		return []byte(s), nil
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
@@ -954,6 +958,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindIntegrationNoInboundAdapter:
 		*s = AttentionKindIntegrationNoInboundAdapter
+		return nil
+	case AttentionKindIntegrationSilentIngestHook:
+		*s = AttentionKindIntegrationSilentIngestHook
 		return nil
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
@@ -1349,114 +1356,115 @@ type AttributionWindowDays int32
 type AuditAction string
 
 const (
-	AuditActionMembershipUpdate            AuditAction = "membership.update"
-	AuditActionMembershipDelete            AuditAction = "membership.delete"
-	AuditActionMembershipDomainJoin        AuditAction = "membership.domain_join"
-	AuditActionInvitationCreate            AuditAction = "invitation.create"
-	AuditActionInvitationAccept            AuditAction = "invitation.accept"
-	AuditActionInvitationRevoke            AuditAction = "invitation.revoke"
-	AuditActionUserLogin                   AuditAction = "user.login"
-	AuditActionUserIdentityLink            AuditAction = "user.identity_link"
-	AuditActionUserIdentityUnlink          AuditAction = "user.identity_unlink"
-	AuditActionUserEmailVerify             AuditAction = "user.email_verify"
-	AuditActionUserPasswordChange          AuditAction = "user.password_change"
-	AuditActionUserSignOutEverywhere       AuditAction = "user.sign_out_everywhere"
-	AuditActionUserSecondFactorEnroll      AuditAction = "user.second_factor_enroll"
-	AuditActionUserSecondFactorDisable     AuditAction = "user.second_factor_disable"
-	AuditActionUserSecondFactorReset       AuditAction = "user.second_factor_reset"
-	AuditActionUserRecoveryCodesRegenerate AuditAction = "user.recovery_codes_regenerate"
-	AuditActionUserRecoveryCodeUse         AuditAction = "user.recovery_code_use"
-	AuditActionWorkspaceCreate             AuditAction = "workspace.create"
-	AuditActionWorkspaceUpdate             AuditAction = "workspace.update"
-	AuditActionWorkspaceDelete             AuditAction = "workspace.delete"
-	AuditActionWorkspaceRestore            AuditAction = "workspace.restore"
-	AuditActionWorkspaceSuspend            AuditAction = "workspace.suspend"
-	AuditActionWorkspaceUnsuspend          AuditAction = "workspace.unsuspend"
-	AuditActionWorkspaceAbuseExempt        AuditAction = "workspace.abuse_exempt"
-	AuditActionWorkspaceAbuseUnexempt      AuditAction = "workspace.abuse_unexempt"
-	AuditActionWorkspaceSendCapChange      AuditAction = "workspace.send_cap_change"
-	AuditActionWorkspaceSendingRulesChange AuditAction = "workspace.sending_rules_change"
-	AuditActionWorkspaceControlGroupChange AuditAction = "workspace.control_group_change"
-	AuditActionContactImport               AuditAction = "contact.import"
-	AuditActionSegmentErasure              AuditAction = "segment.erasure"
-	AuditActionContactExport               AuditAction = "contact.export"
-	AuditActionUnsubscribeLift             AuditAction = "unsubscribe.lift"
-	AuditActionAuditLogExport              AuditAction = "audit_log.export"
-	AuditActionWebhookEndpointTest         AuditAction = "webhook_endpoint.test"
-	AuditActionAPITokenCreate              AuditAction = "api_token.create"
-	AuditActionAPITokenUpdate              AuditAction = "api_token.update"
-	AuditActionAPITokenDelete              AuditAction = "api_token.delete"
-	AuditActionEventSourceCreate           AuditAction = "event_source.create"
-	AuditActionEventSourceUpdate           AuditAction = "event_source.update"
-	AuditActionEventSourceDelete           AuditAction = "event_source.delete"
-	AuditActionAutomationCreate            AuditAction = "automation.create"
-	AuditActionAutomationUpdate            AuditAction = "automation.update"
-	AuditActionAutomationDelete            AuditAction = "automation.delete"
-	AuditActionAutomationArchive           AuditAction = "automation.archive"
-	AuditActionAutomationUnarchive         AuditAction = "automation.unarchive"
-	AuditActionAutomationPublish           AuditAction = "automation.publish"
-	AuditActionAutomationRevert            AuditAction = "automation.revert"
-	AuditActionAutomationDeactivate        AuditAction = "automation.deactivate"
-	AuditActionBrandKitCreate              AuditAction = "brand_kit.create"
-	AuditActionBrandKitUpdate              AuditAction = "brand_kit.update"
-	AuditActionBrandKitDelete              AuditAction = "brand_kit.delete"
-	AuditActionBroadcastCreate             AuditAction = "broadcast.create"
-	AuditActionBroadcastUpdate             AuditAction = "broadcast.update"
-	AuditActionBroadcastDelete             AuditAction = "broadcast.delete"
-	AuditActionBroadcastArchive            AuditAction = "broadcast.archive"
-	AuditActionBroadcastUnarchive          AuditAction = "broadcast.unarchive"
-	AuditActionContactCreate               AuditAction = "contact.create"
-	AuditActionContactUpdate               AuditAction = "contact.update"
-	AuditActionContactDelete               AuditAction = "contact.delete"
-	AuditActionCustomFieldCreate           AuditAction = "custom_field.create"
-	AuditActionCustomFieldUpdate           AuditAction = "custom_field.update"
-	AuditActionCustomFieldDelete           AuditAction = "custom_field.delete"
-	AuditActionTemplateCreate              AuditAction = "template.create"
-	AuditActionTemplateUpdate              AuditAction = "template.update"
-	AuditActionTemplateDelete              AuditAction = "template.delete"
-	AuditActionHoldCreate                  AuditAction = "hold.create"
-	AuditActionHoldUpdate                  AuditAction = "hold.update"
-	AuditActionHoldDelete                  AuditAction = "hold.delete"
-	AuditActionIdentitySecretCreate        AuditAction = "identity_secret.create"
-	AuditActionIdentitySecretUpdate        AuditAction = "identity_secret.update"
-	AuditActionIdentitySecretDelete        AuditAction = "identity_secret.delete"
-	AuditActionIntegrationCreate           AuditAction = "integration.create"
-	AuditActionIntegrationUpdate           AuditAction = "integration.update"
-	AuditActionIntegrationDelete           AuditAction = "integration.delete"
-	AuditActionIntegrationDiscard          AuditAction = "integration.discard"
-	AuditActionJoinDomainCreate            AuditAction = "join_domain.create"
-	AuditActionJoinDomainUpdate            AuditAction = "join_domain.update"
-	AuditActionJoinDomainDelete            AuditAction = "join_domain.delete"
-	AuditActionRuleCreate                  AuditAction = "rule.create"
-	AuditActionRuleUpdate                  AuditAction = "rule.update"
-	AuditActionRuleDelete                  AuditAction = "rule.delete"
-	AuditActionRuleDiscard                 AuditAction = "rule.discard"
-	AuditActionRulePublish                 AuditAction = "rule.publish"
-	AuditActionRuleRevert                  AuditAction = "rule.revert"
-	AuditActionRuleDeactivate              AuditAction = "rule.deactivate"
-	AuditActionSegmentCreate               AuditAction = "segment.create"
-	AuditActionSegmentUpdate               AuditAction = "segment.update"
-	AuditActionSegmentDelete               AuditAction = "segment.delete"
-	AuditActionSegmentArchive              AuditAction = "segment.archive"
-	AuditActionSegmentUnarchive            AuditAction = "segment.unarchive"
-	AuditActionSendingDomainCreate         AuditAction = "sending_domain.create"
-	AuditActionSendingDomainUpdate         AuditAction = "sending_domain.update"
-	AuditActionSendingDomainDelete         AuditAction = "sending_domain.delete"
-	AuditActionSendingDomainDiscard        AuditAction = "sending_domain.discard"
-	AuditActionTagCreate                   AuditAction = "tag.create"
-	AuditActionTagUpdate                   AuditAction = "tag.update"
-	AuditActionTagDelete                   AuditAction = "tag.delete"
-	AuditActionTopicCreate                 AuditAction = "topic.create"
-	AuditActionTopicUpdate                 AuditAction = "topic.update"
-	AuditActionTopicDelete                 AuditAction = "topic.delete"
-	AuditActionTopicArchive                AuditAction = "topic.archive"
-	AuditActionTopicUnarchive              AuditAction = "topic.unarchive"
-	AuditActionTrackingDomainCreate        AuditAction = "tracking_domain.create"
-	AuditActionTrackingDomainUpdate        AuditAction = "tracking_domain.update"
-	AuditActionTrackingDomainDelete        AuditAction = "tracking_domain.delete"
-	AuditActionWebhookEndpointCreate       AuditAction = "webhook_endpoint.create"
-	AuditActionWebhookEndpointUpdate       AuditAction = "webhook_endpoint.update"
-	AuditActionWebhookEndpointDelete       AuditAction = "webhook_endpoint.delete"
+	AuditActionMembershipUpdate             AuditAction = "membership.update"
+	AuditActionMembershipDelete             AuditAction = "membership.delete"
+	AuditActionMembershipDomainJoin         AuditAction = "membership.domain_join"
+	AuditActionInvitationCreate             AuditAction = "invitation.create"
+	AuditActionInvitationAccept             AuditAction = "invitation.accept"
+	AuditActionInvitationRevoke             AuditAction = "invitation.revoke"
+	AuditActionUserLogin                    AuditAction = "user.login"
+	AuditActionUserIdentityLink             AuditAction = "user.identity_link"
+	AuditActionUserIdentityUnlink           AuditAction = "user.identity_unlink"
+	AuditActionUserEmailVerify              AuditAction = "user.email_verify"
+	AuditActionUserPasswordChange           AuditAction = "user.password_change"
+	AuditActionUserSignOutEverywhere        AuditAction = "user.sign_out_everywhere"
+	AuditActionUserSecondFactorEnroll       AuditAction = "user.second_factor_enroll"
+	AuditActionUserSecondFactorDisable      AuditAction = "user.second_factor_disable"
+	AuditActionUserSecondFactorReset        AuditAction = "user.second_factor_reset"
+	AuditActionUserRecoveryCodesRegenerate  AuditAction = "user.recovery_codes_regenerate"
+	AuditActionUserRecoveryCodeUse          AuditAction = "user.recovery_code_use"
+	AuditActionWorkspaceCreate              AuditAction = "workspace.create"
+	AuditActionWorkspaceUpdate              AuditAction = "workspace.update"
+	AuditActionWorkspaceMarketingEmailArmed AuditAction = "workspace.marketing_email_armed"
+	AuditActionWorkspaceDelete              AuditAction = "workspace.delete"
+	AuditActionWorkspaceRestore             AuditAction = "workspace.restore"
+	AuditActionWorkspaceSuspend             AuditAction = "workspace.suspend"
+	AuditActionWorkspaceUnsuspend           AuditAction = "workspace.unsuspend"
+	AuditActionWorkspaceAbuseExempt         AuditAction = "workspace.abuse_exempt"
+	AuditActionWorkspaceAbuseUnexempt       AuditAction = "workspace.abuse_unexempt"
+	AuditActionWorkspaceSendCapChange       AuditAction = "workspace.send_cap_change"
+	AuditActionWorkspaceSendingRulesChange  AuditAction = "workspace.sending_rules_change"
+	AuditActionWorkspaceControlGroupChange  AuditAction = "workspace.control_group_change"
+	AuditActionContactImport                AuditAction = "contact.import"
+	AuditActionSegmentErasure               AuditAction = "segment.erasure"
+	AuditActionContactExport                AuditAction = "contact.export"
+	AuditActionUnsubscribeLift              AuditAction = "unsubscribe.lift"
+	AuditActionAuditLogExport               AuditAction = "audit_log.export"
+	AuditActionWebhookEndpointTest          AuditAction = "webhook_endpoint.test"
+	AuditActionAPITokenCreate               AuditAction = "api_token.create"
+	AuditActionAPITokenUpdate               AuditAction = "api_token.update"
+	AuditActionAPITokenDelete               AuditAction = "api_token.delete"
+	AuditActionEventSourceCreate            AuditAction = "event_source.create"
+	AuditActionEventSourceUpdate            AuditAction = "event_source.update"
+	AuditActionEventSourceDelete            AuditAction = "event_source.delete"
+	AuditActionAutomationCreate             AuditAction = "automation.create"
+	AuditActionAutomationUpdate             AuditAction = "automation.update"
+	AuditActionAutomationDelete             AuditAction = "automation.delete"
+	AuditActionAutomationArchive            AuditAction = "automation.archive"
+	AuditActionAutomationUnarchive          AuditAction = "automation.unarchive"
+	AuditActionAutomationPublish            AuditAction = "automation.publish"
+	AuditActionAutomationRevert             AuditAction = "automation.revert"
+	AuditActionAutomationDeactivate         AuditAction = "automation.deactivate"
+	AuditActionBrandKitCreate               AuditAction = "brand_kit.create"
+	AuditActionBrandKitUpdate               AuditAction = "brand_kit.update"
+	AuditActionBrandKitDelete               AuditAction = "brand_kit.delete"
+	AuditActionBroadcastCreate              AuditAction = "broadcast.create"
+	AuditActionBroadcastUpdate              AuditAction = "broadcast.update"
+	AuditActionBroadcastDelete              AuditAction = "broadcast.delete"
+	AuditActionBroadcastArchive             AuditAction = "broadcast.archive"
+	AuditActionBroadcastUnarchive           AuditAction = "broadcast.unarchive"
+	AuditActionContactCreate                AuditAction = "contact.create"
+	AuditActionContactUpdate                AuditAction = "contact.update"
+	AuditActionContactDelete                AuditAction = "contact.delete"
+	AuditActionCustomFieldCreate            AuditAction = "custom_field.create"
+	AuditActionCustomFieldUpdate            AuditAction = "custom_field.update"
+	AuditActionCustomFieldDelete            AuditAction = "custom_field.delete"
+	AuditActionTemplateCreate               AuditAction = "template.create"
+	AuditActionTemplateUpdate               AuditAction = "template.update"
+	AuditActionTemplateDelete               AuditAction = "template.delete"
+	AuditActionHoldCreate                   AuditAction = "hold.create"
+	AuditActionHoldUpdate                   AuditAction = "hold.update"
+	AuditActionHoldDelete                   AuditAction = "hold.delete"
+	AuditActionIdentitySecretCreate         AuditAction = "identity_secret.create"
+	AuditActionIdentitySecretUpdate         AuditAction = "identity_secret.update"
+	AuditActionIdentitySecretDelete         AuditAction = "identity_secret.delete"
+	AuditActionIntegrationCreate            AuditAction = "integration.create"
+	AuditActionIntegrationUpdate            AuditAction = "integration.update"
+	AuditActionIntegrationDelete            AuditAction = "integration.delete"
+	AuditActionIntegrationDiscard           AuditAction = "integration.discard"
+	AuditActionJoinDomainCreate             AuditAction = "join_domain.create"
+	AuditActionJoinDomainUpdate             AuditAction = "join_domain.update"
+	AuditActionJoinDomainDelete             AuditAction = "join_domain.delete"
+	AuditActionRuleCreate                   AuditAction = "rule.create"
+	AuditActionRuleUpdate                   AuditAction = "rule.update"
+	AuditActionRuleDelete                   AuditAction = "rule.delete"
+	AuditActionRuleDiscard                  AuditAction = "rule.discard"
+	AuditActionRulePublish                  AuditAction = "rule.publish"
+	AuditActionRuleRevert                   AuditAction = "rule.revert"
+	AuditActionRuleDeactivate               AuditAction = "rule.deactivate"
+	AuditActionSegmentCreate                AuditAction = "segment.create"
+	AuditActionSegmentUpdate                AuditAction = "segment.update"
+	AuditActionSegmentDelete                AuditAction = "segment.delete"
+	AuditActionSegmentArchive               AuditAction = "segment.archive"
+	AuditActionSegmentUnarchive             AuditAction = "segment.unarchive"
+	AuditActionSendingDomainCreate          AuditAction = "sending_domain.create"
+	AuditActionSendingDomainUpdate          AuditAction = "sending_domain.update"
+	AuditActionSendingDomainDelete          AuditAction = "sending_domain.delete"
+	AuditActionSendingDomainDiscard         AuditAction = "sending_domain.discard"
+	AuditActionTagCreate                    AuditAction = "tag.create"
+	AuditActionTagUpdate                    AuditAction = "tag.update"
+	AuditActionTagDelete                    AuditAction = "tag.delete"
+	AuditActionTopicCreate                  AuditAction = "topic.create"
+	AuditActionTopicUpdate                  AuditAction = "topic.update"
+	AuditActionTopicDelete                  AuditAction = "topic.delete"
+	AuditActionTopicArchive                 AuditAction = "topic.archive"
+	AuditActionTopicUnarchive               AuditAction = "topic.unarchive"
+	AuditActionTrackingDomainCreate         AuditAction = "tracking_domain.create"
+	AuditActionTrackingDomainUpdate         AuditAction = "tracking_domain.update"
+	AuditActionTrackingDomainDelete         AuditAction = "tracking_domain.delete"
+	AuditActionWebhookEndpointCreate        AuditAction = "webhook_endpoint.create"
+	AuditActionWebhookEndpointUpdate        AuditAction = "webhook_endpoint.update"
+	AuditActionWebhookEndpointDelete        AuditAction = "webhook_endpoint.delete"
 )
 
 // AllValues returns all AuditAction values.
@@ -1481,6 +1489,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionUserRecoveryCodeUse,
 		AuditActionWorkspaceCreate,
 		AuditActionWorkspaceUpdate,
+		AuditActionWorkspaceMarketingEmailArmed,
 		AuditActionWorkspaceDelete,
 		AuditActionWorkspaceRestore,
 		AuditActionWorkspaceSuspend,
@@ -1613,6 +1622,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWorkspaceCreate:
 		return []byte(s), nil
 	case AuditActionWorkspaceUpdate:
+		return []byte(s), nil
+	case AuditActionWorkspaceMarketingEmailArmed:
 		return []byte(s), nil
 	case AuditActionWorkspaceDelete:
 		return []byte(s), nil
@@ -1856,6 +1867,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWorkspaceUpdate:
 		*s = AuditActionWorkspaceUpdate
+		return nil
+	case AuditActionWorkspaceMarketingEmailArmed:
+		*s = AuditActionWorkspaceMarketingEmailArmed
 		return nil
 	case AuditActionWorkspaceDelete:
 		*s = AuditActionWorkspaceDelete
@@ -59114,6 +59128,8 @@ type SiteIntegrationResource struct {
 	// Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is
 	// an address, not the authentication (the adapter's signature or secret is).
 	HookUrl string `json:"hookUrl"`
+	// When the latest accepted Delivery notice arrived. The value is null until the first notice.
+	LastDeliveryNoticeAt NilTimestamp `json:"lastDeliveryNoticeAt"`
 	// When the integration was deleted (discarded); null while it is kept. A deleted integration is no
 	// longer listed, is read-only and cannot be restored, but stays readable by id for the history that
 	// names it; it is never the default, takes no new work, and its hook still reads the provider's
@@ -59192,6 +59208,11 @@ func (s *SiteIntegrationResource) GetInboundAdapters() []InboundAdapterName {
 // GetHookUrl returns the value of HookUrl.
 func (s *SiteIntegrationResource) GetHookUrl() string {
 	return s.HookUrl
+}
+
+// GetLastDeliveryNoticeAt returns the value of LastDeliveryNoticeAt.
+func (s *SiteIntegrationResource) GetLastDeliveryNoticeAt() NilTimestamp {
+	return s.LastDeliveryNoticeAt
 }
 
 // GetDiscardedAt returns the value of DiscardedAt.
@@ -59277,6 +59298,11 @@ func (s *SiteIntegrationResource) SetInboundAdapters(val []InboundAdapterName) {
 // SetHookUrl sets the value of HookUrl.
 func (s *SiteIntegrationResource) SetHookUrl(val string) {
 	s.HookUrl = val
+}
+
+// SetLastDeliveryNoticeAt sets the value of LastDeliveryNoticeAt.
+func (s *SiteIntegrationResource) SetLastDeliveryNoticeAt(val NilTimestamp) {
+	s.LastDeliveryNoticeAt = val
 }
 
 // SetDiscardedAt sets the value of DiscardedAt.
@@ -63106,6 +63132,8 @@ type SiteRequireSecondFactorInput struct {
 	Holds jx.Raw `json:"holds"`
 	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
 	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
+	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
 	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
 	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
 	// The resource's `secondFactorWithheld` as read: taken and ignored.
@@ -63242,6 +63270,11 @@ func (s *SiteRequireSecondFactorInput) GetHolds() jx.Raw {
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
 func (s *SiteRequireSecondFactorInput) GetSecondFactorRequiredAt() jx.Raw {
 	return s.SecondFactorRequiredAt
+}
+
+// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
+func (s *SiteRequireSecondFactorInput) GetMarketingEmailArmedAt() jx.Raw {
+	return s.MarketingEmailArmedAt
 }
 
 // GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
@@ -63402,6 +63435,11 @@ func (s *SiteRequireSecondFactorInput) SetHolds(val jx.Raw) {
 // SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
 func (s *SiteRequireSecondFactorInput) SetSecondFactorRequiredAt(val jx.Raw) {
 	s.SecondFactorRequiredAt = val
+}
+
+// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
+func (s *SiteRequireSecondFactorInput) SetMarketingEmailArmedAt(val jx.Raw) {
+	s.MarketingEmailArmedAt = val
 }
 
 // SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
@@ -64989,6 +65027,8 @@ type SiteSaveIntegrationCredentialsInput struct {
 	InboundAdapters jx.Raw `json:"inboundAdapters"`
 	// The resource's `hookUrl` as read: taken and ignored.
 	HookUrl jx.Raw `json:"hookUrl"`
+	// The resource's `lastDeliveryNoticeAt` as read: taken and ignored.
+	LastDeliveryNoticeAt jx.Raw `json:"lastDeliveryNoticeAt"`
 	// The resource's `discardedAt` as read: taken and ignored.
 	DiscardedAt jx.Raw `json:"discardedAt"`
 	// The resource's `revision` as read: taken and ignored.
@@ -65062,6 +65102,11 @@ func (s *SiteSaveIntegrationCredentialsInput) GetInboundAdapters() jx.Raw {
 // GetHookUrl returns the value of HookUrl.
 func (s *SiteSaveIntegrationCredentialsInput) GetHookUrl() jx.Raw {
 	return s.HookUrl
+}
+
+// GetLastDeliveryNoticeAt returns the value of LastDeliveryNoticeAt.
+func (s *SiteSaveIntegrationCredentialsInput) GetLastDeliveryNoticeAt() jx.Raw {
+	return s.LastDeliveryNoticeAt
 }
 
 // GetDiscardedAt returns the value of DiscardedAt.
@@ -65147,6 +65192,11 @@ func (s *SiteSaveIntegrationCredentialsInput) SetInboundAdapters(val jx.Raw) {
 // SetHookUrl sets the value of HookUrl.
 func (s *SiteSaveIntegrationCredentialsInput) SetHookUrl(val jx.Raw) {
 	s.HookUrl = val
+}
+
+// SetLastDeliveryNoticeAt sets the value of LastDeliveryNoticeAt.
+func (s *SiteSaveIntegrationCredentialsInput) SetLastDeliveryNoticeAt(val jx.Raw) {
+	s.LastDeliveryNoticeAt = val
 }
 
 // SetDiscardedAt sets the value of DiscardedAt.
@@ -65771,6 +65821,224 @@ func (s *SiteSegmentsListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteSegmentsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// A Sending domain and guidance based on its recent email traffic.
+// Ref: #/components/schemas/SiteSendingDomainDetail
+type SiteSendingDomainDetail struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// The authenticated domain, e.g. "mail.acme.com".
+	Domain string `json:"domain"`
+	// DKIM selector; the record host is "._domainkey.".
+	DkimSelector string `json:"dkimSelector"`
+	// The default `Reply-To` every email from the domain carries unless the message names its own; null =
+	// none (ADR 0257). Changing it does not touch verification.
+	DefaultReplyTo NilEmailAddress `json:"defaultReplyTo"`
+	// Whether the domain is verified now: its DNS record was found.
+	Verified bool `json:"verified"`
+	// When the DNS record was most recently checked (null = never).
+	LastCheckedAt NilTimestamp `json:"lastCheckedAt"`
+	// When the domain most recently became verified (null = it has not been, or the resource has dropped
+	// the moment).
+	VerifiedAt NilTimestamp `json:"verifiedAt"`
+	// The required DKIM TXT record.
+	DkimRecord DnsRecord `json:"dkimRecord"`
+	// The envelope of each email Integration of the Workspace, the Test inbox excepted, in the order of
+	// their ids (ADR 0184). SPF is checked on the envelope, not on the Sending domain, so the domain has
+	// no SPF record of its own; it never gates sending.
+	Envelopes []SendingDomainEnvelope `json:"envelopes"`
+	// The suggested DMARC TXT record (advisory bulk-readiness signal).
+	DmarcRecord DnsRecord `json:"dmarcRecord"`
+	// When a DMARC lookup of the domain most recently answered, the record found or not (null = none has).
+	DmarcCheckedAt NilTimestamp `json:"dmarcCheckedAt"`
+	// When a lookup first found a DMARC record published for the domain, at the domain or a parent of it
+	// (the DNS tree walk of RFC 9989) (null = the last lookup found none, or none has answered). The
+	// domain is bulk-ready while it is set (ADR 0012); it never gates sending.
+	DmarcFoundAt NilTimestamp `json:"dmarcFoundAt"`
+	// When a re-check most recently found the verified DKIM DNS gone (null = not lost: never verified, or
+	// verified again since).
+	VerificationLostAt NilTimestamp `json:"verificationLostAt"`
+	// When the domain was deleted (discarded); null while it is kept. A deleted domain is no longer
+	// listed, is read-only, is never checked again and cannot be restored, but stays readable by id.
+	DiscardedAt NilTimestamp `json:"discardedAt"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// Whether to recommend a separate domain for marketing (ADR 0280): more than 50,000 emails sent in the
+	// last 30 days, including both marketing and Transactional email.
+	RecommendSeparateMarketingDomain bool `json:"recommendSeparateMarketingDomain"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteSendingDomainDetail) GetID() EntityId {
+	return s.ID
+}
+
+// GetDomain returns the value of Domain.
+func (s *SiteSendingDomainDetail) GetDomain() string {
+	return s.Domain
+}
+
+// GetDkimSelector returns the value of DkimSelector.
+func (s *SiteSendingDomainDetail) GetDkimSelector() string {
+	return s.DkimSelector
+}
+
+// GetDefaultReplyTo returns the value of DefaultReplyTo.
+func (s *SiteSendingDomainDetail) GetDefaultReplyTo() NilEmailAddress {
+	return s.DefaultReplyTo
+}
+
+// GetVerified returns the value of Verified.
+func (s *SiteSendingDomainDetail) GetVerified() bool {
+	return s.Verified
+}
+
+// GetLastCheckedAt returns the value of LastCheckedAt.
+func (s *SiteSendingDomainDetail) GetLastCheckedAt() NilTimestamp {
+	return s.LastCheckedAt
+}
+
+// GetVerifiedAt returns the value of VerifiedAt.
+func (s *SiteSendingDomainDetail) GetVerifiedAt() NilTimestamp {
+	return s.VerifiedAt
+}
+
+// GetDkimRecord returns the value of DkimRecord.
+func (s *SiteSendingDomainDetail) GetDkimRecord() DnsRecord {
+	return s.DkimRecord
+}
+
+// GetEnvelopes returns the value of Envelopes.
+func (s *SiteSendingDomainDetail) GetEnvelopes() []SendingDomainEnvelope {
+	return s.Envelopes
+}
+
+// GetDmarcRecord returns the value of DmarcRecord.
+func (s *SiteSendingDomainDetail) GetDmarcRecord() DnsRecord {
+	return s.DmarcRecord
+}
+
+// GetDmarcCheckedAt returns the value of DmarcCheckedAt.
+func (s *SiteSendingDomainDetail) GetDmarcCheckedAt() NilTimestamp {
+	return s.DmarcCheckedAt
+}
+
+// GetDmarcFoundAt returns the value of DmarcFoundAt.
+func (s *SiteSendingDomainDetail) GetDmarcFoundAt() NilTimestamp {
+	return s.DmarcFoundAt
+}
+
+// GetVerificationLostAt returns the value of VerificationLostAt.
+func (s *SiteSendingDomainDetail) GetVerificationLostAt() NilTimestamp {
+	return s.VerificationLostAt
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *SiteSendingDomainDetail) GetDiscardedAt() NilTimestamp {
+	return s.DiscardedAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteSendingDomainDetail) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteSendingDomainDetail) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetRecommendSeparateMarketingDomain returns the value of RecommendSeparateMarketingDomain.
+func (s *SiteSendingDomainDetail) GetRecommendSeparateMarketingDomain() bool {
+	return s.RecommendSeparateMarketingDomain
+}
+
+// SetID sets the value of ID.
+func (s *SiteSendingDomainDetail) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetDomain sets the value of Domain.
+func (s *SiteSendingDomainDetail) SetDomain(val string) {
+	s.Domain = val
+}
+
+// SetDkimSelector sets the value of DkimSelector.
+func (s *SiteSendingDomainDetail) SetDkimSelector(val string) {
+	s.DkimSelector = val
+}
+
+// SetDefaultReplyTo sets the value of DefaultReplyTo.
+func (s *SiteSendingDomainDetail) SetDefaultReplyTo(val NilEmailAddress) {
+	s.DefaultReplyTo = val
+}
+
+// SetVerified sets the value of Verified.
+func (s *SiteSendingDomainDetail) SetVerified(val bool) {
+	s.Verified = val
+}
+
+// SetLastCheckedAt sets the value of LastCheckedAt.
+func (s *SiteSendingDomainDetail) SetLastCheckedAt(val NilTimestamp) {
+	s.LastCheckedAt = val
+}
+
+// SetVerifiedAt sets the value of VerifiedAt.
+func (s *SiteSendingDomainDetail) SetVerifiedAt(val NilTimestamp) {
+	s.VerifiedAt = val
+}
+
+// SetDkimRecord sets the value of DkimRecord.
+func (s *SiteSendingDomainDetail) SetDkimRecord(val DnsRecord) {
+	s.DkimRecord = val
+}
+
+// SetEnvelopes sets the value of Envelopes.
+func (s *SiteSendingDomainDetail) SetEnvelopes(val []SendingDomainEnvelope) {
+	s.Envelopes = val
+}
+
+// SetDmarcRecord sets the value of DmarcRecord.
+func (s *SiteSendingDomainDetail) SetDmarcRecord(val DnsRecord) {
+	s.DmarcRecord = val
+}
+
+// SetDmarcCheckedAt sets the value of DmarcCheckedAt.
+func (s *SiteSendingDomainDetail) SetDmarcCheckedAt(val NilTimestamp) {
+	s.DmarcCheckedAt = val
+}
+
+// SetDmarcFoundAt sets the value of DmarcFoundAt.
+func (s *SiteSendingDomainDetail) SetDmarcFoundAt(val NilTimestamp) {
+	s.DmarcFoundAt = val
+}
+
+// SetVerificationLostAt sets the value of VerificationLostAt.
+func (s *SiteSendingDomainDetail) SetVerificationLostAt(val NilTimestamp) {
+	s.VerificationLostAt = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *SiteSendingDomainDetail) SetDiscardedAt(val NilTimestamp) {
+	s.DiscardedAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteSendingDomainDetail) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteSendingDomainDetail) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetRecommendSeparateMarketingDomain sets the value of RecommendSeparateMarketingDomain.
+func (s *SiteSendingDomainDetail) SetRecommendSeparateMarketingDomain(val bool) {
+	s.RecommendSeparateMarketingDomain = val
 }
 
 // The Complaint, Bounce and sender rejection rates of one Sending domain over a window.
@@ -67297,6 +67565,8 @@ type SiteSetConfirmedOptInInput struct {
 	Holds jx.Raw `json:"holds"`
 	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
 	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
+	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
 	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
 	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
 	// The resource's `secondFactorWithheld` as read: taken and ignored.
@@ -67443,6 +67713,11 @@ func (s *SiteSetConfirmedOptInInput) GetHolds() jx.Raw {
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
 func (s *SiteSetConfirmedOptInInput) GetSecondFactorRequiredAt() jx.Raw {
 	return s.SecondFactorRequiredAt
+}
+
+// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
+func (s *SiteSetConfirmedOptInInput) GetMarketingEmailArmedAt() jx.Raw {
+	return s.MarketingEmailArmedAt
 }
 
 // GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
@@ -67615,6 +67890,11 @@ func (s *SiteSetConfirmedOptInInput) SetSecondFactorRequiredAt(val jx.Raw) {
 	s.SecondFactorRequiredAt = val
 }
 
+// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
+func (s *SiteSetConfirmedOptInInput) SetMarketingEmailArmedAt(val jx.Raw) {
+	s.MarketingEmailArmedAt = val
+}
+
 // SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
 func (s *SiteSetConfirmedOptInInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
 	s.SecondFactorGraceEndsAt = val
@@ -67737,6 +68017,8 @@ type SiteSetEngagementTrackingDefaultInput struct {
 	Holds jx.Raw `json:"holds"`
 	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
 	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
+	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
 	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
 	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
 	// The resource's `secondFactorWithheld` as read: taken and ignored.
@@ -67873,6 +68155,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) GetHolds() jx.Raw {
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
 func (s *SiteSetEngagementTrackingDefaultInput) GetSecondFactorRequiredAt() jx.Raw {
 	return s.SecondFactorRequiredAt
+}
+
+// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
+func (s *SiteSetEngagementTrackingDefaultInput) GetMarketingEmailArmedAt() jx.Raw {
+	return s.MarketingEmailArmedAt
 }
 
 // GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
@@ -68035,6 +68322,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorRequiredAt(val jx
 	s.SecondFactorRequiredAt = val
 }
 
+// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
+func (s *SiteSetEngagementTrackingDefaultInput) SetMarketingEmailArmedAt(val jx.Raw) {
+	s.MarketingEmailArmedAt = val
+}
+
 // SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
 func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
 	s.SecondFactorGraceEndsAt = val
@@ -68129,6 +68421,8 @@ type SiteSetLinkIdentityInput struct {
 	Holds jx.Raw `json:"holds"`
 	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
 	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
+	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
 	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
 	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
 	// The resource's `secondFactorWithheld` as read: taken and ignored.
@@ -68265,6 +68559,11 @@ func (s *SiteSetLinkIdentityInput) GetHolds() jx.Raw {
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
 func (s *SiteSetLinkIdentityInput) GetSecondFactorRequiredAt() jx.Raw {
 	return s.SecondFactorRequiredAt
+}
+
+// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
+func (s *SiteSetLinkIdentityInput) GetMarketingEmailArmedAt() jx.Raw {
+	return s.MarketingEmailArmedAt
 }
 
 // GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
@@ -68425,6 +68724,11 @@ func (s *SiteSetLinkIdentityInput) SetHolds(val jx.Raw) {
 // SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
 func (s *SiteSetLinkIdentityInput) SetSecondFactorRequiredAt(val jx.Raw) {
 	s.SecondFactorRequiredAt = val
+}
+
+// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
+func (s *SiteSetLinkIdentityInput) SetMarketingEmailArmedAt(val jx.Raw) {
+	s.MarketingEmailArmedAt = val
 }
 
 // SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
@@ -74149,6 +74453,8 @@ type SiteUpdateIntegrationInput struct {
 	InboundAdapters jx.Raw `json:"inboundAdapters"`
 	// The resource's `hookUrl` as read: taken and ignored.
 	HookUrl jx.Raw `json:"hookUrl"`
+	// The resource's `lastDeliveryNoticeAt` as read: taken and ignored.
+	LastDeliveryNoticeAt jx.Raw `json:"lastDeliveryNoticeAt"`
 	// The resource's `discardedAt` as read: taken and ignored.
 	DiscardedAt jx.Raw `json:"discardedAt"`
 	// The resource's `revision` as read: taken and ignored.
@@ -74227,6 +74533,11 @@ func (s *SiteUpdateIntegrationInput) GetInboundAdapters() jx.Raw {
 // GetHookUrl returns the value of HookUrl.
 func (s *SiteUpdateIntegrationInput) GetHookUrl() jx.Raw {
 	return s.HookUrl
+}
+
+// GetLastDeliveryNoticeAt returns the value of LastDeliveryNoticeAt.
+func (s *SiteUpdateIntegrationInput) GetLastDeliveryNoticeAt() jx.Raw {
+	return s.LastDeliveryNoticeAt
 }
 
 // GetDiscardedAt returns the value of DiscardedAt.
@@ -74317,6 +74628,11 @@ func (s *SiteUpdateIntegrationInput) SetInboundAdapters(val jx.Raw) {
 // SetHookUrl sets the value of HookUrl.
 func (s *SiteUpdateIntegrationInput) SetHookUrl(val jx.Raw) {
 	s.HookUrl = val
+}
+
+// SetLastDeliveryNoticeAt sets the value of LastDeliveryNoticeAt.
+func (s *SiteUpdateIntegrationInput) SetLastDeliveryNoticeAt(val jx.Raw) {
+	s.LastDeliveryNoticeAt = val
 }
 
 // SetDiscardedAt sets the value of DiscardedAt.
@@ -75882,6 +76198,8 @@ type SiteUpdateWorkspaceInput struct {
 	Holds jx.Raw `json:"holds"`
 	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
 	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
+	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
 	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
 	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
 	// The resource's `secondFactorWithheld` as read: taken and ignored.
@@ -76018,6 +76336,11 @@ func (s *SiteUpdateWorkspaceInput) GetHolds() jx.Raw {
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
 func (s *SiteUpdateWorkspaceInput) GetSecondFactorRequiredAt() jx.Raw {
 	return s.SecondFactorRequiredAt
+}
+
+// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
+func (s *SiteUpdateWorkspaceInput) GetMarketingEmailArmedAt() jx.Raw {
+	return s.MarketingEmailArmedAt
 }
 
 // GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
@@ -76178,6 +76501,11 @@ func (s *SiteUpdateWorkspaceInput) SetHolds(val jx.Raw) {
 // SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
 func (s *SiteUpdateWorkspaceInput) SetSecondFactorRequiredAt(val jx.Raw) {
 	s.SecondFactorRequiredAt = val
+}
+
+// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
+func (s *SiteUpdateWorkspaceInput) SetMarketingEmailArmedAt(val jx.Raw) {
+	s.MarketingEmailArmedAt = val
 }
 
 // SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
@@ -76954,6 +77282,9 @@ type SiteWorkspaceResource struct {
 	// When an Owner or Admin switched on the Two-factor requirement (ADR 0020); null while every member
 	// may work without a Second factor.
 	SecondFactorRequiredAt NilTimestamp `json:"secondFactorRequiredAt"`
+	// When arming marketing email locked this Workspace's Two-factor requirement (ADR 0281). Null while
+	// the Workspace can switch the requirement off.
+	MarketingEmailArmedAt NilTimestamp `json:"marketingEmailArmedAt"`
 	// When the authenticated User's grace under the Two-factor requirement ends: 7 days after the later of
 	// the requirement's start and their Membership's creation. Absent without a requirement or once the
 	// User has a Second factor. After it, every request to this Workspace answers 403 with code
@@ -77104,6 +77435,11 @@ func (s *SiteWorkspaceResource) GetHolds() []SiteWorkspaceHold {
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
 func (s *SiteWorkspaceResource) GetSecondFactorRequiredAt() NilTimestamp {
 	return s.SecondFactorRequiredAt
+}
+
+// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
+func (s *SiteWorkspaceResource) GetMarketingEmailArmedAt() NilTimestamp {
+	return s.MarketingEmailArmedAt
 }
 
 // GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
@@ -77266,6 +77602,11 @@ func (s *SiteWorkspaceResource) SetSecondFactorRequiredAt(val NilTimestamp) {
 	s.SecondFactorRequiredAt = val
 }
 
+// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
+func (s *SiteWorkspaceResource) SetMarketingEmailArmedAt(val NilTimestamp) {
+	s.MarketingEmailArmedAt = val
+}
+
 // SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
 func (s *SiteWorkspaceResource) SetSecondFactorGraceEndsAt(val NilTimestamp) {
 	s.SecondFactorGraceEndsAt = val
@@ -77357,6 +77698,8 @@ type SiteWorkspaceTimezoneInput struct {
 	Holds jx.Raw `json:"holds"`
 	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
 	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `marketingEmailArmedAt` as read: taken and ignored.
+	MarketingEmailArmedAt jx.Raw `json:"marketingEmailArmedAt"`
 	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
 	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
 	// The resource's `secondFactorWithheld` as read: taken and ignored.
@@ -77493,6 +77836,11 @@ func (s *SiteWorkspaceTimezoneInput) GetHolds() jx.Raw {
 // GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
 func (s *SiteWorkspaceTimezoneInput) GetSecondFactorRequiredAt() jx.Raw {
 	return s.SecondFactorRequiredAt
+}
+
+// GetMarketingEmailArmedAt returns the value of MarketingEmailArmedAt.
+func (s *SiteWorkspaceTimezoneInput) GetMarketingEmailArmedAt() jx.Raw {
+	return s.MarketingEmailArmedAt
 }
 
 // GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
@@ -77653,6 +78001,11 @@ func (s *SiteWorkspaceTimezoneInput) SetHolds(val jx.Raw) {
 // SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
 func (s *SiteWorkspaceTimezoneInput) SetSecondFactorRequiredAt(val jx.Raw) {
 	s.SecondFactorRequiredAt = val
+}
+
+// SetMarketingEmailArmedAt sets the value of MarketingEmailArmedAt.
+func (s *SiteWorkspaceTimezoneInput) SetMarketingEmailArmedAt(val jx.Raw) {
+	s.MarketingEmailArmedAt = val
 }
 
 // SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.

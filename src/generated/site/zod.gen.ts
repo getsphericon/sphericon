@@ -129,6 +129,7 @@ export const zAttentionKind = z.enum([
   'webhookDisabled',
   'sendingDomainNotBulkReady',
   'integrationNoInboundAdapter',
+  'integrationSilentIngestHook',
   'postalAddressMissing',
   'consentStatementMissing',
   'notifyCapReached',
@@ -176,6 +177,7 @@ export const zAuditAction = z.enum([
   'user.recovery_code_use',
   'workspace.create',
   'workspace.update',
+  'workspace.marketing_email_armed',
   'workspace.delete',
   'workspace.restore',
   'workspace.suspend',
@@ -4819,6 +4821,7 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
   smsMaxLength: z.unknown().exactOptional(),
   holds: z.unknown().exactOptional(),
   secondFactorRequiredAt: z.unknown().exactOptional(),
+  marketingEmailArmedAt: z.unknown().exactOptional(),
   secondFactorGraceEndsAt: z.unknown().exactOptional(),
   secondFactorWithheld: z.unknown().exactOptional(),
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
@@ -5320,6 +5323,7 @@ export const zSiteSetConfirmedOptInInput = z.strictObject({
   smsMaxLength: z.unknown().exactOptional(),
   holds: z.unknown().exactOptional(),
   secondFactorRequiredAt: z.unknown().exactOptional(),
+  marketingEmailArmedAt: z.unknown().exactOptional(),
   secondFactorGraceEndsAt: z.unknown().exactOptional(),
   secondFactorWithheld: z.unknown().exactOptional(),
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
@@ -5366,6 +5370,7 @@ export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
   smsMaxLength: z.unknown().exactOptional(),
   holds: z.unknown().exactOptional(),
   secondFactorRequiredAt: z.unknown().exactOptional(),
+  marketingEmailArmedAt: z.unknown().exactOptional(),
   secondFactorGraceEndsAt: z.unknown().exactOptional(),
   secondFactorWithheld: z.unknown().exactOptional(),
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
@@ -5404,6 +5409,7 @@ export const zSiteSetLinkIdentityInput = z.strictObject({
   smsMaxLength: z.unknown().exactOptional(),
   holds: z.unknown().exactOptional(),
   secondFactorRequiredAt: z.unknown().exactOptional(),
+  marketingEmailArmedAt: z.unknown().exactOptional(),
   secondFactorGraceEndsAt: z.unknown().exactOptional(),
   secondFactorWithheld: z.unknown().exactOptional(),
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
@@ -5951,6 +5957,7 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   smsMaxLength: z.unknown().exactOptional(),
   holds: z.unknown().exactOptional(),
   secondFactorRequiredAt: z.unknown().exactOptional(),
+  marketingEmailArmedAt: z.unknown().exactOptional(),
   secondFactorGraceEndsAt: z.unknown().exactOptional(),
   secondFactorWithheld: z.unknown().exactOptional(),
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
@@ -6227,6 +6234,7 @@ export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
   inbound: z.unknown().exactOptional(),
   inboundAdapters: z.unknown().exactOptional(),
   hookUrl: z.unknown().exactOptional(),
+  lastDeliveryNoticeAt: z.unknown().exactOptional(),
   discardedAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
@@ -6433,6 +6441,7 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
   config: z.unknown().exactOptional(),
   inboundAdapters: z.unknown().exactOptional(),
   hookUrl: z.unknown().exactOptional(),
+  lastDeliveryNoticeAt: z.unknown().exactOptional(),
   discardedAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
@@ -7564,6 +7573,7 @@ export const zSiteWorkspaceTimezoneInput = z.strictObject({
   smsMaxLength: z.unknown().exactOptional(),
   holds: z.unknown().exactOptional(),
   secondFactorRequiredAt: z.unknown().exactOptional(),
+  marketingEmailArmedAt: z.unknown().exactOptional(),
   secondFactorGraceEndsAt: z.unknown().exactOptional(),
   secondFactorWithheld: z.unknown().exactOptional(),
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
@@ -8934,6 +8944,29 @@ export const zSiteSegmentContactList = z.object({
 });
 
 /**
+ * A Sending domain and guidance based on its recent email traffic.
+ */
+export const zSiteSendingDomainDetail = z.object({
+  id: zEntityId,
+  domain: z.string(),
+  dkimSelector: z.string(),
+  defaultReplyTo: zEmailAddress.nullable(),
+  verified: z.boolean(),
+  lastCheckedAt: zTimestamp.nullable(),
+  verifiedAt: zTimestamp.nullable(),
+  dkimRecord: zDnsRecord,
+  envelopes: z.array(zSendingDomainEnvelope),
+  dmarcRecord: zDnsRecord,
+  dmarcCheckedAt: zTimestamp.nullable(),
+  dmarcFoundAt: zTimestamp.nullable(),
+  verificationLostAt: zTimestamp.nullable(),
+  discardedAt: zTimestamp.nullable(),
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp,
+  recommendSeparateMarketingDomain: z.boolean()
+});
+
+/**
  * The Workspace's Setup checklist: its steps are read now, never ticked by hand, and the read
  * that first finds every step done stamps the Workspace, which keeps it complete for good
  */
@@ -9181,6 +9214,7 @@ export const zSiteWorkspaceResource = z.object({
   smsMaxLength: zSiteSmsLengthLimit,
   holds: z.array(zSiteWorkspaceHold),
   secondFactorRequiredAt: zTimestamp.nullable(),
+  marketingEmailArmedAt: zTimestamp.nullable(),
   secondFactorGraceEndsAt: zTimestamp.nullable(),
   secondFactorWithheld: z.boolean(),
   secondFactorRequirementGraceEndsAt: zTimestamp.nullable(),
@@ -9684,6 +9718,7 @@ export const zSiteIntegrationResource = z.object({
   inbound: zSiteInbound.nullable(),
   inboundAdapters: z.array(zInboundAdapterName),
   hookUrl: z.string(),
+  lastDeliveryNoticeAt: zTimestamp.nullable(),
   discardedAt: zTimestamp.nullable(),
   revision: zRevision,
   createdAt: zTimestamp,
@@ -14661,7 +14696,7 @@ export const zSiteSendingDomainsGetPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteSendingDomainsGetResponse = zSendingDomainResource;
+export const zSiteSendingDomainsGetResponse = zSiteSendingDomainDetail;
 
 export const zSiteSendingDomainsUpdateBody = zUpdateSiteSendingDomainInput;
 

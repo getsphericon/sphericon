@@ -22,6 +22,7 @@ class AttentionKind extends Enum {
     public const WEBHOOK_DISABLED = "webhookDisabled";
     public const SENDING_DOMAIN_NOT_BULK_READY = "sendingDomainNotBulkReady";
     public const INTEGRATION_NO_INBOUND_ADAPTER = "integrationNoInboundAdapter";
+    public const INTEGRATION_SILENT_INGEST_HOOK = "integrationSilentIngestHook";
     public const POSTAL_ADDRESS_MISSING = "postalAddressMissing";
     public const CONSENT_STATEMENT_MISSING = "consentStatementMissing";
     public const NOTIFY_CAP_REACHED = "notifyCapReached";

@@ -753,6 +753,21 @@ async function openInbound(screen: Screen) {
   await screen.getByRole('menuitem', { name: 'Inbound' }).click()
 }
 
+test.each([
+  { receivedAt: null, text: 'No delivery notice has arrived yet' },
+  { receivedAt: '2026-01-03T12:34:00Z', text: /Last delivery notice received.*2026/ },
+])(
+  'shows the delivery notice receipt in Inbound settings when $receivedAt',
+  async ({ receivedAt, text }) => {
+    worker.use(...list([{ ...withGeneric, lastDeliveryNoticeAt: receivedAt }]))
+    const screen = await render()
+
+    await openInbound(screen)
+    await expect.element(screen.getByText(text)).toBeInTheDocument()
+    await expectAccessible()
+  },
+)
+
 // The inbound settings of the only provider listed, opened on a server that refuses every save with
 // the problem given.
 async function openInboundRefusing(refusal: Record<string, unknown>) {
@@ -1245,6 +1260,7 @@ const telegramBot: SiteIntegrationResource = {
   },
   config: telegramConfig,
   inbound: { adapter: 'telegram' },
+  lastDeliveryNoticeAt: null,
   inboundAdapters: [],
 }
 
@@ -1375,6 +1391,7 @@ const twilioAccount: SiteIntegrationResource = {
   isDefault: true,
   config: twilioConfig,
   inbound: { adapter: 'twilio', authToken: '', secretsSet: ['authToken'], secretsRetiring: [] },
+  lastDeliveryNoticeAt: null,
   inboundAdapters: [],
   hookUrl: 'https://app.test/hooks/omik_sms',
 }

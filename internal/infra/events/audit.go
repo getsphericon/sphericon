@@ -129,19 +129,20 @@ const (
 	// ActionUserSignOutEverywhere: "Sign out everywhere", every session of the User ends (ADR 0020).
 	ActionUserSignOutEverywhere = "user.sign_out_everywhere"
 	// ActionUserSecondFactorEnroll starts the Second factor group (ADR 0020).
-	ActionUserSecondFactorEnroll      = "user.second_factor_enroll"
-	ActionUserSecondFactorDisable     = "user.second_factor_disable"
-	ActionUserSecondFactorReset       = "user.second_factor_reset"
-	ActionUserRecoveryCodesRegenerate = "user.recovery_codes_regenerate"
-	ActionUserRecoveryCodeUse         = "user.recovery_code_use"
-	ActionWorkspaceCreate             = "workspace.create"
-	ActionWorkspaceUpdate             = "workspace.update"
-	ActionWorkspaceDelete             = "workspace.delete"
-	ActionWorkspaceRestore            = "workspace.restore"
-	ActionWorkspaceSuspend            = "workspace.suspend"
-	ActionWorkspaceUnsuspend          = "workspace.unsuspend"
-	ActionWorkspaceAbuseExempt        = "workspace.abuse_exempt"
-	ActionWorkspaceAbuseUnexempt      = "workspace.abuse_unexempt"
+	ActionUserSecondFactorEnroll       = "user.second_factor_enroll"
+	ActionUserSecondFactorDisable      = "user.second_factor_disable"
+	ActionUserSecondFactorReset        = "user.second_factor_reset"
+	ActionUserRecoveryCodesRegenerate  = "user.recovery_codes_regenerate"
+	ActionUserRecoveryCodeUse          = "user.recovery_code_use"
+	ActionWorkspaceCreate              = "workspace.create"
+	ActionWorkspaceUpdate              = "workspace.update"
+	ActionWorkspaceMarketingEmailArmed = "workspace.marketing_email_armed"
+	ActionWorkspaceDelete              = "workspace.delete"
+	ActionWorkspaceRestore             = "workspace.restore"
+	ActionWorkspaceSuspend             = "workspace.suspend"
+	ActionWorkspaceUnsuspend           = "workspace.unsuspend"
+	ActionWorkspaceAbuseExempt         = "workspace.abuse_exempt"
+	ActionWorkspaceAbuseUnexempt       = "workspace.abuse_unexempt"
 	// ActionWorkspaceSendCapChange: a Staff member set, changed or cleared the Send cap (ADR 0067).
 	ActionWorkspaceSendCapChange = "workspace.send_cap_change"
 	// ActionWorkspaceSendingRulesChange: an Owner or Admin replaced the Frequency caps and the
@@ -184,6 +185,7 @@ var ExplicitAuditActions = []string{
 	ActionUserRecoveryCodeUse,
 	ActionWorkspaceCreate,
 	ActionWorkspaceUpdate,
+	ActionWorkspaceMarketingEmailArmed,
 	ActionWorkspaceDelete,
 	ActionWorkspaceRestore,
 	ActionWorkspaceSuspend,

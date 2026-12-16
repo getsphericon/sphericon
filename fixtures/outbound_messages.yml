@@ -9788,3 +9788,219 @@
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
 # {{end}}
+
+# Declared's delivery-reporting Integration has one email at each send-window boundary and 18
+# in the middle. The bounce-only and disabled Integrations and an SMS Integration each have
+# 20 sends in the middle of the window.
+# {{range $i := seq 1070100 1070117}}
+- id: '{{$i}}'
+  kind: transactional
+  idempotency_key: 'transactional:fixture-{{$i}}'
+  channel: email
+  destination: 'declared-{{$i}}@example.com'
+  delivery_state: sent
+  integration_id: 1070007
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 1070010
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+# {{end}}
+- id: 1070118
+  kind: transactional
+  idempotency_key: 'transactional:fixture-1070118'
+  channel: email
+  destination: declared-oldest@example.com
+  delivery_state: sent
+  integration_id: 1070007
+  sent_at: '{{daysAgo 7}}'
+  claimed_at: '{{daysAgo 7}}'
+  workspace_id: 1070010
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 7}}'
+- id: 1070119
+  kind: transactional
+  idempotency_key: 'transactional:fixture-1070119'
+  channel: email
+  destination: declared-newest@example.com
+  delivery_state: sent
+  integration_id: 1070007
+  sent_at: '{{daysAgo 1}}'
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 1070010
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# {{range $i := seq 1070120 1070139}}
+- id: '{{$i}}'
+  kind: transactional
+  idempotency_key: 'transactional:fixture-{{$i}}'
+  channel: email
+  destination: 'declared-{{$i}}@example.com'
+  delivery_state: sent
+  integration_id: 1070005
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  workspace_id: 1070010
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# {{end}}
+# {{range $i := seq 1070140 1070159}}
+- id: '{{$i}}'
+  kind: transactional
+  idempotency_key: 'transactional:fixture-{{$i}}'
+  channel: email
+  destination: 'declared-disabled-{{$i}}@example.com'
+  delivery_state: sent
+  integration_id: 1070011
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  workspace_id: 1070010
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# {{end}}
+# {{range $i := seq 1070160 1070179}}
+- id: '{{$i}}'
+  kind: transactional
+  idempotency_key: 'transactional:fixture-{{$i}}'
+  channel: sms
+  destination: '+15017250604'
+  delivery_state: sent
+  integration_id: 1070012
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  workspace_id: 1070010
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# {{end}}
+# A captured email and an unanswered handover in the middle of the window do not qualify.
+- id: 1070180
+  kind: transactional
+  idempotency_key: 'transactional:fixture-1070180'
+  channel: email
+  destination: 'declared-1070180@example.com'
+  delivery_state: sent
+  captured: true
+  integration_id: 1070007
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 1070010
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 1070181
+  kind: transactional
+  idempotency_key: 'transactional:fixture-1070181'
+  channel: email
+  destination: 'declared-1070181@example.com'
+  delivery_state: unconfirmed
+  integration_id: 1070007
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 1070010
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+# Opt-in volume for the Sending domain recommendation test. At the fixture clock this is
+# 50,001 real sends; one and two hours earlier the two newest sends are outside the window.
+# {{if dataset . "sending-domain-volume"}}
+# {{range $i := seq 1500001 1549998}}
+- id: '{{$i}}'
+  kind: broadcast
+  idempotency_key: 'fixture:sending-domain:{{$i}}'
+  channel: email
+  destination: 'mailstream-{{$i}}@example.com'
+  delivery_state: sent
+  sending_domain: mail.acme.com
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+# {{end}}
+- id: 1550001
+  kind: transactional
+  idempotency_key: 'fixture:sending-domain:1550001'
+  channel: email
+  destination: alice@example.com
+  delivery_state: sent
+  sending_domain: mail.acme.com
+  integration_id: 20
+  contact_id: 1
+  provider_message_id: mailstream-transactional
+  sent_at: '{{daysAgo 30}}'
+  claimed_at: '{{daysAgo 30}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 1550002
+  kind: automation
+  idempotency_key: 'fixture:sending-domain:1550002'
+  channel: email
+  destination: alice@example.com
+  delivery_state: sent
+  sending_domain: mail.acme.com
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 1
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1550003
+  kind: broadcast
+  idempotency_key: 'fixture:sending-domain:1550003'
+  channel: email
+  destination: alice@example.com
+  delivery_state: sent
+  sending_domain: mail.acme.com
+  sent_at: '{{now}}'
+  claimed_at: '{{now}}'
+  workspace_id: 1
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 1550004
+  kind: broadcast
+  idempotency_key: 'fixture:sending-domain:1550004'
+  channel: email
+  destination: alice@example.com
+  delivery_state: sent
+  sending_domain: news.acme.com
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 1550005
+  kind: transactional
+  idempotency_key: 'fixture:sending-domain:1550005'
+  channel: email
+  destination: alice@example.com
+  delivery_state: sent
+  sending_domain: mail.acme.com
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 2
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 1550006
+  kind: broadcast
+  idempotency_key: 'fixture:sending-domain:1550006'
+  channel: email
+  destination: alice@example.com
+  delivery_state: sent
+  sending_domain: mail.acme.com
+  captured: true
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 1550007
+  kind: transactional
+  idempotency_key: 'fixture:sending-domain:1550007'
+  channel: email
+  destination: alice@example.com
+  delivery_state: unconfirmed
+  sending_domain: mail.acme.com
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+# {{end}}

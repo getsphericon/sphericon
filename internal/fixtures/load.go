@@ -22,7 +22,7 @@ func Load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 	if err != nil {
 		return err
 	}
-	return load(ctx, sqlDB, cipher, dir, now)
+	return load(ctx, sqlDB, cipher, dir, now, nil)
 }
 
 // LoadKeepingSequences is Load that leaves every sequence where it stands, for a load inside a
@@ -33,15 +33,15 @@ func LoadKeepingSequences(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Ci
 	if err != nil {
 		return err
 	}
-	return loadRows(sqlDB, cipher, dir, now, testfixtures.SkipResetSequences())
+	return loadRows(sqlDB, cipher, dir, now, nil, testfixtures.SkipResetSequences())
 }
 
 // LoadAt is Load with the rows dated from now: a caller that loads more than one database names
 // one instant for all of them, so a row's calendar day is the same in each, and a test can read
 // the day a fixture fell on from that instant, not from a clock that may have passed midnight
-// since the load.
-func LoadAt(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time) error {
-	return load(ctx, sqlDB, cipher, dir, now)
+// since the load. Named datasets opt in to fixture blocks that are expensive to load.
+func LoadAt(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, datasets ...string) error {
+	return load(ctx, sqlDB, cipher, dir, now, datasets)
 }
 
 // DatabaseNow is the database's clock, which dates the fixtures, not Go's: the first test of a
@@ -63,12 +63,12 @@ func Seed(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 	if err != nil {
 		return err
 	}
-	return load(ctx, sqlDB, cipher, dir, now, testfixtures.DangerousSkipTestDatabaseCheck())
+	return load(ctx, sqlDB, cipher, dir, now, nil, testfixtures.DangerousSkipTestDatabaseCheck())
 }
 
 // load is LoadAt with the extra options of the fixture library opts.
-func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, opts ...func(*testfixtures.Loader) error) error {
-	if err := loadRows(sqlDB, cipher, dir, now, append(opts, testfixtures.ResetSequencesTo(100000))...); err != nil {
+func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, datasets []string, opts ...func(*testfixtures.Loader) error) error {
+	if err := loadRows(sqlDB, cipher, dir, now, datasets, append(opts, testfixtures.ResetSequencesTo(100000))...); err != nil {
 		return err
 	}
 	// raw sql: sequences are database state, which ent has no API for
@@ -77,7 +77,7 @@ func load(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 }
 
 // loadRows replaces the rows of the tables dir names; opts say what becomes of the sequences.
-func loadRows(sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, opts ...func(*testfixtures.Loader) error) error {
+func loadRows(sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, datasets []string, opts ...func(*testfixtures.Loader) error) error {
 	loader, err := testfixtures.New(append([]func(*testfixtures.Loader) error{
 		testfixtures.Database(sqlDB),
 		testfixtures.Dialect("postgres"),
@@ -88,6 +88,7 @@ func loadRows(sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, 
 		// renders the files when its option is applied.
 		testfixtures.Template(),
 		testfixtures.TemplateFuncs(TemplateFuncs(cipher, now)),
+		testfixtures.TemplateData(datasets),
 		testfixtures.Directory(dir),
 	}, opts...)...)
 	if err != nil {

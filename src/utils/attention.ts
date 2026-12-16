@@ -57,6 +57,7 @@ export const ACTION_LABELS = {
   channel: (t: TFunction) => t(($) => $.attention.actions.channel),
   credentials: (t: TFunction) => t(($) => $.attention.actions.credentials),
   inbound: (t: TFunction) => t(($) => $.attention.actions.inbound),
+  checkInbound: (t: TFunction) => t(($) => $.attention.actions.checkInbound),
   broadcast: (t: TFunction) => t(($) => $.attention.actions.broadcast),
   automation: (t: TFunction) => t(($) => $.attention.actions.automation),
   postalAddress: (t: TFunction) => t(($) => $.attention.actions.postalAddress),
@@ -207,6 +208,11 @@ export const KINDS = {
     grouped: true,
     action: 'inbound',
     say: byObjects('integrationNoInboundAdapter'),
+  },
+  integrationSilentIngestHook: {
+    grouped: true,
+    action: 'checkInbound',
+    say: byObjects('integrationSilentIngestHook'),
   },
   enrollmentsFailed: {
     grouped: false,

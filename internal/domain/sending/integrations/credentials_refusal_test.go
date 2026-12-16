@@ -35,6 +35,31 @@ func TestARefusalOfReplacedCredentialsDoesNotHoldTheIntegration(t *testing.T) {
 	assert.Nil(t, after.Edges.ProviderState.ProviderRefusedAt, "the refusal of the replaced credentials holds nothing")
 }
 
+func TestDeliveryReceiptDoesNotFenceARefusalOfCurrentCredentials(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	id := int64(fixtures.IntegrationAcmeGenericAID)
+	query := s.Integration().Query().Where(integration.ID(id))
+	sentWith, err := query.Clone().WithProviderState().Only(ctx)
+	require.NoError(t, err)
+
+	m := testhelper.Module[*integrations.Module](env)
+	newer := env.FixturesNow().Truncate(time.Second)
+	// test writes: record receipts out of order before the send's refusal arrives.
+	require.NoError(t, m.RecordDeliveryNotice(ctx, s, id, newer))
+	// test writes: a late receipt must leave the newer receipt in place.
+	require.NoError(t, m.RecordDeliveryNotice(ctx, s, id, newer.Add(-time.Minute)))
+	require.NoError(t, integrations.NewStanding(time.Now).RecordRefused(ctx, s, sentWith))
+
+	after, err := query.WithProviderState().Only(ctx)
+	require.NoError(t, err)
+	state := after.Edges.ProviderState
+	require.NotNil(t, state.LastDeliveryNoticeAt)
+	assert.True(t, newer.Equal(*state.LastDeliveryNoticeAt))
+	assert.NotNil(t, state.ProviderRefusedAt)
+}
+
 // A refusal of the credentials the Integration still has holds it, and saving new ones lifts it.
 func TestASaveOfNewCredentialsLiftsTheRefusal(t *testing.T) {
 	env := testhelper.Setup(t)

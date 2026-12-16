@@ -23,6 +23,7 @@ const (
 	AttentionWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
+	AttentionIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
 	AttentionPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionConsentStatementMissing             AttentionKind = "consentStatementMissing"
 	AttentionNotifyCapReached                    AttentionKind = "notifyCapReached"

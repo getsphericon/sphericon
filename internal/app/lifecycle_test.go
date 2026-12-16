@@ -14,8 +14,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -50,6 +52,25 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 	require.NoError(t, closeErr, "a graceful close is not a server error")
 	served := answers(t, base+"/healthz")
 	assert.False(t, served, "the listener is closed")
+}
+
+func TestStartAppliesTheMarketingEmailArmingUpgrade(t *testing.T) {
+	saas(t)
+	licenseWith(t, licensekey.FeatureStaff)
+	a, _ := lifecycleApp(t)
+	// test writes: startup applies the arming policy using the retained Unschedule Audit entry
+	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
+	t.Cleanup(func() { cleanup.Report("close the app", a.Close(closeCtx(t))) })
+
+	sqlDB, err := sql.Open("pgx", a.Config.DatabaseURL)
+	require.NoError(t, err)
+	t.Cleanup(func() { cleanup.Close(sqlDB, "the startup database") })
+	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, sqlDB)))
+	ws, err := client.Workspace.Get(t.Context(), fixtures.UnscheduledArmingID)
+	require.NoError(t, err)
+	require.NotNil(t, ws.MarketingEmailArmedAt)
+	require.NotNil(t, ws.SecondFactorRequiredAt)
+	assert.True(t, ws.MarketingEmailArmedAt.Equal(*ws.SecondFactorRequiredAt))
 }
 
 func TestStartServesEveryAPISurfaceOnACallerProvidedListener(t *testing.T) {

@@ -75,6 +75,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         IntegrationNoInboundAdapter,
         #pragma warning restore CS1591
+        [EnumMember(Value = "integrationSilentIngestHook")]
+        #pragma warning disable CS1591
+        IntegrationSilentIngestHook,
+        #pragma warning restore CS1591
         [EnumMember(Value = "postalAddressMissing")]
         #pragma warning disable CS1591
         PostalAddressMissing,

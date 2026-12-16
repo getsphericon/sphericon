@@ -72,3 +72,12 @@ func (m *Module) RequireConsentStatement(ctx context.Context, s *ent.Scoped, ch 
 	}
 	return nil
 }
+
+// RecordMarketingArmedIn applies the SaaS policy (ADR 0281) after the caller successfully arms
+// marketing on ch. The consent check runs separately, including when opt-in waives the statement.
+func (m *Module) RecordMarketingArmedIn(ctx context.Context, l *ent.WorkspaceLocked, ch channels.Channel) error {
+	if ch != channels.Email || !m.lockTwoFactorOnMarketingArming {
+		return nil
+	}
+	return m.workspaces.ArmMarketingEmailIn(ctx, l)
+}

@@ -792,6 +792,7 @@ type Converter interface {
 	// goverter:autoMap Row
 	// goverter:map Config | integrationConfig
 	// goverter:map Inbound | inboundResource
+	// goverter:map LastDeliveryNoticeAt | nilTimestamp
 	IntegrationToResource(source integrations.View) (siteapi.SiteIntegrationResource, error)
 	IntegrationsToResources(source []integrations.View) ([]siteapi.SiteIntegrationResource, error)
 	// The redacted provider configs: the handler only wraps the one that is set in the
@@ -1123,6 +1124,14 @@ type Converter interface {
 	// goverter:map Domain Verified | sendingDomainVerified
 	// goverter:map Domain.DefaultReplyTo DefaultReplyTo | nilAddress
 	SendingDomainToResource(source sendingdomains.View) siteapi.SendingDomainResource
+	// goverter:autoMap View
+	// goverter:autoMap View.Domain
+	// goverter:map View.Domain.Domain Domain
+	// goverter:map View.Records.DKIM DkimRecord
+	// goverter:map View.Records.DMARC DmarcRecord
+	// goverter:map View.Domain Verified | sendingDomainVerified
+	// goverter:map View.Domain.DefaultReplyTo DefaultReplyTo | nilAddress
+	SendingDomainToDetail(source sendingdomains.Detail) siteapi.SiteSendingDomainDetail
 	// goverter:useEmptyOnNil:slice
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []siteapi.SendingDomainEnvelope
 	// goverter:useEmptyOnNil:slice

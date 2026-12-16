@@ -499,6 +499,20 @@ func (_c *WorkspaceCreate) SetNillableSecondFactorRequiredAt(v *time.Time) *Work
 	return _c
 }
 
+// SetMarketingEmailArmedAt sets the "marketing_email_armed_at" field.
+func (_c *WorkspaceCreate) SetMarketingEmailArmedAt(v time.Time) *WorkspaceCreate {
+	_c.mutation.SetMarketingEmailArmedAt(v)
+	return _c
+}
+
+// SetNillableMarketingEmailArmedAt sets the "marketing_email_armed_at" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableMarketingEmailArmedAt(v *time.Time) *WorkspaceCreate {
+	if v != nil {
+		_c.SetMarketingEmailArmedAt(*v)
+	}
+	return _c
+}
+
 // SetErasedAt sets the "erased_at" field.
 func (_c *WorkspaceCreate) SetErasedAt(v time.Time) *WorkspaceCreate {
 	_c.mutation.SetErasedAt(v)
@@ -2234,6 +2248,10 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SecondFactorRequiredAt(); ok {
 		_spec.SetField(workspace.FieldSecondFactorRequiredAt, field.TypeTime, value)
 		_node.SecondFactorRequiredAt = &value
+	}
+	if value, ok := _c.mutation.MarketingEmailArmedAt(); ok {
+		_spec.SetField(workspace.FieldMarketingEmailArmedAt, field.TypeTime, value)
+		_node.MarketingEmailArmedAt = &value
 	}
 	if value, ok := _c.mutation.ErasedAt(); ok {
 		_spec.SetField(workspace.FieldErasedAt, field.TypeTime, value)

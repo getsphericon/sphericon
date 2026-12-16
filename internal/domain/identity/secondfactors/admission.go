@@ -26,6 +26,17 @@ var ErrSecondFactorRequired = validation.Denied("secondfactor: the second factor
 // anyway (a strong session, an operation that lets a withheld User through) is the admission's to
 // say, not the requirement's.
 func (m *Module) CheckRequirement(ctx context.Context, ms *ent.Membership, at time.Time) error {
+	return m.checkRequirement(ctx, ms, at, false)
+}
+
+// CheckTokenRequirement applies the same grace and enrollment rule to a Membership's Personal
+// token or Agent connection. For a Workspace that armed marketing email, a bearer request may use a
+// registered Passkey as evidence of enrollment.
+func (m *Module) CheckTokenRequirement(ctx context.Context, ms *ent.Membership, at time.Time) error {
+	return m.checkRequirement(ctx, ms, at, ms.Edges.Workspace.MarketingEmailArmedAt != nil)
+}
+
+func (m *Module) checkRequirement(ctx context.Context, ms *ent.Membership, at time.Time, acceptPasskey bool) error {
 	end, ok := graceEnds(ms.Edges.Workspace.SecondFactorRequiredAt, ms.CreatedAt)
 	if !ok || at.Before(end) {
 		return nil
@@ -36,6 +47,12 @@ func (m *Module) CheckRequirement(ctx context.Context, ms *ent.Membership, at ti
 	}
 	if has {
 		return nil
+	}
+	if acceptPasskey {
+		has, err := m.passkeys.Held(ctx, ms.UserID)
+		if err != nil || has {
+			return err
+		}
 	}
 	return ErrSecondFactorRequired
 }

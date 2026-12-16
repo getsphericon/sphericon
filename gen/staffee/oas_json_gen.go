@@ -269,6 +269,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionWorkspaceCreate
 	case AuditActionWorkspaceUpdate:
 		*s = AuditActionWorkspaceUpdate
+	case AuditActionWorkspaceMarketingEmailArmed:
+		*s = AuditActionWorkspaceMarketingEmailArmed
 	case AuditActionWorkspaceDelete:
 		*s = AuditActionWorkspaceDelete
 	case AuditActionWorkspaceRestore:

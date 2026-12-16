@@ -228,6 +228,37 @@ test('refused integrations in one row each link to their own credentials', async
     .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
 })
 
+test('a silent hook describes both causes and links to the inbound settings', async () => {
+  worker.use(
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          attentionItem(
+            { kind: 'integrationSilentIngestHook', severity: 'degraded' },
+            testId(1),
+            'Custom SES',
+          ),
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  await expect
+    .element(screen.getByText('Custom SES has received no recent delivery notices'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByText(/Callbacks may be missing, or delivery events may be disabled/))
+    .toBeVisible()
+  const link = screen.getByRole('link', { name: 'Check its inbound settings' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({
+    path: '/workspaces/101/settings/email',
+    search: { inbound: testId(1) },
+  })
+  await expectAccessible()
+})
+
 const noAdapter = (id: string, name: string) =>
   attentionItem({ kind: 'integrationNoInboundAdapter', severity: 'degraded' }, id, name)
 
@@ -242,6 +273,7 @@ test('an integration without an inbound adapter links to its inbound settings', 
     path: '/workspaces/101/settings/email',
     search: { inbound: testId(1) },
   })
+  await expectAccessible()
 })
 
 test('integrations without an inbound adapter in one row each link to their own inbound settings', async () => {

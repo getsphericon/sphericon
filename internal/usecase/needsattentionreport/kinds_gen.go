@@ -24,6 +24,7 @@ const (
 	KindWebhookDisabled                     Kind = "webhookDisabled"
 	KindSendingDomainNotBulkReady           Kind = "sendingDomainNotBulkReady"
 	KindIntegrationNoInboundAdapter         Kind = "integrationNoInboundAdapter"
+	KindIntegrationSilentIngestHook         Kind = "integrationSilentIngestHook"
 	KindPostalAddressMissing                Kind = "postalAddressMissing"
 	KindConsentStatementMissing             Kind = "consentStatementMissing"
 	KindNotifyCapReached                    Kind = "notifyCapReached"

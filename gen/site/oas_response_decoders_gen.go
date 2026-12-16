@@ -41259,7 +41259,7 @@ func decodeSiteSendingDomainsDeleteResponse(resp *http.Response) (res *SiteSendi
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteSendingDomainsGetResponse(resp *http.Response) (res *SendingDomainResource, _ error) {
+func decodeSiteSendingDomainsGetResponse(resp *http.Response) (res *SiteSendingDomainDetail, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -41275,7 +41275,7 @@ func decodeSiteSendingDomainsGetResponse(resp *http.Response) (res *SendingDomai
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SendingDomainResource
+			var response SiteSendingDomainDetail
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

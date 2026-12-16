@@ -77,6 +77,8 @@ const (
 	FieldLinkIdentityHosts = "link_identity_hosts"
 	// FieldSecondFactorRequiredAt holds the string denoting the second_factor_required_at field in the database.
 	FieldSecondFactorRequiredAt = "second_factor_required_at"
+	// FieldMarketingEmailArmedAt holds the string denoting the marketing_email_armed_at field in the database.
+	FieldMarketingEmailArmedAt = "marketing_email_armed_at"
 	// FieldErasedAt holds the string denoting the erased_at field in the database.
 	FieldErasedAt = "erased_at"
 	// FieldSuspendedAt holds the string denoting the suspended_at field in the database.
@@ -894,6 +896,7 @@ var Columns = []string{
 	FieldLinkIdentityEnabled,
 	FieldLinkIdentityHosts,
 	FieldSecondFactorRequiredAt,
+	FieldMarketingEmailArmedAt,
 	FieldErasedAt,
 	FieldSuspendedAt,
 	FieldSuspendedByKind,
@@ -1175,6 +1178,11 @@ func ByLinkIdentityEnabled(opts ...sql.OrderTermOption) OrderOption {
 // BySecondFactorRequiredAt orders the results by the second_factor_required_at field.
 func BySecondFactorRequiredAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSecondFactorRequiredAt, opts...).ToFunc()
+}
+
+// ByMarketingEmailArmedAt orders the results by the marketing_email_armed_at field.
+func ByMarketingEmailArmedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMarketingEmailArmedAt, opts...).ToFunc()
 }
 
 // ByErasedAt orders the results by the erased_at field.

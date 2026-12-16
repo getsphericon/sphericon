@@ -371,6 +371,9 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, contacterasure.RunSegmentErasureArgs{})
 
+	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry
+	scheduleConfirmingEmail(t, env, time.Now())
+
 	var seen []string
 	for _, ev := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
 		seen = append(seen, ev.Action)
@@ -382,7 +385,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	assert.Equal(t, want, seen)
 
 	callSites := recordAuditCallSites(t)
-	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/controlgroup.go", "internal/domain/identity/workspaces/sendingrules.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/unsubscriberecording/intake.go", "internal/usecase/workspaceview/confirmedoptin.go"},
+	assert.Equal(t, []string{"ee/domain/insights/auditentries/export.go", "internal/domain/contacts/contactimports/run.go", "internal/domain/contacts/contacts/contacts.go", "internal/domain/contacts/contactsexport/contactsexport.go", "internal/domain/identity/invitations/invitations.go", "internal/domain/identity/memberships/creation.go", "internal/domain/identity/memberships/membershipsunchecked/membershipsunchecked.go", "internal/domain/identity/memberships/role_change.go", "internal/domain/identity/suspension/suspension.go", "internal/domain/identity/users/acceptance.go", "internal/domain/identity/users/users.go", "internal/domain/identity/workspaces/controlgroup.go", "internal/domain/identity/workspaces/marketing_arming.go", "internal/domain/identity/workspaces/sendingrules.go", "internal/domain/identity/workspaces/workspacesunchecked/workspacesunchecked.go", "internal/domain/insights/dataexport/dataexport.go", "internal/domain/orchestration/webhookendpoints/webhookendpoints.go", "internal/usecase/contacterasure/segment.go", "internal/usecase/unsubscriberecording/intake.go", "internal/usecase/workspaceview/confirmedoptin.go"},
 		callSites, "a new explicit RecordAudit call site: list its actions and drive them above")
 }
 

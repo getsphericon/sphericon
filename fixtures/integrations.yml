@@ -3533,6 +3533,35 @@
   workspace_id: 1070010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 1070011 # fixture: IntegrationDeclaredDisabled
+  revision: 1
+  ingest_key: omik_test_integrationdeclareddisabled
+  name: DeclaredDisabled
+  channel: email
+  provider: smtp
+  config_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":587,\"from\":\"hello@news.declared.test\"}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3Qtc2VjcmV0LUEwMTIzNDU2Nzg5\"},\"reports\":[\"delivery\"]}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 1070010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1070012 # fixture: IntegrationDeclaredSMS
+  revision: 1
+  ingest_key: omik_test_integrationdeclaredsms
+  name: Declared Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000000001\",\"secret\":\"fixturedeclaredtwilioauthtoken00\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturedeclaredtwilioauthtoken00\"}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1070010
+  created_at: '{{daysAgo 15}}'
+  updated_at: '{{daysAgo 15}}'
+
 # SqWithdraw: the Test inbox its Broadcasts go through.
 - id: 1090000
   revision: 1

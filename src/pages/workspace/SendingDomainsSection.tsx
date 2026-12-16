@@ -1,16 +1,13 @@
 import { Button, Menu, Modal, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconPencil, IconRefresh, IconTrash } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { uniq } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
-import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -38,15 +35,13 @@ import { sendingDomainsListQuery } from '../../utils/listQueries.ts'
 import { ReadOnlyValue, SendingDomainRecordsModal } from './SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
-// SendingDomainsTable lists the domains with the records of the one opened; the section's boundary
-// shows the load and its failure. A deleted domain is not listed.
+// SendingDomainsTable lists the kept domains and opens the selected domain's detail.
 function SendingDomainsTable({
   workspaceId,
   canEdit,
   selected,
   onShowRecords,
   onCloseRecords,
-  onVerified,
   verifying,
   onVerify,
   onEditReplyTo,
@@ -57,7 +52,6 @@ function SendingDomainsTable({
   selected: SendingDomainResource | null
   onShowRecords: (record: SendingDomainResource) => void
   onCloseRecords: () => void
-  onVerified: (domain: SendingDomainResource) => void
   verifying: boolean
   onVerify: (id: string) => void
   onEditReplyTo: (record: SendingDomainResource) => void
@@ -67,11 +61,6 @@ function SendingDomainsTable({
   const search = listRoute.useSearch()
   const pageNavigate = listRoute.useNavigate()
   const list = sendingDomainsListQuery(workspaceId, search)
-  // The opened domain's records are read from the list as it is now (a check changes them).
-  const domains = useSuspenseQuery(list).data
-  const records = domains.items
-  const recordsDomain =
-    records.find((record) => record.id === selected?.id) ?? selected ?? undefined
 
   return (
     <>
@@ -143,10 +132,9 @@ function SendingDomainsTable({
 
       <SendingDomainRecordsModal
         workspaceId={workspaceId}
-        record={recordsDomain}
+        record={selected}
         onClose={onCloseRecords}
         canVerify={canEdit}
-        onVerified={onVerified}
       />
     </>
   )
@@ -218,25 +206,17 @@ export function SendingDomainsSection({
 
   return (
     <>
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.sendingDomains.loadError)}
-      >
-        <SendingDomainsTable
-          workspaceId={workspaceId}
-          canEdit={canEdit}
-          selected={selected}
-          onShowRecords={setSelected}
-          onCloseRecords={() => setSelected(null)}
-          onVerified={(updated) =>
-            setSelected((current) => (current?.id === updated.id ? updated : current))
-          }
-          verifying={verifyMutation.isPending}
-          onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
-          onEditReplyTo={setReplyToOf}
-          onDelete={deleteDomain}
-        />
-      </QueryBoundary>
+      <SendingDomainsTable
+        workspaceId={workspaceId}
+        canEdit={canEdit}
+        selected={selected}
+        onShowRecords={setSelected}
+        onCloseRecords={() => setSelected(null)}
+        verifying={verifyMutation.isPending}
+        onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, id } })}
+        onEditReplyTo={setReplyToOf}
+        onDelete={deleteDomain}
+      />
 
       <Modal
         opened={editingReplyTo !== null}

@@ -24,6 +24,7 @@ module Sphericon
         UserRecovery_code_use: "user.recovery_code_use",
         WorkspaceCreate: "workspace.create",
         WorkspaceUpdate: "workspace.update",
+        WorkspaceMarketing_email_armed: "workspace.marketing_email_armed",
         WorkspaceDelete: "workspace.delete",
         WorkspaceRestore: "workspace.restore",
         WorkspaceSuspend: "workspace.suspend",

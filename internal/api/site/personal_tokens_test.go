@@ -316,3 +316,32 @@ func TestTheTwoFactorRequirementWithholdsAPersonalToken(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, res, http.StatusForbidden)
 	assert.Equal(t, externalapi.ProblemCodeSecondFactorRequired, refused.Code)
 }
+
+func TestEnrollingAPasskeyRestoresAccessThroughUserOwnedTokens(t *testing.T) {
+	graceEnds := time.Date(2026, 3, 8, 0, 0, 0, 0, time.UTC)
+	env := requirementEnv(t, graceEnds.Add(time.Hour))
+	personal := credentials.APIToken.Value(fixtures.ArmedBearerPersonalTokenPrefix, fixtures.ArmedBearerPersonalTokenSecret)
+	connection := credentials.APIToken.Value(fixtures.ArmedBearerAgentConnectionPrefix, fixtures.ArmedBearerAgentConnectionSecret)
+	for _, token := range []string{personal, connection} {
+		err := env.ListContactsWith(t, token)
+		refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+		assert.Equal(t, externalapi.ProblemCodeSecondFactorRequired, refused.Code)
+	}
+
+	scoped := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ArmedBearerID, apitokens.ScopeBroadcastsRead))
+	_, err := scoped.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{})
+	require.NoError(t, err)
+
+	owner := env.SiteToken(t, fixtures.ArmedBearerOwnerEmail, nil)
+	authenticator := env.NewAuthenticator(t)
+	creation, registration := begin(t, env, owner)
+	// test writes: enrolling a Passkey is the operation that restores both credentials
+	added := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, rita, registration,
+		finishBody(t, fixtures.ArmedBearerOwnerPassword, "Owner’s laptop", authenticator.Attest(creation)))
+	require.Equal(t, http.StatusOK, added.Code, added.Body.String())
+
+	for _, token := range []string{personal, connection} {
+		err := env.ListContactsWith(t, token)
+		require.NoError(t, err)
+	}
+}

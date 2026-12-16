@@ -3549,6 +3549,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b := s.IntegrationProviderState().Create()
 				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
+				if src.LastDeliveryNoticeAt != nil {
+					b.SetLastDeliveryNoticeAt(*src.LastDeliveryNoticeAt)
+				}
 				if src.ProviderMaxPerSecond != nil {
 					b.SetProviderMaxPerSecond(*src.ProviderMaxPerSecond)
 				}

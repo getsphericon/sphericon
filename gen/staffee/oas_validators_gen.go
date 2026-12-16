@@ -94,6 +94,8 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "workspace.update":
 		return nil
+	case "workspace.marketing_email_armed":
+		return nil
 	case "workspace.delete":
 		return nil
 	case "workspace.restore":

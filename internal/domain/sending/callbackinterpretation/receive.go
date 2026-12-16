@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
@@ -33,14 +34,15 @@ type Callback struct {
 	Body   []byte
 }
 
-// Receive reads one callback. The Integration's Inbound adapter verifies the request and turns its payload into facts; a subscription it asks to confirm is
-// confirmed; the facts are interpreted in one transaction of the Integration's Workspace
-// (Interpret), acting as the ingest actor.
+// Receive reads one callback. The Integration's Inbound adapter verifies the request and turns
+// its payload into facts. Receive confirms a subscription the adapter asks to confirm and
+// interprets the facts in one transaction of the Integration's Workspace as the ingest actor.
 //
 // The refusals come back as the Inbound adapters' own (inbound.ErrUnauthentic, ErrUnavailable,
 // ErrMalformed, ErrUnreadable), beside ErrNoHook and ErrUnconfirmed; any other error is our own
 // failure, and the provider retries. A valid request that carries nothing to record is no error.
 func (m *Module) Receive(ctx context.Context, in Callback) error {
+	receivedAt := m.now()
 	row, err := m.integ.ByIngestKey(ctx, m.client, in.Key)
 	if errors.Is(err, integrations.ErrNotFound) {
 		return ErrNoHook
@@ -52,7 +54,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) error {
 	if row.InboundAdapter == nil {
 		return ErrNoHook
 	}
-	adapter, res, err := m.readByAdapter(ctx, row, in)
+	adapter, res, err := m.readByAdapter(ctx, row, in, receivedAt)
 	if err != nil {
 		return err
 	}
@@ -68,7 +70,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) error {
 	// The Workspace comes from the ingest key, a secret of the Integration's (list item 6 of
 	// docs/architecture/workspace-scoping.md, Workspace scoping).
 	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
-	if err := m.Interpret(ctx, s, InterpretInput{Integration: row, Adapter: adapter, Result: res}); err != nil {
+	if err := m.interpret(ctx, s, row, adapter, res, receivedAt, 0); err != nil {
 		slog.ErrorContext(ctx, "ingest hook: interpreting the facts failed", "integration_id", row.ID, "err", err)
 		return err
 	}
@@ -77,7 +79,7 @@ func (m *Module) Receive(ctx context.Context, in Callback) error {
 
 // readByAdapter hands the request to the Integration's Inbound adapter and returns that adapter with
 // the facts it read.
-func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Callback) (inboundadapter.Adapter, inbound.Result, error) {
+func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Callback, receivedAt time.Time) (inboundadapter.Adapter, inbound.Result, error) {
 	adapter := *row.InboundAdapter
 	settings, err := m.integ.InboundSettings(row)
 	if err != nil {
@@ -86,7 +88,7 @@ func (m *Module) readByAdapter(ctx context.Context, row *ent.Integration, in Cal
 	}
 	res, err := m.integ.Adapters().Handle(ctx, inbound.Input{
 		Request: inbound.Request{URL: m.requestURL(row, in.Query), Method: http.MethodPost, Header: in.Header, Body: in.Body},
-		Now:     m.now(),
+		Now:     receivedAt,
 	}, settings)
 	return adapter, res, m.refused(ctx, row, adapter, err)
 }

@@ -25,6 +25,7 @@ public enum AttentionKind implements ValuedEnum {
     WebhookDisabled("webhookDisabled"),
     SendingDomainNotBulkReady("sendingDomainNotBulkReady"),
     IntegrationNoInboundAdapter("integrationNoInboundAdapter"),
+    IntegrationSilentIngestHook("integrationSilentIngestHook"),
     PostalAddressMissing("postalAddressMissing"),
     ConsentStatementMissing("consentStatementMissing"),
     NotifyCapReached("notifyCapReached"),
@@ -57,6 +58,7 @@ public enum AttentionKind implements ValuedEnum {
             case "webhookDisabled": return WebhookDisabled;
             case "sendingDomainNotBulkReady": return SendingDomainNotBulkReady;
             case "integrationNoInboundAdapter": return IntegrationNoInboundAdapter;
+            case "integrationSilentIngestHook": return IntegrationSilentIngestHook;
             case "postalAddressMissing": return PostalAddressMissing;
             case "consentStatementMissing": return ConsentStatementMissing;
             case "notifyCapReached": return NotifyCapReached;

@@ -50,6 +50,7 @@ func newBounceRun(t *testing.T, address string, opts ...testhelper.Option) *boun
 func (r *bounceRun) report(t *testing.T, id string, kind inbound.Kind, code, providerID string) error {
 	t.Helper()
 	notice := inbound.DeliveryNotice{ID: id, Channel: "email", Destination: r.address, Kind: kind, StatusCode: code, MessageID: providerID}
+	// test writes: the test checks how interpreting this notice changes the bounce run.
 	return r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Adapter: r.source, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}}})
 }
 

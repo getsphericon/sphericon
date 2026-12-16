@@ -76,6 +76,11 @@ func IntegrationID(v int64) predicate.IntegrationProviderState {
 	return predicate.IntegrationProviderState(sql.FieldEQ(FieldIntegrationID, v))
 }
 
+// LastDeliveryNoticeAt applies equality check predicate on the "last_delivery_notice_at" field. It's identical to LastDeliveryNoticeAtEQ.
+func LastDeliveryNoticeAt(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldLastDeliveryNoticeAt, v))
+}
+
 // ProviderMaxPerSecond applies equality check predicate on the "provider_max_per_second" field. It's identical to ProviderMaxPerSecondEQ.
 func ProviderMaxPerSecond(v int) predicate.IntegrationProviderState {
 	return predicate.IntegrationProviderState(sql.FieldEQ(FieldProviderMaxPerSecond, v))
@@ -224,6 +229,56 @@ func IntegrationIDIn(vs ...int64) predicate.IntegrationProviderState {
 // IntegrationIDNotIn applies the NotIn predicate on the "integration_id" field.
 func IntegrationIDNotIn(vs ...int64) predicate.IntegrationProviderState {
 	return predicate.IntegrationProviderState(sql.FieldNotIn(FieldIntegrationID, vs...))
+}
+
+// LastDeliveryNoticeAtEQ applies the EQ predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtEQ(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldEQ(FieldLastDeliveryNoticeAt, v))
+}
+
+// LastDeliveryNoticeAtNEQ applies the NEQ predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtNEQ(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNEQ(FieldLastDeliveryNoticeAt, v))
+}
+
+// LastDeliveryNoticeAtIn applies the In predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtIn(vs ...time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIn(FieldLastDeliveryNoticeAt, vs...))
+}
+
+// LastDeliveryNoticeAtNotIn applies the NotIn predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtNotIn(vs ...time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotIn(FieldLastDeliveryNoticeAt, vs...))
+}
+
+// LastDeliveryNoticeAtGT applies the GT predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtGT(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGT(FieldLastDeliveryNoticeAt, v))
+}
+
+// LastDeliveryNoticeAtGTE applies the GTE predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtGTE(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldGTE(FieldLastDeliveryNoticeAt, v))
+}
+
+// LastDeliveryNoticeAtLT applies the LT predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtLT(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLT(FieldLastDeliveryNoticeAt, v))
+}
+
+// LastDeliveryNoticeAtLTE applies the LTE predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtLTE(v time.Time) predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldLTE(FieldLastDeliveryNoticeAt, v))
+}
+
+// LastDeliveryNoticeAtIsNil applies the IsNil predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtIsNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldIsNull(FieldLastDeliveryNoticeAt))
+}
+
+// LastDeliveryNoticeAtNotNil applies the NotNil predicate on the "last_delivery_notice_at" field.
+func LastDeliveryNoticeAtNotNil() predicate.IntegrationProviderState {
+	return predicate.IntegrationProviderState(sql.FieldNotNull(FieldLastDeliveryNoticeAt))
 }
 
 // ProviderMaxPerSecondEQ applies the EQ predicate on the "provider_max_per_second" field.

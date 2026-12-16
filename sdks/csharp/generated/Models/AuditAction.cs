@@ -83,6 +83,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         WorkspaceUpdate,
         #pragma warning restore CS1591
+        [EnumMember(Value = "workspace.marketing_email_armed")]
+        #pragma warning disable CS1591
+        WorkspaceMarketing_email_armed,
+        #pragma warning restore CS1591
         [EnumMember(Value = "workspace.delete")]
         #pragma warning disable CS1591
         WorkspaceDelete,

@@ -2774,6 +2774,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindSendingDomainNotBulkReady
 	case AttentionKindIntegrationNoInboundAdapter:
 		*s = AttentionKindIntegrationNoInboundAdapter
+	case AttentionKindIntegrationSilentIngestHook:
+		*s = AttentionKindIntegrationSilentIngestHook
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
 	case AttentionKindConsentStatementMissing:
@@ -4328,6 +4330,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionWorkspaceCreate
 	case AuditActionWorkspaceUpdate:
 		*s = AuditActionWorkspaceUpdate
+	case AuditActionWorkspaceMarketingEmailArmed:
+		*s = AuditActionWorkspaceMarketingEmailArmed
 	case AuditActionWorkspaceDelete:
 		*s = AuditActionWorkspaceDelete
 	case AuditActionWorkspaceRestore:

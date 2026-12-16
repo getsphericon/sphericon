@@ -31,6 +31,7 @@ func (r *bounceRun) reportKinds(t *testing.T, id string, kinds ...inbound.Kind) 
 	t.Helper()
 	for _, kind := range kinds {
 		notice := inbound.DeliveryNotice{ID: id + string(kind), Channel: "email", Destination: r.address, Kind: kind, SendingDomain: r.domain}
+		// test writes: the test checks which accepted notices count toward the complaint rate.
 		err := r.module.Interpret(t.Context(), r.scope, callbackinterpretation.InterpretInput{Integration: r.integration, Adapter: r.source, Result: inbound.Result{Notices: []inbound.DeliveryNotice{notice}}})
 		require.NoError(t, err)
 	}

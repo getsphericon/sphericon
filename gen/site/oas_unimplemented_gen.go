@@ -2096,7 +2096,7 @@ func (UnimplementedHandler) SiteSendingDomainsDelete(ctx context.Context, params
 // Get a sending domain by ID for the site UI, deleted or not.
 //
 // GET /workspaces/{workspaceId}/sending-domains/{id}
-func (UnimplementedHandler) SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (r *SendingDomainResource, _ error) {
+func (UnimplementedHandler) SiteSendingDomainsGet(ctx context.Context, params SiteSendingDomainsGetParams) (r *SiteSendingDomainDetail, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2788,7 +2788,8 @@ func (UnimplementedHandler) SiteWorkspacesLeave(ctx context.Context, params Site
 //
 // Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
 // withheld by the requirement may still perform in the Workspace, so an Owner or Admin without a
-// Second factor is never locked out of lifting it (ADR 0020). A change is recorded as an Audit entry.
+// Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email locked the
+// requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
 //
 // DELETE /workspaces/{workspaceId}/second-factor-requirement
 func (UnimplementedHandler) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, params SiteWorkspacesLiftSecondFactorRequirementParams) (r *SiteWorkspaceResource, _ error) {

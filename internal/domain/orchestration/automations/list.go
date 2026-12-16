@@ -128,13 +128,23 @@ const emailStep = `$.** ? (@.type == "email")`
 // paths: a draft sends nothing until it is published, and an Automation never published sends
 // nothing at all.
 func SendsEmail() predicate.Automation {
-	return automation.HasLiveVersionWith(func(s *sql.Selector) {
-		// raw sql: ent has no SQL/JSON path predicate; the path is a bound argument.
-		s.Where(sql.P(func(b *sql.Builder) {
-			b.WriteString("jsonb_path_exists(").Ident(s.C(automationversion.FieldSteps)).
-				WriteString(", ").Arg(emailStep).WriteString("::jsonpath)")
-		}))
-	})
+	return automation.HasLiveVersionWith(versionHasEmailStep)
+}
+
+// HasPriorMarketingEmailArming includes superseded versions because they were published once, and
+// also includes the versions of paused and archived Automations.
+func (m *Module) HasPriorMarketingEmailArming(ctx context.Context, s *ent.Scoped) (bool, error) {
+	return s.AutomationVersion().Query().
+		Where(automationversion.PublicationStateIn(automationversion.PublicationStateLive, automationversion.PublicationStateSuperseded), versionHasEmailStep).
+		Exist(ctx)
+}
+
+func versionHasEmailStep(s *sql.Selector) {
+	// raw sql: ent has no SQL/JSON path predicate; the path is a bound argument.
+	s.Where(sql.P(func(b *sql.Builder) {
+		b.WriteString("jsonb_path_exists(").Ident(s.C(automationversion.FieldSteps)).
+			WriteString(", ").Arg(emailStep).WriteString("::jsonpath)")
+	}))
 }
 
 // KeptEmailSender reports whether the Workspace has an unarchived Automation of the id that

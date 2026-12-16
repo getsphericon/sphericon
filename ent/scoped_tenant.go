@@ -1999,6 +1999,38 @@ func (x *WorkspaceScopedUpdateOne) ClearSecondFactorRequiredAt() *WorkspaceScope
 
 const RoleOf_WorkspaceScopedUpdateOne_ClearSecondFactorRequiredAt = RoleStep
 
+// SetMarketingEmailArmedAt sets the "marketing_email_armed_at" field.
+func (x *WorkspaceScopedUpdateOne) SetMarketingEmailArmedAt(v time.Time) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetMarketingEmailArmedAt(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetMarketingEmailArmedAt = RoleStep
+
+const SetsState_WorkspaceScopedUpdateOne_SetMarketingEmailArmedAt = "MarketingEmailArmedAt"
+
+// SetNillableMarketingEmailArmedAt sets the "marketing_email_armed_at" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableMarketingEmailArmedAt(v *time.Time) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetMarketingEmailArmedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableMarketingEmailArmedAt = RoleStep
+
+const SetsState_WorkspaceScopedUpdateOne_SetNillableMarketingEmailArmedAt = "MarketingEmailArmedAt"
+
+// ClearMarketingEmailArmedAt clears the value of the "marketing_email_armed_at" field.
+func (x *WorkspaceScopedUpdateOne) ClearMarketingEmailArmedAt() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearMarketingEmailArmedAt() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearMarketingEmailArmedAt = RoleStep
+
+const ClearsState_WorkspaceScopedUpdateOne_ClearMarketingEmailArmedAt = "MarketingEmailArmedAt"
+
 // SetErasedAt sets the "erased_at" field.
 func (x *WorkspaceScopedUpdateOne) SetErasedAt(v time.Time) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetErasedAt(v) })

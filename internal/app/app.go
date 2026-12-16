@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -332,14 +333,21 @@ func (a *App) startJobs(ctx context.Context) error {
 }
 
 // prepareInstance readies the Instance before anything is served: the first start creates the
-// Instance state row and its random Instance id (ADR 0032), and a newer release the Release check
-// cached is announced.
+// Instance state row and its random Instance id (ADR 0032). The arming policy is restored from
+// Workspace history (ADR 0281) before any announcement of a newer release.
 func (a *App) prepareInstance(ctx context.Context) error {
 	inst, err := do.Invoke[*instancestates.Module](a.injector)
 	if err != nil {
 		return err
 	}
 	if _, err := inst.Ensure(ctx); err != nil {
+		return err
+	}
+	upgrade, err := do.Invoke[*marketingarmingupgrade.UseCase](a.injector)
+	if err != nil {
+		return err
+	}
+	if err := upgrade.Apply(ctx); err != nil {
 		return err
 	}
 	return inst.AnnounceRelease(ctx)

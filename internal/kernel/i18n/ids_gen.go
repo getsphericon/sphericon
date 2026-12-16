@@ -78,6 +78,9 @@ var (
 	EmailIdentityLinkedSubject                            = ID{key: "email.identity_linked.subject"}
 	EmailJoinDomainUnverifiedBody                         = ID{key: "email.join_domain_unverified.body"}
 	EmailJoinDomainUnverifiedSubject                      = ID{key: "email.join_domain_unverified.subject"}
+	EmailMarketingEmailArmedBody                          = ID{key: "email.marketing_email_armed.body"}
+	EmailMarketingEmailArmedSubject                       = ID{key: "email.marketing_email_armed.subject"}
+	EmailMarketingEmailPriorArmingBody                    = ID{key: "email.marketing_email_prior_arming.body"}
 	EmailNotifyAutomationBody                             = ID{key: "email.notify_automation.body"}
 	EmailNotifyAutomationSubject                          = ID{key: "email.notify_automation.subject"}
 	EmailNotifyRuleBody                                   = ID{key: "email.notify_rule.body"}
@@ -436,6 +439,7 @@ var (
 	ErrorsSecondFactorNoPending                           = ID{key: "errors.second_factor_no_pending"}
 	ErrorsSecondFactorNotActive                           = ID{key: "errors.second_factor_not_active"}
 	ErrorsSecondFactorRequired                            = ID{key: "errors.second_factor_required"}
+	ErrorsSecondFactorRequirementLocked                   = ID{key: "errors.second_factor_requirement_locked"}
 	ErrorsSecondFactorResetElsewhere                      = ID{key: "errors.second_factor_reset_elsewhere"}
 	ErrorsSecondFactorResetNothing                        = ID{key: "errors.second_factor_reset_nothing"}
 	ErrorsSecondFactorResetSelf                           = ID{key: "errors.second_factor_reset_self"}

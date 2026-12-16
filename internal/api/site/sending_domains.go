@@ -29,15 +29,15 @@ func (h *Handlers) SiteSendingDomainsCreate(ctx context.Context, req *siteapi.Cr
 	return new(mapper.SendingDomainToResource(d)), nil
 }
 
-func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.SiteSendingDomainsGetParams) (*siteapi.SendingDomainResource, error) {
+func (h *Handlers) SiteSendingDomainsGet(ctx context.Context, params siteapi.SiteSendingDomainsGetParams) (*siteapi.SiteSendingDomainDetail, error) {
 	s := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.ID)
-	d, err := h.SendingDomains.Get(ctx, s, id)
+	d, err := h.SendingDomains.GetDetail(ctx, s, id)
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.SendingDomainToResource(d)), nil
+	return new(mapper.SendingDomainToDetail(d)), nil
 }
 
 // SiteSendingDomainsUpdate changes the default Reply-To of a sending domain; verification is untouched.

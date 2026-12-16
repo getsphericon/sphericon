@@ -60,6 +60,11 @@ enum AttentionKind {
    * comes back, so none is suppressed or counted in the Complaint rate (ADR 0232) */
   integrationNoInboundAdapter,
 
+  /** An enabled email Integration that reports deliveries sent at least 20 emails from seven days ago
+   * through 24 hours ago, but received no Delivery notice in the last seven days. Callbacks may not
+   * be arriving, or the provider may have delivery events disabled (ADR 0284). */
+  integrationSilentIngestHook,
+
   /** The Workspace has an email Integration and no postal address: marketing email cannot be
    * scheduled, sent or published until one is set in the Workspace settings (ADR 0156) */
   postalAddressMissing,

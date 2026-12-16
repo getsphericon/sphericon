@@ -1784,6 +1784,14 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 	if err != nil {
 		return err
 	}
+	for _, step := range sendSteps(version) {
+		if step.Channel() == channels.Email {
+			if err := v.m.out.RecordMarketingArmedIn(ctx, l, channels.Email); err != nil {
+				return err
+			}
+			break
+		}
+	}
 	return v.m.bus.PublishIn(ctx, s, &orchestrationevents.AutomationPublished{
 		WorkspaceID: s.WorkspaceID(), AutomationID: version.AutomationID, WasActive: wasActive,
 		UserID: userID, OccurredAt: now,

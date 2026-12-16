@@ -31,13 +31,15 @@ export function SecondFactorGraceBanner({ endsAt }: { endsAt: string }) {
 
 // SecondFactorBlocked replaces the Workspace's pages once the grace is over: every
 // request to the Workspace is refused until the User enrolls a Second factor. A member
-// who holds second_factor:manage may instead turn the requirement off (the one operation the server
-// still accepts from them), so a Workspace is never left without anyone able to lift it.
+// who holds second_factor:manage can lift a voluntary requirement.
 export function SecondFactorBlocked({
   workspace,
 }: {
   workspace:
-    | Pick<SiteWorkspaceResource, 'id' | 'permissions' | 'secondFactorRequiredAt'>
+    | Pick<
+        SiteWorkspaceResource,
+        'id' | 'permissions' | 'secondFactorRequiredAt' | 'marketingEmailArmedAt'
+      >
     | undefined
 }) {
   const { t } = useTranslation()
@@ -49,7 +51,9 @@ export function SecondFactorBlocked({
         <Group>
           <ButtonLink to={securityRoute.to}>{t(($) => $.secondFactorRequirement.setUp)}</ButtonLink>
         </Group>
-        {workspace?.secondFactorRequiredAt && can(workspace, 'second_factor:manage') ? (
+        {workspace?.secondFactorRequiredAt &&
+        !workspace.marketingEmailArmedAt &&
+        can(workspace, 'second_factor:manage') ? (
           <TurnRequirementOff workspaceId={workspace.id} />
         ) : null}
       </Stack>

@@ -1219,6 +1219,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindSendingDomainNotBulkReady
 	case AttentionKindIntegrationNoInboundAdapter:
 		*s = AttentionKindIntegrationNoInboundAdapter
+	case AttentionKindIntegrationSilentIngestHook:
+		*s = AttentionKindIntegrationSilentIngestHook
 	case AttentionKindPostalAddressMissing:
 		*s = AttentionKindPostalAddressMissing
 	case AttentionKindConsentStatementMissing:
@@ -2021,6 +2023,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionWorkspaceCreate
 	case AuditActionWorkspaceUpdate:
 		*s = AuditActionWorkspaceUpdate
+	case AuditActionWorkspaceMarketingEmailArmed:
+		*s = AuditActionWorkspaceMarketingEmailArmed
 	case AuditActionWorkspaceDelete:
 		*s = AuditActionWorkspaceDelete
 	case AuditActionWorkspaceRestore:
@@ -97820,6 +97824,10 @@ func (s *SiteIntegrationResource) encodeFields(e *jx.Encoder) {
 		e.Str(s.HookUrl)
 	}
 	{
+		e.FieldStart("lastDeliveryNoticeAt")
+		s.LastDeliveryNoticeAt.Encode(e)
+	}
+	{
 		e.FieldStart("discardedAt")
 		s.DiscardedAt.Encode(e)
 	}
@@ -97837,7 +97845,7 @@ func (s *SiteIntegrationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteIntegrationResource = [17]string{
+var jsonFieldsNameOfSiteIntegrationResource = [18]string{
 	0:  "id",
 	1:  "name",
 	2:  "channel",
@@ -97851,10 +97859,11 @@ var jsonFieldsNameOfSiteIntegrationResource = [17]string{
 	10: "inbound",
 	11: "inboundAdapters",
 	12: "hookUrl",
-	13: "discardedAt",
-	14: "revision",
-	15: "createdAt",
-	16: "updatedAt",
+	13: "lastDeliveryNoticeAt",
+	14: "discardedAt",
+	15: "revision",
+	16: "createdAt",
+	17: "updatedAt",
 }
 
 // Decode decodes SiteIntegrationResource from json.
@@ -98012,8 +98021,18 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"hookUrl\"")
 			}
-		case "discardedAt":
+		case "lastDeliveryNoticeAt":
 			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.LastDeliveryNoticeAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastDeliveryNoticeAt\"")
+			}
+		case "discardedAt":
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.DiscardedAt.Decode(d); err != nil {
 					return err
@@ -98023,7 +98042,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -98033,7 +98052,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -98043,7 +98062,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -98064,7 +98083,7 @@ func (s *SiteIntegrationResource) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -107338,6 +107357,12 @@ func (s *SiteRequireSecondFactorInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.MarketingEmailArmedAt) != 0 {
+			e.FieldStart("marketingEmailArmedAt")
+			e.Raw(s.MarketingEmailArmedAt)
+		}
+	}
+	{
 		if len(s.SecondFactorGraceEndsAt) != 0 {
 			e.FieldStart("secondFactorGraceEndsAt")
 			e.Raw(s.SecondFactorGraceEndsAt)
@@ -107387,7 +107412,7 @@ func (s *SiteRequireSecondFactorInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteRequireSecondFactorInput = [32]string{
+var jsonFieldsNameOfSiteRequireSecondFactorInput = [33]string{
 	0:  "id",
 	1:  "name",
 	2:  "collectKey",
@@ -107412,14 +107437,15 @@ var jsonFieldsNameOfSiteRequireSecondFactorInput = [32]string{
 	21: "smsMaxLength",
 	22: "holds",
 	23: "secondFactorRequiredAt",
-	24: "secondFactorGraceEndsAt",
-	25: "secondFactorWithheld",
-	26: "secondFactorRequirementGraceEndsAt",
-	27: "sendCap",
-	28: "accountLinkAvailable",
-	29: "imageUploadAvailable",
-	30: "createdAt",
-	31: "revision",
+	24: "marketingEmailArmedAt",
+	25: "secondFactorGraceEndsAt",
+	26: "secondFactorWithheld",
+	27: "secondFactorRequirementGraceEndsAt",
+	28: "sendCap",
+	29: "accountLinkAvailable",
+	30: "imageUploadAvailable",
+	31: "createdAt",
+	32: "revision",
 }
 
 // Decode decodes SiteRequireSecondFactorInput from json.
@@ -107693,6 +107719,17 @@ func (s *SiteRequireSecondFactorInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secondFactorRequiredAt\"")
+			}
+		case "marketingEmailArmedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.MarketingEmailArmedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"marketingEmailArmedAt\"")
 			}
 		case "secondFactorGraceEndsAt":
 			if err := func() error {
@@ -111050,6 +111087,12 @@ func (s *SiteSaveIntegrationCredentialsInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.LastDeliveryNoticeAt) != 0 {
+			e.FieldStart("lastDeliveryNoticeAt")
+			e.Raw(s.LastDeliveryNoticeAt)
+		}
+	}
+	{
 		if len(s.DiscardedAt) != 0 {
 			e.FieldStart("discardedAt")
 			e.Raw(s.DiscardedAt)
@@ -111075,7 +111118,7 @@ func (s *SiteSaveIntegrationCredentialsInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSaveIntegrationCredentialsInput = [17]string{
+var jsonFieldsNameOfSiteSaveIntegrationCredentialsInput = [18]string{
 	0:  "config",
 	1:  "id",
 	2:  "name",
@@ -111089,10 +111132,11 @@ var jsonFieldsNameOfSiteSaveIntegrationCredentialsInput = [17]string{
 	10: "inbound",
 	11: "inboundAdapters",
 	12: "hookUrl",
-	13: "discardedAt",
-	14: "revision",
-	15: "createdAt",
-	16: "updatedAt",
+	13: "lastDeliveryNoticeAt",
+	14: "discardedAt",
+	15: "revision",
+	16: "createdAt",
+	17: "updatedAt",
 }
 
 // Decode decodes SiteSaveIntegrationCredentialsInput from json.
@@ -111245,6 +111289,17 @@ func (s *SiteSaveIntegrationCredentialsInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"hookUrl\"")
+			}
+		case "lastDeliveryNoticeAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.LastDeliveryNoticeAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastDeliveryNoticeAt\"")
 			}
 		case "discardedAt":
 			if err := func() error {
@@ -112891,6 +112946,362 @@ func (s *SiteSegmentsListOK) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteSegmentsListOK) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteSendingDomainDetail) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteSendingDomainDetail) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("domain")
+		e.Str(s.Domain)
+	}
+	{
+		e.FieldStart("dkimSelector")
+		e.Str(s.DkimSelector)
+	}
+	{
+		e.FieldStart("defaultReplyTo")
+		s.DefaultReplyTo.Encode(e)
+	}
+	{
+		e.FieldStart("verified")
+		e.Bool(s.Verified)
+	}
+	{
+		e.FieldStart("lastCheckedAt")
+		s.LastCheckedAt.Encode(e)
+	}
+	{
+		e.FieldStart("verifiedAt")
+		s.VerifiedAt.Encode(e)
+	}
+	{
+		e.FieldStart("dkimRecord")
+		s.DkimRecord.Encode(e)
+	}
+	{
+		e.FieldStart("envelopes")
+		e.ArrStart()
+		for _, elem := range s.Envelopes {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("dmarcRecord")
+		s.DmarcRecord.Encode(e)
+	}
+	{
+		e.FieldStart("dmarcCheckedAt")
+		s.DmarcCheckedAt.Encode(e)
+	}
+	{
+		e.FieldStart("dmarcFoundAt")
+		s.DmarcFoundAt.Encode(e)
+	}
+	{
+		e.FieldStart("verificationLostAt")
+		s.VerificationLostAt.Encode(e)
+	}
+	{
+		e.FieldStart("discardedAt")
+		s.DiscardedAt.Encode(e)
+	}
+	{
+		e.FieldStart("createdAt")
+		s.CreatedAt.Encode(e)
+	}
+	{
+		e.FieldStart("updatedAt")
+		s.UpdatedAt.Encode(e)
+	}
+	{
+		e.FieldStart("recommendSeparateMarketingDomain")
+		e.Bool(s.RecommendSeparateMarketingDomain)
+	}
+}
+
+var jsonFieldsNameOfSiteSendingDomainDetail = [17]string{
+	0:  "id",
+	1:  "domain",
+	2:  "dkimSelector",
+	3:  "defaultReplyTo",
+	4:  "verified",
+	5:  "lastCheckedAt",
+	6:  "verifiedAt",
+	7:  "dkimRecord",
+	8:  "envelopes",
+	9:  "dmarcRecord",
+	10: "dmarcCheckedAt",
+	11: "dmarcFoundAt",
+	12: "verificationLostAt",
+	13: "discardedAt",
+	14: "createdAt",
+	15: "updatedAt",
+	16: "recommendSeparateMarketingDomain",
+}
+
+// Decode decodes SiteSendingDomainDetail from json.
+func (s *SiteSendingDomainDetail) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteSendingDomainDetail to nil")
+	}
+	var requiredBitSet [3]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "domain":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Domain = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"domain\"")
+			}
+		case "dkimSelector":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Str()
+				s.DkimSelector = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"dkimSelector\"")
+			}
+		case "defaultReplyTo":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.DefaultReplyTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"defaultReplyTo\"")
+			}
+		case "verified":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Bool()
+				s.Verified = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verified\"")
+			}
+		case "lastCheckedAt":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.LastCheckedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastCheckedAt\"")
+			}
+		case "verifiedAt":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.VerifiedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verifiedAt\"")
+			}
+		case "dkimRecord":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.DkimRecord.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"dkimRecord\"")
+			}
+		case "envelopes":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				s.Envelopes = make([]SendingDomainEnvelope, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SendingDomainEnvelope
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Envelopes = append(s.Envelopes, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"envelopes\"")
+			}
+		case "dmarcRecord":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.DmarcRecord.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"dmarcRecord\"")
+			}
+		case "dmarcCheckedAt":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.DmarcCheckedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"dmarcCheckedAt\"")
+			}
+		case "dmarcFoundAt":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.DmarcFoundAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"dmarcFoundAt\"")
+			}
+		case "verificationLostAt":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.VerificationLostAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"verificationLostAt\"")
+			}
+		case "discardedAt":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.DiscardedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"discardedAt\"")
+			}
+		case "createdAt":
+			requiredBitSet[1] |= 1 << 6
+			if err := func() error {
+				if err := s.CreatedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"createdAt\"")
+			}
+		case "updatedAt":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.UpdatedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"updatedAt\"")
+			}
+		case "recommendSeparateMarketingDomain":
+			requiredBitSet[2] |= 1 << 0
+			if err := func() error {
+				v, err := d.Bool()
+				s.RecommendSeparateMarketingDomain = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"recommendSeparateMarketingDomain\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteSendingDomainDetail")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [3]uint8{
+		0b11111111,
+		0b11111111,
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteSendingDomainDetail) {
+					name = jsonFieldsNameOfSiteSendingDomainDetail[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteSendingDomainDetail) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteSendingDomainDetail) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -116152,6 +116563,12 @@ func (s *SiteSetConfirmedOptInInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.MarketingEmailArmedAt) != 0 {
+			e.FieldStart("marketingEmailArmedAt")
+			e.Raw(s.MarketingEmailArmedAt)
+		}
+	}
+	{
 		if len(s.SecondFactorGraceEndsAt) != 0 {
 			e.FieldStart("secondFactorGraceEndsAt")
 			e.Raw(s.SecondFactorGraceEndsAt)
@@ -116201,7 +116618,7 @@ func (s *SiteSetConfirmedOptInInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSetConfirmedOptInInput = [34]string{
+var jsonFieldsNameOfSiteSetConfirmedOptInInput = [35]string{
 	0:  "enabled",
 	1:  "statesConsent",
 	2:  "id",
@@ -116228,14 +116645,15 @@ var jsonFieldsNameOfSiteSetConfirmedOptInInput = [34]string{
 	23: "smsMaxLength",
 	24: "holds",
 	25: "secondFactorRequiredAt",
-	26: "secondFactorGraceEndsAt",
-	27: "secondFactorWithheld",
-	28: "secondFactorRequirementGraceEndsAt",
-	29: "sendCap",
-	30: "accountLinkAvailable",
-	31: "imageUploadAvailable",
-	32: "createdAt",
-	33: "revision",
+	26: "marketingEmailArmedAt",
+	27: "secondFactorGraceEndsAt",
+	28: "secondFactorWithheld",
+	29: "secondFactorRequirementGraceEndsAt",
+	30: "sendCap",
+	31: "accountLinkAvailable",
+	32: "imageUploadAvailable",
+	33: "createdAt",
+	34: "revision",
 }
 
 // Decode decodes SiteSetConfirmedOptInInput from json.
@@ -116532,6 +116950,17 @@ func (s *SiteSetConfirmedOptInInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secondFactorRequiredAt\"")
+			}
+		case "marketingEmailArmedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.MarketingEmailArmedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"marketingEmailArmedAt\"")
 			}
 		case "secondFactorGraceEndsAt":
 			if err := func() error {
@@ -116947,6 +117376,12 @@ func (s *SiteSetEngagementTrackingDefaultInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.MarketingEmailArmedAt) != 0 {
+			e.FieldStart("marketingEmailArmedAt")
+			e.Raw(s.MarketingEmailArmedAt)
+		}
+	}
+	{
 		if len(s.SecondFactorGraceEndsAt) != 0 {
 			e.FieldStart("secondFactorGraceEndsAt")
 			e.Raw(s.SecondFactorGraceEndsAt)
@@ -116996,7 +117431,7 @@ func (s *SiteSetEngagementTrackingDefaultInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSetEngagementTrackingDefaultInput = [32]string{
+var jsonFieldsNameOfSiteSetEngagementTrackingDefaultInput = [33]string{
 	0:  "engagementTrackingDefault",
 	1:  "id",
 	2:  "name",
@@ -117021,14 +117456,15 @@ var jsonFieldsNameOfSiteSetEngagementTrackingDefaultInput = [32]string{
 	21: "smsMaxLength",
 	22: "holds",
 	23: "secondFactorRequiredAt",
-	24: "secondFactorGraceEndsAt",
-	25: "secondFactorWithheld",
-	26: "secondFactorRequirementGraceEndsAt",
-	27: "sendCap",
-	28: "accountLinkAvailable",
-	29: "imageUploadAvailable",
-	30: "createdAt",
-	31: "revision",
+	24: "marketingEmailArmedAt",
+	25: "secondFactorGraceEndsAt",
+	26: "secondFactorWithheld",
+	27: "secondFactorRequirementGraceEndsAt",
+	28: "sendCap",
+	29: "accountLinkAvailable",
+	30: "imageUploadAvailable",
+	31: "createdAt",
+	32: "revision",
 }
 
 // Decode decodes SiteSetEngagementTrackingDefaultInput from json.
@@ -117036,7 +117472,7 @@ func (s *SiteSetEngagementTrackingDefaultInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteSetEngagementTrackingDefaultInput to nil")
 	}
-	var requiredBitSet [4]uint8
+	var requiredBitSet [5]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -117303,6 +117739,17 @@ func (s *SiteSetEngagementTrackingDefaultInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secondFactorRequiredAt\"")
 			}
+		case "marketingEmailArmedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.MarketingEmailArmedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"marketingEmailArmedAt\"")
+			}
 		case "secondFactorGraceEndsAt":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -117400,8 +117847,9 @@ func (s *SiteSetEngagementTrackingDefaultInput) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [4]uint8{
+	for i, mask := range [5]uint8{
 		0b00000001,
+		0b00000000,
 		0b00000000,
 		0b00000000,
 		0b00000000,
@@ -117604,6 +118052,12 @@ func (s *SiteSetLinkIdentityInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.MarketingEmailArmedAt) != 0 {
+			e.FieldStart("marketingEmailArmedAt")
+			e.Raw(s.MarketingEmailArmedAt)
+		}
+	}
+	{
 		if len(s.SecondFactorGraceEndsAt) != 0 {
 			e.FieldStart("secondFactorGraceEndsAt")
 			e.Raw(s.SecondFactorGraceEndsAt)
@@ -117653,7 +118107,7 @@ func (s *SiteSetLinkIdentityInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSetLinkIdentityInput = [32]string{
+var jsonFieldsNameOfSiteSetLinkIdentityInput = [33]string{
 	0:  "linkIdentityEnabled",
 	1:  "linkIdentityHosts",
 	2:  "id",
@@ -117678,14 +118132,15 @@ var jsonFieldsNameOfSiteSetLinkIdentityInput = [32]string{
 	21: "smsMaxLength",
 	22: "holds",
 	23: "secondFactorRequiredAt",
-	24: "secondFactorGraceEndsAt",
-	25: "secondFactorWithheld",
-	26: "secondFactorRequirementGraceEndsAt",
-	27: "sendCap",
-	28: "accountLinkAvailable",
-	29: "imageUploadAvailable",
-	30: "createdAt",
-	31: "revision",
+	24: "marketingEmailArmedAt",
+	25: "secondFactorGraceEndsAt",
+	26: "secondFactorWithheld",
+	27: "secondFactorRequirementGraceEndsAt",
+	28: "sendCap",
+	29: "accountLinkAvailable",
+	30: "imageUploadAvailable",
+	31: "createdAt",
+	32: "revision",
 }
 
 // Decode decodes SiteSetLinkIdentityInput from json.
@@ -117693,7 +118148,7 @@ func (s *SiteSetLinkIdentityInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteSetLinkIdentityInput to nil")
 	}
-	var requiredBitSet [4]uint8
+	var requiredBitSet [5]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -117969,6 +118424,17 @@ func (s *SiteSetLinkIdentityInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secondFactorRequiredAt\"")
 			}
+		case "marketingEmailArmedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.MarketingEmailArmedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"marketingEmailArmedAt\"")
+			}
 		case "secondFactorGraceEndsAt":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -118066,8 +118532,9 @@ func (s *SiteSetLinkIdentityInput) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [4]uint8{
+	for i, mask := range [5]uint8{
 		0b00000011,
+		0b00000000,
 		0b00000000,
 		0b00000000,
 		0b00000000,
@@ -130016,6 +130483,12 @@ func (s *SiteUpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.LastDeliveryNoticeAt) != 0 {
+			e.FieldStart("lastDeliveryNoticeAt")
+			e.Raw(s.LastDeliveryNoticeAt)
+		}
+	}
+	{
 		if len(s.DiscardedAt) != 0 {
 			e.FieldStart("discardedAt")
 			e.Raw(s.DiscardedAt)
@@ -130041,7 +130514,7 @@ func (s *SiteUpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateIntegrationInput = [18]string{
+var jsonFieldsNameOfSiteUpdateIntegrationInput = [19]string{
 	0:  "name",
 	1:  "enabled",
 	2:  "isDefault",
@@ -130056,10 +130529,11 @@ var jsonFieldsNameOfSiteUpdateIntegrationInput = [18]string{
 	11: "config",
 	12: "inboundAdapters",
 	13: "hookUrl",
-	14: "discardedAt",
-	15: "revision",
-	16: "createdAt",
-	17: "updatedAt",
+	14: "lastDeliveryNoticeAt",
+	15: "discardedAt",
+	16: "revision",
+	17: "createdAt",
+	18: "updatedAt",
 }
 
 // Decode decodes SiteUpdateIntegrationInput from json.
@@ -130216,6 +130690,17 @@ func (s *SiteUpdateIntegrationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"hookUrl\"")
+			}
+		case "lastDeliveryNoticeAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.LastDeliveryNoticeAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastDeliveryNoticeAt\"")
 			}
 		case "discardedAt":
 			if err := func() error {
@@ -133192,6 +133677,12 @@ func (s *SiteUpdateWorkspaceInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.MarketingEmailArmedAt) != 0 {
+			e.FieldStart("marketingEmailArmedAt")
+			e.Raw(s.MarketingEmailArmedAt)
+		}
+	}
+	{
 		if len(s.SecondFactorGraceEndsAt) != 0 {
 			e.FieldStart("secondFactorGraceEndsAt")
 			e.Raw(s.SecondFactorGraceEndsAt)
@@ -133241,7 +133732,7 @@ func (s *SiteUpdateWorkspaceInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateWorkspaceInput = [32]string{
+var jsonFieldsNameOfSiteUpdateWorkspaceInput = [33]string{
 	0:  "name",
 	1:  "postalAddress",
 	2:  "id",
@@ -133266,14 +133757,15 @@ var jsonFieldsNameOfSiteUpdateWorkspaceInput = [32]string{
 	21: "smsMaxLength",
 	22: "holds",
 	23: "secondFactorRequiredAt",
-	24: "secondFactorGraceEndsAt",
-	25: "secondFactorWithheld",
-	26: "secondFactorRequirementGraceEndsAt",
-	27: "sendCap",
-	28: "accountLinkAvailable",
-	29: "imageUploadAvailable",
-	30: "createdAt",
-	31: "revision",
+	24: "marketingEmailArmedAt",
+	25: "secondFactorGraceEndsAt",
+	26: "secondFactorWithheld",
+	27: "secondFactorRequirementGraceEndsAt",
+	28: "sendCap",
+	29: "accountLinkAvailable",
+	30: "imageUploadAvailable",
+	31: "createdAt",
+	32: "revision",
 }
 
 // Decode decodes SiteUpdateWorkspaceInput from json.
@@ -133281,7 +133773,7 @@ func (s *SiteUpdateWorkspaceInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteUpdateWorkspaceInput to nil")
 	}
-	var requiredBitSet [4]uint8
+	var requiredBitSet [5]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -133547,6 +134039,17 @@ func (s *SiteUpdateWorkspaceInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secondFactorRequiredAt\"")
 			}
+		case "marketingEmailArmedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.MarketingEmailArmedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"marketingEmailArmedAt\"")
+			}
 		case "secondFactorGraceEndsAt":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -133644,8 +134147,9 @@ func (s *SiteUpdateWorkspaceInput) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [4]uint8{
+	for i, mask := range [5]uint8{
 		0b00000001,
+		0b00000000,
 		0b00000000,
 		0b00000000,
 		0b00000000,
@@ -135114,6 +135618,10 @@ func (s *SiteWorkspaceResource) encodeFields(e *jx.Encoder) {
 		s.SecondFactorRequiredAt.Encode(e)
 	}
 	{
+		e.FieldStart("marketingEmailArmedAt")
+		s.MarketingEmailArmedAt.Encode(e)
+	}
+	{
 		e.FieldStart("secondFactorGraceEndsAt")
 		s.SecondFactorGraceEndsAt.Encode(e)
 	}
@@ -135147,7 +135655,7 @@ func (s *SiteWorkspaceResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWorkspaceResource = [32]string{
+var jsonFieldsNameOfSiteWorkspaceResource = [33]string{
 	0:  "id",
 	1:  "name",
 	2:  "collectKey",
@@ -135172,14 +135680,15 @@ var jsonFieldsNameOfSiteWorkspaceResource = [32]string{
 	21: "smsMaxLength",
 	22: "holds",
 	23: "secondFactorRequiredAt",
-	24: "secondFactorGraceEndsAt",
-	25: "secondFactorWithheld",
-	26: "secondFactorRequirementGraceEndsAt",
-	27: "sendCap",
-	28: "accountLinkAvailable",
-	29: "imageUploadAvailable",
-	30: "createdAt",
-	31: "revision",
+	24: "marketingEmailArmedAt",
+	25: "secondFactorGraceEndsAt",
+	26: "secondFactorWithheld",
+	27: "secondFactorRequirementGraceEndsAt",
+	28: "sendCap",
+	29: "accountLinkAvailable",
+	30: "imageUploadAvailable",
+	31: "createdAt",
+	32: "revision",
 }
 
 // Decode decodes SiteWorkspaceResource from json.
@@ -135187,7 +135696,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteWorkspaceResource to nil")
 	}
-	var requiredBitSet [4]uint8
+	var requiredBitSet [5]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -135475,8 +135984,18 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secondFactorRequiredAt\"")
 			}
-		case "secondFactorGraceEndsAt":
+		case "marketingEmailArmedAt":
 			requiredBitSet[3] |= 1 << 0
+			if err := func() error {
+				if err := s.MarketingEmailArmedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"marketingEmailArmedAt\"")
+			}
+		case "secondFactorGraceEndsAt":
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				if err := s.SecondFactorGraceEndsAt.Decode(d); err != nil {
 					return err
@@ -135486,7 +136005,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secondFactorGraceEndsAt\"")
 			}
 		case "secondFactorWithheld":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				v, err := d.Bool()
 				s.SecondFactorWithheld = bool(v)
@@ -135498,7 +136017,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secondFactorWithheld\"")
 			}
 		case "secondFactorRequirementGraceEndsAt":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.SecondFactorRequirementGraceEndsAt.Decode(d); err != nil {
 					return err
@@ -135508,7 +136027,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secondFactorRequirementGraceEndsAt\"")
 			}
 		case "sendCap":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.SendCap.Decode(d); err != nil {
 					return err
@@ -135518,7 +136037,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sendCap\"")
 			}
 		case "accountLinkAvailable":
-			requiredBitSet[3] |= 1 << 4
+			requiredBitSet[3] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.AccountLinkAvailable = bool(v)
@@ -135530,7 +136049,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
 			}
 		case "imageUploadAvailable":
-			requiredBitSet[3] |= 1 << 5
+			requiredBitSet[3] |= 1 << 6
 			if err := func() error {
 				v, err := d.Bool()
 				s.ImageUploadAvailable = bool(v)
@@ -135542,7 +136061,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"imageUploadAvailable\"")
 			}
 		case "createdAt":
-			requiredBitSet[3] |= 1 << 6
+			requiredBitSet[3] |= 1 << 7
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -135552,7 +136071,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "revision":
-			requiredBitSet[3] |= 1 << 7
+			requiredBitSet[4] |= 1 << 0
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -135570,11 +136089,12 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [4]uint8{
+	for i, mask := range [5]uint8{
 		0b11111111,
 		0b11111111,
 		0b11110111,
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -135772,6 +136292,12 @@ func (s *SiteWorkspaceTimezoneInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.MarketingEmailArmedAt) != 0 {
+			e.FieldStart("marketingEmailArmedAt")
+			e.Raw(s.MarketingEmailArmedAt)
+		}
+	}
+	{
 		if len(s.SecondFactorGraceEndsAt) != 0 {
 			e.FieldStart("secondFactorGraceEndsAt")
 			e.Raw(s.SecondFactorGraceEndsAt)
@@ -135821,7 +136347,7 @@ func (s *SiteWorkspaceTimezoneInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWorkspaceTimezoneInput = [32]string{
+var jsonFieldsNameOfSiteWorkspaceTimezoneInput = [33]string{
 	0:  "timezone",
 	1:  "id",
 	2:  "name",
@@ -135846,14 +136372,15 @@ var jsonFieldsNameOfSiteWorkspaceTimezoneInput = [32]string{
 	21: "smsMaxLength",
 	22: "holds",
 	23: "secondFactorRequiredAt",
-	24: "secondFactorGraceEndsAt",
-	25: "secondFactorWithheld",
-	26: "secondFactorRequirementGraceEndsAt",
-	27: "sendCap",
-	28: "accountLinkAvailable",
-	29: "imageUploadAvailable",
-	30: "createdAt",
-	31: "revision",
+	24: "marketingEmailArmedAt",
+	25: "secondFactorGraceEndsAt",
+	26: "secondFactorWithheld",
+	27: "secondFactorRequirementGraceEndsAt",
+	28: "sendCap",
+	29: "accountLinkAvailable",
+	30: "imageUploadAvailable",
+	31: "createdAt",
+	32: "revision",
 }
 
 // Decode decodes SiteWorkspaceTimezoneInput from json.
@@ -135861,7 +136388,7 @@ func (s *SiteWorkspaceTimezoneInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteWorkspaceTimezoneInput to nil")
 	}
-	var requiredBitSet [4]uint8
+	var requiredBitSet [5]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -136128,6 +136655,17 @@ func (s *SiteWorkspaceTimezoneInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secondFactorRequiredAt\"")
 			}
+		case "marketingEmailArmedAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.MarketingEmailArmedAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"marketingEmailArmedAt\"")
+			}
 		case "secondFactorGraceEndsAt":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -136225,8 +136763,9 @@ func (s *SiteWorkspaceTimezoneInput) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [4]uint8{
+	for i, mask := range [5]uint8{
 		0b00000001,
+		0b00000000,
 		0b00000000,
 		0b00000000,
 		0b00000000,

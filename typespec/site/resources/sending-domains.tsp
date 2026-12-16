@@ -15,6 +15,14 @@ model UpdateSiteSendingDomainInput {
   defaultReplyTo?: EmailAddress | null;
 }
 
+/** A Sending domain and guidance based on its recent email traffic. */
+model SiteSendingDomainDetail {
+  ...SendingDomainResource;
+
+  /** Whether to recommend a separate domain for marketing (ADR 0280): more than 50,000 emails sent in the last 30 days, including both marketing and Transactional email. */
+  recommendSeparateMarketingDomain: boolean;
+}
+
 @tag("Site Sending Domains")
 interface SiteSendingDomains {
   /** List sending domains for the site UI */
@@ -51,7 +59,7 @@ interface SiteSendingDomains {
   @autoRoute
   @requiresPermissions(#[])
   get(...ResourceParameters<SendingDomainResource>):
-    | SendingDomainResource
+    | SiteSendingDomainDetail
     | Problem;
 
   /** Change a sending domain's default `Reply-To` (JSON Merge Patch, RFC 7396: `null` clears it). It takes only that field and never touches verification. A deleted domain answers 404. Owners and admins only. */

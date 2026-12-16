@@ -27,6 +27,7 @@ public enum AuditAction implements ValuedEnum {
     UserRecovery_code_use("user.recovery_code_use"),
     WorkspaceCreate("workspace.create"),
     WorkspaceUpdate("workspace.update"),
+    WorkspaceMarketing_email_armed("workspace.marketing_email_armed"),
     WorkspaceDelete("workspace.delete"),
     WorkspaceRestore("workspace.restore"),
     WorkspaceSuspend("workspace.suspend"),
@@ -145,6 +146,7 @@ public enum AuditAction implements ValuedEnum {
             case "user.recovery_code_use": return UserRecovery_code_use;
             case "workspace.create": return WorkspaceCreate;
             case "workspace.update": return WorkspaceUpdate;
+            case "workspace.marketing_email_armed": return WorkspaceMarketing_email_armed;
             case "workspace.delete": return WorkspaceDelete;
             case "workspace.restore": return WorkspaceRestore;
             case "workspace.suspend": return WorkspaceSuspend;

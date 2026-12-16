@@ -187,6 +187,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 	err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
 		after = after[:0]
+		acceptedNotice := false
 		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
 		for i := range res.Notices {
 			n := &res.Notices[i]
@@ -198,6 +199,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 			if err := interp.DeliveryNotice(ctx, tx, *n); err != nil {
 				return err
 			}
+			acceptedNotice = true
 		}
 		for i := range res.InboundMessages {
 			msg := &res.InboundMessages[i]
@@ -214,6 +216,9 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 			if err := interp.ReachabilityChange(ctx, tx, c); err != nil {
 				return err
 			}
+		}
+		if acceptedNotice && attempt == 0 && adapter != "" {
+			return m.integ.RecordDeliveryNotice(ctx, ts, row.ID, now)
 		}
 		return nil
 	})
@@ -235,9 +240,5 @@ func (m *Module) reportingOf(row *ent.Integration, adapter inboundadapter.Adapte
 	if adapter == "" || row.InboundAdapter == nil || adapter != *row.InboundAdapter {
 		return inbound.Reporting{}, nil
 	}
-	settings, err := m.integ.InboundSettings(row)
-	if err != nil {
-		return inbound.Reporting{}, fmt.Errorf("read the inbound settings of integration %d: %w", row.ID, err)
-	}
-	return m.integ.Adapters().Reporting(settings)
+	return m.integ.InboundReporting(row)
 }

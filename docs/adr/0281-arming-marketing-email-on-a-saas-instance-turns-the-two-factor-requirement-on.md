@@ -23,7 +23,9 @@ requirement exists, and it is off until an Owner or Admin turns it on.
 - **For every member of the Workspace**, not its Owners alone: any member who may send can do the harm.
 - **It stays on.** On a `saas` Instance a Workspace that has armed marketing email cannot turn it off.
 - **The requirement is otherwise the same**: a Second factor or a Passkey meets it, and a member has the
-  7-day grace period. API tokens and Connections are outside it.
+  7-day grace period. Agent connections and Personal tokens follow their User's current Membership
+  access (ADR 0061). After grace they require the User to hold a Second factor or Passkey. Scoped
+  Workspace API tokens follow their own access policy.
 - **Every member is told by a Notice**, and the Audit log has an entry that names the arming.
 - **A Workspace that armed marketing email before this is built gets it on the upgrade**, with the same
   Notice and grace period.

@@ -255,6 +255,7 @@ export default interface Resources {
         "automation": "Open the automation",
         "broadcast": "Open the broadcast",
         "channel": "Open channel settings",
+        "checkInbound": "Check its inbound settings",
         "consentStatement": "State that the list agreed",
         "credentials": "Save its credentials",
         "domains": "Open domains",
@@ -316,6 +317,10 @@ export default interface Resources {
         "integrationProviderStopped": {
           "detail": "Nothing sends through it until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.",
           "title": "Your provider has stopped the account behind {{name}}" | "Your providers have stopped the accounts behind {{count, number}} integrations"
+        },
+        "integrationSilentIngestHook": {
+          "detail": "Callbacks may be missing, or delivery events may be disabled at the provider" | "Callbacks may be missing, or delivery events may be disabled at the providers",
+          "title": "{{name}} has received no recent delivery notices" | "{{count, number}} integrations have received no recent delivery notices"
         },
         "mailboxProviderRejectsSendingDomain": {
           "detail": "The addresses are not suppressed. {{rejections, number}} messages were rejected; the most frequent code is {{code}} and the latest answer is: {{answer}}. Check the DNS records of the domain.",
@@ -488,6 +493,7 @@ export default interface Resources {
       "workspaceControlGroupChange": "Changed the control group",
       "workspaceCreate": "Created the workspace",
       "workspaceDelete": "Deleted the workspace",
+      "workspaceMarketingEmailArmed": "Locked two-factor authentication after marketing email was armed",
       "workspaceRestore": "Restored the workspace",
       "workspaceSendCapChange": "Changed the Send cap",
       "workspaceSendingRulesChange": "Changed the sending rules",
@@ -3054,6 +3060,7 @@ export default interface Resources {
       "graceDescription": "Set up two-factor authentication by {{date}}, or sign in with a Passkey, to keep access to this workspace",
       "graceTitle": "This workspace requires two-factor authentication",
       "graceVisibility": "Required since {{since}}. Members who joined before then have until {{until}}; later members get 7 days from joining.",
+      "lockedDescription": "Two-factor authentication is required because this workspace armed marketing email on {{armedAt}}.",
       "saved": "Two-factor requirement updated",
       "setUp": "Set up two-factor authentication or a Passkey",
       "settingDescription": "Require everyone in this workspace to use two-factor authentication. Members without it get 7 days to set it up, counted from when the requirement is turned on or from when they join, whichever is later.",
@@ -3520,9 +3527,11 @@ export default interface Resources {
           "genericSecret": "Signing secret",
           "genericSecretHint": "The whsec_ secret the sender signs its Standard Webhooks requests with.",
           "hookUrl": "Hook URL",
+          "lastDeliveryNotice": "Last delivery notice received {{at}}",
           "mailgunSigningKey": "HTTP webhook signing key",
           "mailgunSigningKeyHint": "The account-wide key under Settings, API Security (not an API key).",
           "noAdapter": "No inbound adapter",
+          "noDeliveryNotice": "No delivery notice has arrived yet",
           "open": "Inbound",
           "postmarkSecret": "Basic auth password",
           "postmarkUser": "Basic auth user name",
@@ -3801,6 +3810,7 @@ export default interface Resources {
         "deleteKeepRecords": "Keep the DMARC record: it may protect other mail of the domain. Keep the tracking domain's records too: links in mail already sent depend on them.",
         "deleteMailFromRecords": "Remove the MX and TXT records of the custom MAIL FROM only if you also remove it in Amazon SES:",
         "deleted": "Domain deleted",
+        "detailLoadError": "Failed to load sending domain details",
         "dkim": "DKIM (required)",
         "dkimHint": "Authenticates your mail — required to send once enforced",
         "dmarc": "DMARC (recommended)",
@@ -3842,6 +3852,8 @@ export default interface Resources {
         "replyToLabel": "Default reply-to",
         "replyToSaved": "Reply-to saved",
         "saved": "Domain added",
+        "separateMarketingDomain": "Use a separate sending domain for marketing email",
+        "separateMarketingDomainDescription": "This domain recently sent a high volume of transactional and marketing email. A separate domain helps protect delivery of time-sensitive messages like password resets.",
         "showRecords": "DNS records",
         "statusColumn": "Status",
         "title": "Sending domains",
