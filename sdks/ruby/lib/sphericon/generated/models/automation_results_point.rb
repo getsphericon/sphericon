@@ -50,7 +50,7 @@ module Sphericon
           @backing_store.set("entered", value)
         end
 
-        # Enrollments that left early in it: an unsubscribe from the automation or an exit event. Askipped send (no address, an opt-out from the Channel, a suppression) moves on instead.
+        # Enrollments that left early in it, for example after a matching exit event. Askipped send (no address, an opt-out from the Channel, a suppression) moves on instead.
         def exited
           @backing_store.get("exited")
         end

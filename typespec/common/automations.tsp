@@ -559,7 +559,7 @@ model NotifyStepInput {
   text: string;
 }
 
-/** A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out. */
+/** A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. Covered email sends are skipped and the Enrollment advances unless a configured exit matches. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out. */
 model RecordOptOutStep {
   /** The Step's id */
   id: StepId;
@@ -1237,7 +1237,7 @@ model AutomationVersion {
 model CreateAutomationInput {
   name: Name;
 
-  /** The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given. */
+  /** The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given. */
   topicId?: EntityId | null;
 
   /** What enrolls a contact */
@@ -1299,7 +1299,7 @@ model AutomationResultCounts {
   /** Enrollments that ended in it because their goal event was recorded */
   goalReached: int32;
 
-  /** Enrollments that left early in it: an unsubscribe from the automation or an exit event. A
+  /** Enrollments that left early in it, for example after a matching exit event. A
    * skipped send (no address, an opt-out from the Channel, a suppression) moves on instead. */
   exited: int32;
 
@@ -1631,7 +1631,7 @@ model AutomationOptOutFigures {
   /** The Record opt-out step's id, the same in every version */
   stepId: StepId;
 
-  /** Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited */
+  /** Enrollments whose Contact the Step opted out or found opted out already */
   done: int32;
 
   /** Enrollments the Step skipped, the sum of `skipped` */

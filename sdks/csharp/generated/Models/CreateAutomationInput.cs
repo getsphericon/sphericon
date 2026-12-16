@@ -80,7 +80,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("steps", value); }
         }
 #endif
-        /// <summary>The topic the automation belongs to (ADR 0276): a person who leaves it stops getting every automation in it, and an opt-out of it ends their enrollments in them. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.</summary>
+        /// <summary>The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.EntityId? TopicId

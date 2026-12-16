@@ -149,8 +149,8 @@ func TestLoadedHistoryConvertsNobody(t *testing.T) {
 	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathId: pathOf(controlPath, got).PathId, Enrollments: 2, Counted: 2, Conversions: siteapi.NewOptInt32(1)}, pathOf(controlPath, got))
 }
 
-// An Enrollment that exited (the Contact unsubscribed from the Automation while it waited after the
-// Split) still converts on a goal Event within the window after it left the Split.
+// An Enrollment that exited while waiting after the Split still converts on a goal Event within
+// the window after it left the Split.
 func TestAnExitedEnrollmentConvertsOnAGoalEventWithinTheWindow(t *testing.T) {
 	spec := holdouts(pathSpec{controlPath, 50, ""}, pathSpec{variantPath, 50, ""})
 	spec.wait = true
@@ -169,7 +169,7 @@ func TestAnExitedEnrollmentConvertsOnAGoalEventWithinTheWindow(t *testing.T) {
 	w.clock.Advance(oneDay)
 	for _, email := range control {
 		c := w.env.Unscoped.Contact.Query().Where(contact.Email(emailaddress.Address(email))).OnlyX(t.Context())
-		// test writes: the unsubscribe from the Automation is what exits the Enrollment
+		// test writes: exit the Enrollment while it waits
 		exited, err := w.env.ExitEnrollment(t.Context(), w.env.DB.Scoped(fixtures.AcmeID), testhelper.Key(w.id), c.ID)
 		require.NoError(t, err)
 		require.True(t, exited)

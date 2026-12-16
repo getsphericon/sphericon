@@ -10,10 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -24,13 +21,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // RunStepArgs is the job that executes one step of one Enrollment. StepID is the id of the Step
@@ -610,13 +605,11 @@ var errNoOptOuter = errors.New("automations: a record opt-out step has no opt-ou
 
 // optOutStep runs a Record opt-out step (ADR 0277): the Contact's own Destination on the Channel
 // opts out of the Sending source through the use case that records an Unsubscribe by hand, `via`
-// `action`, so an Enrollment, a Confirmation and the Events behave as for any other route. It runs
+// `action`, so Confirmation and Event effects are the same as for other routes. It runs
 // in transactions of its own, which the Enrollment's move comes after: the opt-out is idempotent, so
 // a Step run again after a failure records nothing twice. A Contact with no Destination on the
-// Channel is a skip with `no_destination`, and the Enrollment goes on. An opt-out that covers the
-// Enrollment's own Automation, its own source or the Topic it belongs to (ADR 0276), has ended it as
-// exited by then, or ends it here when it already stood (endOnOptOut): the Step completes and no
-// later Step runs. The Event it records carries the
+// Channel is a skip with `no_destination`, and the Enrollment goes on. Covered sends are checked
+// for eligibility when their Steps run. The Event the opt-out records carries the
 // Enrollment's chain, so it may fire a Rule, once: an opt-out publishes only when it is new.
 func (m *StepExecution) optOutStep(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, p automationstep.OptOut) error {
 	if m.optOuter == nil {
@@ -631,64 +624,7 @@ func (m *StepExecution) optOutStep(ctx context.Context, s *ent.Scoped, run *ent.
 		skip.skipped = automationstep.SkipNoDestination
 		return m.advance(ctx, s, run.ID, at, skip)
 	}
-	current, err := s.AutomationRun().Get(ctx, run.ID)
-	if ent.IsNotFound(err) {
-		return nil // erased with its Contact
-	}
-	if err != nil {
-		return err
-	}
-	if current.ProgressState != automationrun.ProgressStateActive {
-		return m.endOnOptOut(ctx, s, run.ID, at)
-	}
-	covers, err := coversAutomation(ctx, s, run.AutomationID, p.SendingSource)
-	if err != nil {
-		return err
-	}
-	if covers {
-		return m.endOnOptOut(ctx, s, run.ID, at)
-	}
 	return m.advance(ctx, s, run.ID, at, stepMove{})
-}
-
-// coversAutomation reports whether an opt-out of the source covers the Automation's own messages: the
-// Automation itself, or the Topic it belongs to (ADR 0276). `everything` and `broadcasts` are about
-// no Enrollment (ADR 0127), so a Record opt-out of them leaves the Enrollment running.
-func coversAutomation(ctx context.Context, s *ent.Scoped, automationID int64, source sendingsource.Source) (bool, error) {
-	if own, isAutomation := source.AutomationID(); isAutomation {
-		return own == automationID, nil
-	}
-	topicID, isTopic := source.TopicID()
-	if !isTopic {
-		return false, nil
-	}
-	row, err := s.Automation().QueryWithArchived().Where(automation.ID(automationID)).Select(automation.FieldTopicID).Only(ctx)
-	if err != nil {
-		return false, err
-	}
-	return row.TopicID != nil && *row.TopicID == topicID, nil
-}
-
-// endOnOptOut ends the Enrollment as exited on the Record opt-out step it stands on, which it
-// completes: the exit leaves the Step's record with no outcome, and the Step is done. An Enrollment
-// the opt-out already exited is left as it is; one that ended in another way meanwhile keeps its end.
-func (m *StepExecution) endOnOptOut(ctx context.Context, s *ent.Scoped, runID int64, at place) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if err := exitRun(ctx, m.bus, ts, runID, m.now()); err != nil && !stale(err) {
-			return err
-		}
-		err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-			n, err := ts.AutomationStepRecord().Update().
-				Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(at.step), automationsteprecord.OutcomeIsNil()).
-				SetOutcome(automationsteprecord.OutcomeDone).
-				Save(ctx)
-			return n > 0, err
-		})
-		if errors.Is(err, lifecycle.ErrInvalidTransition) {
-			return nil // the Step's record carries its outcome already
-		}
-		return err
-	})
 }
 
 // tag runs a tag step: change changes the Contact's Tags, and the Enrollment moves straight on;

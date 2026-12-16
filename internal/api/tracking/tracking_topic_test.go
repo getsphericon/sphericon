@@ -20,8 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// A Topic's opt-out (ADR 0276) ends the Contact's active Enrollments in every Automation of the
-// Topic, in the opt-out's transaction, and the confirmation page says the Topic's name.
+// An email link for a Topic records the Topic opt-out, and its confirmation page names the Topic.
 
 func inTopic(t *testing.T, env *testhelper.TestEnv, topicID int64, automationIDs ...int64) {
 	t.Helper()
@@ -35,7 +34,7 @@ func inTopic(t *testing.T, env *testhelper.TestEnv, topicID int64, automationIDs
 	}
 }
 
-func TestAOneClickOptOutOfATopicExitsTheEnrollmentsOfAllItsAutomations(t *testing.T) {
+func TestAOneClickOptOutOfATopicKeepsEnrollmentsActive(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
@@ -54,7 +53,7 @@ func TestAOneClickOptOutOfATopicExitsTheEnrollmentsOfAllItsAutomations(t *testin
 	require.NoError(t, err)
 	assert.True(t, optedOut, "the Topic is left")
 	for _, id := range []int64{fixtures.AutomationRunTagOnEngagementAliceID, fixtures.AutomationRunOrderSeriesAID, fixtures.AutomationRunOrderSeriesBID} {
-		assert.Equal(t, automationrun.ProgressStateExited, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d of the Topic is exited", id)
+		assert.Equal(t, automationrun.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d of the Topic stays active", id)
 	}
 	for _, run := range welcome {
 		assert.Equal(t, run.ProgressState, env.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState, "an Automation of another Topic keeps its Enrollment")

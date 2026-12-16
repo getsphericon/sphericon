@@ -466,41 +466,6 @@ func (m *Module) exitRuns(ctx context.Context, s *ent.Scoped, runIDs []int64) (b
 	return exited, nil
 }
 
-// ExitTopic ends the Contact's active Enrollments in every Automation of the Topic, as Exit does
-// each, in the bus transaction s is bound to (ADR 0276): what an opt-out of the Topic does, by any
-// route. It locks the Contact before any Enrollment, as the other endings of a Contact's
-// Enrollments do (contactlock), so none begins or ends meanwhile unseen. A Contact that is gone, or
-// none (0), ends nothing. It reports whether an Enrollment was ended. An Enrollment that begins
-// after it is not exited (ADR 0127): its messages are Skipped and its other Steps run.
-func (m *Module) ExitTopic(ctx context.Context, s *ent.Scoped, topicID, contactID int64) (bool, error) {
-	if contactID == 0 {
-		return false, nil
-	}
-	if _, err := contactlock.New().Lock(ctx, s, contactID); err != nil {
-		if ent.IsNotFound(err) {
-			return false, nil // erased since: no Enrollment is left to end
-		}
-		return false, err
-	}
-	inTopic, err := s.Automation().QueryWithArchived().Where(automation.TopicID(topicID)).IDs(ctx)
-	if err != nil || len(inTopic) == 0 {
-		return false, err
-	}
-	runIDs, err := s.AutomationRun().Query().
-		Where(
-			automationrun.AutomationIDIn(inTopic...),
-			automationrun.ContactID(contactID),
-			automationrun.ProgressStateEQ(automationrun.ProgressStateActive),
-		).
-		// In id order, as every writer of many Enrollments takes them (endActive).
-		Order(ent.Asc(automationrun.FieldID)).
-		IDs(ctx)
-	if err != nil {
-		return false, err
-	}
-	return m.exitRuns(ctx, s, runIDs)
-}
-
 // endBatch bounds the Enrollments endActive ends in one round of statements, so the parameters of
 // a statement and the events published at once stay bounded however many Enrollments the
 // Automation has.

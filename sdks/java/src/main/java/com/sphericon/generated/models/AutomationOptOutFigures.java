@@ -60,7 +60,7 @@ public class AutomationOptOutFigures implements AdditionalDataHolder, BackedMode
         return this.backingStore;
     }
     /**
-     * Gets the done property value. Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited
+     * Gets the done property value. Enrollments whose Contact the Step opted out or found opted out already
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
@@ -132,7 +132,7 @@ public class AutomationOptOutFigures implements AdditionalDataHolder, BackedMode
         this.backingStore = value;
     }
     /**
-     * Sets the done property value. Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited
+     * Sets the done property value. Enrollments whose Contact the Step opted out or found opted out already
      * @param value Value to set for the done property.
      */
     public void setDone(@jakarta.annotation.Nullable final Integer value) {

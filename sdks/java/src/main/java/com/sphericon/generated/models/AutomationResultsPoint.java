@@ -83,7 +83,7 @@ public class AutomationResultsPoint implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("entered");
     }
     /**
-     * Gets the exited property value. Enrollments that left early in it: an unsubscribe from the automation or an exit event. Askipped send (no address, an opt-out from the Channel, a suppression) moves on instead.
+     * Gets the exited property value. Enrollments that left early in it, for example after a matching exit event. Askipped send (no address, an opt-out from the Channel, a suppression) moves on instead.
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
@@ -172,7 +172,7 @@ public class AutomationResultsPoint implements AdditionalDataHolder, BackedModel
         this.backingStore.set("entered", value);
     }
     /**
-     * Sets the exited property value. Enrollments that left early in it: an unsubscribe from the automation or an exit event. Askipped send (no address, an opt-out from the Channel, a suppression) moves on instead.
+     * Sets the exited property value. Enrollments that left early in it, for example after a matching exit event. Askipped send (no address, an opt-out from the Channel, a suppression) moves on instead.
      * @param value Value to set for the exited property.
      */
     public void setExited(@jakarta.annotation.Nullable final Integer value) {
