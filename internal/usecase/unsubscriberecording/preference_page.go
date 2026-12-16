@@ -236,6 +236,17 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 	for _, id := range senders {
 		states[sendingsource.Automation(id)] = receiving
 	}
+	var kept []*ent.Topic
+	switch target.Channel {
+	case channels.Email, channels.Telegram:
+		if kept, err = u.topics.Kept(ctx, s); err != nil {
+			return nil, err
+		}
+	case channels.SMS:
+	}
+	for _, topic := range kept {
+		states[sendingsource.Topic(topic.ID)] = receiving
+	}
 	for _, row := range optOuts {
 		source, err := unsubscribes.SourceOf(row)
 		if err != nil {
@@ -253,12 +264,6 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 	listings, err := u.automations.PublicListings(ctx, s, ids)
 	if err != nil {
 		return nil, err
-	}
-	var kept []*ent.Topic
-	if target.Channel != channels.SMS {
-		if kept, err = u.topics.Kept(ctx, s); err != nil {
-			return nil, err
-		}
 	}
 	broadcasts, everything := sendingsource.Broadcasts(), sendingsource.Everything()
 	list := []PreferenceSource{{Source: broadcasts, State: states[broadcasts]}}

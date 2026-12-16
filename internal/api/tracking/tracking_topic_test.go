@@ -92,9 +92,9 @@ func automationSource(id int64) siteapi.SendingSource {
 }
 
 func topicOf(page *siteapi.SitePreferencePage, id int64) (siteapi.SitePreferenceTopic, bool) {
-	for _, topic := range page.Topics {
-		if topic.Source.Source == topicSource(id) {
-			return topic, true
+	for i := range page.Topics {
+		if page.Topics[i].Source.Source == topicSource(id) {
+			return page.Topics[i], true
 		}
 	}
 	return siteapi.SitePreferenceTopic{}, false
@@ -137,7 +137,7 @@ func TestLeavingATopicFromThePageCoversWhatIsUnderItAndOffersNoReturnOfItsOwn(t 
 	token := preferenceToken(t, env, channels.Email, alice.Email.String(), fixtures.AcmeID, sendingsource.Automation(fixtures.AutomationTagOnEngagementID))
 	visitor := env.SiteAnonymous(t)
 
-	// A Topic the person never received from is left from the page, from any link.
+	// test writes: the Preference page's opt-out is the operation under test, and the Topic is one the person never received from.
 	_, err := visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{Source: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput{
 		Kind: siteapi.SendingSourceKindTopic, TopicId: siteapi.NewOptEntityId(siteapi.EntityId(strconv.FormatInt(fixtures.TopicPromotionsID, 10))),
 	})}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
@@ -151,6 +151,7 @@ func TestLeavingATopicFromThePageCoversWhatIsUnderItAndOffersNoReturnOfItsOwn(t 
 	require.NotEmpty(t, promotions.Automations)
 	assert.True(t, promotions.Automations[0].Covered)
 
+	// test writes: the Preference page's return is the operation under test, refused for what a Topic covers.
 	_, err = visitor.SitePublicPreferencesReturnToSource(ctx, &siteapi.SitePreferenceReturnInput{Source: siteapi.SendingSourceInput{
 		Kind: siteapi.SendingSourceKindAutomation, AutomationId: siteapi.NewOptEntityId(siteapi.EntityId(strconv.FormatInt(fixtures.AutomationTagOnEngagementID, 10))),
 	}}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})

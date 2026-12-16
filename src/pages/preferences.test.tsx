@@ -262,6 +262,7 @@ test('a test link shows the test result without recipient details', async () => 
         workspaceName: page.workspaceName,
         brand: page.brand,
         sources: [],
+        topics: [],
         hasContact: false,
         widening: 'unavailable',
       }),
@@ -393,7 +394,9 @@ test('a Topic comes first with its Automations beneath it, and another Topic nev
   await expectAccessible()
   await screen.getByRole('button', { name: 'Unsubscribe from Product updates' }).click()
   await screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }).click()
-  expect(selections).toEqual([{ source: { kind: 'topic', topicId: '8' } }, { source: automation }])
+  await expect
+    .poll(() => selections)
+    .toEqual([{ source: { kind: 'topic', topicId: '8' } }, { source: automation }])
 })
 
 test('what is under an opted-out Topic shows as covered and offers no return of its own', async () => {
