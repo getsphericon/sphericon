@@ -17,6 +17,7 @@ import {
   handleSiteTagsList,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
+  handleSiteTopicsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
@@ -50,6 +51,7 @@ import {
   paragraphBlocks,
   stepId,
   testId,
+  TIMESTAMPS,
   workspace,
 } from '../../test/payloads.ts'
 import {
@@ -917,6 +919,29 @@ test('Publish shows the warnings of the email steps beside the review, and still
 
   await expect.poll(() => published).toEqual([testId(5)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
+})
+
+test('Publish tells which topic the automation is in and that it is fixed once it has sent', async () => {
+  const promotions = {
+    id: testId(1),
+    name: 'Promotions',
+    archivedAt: null,
+    automations: [],
+    broadcasts: [],
+    revision: 1,
+    ...TIMESTAMPS,
+  }
+  const { screen } = await renderEditor(
+    { ...WARNED, topicId: promotions.id },
+    handleSiteTopicsList({ body: page([promotions]) }),
+    handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
+  )
+  await screen.getByRole('button', { name: 'Publish' }).click()
+
+  const dialog = screen.getByRole('dialog', { name: 'Publish this automation?' })
+  await expect
+    .element(dialog.getByText(/Topic: Promotions\. It cannot be changed or removed once/))
+    .toBeVisible()
 })
 
 test('a purchase ending warning points to its settings and appears in Publish review', async () => {

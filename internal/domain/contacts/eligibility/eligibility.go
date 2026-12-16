@@ -295,7 +295,7 @@ func BroadcastTopic(channel channels.Channel, topicID int64) int64 {
 }
 
 // AutomationTopic is the Topic an Automation's message on the channel is sent under (ADR 0276): its
-// own on email, and none on any other Channel, as BroadcastTopic. topicID is the Automation's, 0
+// own on email and on Telegram, and none on SMS, as BroadcastTopic. topicID is the Automation's, 0
 // for none.
 func AutomationTopic(channel channels.Channel, topicID int64) int64 {
 	return BroadcastTopic(channel, topicID)

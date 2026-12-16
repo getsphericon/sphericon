@@ -11,6 +11,7 @@ import {
   siteAutomationsReviewOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { AutomationStepWarnings } from '../../generated/site/types.gen.ts'
+import { useTopicOptions } from '../../hooks/useTopicOptions.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { allSteps } from './definition.ts'
 import type { Flow } from './definition.ts'
@@ -60,6 +61,7 @@ export function PublishReview({
 
 // The review of the stored draft, read afresh just before the confirmation opens.
 function Review({ automationId, flow }: { automationId: string; flow?: Flow | undefined }) {
+  const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
     siteAutomationsReviewOptions({ path: { workspaceId, id: automationId } }),
@@ -68,8 +70,16 @@ function Review({ automationId, flow }: { automationId: string; flow?: Flow | un
     siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
   )
   const version = flow ?? editedFlow(automation)
+  const topics = useTopicOptions(workspaceId)
+  const topic = topics.find((option) => option.value === automation.topicId)
   return (
     <>
+      {/* The Topic is fixed once a marketing message was sent (ADR 0276): told before it is armed. */}
+      {topic !== undefined && (
+        <Text size="sm">
+          {t(($) => $.automations.publishReview.topicFixed, { name: topic.label })}
+        </Text>
+      )}
       <ReviewBlock authors={data.authors} hosts={data.hosts} />
       <StructuralWarnings warnings={data.structuralWarnings} steps={allSteps(version.path)} />
     </>

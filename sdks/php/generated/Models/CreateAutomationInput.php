@@ -124,7 +124,7 @@ class CreateAutomationInput implements BackedModel, Parsable
     }
 
     /**
-     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic skips the covered email and Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
      * @return EntityId|null
     */
     public function getTopicId(): ?EntityId {
@@ -210,7 +210,7 @@ class CreateAutomationInput implements BackedModel, Parsable
     }
 
     /**
-     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic skips the covered email and Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
      * @param EntityId|null $value Value to set for the topicId property.
     */
     public function setTopicId(?EntityId $value): void {

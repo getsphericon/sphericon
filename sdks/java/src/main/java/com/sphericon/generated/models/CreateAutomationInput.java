@@ -100,7 +100,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
         return this.backingStore.get("steps");
     }
     /**
-     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * Gets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic skips the covered email and Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
      * @return a {@link EntityId}
      */
     @jakarta.annotation.Nullable
@@ -173,7 +173,7 @@ public class CreateAutomationInput implements BackedModel, Parsable {
         this.backingStore.set("steps", value);
     }
     /**
-     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+     * Sets the topicId property value. The topic the automation belongs to (ADR 0276): leaving the topic skips the covered email and Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
      * @param value Value to set for the topicId property.
      */
     public void setTopicId(@jakarta.annotation.Nullable final EntityId value) {
