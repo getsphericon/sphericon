@@ -45,7 +45,7 @@ func sendLeo(t *testing.T, env *testhelper.TestEnv) *fakeSender {
 	queueStep(t, env, fixtures.AutomationRunJobsWelcomeLeoID)
 	fs := &fakeSender{}
 	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
-	env.RunQueuedSteps(t, stepperWith(env, mod))
+	env.RunQueuedSteps(t, stepperAt(env, mod, passingClock()))
 	return fs
 }
 
