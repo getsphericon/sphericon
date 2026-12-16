@@ -3322,9 +3322,11 @@
           "idempotency_key_in_use",
           "unknown_api_version",
           "postal_address_required",
+          "consent_statement_required",
           "local_time_passed",
           "unverified_from",
           "confirmation_email_required",
+          "unsubscribe_not_liftable",
           "image_storage_not_configured",
           "topic_fixed"
         ],
@@ -3444,6 +3446,10 @@
             "status": 409
           },
           {
+            "code": "unsubscribe_not_liftable",
+            "status": 409
+          },
+          {
             "code": "topic_fixed",
             "status": 409
           }
@@ -3520,6 +3526,10 @@
           "nextRequestAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
+          },
+          "via": {
+            "type": "string",
+            "description": "How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts"
           },
           "debug": {
             "$ref": "#/components/schemas/ProblemDebug",
@@ -4221,7 +4231,7 @@
           },
           "expiredAt": {
             "$ref": "#/components/schemas/Timestamp",
-            "description": "When the Instance's license key expired, set only while it has lapsed: the Instance then\nruns the open-source core, and nothing Enterprise is deleted (ADR 0035)."
+            "description": "When the Instance's license key expired, set only while it has lapsed: the Instance then\nruns the free core, and nothing Enterprise is deleted (ADR 0035)."
           }
         },
         "description": "The Instance's License as the console needs it: which Enterprise features are on. Every signed-in\nStaff member reads it, with no permission (ADR 0226), since which Enterprise sections the console\noffers depends on it."

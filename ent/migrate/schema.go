@@ -1190,7 +1190,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "destination", Type: field.TypeString},
-		{Name: "provenance", Type: field.TypeEnum, Enums: []string{"double_opt_in", "grandfathered", "imported", "keyword"}},
+		{Name: "provenance", Type: field.TypeEnum, Enums: []string{"double_opt_in", "grandfathered", "imported", "keyword", "carried"}},
 		{Name: "wording", Type: field.TypeString, Nullable: true},
 		{Name: "source", Type: field.TypeString, Nullable: true},
 		{Name: "brand", Type: field.TypeString, Nullable: true},
@@ -2222,6 +2222,7 @@ var (
 		{Name: "key_hash", Type: field.TypeString, Nullable: true},
 		{Name: "server_only", Type: field.TypeBool, Default: false},
 		{Name: "key_issued_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_delivered_at", Type: field.TypeTime, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// EventSourcesTable holds the schema information for the "event_sources" table.
@@ -2232,7 +2233,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "event_sources_workspaces_event_sources",
-				Columns:    []*schema.Column{EventSourcesColumns[8]},
+				Columns:    []*schema.Column{EventSourcesColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2241,7 +2242,7 @@ var (
 			{
 				Name:    "eventsource_workspace_id_platform",
 				Unique:  true,
-				Columns: []*schema.Column{EventSourcesColumns[8], EventSourcesColumns[3]},
+				Columns: []*schema.Column{EventSourcesColumns[9], EventSourcesColumns[3]},
 			},
 		},
 	}
@@ -4998,7 +4999,7 @@ var (
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "sending_source", Type: field.TypeEnum, Enums: []string{"everything", "broadcasts", "automation", "topic"}},
-		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported", "address_change", "action"}},
+		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action"}},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "topic_id", Type: field.TypeInt64, Nullable: true},
@@ -5371,6 +5372,7 @@ var (
 		{Name: "name", Type: field.TypeString},
 		{Name: "collect_key", Type: field.TypeString, Unique: true},
 		{Name: "require_confirmed_opt_in", Type: field.TypeBool, Default: false},
+		{Name: "consent_stated_at", Type: field.TypeTime, Nullable: true},
 		{Name: "confirmation_from_email", Type: field.TypeString, Nullable: true},
 		{Name: "confirmation_from_name", Type: field.TypeString, Nullable: true},
 		{Name: "confirmation_subject", Type: field.TypeString, Nullable: true},
@@ -5400,12 +5402,28 @@ var (
 		{Name: "suspension_reason", Type: field.TypeString, Nullable: true},
 		{Name: "cleared_at", Type: field.TypeTime, Nullable: true},
 		{Name: "abuse_exempt", Type: field.TypeBool, Default: false},
+		{Name: "consent_stated_by", Type: field.TypeInt64, Nullable: true},
 	}
 	// WorkspacesTable holds the schema information for the "workspaces" table.
 	WorkspacesTable = &schema.Table{
 		Name:       "workspaces",
 		Columns:    WorkspacesColumns,
 		PrimaryKey: []*schema.Column{WorkspacesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "workspaces_users_consent_stater",
+				Columns:    []*schema.Column{WorkspacesColumns[38]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "workspace_consent_stated_by",
+				Unique:  false,
+				Columns: []*schema.Column{WorkspacesColumns[38]},
+			},
+		},
 	}
 	// WorkspaceStandingColumns holds the columns for the "workspace_standing" table.
 	WorkspaceStandingColumns = []*schema.Column{
@@ -6086,6 +6104,7 @@ func init() {
 	WebhookEndpointHealthTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoint_health",
 	}
+	WorkspacesTable.ForeignKeys[0].RefTable = UsersTable
 	WorkspacesTable.Annotation = &entsql.Annotation{
 		Table: "workspaces",
 	}

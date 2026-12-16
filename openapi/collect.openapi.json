@@ -615,9 +615,11 @@
           "idempotency_key_in_use",
           "unknown_api_version",
           "postal_address_required",
+          "consent_statement_required",
           "local_time_passed",
           "unverified_from",
           "confirmation_email_required",
+          "unsubscribe_not_liftable",
           "image_storage_not_configured",
           "topic_fixed"
         ],
@@ -737,6 +739,10 @@
             "status": 409
           },
           {
+            "code": "unsubscribe_not_liftable",
+            "status": 409
+          },
+          {
             "code": "topic_fixed",
             "status": 409
           }
@@ -813,6 +819,10 @@
           "nextRequestAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
+          },
+          "via": {
+            "type": "string",
+            "description": "How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts"
           },
           "debug": {
             "$ref": "#/components/schemas/ProblemDebug",

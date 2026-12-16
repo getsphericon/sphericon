@@ -158,7 +158,7 @@ type emailResubscribedData struct {
 	Email        string             `json:"email"`
 	Source       sendingsource.Kind `json:"source"`
 	AutomationID *string            `json:"automationId"`
-	Via          string             `json:"via"`
+	TopicID      *string            `json:"topicId"`
 	Via          string             `json:"via"`
 	ObservedAt   time.Time          `json:"observedAt"`
 }

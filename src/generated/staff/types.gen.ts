@@ -157,9 +157,11 @@ export const ProblemCode = {
   IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
   UNKNOWN_API_VERSION: 'unknown_api_version',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
+  CONSENT_STATEMENT_REQUIRED: 'consent_statement_required',
   LOCAL_TIME_PASSED: 'local_time_passed',
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
+  UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
   TOPIC_FIXED: 'topic_fixed'
 } as const;
@@ -240,6 +242,10 @@ export type ProblemDetails = {
    * address wait of a verification mail request (ADR 0223)
    */
   nextRequestAt?: Timestamp;
+  /**
+   * How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+   */
+  via?: string;
   /**
    * Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
    */
@@ -782,7 +788,7 @@ export type StaffLicense = {
   features: Array<StaffLicenseFeature>;
   /**
    * When the Instance's license key expired, set only while it has lapsed: the Instance then
-   * runs the open-source core, and nothing Enterprise is deleted (ADR 0035).
+   * runs the free core, and nothing Enterprise is deleted (ADR 0035).
    */
   expiredAt?: Timestamp;
 };

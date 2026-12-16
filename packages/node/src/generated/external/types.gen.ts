@@ -296,6 +296,18 @@ export type AttentionContentRefusals = {
 };
 
 /**
+ * An Event source that needs attention.
+ */
+export type AttentionEventSourceObject = {
+  type: 'eventSource';
+  id: EntityId;
+  /**
+   * The platform it receives from.
+   */
+  platform: EventSourcePlatform;
+};
+
+/**
  * Any other object that needs attention, of the given `type`.
  */
 export type AttentionIntegrationObject = {
@@ -369,8 +381,10 @@ export const AttentionKind = {
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  CONSENT_STATEMENT_MISSING: 'consentStatementMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
-  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain'
+  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
+  EVENT_SOURCE_QUIET: 'eventSourceQuiet'
 } as const;
 
 /**
@@ -397,7 +411,9 @@ export type AttentionObject = ({
   type: 'automation';
 } & AttentionAutomationObject) | ({
   type: 'webhookEndpoint';
-} & AttentionWebhookEndpointObject);
+} & AttentionWebhookEndpointObject) | ({
+  type: 'eventSource';
+} & AttentionEventSourceObject);
 
 /**
  * The type of object a Needs attention item identifies.
@@ -408,7 +424,8 @@ export const AttentionObjectType = {
   INTEGRATION: 'integration',
   BROADCAST: 'broadcast',
   AUTOMATION: 'automation',
-  WEBHOOK_ENDPOINT: 'webhookEndpoint'
+  WEBHOOK_ENDPOINT: 'webhookEndpoint',
+  EVENT_SOURCE: 'eventSource'
 } as const;
 
 /**
@@ -574,8 +591,10 @@ export const AttentionWebhookKind = {
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  CONSENT_STATEMENT_MISSING: 'consentStatementMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
   MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
+  EVENT_SOURCE_QUIET: 'eventSourceQuiet',
   WORKSPACE_SUSPENDED: 'workspaceSuspended',
   STAFF_HOLD: 'staffHold'
 } as const;
@@ -595,6 +614,7 @@ export const AttentionWebhookObjectType = {
   BROADCAST: 'broadcast',
   AUTOMATION: 'automation',
   WEBHOOK_ENDPOINT: 'webhookEndpoint',
+  EVENT_SOURCE: 'eventSource',
   WORKSPACE: 'workspace'
 } as const;
 
@@ -687,6 +707,7 @@ export const AuditAction = {
   CONTACT_IMPORT: 'contact.import',
   SEGMENT_ERASURE: 'segment.erasure',
   CONTACT_EXPORT: 'contact.export',
+  UNSUBSCRIBE_LIFT: 'unsubscribe.lift',
   AUDIT_LOG_EXPORT: 'audit_log.export',
   WEBHOOK_ENDPOINT_TEST: 'webhook_endpoint.test',
   API_TOKEN_CREATE: 'api_token.create',
@@ -3680,17 +3701,18 @@ export type ConfirmationList = {
 };
 
 /**
- * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A Confirmation is replaced only by a stronger one.
+ * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
  */
 export const ConfirmationProvenance = {
   DOUBLE_OPT_IN: 'double_opt_in',
   KEYWORD: 'keyword',
   IMPORTED: 'imported',
-  GRANDFATHERED: 'grandfathered'
+  GRANDFATHERED: 'grandfathered',
+  CARRIED: 'carried'
 } as const;
 
 /**
- * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A Confirmation is replaced only by a stronger one.
+ * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
  */
 export type ConfirmationProvenance = typeof ConfirmationProvenance[keyof typeof ConfirmationProvenance];
 
@@ -3853,7 +3875,7 @@ export type ConsentHistoryEntry = {
    */
   sendingSource: SendingSource | null;
   /**
-   * How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+   * How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
    */
   via: OptOutVia | null;
   /**
@@ -4009,7 +4031,8 @@ export const ContactBatchWarning = {
   DISPOSABLE_EMAIL: 'disposable_email',
   ROLE_EMAIL: 'role_email',
   CONSENT_TIME_IN_FUTURE: 'consent_time_in_future',
-  KEYS_NAME_TWO_CONTACTS: 'keys_name_two_contacts'
+  KEYS_NAME_TWO_CONTACTS: 'keys_name_two_contacts',
+  PHONE_CONSENT_NOT_CARRIED: 'phone_consent_not_carried'
 } as const;
 
 /**
@@ -7012,11 +7035,15 @@ export type EmailResubscribedWebhookData = {
    */
   source: SendingSourceKind;
   /**
+   * The Automation of an `automation` source; null on every other kind
+   */
+  automationId: EntityId | null;
+  /**
    * The Topic of a `topic` source; null on every other kind
    */
   topicId: EntityId | null;
   /**
-   * How it returned: `confirmation`
+   * How it returned: `confirmation`, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270)
    */
   via: string;
   observedAt: Timestamp;
@@ -8152,6 +8179,16 @@ export const EventResultStatus = { ACCEPTED: 'accepted', FAILED: 'failed' } as c
 export type EventResultStatus = typeof EventResultStatus[keyof typeof EventResultStatus];
 
 /**
+ * A customer data platform an Event source receives from (ADR 0236)
+ */
+export const EventSourcePlatform = { SEGMENT: 'segment', RUDDERSTACK: 'rudderstack' } as const;
+
+/**
+ * A customer data platform an Event source receives from (ADR 0236)
+ */
+export type EventSourcePlatform = typeof EventSourcePlatform[keyof typeof EventSourcePlatform];
+
+/**
  * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
  * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
@@ -9022,6 +9059,16 @@ export type KeptResponse = {
  * A write-only secret an update or a save of the credentials writes: blank keeps the stored one (ADR 0234)
  */
 export type KeptSecret = string;
+
+/**
+ * The answer of a lift of an opt-out (ADR 0270)
+ */
+export type LiftUnsubscribeResult = {
+  /**
+   * Whether an opt-out was lifted: false when none of that Sending source stood
+   */
+  lifted: boolean;
+};
 
 /**
  * The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
@@ -10023,7 +10070,7 @@ export type OptOutMessage = {
 };
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export const OptOutVia = {
   KEYWORD: 'keyword',
@@ -10033,13 +10080,14 @@ export const OptOutVia = {
   ONE_CLICK: 'one_click',
   REFUSED_SEND: 'refused_send',
   MANUAL: 'manual',
+  API: 'api',
   IMPORTED: 'imported',
   ADDRESS_CHANGE: 'address_change',
   ACTION: 'action'
 } as const;
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
 
@@ -10648,9 +10696,11 @@ export const ProblemCode = {
   IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
   UNKNOWN_API_VERSION: 'unknown_api_version',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
+  CONSENT_STATEMENT_REQUIRED: 'consent_statement_required',
   LOCAL_TIME_PASSED: 'local_time_passed',
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
+  UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
   TOPIC_FIXED: 'topic_fixed'
 } as const;
@@ -10731,6 +10781,10 @@ export type ProblemDetails = {
    * address wait of a verification mail request (ADR 0223)
    */
   nextRequestAt?: Timestamp;
+  /**
+   * How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+   */
+  via?: string;
   /**
    * Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
    */
@@ -16514,6 +16568,14 @@ export type WorkspaceResource = {
    */
   postalAddress: PostalAddress | null;
   /**
+   * Whether a Consent statement (ADR 0268) is still required before marketing email is armed:
+   * true while the Instance asks for one, the Workspace does not require confirmed opt-in and no
+   * person has stated, in the console's Workspace settings, that its list agreed to receive its
+   * marketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with
+   * an email send step are a 409 consent_statement_required. Read-only: only a person states it.
+   */
+  consentStatementRequired: boolean;
+  /**
    * Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it
    * on, in the console's Workspace settings, affirming that the current mailable list consented.
@@ -21087,6 +21149,38 @@ export type UnsubscribesCreateResponses = {
 };
 
 export type UnsubscribesCreateResponse = UnsubscribesCreateResponses[keyof UnsubscribesCreateResponses];
+
+export type UnsubscribesLiftData = {
+  body: CreateUnsubscribeInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/unsubscribes/lift';
+};
+
+export type UnsubscribesLiftErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type UnsubscribesLiftError = UnsubscribesLiftErrors[keyof UnsubscribesLiftErrors];
+
+export type UnsubscribesLiftResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: LiftUnsubscribeResult;
+};
+
+export type UnsubscribesLiftResponse = UnsubscribesLiftResponses[keyof UnsubscribesLiftResponses];
 
 export type UnsubscribesGetData = {
   body?: never;

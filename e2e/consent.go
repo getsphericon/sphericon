@@ -106,7 +106,12 @@ func (w *Workspace) RequireUnsubscribed(email string) {
 // page: it records, through the external API with the Workspace's token, an opt-out of Broadcasts.
 func (w *Workspace) ServerUnsubscribes(email string) {
 	w.t.Helper()
-	_, err := w.api.UnsubscribesCreate(w.t.Context(), &externalapi.CreateUnsubscribeInput{Destination: email}, externalapi.UnsubscribesCreateParams{})
+	_, err := w.api.UnsubscribesCreate(w.t.Context(), &externalapi.CreateUnsubscribeInput{
+		Destination: email,
+		SendingSource: externalapi.NewOptSendingSourceInput(externalapi.SendingSourceInput{
+			Kind: externalapi.SendingSourceKindBroadcasts,
+		}),
+	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(w.t, err, "record the opt-out")
 }
 

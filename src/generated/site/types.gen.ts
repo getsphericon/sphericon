@@ -235,8 +235,10 @@ export const AttentionKind = {
   SENDING_DOMAIN_NOT_BULK_READY: 'sendingDomainNotBulkReady',
   INTEGRATION_NO_INBOUND_ADAPTER: 'integrationNoInboundAdapter',
   POSTAL_ADDRESS_MISSING: 'postalAddressMissing',
+  CONSENT_STATEMENT_MISSING: 'consentStatementMissing',
   NOTIFY_CAP_REACHED: 'notifyCapReached',
-  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain'
+  MAILBOX_PROVIDER_REJECTS_SENDING_DOMAIN: 'mailboxProviderRejectsSendingDomain',
+  EVENT_SOURCE_QUIET: 'eventSourceQuiet'
 } as const;
 
 /**
@@ -351,6 +353,7 @@ export const AuditAction = {
   CONTACT_IMPORT: 'contact.import',
   SEGMENT_ERASURE: 'segment.erasure',
   CONTACT_EXPORT: 'contact.export',
+  UNSUBSCRIBE_LIFT: 'unsubscribe.lift',
   AUDIT_LOG_EXPORT: 'audit_log.export',
   WEBHOOK_ENDPOINT_TEST: 'webhook_endpoint.test',
   API_TOKEN_CREATE: 'api_token.create',
@@ -2654,17 +2657,18 @@ export const ConditionCombinator = { AND: 'and', OR: 'or' } as const;
 export type ConditionCombinator = typeof ConditionCombinator[keyof typeof ConditionCombinator];
 
 /**
- * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A Confirmation is replaced only by a stronger one.
+ * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
  */
 export const ConfirmationProvenance = {
   DOUBLE_OPT_IN: 'double_opt_in',
   KEYWORD: 'keyword',
   IMPORTED: 'imported',
-  GRANDFATHERED: 'grandfathered'
+  GRANDFATHERED: 'grandfathered',
+  CARRIED: 'carried'
 } as const;
 
 /**
- * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on). A Confirmation is replaced only by a stronger one.
+ * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
  */
 export type ConfirmationProvenance = typeof ConfirmationProvenance[keyof typeof ConfirmationProvenance];
 
@@ -2775,7 +2779,7 @@ export type ConsentHistoryEntry = {
    */
   sendingSource: SendingSource | null;
   /**
-   * How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+   * How the person stopped, on an opt-out; on a return `api` where the customer's server lifted the opt-out (ADR 0270). Null on every other kind and where the Event does not say
    */
   via: OptOutVia | null;
   /**
@@ -7712,7 +7716,7 @@ export type OptOutMessage = {
 };
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export const OptOutVia = {
   KEYWORD: 'keyword',
@@ -7722,13 +7726,14 @@ export const OptOutVia = {
   ONE_CLICK: 'one_click',
   REFUSED_SEND: 'refused_send',
   MANUAL: 'manual',
+  API: 'api',
   IMPORTED: 'imported',
   ADDRESS_CHANGE: 'address_change',
   ACTION: 'action'
 } as const;
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
 
@@ -8422,9 +8427,11 @@ export const ProblemCode = {
   IDEMPOTENCY_KEY_IN_USE: 'idempotency_key_in_use',
   UNKNOWN_API_VERSION: 'unknown_api_version',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
+  CONSENT_STATEMENT_REQUIRED: 'consent_statement_required',
   LOCAL_TIME_PASSED: 'local_time_passed',
   UNVERIFIED_FROM: 'unverified_from',
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
+  UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
   TOPIC_FIXED: 'topic_fixed'
 } as const;
@@ -8505,6 +8512,10 @@ export type ProblemDetails = {
    * address wait of a verification mail request (ADR 0223)
    */
   nextRequestAt?: Timestamp;
+  /**
+   * How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts
+   */
+  via?: string;
   /**
    * Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)
    */
@@ -11411,6 +11422,21 @@ export type SiteAttentionBroadcastSubject = {
 };
 
 /**
+ * An Event source a Needs attention item is about, named by the platform it receives from
+ */
+export type SiteAttentionEventSourceSubject = {
+  type: 'eventSource';
+  /**
+   * The Event source's id
+   */
+  id: EntityId;
+  /**
+   * The platform it receives from
+   */
+  platform: EventSourcePlatform;
+};
+
+/**
  * An Integration a Needs attention item is about, with the Channel whose settings page holds it
  */
 export type SiteAttentionIntegrationSubject = {
@@ -11546,7 +11572,9 @@ export type SiteAttentionSubject = ({
   type: 'automation';
 } & SiteAttentionAutomationSubject) | ({
   type: 'webhookEndpoint';
-} & SiteAttentionWebhookEndpointSubject);
+} & SiteAttentionWebhookEndpointSubject) | ({
+  type: 'eventSource';
+} & SiteAttentionEventSourceSubject);
 
 /**
  * Any other object a Needs attention item is about, of the given `type`
@@ -12364,6 +12392,20 @@ export type SiteConfirmationPage = {
    * The Workspace's Brand kit, read now
    */
   brand: SitePublicBrand;
+};
+
+/**
+ * A Consent statement (ADR 0268): when it was stated and by whom
+ */
+export type SiteConsentStatement = {
+  /**
+   * When an Owner or Admin stated it
+   */
+  statedAt: Timestamp;
+  /**
+   * The email address of the User who stated it; null once that User is deleted
+   */
+  statedBy: EmailAddress | null;
 };
 
 /**
@@ -14079,6 +14121,10 @@ export type SiteEventSourceResource = {
    */
   serverOnly: boolean;
   /**
+   * When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has
+   */
+  lastDeliveredAt: Timestamp | null;
+  /**
    * Creation timestamp: the platform's first connect
    */
   createdAt: Timestamp;
@@ -15605,6 +15651,18 @@ export type SiteRequireSecondFactorInput = {
    */
   timezone?: unknown;
   /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -16934,9 +16992,19 @@ export type SiteSetConfirmedOptInInput = {
   /**
    * On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
    * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
-   * for every address mailable now; off keeps every Confirmation.
+   * for every address mailable now; off keeps every Confirmation. Turning it off can make the
+   * Consent statement required (`consentStatementRequired` of the Workspace); then the same request
+   * states it with `statesConsent`, and without it the request is refused with 409
+   * `consent_statement_required` and the policy stays on.
    */
   enabled: boolean;
+  /**
+   * Turning it off: state, in the same request, that the people the Workspace mails agreed to
+   * receive its marketing (ADR 0268). The policy and the statement are written together, and a
+   * refused request changes neither. Ignored when nothing is asked: the policy goes on, a statement
+   * exists, or the Instance asks for none.
+   */
+  statesConsent?: boolean;
   /**
    * The resource's `id` as read: taken and ignored
    */
@@ -16957,6 +17025,18 @@ export type SiteSetConfirmedOptInInput = {
    * The resource's `timezone` as read: taken and ignored
    */
   timezone?: unknown;
+  /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
   /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
@@ -17100,6 +17180,18 @@ export type SiteSetEngagementTrackingDefaultInput = {
    */
   timezone?: unknown;
   /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -17228,6 +17320,18 @@ export type SiteSetLinkIdentityInput = {
    * The resource's `timezone` as read: taken and ignored
    */
   timezone?: unknown;
+  /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
   /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
@@ -19531,6 +19635,18 @@ export type SiteUpdateWorkspaceInput = {
    */
   timezone?: unknown;
   /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
+  /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
   requireConfirmedOptIn?: unknown;
@@ -19835,6 +19951,24 @@ export type SiteWorkspaceResource = {
    */
   timezone: TimeZoneName;
   /**
+   * The Consent statement (ADR 0268): that the people the Workspace mails agreed to receive its
+   * marketing, stated once by an Owner or Admin and never withdrawn. Null until stated.
+   */
+  consentStatement: SiteConsentStatement | null;
+  /**
+   * Whether the Consent statement is still required before marketing email is armed: the Instance
+   * asks for it, the Workspace does not require confirmed opt-in and none is stated. While true,
+   * Schedule and Send of an email Broadcast and Publish of an Automation with an email send step
+   * are a 409 consent_statement_required.
+   */
+  consentStatementRequired: boolean;
+  /**
+   * Whether turning confirmed opt-in off would make the Consent statement required: the Instance
+   * asks for it and none is stated. The switch then states it in the same request
+   * (`statesConsent` of the switch's input).
+   */
+  consentStatementRequiredWithoutConfirmedOptIn: boolean;
+  /**
    * Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
    * 0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation
    * email set up.
@@ -19989,6 +20123,18 @@ export type SiteWorkspaceTimezoneInput = {
    * The resource's `postalAddress` as read: taken and ignored
    */
   postalAddress?: unknown;
+  /**
+   * The resource's `consentStatement` as read: taken and ignored
+   */
+  consentStatement?: unknown;
+  /**
+   * The resource's `consentStatementRequired` as read: taken and ignored
+   */
+  consentStatementRequired?: unknown;
+  /**
+   * The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored
+   */
+  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
   /**
    * The resource's `requireConfirmedOptIn` as read: taken and ignored
    */
@@ -27513,6 +27659,38 @@ export type SiteWorkspacesSetConfirmedOptInResponses = {
 };
 
 export type SiteWorkspacesSetConfirmedOptInResponse = SiteWorkspacesSetConfirmedOptInResponses[keyof SiteWorkspacesSetConfirmedOptInResponses];
+
+export type SiteWorkspacesStateConsentData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/consent-statement';
+};
+
+export type SiteWorkspacesStateConsentErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteWorkspacesStateConsentError = SiteWorkspacesStateConsentErrors[keyof SiteWorkspacesStateConsentErrors];
+
+export type SiteWorkspacesStateConsentResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteWorkspaceResource;
+};
+
+export type SiteWorkspacesStateConsentResponse = SiteWorkspacesStateConsentResponses[keyof SiteWorkspacesStateConsentResponses];
 
 export type SiteContactCsvExportsCreateData = {
   body: SiteContactCsvExportInput;

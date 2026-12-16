@@ -948,12 +948,12 @@ type Handler interface {
 	// UnsubscribesCreate implements Unsubscribes_create operation.
 	//
 	// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
-	// route. On `email` the request names the `sendingSource` the person left, `broadcasts`, an Automation
-	// or `everything`, and has no default; on `telegram` and `sms` it is `everything` and may be left out.
-	// Idempotent. An opt-out recorded by an API token has the `via` `api`, which `POST /unsubscribes/lift`
-	// can lift; one an Agent connection records is `manual`. A later opt-out by any other route replaces
-	// the `via` of a standing `api` one and counts no second unsubscribe. Lifting a Suppression is not
-	// available through the API.
+	// route. On `email` the request names the `sendingSource` the person left: `broadcasts`, an
+	// Automation, a Topic, or `everything`. On `telegram` and `sms` it is `everything` and may be left
+	// out. Idempotent. An opt-out recorded by an API token has the `via` `api`, which
+	// `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later opt-out by
+	// any other route replaces the `via` of a standing `api` one and counts no second unsubscribe. Lifting
+	// a Suppression is not available through the API.
 	//
 	// POST /unsubscribes
 	UnsubscribesCreate(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesCreateParams) (*UnsubscribeResourceHeaders, error)
@@ -966,15 +966,15 @@ type Handler interface {
 	// UnsubscribesLift implements Unsubscribes_lift operation.
 	//
 	// Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own account
-	// page. The body is create's: the Channel (`email` only; another is refused), the address and the
-	// Sending source, which is lifted alone (lifting `broadcasts` leaves an `everything` opt-out
-	// standing). It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409
-	// `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success that
-	// lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no
-	// Confirmation: a Workspace that requires confirmed opt-in still needs one for an address that left
-	// everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
-	// Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
-	// consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+	// page. The body names the Channel (`email` only), the address and the Sending source (`broadcasts` if
+	// omitted). The lift only applies to that source. For example, lifting `broadcasts` leaves an
+	// `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
+	// is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
+	// success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
+	// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
+	// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
+	// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
+	// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 	//
 	// POST /unsubscribes/lift
 	UnsubscribesLift(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesLiftParams) (*LiftUnsubscribeResult, error)
