@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2892, 2893, 2894, 2895, 2897]
 ---
 
 # An SMS provider the app does not ship is reached over HTTP

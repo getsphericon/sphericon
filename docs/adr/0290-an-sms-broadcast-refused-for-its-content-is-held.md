@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2896, 2897]
 ---
 
 # An SMS Broadcast refused for its content is held
