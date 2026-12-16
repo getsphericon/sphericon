@@ -1942,6 +1942,8 @@ func (c *ConverterImpl) ContactImportRefusal(source csvimport.Refusal) site.Cont
 		siteapiContactImportRefusal = site.ContactImportRefusalUnsubscribeEverything
 	case csvimport.RefusalSuppression:
 		siteapiContactImportRefusal = site.ContactImportRefusalSuppression
+	case csvimport.RefusalTopic:
+		siteapiContactImportRefusal = site.ContactImportRefusalUnsubscribeTopic
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

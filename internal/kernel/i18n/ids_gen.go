@@ -216,6 +216,8 @@ var (
 	ErrorsContactImportTargetRepeated                     = ID{key: "errors.contact_import_target_repeated"}
 	ErrorsContactImportTimeOf                             = ID{key: "errors.contact_import_time_of"}
 	ErrorsContactImportTooManyColumns                     = ID{key: "errors.contact_import_too_many_columns"}
+	ErrorsContactImportTopicNotOnChannel                  = ID{key: "errors.contact_import_topic_not_on_channel"}
+	ErrorsContactImportTopicUnavailable                   = ID{key: "errors.contact_import_topic_unavailable"}
 	ErrorsContactImportUnknownCustomField                 = ID{key: "errors.contact_import_unknown_custom_field"}
 	ErrorsContactImportUnknownTarget                      = ID{key: "errors.contact_import_unknown_target"}
 	ErrorsContactImportUnparsable                         = ID{key: "errors.contact_import_unparsable"}

@@ -187,7 +187,7 @@ func (w *Workspace) ImportRefusals(file string, at int, values ...string) *sitea
 		m.Columns[at] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportRefusalColumnInputContactImportColumnInputSum(siteapi.ContactImportRefusalColumnInput{
 			Kind: siteapi.ContactImportRefusalColumnInputKindRefusal, Channel: siteapi.ContactImportRefusalChannelEmail,
 			Values: lo.Map(values, func(v string, _ int) siteapi.ContactImportRefusalValueInput {
-				return siteapi.ContactImportRefusalValueInput{Value: v, Refusal: siteapi.ContactImportRefusalUnsubscribeEverything}
+				return siteapi.ContactImportRefusalValueInput{Value: v, Refusal: siteapi.ContactImportRefusalUnsubscribeEverything, TopicId: siteapi.NilEntityId{Null: true}}
 			}),
 		})}
 	})

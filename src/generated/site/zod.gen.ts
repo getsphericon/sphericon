@@ -1028,13 +1028,15 @@ export const zContactImportProgressState = z.enum([
 ]);
 
 /**
- * What a value of a refusal column records: an Unsubscribe of `everything` or of `broadcasts`
- * (not on SMS, where a person stops everything), recorded as imported, which only the person can lift; or a Suppression of the
- * `manual` reason, which needs `suppressions:manage`
+ * What a value of a refusal column records: an Unsubscribe of `everything`, of `broadcasts`
+ * (not on SMS, where a person stops everything) or of one Topic (`unsubscribeTopic`, email only,
+ * ADR 0276: the Topic is the value's `topicId`), recorded as imported, which only the person can
+ * lift; or a Suppression of the `manual` reason, which needs `suppressions:manage`
  */
 export const zContactImportRefusal = z.enum([
   'unsubscribeEverything',
   'unsubscribeBroadcasts',
+  'unsubscribeTopic',
   'suppression'
 ]);
 
@@ -1046,42 +1048,6 @@ export const zContactImportRefusalChannel = z.enum([
   'sms',
   'telegram'
 ]);
-
-/**
- * A cell value of a refusal column and what it records
- */
-export const zContactImportRefusalValue = z.object({
-  value: z.string().min(1).max(255),
-  refusal: zContactImportRefusal
-});
-
-/**
- * A column of the old platform's refusals: a row whose cell is one of the listed values records
- * that refusal at its Destination on the Channel, whether its Contact is new or not; any other
- * value records nothing
- */
-export const zContactImportRefusalColumn = z.object({
-  kind: z.enum(['refusal']),
-  channel: zContactImportRefusalChannel,
-  values: z.array(zContactImportRefusalValue).min(1).max(50)
-});
-
-/**
- * A cell value of a refusal column and what it records
- */
-export const zContactImportRefusalValueInput = z.strictObject({
-  value: z.string().min(1).max(255),
-  refusal: zContactImportRefusal
-});
-
-/**
- * A column of the old platform's refusals, as a request writes it
- */
-export const zContactImportRefusalColumnInput = z.strictObject({
-  kind: z.enum(['refusal']),
-  channel: zContactImportRefusalChannel,
-  values: z.array(zContactImportRefusalValueInput).min(1).max(50)
-});
 
 /**
  * A column whose cells name the Tags a row adds, separated by commas; a Tag holding a comma is quoted
@@ -1433,6 +1399,44 @@ export const zConsentBroadcast = z.object({
 export const zConsentTopic = z.object({
   id: zEntityId,
   name: z.string()
+});
+
+/**
+ * A cell value of a refusal column and what it records
+ */
+export const zContactImportRefusalValue = z.object({
+  value: z.string().min(1).max(255),
+  refusal: zContactImportRefusal,
+  topicId: zEntityId.nullable()
+});
+
+/**
+ * A column of the old platform's refusals: a row whose cell is one of the listed values records
+ * that refusal at its Destination on the Channel, whether its Contact is new or not; any other
+ * value records nothing
+ */
+export const zContactImportRefusalColumn = z.object({
+  kind: z.enum(['refusal']),
+  channel: zContactImportRefusalChannel,
+  values: z.array(zContactImportRefusalValue).min(1).max(50)
+});
+
+/**
+ * A cell value of a refusal column and what it records
+ */
+export const zContactImportRefusalValueInput = z.strictObject({
+  value: z.string().min(1).max(255),
+  refusal: zContactImportRefusal,
+  topicId: zEntityId.nullable()
+});
+
+/**
+ * A column of the old platform's refusals, as a request writes it
+ */
+export const zContactImportRefusalColumnInput = z.strictObject({
+  kind: z.enum(['refusal']),
+  channel: zContactImportRefusalChannel,
+  values: z.array(zContactImportRefusalValueInput).min(1).max(50)
 });
 
 /**
