@@ -249,7 +249,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		return nil, err
 	}
 	in.Name = name
-	return m.life.Edit(ctx, s, id, versioneddefinition.EditInput[UpdateInput]{Revision: in.Revision, Name: in.Name, Edit: in})
+	return m.life.Edit(ctx, s, id, versioneddefinition.EditInput[ent.Rule, ent.RuleVersion, UpdateInput]{Revision: in.Revision, Name: in.Name, Edit: in})
 }
 
 // versioned is the Rule's part of the lifecycle (versioneddefinition.Definition).
@@ -414,7 +414,7 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 
 // Publishable refuses a version that cannot run: one with no Actions, or with an enroll Action
 // whose Automation is gone.
-func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, ver *ent.RuleVersion) error {
+func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, _ *ent.Rule, ver *ent.RuleVersion) error {
 	if len(ver.Actions) == 0 {
 		return ErrInvalid.Reason("actions", "a rule needs at least one action to be published", "")
 	}

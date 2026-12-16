@@ -71,6 +71,18 @@ func ConfirmationEmailOf(ws *ent.Workspace) ConfirmationEmail {
 	}
 }
 
+// PreferenceEmailOf uses the configured From and words of the Workspace's confirmation email.
+// Where it sets no words, the fresh link has its own default subject and needs no introduction.
+func PreferenceEmailOf(ws *ent.Workspace) ConfirmationEmail {
+	set := ConfirmationEmailSettingsOf(ws)
+	return ConfirmationEmail{
+		FromEmail: lo.FromPtr(set.FromEmail),
+		FromName:  lo.FromPtrOr(set.FromName, set.Defaults.FromName),
+		Subject:   lo.FromPtrOr(set.Subject, i18n.T(i18n.EmailPreferenceLinkSubject, nil)),
+		Intro:     lo.FromPtr(set.Intro),
+	}
+}
+
 // HasConfirmationEmail reports whether the Workspace has its confirmation email set up: it has a
 // From, which was on a verified Sending domain when it was saved. Without it confirmed opt-in
 // cannot be turned on and no confirmation email is requested (ErrConfirmationEmailRequired).

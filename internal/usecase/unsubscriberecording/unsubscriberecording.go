@@ -9,52 +9,68 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // UseCase records Unsubscribes. Every call receives the Workspace-scoped client (ADR 0017) built
 // by the entry point; the use case opens the transaction the modules it calls join.
 type UseCase struct {
-	bus         *events.Bus
-	out         *outboundmessages.Module
-	automations *automations.Module
-	unsubs      *unsubscribes.Module
-	stops       *channelstop.Module
-	consent     *contactconsent.Module
-	locks       *contactlock.Module
-	topics      *topics.Module
-	now         func() time.Time
+	bus                  *events.Bus
+	out                  *outboundmessages.Module
+	automations          *automations.Module
+	unsubs               *unsubscribes.Module
+	stops                *channelstop.Module
+	consent              *contactconsent.Module
+	tracking             *engagementtracking.Module
+	contacts             *contacts.Module
+	requests             *preferencerequests.Module
+	integrations         *integrations.Module
+	topics               *topics.Module
+	locks                *contactlock.Module
+	confirmations        *confirmations.Module
+	confirmationRequests *confirmationrequests.Module
+	now                  func() time.Time
 }
 
 // New builds the unsubscribe use case over the bus, Outbound send, which reads the Broadcast or
 // Automation a text came from, the Automations, whose Enrollment an Automation-scoped Telegram link exits,
 // the opt-outs, which an opt-out by hand is read back from, the Channel stops, which record an
 // opt-out on email, telegram and sms with its contacts effects, the consent read, which a
-// Contact's opt-out from its page answers, the Topics, which a Topic's source is held to, and the
-// Instance clock.
+// Contact's opt-out from its page answers, the Topics and the Preference page's Engagement tracking, Contacts and Integrations,
+// the Confirmation writer and requests, and the Instance clock.
 func New(bus *events.Bus, out *outboundmessages.Module, enrollments *automations.Module, unsubs *unsubscribes.Module,
-	stops *channelstop.Module, consent *contactconsent.Module, topicsModule *topics.Module, now func() time.Time,
+	stops *channelstop.Module, consent *contactconsent.Module, topicsModule *topics.Module, tracking *engagementtracking.Module, people *contacts.Module, providers *integrations.Module, requests *preferencerequests.Module, emailConfirmations *confirmations.Module, confirmationRequests *confirmationrequests.Module, now func() time.Time,
 ) *UseCase {
 	return &UseCase{
-		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, locks: contactlock.New(), topics: topicsModule, now: now,
+		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, topics: topicsModule, tracking: tracking, contacts: people, integrations: providers, requests: requests, locks: contactlock.New(), confirmations: emailConfirmations, confirmationRequests: confirmationRequests, now: now,
 	}
 }
 
@@ -79,21 +95,12 @@ func (u *UseCase) RecordOneClick(ctx context.Context, s *ent.Scoped, target link
 	return u.record(ctx, s, target, stop{via: events.UnsubscribedByOneClick, at: u.now()})
 }
 
-// RecordUnsubLink is RecordLink for the link a token names. An inert link, a Test send's or a
-// Preview's (ADR 0256), is no one's opt-out: nothing is recorded and the call succeeds.
-func (u *UseCase) RecordUnsubLink(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) error {
-	if link.Inert {
-		return nil
-	}
-	return u.RecordLink(ctx, s, link.Target)
-}
-
-// RecordUnsubOneClick is RecordUnsubLink for a mailbox provider's one-click request.
+// RecordUnsubOneClick records a mailbox provider's one-click request, ignoring inert links.
 func (u *UseCase) RecordUnsubOneClick(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) error {
 	if link.Inert {
 		return nil
 	}
-	return u.RecordOneClick(ctx, s, link.Target)
+	return u.RecordOneClick(ctx, s, link.Target())
 }
 
 // stop is how and when an opt-out recorded through the link's effects was made: by the link, by a
@@ -105,7 +112,9 @@ type stop struct {
 	at  time.Time
 	// byHand is an opt-out made by another route than a link: it names the Contact whose address
 	// it is, and no message (channelstop.StopEmailByHand).
-	byHand bool
+	byHand       bool
+	page         bool
+	originSource sendingsource.Source
 }
 
 // record is RecordLink for an opt-out made as st says.
@@ -125,6 +134,12 @@ func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.U
 		if err != nil || erased {
 			return err
 		}
+		if st.page {
+			target.ContactID, err = preferenceContact(ctx, sc, target)
+			if err != nil {
+				return err
+			}
+		}
 		switch target.Channel {
 		case channels.SMS:
 			return u.publishSMSStop(ctx, sc, pub, target, st.at)
@@ -135,6 +150,33 @@ func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.U
 		}
 		return fmt.Errorf("unsubscriberecording: unknown channel %q", target.Channel)
 	})
+}
+
+func preferenceContact(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) (int64, error) {
+	switch target.Channel {
+	case channels.SMS:
+		// The SMS observer resolves the current holder and uses this ID as message attribution.
+		return target.ContactID, nil
+	case channels.Telegram:
+		ids, err := bindings.NewReads().TelegramUserContacts(ctx, s, target.Destination)
+		if err != nil || len(ids) == 0 {
+			return 0, err
+		}
+		if slices.Contains(ids, target.ContactID) {
+			return target.ContactID, nil
+		}
+		return ids[0], nil
+	case channels.Email:
+		holder, err := contactlock.New().Reference(ctx, s, contact.EmailEQ(emailaddress.Address(target.Destination)))
+		if ent.IsNotFound(err) {
+			return 0, nil
+		}
+		if err != nil {
+			return 0, fmt.Errorf("look up the preference opt-out's email holder: %w", err)
+		}
+		return holder.ID, nil
+	}
+	return 0, nil
 }
 
 // stopEmail records the Channel stop and publishes the attribution and email.unsubscribed
@@ -177,9 +219,16 @@ func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.P
 			return err
 		}
 	}
+	automationID := origin.AutomationID
+	if !origin.Found {
+		automationID, _ = st.originSource.AutomationID()
+		if !st.page {
+			automationID, _ = target.Source.AutomationID()
+		}
+	}
 	stopped, err := u.stops.StopTelegramByLink(ctx, sc, channelstop.TelegramLinkStop{
 		Destination: target.Destination, Source: target.Source, At: st.at, IntegrationID: origin.IntegrationID,
-		ContactID: target.ContactID, BroadcastID: target.BroadcastID, OutboundMessageID: target.OutboundMessageID,
+		ContactID: target.ContactID, BroadcastID: target.BroadcastID, AutomationID: automationID, OutboundMessageID: target.OutboundMessageID,
 	})
 	if err != nil || !stopped.Recorded() {
 		return err

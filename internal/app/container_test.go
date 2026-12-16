@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
 // What queues work never reaches the job client: Integrations and bindings, then Outbound send,
@@ -26,7 +25,7 @@ func TestQueueingWorkNeedsNoJobClient(t *testing.T) {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	injector := app.Container(cfg)
-	t.Cleanup(func() { cleanup.Shutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
+	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
 
 	_, err = do.Invoke[*integrations.Module](injector)
 	require.NoError(t, err)
@@ -65,6 +64,6 @@ func storageContainer(t *testing.T, replicas int) *do.RootScope {
 	require.NoError(t, err)
 	cfg.Replicas = replicas
 	injector := app.Container(cfg)
-	t.Cleanup(func() { cleanup.Shutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
+	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
 	return injector
 }

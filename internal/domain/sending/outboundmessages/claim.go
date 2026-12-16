@@ -223,7 +223,7 @@ func overCap(req Request, sts frequencycap.Standings, targets []target, now time
 			return capOutcome{until: until}, nil
 		}
 		return capOutcome{skip: skipreason.FrequencyCap}, nil
-	case outboundmessage.KindTransactional, outboundmessage.KindConfirmation:
+	case outboundmessage.KindTransactional, outboundmessage.KindConfirmation, outboundmessage.KindPreference:
 		// Neither counts, so neither is ever over a cap (kindPolicy.counts).
 		return capOutcome{}, fmt.Errorf("outbound: a message of kind %q is never over a Frequency cap", kind)
 	}

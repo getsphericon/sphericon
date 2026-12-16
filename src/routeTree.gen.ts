@@ -17,14 +17,13 @@ import { Route as ConsoleRouteRouteImport } from './routes/console/route.tsx'
 import { Route as DeleteAccountRouteImport } from './routes/delete-account.tsx'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password.tsx'
 import { Route as LoginRouteImport } from './routes/login.tsx'
+import { Route as PreferencesRouteImport } from './routes/preferences.tsx'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password.tsx'
 import { Route as SignUpRouteImport } from './routes/sign-up.tsx'
 import { Route as SigninNotMeRouteImport } from './routes/signin-not-me.tsx'
 import { Route as SigninPendingRouteImport } from './routes/signin-pending.tsx'
 import { Route as SignupSurveyRouteImport } from './routes/signup-survey.tsx'
 import { Route as UndoEmailChangeRouteImport } from './routes/undo-email-change.tsx'
-import { Route as UnsubscribeRouteImport } from './routes/unsubscribe.tsx'
-import { Route as UnsubscribedRouteImport } from './routes/unsubscribed.tsx'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email.tsx'
 import { Route as AccountIndexRouteImport } from './routes/account/index.tsx'
 import { Route as AccountSecurityRouteImport } from './routes/account/security.tsx'
@@ -172,6 +171,13 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/login.lazy.tsx').then((d) => d.Route))
+const PreferencesRoute = PreferencesRouteImport.update({
+  id: '/preferences',
+  path: '/preferences',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/preferences.lazy.tsx').then((d) => d.Route),
+)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -211,20 +217,6 @@ const UndoEmailChangeRoute = UndoEmailChangeRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./routes/undo-email-change.lazy.tsx').then((d) => d.Route),
-)
-const UnsubscribeRoute = UnsubscribeRouteImport.update({
-  id: '/unsubscribe',
-  path: '/unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/unsubscribe.lazy.tsx').then((d) => d.Route),
-)
-const UnsubscribedRoute = UnsubscribedRouteImport.update({
-  id: '/unsubscribed',
-  path: '/unsubscribed',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/unsubscribed.lazy.tsx').then((d) => d.Route),
 )
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
   id: '/verify-email',
@@ -1150,14 +1142,13 @@ export interface FileRoutesByFullPath {
   '/delete-account': typeof DeleteAccountRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/preferences': typeof PreferencesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-up': typeof SignUpRouteWithChildren
   '/signin-not-me': typeof SigninNotMeRoute
   '/signin-pending': typeof SigninPendingRoute
   '/signup-survey': typeof SignupSurveyRoute
   '/undo-email-change': typeof UndoEmailChangeRoute
-  '/unsubscribe': typeof UnsubscribeRoute
-  '/unsubscribed': typeof UnsubscribedRoute
   '/verify-email': typeof VerifyEmailRoute
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   '/account/security': typeof AccountSecurityRoute
@@ -1263,13 +1254,12 @@ export interface FileRoutesByTo {
   '/delete-account': typeof DeleteAccountRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/preferences': typeof PreferencesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signin-not-me': typeof SigninNotMeRoute
   '/signin-pending': typeof SigninPendingRoute
   '/signup-survey': typeof SignupSurveyRoute
   '/undo-email-change': typeof UndoEmailChangeRoute
-  '/unsubscribe': typeof UnsubscribeRoute
-  '/unsubscribed': typeof UnsubscribedRoute
   '/verify-email': typeof VerifyEmailRoute
   '/account/security': typeof AccountSecurityRoute
   '/console/activate': typeof ConsoleActivateRoute
@@ -1372,14 +1362,13 @@ export interface FileRoutesById {
   '/delete-account': typeof DeleteAccountRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/preferences': typeof PreferencesRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sign-up': typeof SignUpRouteWithChildren
   '/signin-not-me': typeof SigninNotMeRoute
   '/signin-pending': typeof SigninPendingRoute
   '/signup-survey': typeof SignupSurveyRoute
   '/undo-email-change': typeof UndoEmailChangeRoute
-  '/unsubscribe': typeof UnsubscribeRoute
-  '/unsubscribed': typeof UnsubscribedRoute
   '/verify-email': typeof VerifyEmailRoute
   '/console/_authed': typeof ConsoleAuthedRouteRouteWithChildren
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
@@ -1490,14 +1479,13 @@ export interface FileRouteTypes {
     | '/delete-account'
     | '/forgot-password'
     | '/login'
+    | '/preferences'
     | '/reset-password'
     | '/sign-up'
     | '/signin-not-me'
     | '/signin-pending'
     | '/signup-survey'
     | '/undo-email-change'
-    | '/unsubscribe'
-    | '/unsubscribed'
     | '/verify-email'
     | '/workspaces/$workspaceId'
     | '/account/security'
@@ -1603,13 +1591,12 @@ export interface FileRouteTypes {
     | '/delete-account'
     | '/forgot-password'
     | '/login'
+    | '/preferences'
     | '/reset-password'
     | '/signin-not-me'
     | '/signin-pending'
     | '/signup-survey'
     | '/undo-email-change'
-    | '/unsubscribe'
-    | '/unsubscribed'
     | '/verify-email'
     | '/account/security'
     | '/console/activate'
@@ -1711,14 +1698,13 @@ export interface FileRouteTypes {
     | '/delete-account'
     | '/forgot-password'
     | '/login'
+    | '/preferences'
     | '/reset-password'
     | '/sign-up'
     | '/signin-not-me'
     | '/signin-pending'
     | '/signup-survey'
     | '/undo-email-change'
-    | '/unsubscribe'
-    | '/unsubscribed'
     | '/verify-email'
     | '/console/_authed'
     | '/workspaces/$workspaceId'
@@ -1828,14 +1814,13 @@ export interface RootRouteChildren {
   DeleteAccountRoute: typeof DeleteAccountRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  PreferencesRoute: typeof PreferencesRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignUpRoute: typeof SignUpRouteWithChildren
   SigninNotMeRoute: typeof SigninNotMeRoute
   SigninPendingRoute: typeof SigninPendingRoute
   SignupSurveyRoute: typeof SignupSurveyRoute
   UndoEmailChangeRoute: typeof UndoEmailChangeRoute
-  UnsubscribeRoute: typeof UnsubscribeRoute
-  UnsubscribedRoute: typeof UnsubscribedRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   WorkspacesWorkspaceIdRouteRoute: typeof WorkspacesWorkspaceIdRouteRouteWithChildren
   ForgotPasswordCheckEmailRoute: typeof ForgotPasswordCheckEmailRoute
@@ -1904,6 +1889,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/preferences': {
+      id: '/preferences'
+      path: '/preferences'
+      fullPath: '/preferences'
+      preLoaderRoute: typeof PreferencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -1944,20 +1936,6 @@ declare module '@tanstack/react-router' {
       path: '/undo-email-change'
       fullPath: '/undo-email-change'
       preLoaderRoute: typeof UndoEmailChangeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/unsubscribe': {
-      id: '/unsubscribe'
-      path: '/unsubscribe'
-      fullPath: '/unsubscribe'
-      preLoaderRoute: typeof UnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/unsubscribed': {
-      id: '/unsubscribed'
-      path: '/unsubscribed'
-      fullPath: '/unsubscribed'
-      preLoaderRoute: typeof UnsubscribedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-email': {
@@ -3003,14 +2981,13 @@ const rootRouteChildren: RootRouteChildren = {
   DeleteAccountRoute: DeleteAccountRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  PreferencesRoute: PreferencesRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignUpRoute: SignUpRouteWithChildren,
   SigninNotMeRoute: SigninNotMeRoute,
   SigninPendingRoute: SigninPendingRoute,
   SignupSurveyRoute: SignupSurveyRoute,
   UndoEmailChangeRoute: UndoEmailChangeRoute,
-  UnsubscribeRoute: UnsubscribeRoute,
-  UnsubscribedRoute: UnsubscribedRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   WorkspacesWorkspaceIdRouteRoute: WorkspacesWorkspaceIdRouteRouteWithChildren,
   ForgotPasswordCheckEmailRoute: ForgotPasswordCheckEmailRoute,

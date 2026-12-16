@@ -1,0 +1,175 @@
+package jobs_test
+
+import (
+	"regexp"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+)
+
+func TestPreferenceAndConfirmationMessagesShareTheSameDailyBudget(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	confirm := testhelper.Module[*confirmationrequests.Module](env)
+	preference := testhelper.Module[*preferencerequests.Module](env)
+
+	for range 2 {
+		read, err := confirm.AskByWorkspace(ctx, s, fixtures.ContactSqConfirmerAliceID)
+		require.NoError(t, err)
+		assert.Equal(t, confirmationrequests.Accepted, read)
+	}
+	target := linktarget.Preference{
+		WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: fixtures.ContactSqConfirmerAliceEmail,
+	}
+	require.NoError(t, preference.Ask(ctx, s, target))
+	require.NoError(t, preference.Ask(ctx, s, target))
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{}, preferencerequests.SendArgs{})
+
+	mail := env.CustomerMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	assert.Equal(t, []string{
+		fixtures.ContactSqConfirmerAliceEmail, fixtures.ContactSqConfirmerAliceEmail, fixtures.ContactSqConfirmerAliceEmail,
+	}, recipients)
+	preferences := lo.FilterMap(mail, func(message messaging.EmailMessage, _ int) (string, bool) {
+		return message.To, strings.Contains(message.HTML, "/e/u/")
+	})
+	assert.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, preferences)
+}
+
+func TestPreferenceMailReachesAContactWhoLeftEverythingAndSkipsSuppression(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	requests := testhelper.Module[*preferencerequests.Module](env)
+	for _, email := range []string{fixtures.ContactSqConfirmerLeftEmail, fixtures.ContactSqConfirmerBouncedEmail} {
+		require.NoError(t, requests.Ask(ctx, s, linktarget.Preference{
+			WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: email,
+		}))
+	}
+	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
+	mail := env.CustomerMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.ContactSqConfirmerLeftEmail}, recipients)
+	assert.Equal(t, "hello@codebasics.dev", mail[0].From.String())
+	assert.Equal(t, "A link from SqConfirmer", mail[0].Subject)
+	assert.Contains(t, mail[0].Text, "Here is the link you asked for.")
+	assert.Empty(t, mail[0].ListUnsubscribeURL)
+	assert.Contains(t, mail[0].HTML, "#0a7d5a", "the live Brand kit")
+	assert.Contains(t, mail[0].HTML, "/e/u/")
+	assert.NotContains(t, mail[0].HTML, "/e/o/")
+	assert.NotContains(t, mail[0].HTML, "/e/c/")
+	assert.NotContains(t, mail[0].HTML, "100 Market Street", "no postal footer")
+}
+
+func TestPreferenceSourcesRequireSentMessages(t *testing.T) {
+	env := testhelper.Setup(t)
+	out := testhelper.Module[*outboundmessages.Module](env)
+	scope := env.DB.Scoped(fixtures.BrightpathID)
+	welcome := sendingsource.Automation(fixtures.AutomationBrightpathWelcomeSeriesID)
+	for _, scenario := range []struct {
+		name, destination string
+		received          bool
+	}{
+		{name: "skipped", destination: fixtures.BrightpathContactSofiaEmail},
+		{name: "failed", destination: fixtures.BrightpathContactLucasEmail},
+		{name: "sent", destination: fixtures.BrightpathContactAmaraEmail, received: true},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			sources, err := out.DestinationSources(t.Context(), scope, channels.Email, scenario.destination)
+			require.NoError(t, err)
+			assert.Equal(t, scenario.received, lo.Contains(sources, welcome))
+		})
+	}
+}
+
+var telegramPreferenceLink = regexp.MustCompile(`/e/u/([A-Za-z0-9_-]+)`)
+
+func TestTelegramPreferenceFollowsTheOriginalBotThenTheOldestBinding(t *testing.T) {
+	const chatID = "555900" // BindingJtTelegramBothBotsOnA and BindingJtTelegramBothBotsOnB.
+	clock := testhelper.NewClock(time.Now())
+	var token string
+	require.True(t, t.Run("original message is present", func(t *testing.T) {
+		env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+		ctx := t.Context()
+		env.JtTelegram(t)
+		bot := env.JtTelegramB(t)
+		scope := env.DB.Scoped(fixtures.JtTelegramID)
+		out := testhelper.Module[*outboundmessages.Module](env)
+		botID := int64(fixtures.IntegrationJtTelegramBotBID)
+		// test writes: send the real message whose link identifies the original bot.
+		sent, err := out.Send(ctx, scope, outboundmessages.Request{
+			Key: "preference-link-bot-test", Destination: chatID, ContactID: fixtures.ContactJtTelegramBothBotsID, IntegrationID: &botID,
+			Ref:     outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastJtTelegramSentID},
+			Content: outboundmessages.TelegramContent{Text: `<a href="{{ unsubscribe_url }}">Manage preferences</a>`},
+		})
+		require.NoError(t, err)
+		require.Equal(t, outboundmessages.Sent, sent.Outcome)
+		calls := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), chatID)
+		require.Equal(t, []string{bot.Token}, lo.Map(calls, func(call telegramtest.Request, _ int) string { return call.Token }))
+		match := telegramPreferenceLink.FindStringSubmatch(calls[0].String("text"))
+		token, err = lo.Nth(match, 1)
+		require.NoError(t, err, "the original message carries the Preference page link")
+		clock.Advance(8 * 24 * time.Hour)
+
+		// test writes: request a real fresh link and deliver it through the original bot.
+		requestTelegramPreference(t, env, token)
+		calls = requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), chatID)
+		require.Equal(t, []string{bot.Token, bot.Token}, lo.Map(calls, func(call telegramtest.Request, _ int) string { return call.Token }))
+		assert.Regexp(t, telegramPreferenceLink, calls[1].String("reply_markup"))
+		assert.NotContains(t, calls[1].String("reply_markup"), "callback_data")
+	}))
+	t.Run("original message is gone", func(t *testing.T) {
+		// The earlier transaction rolled back its message. Both fixture Bindings remain.
+		env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+		bot := env.JtTelegram(t)
+		env.JtTelegramB(t)
+		// test writes: request a fresh link from the real message after its row is gone.
+		requestTelegramPreference(t, env, token)
+		calls := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), chatID)
+		require.Equal(t, []string{bot.Token}, lo.Map(calls, func(call telegramtest.Request, _ int) string { return call.Token }))
+		assert.Regexp(t, telegramPreferenceLink, calls[0].String("reply_markup"))
+		assert.NotContains(t, calls[0].String("reply_markup"), "callback_data")
+	})
+}
+
+func requestTelegramPreference(t *testing.T, env *testhelper.TestEnv, token string) {
+	t.Helper()
+	// test writes: enqueue and deliver the fresh link the recipient asked for.
+	res, err := env.SiteAnonymous(t).SitePublicPreferencesRequestFreshLink(t.Context(), siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})
+	require.NoError(t, err)
+	require.False(t, res.Test)
+	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
+}
+
+func TestTelegramPreferenceIsUnavailableAfterTheRecipientStoppedTheChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+	requests := testhelper.Module[*preferencerequests.Module](env)
+	scope := env.DB.Scoped(fixtures.LacunaID)
+	target := linktarget.Preference{
+		WorkspaceID: fixtures.LacunaID, Channel: channels.Telegram, Destination: "77409", IntegrationID: fixtures.IntegrationLacunaOtherTelegramID, // Dee on the second Lacuna bot.
+	}
+	availability, err := requests.AvailableFor(t.Context(), scope, target)
+	require.NoError(t, err)
+	assert.Equal(t, preferencerequests.Unavailable, availability)
+	// test writes: the recipient's blocked request must not produce a fresh link.
+	require.NoError(t, requests.Ask(t.Context(), scope, target))
+	jobs := env.JobRowsOf(t, preferencerequests.SendArgs{}.Kind())
+	assert.Empty(t, jobs)
+}

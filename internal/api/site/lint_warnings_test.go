@@ -180,8 +180,9 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	const warned, clean, nested = "6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c01", "6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c02", "6f1c1f6e-8d0a-4c2e-9a54-1d3b2f6a7c03"
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
-		Name:    "Warned",
-		Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
+		PublicName: siteapi.NewOptName("Welcome messages"),
+		Name:       "Warned",
+		Trigger:    testhelper.SiteTrigger(systemevent.ContactCreated),
 		Steps: testhelper.SitePathEdit(
 			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(warned))), Subject: "Hi", Doc: testhelper.SiteBlocks(t, withFooter(testhelper.ParagraphBlocks(hiddenText)))},
 			siteapi.WaitStepInput{Seconds: 3600},

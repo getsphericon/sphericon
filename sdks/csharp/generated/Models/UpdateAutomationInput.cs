@@ -64,6 +64,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
+        /// <summary>The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? PublicName
+        {
+            get { return BackingStore?.Get<string?>("publicName"); }
+            set { BackingStore?.Set("publicName", value); }
+        }
+#nullable restore
+#else
+        public string PublicName
+        {
+            get { return BackingStore?.Get<string>("publicName"); }
+            set { BackingStore?.Set("publicName", value); }
+        }
+#endif
         /// <summary>The version&apos;s Steps: its root path</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -140,6 +156,7 @@ namespace Sphericon.Generated.Models
                 { "exitEvents", n => { ExitEvents = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationExitMatcherInput>(global::Sphericon.Generated.Models.AutomationExitMatcherInput.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "goalEvent", n => { GoalEvent = n.GetObjectValue<global::Sphericon.Generated.Models.EventMatcherInput>(global::Sphericon.Generated.Models.EventMatcherInput.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
+                { "publicName", n => { PublicName = n.GetStringValue(); } },
                 { "steps", n => { Steps = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationPathInput>(global::Sphericon.Generated.Models.AutomationPathInput.CreateFromDiscriminatorValue); } },
                 { "topicId", n => { TopicId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "trigger", n => { Trigger = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationTriggerInput>(global::Sphericon.Generated.Models.AutomationTriggerInput.CreateFromDiscriminatorValue); } },
@@ -155,6 +172,7 @@ namespace Sphericon.Generated.Models
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationExitMatcherInput>("exitEvents", ExitEvents);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EventMatcherInput>("goalEvent", GoalEvent);
             writer.WriteStringValue("name", Name);
+            writer.WriteStringValue("publicName", PublicName);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationPathInput>("steps", Steps);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("topicId", TopicId);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationTriggerInput>("trigger", Trigger);

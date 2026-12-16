@@ -20,10 +20,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -574,16 +572,15 @@ func TestATelegramStopOfAMessageWithoutABroadcastCountsNothing(t *testing.T) {
 // the link is a new opt-out: it records telegram.unsubscribed again, attributed to the Broadcast,
 // and its attribution fact, however often the same link was followed before.
 func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	bot := boundBob(t, env)
 	link := linktarget.Unsubscribe{
 		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(optOutUser),
 		WorkspaceID: fixtures.JlTgBobID, ContactID: fixtures.ContactJlTgBobBobID, BroadcastID: fixtures.BroadcastJlTgBobArchivedID,
 		OutboundMessageID: fixtures.OutboundMessageJlTgBobStopID,
 	}
-	clock := testhelper.NewClock(time.Now())
-	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
-		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), testhelper.Module[*topics.Module](env), clock.Now)
+	u := testhelper.Module[*unsubscriberecording.UseCase](env)
 	scope := env.DB.Scoped(fixtures.JlTgBobID)
 	// test writes: the first click of the unsubscribe link is the operation under test: it records the opt-out the later START lifts
 	require.NoError(t, u.RecordLink(t.Context(), scope, link))
@@ -591,10 +588,11 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 		unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(strconv.Itoa(optOutUser)),
 	).OnlyX(t.Context())
 	// The start is sent after the click (Telegram dates it, to the second), the second click after it.
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessageAt(1002, optOutUser, clock.Now().Unix()+1, "/start"))
+	clock.Advance(time.Second)
+	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessageAt(1002, optOutUser, clock.Now().Unix(), "/start"))
 	stoppedAfterStart := optedOut(t, env, optOutUser)
 	require.False(t, stoppedAfterStart)
-	clock.Advance(2 * time.Second)
+	clock.Advance(time.Second)
 
 	// test writes: the second click after the START is the operation under test: it must record a new opt-out attributed to the Broadcast
 	require.NoError(t, u.RecordLink(t.Context(), scope, link))
@@ -628,8 +626,7 @@ func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 		WorkspaceID: fixtures.JlTgBobID, ContactID: fixtures.ContactJlTgBobBobID, BroadcastID: fixtures.BroadcastJlTgBobArchivedID,
 		OutboundMessageID: fixtures.OutboundMessageJlTgBobStopID,
 	}
-	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
-		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), testhelper.Module[*topics.Module](env), time.Now)
+	u := testhelper.Module[*unsubscriberecording.UseCase](env)
 
 	// test writes: the link click is the operation under test: the telegram.unsubscribed it records must name the bot the message went out through
 	require.NoError(t, u.RecordLink(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), link))

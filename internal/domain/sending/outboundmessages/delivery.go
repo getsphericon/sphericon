@@ -113,6 +113,7 @@ func newestMessage(ctx context.Context, q *ent.OutboundMessageQuery, what string
 // Origin is the Broadcast or the Automation an Outbound message came from, and the Integration it
 // went out through, 0 for none.
 type Origin struct {
+	Found         bool
 	BroadcastID   int64
 	AutomationID  int64
 	IntegrationID int64
@@ -132,6 +133,7 @@ func (m *Module) FindOrigin(ctx context.Context, s *ent.Scoped, id int64) (Origi
 		return Origin{}, fmt.Errorf("find the message's origin: %w", err)
 	}
 	return Origin{
+		Found:       true,
 		BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID), IntegrationID: lo.FromPtr(msg.IntegrationID),
 	}, nil
 }
@@ -229,4 +231,24 @@ func stampHardBounce(ctx context.Context, s *ent.Scoped, id int64, at time.Time)
 		return fmt.Errorf("stamp message %d hard bounce: %w", id, err)
 	}
 	return nil
+}
+
+// SentWindow selects a message delivered to one Destination in an inclusive time window.
+type SentWindow struct {
+	ID           int64
+	Channel      channels.Channel
+	Destination  string
+	Since, Until time.Time
+}
+
+// SentBetween reports whether the scoped message was sent to the Destination in the given window.
+func (m *Module) SentBetween(ctx context.Context, s *ent.Scoped, window SentWindow) (bool, error) {
+	sent, err := s.OutboundMessage().Query().Where(
+		outboundmessage.ID(window.ID), outboundmessage.ChannelEQ(window.Channel), outboundmessage.DestinationEQ(window.Destination),
+		outboundmessage.SentAtGTE(window.Since), outboundmessage.SentAtLTE(window.Until),
+	).Exist(ctx)
+	if err != nil {
+		return false, fmt.Errorf("check when the message was sent: %w", err)
+	}
+	return sent, nil
 }

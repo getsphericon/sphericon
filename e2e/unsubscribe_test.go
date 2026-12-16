@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -65,6 +66,7 @@ func TestFooterUnsubscribeLinkStopsTheNextBroadcast(t *testing.T) {
 // Contact's email section still reads that a Broadcast reaches the address, with a row naming the
 // Automation, the link and the message it answered. The Automation's next send to the address is
 // Skipped, while a Broadcast still reaches it.
+// A recent link restores the next send from that Automation.
 func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndSkipsOnlyItsSends(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t).Ready()
@@ -78,7 +80,8 @@ func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndSkipsOnlyItsSends(t *testing
 	})
 
 	w.RecordEventWith(leaver, "e2e.order_placed", map[string]string{"order_id": "A-1"})
-	w.UnsubscribeFromFooter(w.Inbox.Wait(Match{To: leaver, Subject: "Order A-1 confirmed"}))
+	first := w.Inbox.Wait(Match{To: leaver, Subject: "Order A-1 confirmed"})
+	w.UnsubscribeFromFooter(first)
 
 	email := w.RequireEmailOptedOutOfAutomation(contactIDs[0], automationID)
 	assert.Equal(t, siteapi.ChannelStateMayReceive, email.State, "an opt-out of one Automation leaves Broadcasts")
@@ -90,6 +93,10 @@ func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndSkipsOnlyItsSends(t *testing
 	news := "News " + uniq()
 	w.SendBroadcast(Broadcast{Subject: news, Doc: Paragraph("Still on the list")})
 	w.Inbox.Wait(Match{To: leaver, Subject: news})
+
+	w.ReturnToSourceFromFooter(first)
+	w.RecordEventWith(leaver, "e2e.order_placed", map[string]string{"order_id": "C-3"})
+	w.Inbox.Wait(Match{To: leaver, Subject: "Order C-3 confirmed"})
 }
 
 // The customer's server clears the box for marketing email and ticks it again (ADR 0270): the
@@ -139,4 +146,30 @@ func TestAOneClickOnAnAutomationOfATopicStopsItsBroadcastsAndAutomations(t *test
 
 	w.Inbox.Wait(Match{To: leaver, Subject: plain})
 	w.Inbox.RequireNone(Match{To: leaver, Subject: inTopic}, Match{To: leaver, Subject: second})
+}
+
+func TestThePreferencePageOffersTheMessagesTopicFirst(t *testing.T) {
+	t.Parallel()
+	w := env.NewWorkspace(t).Ready()
+	address := w.NewRecipient()
+	w.ImportContacts(address)
+	topic := w.CreateTopic()
+	subject := "First of the topic " + uniq()
+	w.PublishAutomation(Automation{TriggerEvent: "e2e.topic_first", Subject: subject, Text: "One", Topic: topic})
+	w.PublishAutomation(Automation{TriggerEvent: "e2e.topic_second", Subject: "Second of the topic " + uniq(), Text: "Two", Topic: topic})
+
+	w.RecordEvent(address, "e2e.topic_first")
+	message := w.Inbox.Wait(Match{To: address, Subject: subject})
+	token := w.linkedPageToken(message, "/e/u/", "/preferences")
+	visitor := w.anonymousSite()
+	page, err := visitor.SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
+	require.NoError(t, err)
+	first, ok := page.FirstAction.Get()
+	require.True(t, ok, "the message's source is offered first")
+	require.Equal(t, siteapi.SendingSourceKindTopic, first.Kind)
+	require.Equal(t, siteapi.NewOptEntityId(siteapi.EntityId(topic)), first.TopicId)
+
+	w.UnsubscribeFromFooter(message)
+	w.RecordEvent(address, "e2e.topic_second")
+	w.RequireSkippedSendsUnderTopic(address, topic, externalapi.SkippedReasonUnsubscribedSource, 1)
 }

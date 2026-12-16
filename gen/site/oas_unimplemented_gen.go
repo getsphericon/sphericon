@@ -1782,14 +1782,66 @@ func (UnimplementedHandler) SitePublicInvitationsLookup(ctx context.Context, par
 	return r, ht.ErrNotImplemented
 }
 
-// SitePublicUnsubscribesPerform implements SitePublicUnsubscribes_perform operation.
+// SitePublicPreferencesGrantTracking implements SitePublicPreferences_grantTracking operation.
 //
-// Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the mailbox provider
-// one-click POST keeps using POST /e/u/{token}. Repeating it is a no-op. The link of a Test send or a
-// Preview is a test link: it records nothing and the result says `test`.
+// Grant Engagement tracking for the Destination with fresh proof.
 //
-// POST /unsubscribes/{token}
-func (UnimplementedHandler) SitePublicUnsubscribesPerform(ctx context.Context, params SitePublicUnsubscribesPerformParams) (r *SiteUnsubscribeResult, _ error) {
+// POST /preferences/{token}/tracking-grants
+func (UnimplementedHandler) SitePublicPreferencesGrantTracking(ctx context.Context, params SitePublicPreferencesGrantTrackingParams) (r *SitePreferenceResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePublicPreferencesOptOut implements SitePublicPreferences_optOut operation.
+//
+// Opt out of one listed source. An SMS opt-out stops the entire Channel.
+//
+// POST /preferences/{token}/opt-outs
+func (UnimplementedHandler) SitePublicPreferencesOptOut(ctx context.Context, req *SitePreferenceOptOutInput, params SitePublicPreferencesOptOutParams) (r *SitePreferenceResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePublicPreferencesRead implements SitePublicPreferences_read operation.
+//
+// Read the recipient's preferences (ADR 0121). Reading never changes consent.
+//
+// GET /preferences/{token}
+func (UnimplementedHandler) SitePublicPreferencesRead(ctx context.Context, params SitePublicPreferencesReadParams) (r *SitePreferencePage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePublicPreferencesRefuseTracking implements SitePublicPreferences_refuseTracking operation.
+//
+// Refuse Engagement tracking for the Destination from a link of any age.
+//
+// POST /preferences/{token}/tracking-refusals
+func (UnimplementedHandler) SitePublicPreferencesRefuseTracking(ctx context.Context, params SitePublicPreferencesRefuseTrackingParams) (r *SitePreferenceResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePublicPreferencesRequestConfirmation implements SitePublicPreferences_requestConfirmation operation.
+//
+// Request a confirmation email to return from everything using an older link.
+//
+// POST /preferences/{token}/confirmation-requests
+func (UnimplementedHandler) SitePublicPreferencesRequestConfirmation(ctx context.Context, params SitePublicPreferencesRequestConfirmationParams) (r *SitePreferenceResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePublicPreferencesRequestFreshLink implements SitePublicPreferences_requestFreshLink operation.
+//
+// Request a fresh Preference page link. The response is the same whether a message is sent.
+//
+// POST /preferences/{token}/fresh-links
+func (UnimplementedHandler) SitePublicPreferencesRequestFreshLink(ctx context.Context, params SitePublicPreferencesRequestFreshLinkParams) (r *SitePreferenceResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePublicPreferencesReturnToSource implements SitePublicPreferences_returnToSource operation.
+//
+// Return to a source on email or Telegram, or from everything on email, using fresh proof.
+//
+// POST /preferences/{token}/returns
+func (UnimplementedHandler) SitePublicPreferencesReturnToSource(ctx context.Context, req *SitePreferenceReturnInput, params SitePublicPreferencesReturnToSourceParams) (r *SitePreferenceResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

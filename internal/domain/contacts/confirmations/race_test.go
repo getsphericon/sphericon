@@ -65,9 +65,10 @@ func TestAConfirmationOfAnErasedContactIsRecordedUnlinked(t *testing.T) {
 	ctx := t.Context()
 	const address = "gone@example.com"
 
-	err := testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, env.DB.Scoped(fixtures.AcmeID), linktarget.Confirmation{
+	target := linktarget.Confirmation{
 		WorkspaceID: fixtures.AcmeID, ContactID: 999999, Destination: address,
-	}, "")
+	}
+	err := testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, env.DB.Scoped(fixtures.AcmeID), target, env.ConfirmationProof(t, target))
 
 	require.NoError(t, err)
 	got, err := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query().

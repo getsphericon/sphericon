@@ -26,6 +26,9 @@ model SiteAutomationResource {
   /** The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent. */
   topicId: EntityId | null;
 
+  /** The name recipients see on their Preference page, or null when unset. */
+  publicName: Name | null;
+
   /** Whether it acts: active enrolls Contacts, inactive enrolls nobody */
   activityState: AutomationActivityState;
 

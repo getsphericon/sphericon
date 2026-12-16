@@ -1789,6 +1789,10 @@ export type AutomationResource = {
    */
   topicId: EntityId | null;
   /**
+   * The name recipients see on their Preference page, or null when unset.
+   */
+  publicName: Name | null;
+  /**
    * Whether it acts: active enrolls Contacts, inactive enrolls nobody
    */
   activityState: AutomationActivityState;
@@ -5190,6 +5194,10 @@ export type CreateAutomationInput = {
    */
   topicId?: EntityId | null;
   /**
+   * The name recipients see on their Preference page. Required at Publish if a version sends.
+   */
+  publicName?: Name;
+  /**
    * What enrolls a contact
    */
   trigger: AutomationTriggerInput;
@@ -7119,7 +7127,7 @@ export type EmailResubscribedWebhookData = {
    */
   topicId: EntityId | null;
   /**
-   * How it returned: `confirmation`, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270)
+   * How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's server lifted an opt-out it recorded (ADR 0270)
    */
   via: string;
   observedAt: Timestamp;
@@ -14557,6 +14565,21 @@ export type TelegramInboundResource = {
 };
 
 /**
+ * The Sending source the Telegram user left. Chat and provider stops cover everything.
+ */
+export type TelegramOptOutWebhookScope = {
+  kind: SendingSourceKind;
+  /**
+   * The Automation of an `automation` scope; null on every other kind
+   */
+  automationId: EntityId | null;
+  /**
+   * The Topic of a `topic` scope; null on every other kind
+   */
+  topicId: EntityId | null;
+};
+
+/**
  * The data of `telegram.received`
  */
 export type TelegramReceivedWebhookData = {
@@ -14607,9 +14630,19 @@ export type TelegramReceivedWebhookEvent = {
  * The data of `telegram.resubscribed`
  */
 export type TelegramResubscribedWebhookData = {
+  topicId: EntityId | null;
   contactId: EntityId;
   email: string | null;
   integrationId: EntityId | null;
+  automationId: EntityId | null;
+  /**
+   * The Sending source the person returned to
+   */
+  source: SendingSourceKind;
+  /**
+   * `page` for a Preference page return, absent for a Channel return.
+   */
+  via?: string;
   observedAt: Timestamp;
 };
 
@@ -14803,6 +14836,7 @@ export type TelegramUnboundWebhookEvent = {
  * The data of `telegram.unsubscribed`
  */
 export type TelegramUnsubscribedWebhookData = {
+  scope: TelegramOptOutWebhookScope;
   contactId: EntityId;
   email: string | null;
   integrationId: EntityId | null;
@@ -15406,6 +15440,10 @@ export type UpdateAutomationInput = {
    * The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
    */
   topicId?: EntityId | null;
+  /**
+   * The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.
+   */
+  publicName?: Name | null;
   /**
    * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
    * Enrollment key with it, and omitted keeps it

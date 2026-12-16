@@ -26,6 +26,8 @@ class UpdateAutomationInput(BackedModel, Parsable):
     goal_event: Optional[EventMatcherInput] = None
     # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
     name: Optional[str] = None
+    # The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.
+    public_name: Optional[str] = None
     # The version's Steps: its root path
     steps: Optional[AutomationPathInput] = None
     # The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
@@ -65,6 +67,7 @@ class UpdateAutomationInput(BackedModel, Parsable):
             "exitEvents": lambda n : setattr(self, 'exit_events', n.get_collection_of_object_values(AutomationExitMatcherInput)),
             "goalEvent": lambda n : setattr(self, 'goal_event', n.get_object_value(EventMatcherInput)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
+            "publicName": lambda n : setattr(self, 'public_name', n.get_str_value()),
             "steps": lambda n : setattr(self, 'steps', n.get_object_value(AutomationPathInput)),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "trigger": lambda n : setattr(self, 'trigger', n.get_object_value(AutomationTriggerInput)),
@@ -82,6 +85,7 @@ class UpdateAutomationInput(BackedModel, Parsable):
         writer.write_collection_of_object_values("exitEvents", self.exit_events)
         writer.write_object_value("goalEvent", self.goal_event)
         writer.write_str_value("name", self.name)
+        writer.write_str_value("publicName", self.public_name)
         writer.write_object_value("steps", self.steps)
         writer.write_object_value("topicId", self.topic_id)
         writer.write_object_value("trigger", self.trigger)

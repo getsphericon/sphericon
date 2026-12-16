@@ -127,6 +127,20 @@ func (_c *AutomationCreate) SetNillableTopicID(v *int64) *AutomationCreate {
 	return _c
 }
 
+// SetPublicName sets the "public_name" field.
+func (_c *AutomationCreate) SetPublicName(v string) *AutomationCreate {
+	_c.mutation.SetPublicName(v)
+	return _c
+}
+
+// SetNillablePublicName sets the "public_name" field if the given value is not nil.
+func (_c *AutomationCreate) SetNillablePublicName(v *string) *AutomationCreate {
+	if v != nil {
+		_c.SetPublicName(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *AutomationCreate) SetID(v int64) *AutomationCreate {
 	_c.mutation.SetID(v)
@@ -338,6 +352,10 @@ func (_c *AutomationCreate) createSpec() (*Automation, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(automation.FieldName, field.TypeString, value)
 		_node.Name = value
+	}
+	if value, ok := _c.mutation.PublicName(); ok {
+		_spec.SetField(automation.FieldPublicName, field.TypeString, value)
+		_node.PublicName = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

@@ -24,7 +24,7 @@ func TestAnArchivableVersionedStoreArchivesInactiveAndNeverDiscards(t *testing.T
 	after.Active = false
 	after.Archived = true
 
-	swapped, err := store.CompareAndSwap(ctx, before, after, time.Now())
+	swapped, err := store.CompareAndSwap(ctx, before, after, time.Now(), nil)
 
 	require.NoError(t, err)
 	assert.True(t, swapped)
@@ -35,14 +35,14 @@ func TestAnArchivableVersionedStoreArchivesInactiveAndNeverDiscards(t *testing.T
 	assert.False(t, archived.Discarded)
 	restored := archived.VersionPosition
 	restored.Archived = false
-	swapped, err = store.CompareAndSwap(ctx, archived, restored, time.Now())
+	swapped, err = store.CompareAndSwap(ctx, archived, restored, time.Now(), nil)
 	require.NoError(t, err)
 	assert.True(t, swapped)
 	kept, err := store.Read(ctx, id)
 	require.NoError(t, err)
 	assert.False(t, kept.Archived)
 	restored.Discarded = true
-	_, err = store.CompareAndSwap(ctx, kept, restored, time.Now())
+	_, err = store.CompareAndSwap(ctx, kept, restored, time.Now(), nil)
 	require.ErrorIs(t, err, ent.ErrNotDiscardable)
 }
 
@@ -58,11 +58,11 @@ func TestAVersionedStoreRefusesAStalePosition(t *testing.T) {
 	archived := before.VersionPosition
 	archived.Active = false
 	archived.Archived = true
-	swapped, err := store.CompareAndSwap(ctx, before, archived, time.Now())
+	swapped, err := store.CompareAndSwap(ctx, before, archived, time.Now(), nil)
 	require.NoError(t, err)
 	require.True(t, swapped)
 
-	swapped, err = store.CompareAndSwap(ctx, before, before.VersionPosition, time.Now())
+	swapped, err = store.CompareAndSwap(ctx, before, before.VersionPosition, time.Now(), nil)
 
 	require.NoError(t, err)
 	assert.False(t, swapped)
@@ -81,11 +81,11 @@ func TestAVersionedStoreRefusesAStaleRevisionWithTheSamePosition(t *testing.T) {
 	store := acme(env).Automation().VersionedStore()
 	before, err := store.Read(ctx, id)
 	require.NoError(t, err)
-	swapped, err := store.CompareAndSwap(ctx, before, before.VersionPosition, time.Now())
+	swapped, err := store.CompareAndSwap(ctx, before, before.VersionPosition, time.Now(), nil)
 	require.NoError(t, err)
 	require.True(t, swapped)
 
-	swapped, err = store.CompareAndSwap(ctx, before, before.VersionPosition, time.Now())
+	swapped, err = store.CompareAndSwap(ctx, before, before.VersionPosition, time.Now(), nil)
 
 	require.NoError(t, err)
 	assert.False(t, swapped)

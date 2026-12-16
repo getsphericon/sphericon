@@ -148,6 +148,26 @@ func (_u *AutomationUpdate) ClearTopicID() *AutomationUpdate {
 	return _u
 }
 
+// SetPublicName sets the "public_name" field.
+func (_u *AutomationUpdate) SetPublicName(v string) *AutomationUpdate {
+	_u.mutation.SetPublicName(v)
+	return _u
+}
+
+// SetNillablePublicName sets the "public_name" field if the given value is not nil.
+func (_u *AutomationUpdate) SetNillablePublicName(v *string) *AutomationUpdate {
+	if v != nil {
+		_u.SetPublicName(*v)
+	}
+	return _u
+}
+
+// ClearPublicName clears the value of the "public_name" field.
+func (_u *AutomationUpdate) ClearPublicName() *AutomationUpdate {
+	_u.mutation.ClearPublicName()
+	return _u
+}
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (_u *AutomationUpdate) AddVersionIDs(ids ...int64) *AutomationUpdate {
 	_u.mutation.AddVersionIDs(ids...)
@@ -364,6 +384,12 @@ func (_u *AutomationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(automation.FieldName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PublicName(); ok {
+		_spec.SetField(automation.FieldPublicName, field.TypeString, value)
+	}
+	if _u.mutation.PublicNameCleared() {
+		_spec.ClearField(automation.FieldPublicName, field.TypeString)
 	}
 	if _u.mutation.VersionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -650,6 +676,26 @@ func (_u *AutomationUpdateOne) ClearTopicID() *AutomationUpdateOne {
 	return _u
 }
 
+// SetPublicName sets the "public_name" field.
+func (_u *AutomationUpdateOne) SetPublicName(v string) *AutomationUpdateOne {
+	_u.mutation.SetPublicName(v)
+	return _u
+}
+
+// SetNillablePublicName sets the "public_name" field if the given value is not nil.
+func (_u *AutomationUpdateOne) SetNillablePublicName(v *string) *AutomationUpdateOne {
+	if v != nil {
+		_u.SetPublicName(*v)
+	}
+	return _u
+}
+
+// ClearPublicName clears the value of the "public_name" field.
+func (_u *AutomationUpdateOne) ClearPublicName() *AutomationUpdateOne {
+	_u.mutation.ClearPublicName()
+	return _u
+}
+
 // AddVersionIDs adds the "versions" edge to the AutomationVersion entity by IDs.
 func (_u *AutomationUpdateOne) AddVersionIDs(ids ...int64) *AutomationUpdateOne {
 	_u.mutation.AddVersionIDs(ids...)
@@ -896,6 +942,12 @@ func (_u *AutomationUpdateOne) sqlSave(ctx context.Context) (_node *Automation, 
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(automation.FieldName, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PublicName(); ok {
+		_spec.SetField(automation.FieldPublicName, field.TypeString, value)
+	}
+	if _u.mutation.PublicNameCleared() {
+		_spec.ClearField(automation.FieldPublicName, field.TypeString)
 	}
 	if _u.mutation.VersionsCleared() {
 		edge := &sqlgraph.EdgeSpec{

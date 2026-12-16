@@ -8,35 +8,19 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
-	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 )
 
 // SitePublicConfirmationsPerform is the double opt-in confirmation page's button
 // (ADR 0013): the one place a confirmation is performed.
 func (h *Handlers) SitePublicConfirmationsPerform(ctx context.Context, params siteapi.SitePublicConfirmationsPerformParams) error {
-	target, err := h.Tracker.DecodeConfirm(params.Token)
+	target, proof, err := h.Tracker.VerifyConfirmation(params.Token)
 	if err != nil {
 		return err
 	}
-	if err := h.Confirmations.RecordConfirmation(ctx, h.Workspaces.LinkScope(target.WorkspaceID), target, clientip.FromContext(ctx)); err != nil {
+	if err := h.Confirmations.RecordConfirmation(ctx, h.Workspaces.LinkScope(target.WorkspaceID), target, proof); err != nil {
 		return fmt.Errorf("record confirmation: %w", err)
 	}
 	return nil
-}
-
-// SitePublicUnsubscribesPerform is the unsubscribe page's button (ADR 0012), recorded `link`: the
-// same effect as POST /e/u/{token}, which stays for the mailbox one-click POST (`one_click`).
-//
-// A test link (a Test send's or a Preview's, ADR 0256) records nothing and answers `test`.
-func (h *Handlers) SitePublicUnsubscribesPerform(ctx context.Context, params siteapi.SitePublicUnsubscribesPerformParams) (*siteapi.SiteUnsubscribeResult, error) {
-	link, err := h.Tracker.ReadUnsub(params.Token)
-	if err != nil {
-		return nil, err
-	}
-	if err := h.Unsubscribe.RecordUnsubLink(ctx, h.Workspaces.LinkScope(link.WorkspaceID), link); err != nil {
-		return nil, fmt.Errorf("record unsubscribe: %w", err)
-	}
-	return &siteapi.SiteUnsubscribeResult{Test: link.Inert}, nil
 }
 
 // SitePublicConfirmationsRead is what the confirmation page of a link shows (ADR 0013): whether it

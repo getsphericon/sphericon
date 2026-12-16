@@ -105,7 +105,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
         deserializerMap.put("activityState", (n) -> { this.setActivityState(n.getEnumValue(AutomationActivityState::forValue)); });
         deserializerMap.put("archivedAt", (n) -> { this.setArchivedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
@@ -114,6 +114,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("live", (n) -> { this.setLive(n.getObjectValue(AutomationVersion::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
+        deserializerMap.put("publicName", (n) -> { this.setPublicName(n.getStringValue()); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getObjectValue(EntityId::createFromDiscriminatorValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
@@ -142,6 +143,14 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
     @jakarta.annotation.Nullable
     public String getName() {
         return this.backingStore.get("name");
+    }
+    /**
+     * Gets the publicName property value. The name recipients see on their Preference page, or null when unset.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getPublicName() {
+        return this.backingStore.get("publicName");
     }
     /**
      * Gets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer&apos;s `ETag`
@@ -181,6 +190,7 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeStringValue("id", this.getId());
         writer.writeObjectValue("live", this.getLive());
         writer.writeStringValue("name", this.getName());
+        writer.writeStringValue("publicName", this.getPublicName());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("topicId", this.getTopicId());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
@@ -256,6 +266,13 @@ public class AutomationResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setName(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("name", value);
+    }
+    /**
+     * Sets the publicName property value. The name recipients see on their Preference page, or null when unset.
+     * @param value Value to set for the publicName property.
+     */
+    public void setPublicName(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("publicName", value);
     }
     /**
      * Sets the revision property value. The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer&apos;s `ETag`

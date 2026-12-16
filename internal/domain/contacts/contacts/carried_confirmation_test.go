@@ -1,6 +1,9 @@
 package contacts_test
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -174,17 +176,22 @@ func TestASegmentOnTheConfirmedEventIncludesTheContactAfterTheCarry(t *testing.T
 // A double opt-in the person gives later replaces the carried Confirmation CarryCarried holds.
 func TestADoubleOptInAtTheNewAddressReplacesTheCarriedConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.CarrierID)
-	id := int64(fixtures.ContactCarryCarriedID)
+	link, err := env.Tracker.ConfirmURL(linktarget.Confirmation{
+		Destination: fixtures.ConfirmationCarryCarriedDestination, WorkspaceID: fixtures.CarrierID, ContactID: fixtures.ContactCarryCarriedID,
+	})
+	require.NoError(t, err)
+	_, token, ok := strings.Cut(link, "/e/confirm/")
+	require.True(t, ok)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/site/confirmations/"+token, nil)
+	req.RemoteAddr = "203.0.113.10:12345"
 
 	// test writes: the person following the confirmation link is the operation under test
-	err := testhelper.Module[*confirmations.Module](env).RecordConfirmation(t.Context(), s, linktarget.Confirmation{
-		Destination: fixtures.ConfirmationCarryCarriedDestination, WorkspaceID: fixtures.CarrierID, ContactID: id,
-	}, "203.0.113.10")
-	require.NoError(t, err)
+	require.Equal(t, http.StatusNoContent, env.Serve(req).Code)
 
 	got := confirmedAs(t, env, channels.Email, fixtures.ConfirmationCarryCarriedDestination)
 	assert.Equal(t, confirmation.ProvenanceDoubleOptIn, got)
+	confirmed := env.QueuedOne(t, systemevent.MarketingConfirmed, map[string]any{"email": fixtures.ConfirmationCarryCarriedDestination})
+	assert.Equal(t, "203.0.113.10", confirmed.Data["ip"])
 }
 
 // An opt-out of everything that commits at the same moment as the change of address is not missed: the carry

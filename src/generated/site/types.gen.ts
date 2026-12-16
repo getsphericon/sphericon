@@ -4350,6 +4350,10 @@ export type CreateAutomationInput = {
    */
   topicId?: EntityId | null;
   /**
+   * The name recipients see on their Preference page. Required at Publish if a version sends.
+   */
+  publicName?: Name;
+  /**
    * What enrolls a contact
    */
   trigger: AutomationTriggerInput;
@@ -11705,6 +11709,10 @@ export type SiteAutomationResource = {
    */
   topicId: EntityId | null;
   /**
+   * The name recipients see on their Preference page, or null when unset.
+   */
+  publicName: Name | null;
+  /**
    * Whether it acts: active enrolls Contacts, inactive enrolls nobody
    */
   activityState: AutomationActivityState;
@@ -14801,6 +14809,16 @@ export type SiteMailgunInboundInput = {
 };
 
 /**
+ * The label for a single Destination, safe to show to a holder of a forwarded link.
+ */
+export type SiteMaskedDestination = {
+  /**
+   * Email with most of the local part hidden, the Telegram bot's username, or the last two SMS digits.
+   */
+  label: string;
+};
+
+/**
  * A Membership — the join granting a User access to the workspace with a Role
  */
 export type SiteMembershipResource = {
@@ -15471,6 +15489,102 @@ export type SitePostmarkInboundInput = {
   secretsSet?: unknown;
   secretsRetiring?: unknown;
 };
+
+export const SitePreferenceChannel = {
+  EMAIL: 'email',
+  SMS: 'sms',
+  TELEGRAM: 'telegram'
+} as const;
+
+export type SitePreferenceChannel = typeof SitePreferenceChannel[keyof typeof SitePreferenceChannel];
+
+export const SitePreferenceChannelStop = { START_KEYWORD: 'start_keyword', BOT_START: 'bot_start' } as const;
+
+export type SitePreferenceChannelStop = typeof SitePreferenceChannelStop[keyof typeof SitePreferenceChannelStop];
+
+export type SitePreferenceOptOutInput = {
+  /**
+   * The source to opt out of. Omit to use the link's first action.
+   */
+  source?: SendingSourceInput;
+};
+
+export type SitePreferencePage = {
+  /**
+   * A Test send or Preview link. Test links have no Destination and cannot change anyone's consent.
+   */
+  test: boolean;
+  workspaceName: string;
+  brand: SitePublicBrand;
+  channel?: SitePreferenceChannel;
+  destination?: SiteMaskedDestination;
+  firstAction?: SendingSource;
+  sources: Array<SitePreferenceSource>;
+  channelStop?: SitePreferenceChannelStop;
+  hasContact: boolean;
+  widening: SitePreferenceWidening;
+  wideningReason?: SitePreferenceWideningReason;
+  tracking?: SitePreferenceTracking;
+};
+
+export type SitePreferenceResult = {
+  /**
+   * A test link records nothing.
+   */
+  test: boolean;
+};
+
+export type SitePreferenceReturnInput = {
+  source: SendingSourceInput;
+};
+
+export type SitePreferenceSource = {
+  source: SendingSource;
+  /**
+   * A recipient-facing Public name, present for an Automation with a Public name.
+   */
+  publicName?: string;
+  state: SitePreferenceSourceState;
+  /**
+   * How the email everything choice returns, when its opt-out stands.
+   */
+  widening?: SitePreferenceWidening;
+};
+
+export const SitePreferenceSourceState = { RECEIVING: 'receiving', OPTED_OUT: 'opted_out' } as const;
+
+export type SitePreferenceSourceState = typeof SitePreferenceSourceState[keyof typeof SitePreferenceSourceState];
+
+/**
+ * Engagement tracking consent for the masked Destination and how the recipient can grant it.
+ */
+export type SitePreferenceTracking = {
+  state: EngagementTrackingReading;
+  effective: EngagementTrackingDecision;
+  grant: SitePreferenceTrackingGrant;
+  grantReason?: SitePreferenceWideningReason;
+};
+
+export const SitePreferenceTrackingGrant = {
+  DIRECT: 'direct',
+  FRESH_LINK: 'fresh_link',
+  UNAVAILABLE: 'unavailable'
+} as const;
+
+export type SitePreferenceTrackingGrant = typeof SitePreferenceTrackingGrant[keyof typeof SitePreferenceTrackingGrant];
+
+export const SitePreferenceWidening = {
+  DIRECT: 'direct',
+  FRESH_LINK: 'fresh_link',
+  CONFIRMATION_REQUEST: 'confirmation_request',
+  UNAVAILABLE: 'unavailable'
+} as const;
+
+export type SitePreferenceWidening = typeof SitePreferenceWidening[keyof typeof SitePreferenceWidening];
+
+export const SitePreferenceWideningReason = { CANNOT_DELIVER: 'cannot_deliver', NO_SENDER: 'no_sender' } as const;
+
+export type SitePreferenceWideningReason = typeof SitePreferenceWideningReason[keyof typeof SitePreferenceWideningReason];
 
 /**
  * Request body for a preview: a message's content on email as its editor holds it, unsaved (ADR 0218)
@@ -18883,16 +18997,6 @@ export type SiteUndoEmailChangeInput = {
 };
 
 /**
- * What performing an unsubscribe came to
- */
-export type SiteUnsubscribeResult = {
-  /**
-   * The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one was unsubscribed
-   */
-  test: boolean;
-};
-
-/**
  * Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export type SiteUpdateAutomationInput = {
@@ -18901,6 +19005,10 @@ export type SiteUpdateAutomationInput = {
    * The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
    */
   topicId?: EntityId | null;
+  /**
+   * The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.
+   */
+  publicName?: Name | null;
   /**
    * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
    * Enrollment key with it, and omitted keeps it
@@ -21861,6 +21969,10 @@ export type UpdateAutomationInput = {
    * The topic the automation belongs to (ADR 0276); null removes it, omitted keeps it. It belongs to the automation, not to a version: it needs no Publish and acts at once. It is fixed once a marketing message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`, and a new automation is the way. Adding one to an automation with none is always allowed, a Test send does not count as a message sent, and an archived topic cannot be given.
    */
   topicId?: EntityId | null;
+  /**
+   * The name recipients see on their Preference page. Changes at once. Null clears it when the live version has no Send step.
+   */
+  publicName?: Name | null;
   /**
    * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
    * Enrollment key with it, and omitted keeps it
@@ -24858,6 +24970,230 @@ export type SitePostalAddressFormatsGetResponses = {
 
 export type SitePostalAddressFormatsGetResponse = SitePostalAddressFormatsGetResponses[keyof SitePostalAddressFormatsGetResponses];
 
+export type SitePublicPreferencesReadData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/preferences/{token}';
+};
+
+export type SitePublicPreferencesReadErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicPreferencesReadError = SitePublicPreferencesReadErrors[keyof SitePublicPreferencesReadErrors];
+
+export type SitePublicPreferencesReadResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreferencePage;
+};
+
+export type SitePublicPreferencesReadResponse = SitePublicPreferencesReadResponses[keyof SitePublicPreferencesReadResponses];
+
+export type SitePublicPreferencesRequestConfirmationData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/preferences/{token}/confirmation-requests';
+};
+
+export type SitePublicPreferencesRequestConfirmationErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicPreferencesRequestConfirmationError = SitePublicPreferencesRequestConfirmationErrors[keyof SitePublicPreferencesRequestConfirmationErrors];
+
+export type SitePublicPreferencesRequestConfirmationResponses = {
+  /**
+   * The request has been accepted for processing, but processing has not yet completed.
+   */
+  202: SitePreferenceResult;
+};
+
+export type SitePublicPreferencesRequestConfirmationResponse = SitePublicPreferencesRequestConfirmationResponses[keyof SitePublicPreferencesRequestConfirmationResponses];
+
+export type SitePublicPreferencesRequestFreshLinkData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/preferences/{token}/fresh-links';
+};
+
+export type SitePublicPreferencesRequestFreshLinkErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicPreferencesRequestFreshLinkError = SitePublicPreferencesRequestFreshLinkErrors[keyof SitePublicPreferencesRequestFreshLinkErrors];
+
+export type SitePublicPreferencesRequestFreshLinkResponses = {
+  /**
+   * The request has been accepted for processing, but processing has not yet completed.
+   */
+  202: SitePreferenceResult;
+};
+
+export type SitePublicPreferencesRequestFreshLinkResponse = SitePublicPreferencesRequestFreshLinkResponses[keyof SitePublicPreferencesRequestFreshLinkResponses];
+
+export type SitePublicPreferencesOptOutData = {
+  body: SitePreferenceOptOutInput;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/preferences/{token}/opt-outs';
+};
+
+export type SitePublicPreferencesOptOutErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicPreferencesOptOutError = SitePublicPreferencesOptOutErrors[keyof SitePublicPreferencesOptOutErrors];
+
+export type SitePublicPreferencesOptOutResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreferenceResult;
+};
+
+export type SitePublicPreferencesOptOutResponse = SitePublicPreferencesOptOutResponses[keyof SitePublicPreferencesOptOutResponses];
+
+export type SitePublicPreferencesReturnToSourceData = {
+  body: SitePreferenceReturnInput;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/preferences/{token}/returns';
+};
+
+export type SitePublicPreferencesReturnToSourceErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicPreferencesReturnToSourceError = SitePublicPreferencesReturnToSourceErrors[keyof SitePublicPreferencesReturnToSourceErrors];
+
+export type SitePublicPreferencesReturnToSourceResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreferenceResult;
+};
+
+export type SitePublicPreferencesReturnToSourceResponse = SitePublicPreferencesReturnToSourceResponses[keyof SitePublicPreferencesReturnToSourceResponses];
+
+export type SitePublicPreferencesGrantTrackingData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/preferences/{token}/tracking-grants';
+};
+
+export type SitePublicPreferencesGrantTrackingErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicPreferencesGrantTrackingError = SitePublicPreferencesGrantTrackingErrors[keyof SitePublicPreferencesGrantTrackingErrors];
+
+export type SitePublicPreferencesGrantTrackingResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreferenceResult;
+};
+
+export type SitePublicPreferencesGrantTrackingResponse = SitePublicPreferencesGrantTrackingResponses[keyof SitePublicPreferencesGrantTrackingResponses];
+
+export type SitePublicPreferencesRefuseTrackingData = {
+  body?: never;
+  path: {
+    token: string;
+  };
+  query?: never;
+  url: '/preferences/{token}/tracking-refusals';
+};
+
+export type SitePublicPreferencesRefuseTrackingErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SitePublicPreferencesRefuseTrackingError = SitePublicPreferencesRefuseTrackingErrors[keyof SitePublicPreferencesRefuseTrackingErrors];
+
+export type SitePublicPreferencesRefuseTrackingResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SitePreferenceResult;
+};
+
+export type SitePublicPreferencesRefuseTrackingResponse = SitePublicPreferencesRefuseTrackingResponses[keyof SitePublicPreferencesRefuseTrackingResponses];
+
 export type SiteSchemaApplyMigrationsData = {
   body?: never;
   path?: never;
@@ -24917,38 +25253,6 @@ export type SiteLegalDocumentsSignupItemsResponses = {
 };
 
 export type SiteLegalDocumentsSignupItemsResponse = SiteLegalDocumentsSignupItemsResponses[keyof SiteLegalDocumentsSignupItemsResponses];
-
-export type SitePublicUnsubscribesPerformData = {
-  body?: never;
-  path: {
-    token: string;
-  };
-  query?: never;
-  url: '/unsubscribes/{token}';
-};
-
-export type SitePublicUnsubscribesPerformErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
-   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
-   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SitePublicUnsubscribesPerformError = SitePublicUnsubscribesPerformErrors[keyof SitePublicUnsubscribesPerformErrors];
-
-export type SitePublicUnsubscribesPerformResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteUnsubscribeResult;
-};
-
-export type SitePublicUnsubscribesPerformResponse = SitePublicUnsubscribesPerformResponses[keyof SitePublicUnsubscribesPerformResponses];
 
 export type SiteWorkspacesListData = {
   body?: never;

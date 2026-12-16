@@ -38,6 +38,8 @@ type Automation struct {
 	Name string `json:"name,omitempty"`
 	// TopicID holds the value of the "topic_id" field.
 	TopicID *int64 `json:"topic_id,omitempty"`
+	// PublicName holds the value of the "public_name" field.
+	PublicName *string `json:"public_name,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AutomationQuery when eager-loading is set.
 	Edges        AutomationEdges `json:"edges"`
@@ -119,7 +121,7 @@ func (*Automation) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case automation.FieldID, automation.FieldWorkspaceID, automation.FieldRevision, automation.FieldTopicID:
 			values[i] = new(sql.NullInt64)
-		case automation.FieldActivityState, automation.FieldName:
+		case automation.FieldActivityState, automation.FieldName, automation.FieldPublicName:
 			values[i] = new(sql.NullString)
 		case automation.FieldCreatedAt, automation.FieldUpdatedAt, automation.FieldArchivedAt, automation.FieldActivatedAt:
 			values[i] = new(sql.NullTime)
@@ -200,6 +202,13 @@ func (_m *Automation) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.TopicID = new(int64)
 				*_m.TopicID = value.Int64
+			}
+		case automation.FieldPublicName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field public_name", values[i])
+			} else if value.Valid {
+				_m.PublicName = new(string)
+				*_m.PublicName = value.String
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -293,6 +302,11 @@ func (_m *Automation) String() string {
 	if v := _m.TopicID; v != nil {
 		builder.WriteString("topic_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.PublicName; v != nil {
+		builder.WriteString("public_name=")
+		builder.WriteString(*v)
 	}
 	builder.WriteByte(')')
 	return builder.String()

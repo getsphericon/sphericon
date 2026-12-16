@@ -15,6 +15,19 @@ import (
 // is of, the way an sms Event's phone column holds the number.
 const DestinationProperty = "destination"
 
+// OptOutScopeProperty holds a Telegram stop's scope, separately from its originating message.
+const OptOutScopeProperty = "scope"
+
+// TelegramOptOutScope reads the explicit scope. Telegram stops recorded without a scope covered
+// the entire channel.
+func TelegramOptOutScope(text string) sendingsource.Source {
+	source, err := sendingsource.Parse(text)
+	if err != nil {
+		return sendingsource.Everything()
+	}
+	return source
+}
+
 // ConsentFactKind is what a consent Event says of its Destination (ConsentFact).
 type ConsentFactKind string
 
@@ -57,10 +70,9 @@ type ConsentFact struct {
 	// (contact.consent_superseded, ADR 0154).
 	ChangedNothing bool
 	// SendingSource is what an opt-out left or a return came back to; nil where the Event does not
-	// say which, as an email observation that changed nothing does not. SMS and Telegram opt-outs and
-	// returns are of everything.
+	// say which. Channel-wide stops and returns name everything.
 	SendingSource *sendingsource.Source
-	// Via is how an opt-out came (one of UnsubscribedBy*); "" where the Event does not say.
+	// Via is how the opt-out or return was recorded, when the Event says.
 	Via string
 	// Provenance is a Confirmation's or an Engagement tracking decision's; "" on the other kinds.
 	Provenance string
@@ -77,26 +89,22 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 		v, _ := textOf(e, key)
 		return v
 	}
-	everything := sendingsource.Everything()
 	f := ConsentFact{Via: text("via"), Provenance: text("provenance"), IntegrationID: integerOf(e, "integrationId")}
 	switch e.Action {
 	case systemevent.MarketingConfirmed, systemevent.SmsConfirmed:
 		f.Channel, f.Kind = confirmedChannels[e.Action], ConsentConfirmed
 		f.Wording, f.EvidenceSource, f.Brand = text("wording"), text("source"), text("brand")
-	case systemevent.EmailResubscribed:
-		// The return's way is a vocabulary of its own (ResubscribedVia*): the history shows it where it
-		// is also an opt-out's way (`api`, the customer's server) and shows none for the others.
+	case systemevent.EmailResubscribed, systemevent.TelegramResubscribed:
 		f.Channel, f.Kind = channels.Email, ConsentReturned
-		src, err := sourceOf(e, text("source"))
-		if err != nil {
-			// Keep the history readable if the Event lacks the ID required by its Sending source.
-			break
+		if e.Action == systemevent.TelegramResubscribed {
+			f.Channel = channels.Telegram
 		}
-		f.SendingSource = &src
-	case systemevent.TelegramResubscribed:
-		f.Channel, f.Kind, f.SendingSource = channels.Telegram, ConsentReturned, &everything
+		src, err := sourceOf(e, text("source"))
+		if err == nil {
+			f.SendingSource = &src
+		}
 	case systemevent.ContactConsentSuperseded:
-		if !f.superseded(text("channel"), text("observation")) {
+		if !f.superseded(text("channel"), text("observation"), text(OptOutScopeProperty)) {
 			return ConsentFact{}, false
 		}
 	default:
@@ -122,19 +130,20 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 
 // superseded fills the fact of an observation that changed nothing (ConsentSuperseded) from its
 // Channel and observation; false when either is not one it knows.
-func (f *ConsentFact) superseded(channel, observation string) bool {
+func (f *ConsentFact) superseded(channel, observation, scope string) bool {
 	f.ChangedNothing = true
 	f.Channel = channels.Channel(channel)
 	if !f.Channel.Valid() {
 		return false
 	}
-	// An SMS or Telegram stop or start is of everything; an email one carries no Sending source, so
-	// the fact names none.
+	// SMS covers everything. Telegram stops can record a narrower scope, and an email
+	// observation that changed nothing names no source.
 	var source *sendingsource.Source
 	switch f.Channel {
-	case channels.SMS, channels.Telegram:
-		everything := sendingsource.Everything()
-		source = &everything
+	case channels.SMS:
+		source = new(sendingsource.Everything())
+	case channels.Telegram:
+		source = new(TelegramOptOutScope(scope))
 	case channels.Email:
 	}
 	switch observation {
@@ -175,13 +184,16 @@ func actionFact(action string) (channels.Channel, ConsentFactKind, bool) {
 }
 
 // optedOutSource is the Sending source an opt-out Event of ch left: on email the one it names, nil
-// when it names none; on sms and Telegram everything.
+// when it names none, on SMS everything, and on Telegram the recorded scope.
 func optedOutSource(ch channels.Channel, e *ent.Event) *sendingsource.Source {
 	switch ch {
 	case channels.Email:
 		src, ok := UnsubscribedSource(e)
 		return lo.Ternary(ok, &src, nil)
-	case channels.SMS, channels.Telegram:
+	case channels.Telegram:
+		text, _ := textOf(e, OptOutScopeProperty)
+		return new(TelegramOptOutScope(text))
+	case channels.SMS:
 	}
 	everything := sendingsource.Everything()
 	return &everything
@@ -211,10 +223,11 @@ const (
 	ObservationTrackingGranted = "tracking_granted"
 )
 
-// ResubscribedViaConfirmation is how an email address returned to everything: by confirming a fresh
-// confirmation link (ADR 0013). The Preference page adds its own way when it is built (ADR 0121).
-const ResubscribedViaConfirmation = "confirmation"
-
-// ResubscribedViaAPI is how an email address returned to a Sending source its opt-out left: the
-// customer's server lifted an opt-out it recorded (ADR 0270).
-const ResubscribedViaAPI = "api"
+const (
+	// ResubscribedViaConfirmation is a return through a fresh confirmation link (ADR 0013).
+	ResubscribedViaConfirmation = "confirmation"
+	// ResubscribedViaPage is a return through the Preference page (ADR 0121).
+	ResubscribedViaPage = "page"
+	// ResubscribedViaAPI is a return when the customer's server lifts an opt-out it recorded (ADR 0270).
+	ResubscribedViaAPI = "api"
+)

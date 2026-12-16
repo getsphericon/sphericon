@@ -64,7 +64,7 @@ func (e *TelegramReceived) WebhookSample(s events.Sample) events.DomainEvent {
 func (e *TelegramUnsubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = TelegramUnsubscribed{
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Destination: "123456789", IntegrationID: sampleIntegration,
-		Via: events.UnsubscribedByButton, BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation,
+		Via: events.UnsubscribedByButton, BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation, Scope: sendingsource.Everything().String(),
 	}
 	return e
 }
@@ -95,7 +95,11 @@ func (e *EmailResubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 }
 
 func (e *TelegramResubscribed) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = TelegramResubscribed{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Destination: "123456789", IntegrationID: sampleIntegration, ObservedAt: s.At}
+	*e = TelegramResubscribed{
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
+		Destination: "123456789", IntegrationID: sampleIntegration, Source: sendingsource.KindAutomation,
+		AutomationID: sampleAutomation, Via: events.ResubscribedViaPage, ObservedAt: s.At,
+	}
 	return e
 }
 

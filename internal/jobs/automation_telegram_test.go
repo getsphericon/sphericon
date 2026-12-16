@@ -162,7 +162,7 @@ func TestARenderedCaptionOverTheCaptionLimitFails(t *testing.T) {
 func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.JtTelegram(t)
+	bot := env.JtTelegram(t)
 	emailOptOuts := func() []int64 {
 		return env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.Email), unsubscribe.ContactID(fixtures.ContactJtTelegramBobID)).IDsX(ctx)
 	}
@@ -177,8 +177,20 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	require.Regexp(t, unsubscribeLink, sends[0].String("text"), "the text carries the unsubscribe link")
 	token := unsubscribeLink.FindStringSubmatch(sends[0].String("text"))[1]
 
+	visitor := env.SiteAnonymous(t)
+	read := siteapi.SitePublicPreferencesReadParams{Token: token}
+	page, err := visitor.SitePublicPreferencesRead(ctx, read)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptSiteMaskedDestination(siteapi.SiteMaskedDestination{Label: "@" + bot.Username}), page.Destination)
+	assert.True(t, page.HasContact)
+	source := siteapi.SendingSource{Kind: siteapi.SendingSourceKindAutomation, AutomationId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](automationID))}
+	assert.Equal(t, siteapi.NewOptSendingSource(source), page.FirstAction)
+	assert.Contains(t, page.Sources, siteapi.SitePreferenceSource{
+		Source: source, PublicName: siteapi.NewOptString("Messages about your account"), State: siteapi.SitePreferenceSourceStateReceiving,
+	})
+
 	// test writes: the recipient following the unsubscribe link is the operation under test: the test asserts it opts the chat out of the Automation on Telegram only
-	_, err := env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
+	_, err = visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
 
 	require.NoError(t, err)
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ("555011")).OnlyX(ctx)
@@ -197,10 +209,31 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	assert.Empty(t, emailEvents, "and no email event")
 
 	// test writes: following the same unsubscribe link a second time is the operation under test: the test asserts it records no second event
-	_, err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: token})
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
 
 	require.NoError(t, err)
 	recorded = env.QueuedMessages(t, systemevent.TelegramUnsubscribed)
 	recordedContacts = lo.Map(recorded, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["contactId"]) })
 	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactJtTelegramBobID)}, recordedContacts, "a second click records nothing")
+
+	enrollmentsBefore := enrollmentsOf(t, env, automationID, fixtures.ContactJtTelegramBobID)
+	runBefore := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunJtTelegramJobsUnsubscribeLinkBobID)
+
+	// test writes: a return on the same recent link lifts the Telegram opt-out and records the source's return.
+	_, err = visitor.SitePublicPreferencesReturnToSource(ctx, &siteapi.SitePreferenceReturnInput{
+		Source: siteapi.SendingSourceInput(source),
+	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	require.NoError(t, err)
+	standing := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ID(optOut.ID)).ExistX(ctx)
+	assert.False(t, standing)
+	enrollmentsAfter := enrollmentsOf(t, env, automationID, fixtures.ContactJtTelegramBobID)
+	runAfter := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunJtTelegramJobsUnsubscribeLinkBobID)
+	assert.Equal(t, enrollmentsBefore, enrollmentsAfter)
+	assert.Equal(t, runBefore.ProgressState, runAfter.ProgressState)
+
+	returns := env.QueuedMessages(t, systemevent.TelegramResubscribed)
+	records := lo.Map(returns, func(m testhelper.QueuedMessage, _ int) [3]string {
+		return [3]string{fmt.Sprint(m.Data["source"]), fmt.Sprint(m.Data["via"]), fmt.Sprint(m.Data["automationId"])}
+	})
+	assert.Equal(t, [][3]string{{string(sendingsource.KindAutomation), events.ResubscribedViaPage, strconv.FormatInt(automationID, 10)}}, records)
 }

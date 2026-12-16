@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
 // saas configures a saas Instance with everything its Mode requires but the license key.
@@ -55,7 +54,7 @@ func TestNewStartsASaaSInstanceLicensedForStaff(t *testing.T) {
 	a, err := app.New("test")
 
 	require.NoError(t, err)
-	cleanup.Shutdown(a.Shutdown(t.Context()))
+	app.ReportShutdown(a.Shutdown(t.Context()))
 }
 
 func TestNewStartsASelfHostedInstanceWithoutALicenseKey(t *testing.T) {
@@ -66,5 +65,5 @@ func TestNewStartsASelfHostedInstanceWithoutALicenseKey(t *testing.T) {
 	a, err := app.New("test")
 
 	require.NoError(t, err)
-	cleanup.Shutdown(a.Shutdown(t.Context()))
+	app.ReportShutdown(a.Shutdown(t.Context()))
 }

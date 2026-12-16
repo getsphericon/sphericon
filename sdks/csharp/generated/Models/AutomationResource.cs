@@ -120,6 +120,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
+        /// <summary>The name recipients see on their Preference page, or null when unset.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? PublicName
+        {
+            get { return BackingStore?.Get<string?>("publicName"); }
+            set { BackingStore?.Set("publicName", value); }
+        }
+#nullable restore
+#else
+        public string PublicName
+        {
+            get { return BackingStore?.Get<string>("publicName"); }
+            set { BackingStore?.Set("publicName", value); }
+        }
+#endif
         /// <summary>The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer&apos;s `ETag`</summary>
         public int? Revision
         {
@@ -182,6 +198,7 @@ namespace Sphericon.Generated.Models
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "live", n => { Live = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationVersion>(global::Sphericon.Generated.Models.AutomationVersion.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
+                { "publicName", n => { PublicName = n.GetStringValue(); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
                 { "topicId", n => { TopicId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
@@ -202,6 +219,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("id", Id);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationVersion>("live", Live);
             writer.WriteStringValue("name", Name);
+            writer.WriteStringValue("publicName", PublicName);
             writer.WriteIntValue("revision", Revision);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("topicId", TopicId);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);

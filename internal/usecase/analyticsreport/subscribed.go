@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqljson"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -123,7 +124,13 @@ func subscriptionSeries(ctx context.Context, s *ent.Scoped, days reportday.Windo
 		Modify(func(sel *sql.Selector) {
 			moment := sel.C(event.FieldOccurredAt)
 			sel.Select(aggregates.CountEQ(event.FieldAction, unsubscribed, "unsubscribed")(sel))
-			sel.AppendSelectExprAs(aggregates.CountMatching(sel, event.ActionIn(subscribed...)), "subscribed").
+			subscribedOnChannel := event.And(event.ActionIn(subscribed...), event.Or(
+				event.ActionNEQ(systemevent.TelegramResubscribed),
+				func(s *sql.Selector) {
+					s.Where(sqljson.ValueEQ(s.C(event.FieldProperties), sendingsource.KindEverything, sqljson.Path("source")))
+				},
+			))
+			sel.AppendSelectExprAs(aggregates.CountMatching(sel, subscribedOnChannel), "subscribed").
 				AppendSelectExprAs(reportday.Label(moment, days.Loc), "day").
 				GroupBy("day")
 		}).

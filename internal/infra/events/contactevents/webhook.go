@@ -121,17 +121,28 @@ func (e *TelegramReceived) WebhookShape() any {
 	}
 }
 
+type telegramOptOutScope struct {
+	Kind         sendingsource.Kind `json:"kind"`
+	AutomationID *string            `json:"automationId"`
+	TopicID      *string            `json:"topicId"`
+}
+
 type telegramUnsubscribedData struct {
-	ContactID     string  `json:"contactId"`
-	Email         *string `json:"email"`
-	IntegrationID *string `json:"integrationId"`
-	Via           string  `json:"via"`
-	BroadcastID   *string `json:"broadcastId"`
-	AutomationID  *string `json:"automationId"`
+	Scope         telegramOptOutScope `json:"scope"`
+	ContactID     string              `json:"contactId"`
+	Email         *string             `json:"email"`
+	IntegrationID *string             `json:"integrationId"`
+	Via           string              `json:"via"`
+	BroadcastID   *string             `json:"broadcastId"`
+	AutomationID  *string             `json:"automationId"`
 }
 
 func (e *TelegramUnsubscribed) WebhookShape() any {
+	source := events.TelegramOptOutScope(e.Scope)
+	automation, _ := source.AutomationID()
+	topic, _ := source.TopicID()
 	return telegramUnsubscribedData{
+		Scope:     telegramOptOutScope{Kind: source.Kind(), AutomationID: events.PublicIDOrNull(automation), TopicID: events.PublicIDOrNull(topic)},
 		ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), IntegrationID: events.PublicIDOrNull(e.IntegrationID),
 		Via: e.Via, BroadcastID: events.PublicIDOrNull(e.BroadcastID), AutomationID: events.PublicIDOrNull(e.AutomationID),
 	}
@@ -171,15 +182,21 @@ func (e *EmailResubscribed) WebhookShape() any {
 }
 
 type telegramResubscribedData struct {
-	ContactID     string    `json:"contactId"`
-	Email         *string   `json:"email"`
-	IntegrationID *string   `json:"integrationId"`
-	ObservedAt    time.Time `json:"observedAt"`
+	TopicID       *string            `json:"topicId"`
+	Source        sendingsource.Kind `json:"source"`
+	Via           *string            `json:"via,omitempty"`
+	AutomationID  *string            `json:"automationId"`
+	ContactID     string             `json:"contactId"`
+	Email         *string            `json:"email"`
+	IntegrationID *string            `json:"integrationId"`
+	ObservedAt    time.Time          `json:"observedAt"`
 }
 
 func (e *TelegramResubscribed) WebhookShape() any {
 	return telegramResubscribedData{
+		TopicID:   events.PublicIDOrNull(e.TopicID),
 		ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email),
+		Source: e.Source, Via: events.TextOrNull(e.Via), AutomationID: events.PublicIDOrNull(e.AutomationID),
 		IntegrationID: events.PublicIDOrNull(e.IntegrationID), ObservedAt: e.ObservedAt,
 	}
 }

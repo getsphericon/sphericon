@@ -1,13 +1,13 @@
 package unsubscriberecording_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
-	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -31,10 +31,26 @@ func TestAnInertUnsubscribeLinkRecordsNothingAndALiveOneRecords(t *testing.T) {
 	}
 	before := optOuts()
 
-	require.NoError(t, u.RecordUnsubLink(t.Context(), s, messagetoken.UnsubLink{Inert: true, WorkspaceID: target.WorkspaceID, Target: target}))
-	require.NoError(t, u.RecordUnsubOneClick(t.Context(), s, messagetoken.UnsubLink{Inert: true, WorkspaceID: target.WorkspaceID, Target: target}))
+	inertURL, err := env.Tracker.InertUnsubscribeURL(target.WorkspaceID)
+	require.NoError(t, err)
+	_, inertToken, found := strings.Cut(inertURL, "/e/u/")
+	require.True(t, found)
+	inert, err := env.Tracker.ReadUnsub(inertToken)
+	require.NoError(t, err)
+	result, err := u.ApplyPreference(t.Context(), s, inert, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
+	require.NoError(t, err)
+	assert.True(t, result.Test)
+	require.NoError(t, u.RecordUnsubOneClick(t.Context(), s, inert))
 	assert.Equal(t, before, optOuts(), "an inert link opts no one out")
 
-	require.NoError(t, u.RecordUnsubLink(t.Context(), s, messagetoken.UnsubLink{WorkspaceID: target.WorkspaceID, Target: target}))
+	liveURL, err := env.Tracker.UnsubscribeURL(target)
+	require.NoError(t, err)
+	_, liveToken, found := strings.Cut(liveURL, "/e/u/")
+	require.True(t, found)
+	live, err := env.Tracker.ReadUnsub(liveToken)
+	require.NoError(t, err)
+	result, err = u.ApplyPreference(t.Context(), s, live, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
+	require.NoError(t, err)
+	assert.False(t, result.Test)
 	assert.Equal(t, before+1, optOuts(), "a live link opts the destination out")
 }

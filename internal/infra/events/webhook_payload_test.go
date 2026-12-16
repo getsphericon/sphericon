@@ -13,6 +13,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	sphericon "github.com/getsphericon/sphericon"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // webhookContract is the contract's WebhookEvent union: each type's variant, and the variant of a
@@ -127,6 +130,47 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 		})
 	}
 	require.Equal(t, types, slices.Sorted(maps.Keys(contract.mapping)))
+}
+
+func TestTelegramOptOutWebhookNamesTheScopeIndependentlyOfTheOrigin(t *testing.T) {
+	contract := loadWebhookContract(t)
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	for _, scenario := range []struct {
+		source sendingsource.Source
+		scope  string
+	}{
+		{source: sendingsource.Everything(), scope: `{"kind":"everything","automationId":null,"topicId":null}`},
+		{source: sendingsource.Broadcasts(), scope: `{"kind":"broadcasts","automationId":null,"topicId":null}`},
+		{source: sendingsource.Automation(42), scope: `{"kind":"automation","automationId":"42","topicId":null}`},
+		{source: sendingsource.Topic(51), scope: `{"kind":"topic","automationId":null,"topicId":"51"}`},
+	} {
+		t.Run(scenario.source.String(), func(t *testing.T) {
+			ev := &contactevents.TelegramUnsubscribed{
+				WorkspaceID: 7, ContactID: events.SampleContactID, Email: events.SampleEmail,
+				Destination: "123456789", AutomationID: 23, Scope: scenario.source.String(),
+				Via: events.UnsubscribedByLink,
+			}
+			data, err := json.Marshal(ev)
+			require.NoError(t, err)
+			delivery, err := registry.WebhookDeliveryOf(events.Envelope{
+				ID: "evt_1", Name: ev.EventName(), Version: ev.EventVersion(), WorkspaceID: ev.WorkspaceID,
+				OccurredAt: at, RecordedAt: at, Data: data,
+			})
+			require.NoError(t, err)
+			body, err := delivery.Body(t.Context())
+			require.NoError(t, err)
+			require.NoError(t, contract.validate(body), "%s", body)
+			var payload struct {
+				Data struct {
+					Scope        json.RawMessage `json:"scope"`
+					AutomationID string          `json:"automationId"`
+				} `json:"data"`
+			}
+			require.NoError(t, json.Unmarshal(body, &payload))
+			require.JSONEq(t, scenario.scope, string(payload.Data.Scope))
+			require.Equal(t, "23", payload.Data.AutomationID)
+		})
+	}
 }
 
 // A delivery's payload carries its type, and the Workspace and Contact by their public ids.

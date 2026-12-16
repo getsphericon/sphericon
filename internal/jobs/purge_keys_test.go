@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
@@ -38,7 +39,7 @@ func TestEveryPurgeKeyNamesAnIntegerArgumentOfItsJob(t *testing.T) {
 	byKind := map[string]river.JobArgs{}
 	for _, args := range []river.JobArgs{
 		jobs.DeliverWebhookArgs{}, jobs.EvaluateTriggerArgs{}, jobs.SendRecipientArgs{}, jobs.EvaluateRulesArgs{}, jobs.SendNotifyNoticeArgs{},
-		automations.RunStepArgs{}, automations.RunHTTPStepArgs{}, confirmationrequests.SendArgs{},
+		automations.RunStepArgs{}, automations.RunHTTPStepArgs{}, confirmationrequests.SendArgs{}, preferencerequests.SendArgs{},
 	} {
 		byKind[args.Kind()] = args
 	}

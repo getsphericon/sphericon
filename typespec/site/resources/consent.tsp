@@ -82,21 +82,160 @@ model SiteConfirmationPage {
   brand: SitePublicBrand;
 }
 
-/** What performing an unsubscribe came to */
-model SiteUnsubscribeResult {
-  /** The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one was unsubscribed */
+/** The label for a single Destination, safe to show to a holder of a forwarded link. */
+model SiteMaskedDestination {
+  /** Email with most of the local part hidden, the Telegram bot's username, or the last two SMS digits. */
+  label: string;
+}
+
+enum SitePreferenceSourceState {
+  receiving,
+  opted_out,
+}
+
+model SitePreferenceSource {
+  source: SendingSource;
+
+  /** A recipient-facing Public name, present for an Automation with a Public name. */
+  publicName?: string;
+
+  state: SitePreferenceSourceState;
+
+  /** How the email everything choice returns, when its opt-out stands. */
+  widening?: SitePreferenceWidening;
+}
+
+enum SitePreferenceChannel {
+  email,
+  sms,
+  telegram,
+}
+
+enum SitePreferenceChannelStop {
+  start_keyword,
+  bot_start,
+}
+
+enum SitePreferenceWidening {
+  direct,
+  fresh_link,
+  confirmation_request,
+  unavailable,
+}
+
+enum SitePreferenceWideningReason {
+  cannot_deliver,
+  no_sender,
+}
+
+enum SitePreferenceTrackingGrant {
+  direct,
+  fresh_link,
+  unavailable,
+}
+
+/** Engagement tracking consent for the masked Destination and how the recipient can grant it. */
+model SitePreferenceTracking {
+  state: EngagementTrackingReading;
+  effective: EngagementTrackingDecision;
+  grant: SitePreferenceTrackingGrant;
+  grantReason?: SitePreferenceWideningReason;
+}
+
+model SitePreferencePage {
+  /** A Test send or Preview link. Test links have no Destination and cannot change anyone's consent. */
+  test: boolean;
+
+  workspaceName: string;
+  brand: SitePublicBrand;
+  channel?: SitePreferenceChannel;
+  destination?: SiteMaskedDestination;
+  firstAction?: SendingSource;
+  sources: SitePreferenceSource[];
+  channelStop?: SitePreferenceChannelStop;
+  hasContact: boolean;
+  widening: SitePreferenceWidening;
+  wideningReason?: SitePreferenceWideningReason;
+  tracking?: SitePreferenceTracking;
+}
+
+model SitePreferenceOptOutInput {
+  /** The source to opt out of. Omit to use the link's first action. */
+  source?: SendingSourceInput;
+}
+
+model SitePreferenceReturnInput {
+  source: SendingSourceInput;
+}
+
+model SitePreferenceResult {
+  /** A test link records nothing. */
   test: boolean;
 }
 
-@route("/unsubscribes")
+@route("/preferences")
 @tag("Site Consent")
-namespace SitePublicUnsubscribes {
-  /** Perform an unsubscribe (ADR 0012). The button on the unsubscribe page; the
-   * mailbox provider one-click POST keeps using POST /e/u/{token}. Repeating it
-   * is a no-op. The link of a Test send or a Preview is a test link: it records nothing and the
-   * result says `test`. */
+namespace SitePublicPreferences {
+  /** Read the recipient's preferences (ADR 0121). Reading never changes consent. */
+  @useAuth(NoAuth)
+  @get
+  @route("/{token}")
+  @rateLimited("human")
+  op read(@path token: string): SitePreferencePage | Problem;
+
+  /** Opt out of one listed source. An SMS opt-out stops the entire Channel. */
   @useAuth(NoAuth)
   @post
-  @route("/{token}")
-  op perform(@path token: string): SiteUnsubscribeResult | Problem;
+  @route("/{token}/opt-outs")
+  @rateLimited("human")
+  op optOut(@path token: string, @body input: SitePreferenceOptOutInput):
+    | SitePreferenceResult
+    | Problem;
+
+  /** Return to a source on email or Telegram, or from everything on email, using fresh proof. */
+  @useAuth(NoAuth)
+  @post
+  @route("/{token}/returns")
+  @rateLimited("human")
+  op returnToSource(
+    @path token: string,
+    @body input: SitePreferenceReturnInput,
+  ): SitePreferenceResult | Problem;
+  /** Request a confirmation email to return from everything using an older link. */
+  @useAuth(NoAuth)
+  @post
+  @route("/{token}/confirmation-requests")
+  @rateLimited("human")
+  op requestConfirmation(@path token: string):
+    | {
+        @statusCode statusCode: 202;
+        @body body: SitePreferenceResult;
+      }
+    | Problem;
+
+  /** Request a fresh Preference page link. The response is the same whether a message is sent. */
+  @useAuth(NoAuth)
+  @post
+  @route("/{token}/fresh-links")
+  @rateLimited("human")
+  op requestFreshLink(@path token: string):
+    | {
+        @statusCode statusCode: 202;
+        @body body: SitePreferenceResult;
+      }
+    | Problem;
+
+  /** Refuse Engagement tracking for the Destination from a link of any age. */
+  @useAuth(NoAuth)
+  @post
+  @route("/{token}/tracking-refusals")
+  @rateLimited("human")
+  op refuseTracking(@path token: string): SitePreferenceResult | Problem;
+
+  /** Grant Engagement tracking for the Destination with fresh proof. */
+  @useAuth(NoAuth)
+  @post
+  @route("/{token}/tracking-grants")
+  @rateLimited("human")
+  op grantTracking(@path token: string): SitePreferenceResult | Problem;
 }

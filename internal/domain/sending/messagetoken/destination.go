@@ -91,9 +91,9 @@ func (t *Tracker) unsubToken(target linktarget.Unsubscribe) (string, error) {
 // required claim.
 var ErrLinkInvalid = validation.InvalidReference("tracking: invalid link token", i18n.ErrorsTrackingLinkInvalid)
 
-// ErrLinkExpired is a confirmation link past its TTL (KindGone): its person can ask for a new one
-// (ADR 0013). A broken or forged link stays ErrLinkInvalid.
-var ErrLinkExpired = validation.Gone("tracking: confirmation link expired", i18n.ErrorsTrackingLinkExpired)
+// ErrLinkExpired is a Destination link past its TTL (KindGone). A broken or forged link stays
+// ErrLinkInvalid.
+var ErrLinkExpired = validation.Gone("tracking: destination link expired", i18n.ErrorsTrackingLinkExpired)
 
 // DecodeUnsub validates a scoped-unsubscribe token and returns its target; a token that does
 // not stand is ErrLinkInvalid.

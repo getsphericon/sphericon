@@ -8,10 +8,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/clientip"
+	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -29,7 +33,17 @@ import (
 // which the entry point builds from it; the writes go through it as the ingest actor (never
 // audited), since no membership or API token stands behind them. The link is followed now, by the
 // module's clock.
-func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, ip string) error {
+func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, proof destinationproof.Proof) error {
+	return m.recordConfirmation(ctx, s, target, proof, events.ResubscribedViaConfirmation)
+}
+
+// ReturnFromEverything confirms the current email holder's return from a standing opt-out.
+func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, email string, proof destinationproof.Proof) error {
+	return m.recordConfirmation(ctx, s, linktarget.Confirmation{WorkspaceID: s.WorkspaceID(), Destination: email},
+		proof, events.ResubscribedViaPage)
+}
+
+func (m *Module) recordConfirmation(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, proof destinationproof.Proof, via string) error {
 	address, err := emailaddress.Parse(target.Destination)
 	if errors.Is(err, emailaddress.ErrRequired) || (err == nil && target.WorkspaceID == 0) {
 		return nil
@@ -38,9 +52,11 @@ func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target l
 		return err // the link was signed with it: a string that is no address is a fault, not a no-op
 	}
 	dest := address.String()
+	if err := proof.Require(s.WorkspaceID(), channels.Email, dest); err != nil {
+		return err
+	}
 
-	// The Workspace comes from the sealed confirmation token (no membership or api
-	// token here), so this is a scope source outside the site/external/job list.
+	// The sealed link supplies the Workspace. No membership or API token stands behind it.
 	at := m.now()
 	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {
 		// A link of an erased Workspace has nothing left to record into.
@@ -48,12 +64,19 @@ func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target l
 		if err != nil || erased {
 			return err
 		}
-		if err := m.liftEverything(ctx, sc, target.ContactID, dest, at); err != nil {
+		contactID := target.ContactID
+		if via == events.ResubscribedViaPage {
+			contactID, err = m.preferenceReturnHolder(ctx, sc, address)
+			if err != nil || contactID == 0 {
+				return err
+			}
+		}
+		if err := m.liftEverything(ctx, sc, contactID, dest, at, proof, via); err != nil {
 			return err
 		}
 		_, err = m.recordIn(ctx, sc, grant{
 			channel: channels.Email, destination: dest, provenance: confirmation.ProvenanceDoubleOptIn,
-			contactID: target.ContactID, ip: ip, at: consentstamps.At(at),
+			contactID: contactID, ip: clientip.FromContext(ctx), at: consentstamps.At(at),
 		})
 		if errors.Is(err, ErrSuperseded) {
 			// The address left after the link was followed: the click changed nothing, and is in the
@@ -66,12 +89,36 @@ func (m *Module) RecordConfirmation(ctx context.Context, s *ent.Scoped, target l
 	})
 }
 
+// A page return requires a standing opt-out and the current holder. Read them under the
+// same stamp that orders an opt-out, then reference the holder through the transaction.
+func (m *Module) preferenceReturnHolder(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (int64, error) {
+	key := consentstamps.Everything(channels.Email, address.String())
+	if _, err := m.stamps.Hold(ctx, s, key); err != nil {
+		return 0, err
+	}
+	_, err := m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: key.Channel, Destination: key.Destination, Source: key.Source})
+	if ent.IsNotFound(err) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	holder, err := m.locks.Reference(ctx, s, contact.EmailEQ(address))
+	if ent.IsNotFound(err) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, fmt.Errorf("find the returning email holder: %w", err)
+	}
+	return holder.ID, nil
+}
+
 // liftEverything lifts the opt-out of everything of address, the person returning by the link at
 // at, and records the return as email.resubscribed for the Contact the link was issued to (one gone
 // by now has nobody to name), ordered with the opt-out by when each occurred (ADR 0154). Nothing to
 // lift records nothing, so a repeated click is a no-op.
-func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID int64, address string, at time.Time) error {
-	lifted, err := m.unsubs.LiftEmail(ctx, s, address, consentstamps.At(at))
+func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID int64, address string, at time.Time, proof destinationproof.Proof, via string) error {
+	lifted, err := m.unsubs.LiftEmail(ctx, s, unsubscribes.LiftEmailInput{Address: address, At: consentstamps.At(at)}, proof)
 	if err != nil || !lifted {
 		return err
 	}
@@ -81,6 +128,6 @@ func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID in
 	}
 	return m.bus.PublishIn(ctx, s, &contactevents.EmailResubscribed{
 		WorkspaceID: s.WorkspaceID(), ContactID: holder, Email: address,
-		Source: sendingsource.KindEverything, Via: events.ResubscribedViaConfirmation, ObservedAt: at,
+		Source: sendingsource.KindEverything, Via: via, ObservedAt: at,
 	})
 }

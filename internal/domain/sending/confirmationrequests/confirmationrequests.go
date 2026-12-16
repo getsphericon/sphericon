@@ -136,7 +136,7 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	if refusal.Wait > 0 {
 		return "", &ratelimit.WaitError{Policy: ratelimit.PolicyConfirmation, Refusal: refusal, At: m.now()}
 	}
-	return Accepted, m.enqueue(ctx, s, c.ID, outboundmessages.AskedByWorkspace)
+	return Accepted, m.enqueue(ctx, s, c.ID, outboundmessages.AskedByWorkspace, "")
 }
 
 // AskByPerson is a Confirmation request the person makes from the page of an expired link (ADR
@@ -187,7 +187,7 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if refusal.Wait > 0 {
 		return Accepted, nil
 	}
-	return Accepted, m.enqueue(ctx, s, c.ID, outboundmessages.AskedByPerson)
+	return Accepted, m.enqueue(ctx, s, c.ID, outboundmessages.AskedByPerson, address)
 }
 
 // Page is what the confirmation page of a link shows (ADR 0013): whether the link has expired, and
@@ -245,11 +245,11 @@ func holdsConfirmation(ctx context.Context, s *ent.Scoped, address string) (bool
 }
 
 // enqueue queues the request's email, under a key of its own.
-func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, contactID int64, by outboundmessages.ConfirmationAsker) error {
+func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, contactID int64, by outboundmessages.ConfirmationAsker, destination string) error {
 	return m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
 		return q.Enqueue(ctx, SendArgs{
 			WorkspaceID: ts.WorkspaceID(),
-			ContactID:   contactID, AskedBy: by, Request: ulid.Make().String(),
+			ContactID:   contactID, AskedBy: by, Request: ulid.Make().String(), Destination: destination,
 		}, nil)
 	})
 }
@@ -262,6 +262,8 @@ type SendArgs struct {
 	ContactID int64                              `json:"contact_id"`
 	AskedBy   outboundmessages.ConfirmationAsker `json:"asked_by"`
 	Request   string                             `json:"request"`
+	// Destination binds a person’s request to the address they asked to confirm.
+	Destination string `json:"destination,omitempty"`
 }
 
 // Kind is the job's kind, which Erasure purges by its Contact.
@@ -287,6 +289,9 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 	}
 	if err != nil {
 		return jobrun.Outcome{Err: fmt.Errorf("confirmation email: read the contact: %w", err)}
+	}
+	if args.AskedBy == outboundmessages.AskedByPerson && lo.FromPtr(c.Email).String() != args.Destination {
+		return jobrun.Outcome{}
 	}
 	ws, err := s.Workspace(ctx)
 	if err != nil {

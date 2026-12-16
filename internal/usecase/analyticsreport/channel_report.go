@@ -240,8 +240,8 @@ func sendsOf[R sharedRow](rows []R) sends {
 			out.surfaces.Automation += r.Sent
 		case outboundmessage.KindTransactional:
 			out.surfaces.Transactional += r.Sent
-		case outboundmessage.KindConfirmation:
-			// channelSentIn leaves the confirmation emails out of every Channel's rows.
+		case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
+			// channelSentIn leaves confirmation and Preference messages out of every Channel's rows.
 		}
 		out.sent += r.Sent
 		out.unconfirmed += r.Unconfirmed

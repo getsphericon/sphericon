@@ -61,7 +61,8 @@ func TestPublishNamesEverySMSStepMissingItsUnsubscribeTag(t *testing.T) {
 	actor := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 	// test writes: the author can save unfinished text, including a literal lookalike tag, and get a refusal for every affected Step when publishing.
 	draft, err := actor.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
-		Name: "Cart reminder", Trigger: testhelper.ExternalTrigger("translator_cart_reminder"),
+		PublicName: externalapi.NewOptName("Account text messages"),
+		Name:       "Cart reminder", Trigger: testhelper.ExternalTrigger("translator_cart_reminder"),
 		Steps: testhelper.ExternalPathEdit(
 			externalapi.SmsStepInput{Text: "Your cart is waiting"},
 			externalapi.SmsStepInput{Text: "{% raw %}{{ unsubscribe_url }}{% endraw %}"},
@@ -92,7 +93,8 @@ func publishTranslatorAutomation(t *testing.T, actor *externalapi.Client, step e
 	t.Helper()
 	// test writes: the author creates and publishes the SMS Step the worker will execute.
 	draft, err := actor.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
-		Name: "Cart reminder", Trigger: testhelper.ExternalTrigger(translatorAutomationTrigger),
+		PublicName: externalapi.NewOptName("Account text messages"),
+		Name:       "Cart reminder", Trigger: testhelper.ExternalTrigger(translatorAutomationTrigger),
 		Steps: testhelper.ExternalPathEdit(step),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
@@ -212,7 +214,7 @@ func assertAutomationTranslatorOutcome(t *testing.T, env *testhelper.TestEnv, ac
 	require.NoError(t, err)
 	require.Contains(t, unsubscribe.Path, "/e/u/")
 	// test writes: following the rendered unsubscribe link stops SMS for this number.
-	_, err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(t.Context(), siteapi.SitePublicUnsubscribesPerformParams{Token: path.Base(unsubscribe.Path)})
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesOptOut(t.Context(), &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: path.Base(unsubscribe.Path)})
 	require.NoError(t, err)
 	env.QueuedOne(t, systemevent.SmsUnsubscribed, map[string]any{"contactId": fixtures.ContactTexterConfirmedID})
 }

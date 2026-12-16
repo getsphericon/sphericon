@@ -1,0 +1,16 @@
+id: destination-proof-is-verified
+valid:
+  - |
+    func check(p destinationproof.Proof) bool {
+      return p.Matches(workspaceID, channel, destination)
+    }
+invalid:
+  - |
+    func bypass() destinationproof.Proof {
+      return destinationproof.IssueFreshDestinationProof(workspaceID, channel, destination)
+    }
+  - |
+    var issue = destinationproof.IssueFreshDestinationProof
+  - |
+    package bypass
+    import . "github.com/getsphericon/sphericon/internal/kernel/destinationproof"

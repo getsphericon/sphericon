@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -98,6 +99,32 @@ func TestCheckUnsubscribedFromOneSourceOnly(t *testing.T) {
 	assert.Equal(t, skipreason.UnsubscribedSource, fromSource.Reason)
 	fromBroadcasts := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubAutomationEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, fromBroadcasts.Eligible, "eligible for a different source")
+}
+
+func TestFreshPreferenceLinksRespectTheTelegramChannelOptOut(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.VantageID)
+	chat := s.Binding().Query().
+		Where(binding.ContactID(fixtures.VantageOptedOutEverythingID), binding.IntegrationID(fixtures.IntegrationVantageTelegramID)).
+		OnlyX(t.Context())
+
+	for _, tc := range []struct {
+		channel     channels.Channel
+		destination string
+		want        eligibility.Decision
+	}{
+		{channels.Email, fixtures.VantageOptedOutEverythingEmail, eligibility.Decision{Eligible: true}},
+		{channels.SMS, fixtures.VantageOptedOutEverythingPhone, eligibility.Decision{Eligible: true}},
+		{channels.Telegram, chat.Destination, eligibility.Decision{Reason: skipreason.UnsubscribedEverything}},
+	} {
+		t.Run(string(tc.channel), func(t *testing.T) {
+			got, err := eligibility.New().Check(t.Context(), s, eligibility.CheckInput{
+				Channel: tc.channel, Destination: tc.destination, Mode: eligibility.Preference(),
+			})
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got)
+		})
+	}
 }
 
 // The confirmation gate (ADR 0013) is a no-op when the workspace does not require it: an

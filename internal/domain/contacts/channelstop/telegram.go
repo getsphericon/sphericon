@@ -71,16 +71,15 @@ func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 // TelegramLinkStop is an opt-out of a Telegram user by the unsubscribe link of a message: of the
 // link's sending source, which may be narrower than `everything`, with the ids of the link for
 // telegram.unsubscribed to carry, the Contact, the Broadcast and the Outbound message it names, and
-// the bot the message went out through (0 when it is not known). The Automation the Event names is
-// the source's.
+// the bot and Automation the message went out through (0 when unknown).
 type TelegramLinkStop struct {
 	// Destination is the Telegram user id.
 	Destination string
 	Source      sendingsource.Source
 	// At is when the person followed the link (ADR 0154).
-	At                                        time.Time
-	ContactID, BroadcastID, OutboundMessageID int64
-	IntegrationID                             int64
+	At                                                      time.Time
+	ContactID, BroadcastID, AutomationID, OutboundMessageID int64
+	IntegrationID                                           int64
 }
 
 // StopTelegramByLink records the opt-out of a Telegram link with the contacts effects StopTelegram
@@ -92,10 +91,9 @@ type TelegramLinkStop struct {
 // of everything, and a later click on the same link is a new opt-out with new Events. Run it
 // inside the bus transaction s is bound to.
 func (m *Module) StopTelegramByLink(ctx context.Context, s *ent.Scoped, in TelegramLinkStop) (TelegramStopped, error) {
-	automationID, _ := in.Source.AutomationID()
 	return m.stopTelegram(ctx, s, TelegramStop{
 		Destination: in.Destination, Source: in.Source, Via: events.UnsubscribedByLink, At: in.At, IntegrationID: in.IntegrationID,
-		ContactID: in.ContactID, BroadcastID: in.BroadcastID, AutomationID: automationID, OutboundMessageID: in.OutboundMessageID,
+		ContactID: in.ContactID, BroadcastID: in.BroadcastID, AutomationID: in.AutomationID, OutboundMessageID: in.OutboundMessageID,
 	}, func(optOutID int64) string { return fmt.Sprintf("opt-out:%d", optOutID) })
 }
 
@@ -149,13 +147,14 @@ func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		return TelegramStopped{}, err
 	}
 	if change.Superseded {
-		return TelegramStopped{}, m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, st.Destination), contactevents.ConsentSuperseded{
-			Observation: events.ObservationStop, Via: st.Via, IntegrationID: st.IntegrationID, DedupID: st.DedupKey, ObservedAt: st.At,
+		return TelegramStopped{}, m.superseded.Publish(ctx, s, consentstamps.Key{Channel: channels.Telegram, Destination: st.Destination, Source: o.Source}, contactevents.ConsentSuperseded{
+			Observation: events.ObservationStop, Via: st.Via, IntegrationID: st.IntegrationID, DedupID: st.DedupKey, ObservedAt: st.At, Scope: o.Source.String(),
 		})
 	}
 	if change.ID == 0 {
 		return TelegramStopped{}, nil
 	}
+	st.Source = o.Source
 	stopped := TelegramStopped{stop: st, contactIDs: contactIDs, dedupKey: keyed(change.ID), recorded: true}
 	if st.ContactID != 0 {
 		stopped.contactID = change.ContactID
@@ -176,7 +175,7 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 	err := eachContact(ctx, s, d.contactIDs, func(c *ent.Contact) error {
 		e := &contactevents.TelegramUnsubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Destination: st.Destination,
-			IntegrationID: st.IntegrationID, Via: st.Via, DedupID: fmt.Sprintf("%s/unsubscribed/%d", d.dedupKey, c.ID),
+			IntegrationID: st.IntegrationID, Via: st.Via, Scope: st.Source.String(), DedupID: fmt.Sprintf("%s/unsubscribed/%d", d.dedupKey, c.ID),
 		}
 		if st.ContactID == c.ID {
 			// The public Contact event names the source; anonymous attribution is published below.
@@ -220,7 +219,7 @@ func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *send
 	return eachContact(ctx, s, contactIDs, func(c *ent.Contact) error {
 		return m.bus.PublishIn(ctx, s, &contactevents.TelegramResubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Destination: e.Destination, IntegrationID: e.IntegrationID,
-			DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
+			Source: sendingsource.KindEverything, DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
 		})
 	})
 }

@@ -56,3 +56,11 @@ type Confirmation struct {
 	WorkspaceID int64
 	ContactID   int64
 }
+
+// Preference is the Destination a fresh Preference page link proves.
+type Preference struct {
+	WorkspaceID   int64
+	Channel       channels.Channel
+	Destination   string
+	IntegrationID int64
+}

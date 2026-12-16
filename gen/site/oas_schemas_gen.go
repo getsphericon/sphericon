@@ -16438,6 +16438,8 @@ type CreateAutomationInput struct {
 	// in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is
 	// none, and a topic can be added later. An archived topic cannot be given.
 	TopicId OptNilEntityId `json:"topicId"`
+	// The name recipients see on their Preference page. Required at Publish if a version sends.
+	PublicName OptName `json:"publicName"`
 	// What enrolls a contact.
 	Trigger AutomationTriggerInput `json:"trigger"`
 	// The Event matchers that end an active enrollment early. They may share an action with the trigger,
@@ -16458,6 +16460,11 @@ func (s *CreateAutomationInput) GetName() Name {
 // GetTopicId returns the value of TopicId.
 func (s *CreateAutomationInput) GetTopicId() OptNilEntityId {
 	return s.TopicId
+}
+
+// GetPublicName returns the value of PublicName.
+func (s *CreateAutomationInput) GetPublicName() OptName {
+	return s.PublicName
 }
 
 // GetTrigger returns the value of Trigger.
@@ -16488,6 +16495,11 @@ func (s *CreateAutomationInput) SetName(val Name) {
 // SetTopicId sets the value of TopicId.
 func (s *CreateAutomationInput) SetTopicId(val OptNilEntityId) {
 	s.TopicId = val
+}
+
+// SetPublicName sets the value of PublicName.
+func (s *CreateAutomationInput) SetPublicName(val OptName) {
+	s.PublicName = val
 }
 
 // SetTrigger sets the value of Trigger.
@@ -27729,6 +27741,72 @@ func (o NilMailboxProvider) Ptr() *MailboxProvider {
 	return &v
 }
 
+// NewNilName returns new NilName with value set to v.
+func NewNilName(v Name) NilName {
+	return NilName{
+		Value: v,
+	}
+}
+
+// NilName is nullable Name.
+type NilName struct {
+	Value Name
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilName) SetTo(v Name) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilName) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilName) SetToNull() {
+	o.Null = true
+	var v Name
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilName) Get() (v Name, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilName) Or(d Name) Name {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilNameFromPtr returns new NilName with value set to *v.
+//
+// A nil v is null.
+func NewNilNameFromPtr(v *Name) NilName {
+	if v == nil {
+		return NilName{
+			Null: true,
+		}
+	}
+	return NewNilName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilName) Ptr() *Name {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilOptOutMessage returns new NilOptOutMessage with value set to v.
 func NewNilOptOutMessage(v OptOutMessage) NilOptOutMessage {
 	return NilOptOutMessage{
@@ -33491,6 +33569,97 @@ func (o OptNilMaxPerSecond) Ptr() *MaxPerSecond {
 	return &v
 }
 
+// NewOptNilName returns new OptNilName with value set to v.
+func NewOptNilName(v Name) OptNilName {
+	return OptNilName{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilName is optional nullable Name.
+type OptNilName struct {
+	Value Name
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilName was set.
+func (o OptNilName) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilName) Reset() {
+	var v Name
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilName) SetTo(v Name) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilName) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilName) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v Name
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilName) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilName) Get() (v Name, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilName) Or(d Name) Name {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilNameFromPtr returns new OptNilName with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilName for a value omitted from the payload.
+func NewOptNilNameFromPtr(v *Name) OptNilName {
+	if v == nil {
+		return OptNilName{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilName) Ptr() *Name {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilPersonalTokenLifetimeDays returns new OptNilPersonalTokenLifetimeDays with value set to v.
 func NewOptNilPersonalTokenLifetimeDays(v PersonalTokenLifetimeDays) OptNilPersonalTokenLifetimeDays {
 	return OptNilPersonalTokenLifetimeDays{
@@ -34713,6 +34882,136 @@ func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
 	return &v
 }
 
+// NewOptSendingSource returns new OptSendingSource with value set to v.
+func NewOptSendingSource(v SendingSource) OptSendingSource {
+	return OptSendingSource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSendingSource is optional SendingSource.
+type OptSendingSource struct {
+	Value SendingSource
+	Set   bool
+}
+
+// IsSet returns true if OptSendingSource was set.
+func (o OptSendingSource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSendingSource) Reset() {
+	var v SendingSource
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSendingSource) SetTo(v SendingSource) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSendingSource) Get() (v SendingSource, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSendingSource) Or(d SendingSource) SendingSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSendingSourceFromPtr returns new OptSendingSource with value set to *v.
+//
+// A nil v is not set.
+func NewOptSendingSourceFromPtr(v *SendingSource) OptSendingSource {
+	if v == nil {
+		return OptSendingSource{}
+	}
+	return NewOptSendingSource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSendingSource) Ptr() *SendingSource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSendingSourceInput returns new OptSendingSourceInput with value set to v.
+func NewOptSendingSourceInput(v SendingSourceInput) OptSendingSourceInput {
+	return OptSendingSourceInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSendingSourceInput is optional SendingSourceInput.
+type OptSendingSourceInput struct {
+	Value SendingSourceInput
+	Set   bool
+}
+
+// IsSet returns true if OptSendingSourceInput was set.
+func (o OptSendingSourceInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSendingSourceInput) Reset() {
+	var v SendingSourceInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSendingSourceInput) SetTo(v SendingSourceInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSendingSourceInput) Get() (v SendingSourceInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSendingSourceInput) Or(d SendingSourceInput) SendingSourceInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSendingSourceInputFromPtr returns new OptSendingSourceInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSendingSourceInputFromPtr(v *SendingSourceInput) OptSendingSourceInput {
+	if v == nil {
+		return OptSendingSourceInput{}
+	}
+	return NewOptSendingSourceInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSendingSourceInput) Ptr() *SendingSourceInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSendingSourceKind returns new OptSendingSourceKind with value set to v.
 func NewOptSendingSourceKind(v SendingSourceKind) OptSendingSourceKind {
 	return OptSendingSourceKind{
@@ -35096,6 +35395,71 @@ func NewOptSiteBroadcastsOrderFromPtr(v *SiteBroadcastsOrder) OptSiteBroadcastsO
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteBroadcastsOrder) Ptr() *SiteBroadcastsOrder {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteMaskedDestination returns new OptSiteMaskedDestination with value set to v.
+func NewOptSiteMaskedDestination(v SiteMaskedDestination) OptSiteMaskedDestination {
+	return OptSiteMaskedDestination{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteMaskedDestination is optional SiteMaskedDestination.
+type OptSiteMaskedDestination struct {
+	Value SiteMaskedDestination
+	Set   bool
+}
+
+// IsSet returns true if OptSiteMaskedDestination was set.
+func (o OptSiteMaskedDestination) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteMaskedDestination) Reset() {
+	var v SiteMaskedDestination
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteMaskedDestination) SetTo(v SiteMaskedDestination) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteMaskedDestination) Get() (v SiteMaskedDestination, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteMaskedDestination) Or(d SiteMaskedDestination) SiteMaskedDestination {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteMaskedDestinationFromPtr returns new OptSiteMaskedDestination with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteMaskedDestinationFromPtr(v *SiteMaskedDestination) OptSiteMaskedDestination {
+	if v == nil {
+		return OptSiteMaskedDestination{}
+	}
+	return NewOptSiteMaskedDestination(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteMaskedDestination) Ptr() *SiteMaskedDestination {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -35551,6 +35915,331 @@ func NewOptSitePasskeyRequestOptionsUserVerificationFromPtr(v *SitePasskeyReques
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSitePasskeyRequestOptionsUserVerification) Ptr() *SitePasskeyRequestOptionsUserVerification {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSitePreferenceChannel returns new OptSitePreferenceChannel with value set to v.
+func NewOptSitePreferenceChannel(v SitePreferenceChannel) OptSitePreferenceChannel {
+	return OptSitePreferenceChannel{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSitePreferenceChannel is optional SitePreferenceChannel.
+type OptSitePreferenceChannel struct {
+	Value SitePreferenceChannel
+	Set   bool
+}
+
+// IsSet returns true if OptSitePreferenceChannel was set.
+func (o OptSitePreferenceChannel) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSitePreferenceChannel) Reset() {
+	var v SitePreferenceChannel
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSitePreferenceChannel) SetTo(v SitePreferenceChannel) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSitePreferenceChannel) Get() (v SitePreferenceChannel, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSitePreferenceChannel) Or(d SitePreferenceChannel) SitePreferenceChannel {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSitePreferenceChannelFromPtr returns new OptSitePreferenceChannel with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePreferenceChannelFromPtr(v *SitePreferenceChannel) OptSitePreferenceChannel {
+	if v == nil {
+		return OptSitePreferenceChannel{}
+	}
+	return NewOptSitePreferenceChannel(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePreferenceChannel) Ptr() *SitePreferenceChannel {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSitePreferenceChannelStop returns new OptSitePreferenceChannelStop with value set to v.
+func NewOptSitePreferenceChannelStop(v SitePreferenceChannelStop) OptSitePreferenceChannelStop {
+	return OptSitePreferenceChannelStop{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSitePreferenceChannelStop is optional SitePreferenceChannelStop.
+type OptSitePreferenceChannelStop struct {
+	Value SitePreferenceChannelStop
+	Set   bool
+}
+
+// IsSet returns true if OptSitePreferenceChannelStop was set.
+func (o OptSitePreferenceChannelStop) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSitePreferenceChannelStop) Reset() {
+	var v SitePreferenceChannelStop
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSitePreferenceChannelStop) SetTo(v SitePreferenceChannelStop) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSitePreferenceChannelStop) Get() (v SitePreferenceChannelStop, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSitePreferenceChannelStop) Or(d SitePreferenceChannelStop) SitePreferenceChannelStop {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSitePreferenceChannelStopFromPtr returns new OptSitePreferenceChannelStop with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePreferenceChannelStopFromPtr(v *SitePreferenceChannelStop) OptSitePreferenceChannelStop {
+	if v == nil {
+		return OptSitePreferenceChannelStop{}
+	}
+	return NewOptSitePreferenceChannelStop(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePreferenceChannelStop) Ptr() *SitePreferenceChannelStop {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSitePreferenceTracking returns new OptSitePreferenceTracking with value set to v.
+func NewOptSitePreferenceTracking(v SitePreferenceTracking) OptSitePreferenceTracking {
+	return OptSitePreferenceTracking{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSitePreferenceTracking is optional SitePreferenceTracking.
+type OptSitePreferenceTracking struct {
+	Value SitePreferenceTracking
+	Set   bool
+}
+
+// IsSet returns true if OptSitePreferenceTracking was set.
+func (o OptSitePreferenceTracking) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSitePreferenceTracking) Reset() {
+	var v SitePreferenceTracking
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSitePreferenceTracking) SetTo(v SitePreferenceTracking) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSitePreferenceTracking) Get() (v SitePreferenceTracking, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSitePreferenceTracking) Or(d SitePreferenceTracking) SitePreferenceTracking {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSitePreferenceTrackingFromPtr returns new OptSitePreferenceTracking with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePreferenceTrackingFromPtr(v *SitePreferenceTracking) OptSitePreferenceTracking {
+	if v == nil {
+		return OptSitePreferenceTracking{}
+	}
+	return NewOptSitePreferenceTracking(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePreferenceTracking) Ptr() *SitePreferenceTracking {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSitePreferenceWidening returns new OptSitePreferenceWidening with value set to v.
+func NewOptSitePreferenceWidening(v SitePreferenceWidening) OptSitePreferenceWidening {
+	return OptSitePreferenceWidening{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSitePreferenceWidening is optional SitePreferenceWidening.
+type OptSitePreferenceWidening struct {
+	Value SitePreferenceWidening
+	Set   bool
+}
+
+// IsSet returns true if OptSitePreferenceWidening was set.
+func (o OptSitePreferenceWidening) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSitePreferenceWidening) Reset() {
+	var v SitePreferenceWidening
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSitePreferenceWidening) SetTo(v SitePreferenceWidening) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSitePreferenceWidening) Get() (v SitePreferenceWidening, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSitePreferenceWidening) Or(d SitePreferenceWidening) SitePreferenceWidening {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSitePreferenceWideningFromPtr returns new OptSitePreferenceWidening with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePreferenceWideningFromPtr(v *SitePreferenceWidening) OptSitePreferenceWidening {
+	if v == nil {
+		return OptSitePreferenceWidening{}
+	}
+	return NewOptSitePreferenceWidening(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePreferenceWidening) Ptr() *SitePreferenceWidening {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSitePreferenceWideningReason returns new OptSitePreferenceWideningReason with value set to v.
+func NewOptSitePreferenceWideningReason(v SitePreferenceWideningReason) OptSitePreferenceWideningReason {
+	return OptSitePreferenceWideningReason{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSitePreferenceWideningReason is optional SitePreferenceWideningReason.
+type OptSitePreferenceWideningReason struct {
+	Value SitePreferenceWideningReason
+	Set   bool
+}
+
+// IsSet returns true if OptSitePreferenceWideningReason was set.
+func (o OptSitePreferenceWideningReason) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSitePreferenceWideningReason) Reset() {
+	var v SitePreferenceWideningReason
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSitePreferenceWideningReason) SetTo(v SitePreferenceWideningReason) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSitePreferenceWideningReason) Get() (v SitePreferenceWideningReason, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSitePreferenceWideningReason) Or(d SitePreferenceWideningReason) SitePreferenceWideningReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSitePreferenceWideningReasonFromPtr returns new OptSitePreferenceWideningReason with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePreferenceWideningReasonFromPtr(v *SitePreferenceWideningReason) OptSitePreferenceWideningReason {
+	if v == nil {
+		return OptSitePreferenceWideningReason{}
+	}
+	return NewOptSitePreferenceWideningReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePreferenceWideningReason) Ptr() *SitePreferenceWideningReason {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -50046,6 +50735,8 @@ type SiteAutomationResource struct {
 	// The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the
 	// automation was sent.
 	TopicId NilEntityId `json:"topicId"`
+	// The name recipients see on their Preference page, or null when unset.
+	PublicName NilName `json:"publicName"`
 	// Whether it acts: active enrolls Contacts, inactive enrolls nobody.
 	ActivityState AutomationActivityState `json:"activityState"`
 	// What it does now: the version new enrollments begin on; null until first published.
@@ -50083,6 +50774,11 @@ func (s *SiteAutomationResource) GetName() string {
 // GetTopicId returns the value of TopicId.
 func (s *SiteAutomationResource) GetTopicId() NilEntityId {
 	return s.TopicId
+}
+
+// GetPublicName returns the value of PublicName.
+func (s *SiteAutomationResource) GetPublicName() NilName {
+	return s.PublicName
 }
 
 // GetActivityState returns the value of ActivityState.
@@ -50143,6 +50839,11 @@ func (s *SiteAutomationResource) SetName(val string) {
 // SetTopicId sets the value of TopicId.
 func (s *SiteAutomationResource) SetTopicId(val NilEntityId) {
 	s.TopicId = val
+}
+
+// SetPublicName sets the value of PublicName.
+func (s *SiteAutomationResource) SetPublicName(val NilName) {
+	s.PublicName = val
 }
 
 // SetActivityState sets the value of ActivityState.
@@ -60228,6 +60929,23 @@ func (s *SiteMailgunInboundInputAdapter) UnmarshalText(data []byte) error {
 	}
 }
 
+// The label for a single Destination, safe to show to a holder of a forwarded link.
+// Ref: #/components/schemas/SiteMaskedDestination
+type SiteMaskedDestination struct {
+	// Email with most of the local part hidden, the Telegram bot's username, or the last two SMS digits.
+	Label string `json:"label"`
+}
+
+// GetLabel returns the value of Label.
+func (s *SiteMaskedDestination) GetLabel() string {
+	return s.Label
+}
+
+// SetLabel sets the value of Label.
+func (s *SiteMaskedDestination) SetLabel(val string) {
+	s.Label = val
+}
+
 // A Membership — the join granting a User access to the workspace with a Role.
 // Ref: #/components/schemas/SiteMembershipResource
 type SiteMembershipResource struct {
@@ -62607,6 +63325,569 @@ func (s *SitePostmarkInboundInputAdapter) UnmarshalText(data []byte) error {
 	switch SitePostmarkInboundInputAdapter(data) {
 	case SitePostmarkInboundInputAdapterPostmark:
 		*s = SitePostmarkInboundInputAdapterPostmark
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SitePreferenceChannel
+type SitePreferenceChannel string
+
+const (
+	SitePreferenceChannelEmail    SitePreferenceChannel = "email"
+	SitePreferenceChannelSMS      SitePreferenceChannel = "sms"
+	SitePreferenceChannelTelegram SitePreferenceChannel = "telegram"
+)
+
+// AllValues returns all SitePreferenceChannel values.
+func (SitePreferenceChannel) AllValues() []SitePreferenceChannel {
+	return []SitePreferenceChannel{
+		SitePreferenceChannelEmail,
+		SitePreferenceChannelSMS,
+		SitePreferenceChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePreferenceChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePreferenceChannelEmail:
+		return []byte(s), nil
+	case SitePreferenceChannelSMS:
+		return []byte(s), nil
+	case SitePreferenceChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePreferenceChannel) UnmarshalText(data []byte) error {
+	switch SitePreferenceChannel(data) {
+	case SitePreferenceChannelEmail:
+		*s = SitePreferenceChannelEmail
+		return nil
+	case SitePreferenceChannelSMS:
+		*s = SitePreferenceChannelSMS
+		return nil
+	case SitePreferenceChannelTelegram:
+		*s = SitePreferenceChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SitePreferenceChannelStop
+type SitePreferenceChannelStop string
+
+const (
+	SitePreferenceChannelStopStartKeyword SitePreferenceChannelStop = "start_keyword"
+	SitePreferenceChannelStopBotStart     SitePreferenceChannelStop = "bot_start"
+)
+
+// AllValues returns all SitePreferenceChannelStop values.
+func (SitePreferenceChannelStop) AllValues() []SitePreferenceChannelStop {
+	return []SitePreferenceChannelStop{
+		SitePreferenceChannelStopStartKeyword,
+		SitePreferenceChannelStopBotStart,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePreferenceChannelStop) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePreferenceChannelStopStartKeyword:
+		return []byte(s), nil
+	case SitePreferenceChannelStopBotStart:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePreferenceChannelStop) UnmarshalText(data []byte) error {
+	switch SitePreferenceChannelStop(data) {
+	case SitePreferenceChannelStopStartKeyword:
+		*s = SitePreferenceChannelStopStartKeyword
+		return nil
+	case SitePreferenceChannelStopBotStart:
+		*s = SitePreferenceChannelStopBotStart
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SitePreferenceOptOutInput
+type SitePreferenceOptOutInput struct {
+	// The source to opt out of. Omit to use the link's first action.
+	Source OptSendingSourceInput `json:"source"`
+}
+
+// GetSource returns the value of Source.
+func (s *SitePreferenceOptOutInput) GetSource() OptSendingSourceInput {
+	return s.Source
+}
+
+// SetSource sets the value of Source.
+func (s *SitePreferenceOptOutInput) SetSource(val OptSendingSourceInput) {
+	s.Source = val
+}
+
+// Ref: #/components/schemas/SitePreferencePage
+type SitePreferencePage struct {
+	// A Test send or Preview link. Test links have no Destination and cannot change anyone's consent.
+	Test           bool                            `json:"test"`
+	WorkspaceName  string                          `json:"workspaceName"`
+	Brand          SitePublicBrand                 `json:"brand"`
+	Channel        OptSitePreferenceChannel        `json:"channel"`
+	Destination    OptSiteMaskedDestination        `json:"destination"`
+	FirstAction    OptSendingSource                `json:"firstAction"`
+	Sources        []SitePreferenceSource          `json:"sources"`
+	ChannelStop    OptSitePreferenceChannelStop    `json:"channelStop"`
+	HasContact     bool                            `json:"hasContact"`
+	Widening       SitePreferenceWidening          `json:"widening"`
+	WideningReason OptSitePreferenceWideningReason `json:"wideningReason"`
+	Tracking       OptSitePreferenceTracking       `json:"tracking"`
+}
+
+// GetTest returns the value of Test.
+func (s *SitePreferencePage) GetTest() bool {
+	return s.Test
+}
+
+// GetWorkspaceName returns the value of WorkspaceName.
+func (s *SitePreferencePage) GetWorkspaceName() string {
+	return s.WorkspaceName
+}
+
+// GetBrand returns the value of Brand.
+func (s *SitePreferencePage) GetBrand() SitePublicBrand {
+	return s.Brand
+}
+
+// GetChannel returns the value of Channel.
+func (s *SitePreferencePage) GetChannel() OptSitePreferenceChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *SitePreferencePage) GetDestination() OptSiteMaskedDestination {
+	return s.Destination
+}
+
+// GetFirstAction returns the value of FirstAction.
+func (s *SitePreferencePage) GetFirstAction() OptSendingSource {
+	return s.FirstAction
+}
+
+// GetSources returns the value of Sources.
+func (s *SitePreferencePage) GetSources() []SitePreferenceSource {
+	return s.Sources
+}
+
+// GetChannelStop returns the value of ChannelStop.
+func (s *SitePreferencePage) GetChannelStop() OptSitePreferenceChannelStop {
+	return s.ChannelStop
+}
+
+// GetHasContact returns the value of HasContact.
+func (s *SitePreferencePage) GetHasContact() bool {
+	return s.HasContact
+}
+
+// GetWidening returns the value of Widening.
+func (s *SitePreferencePage) GetWidening() SitePreferenceWidening {
+	return s.Widening
+}
+
+// GetWideningReason returns the value of WideningReason.
+func (s *SitePreferencePage) GetWideningReason() OptSitePreferenceWideningReason {
+	return s.WideningReason
+}
+
+// GetTracking returns the value of Tracking.
+func (s *SitePreferencePage) GetTracking() OptSitePreferenceTracking {
+	return s.Tracking
+}
+
+// SetTest sets the value of Test.
+func (s *SitePreferencePage) SetTest(val bool) {
+	s.Test = val
+}
+
+// SetWorkspaceName sets the value of WorkspaceName.
+func (s *SitePreferencePage) SetWorkspaceName(val string) {
+	s.WorkspaceName = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *SitePreferencePage) SetBrand(val SitePublicBrand) {
+	s.Brand = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SitePreferencePage) SetChannel(val OptSitePreferenceChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *SitePreferencePage) SetDestination(val OptSiteMaskedDestination) {
+	s.Destination = val
+}
+
+// SetFirstAction sets the value of FirstAction.
+func (s *SitePreferencePage) SetFirstAction(val OptSendingSource) {
+	s.FirstAction = val
+}
+
+// SetSources sets the value of Sources.
+func (s *SitePreferencePage) SetSources(val []SitePreferenceSource) {
+	s.Sources = val
+}
+
+// SetChannelStop sets the value of ChannelStop.
+func (s *SitePreferencePage) SetChannelStop(val OptSitePreferenceChannelStop) {
+	s.ChannelStop = val
+}
+
+// SetHasContact sets the value of HasContact.
+func (s *SitePreferencePage) SetHasContact(val bool) {
+	s.HasContact = val
+}
+
+// SetWidening sets the value of Widening.
+func (s *SitePreferencePage) SetWidening(val SitePreferenceWidening) {
+	s.Widening = val
+}
+
+// SetWideningReason sets the value of WideningReason.
+func (s *SitePreferencePage) SetWideningReason(val OptSitePreferenceWideningReason) {
+	s.WideningReason = val
+}
+
+// SetTracking sets the value of Tracking.
+func (s *SitePreferencePage) SetTracking(val OptSitePreferenceTracking) {
+	s.Tracking = val
+}
+
+// Ref: #/components/schemas/SitePreferenceResult
+type SitePreferenceResult struct {
+	// A test link records nothing.
+	Test bool `json:"test"`
+}
+
+// GetTest returns the value of Test.
+func (s *SitePreferenceResult) GetTest() bool {
+	return s.Test
+}
+
+// SetTest sets the value of Test.
+func (s *SitePreferenceResult) SetTest(val bool) {
+	s.Test = val
+}
+
+// Ref: #/components/schemas/SitePreferenceReturnInput
+type SitePreferenceReturnInput struct {
+	Source SendingSourceInput `json:"source"`
+}
+
+// GetSource returns the value of Source.
+func (s *SitePreferenceReturnInput) GetSource() SendingSourceInput {
+	return s.Source
+}
+
+// SetSource sets the value of Source.
+func (s *SitePreferenceReturnInput) SetSource(val SendingSourceInput) {
+	s.Source = val
+}
+
+// Ref: #/components/schemas/SitePreferenceSource
+type SitePreferenceSource struct {
+	Source SendingSource `json:"source"`
+	// A recipient-facing Public name, present for an Automation with a Public name.
+	PublicName OptString                 `json:"publicName"`
+	State      SitePreferenceSourceState `json:"state"`
+	// How the email everything choice returns, when its opt-out stands.
+	Widening OptSitePreferenceWidening `json:"widening"`
+}
+
+// GetSource returns the value of Source.
+func (s *SitePreferenceSource) GetSource() SendingSource {
+	return s.Source
+}
+
+// GetPublicName returns the value of PublicName.
+func (s *SitePreferenceSource) GetPublicName() OptString {
+	return s.PublicName
+}
+
+// GetState returns the value of State.
+func (s *SitePreferenceSource) GetState() SitePreferenceSourceState {
+	return s.State
+}
+
+// GetWidening returns the value of Widening.
+func (s *SitePreferenceSource) GetWidening() OptSitePreferenceWidening {
+	return s.Widening
+}
+
+// SetSource sets the value of Source.
+func (s *SitePreferenceSource) SetSource(val SendingSource) {
+	s.Source = val
+}
+
+// SetPublicName sets the value of PublicName.
+func (s *SitePreferenceSource) SetPublicName(val OptString) {
+	s.PublicName = val
+}
+
+// SetState sets the value of State.
+func (s *SitePreferenceSource) SetState(val SitePreferenceSourceState) {
+	s.State = val
+}
+
+// SetWidening sets the value of Widening.
+func (s *SitePreferenceSource) SetWidening(val OptSitePreferenceWidening) {
+	s.Widening = val
+}
+
+// Ref: #/components/schemas/SitePreferenceSourceState
+type SitePreferenceSourceState string
+
+const (
+	SitePreferenceSourceStateReceiving SitePreferenceSourceState = "receiving"
+	SitePreferenceSourceStateOptedOut  SitePreferenceSourceState = "opted_out"
+)
+
+// AllValues returns all SitePreferenceSourceState values.
+func (SitePreferenceSourceState) AllValues() []SitePreferenceSourceState {
+	return []SitePreferenceSourceState{
+		SitePreferenceSourceStateReceiving,
+		SitePreferenceSourceStateOptedOut,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePreferenceSourceState) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePreferenceSourceStateReceiving:
+		return []byte(s), nil
+	case SitePreferenceSourceStateOptedOut:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePreferenceSourceState) UnmarshalText(data []byte) error {
+	switch SitePreferenceSourceState(data) {
+	case SitePreferenceSourceStateReceiving:
+		*s = SitePreferenceSourceStateReceiving
+		return nil
+	case SitePreferenceSourceStateOptedOut:
+		*s = SitePreferenceSourceStateOptedOut
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Engagement tracking consent for the masked Destination and how the recipient can grant it.
+// Ref: #/components/schemas/SitePreferenceTracking
+type SitePreferenceTracking struct {
+	State       EngagementTrackingReading       `json:"state"`
+	Effective   EngagementTrackingDecision      `json:"effective"`
+	Grant       SitePreferenceTrackingGrant     `json:"grant"`
+	GrantReason OptSitePreferenceWideningReason `json:"grantReason"`
+}
+
+// GetState returns the value of State.
+func (s *SitePreferenceTracking) GetState() EngagementTrackingReading {
+	return s.State
+}
+
+// GetEffective returns the value of Effective.
+func (s *SitePreferenceTracking) GetEffective() EngagementTrackingDecision {
+	return s.Effective
+}
+
+// GetGrant returns the value of Grant.
+func (s *SitePreferenceTracking) GetGrant() SitePreferenceTrackingGrant {
+	return s.Grant
+}
+
+// GetGrantReason returns the value of GrantReason.
+func (s *SitePreferenceTracking) GetGrantReason() OptSitePreferenceWideningReason {
+	return s.GrantReason
+}
+
+// SetState sets the value of State.
+func (s *SitePreferenceTracking) SetState(val EngagementTrackingReading) {
+	s.State = val
+}
+
+// SetEffective sets the value of Effective.
+func (s *SitePreferenceTracking) SetEffective(val EngagementTrackingDecision) {
+	s.Effective = val
+}
+
+// SetGrant sets the value of Grant.
+func (s *SitePreferenceTracking) SetGrant(val SitePreferenceTrackingGrant) {
+	s.Grant = val
+}
+
+// SetGrantReason sets the value of GrantReason.
+func (s *SitePreferenceTracking) SetGrantReason(val OptSitePreferenceWideningReason) {
+	s.GrantReason = val
+}
+
+// Ref: #/components/schemas/SitePreferenceTrackingGrant
+type SitePreferenceTrackingGrant string
+
+const (
+	SitePreferenceTrackingGrantDirect      SitePreferenceTrackingGrant = "direct"
+	SitePreferenceTrackingGrantFreshLink   SitePreferenceTrackingGrant = "fresh_link"
+	SitePreferenceTrackingGrantUnavailable SitePreferenceTrackingGrant = "unavailable"
+)
+
+// AllValues returns all SitePreferenceTrackingGrant values.
+func (SitePreferenceTrackingGrant) AllValues() []SitePreferenceTrackingGrant {
+	return []SitePreferenceTrackingGrant{
+		SitePreferenceTrackingGrantDirect,
+		SitePreferenceTrackingGrantFreshLink,
+		SitePreferenceTrackingGrantUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePreferenceTrackingGrant) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePreferenceTrackingGrantDirect:
+		return []byte(s), nil
+	case SitePreferenceTrackingGrantFreshLink:
+		return []byte(s), nil
+	case SitePreferenceTrackingGrantUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePreferenceTrackingGrant) UnmarshalText(data []byte) error {
+	switch SitePreferenceTrackingGrant(data) {
+	case SitePreferenceTrackingGrantDirect:
+		*s = SitePreferenceTrackingGrantDirect
+		return nil
+	case SitePreferenceTrackingGrantFreshLink:
+		*s = SitePreferenceTrackingGrantFreshLink
+		return nil
+	case SitePreferenceTrackingGrantUnavailable:
+		*s = SitePreferenceTrackingGrantUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SitePreferenceWidening
+type SitePreferenceWidening string
+
+const (
+	SitePreferenceWideningDirect              SitePreferenceWidening = "direct"
+	SitePreferenceWideningFreshLink           SitePreferenceWidening = "fresh_link"
+	SitePreferenceWideningConfirmationRequest SitePreferenceWidening = "confirmation_request"
+	SitePreferenceWideningUnavailable         SitePreferenceWidening = "unavailable"
+)
+
+// AllValues returns all SitePreferenceWidening values.
+func (SitePreferenceWidening) AllValues() []SitePreferenceWidening {
+	return []SitePreferenceWidening{
+		SitePreferenceWideningDirect,
+		SitePreferenceWideningFreshLink,
+		SitePreferenceWideningConfirmationRequest,
+		SitePreferenceWideningUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePreferenceWidening) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePreferenceWideningDirect:
+		return []byte(s), nil
+	case SitePreferenceWideningFreshLink:
+		return []byte(s), nil
+	case SitePreferenceWideningConfirmationRequest:
+		return []byte(s), nil
+	case SitePreferenceWideningUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePreferenceWidening) UnmarshalText(data []byte) error {
+	switch SitePreferenceWidening(data) {
+	case SitePreferenceWideningDirect:
+		*s = SitePreferenceWideningDirect
+		return nil
+	case SitePreferenceWideningFreshLink:
+		*s = SitePreferenceWideningFreshLink
+		return nil
+	case SitePreferenceWideningConfirmationRequest:
+		*s = SitePreferenceWideningConfirmationRequest
+		return nil
+	case SitePreferenceWideningUnavailable:
+		*s = SitePreferenceWideningUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SitePreferenceWideningReason
+type SitePreferenceWideningReason string
+
+const (
+	SitePreferenceWideningReasonCannotDeliver SitePreferenceWideningReason = "cannot_deliver"
+	SitePreferenceWideningReasonNoSender      SitePreferenceWideningReason = "no_sender"
+)
+
+// AllValues returns all SitePreferenceWideningReason values.
+func (SitePreferenceWideningReason) AllValues() []SitePreferenceWideningReason {
+	return []SitePreferenceWideningReason{
+		SitePreferenceWideningReasonCannotDeliver,
+		SitePreferenceWideningReasonNoSender,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SitePreferenceWideningReason) MarshalText() ([]byte, error) {
+	switch s {
+	case SitePreferenceWideningReasonCannotDeliver:
+		return []byte(s), nil
+	case SitePreferenceWideningReasonNoSender:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SitePreferenceWideningReason) UnmarshalText(data []byte) error {
+	switch SitePreferenceWideningReason(data) {
+	case SitePreferenceWideningReasonCannotDeliver:
+		*s = SitePreferenceWideningReasonCannotDeliver
+		return nil
+	case SitePreferenceWideningReasonNoSender:
+		*s = SitePreferenceWideningReasonNoSender
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -73582,24 +74863,6 @@ func (s *SiteUndoEmailChangeInput) SetToken(val string) {
 	s.Token = val
 }
 
-// What performing an unsubscribe came to.
-// Ref: #/components/schemas/SiteUnsubscribeResult
-type SiteUnsubscribeResult struct {
-	// The link was a test link (a Test send's or a Preview's, ADR 0256): nothing was changed and no one
-	// was unsubscribed.
-	Test bool `json:"test"`
-}
-
-// GetTest returns the value of Test.
-func (s *SiteUnsubscribeResult) GetTest() bool {
-	return s.Test
-}
-
-// SetTest sets the value of Test.
-func (s *SiteUnsubscribeResult) SetTest(val bool) {
-	s.Test = val
-}
-
 // Request body for updating a automation from the console: the /api body without its `revision`, which
 // a console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateAutomationInput
@@ -73611,6 +74874,9 @@ type SiteUpdateAutomationInput struct {
 	// and a new automation is the way. Adding one to an automation with none is always allowed, a Test
 	// send does not count as a message sent, and an archived topic cannot be given.
 	TopicId OptNilEntityId `json:"topicId"`
+	// The name recipients see on their Preference page. Changes at once. Null clears it when the live
+	// version has no Send step.
+	PublicName OptNilName `json:"publicName"`
 	// What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and Enrollment key
 	// with it, and omitted keeps it.
 	Trigger OptAutomationTriggerInput `json:"trigger"`
@@ -73650,6 +74916,11 @@ func (s *SiteUpdateAutomationInput) GetName() OptName {
 // GetTopicId returns the value of TopicId.
 func (s *SiteUpdateAutomationInput) GetTopicId() OptNilEntityId {
 	return s.TopicId
+}
+
+// GetPublicName returns the value of PublicName.
+func (s *SiteUpdateAutomationInput) GetPublicName() OptNilName {
+	return s.PublicName
 }
 
 // GetTrigger returns the value of Trigger.
@@ -73730,6 +75001,11 @@ func (s *SiteUpdateAutomationInput) SetName(val OptName) {
 // SetTopicId sets the value of TopicId.
 func (s *SiteUpdateAutomationInput) SetTopicId(val OptNilEntityId) {
 	s.TopicId = val
+}
+
+// SetPublicName sets the value of PublicName.
+func (s *SiteUpdateAutomationInput) SetPublicName(val OptNilName) {
+	s.PublicName = val
 }
 
 // SetTrigger sets the value of Trigger.

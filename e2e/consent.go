@@ -4,6 +4,7 @@ package e2e
 
 import (
 	"bytes"
+	"encoding/json"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -80,13 +81,36 @@ func (w *Workspace) PrefetchUnsubscribe(msg Message) {
 }
 
 // UnsubscribeFromFooter is the recipient pressing the unsubscribe link in the email's footer: the
-// link answers 303 to the confirmation page, which reads its token from its own address, and the
-// page's Confirm button performs the opt-out through the site API, as a visitor who is not signed in.
+// link answers 303 to the Preference page, which reads its token from its own address, and the
+// first action performs the opt-out through the site API, as a visitor who is not signed in.
 func (w *Workspace) UnsubscribeFromFooter(msg Message) {
 	w.t.Helper()
-	token := w.linkedPageToken(msg, "/e/u/", "/unsubscribe")
-	_, err := w.anonymousSite().SitePublicUnsubscribesPerform(w.t.Context(), siteapi.SitePublicUnsubscribesPerformParams{Token: token})
-	require.NoError(w.t, err, "the confirmation page's Confirm")
+	token := w.linkedPageToken(msg, "/e/u/", "/preferences")
+	visitor := w.anonymousSite()
+	page, err := visitor.SitePublicPreferencesRead(w.t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
+	require.NoError(w.t, err, "read the Preference page")
+	first, ok := page.FirstAction.Get()
+	require.True(w.t, ok, "the message's source is offered first")
+	_, err = visitor.SitePublicPreferencesOptOut(w.t.Context(), &siteapi.SitePreferenceOptOutInput{
+		Source: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput(first)),
+	}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	require.NoError(w.t, err, "opt out of the first source")
+}
+
+// ReturnToSourceFromFooter follows a recent message and returns to the source it names.
+func (w *Workspace) ReturnToSourceFromFooter(msg Message) {
+	w.t.Helper()
+	token := w.linkedPageToken(msg, "/e/u/", "/preferences")
+	visitor := w.anonymousSite()
+	page, err := visitor.SitePublicPreferencesRead(w.t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
+	require.NoError(w.t, err, "read the Preference page")
+	require.Equal(w.t, siteapi.SitePreferenceWideningDirect, page.Widening)
+	first, ok := page.FirstAction.Get()
+	require.True(w.t, ok, "the message's source is offered first")
+	_, err = visitor.SitePublicPreferencesReturnToSource(w.t.Context(), &siteapi.SitePreferenceReturnInput{
+		Source: siteapi.SendingSourceInput(first),
+	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	require.NoError(w.t, err, "return to the first source")
 }
 
 // RequireUnsubscribed asserts, through the external API, that the Contact with this
@@ -152,14 +176,18 @@ func (w *Workspace) contactExport(email string) (doc externalapi.ContactExportDo
 // policy on (ADR 0013), so the step goes through the SPA's API.
 func (w *Workspace) RequireConfirmedOptIn(subject string) {
 	w.t.Helper()
-	ctx := w.t.Context()
-	_, err := w.site.SiteWorkspacesUpdateConfirmationEmail(ctx, &siteapi.SiteUpdateConfirmationEmailInput{
+	w.setConfirmationEmail(subject)
+	_, err := w.site.SiteWorkspacesSetConfirmedOptIn(w.t.Context(), &siteapi.SiteSetConfirmedOptInInput{Enabled: true},
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: w.workspaceID})
+	require.NoError(w.t, err, "turn confirmed opt-in on")
+}
+
+func (w *Workspace) setConfirmationEmail(subject string) {
+	w.t.Helper()
+	_, err := w.site.SiteWorkspacesUpdateConfirmationEmail(w.t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
 		FromEmail: siteapi.EmailAddress(w.FromEmail), Subject: siteapi.NewOptString(subject),
 	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "set up the confirmation email")
-	_, err = w.site.SiteWorkspacesSetConfirmedOptIn(ctx, &siteapi.SiteSetConfirmedOptInInput{Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: w.workspaceID})
-	require.NoError(w.t, err, "turn confirmed opt-in on")
 }
 
 // RequestConfirmation asks, through the external API, for a confirmation email to the Contact with
@@ -281,4 +309,51 @@ func (w *Workspace) RequireSkippedSendsUnderTopic(email string, topicID external
 				m.SendingSource.Value.TopicId == externalapi.NewOptEntityId(topicID)
 		})) == want, err
 	}, "%d sends under the Topic to %s were never Skipped as %s", want, email, reason)
+}
+
+// leaveEverythingFromBroadcast follows the footer of a received Broadcast and leaves all email.
+func (w *Workspace) leaveEverythingFromBroadcast(to string) (visitor *siteapi.Client, token string, original Message) {
+	w.t.Helper()
+	subject := "Before leaving everything " + uniq()
+	w.SendBroadcast(Broadcast{Subject: subject, Doc: Paragraph("News")})
+	original = w.Inbox.Wait(Match{To: to, Subject: subject})
+	token = w.linkedPageToken(original, "/e/u/", "/preferences")
+	visitor = w.anonymousSite()
+	_, err := visitor.SitePublicPreferencesOptOut(w.t.Context(), &siteapi.SitePreferenceOptOutInput{
+		Source: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindEverything}),
+	}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	require.NoError(w.t, err, "opt out of everything from the Preference page")
+	return visitor, token, original
+}
+
+func (w *Workspace) requireEverythingReturn(hook *Hook, to, via string) {
+	w.t.Helper()
+	var body struct {
+		Type    string `json:"type"`
+		Subject string `json:"subject"`
+		Data    struct {
+			Source string `json:"source"`
+			Via    string `json:"via"`
+		} `json:"data"`
+	}
+	require.NoError(w.t, json.Unmarshal([]byte(hook.Wait().Body), &body))
+	require.Equal(w.t, "email.resubscribed", body.Type)
+	require.Equal(w.t, to, body.Subject)
+	require.Equal(w.t, "everything", body.Data.Source)
+	require.Equal(w.t, via, body.Data.Via)
+}
+
+func (w *Workspace) requireEverythingWidening(visitor *siteapi.Client, token string, want siteapi.SitePreferenceWidening) *siteapi.SitePreferencePage {
+	w.t.Helper()
+	page, err := visitor.SitePublicPreferencesRead(w.t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
+	require.NoError(w.t, err, "read the Preference page")
+	choice, found := lo.Find(page.Sources, func(choice siteapi.SitePreferenceSource) bool {
+		return choice.Source.Kind == siteapi.SendingSourceKindEverything
+	})
+	require.True(w.t, found, "the page offers the everything source")
+	require.Equal(w.t, siteapi.SitePreferenceSourceStateOptedOut, choice.State)
+	got, set := choice.Widening.Get()
+	require.True(w.t, set, "the page says how the recipient can return from everything")
+	require.Equal(w.t, want, got)
+	return page
 }

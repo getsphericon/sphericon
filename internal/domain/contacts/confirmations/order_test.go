@@ -52,9 +52,10 @@ func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	left := time.Date(2026, 1, 5, 0, 0, 0, 0, time.UTC)
 
 	followed := confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(-time.Minute) })
-	err := followed.RecordConfirmation(t.Context(), s, linktarget.Confirmation{
+	target := linktarget.Confirmation{
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactInitechLeftID, Destination: fixtures.ContactInitechLeftEmail,
-	}, "")
+	}
+	err := followed.RecordConfirmation(t.Context(), s, target, env.ConfirmationProof(t, target))
 
 	require.NoError(t, err)
 	history := env.Unscoped.Event.Query().Where(

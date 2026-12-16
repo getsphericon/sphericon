@@ -1,9 +1,10 @@
-import { Alert, Button, Card, Image, Loader, Stack, Text } from '@mantine/core'
+import { Alert, Card, Loader, Stack, Text } from '@mantine/core'
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { PublicBrand, PublicBrandButton } from '../components/PublicBrand.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import {
   sitePublicConfirmationsPerformMutation,
@@ -79,16 +80,16 @@ function ConfirmLink({ token }: { token: string }) {
   }
   if (perform.isSuccess) {
     return (
-      <Branded brand={brand}>
+      <PublicBrand brand={brand}>
         <PageHeader title={t(($) => $.confirmSubscription.doneTitle)} />
         <Text ta="center">
           {t(($) => $.confirmSubscription.doneBody, { workspace: workspaceName })}
         </Text>
-      </Branded>
+      </PublicBrand>
     )
   }
   return (
-    <Branded brand={brand}>
+    <PublicBrand brand={brand}>
       <PageHeader title={t(($) => $.confirmSubscription.title)} />
       <Text ta="center">{t(($) => $.confirmSubscription.body, { workspace: workspaceName })}</Text>
       {perform.isError ? (
@@ -98,14 +99,14 @@ function ConfirmLink({ token }: { token: string }) {
             : t(($) => $.confirmSubscription.errorBody)}
         </Alert>
       ) : null}
-      <BrandButton
+      <PublicBrandButton
         brand={brand}
         loading={perform.isPending}
         onClick={() => perform.mutate({ path: { token } })}
       >
         {t(($) => $.confirmSubscription.confirm)}
-      </BrandButton>
-    </Branded>
+      </PublicBrandButton>
+    </PublicBrand>
   )
 }
 
@@ -123,7 +124,7 @@ function ExpiredLink({
 
   if (renew.isSuccess) {
     return (
-      <Branded brand={brand}>
+      <PublicBrand brand={brand}>
         <PageHeader
           title={
             renew.data.status === 'confirmed'
@@ -136,11 +137,11 @@ function ExpiredLink({
             ? t(($) => $.confirmSubscription.alreadyConfirmedBody, { workspace: workspaceName })
             : t(($) => $.confirmSubscription.renewedBody)}
         </Text>
-      </Branded>
+      </PublicBrand>
     )
   }
   return (
-    <Branded brand={brand}>
+    <PublicBrand brand={brand}>
       <PageHeader title={t(($) => $.confirmSubscription.expiredTitle)} />
       <Text ta="center">
         {t(($) => $.confirmSubscription.expiredBody, { workspace: workspaceName })}
@@ -152,57 +153,13 @@ function ExpiredLink({
             : t(($) => $.confirmSubscription.errorBody)}
         </Alert>
       ) : null}
-      <BrandButton
+      <PublicBrandButton
         brand={brand}
         loading={renew.isPending}
         onClick={() => renew.mutate({ path: { token } })}
       >
         {t(($) => $.confirmSubscription.renew)}
-      </BrandButton>
-    </Branded>
-  )
-}
-
-// Branded is the page's content in the Workspace's Brand kit: its logo, its text color on its
-// background color, and its font. The kit's text and background go together, so the page reads the
-// same in the light and the dark scheme.
-function Branded({ brand, children }: { brand: SitePublicBrand; children: React.ReactNode }) {
-  return (
-    <Stack
-      align="center"
-      gap="md"
-      p="lg"
-      bdrs="md"
-      bg={brand.backgroundColor}
-      c={brand.textColor}
-      ff={brand.bodyFont}
-    >
-      {brand.logoUrl ? <Image src={brand.logoUrl} alt="" h={40} w="auto" fit="contain" /> : null}
-      {children}
-    </Stack>
-  )
-}
-
-function BrandButton({
-  brand,
-  loading,
-  onClick,
-  children,
-}: {
-  brand: SitePublicBrand
-  loading: boolean
-  onClick: () => void
-  children: React.ReactNode
-}) {
-  return (
-    <Button
-      color={brand.accentColor}
-      c={brand.buttonTextColor}
-      radius={brand.buttonRadius}
-      loading={loading}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
+      </PublicBrandButton>
+    </PublicBrand>
   )
 }

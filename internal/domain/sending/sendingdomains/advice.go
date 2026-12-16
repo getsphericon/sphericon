@@ -61,8 +61,8 @@ func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *ent.Sc
 			marketing = true
 		case outboundmessage.KindTransactional:
 			transactional = true
-		case outboundmessage.KindConfirmation:
-			// Confirmation emails add to total volume and establish neither stream.
+		case outboundmessage.KindConfirmation, outboundmessage.KindPreference:
+			// Confirmation and Preference emails add to total volume and establish neither stream.
 		}
 	}
 	return total > mailstreamAdviceThreshold && marketing && transactional, nil

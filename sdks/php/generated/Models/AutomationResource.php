@@ -134,6 +134,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'live' => fn(ParseNode $n) => $o->setLive($n->getObjectValue([AutomationVersion::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
+            'publicName' => fn(ParseNode $n) => $o->setPublicName($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
@@ -174,6 +175,18 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
+    }
+
+    /**
+     * Gets the publicName property value. The name recipients see on their Preference page, or null when unset.
+     * @return string|null
+    */
+    public function getPublicName(): ?string {
+        $val = $this->getBackingStore()->get('publicName');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'publicName'");
     }
 
     /**
@@ -225,6 +238,7 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('id', $this->getId());
         $writer->writeObjectValue('live', $this->getLive());
         $writer->writeStringValue('name', $this->getName());
+        $writer->writeStringValue('publicName', $this->getPublicName());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('topicId', $this->getTopicId());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
@@ -309,6 +323,14 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
+    }
+
+    /**
+     * Sets the publicName property value. The name recipients see on their Preference page, or null when unset.
+     * @param string|null $value Value to set for the publicName property.
+    */
+    public function setPublicName(?string $value): void {
+        $this->getBackingStore()->set('publicName', $value);
     }
 
     /**

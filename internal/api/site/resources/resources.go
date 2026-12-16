@@ -108,6 +108,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
+	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -141,6 +142,7 @@ import (
 // goverter:matchIgnoreCase
 // goverter:enum:unknown @panic
 // goverter:useZeroValueOnPointerInconsistency
+// goverter:extend automationPublicName
 // goverter:extend EntityID
 // goverter:extend EntityKey
 // goverter:extend timestamp
@@ -1176,6 +1178,21 @@ type Converter interface {
 	// The Brand kit a public page is in (the confirmation page, ADR 0013), as it stands.
 	PublicBrandToResource(source brandkits.Kit) siteapi.SitePublicBrand
 	ConfirmationPageToResource(source confirmationrequests.Page) siteapi.SiteConfirmationPage
+	// goverter:map Channel | preferenceChannel
+	// goverter:map Destination | preferenceDestination
+	// goverter:map FirstAction | preferenceFirstAction
+	// goverter:map ChannelStop | preferenceStop
+	// goverter:map WideningReason | preferenceReason
+	// goverter:map Tracking | preferenceTracking
+	// goverter:useEmptyOnNil:slice
+	PreferencePageToResource(source unsubscriberecording.PreferenceView) siteapi.SitePreferencePage
+	// goverter:map Source | sourceToResource
+	// goverter:map PublicName | optPreferenceName
+	// goverter:map Widening | preferenceWidening
+	PreferenceSourceToResource(source unsubscriberecording.PreferenceSource) siteapi.SitePreferenceSource
+	// goverter:map GrantReason | preferenceReason
+	PreferenceTrackingToResource(source unsubscriberecording.PreferenceTracking) siteapi.SitePreferenceTracking
+	MaskedDestinationToResource(source unsubscriberecording.MaskedDestination) siteapi.SiteMaskedDestination
 
 	// goverter:map . Actor
 	// goverter:map . Target
@@ -1386,6 +1403,8 @@ type Converter interface {
 	BroadcastChannelToResource(source channels.Channel) siteapi.BroadcastChannel
 	// goverter:enum:transform value
 	AnalyticsChannelToResource(source channels.Channel) siteapi.SiteAnalyticsChannel
+	// goverter:enum:transform value
+	PreferenceChannelToResource(source channels.Channel) siteapi.SitePreferenceChannel
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) siteapi.CapturedMessageSurface
 	// goverter:enum:transform value
@@ -3156,4 +3175,51 @@ func optSegmentErasureJob(c Converter, job *ent.SegmentErasure) siteapi.OptSiteS
 		return siteapi.OptSiteSegmentErasureJob{}
 	}
 	return siteapi.NewOptSiteSegmentErasureJob(c.SegmentErasureJobToResource(job))
+}
+
+func automationPublicName(name *string) siteapi.NilName {
+	return siteapi.NewNilNameFromPtr((*siteapi.Name)(name))
+}
+
+func preferenceChannel(c Converter, v *channels.Channel) siteapi.OptSitePreferenceChannel {
+	return convert.OptVia[siteapi.OptSitePreferenceChannel](v, c.PreferenceChannelToResource)
+}
+
+func preferenceDestination(c Converter, v *unsubscriberecording.MaskedDestination) siteapi.OptSiteMaskedDestination {
+	return convert.OptVia[siteapi.OptSiteMaskedDestination](v, c.MaskedDestinationToResource)
+}
+
+func preferenceFirstAction(c Converter, v *sendingsource.Source) siteapi.OptSendingSource {
+	return convert.OptVia[siteapi.OptSendingSource](v, func(src sendingsource.Source) siteapi.SendingSource {
+		return sourceToResource(c, src)
+	})
+}
+
+func preferenceTracking(c Converter, v *unsubscriberecording.PreferenceTracking) siteapi.OptSitePreferenceTracking {
+	if v == nil {
+		return siteapi.OptSitePreferenceTracking{}
+	}
+	return siteapi.NewOptSitePreferenceTracking(c.PreferenceTrackingToResource(*v))
+}
+
+func preferenceStop(v *string) siteapi.OptSitePreferenceChannelStop {
+	return convert.OptVia[siteapi.OptSitePreferenceChannelStop](v, func(s string) siteapi.SitePreferenceChannelStop {
+		return siteapi.SitePreferenceChannelStop(s)
+	})
+}
+
+func preferenceWidening(v *string) siteapi.OptSitePreferenceWidening {
+	return convert.OptVia[siteapi.OptSitePreferenceWidening](v, func(s string) siteapi.SitePreferenceWidening {
+		return siteapi.SitePreferenceWidening(s)
+	})
+}
+
+func preferenceReason(v *string) siteapi.OptSitePreferenceWideningReason {
+	return convert.OptVia[siteapi.OptSitePreferenceWideningReason](v, func(s string) siteapi.SitePreferenceWideningReason {
+		return siteapi.SitePreferenceWideningReason(s)
+	})
+}
+
+func optPreferenceName(v *string) siteapi.OptString {
+	return convert.OptVia[siteapi.OptString](v, func(s string) string { return s })
 }

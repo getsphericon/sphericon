@@ -64,6 +64,7 @@ export function draftAutomation(
     archivedAt: null,
     id: testId(5),
     name,
+    publicName: null,
     activityState: 'inactive',
     topicId: null,
     live: null,
@@ -151,6 +152,7 @@ function savedOver(
   return {
     ...current,
     ...(body.name !== undefined && { name: body.name.trim() }),
+    ...(body.publicName !== undefined && { publicName: body.publicName?.trim() ?? null }),
     revision: current.revision + 1,
     draft: {
       number: current.draft?.number ?? base.number + 1,

@@ -19,7 +19,7 @@ import (
 // unsubscribe and confirm tokens, the invitation token and the ingest hook key.
 var credentialRoutes = []string{
 	paths.LinkOpen, paths.LinkClick, paths.LinkUnsubscribe, paths.LinkConfirm, paths.ShortLink, paths.Hooks,
-	"/site/confirmations/", "/site/unsubscribes/", "/site/invitations/",
+	"/site/confirmations/", "/site/preferences/", "/site/invitations/",
 }
 
 // loggedPathOf serves one GET of path through h and returns the path its access log line names,
@@ -40,7 +40,7 @@ func TestTheLoggedPathNeverKeepsACredential(t *testing.T) {
 
 	rapid.Check(t, func(rt *rapid.T) {
 		route := rapid.SampledFrom(credentialRoutes).Draw(rt, "route")
-		credential := rapid.StringMatching(`[A-Za-z0-9._-]{8,64}(/accept)?`).Draw(rt, "credential")
+		credential := rapid.StringMatching(`[A-Za-z0-9._-]{8,64}(/accept|/opt-outs)?`).Draw(rt, "credential")
 
 		logged := loggedPathOf(t.Context(), rt, h, route+credential)
 

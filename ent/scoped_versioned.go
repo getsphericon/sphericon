@@ -60,7 +60,7 @@ type VersionedStore[O, V any] interface {
 	Read(ctx context.Context, id int64) (VersionState[O, V], error)
 	Position(ctx context.Context, id int64) (VersionState[O, V], error)
 	Lock(ctx context.Context, id int64) error
-	CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time) (bool, error)
+	CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time, owner *O) (bool, error)
 	Newest(ctx context.Context, id int64) (int, error)
 	DeleteDraft(ctx context.Context, id, versionID int64) error
 }
@@ -248,13 +248,20 @@ func (p *AutomationVersionedStore) Lock(ctx context.Context, id int64) error {
 // change of a version's publication state is a move, and the Revision hook every client carries
 // moves the revision by one with the write (ADR 0119). The Audit entry names the move as the owner
 // sees it: publish, deactivate, revert, archive, unarchive or discard, else update.
-func (p *AutomationVersionedStore) CompareAndSwap(ctx context.Context, before VersionState[Automation, AutomationVersion], after VersionPosition, at time.Time) (bool, error) {
+func (p *AutomationVersionedStore) CompareAndSwap(ctx context.Context, before VersionState[Automation, AutomationVersion], after VersionPosition, at time.Time, owner *Automation) (bool, error) {
 	if after.Discarded {
 		return false, ErrNotDiscardable
 	}
 	u := p.t.UpdateOneID(before.ID).Where(automation.RevisionEQ(before.Revision))
 	if after.Rename != "" {
 		u.SetName(after.Rename)
+	}
+	if owner != nil {
+		if owner.PublicName == nil {
+			u.ClearPublicName()
+		} else {
+			u.SetPublicName(*owner.PublicName)
+		}
 	}
 	if before.Active {
 		u.Where(automation.ActivityStateEQ(automation.ActivityStateActive))
@@ -515,7 +522,7 @@ func (p *RuleVersionedStore) Lock(ctx context.Context, id int64) error {
 // change of a version's publication state is a move, and the Revision hook every client carries
 // moves the revision by one with the write (ADR 0119). The Audit entry names the move as the owner
 // sees it: publish, deactivate, revert, archive, unarchive or discard, else update.
-func (p *RuleVersionedStore) CompareAndSwap(ctx context.Context, before VersionState[Rule, RuleVersion], after VersionPosition, at time.Time) (bool, error) {
+func (p *RuleVersionedStore) CompareAndSwap(ctx context.Context, before VersionState[Rule, RuleVersion], after VersionPosition, at time.Time, _ *Rule) (bool, error) {
 	if after.Archived {
 		return false, ErrNotArchivable
 	}

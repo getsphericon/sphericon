@@ -10,7 +10,7 @@ import (
 )
 
 // Ref is the surface record a message is sent for, and through it the message's kind and its mode
-// of Send-eligibility: a BroadcastRef, an AutomationRef, a TransactionalRef or a ConfirmationRef.
+// of Send-eligibility: a BroadcastRef, an AutomationRef, a TransactionalRef, a ConfirmationRef or a preferenceRef.
 // The kind is never given apart from the record, so a message cannot claim one surface and point at
 // another's. Nor is the mode:
 // a new kind of message names its own, or it does not compile (ADR 0013).
@@ -33,7 +33,7 @@ type Ref interface {
 }
 
 // stampRef writes on a new Outbound message what its Ref says of it: its kind, the kind of its
-// Sending source (none for a message whose mode carries none: transactional, confirmation), and the
+// Sending source (none for a message whose mode carries none: transactional, confirmation, preference), and the
 // record's ids, among them the Automation an `automation` source names. Every write of a new message
 // goes through it, a claim and a failure recorded before any claim alike, so the two cannot stamp
 // one send differently.

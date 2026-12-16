@@ -51,6 +51,8 @@ func QueuedOnce() river.UniqueOpts {
 // WorkspaceArg is the args field that names a job's Workspace (Workspace, events.Envelope).
 const WorkspaceArg = "workspaceId"
 
+const contactArg = "contact_id"
+
 // Key is a job kind with the integer argument Erasure matches its queued jobs by.
 type Key struct {
 	Kind string
@@ -62,17 +64,19 @@ var (
 	// DeliverWebhook is matched by the endpoint it delivers to; the body is matched
 	// through DeliverWebhookBodyArg.
 	DeliverWebhook  = Key{Kind: "deliver_webhook", Arg: "endpoint_id"}
-	EvaluateTrigger = Key{Kind: "automation_evaluate_trigger", Arg: "contact_id"}
+	EvaluateTrigger = Key{Kind: "automation_evaluate_trigger", Arg: contactArg}
 	RunStep         = Key{Kind: "automation_run_step", Arg: "run_id"}
 	HTTPStep        = Key{Kind: "automation_http_step", Arg: "run_id"}
 	SendRecipient   = Key{Kind: "send_broadcast_recipient", Arg: "recipient_id"}
 	// SendConfirmation is a Confirmation request's email (ADR 0013), matched by its Contact.
-	SendConfirmation = Key{Kind: "send_confirmation", Arg: "contact_id"}
+	SendConfirmation = Key{Kind: "send_confirmation", Arg: contactArg}
+	// SendPreference is a fresh Preference page link, matched by its Contact.
+	SendPreference = Key{Kind: "send_preference", Arg: contactArg}
 	// RuleEvaluate carries the Event's properties, so it is matched by its Contact.
-	RuleEvaluate = Key{Kind: "rule_evaluate_event", Arg: "contact_id"}
+	RuleEvaluate = Key{Kind: "rule_evaluate_event", Arg: contactArg}
 	// SendNotifyNotice is a Notify's Notice to one Member (ADR 0125): it holds the Contact's values,
 	// rendered, so it is matched by its Contact.
-	SendNotifyNotice = Key{Kind: "send_notify_notice", Arg: "contact_id"}
+	SendNotifyNotice = Key{Kind: "send_notify_notice", Arg: contactArg}
 )
 
 // DestinationKey is a job kind with the string argument that names a Destination (an address, a
@@ -91,4 +95,4 @@ const DeliverWebhookBodyArg = "body"
 
 // Purged lists every kind Erasure purges by an integer argument; a kind it purges by a Destination
 // is a DestinationKey (TrackingWithdrawal).
-var Purged = []Key{DeliverWebhook, EvaluateTrigger, RunStep, HTTPStep, SendRecipient, SendConfirmation, RuleEvaluate, SendNotifyNotice}
+var Purged = []Key{DeliverWebhook, EvaluateTrigger, RunStep, HTTPStep, SendRecipient, SendConfirmation, SendPreference, RuleEvaluate, SendNotifyNotice}

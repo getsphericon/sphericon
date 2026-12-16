@@ -163,9 +163,13 @@ func TestAnAutomationTriggeredByMarketingConfirmedIgnoresAnSMSConfirmation(t *te
 	onSMS := router.deliver(t)
 	afterSMS := runs()
 	// test writes: the email Confirmation of the address is the trigger under test: it records marketing.confirmed and must now enroll the Contact
-	require.NoError(t, testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, env.DB.Scoped(fixtures.AcmeID), linktarget.Confirmation{
+	target := linktarget.Confirmation{
 		Destination: fixtures.ContactTexterEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactTexterID,
-	}, "203.0.113.10"))
+	}
+	proof := env.ConfirmationProof(t, target)
+	// test writes: the confirmed address must enroll through the marketing.confirmed trigger.
+	err = testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, env.DB.Scoped(fixtures.AcmeID), target, proof)
+	require.NoError(t, err)
 	onEmail := router.deliver(t)
 	afterEmail := runs()
 

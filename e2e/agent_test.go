@@ -39,6 +39,6 @@ func TestAgentDraftNeedsAPersonsActivationAndArrivesWithItsVariablesEscaped(t *t
 	assert.NotContains(t, msg.HTML, "<img src=x")
 	assert.Contains(t, msg.HTML, env.BaseURL+"/e/c/", "the button's link goes through the click tracker")
 	assert.Contains(t, msg.HTML, env.BaseURL+"/e/o/", "the open pixel is added")
-	assert.Contains(t, msg.HTML, "unsubscribe</a>", "the unsubscribe footer is added")
+	assert.Contains(t, msg.HTML, "unsubscribe or change your preferences</a>", "the unsubscribe footer is added")
 	assert.NotEmpty(t, msg.Header("List-Unsubscribe"))
 }

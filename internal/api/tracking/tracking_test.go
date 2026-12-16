@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"strconv"
 	"strings"
 	"testing"
@@ -314,7 +313,7 @@ func TestTrackingEndpoints(t *testing.T) {
 
 	resp = get(uPath)
 	assert.Equal(t, http.StatusSeeOther, resp.Code)
-	assert.True(t, strings.HasPrefix(resp.Header().Get("Location"), env.AppURL+"/unsubscribe?"))
+	assert.True(t, strings.HasPrefix(resp.Header().Get("Location"), env.AppURL+"/preferences?"))
 	assert.False(t, optedOut(), "GET records nothing")
 	afterGet := figures(t, env, b.ID)
 	assert.Equal(t, 0, afterGet.Unsubscribed)
@@ -505,69 +504,14 @@ func TestUnsubscribeFromAKeyedAutomationKeepsEveryEnrollmentActive(t *testing.T)
 	}
 }
 
-// The confirm-page redirect carries an "unsubscribe from everything" escalation;
-// following it lands on a confirm page with no further escalation, and POSTing
-// both tokens records an everything-scoped opt-out alongside the source one — two
-// scopes coexist.
-func TestUnsubscribeEverythingEscalation(t *testing.T) {
+func TestInvalidUnsubscribeOpensTheInvalidPreferencePage(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	tr := env.Tracker
-
-	get := func(path string) *httptest.ResponseRecorder {
-		req := httptest.NewRequestWithContext(ctx, http.MethodGet, path, nil)
-		return env.Serve(req)
-	}
-	post := func(path string) *httptest.ResponseRecorder {
-		req := httptest.NewRequestWithContext(ctx, http.MethodPost, path, nil)
-		return env.Serve(req)
-	}
-
-	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
-	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID)
-
-	// GET the source unsubscribe → confirm-page redirect carrying the escalation
-	// URL in ?all=.
-	srcPath := unsubPath(t, tr, linktarget.Unsubscribe{
-		Channel: channels.Email,
-		Source:  sendingsource.Broadcasts(), Destination: c.Email.String(),
-		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, BroadcastID: b.ID, OutboundMessageID: fixtures.OutboundMessageTrackingSampleID,
-	})
-	resp := get(srcPath)
-	require.Equal(t, http.StatusSeeOther, resp.Code)
-	loc, err := url.Parse(resp.Header().Get("Location"))
-	require.NoError(t, err)
-	allURL := loc.Query().Get("all")
-	require.NotEmpty(t, allURL, "confirm page offers an unsubscribe-from-everything link")
-
-	// The escalation link is itself a GET /e/u/ confirm link; following it lands on
-	// a confirm page that offers no further escalation.
-	_, evToken, ok := strings.Cut(allURL, "/e/u/")
-	require.True(t, ok)
-	evPath := "/e/u/" + evToken
-	resp = get(evPath)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/e/u/forged", nil)
+	resp := env.Serve(req)
 	assert.Equal(t, http.StatusSeeOther, resp.Code)
-	loc2, err := url.Parse(resp.Header().Get("Location"))
-	require.NoError(t, err)
-	assert.Empty(t, loc2.Query().Get("all"))
-
-	// POST both tokens to perform both opt-outs.
-	assert.Equal(t, http.StatusNoContent, post(srcPath).Code)
-	assert.Equal(t, http.StatusNoContent, post(evPath).Code)
-
-	// Both scopes now exist for the destination.
-	for _, src := range []sendingsource.Source{sendingsource.Broadcasts(), sendingsource.Everything()} {
-		exists, err := env.Unscoped.Unsubscribe.Query().Where(
-			unsubscribe.WorkspaceID(fixtures.AcmeID),
-			unsubscribe.DestinationEQ(c.Email.String()),
-			unsubscribes.FromSource(src),
-		).Exist(ctx)
-		require.NoError(t, err)
-		assert.Truef(t, exists, "scope %q opt-out recorded", src.String())
-	}
+	assert.Equal(t, env.AppURL+"/preferences", resp.Header().Get("Location"))
 }
 
-// figures is the Broadcast's delivery figures, derived from its rows.
 func figures(t *testing.T, env *testhelper.TestEnv, broadcastID int64) broadcasts.Stats {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})

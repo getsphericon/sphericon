@@ -1,0 +1,60 @@
+package unsubscriberecording
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+)
+
+// PreferenceAction is a change a recipient can make from the Preference page.
+type PreferenceAction uint8
+
+const (
+	PreferenceOptOut PreferenceAction = iota + 1
+	PreferenceReturn
+	PreferenceRequestFreshLink
+	PreferenceRequestConfirmation
+	PreferenceRefuseTracking
+	PreferenceGrantTracking
+)
+
+// PreferenceChange carries a Sending source for the actions that act on one.
+type PreferenceChange struct {
+	Action PreferenceAction
+	Source sendingsource.Source
+}
+
+// PreferenceResult says whether the action was simulated. A real link request's result says
+// nothing about delivery.
+type PreferenceResult struct {
+	Test bool
+}
+
+// ApplyPreference simulates any action on an inert link and otherwise applies it to the verified
+// link's Destination.
+func (u *UseCase) ApplyPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, change PreferenceChange) (PreferenceResult, error) {
+	if link.Inert {
+		return PreferenceResult{Test: true}, nil
+	}
+	var err error
+	switch change.Action {
+	case PreferenceOptOut:
+		err = u.optOutPreference(ctx, s, link, change.Source)
+	case PreferenceReturn:
+		err = u.returnPreference(ctx, s, link, change.Source)
+	case PreferenceRequestFreshLink:
+		err = u.requestFreshLink(ctx, s, link)
+	case PreferenceRequestConfirmation:
+		err = u.requestReturnConfirmation(ctx, s, link)
+	case PreferenceRefuseTracking:
+		err = u.refuseTracking(ctx, s, link)
+	case PreferenceGrantTracking:
+		err = u.grantTracking(ctx, s, link)
+	default:
+		err = fmt.Errorf("unknown preference action %d", change.Action)
+	}
+	return PreferenceResult{}, err
+}

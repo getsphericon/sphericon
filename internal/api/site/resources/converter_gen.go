@@ -88,6 +88,7 @@ import (
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	topicreading "github.com/getsphericon/sphericon/internal/usecase/topicreading"
+	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -762,6 +763,11 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		pInt642 = source.Automation.TopicID
 	}
 	siteapiSiteAutomationResource.TopicId = nilEntityID(pInt642)
+	var pString2 *string
+	if source.Automation != nil {
+		pString2 = source.Automation.PublicName
+	}
+	siteapiSiteAutomationResource.PublicName = automationPublicName(pString2)
 	var pAutomationActivityState *automation.ActivityState
 	if source.Automation != nil {
 		pAutomationActivityState = &source.Automation.ActivityState
@@ -1050,6 +1056,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 		siteapiSiteAutomationResource.ID = EntityID((*source).ID)
 		siteapiSiteAutomationResource.Name = (*source).Name
 		siteapiSiteAutomationResource.TopicId = nilEntityID((*source).TopicID)
+		siteapiSiteAutomationResource.PublicName = automationPublicName((*source).PublicName)
 		siteapiSiteAutomationResource.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
 		siteapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).LiveVersion())
 		if err != nil {
@@ -2568,6 +2575,11 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 		pInt642 = source.Automation.TopicID
 	}
 	siteapiSiteAutomationResource.TopicId = nilEntityID(pInt642)
+	var pString2 *string
+	if source.Automation != nil {
+		pString2 = source.Automation.PublicName
+	}
+	siteapiSiteAutomationResource.PublicName = automationPublicName(pString2)
 	var pAutomationActivityState *automation.ActivityState
 	if source.Automation != nil {
 		pAutomationActivityState = &source.Automation.ActivityState
@@ -3854,6 +3866,11 @@ func (c *ConverterImpl) MailboxProviderToResource(source mailboxprovider.Provide
 	}
 	return siteapiMailboxProvider
 }
+func (c *ConverterImpl) MaskedDestinationToResource(source unsubscriberecording.MaskedDestination) site.SiteMaskedDestination {
+	var siteapiSiteMaskedDestination site.SiteMaskedDestination
+	siteapiSiteMaskedDestination.Label = source.Label
+	return siteapiSiteMaskedDestination
+}
 func (c *ConverterImpl) MembershipRoleToResource(source membership.Role) site.SiteMembershipRole {
 	var siteapiSiteMembershipRole site.SiteMembershipRole
 	switch source {
@@ -4489,6 +4506,55 @@ func (c *ConverterImpl) PostalFormat(source postaladdress.Format) site.PostalAdd
 	}
 	siteapiPostalAddressFormat.PostalCodePattern = site.NewOptStringFromPtr(source.PostalCodePattern)
 	return siteapiPostalAddressFormat
+}
+func (c *ConverterImpl) PreferenceChannelToResource(source channels.Channel) site.SitePreferenceChannel {
+	var siteapiSitePreferenceChannel site.SitePreferenceChannel
+	switch source {
+	case channels.Email:
+		siteapiSitePreferenceChannel = site.SitePreferenceChannelEmail
+	case channels.SMS:
+		siteapiSitePreferenceChannel = site.SitePreferenceChannelSMS
+	case channels.Telegram:
+		siteapiSitePreferenceChannel = site.SitePreferenceChannelTelegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSitePreferenceChannel
+}
+func (c *ConverterImpl) PreferencePageToResource(source unsubscriberecording.PreferenceView) site.SitePreferencePage {
+	var siteapiSitePreferencePage site.SitePreferencePage
+	siteapiSitePreferencePage.Test = source.Test
+	siteapiSitePreferencePage.WorkspaceName = source.WorkspaceName
+	siteapiSitePreferencePage.Brand = c.PublicBrandToResource(source.Brand)
+	siteapiSitePreferencePage.Channel = preferenceChannel(c, source.Channel)
+	siteapiSitePreferencePage.Destination = preferenceDestination(c, source.Destination)
+	siteapiSitePreferencePage.FirstAction = preferenceFirstAction(c, source.FirstAction)
+	siteapiSitePreferencePage.Sources = make([]site.SitePreferenceSource, len(source.Sources))
+	for i := 0; i < len(source.Sources); i++ {
+		siteapiSitePreferencePage.Sources[i] = c.PreferenceSourceToResource(source.Sources[i])
+	}
+	siteapiSitePreferencePage.ChannelStop = preferenceStop(source.ChannelStop)
+	siteapiSitePreferencePage.HasContact = source.HasContact
+	siteapiSitePreferencePage.Widening = site.SitePreferenceWidening(source.Widening)
+	siteapiSitePreferencePage.WideningReason = preferenceReason(source.WideningReason)
+	siteapiSitePreferencePage.Tracking = preferenceTracking(c, source.Tracking)
+	return siteapiSitePreferencePage
+}
+func (c *ConverterImpl) PreferenceSourceToResource(source unsubscriberecording.PreferenceSource) site.SitePreferenceSource {
+	var siteapiSitePreferenceSource site.SitePreferenceSource
+	siteapiSitePreferenceSource.Source = sourceToResource(c, source.Source)
+	siteapiSitePreferenceSource.PublicName = optPreferenceName(source.PublicName)
+	siteapiSitePreferenceSource.State = site.SitePreferenceSourceState(source.State)
+	siteapiSitePreferenceSource.Widening = preferenceWidening(source.Widening)
+	return siteapiSitePreferenceSource
+}
+func (c *ConverterImpl) PreferenceTrackingToResource(source unsubscriberecording.PreferenceTracking) site.SitePreferenceTracking {
+	var siteapiSitePreferenceTracking site.SitePreferenceTracking
+	siteapiSitePreferenceTracking.State = c.EngagementTrackingReadingToResource(source.State)
+	siteapiSitePreferenceTracking.Effective = c.EngagementTrackingDecisionToResource(source.Effective)
+	siteapiSitePreferenceTracking.Grant = site.SitePreferenceTrackingGrant(source.Grant)
+	siteapiSitePreferenceTracking.GrantReason = preferenceReason(source.GrantReason)
+	return siteapiSitePreferenceTracking
 }
 func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.PresenceOperator) site.PresenceOperator {
 	var siteapiPresenceOperator site.PresenceOperator

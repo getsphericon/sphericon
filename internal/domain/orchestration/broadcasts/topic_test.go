@@ -131,8 +131,8 @@ func TestTheMessageOfABroadcastOfATopicIsSentUnderTheTopicAndStillNamesTheBroadc
 	require.True(t, ok)
 	link, err := messagetoken.New(d.env.Cipher, "test-secret", "http://local", time.Now).ReadUnsub(token)
 	require.NoError(t, err)
-	assert.Equal(t, sendingsource.Topic(fixtures.TopicPromotionsID), link.Target.Source, "the link leaves the Topic")
-	assert.Equal(t, int64(topicDraft), link.Target.BroadcastID, "and names the Broadcast")
+	assert.Equal(t, sendingsource.Topic(fixtures.TopicPromotionsID), link.Target().Source, "the link leaves the Topic")
+	assert.Equal(t, int64(topicDraft), link.Target().BroadcastID, "and names the Broadcast")
 }
 
 func TestABroadcastWithNoTopicIsSentUnderBroadcasts(t *testing.T) {

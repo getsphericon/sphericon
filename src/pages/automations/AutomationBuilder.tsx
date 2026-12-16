@@ -34,6 +34,7 @@ import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
+import { AutomationSettings } from './AutomationSettings.tsx'
 import { canvasFigures } from './canvasFigures.ts'
 import { allSteps, forkPaths, holdsKept, storedNames } from './definition.ts'
 import type { Flow } from './definition.ts'
@@ -382,6 +383,12 @@ export function AutomationBuilder({
       <Stack gap={0} h="100dvh">
         <Box p="md">
           <AutomationHeader automation={automation}>
+            <AutomationSettings
+              workspaceId={workspaceId}
+              automationId={automation.id}
+              publicName={automation.publicName}
+              disabled={held || publishReview.reading}
+            />
             <ReportLink
               target={{
                 to: automationsReportRoute.to,

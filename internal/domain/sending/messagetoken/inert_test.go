@@ -60,7 +60,9 @@ func TestLiveTokensAreReadAsLive(t *testing.T) {
 	require.NoError(t, err)
 	unsub, err := tr.ReadUnsub(tokenOf(t, u, "/e/u/"))
 	require.NoError(t, err)
-	assert.Equal(t, messagetoken.UnsubLink{Target: target, WorkspaceID: fixtures.AcmeID}, unsub)
+	assert.False(t, unsub.Inert)
+	assert.Equal(t, int64(fixtures.AcmeID), unsub.WorkspaceID)
+	assert.Equal(t, target, unsub.Target())
 }
 
 // An inert token of one kind is refused where another kind is read, and where a live token is

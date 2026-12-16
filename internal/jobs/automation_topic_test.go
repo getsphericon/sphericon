@@ -67,7 +67,7 @@ func TestAnAutomationEmailUnderATopicIsSentUnderItAndStillNamesTheAutomation(t *
 	require.True(t, ok)
 	link, err := messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now).ReadUnsub(token)
 	require.NoError(t, err)
-	assert.Equal(t, sendingsource.Topic(fixtures.TopicPromotionsID), link.Target.Source, "List-Unsubscribe leaves the Topic")
+	assert.Equal(t, sendingsource.Topic(fixtures.TopicPromotionsID), link.Target().Source, "List-Unsubscribe leaves the Topic")
 }
 
 func TestAnOptOutOfTheTopicOrOfTheAutomationSkipsTheEmailOfAnAutomationUnderTheTopic(t *testing.T) {
