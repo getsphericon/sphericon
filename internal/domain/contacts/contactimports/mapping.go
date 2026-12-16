@@ -85,7 +85,7 @@ func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in Ma
 	if err := mayCreateFields(in.Role, in.Mapping); err != nil {
 		return View{}, err
 	}
-	mapping, err := checkedMapping(ctx, s, imp, in.Mapping)
+	mapping, err := m.checkedMapping(ctx, s, imp, in.Mapping)
 	if err != nil {
 		return View{}, err
 	}
@@ -108,7 +108,7 @@ func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in Ma
 }
 
 // checkedMapping is mapping as SaveMapping keeps it, or its refusal.
-func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, mapping csvimport.Mapping) (csvimport.Mapping, error) {
+func (m *Module) checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, mapping csvimport.Mapping) (csvimport.Mapping, error) {
 	if err := validation.Items(fieldname.Columns, len(mapping.Columns), 0, contactimportbounds.ColumnsMaxItems); err != nil {
 		return csvimport.Mapping{}, err
 	}
@@ -156,7 +156,7 @@ func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, 
 	if err := pairs(out.Columns); err != nil {
 		return csvimport.Mapping{}, err
 	}
-	if err := checkedTopics(ctx, s, out.Columns); err != nil {
+	if err := m.checkedTopics(ctx, s, out.Columns); err != nil {
 		return csvimport.Mapping{}, err
 	}
 	return out, nil

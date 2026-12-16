@@ -154,11 +154,6 @@ func (m *Module) Page(ctx context.Context, ws *ent.Scoped, p pagination.NewestPa
 // ByIDs returns the Workspace's Topics of the ids, archived or not, keyed by id. An id with no Topic
 // is left out.
 func (m *Module) ByIDs(ctx context.Context, ws *ent.Scoped, ids []int64) (map[int64]*ent.Topic, error) {
-	return ByIDs(ctx, ws, ids)
-}
-
-// ByIDs is the read of the Module's ByIDs for a caller that holds no Module: it needs no clock.
-func ByIDs(ctx context.Context, ws *ent.Scoped, ids []int64) (map[int64]*ent.Topic, error) {
 	if len(ids) == 0 {
 		return map[int64]*ent.Topic{}, nil
 	}

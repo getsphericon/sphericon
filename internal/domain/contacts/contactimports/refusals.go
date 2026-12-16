@@ -447,7 +447,7 @@ func (rd reading) timeOf(r *rowState, at int, cells []string) time.Time {
 
 // checkedTopics refuses a refusal column that names a Topic the Workspace has not or has archived:
 // a mapping offers no archived Topic (ADR 0276), looked up once for every column.
-func checkedTopics(ctx context.Context, s *ent.Scoped, columns []csvimport.Column) error {
+func (m *Module) checkedTopics(ctx context.Context, s *ent.Scoped, columns []csvimport.Column) error {
 	var ids []int64
 	for _, col := range columns {
 		for _, v := range lo.FromPtr(col.Fact).Refusals {
@@ -459,7 +459,7 @@ func checkedTopics(ctx context.Context, s *ent.Scoped, columns []csvimport.Colum
 	if len(ids) == 0 {
 		return nil
 	}
-	offered, err := topics.ByIDs(ctx, s, lo.Uniq(ids))
+	offered, err := m.topics.ByIDs(ctx, s, lo.Uniq(ids))
 	if err != nil {
 		return err
 	}

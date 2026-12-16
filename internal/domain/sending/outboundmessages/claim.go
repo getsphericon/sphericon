@@ -7,11 +7,9 @@ import (
 	"log/slog"
 	"time"
 
-	entsql "entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -38,7 +36,7 @@ var _ = db.Declare(
 		"a short token is drawn at random and written with ON CONFLICT DO NOTHING: a draw that meets one draws again"),
 )
 
-// ErrSourceMoved: the Automation's Topic is not the one the send was checked under, a change of it
+// ErrSourceMoved is the refusal of a claim whose Automation's Topic is not the one the send was checked under, a change of it
 // having committed since the send read the Automation (ADR 0276). Nothing was claimed or written; the
 // caller reads the Automation again and sends under what it has now.
 var ErrSourceMoved = errors.New("outbound: the sender's topic changed since the send read it")
@@ -163,7 +161,7 @@ func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest 
 	}
 	var n newRow
 	err := m.caps.Within(ctx, s, in, func(l *ent.DestinationLocked, sts frequencycap.Standings) error {
-		if err := holdSender(ctx, l.Scope(), req); err != nil {
+		if err := m.holdSender(ctx, l.Scope(), req); err != nil {
 			return err
 		}
 		room := lo.Filter(targets, func(t target, _ int) bool { return !sts.Over(t.dest) })
@@ -201,18 +199,16 @@ func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest 
 // conflicted with would wait for them while they wait for the send. Held to the claim's commit, it
 // makes the change either wait for this claim, and then see the message it counts as sent, or
 // commit first, and then be seen here. A message of any other kind has nothing to hold.
-func holdSender(ctx context.Context, s *ent.Scoped, req Request) error {
+func (m *Module) holdSender(ctx context.Context, s *ent.Scoped, req Request) error {
 	ref, ok := req.Ref.(AutomationRef)
-	if !ok {
+	if !ok || m.topicHold == nil {
 		return nil
 	}
-	a, err := s.Automation().QueryWithArchived().Where(automation.ID(ref.AutomationID)).
-		ForShare(func(o *entsql.LockOptions) { o.Strength = entsql.LockKeyShare }).
-		Select(automation.FieldTopicID).Only(ctx)
+	topicID, err := m.topicHold.Hold(ctx, s, ref.AutomationID)
 	if err != nil {
-		return fmt.Errorf("outbound: read the topic of automation %d: %w", ref.AutomationID, err)
+		return err
 	}
-	if eligibility.AutomationTopic(req.Channel(), lo.FromPtr(a.TopicID)) != ref.TopicID {
+	if eligibility.AutomationTopic(req.Channel(), topicID) != ref.TopicID {
 		return ErrSourceMoved
 	}
 	return nil

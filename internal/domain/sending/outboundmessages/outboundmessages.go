@@ -301,6 +301,8 @@ type Module struct {
 	// chat Telegram no longer reaches. Both publish or write in the send's transaction.
 	standing *integrations.Standing
 	chats    *bindings.Chats
+	// topicHold is the owner's read of an Automation's Topic that the claim of its message holds.
+	topicHold TopicHold
 	// system is the Instance's System sender; nil on an Instance with no outbound mail.
 	system messaging.EmailSender
 	// testBudget caps Test sends from the System sender; nil means uncapped.
@@ -353,9 +355,20 @@ type Modules struct {
 	SendingDomains  *sendingdomains.Module
 }
 
+// TopicHold is the read of an Automation's Topic, 0 for none, that holds the Automation's row
+// against a change of it in the transaction of s until it commits (automations.TopicHold): the
+// Automation is the Orchestration context's, so the claim reaches it through this port.
+type TopicHold interface {
+	Hold(ctx context.Context, s *ent.Scoped, automationID int64) (int64, error)
+}
+
 // Deps are the collaborators of the module's optional parts, each passed by the wiring; a nil one
 // turns its part off, and a test leaves nil what it does not reach.
 type Deps struct {
+	// TopicHold reads an Automation's Topic under a lock its change conflicts with, for the claim of
+	// an Automation's message (ErrSourceMoved). Nil, no Automation's Topic is held: a test that
+	// changes none leaves it.
+	TopicHold TopicHold
 	// Bots builds the bots Telegram messages are sent through. Nil, the Telegram Channel has no
 	// Integration that can send.
 	Bots TelegramBots
@@ -393,7 +406,7 @@ type Config struct {
 func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoken.Tracker, mods Modules, deps Deps, cfg Config, now func() time.Time) *Module {
 	m := &Module{
 		bus: bus, holds: hs, senders: senders, tracker: tracker, workspaces: mods.Workspaces,
-		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget,
+		topicHold: deps.TopicHold, bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget,
 		users: mods.Users, integrations: mods.Integrations, trackingDomains: mods.TrackingDomains, sendingDomains: mods.SendingDomains,
 		sendCaps: cfg.SendCaps, consentAsked: cfg.ConsentAsked, lockTwoFactorOnMarketingArming: cfg.LockTwoFactorOnMarketingArming, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
 		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,

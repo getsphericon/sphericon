@@ -25,12 +25,12 @@ import (
 // or the claim commits first and the change must see it (the second).
 
 // changeTopicOfLeosAutomation is the Update under test, in a transaction of its own.
-func changeTopicOfLeosAutomation(t *testing.T, env *testhelper.TestEnv, topic patch.Field[int64]) error {
+func changeTopicOfLeosAutomation(ctx context.Context, t *testing.T, env *testhelper.TestEnv, topic patch.Field[int64]) error {
 	t.Helper()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	// test writes: the Update under test: it is the change that races the send
-	_, err := testhelper.Module[*automations.Module](env).Update(context.WithoutCancel(t.Context()), s, fixtures.AutomationJobsWelcomeLeoID, automations.UpdateInput{
-		Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationJobsWelcomeLeoID)), Topic: topic,
+	_, err := testhelper.Module[*automations.Module](env).Update(ctx, s, fixtures.AutomationJobsWelcomeLeoID, automations.UpdateInput{
+		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationJobsWelcomeLeoID)), Topic: topic,
 	})
 	return err
 }
@@ -38,8 +38,9 @@ func changeTopicOfLeosAutomation(t *testing.T, env *testhelper.TestEnv, topic pa
 func TestATopicChangeThatLandsBeforeTheClaimIsCheckedAgainstTheNewTopic(t *testing.T) {
 	e := newRealEnv(t)
 	ctx := t.Context()
-	// test writes: Leo's fixture opt-out of the Automation is cleared, and he has left the Topic the change gives it
+	// test writes: Leo's fixture opt-out of the Automation is cleared
 	e.env.Unscoped.Unsubscribe.Delete().Where(unsubscribe.ID(fixtures.UnsubscribeAutomationJobsWelcomeLeoID)).ExecX(ctx)
+	// test writes: Leo has left the Topic the change gives the Automation
 	e.env.Unscoped.Unsubscribe.Create().SetWorkspaceID(fixtures.AcmeID).SetDestination(fixtures.ContactOptedOutOfWelcomeEmail).
 		SetContactID(fixtures.ContactOptedOutOfWelcomeID).SetSendingSource(sendingsource.KindTopic).SetTopicID(fixtures.TopicPromotionsID).
 		SetChannel("email").ExecX(ctx)
@@ -48,7 +49,7 @@ func TestATopicChangeThatLandsBeforeTheClaimIsCheckedAgainstTheNewTopic(t *testi
 	e.fence = func(ctx context.Context, s *ent.Scoped, runID int64, effect func(context.Context) error) error {
 		// The send has read the Automation, with no Topic; the change commits before it claims.
 		once.Do(func() {
-			changed := changeTopicOfLeosAutomation(t, e.env, patch.Set[int64](fixtures.TopicPromotionsID))
+			changed := changeTopicOfLeosAutomation(ctx, t, e.env, patch.Set[int64](fixtures.TopicPromotionsID))
 			require.NoError(t, changed)
 		})
 		return fence(ctx, s, runID, effect)
@@ -76,7 +77,8 @@ func TestATopicChangeThatMeetsAClaimInFlightWaitsForItAndIsRefused(t *testing.T)
 	ctx := t.Context()
 	// test writes: Leo's fixture opt-out of the Automation is cleared so the email goes out
 	e.env.Unscoped.Unsubscribe.Delete().Where(unsubscribe.ID(fixtures.UnsubscribeAutomationJobsWelcomeLeoID)).ExecX(ctx)
-	given := changeTopicOfLeosAutomation(t, e.env, patch.Set[int64](fixtures.TopicPromotionsID))
+	// test writes: the Topic is given to the Automation before the send
+	given := changeTopicOfLeosAutomation(ctx, t, e.env, patch.Set[int64](fixtures.TopicPromotionsID))
 	require.NoError(t, given)
 	reached, gate := make(chan struct{}), make(chan struct{})
 	let := sync.OnceFunc(func() { close(gate) })
@@ -98,14 +100,15 @@ func TestATopicChangeThatMeetsAClaimInFlightWaitsForItAndIsRefused(t *testing.T)
 	stepper := e.stepper(t, sender)
 	runID := int64(fixtures.AutomationRunJobsWelcomeLeoID)
 	stepDone := make(chan error, 1)
+	stepID := e.env.CurrentStepID(t, runID)
 	go func() {
 		// test writes: the step execution is the send under test: its claim is held in flight while the change arrives
-		stepDone <- stepper.Step(context.WithoutCancel(ctx), e.scoped, runID, e.env.CurrentStepID(t, runID))
+		stepDone <- stepper.Step(context.WithoutCancel(ctx), e.scoped, runID, stepID)
 	}()
 	testhelper.Receive(t, reached, "the claim is in flight")
 
 	errs := e.env.QueueBehind(t, let, testhelper.Writer{Name: "change", Run: func() error {
-		return changeTopicOfLeosAutomation(t, e.env, patch.Set[int64](fixtures.TopicProductUpdatesID))
+		return changeTopicOfLeosAutomation(ctx, t, e.env, patch.Set[int64](fixtures.TopicProductUpdatesID))
 	}})
 
 	stepped := testhelper.Receive(t, stepDone, "the step finishes")
