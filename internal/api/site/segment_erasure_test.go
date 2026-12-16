@@ -316,7 +316,7 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	assert.False(t, view.Active)
 	assert.Equal(t, siteapi.SiteSegmentErasureStateStopped, stopped.ProgressState)
 	assert.EqualValues(t, 25, stopped.Erased)
-	assert.Equal(t, 19, stopped.Kept)
+	assert.Equal(t, int32(19), stopped.Kept)
 	audit := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	entries := lo.Filter(audit, func(entry *events.AuditEntry, _ int) bool { return entry.Action == events.ActionSegmentErasure })
 	actors := lo.Map(entries, func(entry *events.AuditEntry, _ int) string { return entry.Actor.ID })
