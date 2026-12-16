@@ -8,7 +8,11 @@ import {
   handleSiteSegmentsUnarchive,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type { SiteContactResource, SiteSegmentResource } from '../../generated/site/types.gen.ts'
+import type {
+  ElementFilterNode,
+  SiteContactResource,
+  SiteSegmentResource,
+} from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -260,7 +264,7 @@ test('shows which tests share a list element in the Segment Condition', async ()
         key: 'products',
         test: {
           kind: 'list',
-          filter: and(propertyIs('sku', 'Y'), {
+          filter: and<ElementFilterNode>(propertyIs('sku', 'Y'), {
             kind: 'group',
             combinator: 'or',
             not: true,
