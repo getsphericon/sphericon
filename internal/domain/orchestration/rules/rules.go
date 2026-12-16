@@ -609,7 +609,7 @@ func checkOptOut(i int, a ruleaction.OptOutMember) error {
 }
 
 // requireOptOutSources refuses a Record opt-out whose Sending source is an Automation or a Topic the
-// Workspace does not have, naming it (UnknownOptOutAutomation).
+// Workspace does not have, naming it (UnknownOptOutSource).
 func (m *Module) requireOptOutSources(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
 	sources := lo.Map(actions, func(a ruleaction.Action, _ int) sendingsource.Source {
 		if a.Type != ruleaction.RecordOptOut {
@@ -617,7 +617,7 @@ func (m *Module) requireOptOutSources(ctx context.Context, s *ent.Scoped, action
 		}
 		return a.SendingSource
 	})
-	unknown, err := m.UnknownOptOutAutomation(ctx, s, sources)
+	unknown, err := m.UnknownOptOutSource(ctx, s, sources)
 	if err != nil || unknown == nil {
 		return err
 	}
@@ -640,17 +640,17 @@ func (u UnknownSource) Reason() string {
 	return fmt.Sprintf("automation %d not found", u.AutomationID)
 }
 
-// UnknownOptOutAutomation finds the first of the Sending sources that is an Automation or a Topic the
+// UnknownOptOutSource finds the first of the Sending sources that is an Automation or a Topic the
 // Workspace does not have, nil when there is none. One archived is still a source to leave, as the
 // API's create of an Unsubscribe has it. It is the one check of a Record opt-out's source against
 // the Workspace, a Rule's Action and an Automation's Step alike.
-func (m *Module) UnknownOptOutAutomation(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (*UnknownSource, error) {
+func (m *Module) UnknownOptOutSource(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (*UnknownSource, error) {
 	automationIDs := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) { return src.AutomationID() })
 	topicIDs := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) { return src.TopicID() })
 	var foundAutomations, foundTopics []int64
 	var err error
 	if len(automationIDs) > 0 {
-		if foundAutomations, err = s.Automation().Query().Where(automation.IDIn(lo.Uniq(automationIDs)...)).IDs(ctx); err != nil {
+		if foundAutomations, err = s.Automation().QueryWithArchived().Where(automation.IDIn(lo.Uniq(automationIDs)...)).IDs(ctx); err != nil {
 			return nil, err
 		}
 	}

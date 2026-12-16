@@ -109,22 +109,15 @@ func (w Waited) restamp(u *ent.OutboundMessageScopedUpdate) {
 // on: its content, on the content's Channel, through the Integration the step names (nil: that
 // Channel's default, ADR 0081). The Destination is the Contact's on that Channel; a Contact with
 // none is Skipped with skipreason.NoDestination, recorded for the step like any other skip. Each
-// Automation is its own unsubscribe Sending source. Email uses the Automation's Topic as its
-// Sending source when one is assigned (ADR 0276). The message binds the Event the run began on as `event` (#752), and what the run kept by
+// Automation is its own unsubscribe Sending source. Email and Telegram use the Automation's Topic as
+// their Sending source when one is assigned (ADR 0276). The message binds the Event the run began on as `event` (#752), and what the run kept by
 // the names of its Steps: the Events its Wait for event Steps arrived on as `awaited` (ADR 0136) and
 // the responses of its HTTP steps as `http` (ADR 0161). Its key names the run
 // and the Step id, which every version keeps, so a Step inserted above it never changes the key
 // (ADR 0122). waited is how the send has waited at the Step so far (the zero Waited: not at all),
 // which its message keeps.
 func AutomationStep(a *ent.Automation, run *ent.AutomationRun, version int, kept Kept, stepID automationstep.ID, integrationID *int64, c *ent.Contact, content Content, waited Waited) Request {
-	// Only an email is sent under a Topic: an SMS stays Channel-wide (ADR 0179) and a Telegram opt-out
-	// takes no Topic (ADR 0276).
-	var topicID int64
-	switch content.Channel() {
-	case channels.Email:
-		topicID = lo.FromPtr(a.TopicID)
-	case channels.SMS, channels.Telegram:
-	}
+	topicID := eligibility.AutomationTopic(content.Channel(), lo.FromPtr(a.TopicID))
 	return Request{
 		Key:         fmt.Sprintf("automation:%d:%s", run.ID, stepID),
 		Destination: contactDestination(content.Channel(), c),

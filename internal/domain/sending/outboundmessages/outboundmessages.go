@@ -469,6 +469,12 @@ type Request struct {
 	// goes on.
 	Stopped SourceStop
 
+	// HoldSource holds, in the claim's transaction and to its commit, the sender the message is sent
+	// under, and refuses the claim with an error (ErrSourceMoved) when the sender no longer is what the
+	// send was checked under: the Automation's Topic (ADR 0276). It is the sender's own module's, as
+	// the sender's row is not the Outbound send's to read. Nil holds nothing.
+	HoldSource func(context.Context, *ent.Scoped) error
+
 	// BeforePendingOutcome fences hand-over and decisions on pending claims against a source Hold.
 	BeforePendingOutcome func(context.Context, *ent.Scoped) (*Result, error)
 

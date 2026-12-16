@@ -171,5 +171,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Topic_fixed,
         #pragma warning restore CS1591
+        [EnumMember(Value = "topic_archived")]
+        #pragma warning disable CS1591
+        Topic_archived,
+        #pragma warning restore CS1591
     }
 }

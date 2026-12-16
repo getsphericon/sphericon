@@ -35,6 +35,11 @@ var _ = db.Declare(
 		"a short token is drawn at random and written with ON CONFLICT DO NOTHING: a draw that meets one draws again"),
 )
 
+// ErrSourceMoved is the refusal of a claim whose Automation's Topic is not the one the send was checked under, a change of it
+// having committed since the send read the Automation (ADR 0276). Nothing was claimed or written; the
+// caller reads the Automation again and sends under what it has now.
+var ErrSourceMoved = errors.New("outbound: the sender's topic changed since the send read it")
+
 // errKeyVanished: an insert under an idempotency key found the key taken, and then no row under it.
 var errKeyVanished = errors.New("outboundmessages: the idempotency key was taken, then held no row")
 
@@ -155,6 +160,11 @@ func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest 
 	}
 	var n newRow
 	err := m.caps.Within(ctx, s, in, func(l *ent.DestinationLocked, sts frequencycap.Standings) error {
+		if req.HoldSource != nil {
+			if err := req.HoldSource(ctx, l.Scope()); err != nil {
+				return err
+			}
+		}
 		room := lo.Filter(targets, func(t target, _ int) bool { return !sts.Over(t.dest) })
 		if len(room) == 0 {
 			if req.BeforePendingOutcome != nil {
@@ -612,11 +622,28 @@ func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, exist
 		outboundmessage.HandedOverAtIsNil(),
 		outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
 	)
-	err := move(ctx, s, existing, fence, triggerTakeOver, func(u *ent.OutboundMessageScopedUpdate) {
-		u.AddAttempt(1).SetLeaseEndsAt(m.leaseEnd())
-		req.Waited.restamp(u)
-		u.SetWindowZones(windowZones(req.window))
-	})
+	take := func(ts *ent.Scoped) error {
+		return move(ctx, ts, existing, fence, triggerTakeOver, func(u *ent.OutboundMessageScopedUpdate) {
+			u.AddAttempt(1).SetLeaseEndsAt(m.leaseEnd())
+			req.Waited.restamp(u)
+			u.SetWindowZones(windowZones(req.window))
+			restampSource(u, req.Ref)
+		})
+	}
+	var err error
+	if req.HoldSource == nil {
+		err = take(s)
+	} else {
+		// The sender is held, and compared with the Topic the attempt was checked under, in the
+		// transaction of the takeover as in a new claim's (ErrSourceMoved): a Topic given to the
+		// Automation since the attempt read it must not be sent under the source it read.
+		err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+			if err := req.HoldSource(ctx, ts); err != nil {
+				return err
+			}
+			return take(ts)
+		})
+	}
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil, ErrInProgress
 	}
@@ -624,6 +651,23 @@ func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, exist
 		return nil, err
 	}
 	return s.OutboundMessage().Get(ctx, existing.ID)
+}
+
+// restampSource writes the Sending source of ref on a claim an attempt takes over, as stampRef does
+// on a new one: the attempt that holds it now checks the message's eligibility under ref's source and
+// signs its link with it, so the row says the same (ADR 0276: a Topic added to the Automation since
+// the claim was written). A message of a mode with no source keeps what it has.
+func restampSource(u *ent.OutboundMessageScopedUpdate, ref Ref) {
+	src := ref.mode().Source()
+	if src.IsZero() {
+		return
+	}
+	u.SetSendingSource(src.Kind())
+	if id := src.TopicRef(); id != nil {
+		u.SetTopicID(*id)
+	} else {
+		u.ClearTopicID()
+	}
 }
 
 // claimTime is the module's "now" at the precision the database stores (microseconds).

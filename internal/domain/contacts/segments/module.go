@@ -123,11 +123,13 @@ func RefuseArchived(s *ent.Segment) error {
 }
 
 // PreviewInput is an unsaved Condition to preview, nil for every Contact, and the Channel of a
-// Broadcast with its already resolved Integration id (0 for none). Without a Channel only the match is counted.
+// Broadcast with its already resolved Integration id (0 for none) and its Topic (0 for none). Without
+// a Channel only the match is counted.
 type PreviewInput struct {
 	Condition     *conditiontree.Segment
 	Channel       *channels.Channel
 	IntegrationID int64
+	TopicID       int64
 }
 
 // Counts is what a Segment's Condition counts, previewed or stored: the Contacts it matches, the
@@ -172,7 +174,7 @@ func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	if in.Channel == nil {
 		return res, nil
 	}
-	reached, err := eligibility.BroadcastAudience(*in.Channel, in.IntegrationID, 0)
+	reached, err := eligibility.BroadcastAudience(*in.Channel, in.IntegrationID, in.TopicID)
 	if err != nil {
 		return Counts{}, err
 	}

@@ -138,7 +138,8 @@ type HandStop struct {
 // AcceptsHand reports whether an opt-out of source on channel may reach the Workspace by another
 // route, made the way via names (HandStop): of `everything` on every Channel; of `broadcasts` on email, and
 // on Telegram from an import, which keeps the scope a link recorded in the Workspace it came from
-// (ADR 0138); of a Topic on email only (ADR 0276); never narrower on sms, where a person stops
+// (ADR 0138); of a Topic on email only (ADR 0276; on Telegram a Topic is left by the link or the
+// button of a message sent under it, never by hand); never narrower on sms, where a person stops
 // every text.
 func AcceptsHand(channel channels.Channel, source sendingsource.Source, via string) bool {
 	if _, isTopic := source.TopicID(); isTopic {

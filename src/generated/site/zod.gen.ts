@@ -2726,7 +2726,8 @@ export const zProblemCode = z.enum([
   'confirmation_email_required',
   'unsubscribe_not_liftable',
   'image_storage_not_configured',
-  'topic_fixed'
+  'topic_fixed',
+  'topic_archived'
 ]);
 
 /**
@@ -11674,7 +11675,8 @@ export const zSiteCreateRuleInput = z.strictObject({
 export const zSitePreviewSegmentInput = z.strictObject({
   condition: zSegmentConditionInput.exactOptional(),
   channel: zBroadcastChannel.exactOptional(),
-  integrationId: zEntityId.nullable().exactOptional()
+  integrationId: zEntityId.nullable().exactOptional(),
+  topicId: zEntityId.nullable().exactOptional()
 });
 
 /**

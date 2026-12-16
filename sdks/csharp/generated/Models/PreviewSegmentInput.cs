@@ -54,6 +54,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("integrationId", value); }
         }
 #endif
+        /// <summary>The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on emailand Telegram the recipients leave out the contacts who left the Topic, as the Broadcast&apos;s ownaudience does, and SMS is Channel-wide, so the Topic changes nothing there.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EntityId? TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EntityId TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.PreviewSegmentInput"/> and sets the default values.
         /// </summary>
@@ -82,6 +98,7 @@ namespace Sphericon.Generated.Models
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>(); } },
                 { "condition", n => { Condition = n.GetObjectValue<global::Sphericon.Generated.Models.SegmentConditionInput>(global::Sphericon.Generated.Models.SegmentConditionInput.CreateFromDiscriminatorValue); } },
                 { "integrationId", n => { IntegrationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
+                { "topicId", n => { TopicId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -94,6 +111,7 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>("channel", Channel);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentConditionInput>("condition", Condition);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("integrationId", IntegrationId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("topicId", TopicId);
         }
     }
 }

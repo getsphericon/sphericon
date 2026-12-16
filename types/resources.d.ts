@@ -716,7 +716,8 @@ export default interface Resources {
         "checksError": "Could not read its content checks",
         "consequence": "It goes live as soon as you confirm: new enrollments start on this version",
         "description": "Some of its email steps have content warnings. They do not stop it from being published.",
-        "title": "Publish this automation?"
+        "title": "Publish this automation?",
+        "topicFixed": "Topic: {{name}}. It cannot be changed or removed once this automation has sent a marketing message, so check it before you publish."
       },
       "purchaseEndingWarning": {
         "message": "This automation can continue after a purchase. Review the Exit events or Goal event so that Order Completed can end the enrollment.",
@@ -912,7 +913,7 @@ export default interface Resources {
       "timelineLeft": "Left at {{at}}",
       "timelinePath": "Path taken {{path}}",
       "timelineWentOn": "Advanced immediately ({{reason}})",
-      "topicDescription": "The topic this automation belongs to. A person who leaves the topic stops it, and it is fixed once the automation has sent: after that, create a new automation to move it.",
+      "topicDescription": "The topic this automation belongs to. A person who leaves the topic stops its email and Telegram messages; SMS is not stopped by a topic. It is fixed once the automation has sent: after that, create a new automation to move it.",
       "topicLabel": "Topic",
       "topicPlaceholder": "No topic",
       "triggerColumn": "Trigger",
@@ -1067,7 +1068,7 @@ export default interface Resources {
         "label": "Audience",
         "placeholder": "Choose a segment",
         "segment": "Audience: segment {{name}}",
-        "topicDescription": "A person who leaves the topic, or all broadcasts, is not sent this broadcast, and its unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and applies to email only.",
+        "topicDescription": "A person who leaves the topic, or all broadcasts, is not sent this broadcast, and its unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and applies to email and Telegram: an SMS broadcast is stopped by leaving SMS, not by a topic.",
         "topicLabel": "Topic",
         "topicPlaceholder": "No topic"
       },

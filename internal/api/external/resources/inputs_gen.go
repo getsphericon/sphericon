@@ -914,6 +914,7 @@ func (c *InputsImpl) SegmentPreview(source *external.PreviewSegmentInput) (segme
 		segmentpreviewInput.Condition = pConditiontreeSegment
 		segmentpreviewInput.Channel = broadcastChannelPtrIn(c, (*source).Channel)
 		segmentpreviewInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
+		segmentpreviewInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
 	}
 	return segmentpreviewInput, nil
 }

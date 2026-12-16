@@ -251,6 +251,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "topic_fixed":
 		return nil
+	case "topic_archived":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

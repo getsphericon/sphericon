@@ -4346,7 +4346,7 @@ export type CountryCode = string;
 export type CreateAutomationInput = {
   name: Name;
   /**
-   * The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+   * The topic the automation belongs to (ADR 0276): leaving the topic skips the covered email and Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
    */
   topicId?: EntityId | null;
   /**
@@ -8633,7 +8633,8 @@ export const ProblemCode = {
   CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
   UNSUBSCRIBE_NOT_LIFTABLE: 'unsubscribe_not_liftable',
   IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured',
-  TOPIC_FIXED: 'topic_fixed'
+  TOPIC_FIXED: 'topic_fixed',
+  TOPIC_ARCHIVED: 'topic_archived'
 } as const;
 
 /**
@@ -15777,6 +15778,12 @@ export type SitePreviewSegmentInput = {
    * The Integration the Broadcast routes through; null or absent is the Channel's default. Only read with a channel
    */
   integrationId?: EntityId | null;
+  /**
+   * The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on email
+   * and Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's own
+   * audience does, and SMS is Channel-wide, so the Topic changes nothing there.
+   */
+  topicId?: EntityId | null;
 };
 
 /**

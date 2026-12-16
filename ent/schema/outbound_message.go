@@ -229,8 +229,9 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.Int64("automation_id").Optional().Nillable().Immutable(),
 		field.Int64("automation_run_id").Optional().Nillable(),
 		// The Topic of a message whose Sending source is `topic` (ADR 0276), stamped at the send; nil
-		// on every other.
-		field.Int64("topic_id").Optional().Nillable().Immutable(),
+		// on every other. Not immutable: an attempt that takes over a pending claim restamps the
+		// source it sends under (outboundmessages' restampSource).
+		field.Int64("topic_id").Optional().Nillable(),
 		// The Automation version and the Step of it that sent the message (ADR 0122): a Step keeps
 		// its id in every version, so a Step inserted above it in a later version moves neither its
 		// report nor its key. A copy of the Enrollment's version, written once at the send: an
@@ -276,7 +277,7 @@ func (OutboundMessage) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("automation_version", AutomationVersion.Type).Field("automation_version_id").Unique().Immutable().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
-		edge.To("topic", Topic.Type).Field("topic_id").Unique().Immutable().
+		edge.To("topic", Topic.Type).Field("topic_id").Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("integration", Integration.Type).Field("integration_id").Unique().
 			Annotations(entsql.OnDelete(entsql.Restrict)),

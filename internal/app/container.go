@@ -891,7 +891,7 @@ var contactsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*contactimports.Module, error) {
 		return contactimports.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
 			do.MustInvoke[*memberships.Module](i), do.MustInvoke[*downloadlinks.Module](i),
-			do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The storage of the image library (SPHERICON_BLOB_URL), a seam of the tests.
 	do.Lazy(func(i do.Injector) (Storage, error) {

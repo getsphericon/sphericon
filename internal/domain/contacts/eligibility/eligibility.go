@@ -260,7 +260,7 @@ func audience(dest Destination, mode Mode, byContact bool) predicate.Contact {
 
 // BroadcastAudience narrows a Contact query to the Contacts a Broadcast on the channel reaches (ADR
 // 0080): those reachable at the Channel's Destination from the "broadcasts" source, and from the
-// Broadcast's Topic when it has one on email (ADR 0276, BroadcastTopic). On email the
+// Broadcast's Topic when it has one on email or Telegram (ADR 0276, BroadcastTopic). On email the
 // Contact's address, on SMS its phone, on Telegram its Bindings on the Integration the Broadcast
 // routes through, named by the resolved integrationID; a route with none (0)
 // reaches nobody. topicID is the Broadcast's Topic, 0 for none. It is the audience a Broadcast's plan
@@ -281,17 +281,24 @@ func BroadcastAudience(channel channels.Channel, integrationID, topicID int64) (
 	return Audience(dest, BroadcastMode(BroadcastTopic(channel, topicID))), nil
 }
 
-// BroadcastTopic is the Topic a Broadcast on the channel is sent under (ADR 0276): its own on email, and
-// none on any other Channel, since SMS stays Channel-wide (ADR 0179) and a Telegram opt-out takes no
-// Topic. topicID is the Broadcast's, 0 for none.
+// BroadcastTopic is the Topic a Broadcast on the channel is sent under (ADR 0276): its own on email
+// and on Telegram, whose message then carries the Topic's unsubscribe link or button, and none on
+// SMS, which stays Channel-wide (ADR 0179). topicID is the Broadcast's, 0 for none.
 func BroadcastTopic(channel channels.Channel, topicID int64) int64 {
 	switch channel {
-	case channels.Email:
+	case channels.Email, channels.Telegram:
 		return topicID
-	case channels.SMS, channels.Telegram:
+	case channels.SMS:
 		return 0
 	}
 	return 0
+}
+
+// AutomationTopic is the Topic an Automation's message on the channel is sent under (ADR 0276): its
+// own on email and on Telegram, and none on SMS, as BroadcastTopic. topicID is the Automation's, 0
+// for none.
+func AutomationTopic(channel channels.Channel, topicID int64) int64 {
+	return BroadcastTopic(channel, topicID)
 }
 
 // BroadcastMode is the mode of a Broadcast's message sent under the Topic topicID (0 for none, see

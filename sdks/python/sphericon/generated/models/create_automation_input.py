@@ -30,7 +30,7 @@ class CreateAutomationInput(BackedModel, Parsable):
     public_name: Optional[str] = None
     # The version's Steps: its root path
     steps: Optional[AutomationPathInput] = None
-    # The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
+    # The topic the automation belongs to (ADR 0276): leaving the topic skips the covered email and Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given.
     topic_id: Optional[EntityId] = None
     # What enrolls a contact
     trigger: Optional[AutomationTriggerInput] = None

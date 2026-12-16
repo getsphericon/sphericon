@@ -155,3 +155,23 @@ func TestALinkOfABroadcastUnderATopicLeavesTheTopicAndTheBroadcastReportCountsIt
 	r := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientErasableID)
 	assert.NotNil(t, r.UnsubscribedAt, "the Broadcast's report counts it")
 }
+
+// A one-click on an Automation's message under a Topic (ADR 0276) leaves the Topic, and
+// email.unsubscribed still names the Automation that sent the message, as it names a Broadcast's.
+func TestALinkOfAnAutomationMessageUnderATopicStillNamesTheAutomationOnTheEvent(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	target := linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Topic(fixtures.TopicPromotionsID),
+		Destination: "alice.automation@example.com", WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
+		OutboundMessageID: fixtures.OutboundMessageAutomationTrackedID,
+	}
+
+	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
+
+	env.QueuedOne(t, systemevent.EmailUnsubscribed, map[string]any{
+		"sendingSource": string(sendingsource.KindTopic), "topicId": fixtures.TopicPromotionsID,
+		"automationId": fixtures.AutomationWelcomeSeriesID,
+	})
+}

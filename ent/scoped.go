@@ -62535,6 +62535,22 @@ func (u *OutboundMessageScopedUpsert) ClearAutomationRunID() *OutboundMessageSco
 
 const RoleOf_OutboundMessageScopedUpsert_ClearAutomationRunID = RoleStep
 
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateTopicID() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldTopicID)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *OutboundMessageScopedUpsert) ClearTopicID() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldTopicID)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearTopicID = RoleStep
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (u *OutboundMessageScopedUpsert) SetAutomationStepID(v automationstep.ID) *OutboundMessageScopedUpsert {
 	u.u.Set(outboundmessage.FieldAutomationStepID, v)
@@ -63642,6 +63658,32 @@ func (x *OutboundMessageScopedUpdateOne) ClearAutomationRunID() *OutboundMessage
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearAutomationRunID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *OutboundMessageScopedUpdateOne) SetTopicID(v int64) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableTopicID(v *int64) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *OutboundMessageScopedUpdateOne) ClearTopicID() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearTopicID = RoleStep
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (x *OutboundMessageScopedUpdateOne) SetAutomationStepID(v automationstep.ID) *OutboundMessageScopedUpdateOne {
 	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetAutomationStepID(v) })
@@ -63825,6 +63867,22 @@ func (x *OutboundMessageScopedUpdateOne) RemoveFrequencyCounts(v ...*FrequencyCo
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_RemoveFrequencyCounts = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *OutboundMessageScopedUpdateOne) SetTopic(v *Topic) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *OutboundMessageScopedUpdateOne) ClearTopic() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearTopic = RoleStep
 
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (x *OutboundMessageScopedUpdateOne) SetIntegration(v *Integration) *OutboundMessageScopedUpdateOne {
@@ -64840,6 +64898,32 @@ func (x *OutboundMessageScopedUpdate) ClearAutomationRunID() *OutboundMessageSco
 
 const RoleOf_OutboundMessageScopedUpdate_ClearAutomationRunID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *OutboundMessageScopedUpdate) SetTopicID(v int64) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableTopicID(v *int64) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *OutboundMessageScopedUpdate) ClearTopicID() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearTopicID = RoleStep
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (x *OutboundMessageScopedUpdate) SetAutomationStepID(v automationstep.ID) *OutboundMessageScopedUpdate {
 	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetAutomationStepID(v) })
@@ -65023,6 +65107,22 @@ func (x *OutboundMessageScopedUpdate) RemoveFrequencyCounts(v ...*FrequencyCount
 }
 
 const RoleOf_OutboundMessageScopedUpdate_RemoveFrequencyCounts = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *OutboundMessageScopedUpdate) SetTopic(v *Topic) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *OutboundMessageScopedUpdate) ClearTopic() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearTopic = RoleStep
 
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (x *OutboundMessageScopedUpdate) SetIntegration(v *Integration) *OutboundMessageScopedUpdate {

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -676,11 +677,19 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.Automa
 	var res outboundmessages.Result
 	err = m.fence(ctx, s, run.ID, func(ctx context.Context) error {
 		var sendErr error
-		res, sendErr = m.out.Send(ctx, s, outboundmessages.AutomationStep(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run)))
+		req := outboundmessages.AutomationStep(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run))
+		// The claim holds the Automation's Topic as this send read it (ErrSourceMoved, ADR 0276).
+		req.HoldSource = holdsTopic(a.ID, eligibility.AutomationTopic(content.Channel(), lo.FromPtr(a.TopicID)), content.Channel())
+		res, sendErr = m.out.Send(ctx, s, req)
 		return sendErr
 	})
 	if stale(err) {
 		return nil
+	}
+	if errors.Is(err, outboundmessages.ErrSourceMoved) {
+		// The Automation's Topic changed after this send read the Automation: nothing was claimed, and
+		// the Step runs again at once, reading it as it is now (ADR 0276).
+		return m.requeue(ctx, s, run.ID, at.step, m.now())
 	}
 	if err != nil {
 		return err // retryable: the job's retry replays the same key

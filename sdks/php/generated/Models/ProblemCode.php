@@ -46,4 +46,5 @@ class ProblemCode extends Enum {
     public const UNSUBSCRIBE_NOT_LIFTABLE = "unsubscribe_not_liftable";
     public const IMAGE_STORAGE_NOT_CONFIGURED = "image_storage_not_configured";
     public const TOPIC_FIXED = "topic_fixed";
+    public const TOPIC_ARCHIVED = "topic_archived";
 }

@@ -1933,6 +1933,24 @@ func (u *OutboundMessageUpsert) ClearAutomationRunID() *OutboundMessageUpsert {
 	return u
 }
 
+// SetTopicID sets the "topic_id" field.
+func (u *OutboundMessageUpsert) SetTopicID(v int64) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldTopicID, v)
+	return u
+}
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateTopicID() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldTopicID)
+	return u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *OutboundMessageUpsert) ClearTopicID() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldTopicID)
+	return u
+}
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (u *OutboundMessageUpsert) SetAutomationStepID(v automationstep.ID) *OutboundMessageUpsert {
 	u.Set(outboundmessage.FieldAutomationStepID, v)
@@ -2042,9 +2060,6 @@ func (u *OutboundMessageUpsertOne) UpdateNewValues() *OutboundMessageUpsertOne {
 		}
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(outboundmessage.FieldAutomationID)
-		}
-		if _, exists := u.create.mutation.TopicID(); exists {
-			s.SetIgnore(outboundmessage.FieldTopicID)
 		}
 		if _, exists := u.create.mutation.AutomationVersionID(); exists {
 			s.SetIgnore(outboundmessage.FieldAutomationVersionID)
@@ -2758,6 +2773,27 @@ func (u *OutboundMessageUpsertOne) ClearAutomationRunID() *OutboundMessageUpsert
 	})
 }
 
+// SetTopicID sets the "topic_id" field.
+func (u *OutboundMessageUpsertOne) SetTopicID(v int64) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetTopicID(v)
+	})
+}
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateTopicID() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateTopicID()
+	})
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *OutboundMessageUpsertOne) ClearTopicID() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearTopicID()
+	})
+}
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (u *OutboundMessageUpsertOne) SetAutomationStepID(v automationstep.ID) *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
@@ -3044,9 +3080,6 @@ func (u *OutboundMessageUpsertBulk) UpdateNewValues() *OutboundMessageUpsertBulk
 			}
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(outboundmessage.FieldAutomationID)
-			}
-			if _, exists := b.mutation.TopicID(); exists {
-				s.SetIgnore(outboundmessage.FieldTopicID)
 			}
 			if _, exists := b.mutation.AutomationVersionID(); exists {
 				s.SetIgnore(outboundmessage.FieldAutomationVersionID)
@@ -3758,6 +3791,27 @@ func (u *OutboundMessageUpsertBulk) UpdateAutomationRunID() *OutboundMessageUpse
 func (u *OutboundMessageUpsertBulk) ClearAutomationRunID() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearAutomationRunID()
+	})
+}
+
+// SetTopicID sets the "topic_id" field.
+func (u *OutboundMessageUpsertBulk) SetTopicID(v int64) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetTopicID(v)
+	})
+}
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateTopicID() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateTopicID()
+	})
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *OutboundMessageUpsertBulk) ClearTopicID() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearTopicID()
 	})
 }
 

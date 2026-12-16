@@ -77,6 +77,7 @@ class PreviewSegmentInput implements BackedModel, Parsable
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(BroadcastChannel::class)),
             'condition' => fn(ParseNode $n) => $o->setCondition($n->getObjectValue([SegmentConditionInput::class, 'createFromDiscriminatorValue'])),
             'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
+            'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -93,6 +94,18 @@ class PreviewSegmentInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the topicId property value. The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on emailand Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's ownaudience does, and SMS is Channel-wide, so the Topic changes nothing there.
+     * @return EntityId|null
+    */
+    public function getTopicId(): ?EntityId {
+        $val = $this->getBackingStore()->get('topicId');
+        if (is_null($val) || $val instanceof EntityId) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'topicId'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -100,6 +113,7 @@ class PreviewSegmentInput implements BackedModel, Parsable
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeObjectValue('condition', $this->getCondition());
         $writer->writeObjectValue('integrationId', $this->getIntegrationId());
+        $writer->writeObjectValue('topicId', $this->getTopicId());
     }
 
     /**
@@ -132,6 +146,14 @@ class PreviewSegmentInput implements BackedModel, Parsable
     */
     public function setIntegrationId(?EntityId $value): void {
         $this->getBackingStore()->set('integrationId', $value);
+    }
+
+    /**
+     * Sets the topicId property value. The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on emailand Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's ownaudience does, and SMS is Channel-wide, so the Topic changes nothing there.
+     * @param EntityId|null $value Value to set for the topicId property.
+    */
+    public function setTopicId(?EntityId $value): void {
+        $this->getBackingStore()->set('topicId', $value);
     }
 
 }

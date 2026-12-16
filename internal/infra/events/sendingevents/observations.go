@@ -69,17 +69,20 @@ func (e *SmsDestinationUnreachable) ObservationTime() time.Time { return e.Obser
 // ObservedAt is when the stop occurred, and Sequence the bot's update_id of an update (0 for a
 // refused send or a stop recorded by hand), which orders two observations of one bot (ADR 0154).
 type TelegramStopObserved struct {
-	WorkspaceID       int64     `json:"workspaceId"`
-	Destination       string    `json:"destination"`
-	IntegrationID     int64     `json:"integrationId"`
-	Sequence          int64     `json:"sequence,omitempty"`
-	Via               string    `json:"via"`
-	OutboundMessageID int64     `json:"outboundMessageId,omitempty"`
-	ContactID         int64     `json:"contactId,omitempty"`
-	BroadcastID       int64     `json:"broadcastId,omitempty"`
-	AutomationID      int64     `json:"automationId,omitempty"`
-	DedupID           string    `json:"dedupId,omitempty"`
-	ObservedAt        time.Time `json:"observedAt,omitzero"`
+	WorkspaceID       int64  `json:"workspaceId"`
+	Destination       string `json:"destination"`
+	IntegrationID     int64  `json:"integrationId"`
+	Sequence          int64  `json:"sequence,omitempty"`
+	Via               string `json:"via"`
+	OutboundMessageID int64  `json:"outboundMessageId,omitempty"`
+	ContactID         int64  `json:"contactId,omitempty"`
+	BroadcastID       int64  `json:"broadcastId,omitempty"`
+	AutomationID      int64  `json:"automationId,omitempty"`
+	// TopicID is the Topic of the message a press of its unsubscribe button was made on, 0 when the
+	// message was not sent under one: the press then leaves the Topic, and not everything (ADR 0276).
+	TopicID    int64     `json:"topicId,omitempty"`
+	DedupID    string    `json:"dedupId,omitempty"`
+	ObservedAt time.Time `json:"observedAt,omitzero"`
 }
 
 func (*TelegramStopObserved) EventName() string            { return NameTelegramStopObserved }

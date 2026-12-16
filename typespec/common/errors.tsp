@@ -227,6 +227,12 @@ enum ProblemCode {
    * the mail another topic */
   @status(409)
   topicFixed: "topic_fixed",
+
+  /** The topic of an automation is archived (ADR 0276), so the automation can be neither published
+   * nor made active: an archived topic takes no new sender. Nothing was written; unarchive the topic
+   * or give the automation another one */
+  @status(409)
+  topicArchived: "topic_archived",
 }
 
 /** What a development server adds to a 500 so the page can show the fault; a production

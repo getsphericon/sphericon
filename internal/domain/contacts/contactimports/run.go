@@ -100,7 +100,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role membersh
 			return err
 		}
 		if imp.ProgressState == contactimport.ProgressStateReady {
-			if _, err := checkedMapping(ctx, ts, imp, imp.Mapping); err != nil {
+			if _, err := m.checkedMapping(ctx, ts, imp, imp.Mapping); err != nil {
 				return err
 			}
 		}

@@ -40,6 +40,15 @@ module Sphericon
           @backing_store.set("integrationId", value)
         end
 
+        # The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on emailand Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's ownaudience does, and SMS is Channel-wide, so the Topic changes nothing there.
+        def topic_id
+          @backing_store.get("topicId")
+        end
+
+        def topic_id=(value)
+          @backing_store.set("topicId", value)
+        end
+
         # Instantiates a new PreviewSegmentInput and sets the default values.
         # @return a void
         def initialize
@@ -61,7 +70,8 @@ module Sphericon
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::BroadcastChannel)) },
             "condition" => ->(n) { @backing_store.set("condition", n.get_object_value(->(pn) { Sphericon::Generated::Models::SegmentConditionInput.create_from_discriminator_value(pn) })) },
-            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) }
+            "integrationId" => ->(n) { @backing_store.set("integrationId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) },
+            "topicId" => ->(n) { @backing_store.set("topicId", n.get_object_value(->(pn) { Sphericon::Generated::Models::EntityId.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -74,6 +84,7 @@ module Sphericon
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_object_value("condition", @backing_store.get("condition"))
           writer.write_object_value("integrationId", @backing_store.get("integrationId"))
+          writer.write_object_value("topicId", @backing_store.get("topicId"))
         end
       end
     end

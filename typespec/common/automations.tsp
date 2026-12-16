@@ -1237,7 +1237,7 @@ model AutomationVersion {
 model CreateAutomationInput {
   name: Name;
 
-  /** The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given. */
+  /** The topic the automation belongs to (ADR 0276): leaving the topic skips the covered email and Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can be added later. An archived topic cannot be given. */
   topicId?: EntityId | null;
 
   /** The name recipients see on their Preference page. Required at Publish if a version sends. */

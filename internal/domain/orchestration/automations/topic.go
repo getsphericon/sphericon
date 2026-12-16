@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 
-	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -34,7 +33,7 @@ var (
 	ErrTopicArchived = validation.RefuseField(fieldname.TopicID, "automations: the topic is archived", i18n.ErrorsAutomationTopicArchived)
 	// ErrOfArchivedTopic: the Automation's Topic is archived, so it is neither published nor made
 	// active again until the Topic is restored or the Automation has another.
-	ErrOfArchivedTopic = validation.Conflict("automations: the automation's topic is archived", i18n.ErrorsAutomationOfArchivedTopic)
+	ErrOfArchivedTopic = validation.Conflict("automations: the automation's topic is archived", i18n.ErrorsAutomationOfArchivedTopic).Coded(validation.CodeTopicArchived)
 )
 
 // checkAssignable refuses a Topic an Automation cannot be given: one the Workspace does not have
@@ -54,17 +53,22 @@ func (m *Module) checkAssignable(ctx context.Context, s *ent.Scoped, topicID int
 }
 
 // writeTopic is the edit's write of the Automation's Topic, in the transaction of the edit under
-// the Workspace's lock. It locks the Automation's row first, so a send that landed before is seen
-// by the check of what the Automation has sent, and holds it to the end. Giving an Automation a
-// Topic it has none of is always allowed; changing or removing one is refused once it has sent
-// (ErrTopicFixed). A Topic equal to the stored one writes nothing.
+// the Workspace's lock. It locks the Automation's row FOR UPDATE first and holds it to the end: that
+// strength conflicts with the key-share lock a send's claim takes on the row (outboundmessages'
+// holdSender), which FOR NO KEY UPDATE does not, so the claim of a send in flight is waited for and
+// seen by the check of what the Automation has sent, and a claim that begins after waits for this
+// write and reads the new Topic, refusing itself when it is not the one it was checked under. The
+// lock joins no lock order with the Enrollments: it is taken after the Workspace's, as every edit
+// does, and nothing that waits for it waits for the Workspace's lock or an Enrollment's row.
+// Giving an Automation a Topic it has none of is always allowed; changing or removing one is
+// refused once it has sent (ErrTopicFixed). A Topic equal to the stored one writes nothing.
 func (m *Module) writeTopic(ctx context.Context, l *ent.WorkspaceLocked, id int64, change patch.Field[int64]) error {
 	if !change.Changes() {
 		return nil
 	}
 	ts := l.Scope()
 	row, err := ts.Automation().QueryWithArchived().Where(automation.ID(id)).
-		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
+		ForUpdate().
 		Only(ctx)
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)

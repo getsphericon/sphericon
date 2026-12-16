@@ -18030,9 +18030,10 @@ func (s *CreateApiTokenResponseHeaders) SetResponse(val CreateApiTokenResponse) 
 // Ref: #/components/schemas/CreateAutomationInput
 type CreateAutomationInput struct {
 	Name Name `json:"name"`
-	// The topic the automation belongs to (ADR 0276): leaving the topic on email skips covered email sends
-	// in every automation in it. A matching exit event ends the enrollment. Optional: null or omitted is
-	// none, and a topic can be added later. An archived topic cannot be given.
+	// The topic the automation belongs to (ADR 0276): leaving the topic skips the covered email and
+	// Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing
+	// there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can
+	// be added later. An archived topic cannot be given.
 	TopicId OptNilEntityId `json:"topicId"`
 	// The name recipients see on their Preference page. Required at Publish if a version sends.
 	PublicName OptName `json:"publicName"`
@@ -48351,6 +48352,10 @@ type PreviewSegmentInput struct {
 	// The Integration the Broadcast routes through; null or absent is the Channel's default. Only read
 	// with a channel.
 	IntegrationId OptNilEntityId `json:"integrationId"`
+	// The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on email
+	// and Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's own
+	// audience does, and SMS is Channel-wide, so the Topic changes nothing there.
+	TopicId OptNilEntityId `json:"topicId"`
 }
 
 // GetCondition returns the value of Condition.
@@ -48368,6 +48373,11 @@ func (s *PreviewSegmentInput) GetIntegrationId() OptNilEntityId {
 	return s.IntegrationId
 }
 
+// GetTopicId returns the value of TopicId.
+func (s *PreviewSegmentInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
+}
+
 // SetCondition sets the value of Condition.
 func (s *PreviewSegmentInput) SetCondition(val OptSegmentConditionInput) {
 	s.Condition = val
@@ -48381,6 +48391,11 @@ func (s *PreviewSegmentInput) SetChannel(val OptBroadcastChannel) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *PreviewSegmentInput) SetIntegrationId(val OptNilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *PreviewSegmentInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // Result of a segment preview.
@@ -48641,6 +48656,7 @@ const (
 	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
+	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
 )
 
 // AllValues returns all ProblemCode values.
@@ -48687,6 +48703,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeUnsubscribeNotLiftable,
 		ProblemCodeImageStorageNotConfigured,
 		ProblemCodeTopicFixed,
+		ProblemCodeTopicArchived,
 	}
 }
 
@@ -48774,6 +48791,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeImageStorageNotConfigured:
 		return []byte(s), nil
 	case ProblemCodeTopicFixed:
+		return []byte(s), nil
+	case ProblemCodeTopicArchived:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -48905,6 +48924,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeTopicFixed:
 		*s = ProblemCodeTopicFixed
+		return nil
+	case ProblemCodeTopicArchived:
+		*s = ProblemCodeTopicArchived
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

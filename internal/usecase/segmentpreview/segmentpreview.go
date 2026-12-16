@@ -4,6 +4,8 @@ package segmentpreview
 import (
 	"context"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -16,6 +18,8 @@ type Input struct {
 	Condition     *conditiontree.Segment
 	Channel       *channels.Channel
 	IntegrationID *int64
+	// TopicID is the Topic of the Broadcast, nil for none: the recipients leave out who left it.
+	TopicID *int64
 }
 
 // UseCase previews the match and audience of an unsaved Condition in a Workspace.
@@ -28,7 +32,7 @@ func New(segs *segments.Module) *UseCase { return &UseCase{segments: segs} }
 
 // Run counts the Contacts that match the Condition and, for a Broadcast, the eligible recipients.
 func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, in Input) (segments.Counts, error) {
-	match := segments.PreviewInput{Condition: in.Condition, Channel: in.Channel}
+	match := segments.PreviewInput{Condition: in.Condition, Channel: in.Channel, TopicID: lo.FromPtr(in.TopicID)}
 	if in.Channel != nil {
 		id, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, *in.Channel, in.IntegrationID)
 		if err != nil {

@@ -72438,12 +72438,19 @@ func (s *PreviewSegmentInput) encodeFields(e *jx.Encoder) {
 			s.IntegrationId.Encode(e)
 		}
 	}
+	{
+		if s.TopicId.Set {
+			e.FieldStart("topicId")
+			s.TopicId.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfPreviewSegmentInput = [3]string{
+var jsonFieldsNameOfPreviewSegmentInput = [4]string{
 	0: "condition",
 	1: "channel",
 	2: "integrationId",
+	3: "topicId",
 }
 
 // Decode decodes PreviewSegmentInput from json.
@@ -72483,6 +72490,16 @@ func (s *PreviewSegmentInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "topicId":
+			if err := func() error {
+				s.TopicId.Reset()
+				if err := s.TopicId.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -72912,6 +72929,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeImageStorageNotConfigured
 	case ProblemCodeTopicFixed:
 		*s = ProblemCodeTopicFixed
+	case ProblemCodeTopicArchived:
+		*s = ProblemCodeTopicArchived
 	default:
 		*s = ProblemCode(v)
 	}

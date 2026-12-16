@@ -18,6 +18,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 func TestSiteSegmentsPreviewCountsMatchingActiveContacts(t *testing.T) {
@@ -336,6 +338,31 @@ func TestSiteSegmentsPreviewCountsTheRecipientsOfATelegramBroadcast(t *testing.T
 
 	assert.Equal(t, siteapi.NewOptInt32(2), res.Recipients, "the two bound Contacts, whatever the chats each has")
 	assert.Equal(t, int32(13), res.Count, "every Contact of Duff matches, the two bound ones among them")
+}
+
+// A Topic narrows the recipients as the Broadcast's own audience does (ADR 0276): the one Duff
+// Contact bound in the chat that left the Topic is not counted, and without the Topic both are.
+func TestSiteSegmentsPreviewLeavesOutWhoLeftTheBroadcastsTopic(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
+	// test writes: the opt-out of the Topic by the chat of the Contact bound in one chat is the state the preview reads
+	env.Unscoped.Unsubscribe.Create().SetWorkspaceID(fixtures.DuffID).SetDestination("77003").SetChannel(channels.Telegram).
+		SetSendingSource(sendingsource.KindTopic).SetTopicID(fixtures.TopicDuffID).ExecX(t.Context())
+	preview := func(topic siteapi.OptNilEntityId) *siteapi.SitePreviewSegmentResult {
+		res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
+			Channel:       siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelTelegram),
+			IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationDuffTelegramID)),
+			TopicId:       topic,
+		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DuffID)})
+		require.NoError(t, err)
+		return res
+	}
+
+	without := preview(siteapi.OptNilEntityId{})
+	under := preview(siteapi.NewOptNilEntityId(idStr(fixtures.TopicDuffID)))
+
+	assert.Equal(t, siteapi.NewOptInt32(2), without.Recipients)
+	assert.Equal(t, siteapi.NewOptInt32(1), under.Recipients, "the Contact who left the Topic is not a recipient")
 }
 
 func TestSiteSegmentsPreviewLeavesRecipientsOutWithoutAChannel(t *testing.T) {

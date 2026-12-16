@@ -133,7 +133,8 @@ export const zProblemCode = z.enum([
   'confirmation_email_required',
   'unsubscribe_not_liftable',
   'image_storage_not_configured',
-  'topic_fixed'
+  'topic_fixed',
+  'topic_archived'
 ]);
 
 /**
