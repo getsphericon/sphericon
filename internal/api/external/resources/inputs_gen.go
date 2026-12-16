@@ -234,6 +234,20 @@ func (c *InputsImpl) BroadcastsListFilter(source external.BroadcastsListParams) 
 	// broadcastsListFilter.Order: ignore
 	return broadcastsListFilter
 }
+func (c *InputsImpl) ChannelStateChannelIn(source external.ChannelStateChannel) channels.Channel {
+	var channelsChannel channels.Channel
+	switch source {
+	case external.ChannelStateChannelEmail:
+		channelsChannel = channels.Email
+	case external.ChannelStateChannelSMS:
+		channelsChannel = channels.SMS
+	case external.ChannelStateChannelTelegram:
+		channelsChannel = channels.Telegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return channelsChannel
+}
 func (c *InputsImpl) Confirmation(source *external.CreateConfirmationInput) confirmations.ConfirmInput {
 	var confirmationsConfirmInput confirmations.ConfirmInput
 	if source != nil {

@@ -134,3 +134,22 @@ func (s Source) String() string {
 	}
 	return string(s.kind)
 }
+
+// MarshalText writes the text form, which a stored document keeps (a Rule's Record opt-out); the
+// zero Source is "".
+func (s Source) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
+
+// UnmarshalText reads the text form (Parse); "" is the zero Source, which a document that names none
+// holds, and any other text that is no source is ErrInvalid.
+func (s *Source) UnmarshalText(text []byte) error {
+	if len(text) == 0 {
+		*s = Source{}
+		return nil
+	}
+	parsed, err := Parse(string(text))
+	if err != nil {
+		return err
+	}
+	*s = parsed
+	return nil
+}

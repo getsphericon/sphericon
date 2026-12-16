@@ -78,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
+	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -705,7 +706,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewEvaluateRulesWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*rules.Module](injector)))
 		// The Actions of the Firings the evaluation makes, so a chain runs through a Rule too.
 		add(tb, p, txDB, cfg, jobs.NewRunRuleActionsWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*rules.Module](injector),
-			do.MustInvoke[*automations.StepExecution](injector)))
+			do.MustInvoke[*automations.StepExecution](injector), do.MustInvoke[*unsubscriberecording.UseCase](injector)))
 		add(tb, p, txDB, cfg, eejobs.NewEntryEventWorker(edition.Audit))
 		return p
 	}

@@ -216,3 +216,22 @@ func (w *Workspace) RequireSkippedSend(email string, automationID externalapi.En
 		}), err
 	}, "no send of the Automation to %s was Skipped as %s", email, reason)
 }
+
+// RequireOptedOutByAction asserts, through the console's read of the Contact's consent, that the
+// Contact's email holds a standing opt-out of everything that a Rule's Action recorded (`action`).
+// The Rule acts on a queue after the Event is recorded, so it is polled.
+func (w *Workspace) RequireOptedOutByAction(contactID externalapi.EntityId) {
+	w.t.Helper()
+	eventually(w.t, func() (bool, error) {
+		read, err := w.site.SiteContactConsentsGet(w.t.Context(), siteapi.SiteContactConsentsGetParams{
+			WorkspaceId: w.workspaceID, ContactId: siteapi.EntityId(contactID),
+		})
+		if err != nil {
+			return false, err
+		}
+		email, found := lo.Find(read.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelEmail })
+		return found && email.State == siteapi.ChannelStateOptedOut && lo.ContainsBy(email.OptOuts, func(o siteapi.StandingOptOut) bool {
+			return o.SendingSource.Kind == siteapi.SendingSourceKindEverything && o.Via == siteapi.NewNilOptOutVia(siteapi.OptOutViaAction)
+		}), nil
+	}, "the Contact's email never read as opted out of everything by an Action")
+}

@@ -142,6 +142,8 @@ type Inputs interface {
 	OptOut(source *externalapi.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error)
 	// goverter:enum:transform value
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
+	// goverter:enum:transform value
+	ChannelStateChannelIn(source externalapi.ChannelStateChannel) channels.Channel
 	// A kind of notice a generic sender declares: the two enums hold the same members, so one added
 	// on either side alone fails generation, here or in GenericReportToResource.
 	// goverter:enum:transform value
@@ -862,12 +864,12 @@ func ruleActionsIn(c Inputs, in []externalapi.RuleActionInput) []ruleaction.Acti
 	}
 	out := make([]ruleaction.Action, len(in))
 	for i := range in {
-		out[i] = ruleActionIn(c, in[i].OneOf)
+		out[i] = ruleActionIn(c, &in[i].OneOf)
 	}
 	return out
 }
 
-func ruleActionIn(c Inputs, a externalapi.RuleActionInputSum) ruleaction.Action {
+func ruleActionIn(c Inputs, a *externalapi.RuleActionInputSum) ruleaction.Action {
 	switch a.Type {
 	case externalapi.ApplyTagActionInputRuleActionInputSum:
 		return ruleaction.Action{Type: ruleaction.ApplyTag, Tag: a.ApplyTagActionInput.Tag}
@@ -884,6 +886,15 @@ func ruleActionIn(c Inputs, a externalapi.RuleActionInputSum) ruleaction.Action 
 	case externalapi.SetFieldActionInputRuleActionInputSum:
 		f := a.SetFieldActionInput
 		return ruleaction.Action{Type: ruleaction.SetField, Field: f.Field, Value: setFieldValueIn(f.Value)}
+	case externalapi.RecordOptOutActionInputRuleActionInputSum:
+		o := a.RecordOptOutActionInput
+		// A kind and an Automation that do not go together name no source (the zero Source), which the
+		// rules module refuses, naming the field.
+		source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
+		if err != nil {
+			source = sendingsource.Source{}
+		}
+		return ruleaction.Action{Type: ruleaction.RecordOptOut, Channel: c.ChannelStateChannelIn(o.Channel), SendingSource: source}
 	}
 	panic(fmt.Sprintf("unexpected rule action type: %v", a.Type))
 }

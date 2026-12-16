@@ -1340,6 +1340,7 @@ export default interface Resources {
         "page": "Recorded by the person on the preference page"
       },
       "vias": {
+        "action": "Recorded by a rule or an automation",
         "address_change": "Followed an address change",
         "block": "Blocked the bot",
         "button": "Unsubscribe button",
@@ -2810,6 +2811,7 @@ export default interface Resources {
         "enroll": "Enroll in automation",
         "http": "Call a URL",
         "notify": "Notify members",
+        "record_opt_out": "Record opt-out",
         "remove_tag": "Remove tag",
         "set_field": "Set field"
       },
@@ -2875,6 +2877,22 @@ export default interface Resources {
       "publishReview": {
         "consequence": "It goes live as soon as you confirm and acts on the Events recorded from then on",
         "title": "Publish this rule?"
+      },
+      "recordOptOut": {
+        "automationLabel": "Automation",
+        "channelLabel": "Channel",
+        "channels": {
+          "email": "Email",
+          "sms": "SMS",
+          "telegram": "Telegram"
+        },
+        "sourceHint": "What the contact leaves. SMS and Telegram take everything only. Nothing a rule does lifts an opt-out: only the person does.",
+        "sourceLabel": "Leaves",
+        "sources": {
+          "automation": "One automation",
+          "broadcasts": "All broadcasts",
+          "everything": "Everything"
+        }
       },
       "searchActions": "Search actions",
       "setField": {

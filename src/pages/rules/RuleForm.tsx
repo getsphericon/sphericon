@@ -25,6 +25,7 @@ import { maxPageSize } from '../../utils/bounds.ts'
 import { ruleActionKinds, takesAutomation } from './actions.ts'
 import { HttpActionFields } from './HttpActionFields.tsx'
 import { NotifyActionFields } from './NotifyActionFields.tsx'
+import { RecordOptOutActionFields } from './RecordOptOutActionFields.tsx'
 import { blankRule, newAction } from './ruleValues.ts'
 import { SetFieldActionFields } from './SetFieldActionFields.tsx'
 
@@ -94,6 +95,10 @@ export const RuleFields = withForm({
       [RuleActionType.NOTIFY]: (index) => ({
         beside: null,
         below: <NotifyActionFields form={form} index={index} />,
+      }),
+      [RuleActionType.RECORD_OPT_OUT]: (index) => ({
+        beside: null,
+        below: <RecordOptOutActionFields form={form} index={index} />,
       }),
       [RuleActionType.SET_FIELD]: (index) => ({
         beside: null,

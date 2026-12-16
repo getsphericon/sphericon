@@ -13459,6 +13459,8 @@ func (s OptOutVia) Validate() error {
 		return nil
 	case "address_change":
 		return nil
+	case "action":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -15834,6 +15836,8 @@ func (s RuleActionType) Validate() error {
 	case "notify":
 		return nil
 	case "set_field":
+		return nil
+	case "record_opt_out":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -27923,6 +27927,46 @@ func (s *SiteRuleAction) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.OptOutChannel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutChannel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.OptOutSourceKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutSourceKind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OptOutAutomationId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutAutomationId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Headers == nil {
 			return errors.New("nil is invalid value")
 		}
@@ -28033,6 +28077,46 @@ func (s *SiteRuleActionEdit) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "valueKind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.OptOutChannel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutChannel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.OptOutSourceKind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutSourceKind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OptOutAutomationId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutAutomationId",
 			Error: err,
 		})
 	}
@@ -28166,6 +28250,60 @@ func (s *SiteRuleActionInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "valueKind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OptOutChannel.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutChannel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OptOutSourceKind.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutSourceKind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.OptOutAutomationId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "optOutAutomationId",
 			Error: err,
 		})
 	}

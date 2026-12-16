@@ -15,7 +15,7 @@ import (
 )
 
 // Rule is what a scenario chooses about a Rule: one Trigger event, one apply-Tag Action and,
-// optionally, a second Action that enrolls the Contact in an Automation.
+// optionally, Actions that enroll the Contact in an Automation and record an opt-out.
 type Rule struct {
 	TriggerEvent string
 	// Tag is applied to the Contact the Event is for.
@@ -23,6 +23,8 @@ type Rule struct {
 	// EnrollIn is the id of an Automation (from PublishAutomation) the Contact is enrolled in;
 	// zero adds no enroll Action.
 	EnrollIn externalapi.EntityId
+	// OptOutOfEverything adds an Action that records an opt-out of everything on email.
+	OptOutOfEverything bool
 	// Condition is the typed tree of a Rule (ADR 0181), written as JSON; empty sends none, and the
 	// Rule fires for every Contact.
 	Condition string
@@ -88,6 +90,13 @@ func ruleActions(r Rule) []siteapi.SiteRuleActionInput {
 		actions = append(actions, siteapi.SiteRuleActionInput{
 			Type:         siteapi.RuleActionTypeEnroll,
 			AutomationId: siteapi.NewOptNilEntityId(siteapi.EntityId(r.EnrollIn)),
+		})
+	}
+	if r.OptOutOfEverything {
+		actions = append(actions, siteapi.SiteRuleActionInput{
+			Type:             siteapi.RuleActionTypeRecordOptOut,
+			OptOutChannel:    siteapi.NewOptChannelStateChannel(siteapi.ChannelStateChannelEmail),
+			OptOutSourceKind: siteapi.NewOptSendingSourceKind(siteapi.SendingSourceKindEverything),
 		})
 	}
 	return actions

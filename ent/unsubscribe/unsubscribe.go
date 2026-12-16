@@ -135,6 +135,7 @@ const (
 	ViaManual        Via = "manual"
 	ViaImported      Via = "imported"
 	ViaAddressChange Via = "address_change"
+	ViaAction        Via = "action"
 )
 
 func (v Via) String() string {
@@ -144,7 +145,7 @@ func (v Via) String() string {
 // ViaValidator is a validator for the "via" field enum values. It is called by the builders before save.
 func ViaValidator(v Via) error {
 	switch v {
-	case ViaKeyword, ViaButton, ViaBlock, ViaLink, ViaOneClick, ViaRefusedSend, ViaManual, ViaImported, ViaAddressChange:
+	case ViaKeyword, ViaButton, ViaBlock, ViaLink, ViaOneClick, ViaRefusedSend, ViaManual, ViaImported, ViaAddressChange, ViaAction:
 		return nil
 	default:
 		return fmt.Errorf("unsubscribe: invalid enum value for via field: %q", v)
@@ -262,5 +263,5 @@ const (
 
 // Values is every value of the Via enum, in the schema's order.
 func (Via) Values() []string {
-	return []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported", "address_change"}
+	return []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported", "address_change", "action"}
 }
