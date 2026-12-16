@@ -2586,6 +2586,8 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) e
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) external.OptOutVia {
 	var externalapiOptOutVia external.OptOutVia
 	switch source {
+	case unsubscribe.ViaAction:
+		externalapiOptOutVia = external.OptOutViaAction
 	case unsubscribe.ViaAddressChange:
 		externalapiOptOutVia = external.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:
@@ -2852,6 +2854,8 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 		externalapiRuleActionType = external.RuleActionTypeHTTP
 	case ruleaction.Notify:
 		externalapiRuleActionType = external.RuleActionTypeNotify
+	case ruleaction.RecordOptOut:
+		externalapiRuleActionType = external.RuleActionTypeRecordOptOut
 	case ruleaction.RemoveTag:
 		externalapiRuleActionType = external.RuleActionTypeRemoveTag
 	case ruleaction.SetField:

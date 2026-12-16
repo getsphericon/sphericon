@@ -2427,6 +2427,17 @@ func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAct
 			// A Member who left is still listed: the console shows them as a Member who left.
 			MembershipIds: []siteapi.EntityId{},
 			ValueKind:     siteapi.SetFieldValueKindLiteral,
+			// A new Action's defaults, which a record_opt_out Action replaces below.
+			OptOutChannel:      siteapi.ChannelStateChannelEmail,
+			OptOutSourceKind:   siteapi.SendingSourceKindEverything,
+			OptOutAutomationId: siteapi.NilEntityId{Null: true},
+		}
+		if a.Type == ruleaction.RecordOptOut {
+			out.OptOutChannel = c.ChannelStateChannelToResource(a.Channel)
+			out.OptOutSourceKind = c.SendingSourceKindToResource(a.SendingSource.Kind())
+			if id, isAutomation := a.SendingSource.AutomationID(); isAutomation {
+				out.OptOutAutomationId = siteapi.NewNilEntityId(convert.ID[siteapi.EntityId](id))
+			}
 		}
 		if a.Type == ruleaction.SetField {
 			out.Field, out.ValueKind, out.Literal, out.PropertyKey = a.Field, siteSetValueKind(a.Value.Kind), convert.RawOf(a.Value.Literal), a.Value.Key

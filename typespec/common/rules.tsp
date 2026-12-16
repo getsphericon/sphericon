@@ -21,6 +21,7 @@ enum RuleActionType {
   http,
   notify,
   set_field,
+  record_opt_out,
 }
 
 // The Actions of a Rule are a union by `type` (ADR 0125). Each member is one model, and a Step of
@@ -201,6 +202,28 @@ model SetFieldActionInput {
   value: SetFieldValueInput;
 }
 
+/** An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule. */
+model RecordOptOutAction {
+  type: "record_opt_out";
+
+  /** The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does */
+  channel: ChannelStateChannel;
+
+  /** What the Contact leaves */
+  sendingSource: SendingSource;
+}
+
+/** An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not. */
+model RecordOptOutActionInput {
+  type: "record_opt_out";
+
+  /** The Channel whose Destination opts out */
+  channel: ChannelStateChannel;
+
+  /** What the Contact leaves */
+  sendingSource: SendingSourceInput;
+}
+
 /** An Action that POSTs a JSON body to a URL (ADR 0039). Its URL, header values and signing secret
  * are secrets: never read back. */
 model HttpAction {
@@ -252,6 +275,7 @@ union RuleAction {
   http: HttpAction,
   notify: NotifyAction,
   set_field: SetFieldAction,
+  record_opt_out: RecordOptOutAction,
 }
 
 // The action a request sends is closed at every depth, the one a response returns stays open (ADR
@@ -266,6 +290,7 @@ union RuleActionInput {
   http: HttpActionInput,
   notify: NotifyActionInput,
   set_field: SetFieldActionInput,
+  record_opt_out: RecordOptOutActionInput,
 }
 
 /** One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions */

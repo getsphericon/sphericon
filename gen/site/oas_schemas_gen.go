@@ -28762,6 +28762,71 @@ func (o OptBroadcastChannel) Ptr() *BroadcastChannel {
 	return &v
 }
 
+// NewOptChannelStateChannel returns new OptChannelStateChannel with value set to v.
+func NewOptChannelStateChannel(v ChannelStateChannel) OptChannelStateChannel {
+	return OptChannelStateChannel{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptChannelStateChannel is optional ChannelStateChannel.
+type OptChannelStateChannel struct {
+	Value ChannelStateChannel
+	Set   bool
+}
+
+// IsSet returns true if OptChannelStateChannel was set.
+func (o OptChannelStateChannel) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptChannelStateChannel) Reset() {
+	var v ChannelStateChannel
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptChannelStateChannel) SetTo(v ChannelStateChannel) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptChannelStateChannel) Get() (v ChannelStateChannel, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptChannelStateChannel) Or(d ChannelStateChannel) ChannelStateChannel {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptChannelStateChannelFromPtr returns new OptChannelStateChannel with value set to *v.
+//
+// A nil v is not set.
+func NewOptChannelStateChannelFromPtr(v *ChannelStateChannel) OptChannelStateChannel {
+	if v == nil {
+		return OptChannelStateChannel{}
+	}
+	return NewOptChannelStateChannel(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptChannelStateChannel) Ptr() *ChannelStateChannel {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptComparisonDirection returns new OptComparisonDirection with value set to v.
 func NewOptComparisonDirection(v ComparisonDirection) OptComparisonDirection {
 	return OptComparisonDirection{
@@ -31865,7 +31930,8 @@ func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
 // bot (block), a send the provider refused because the person had stopped at the provider
 // (refused_send), an opt-out recorded by hand in the app or through the API, which reached the
 // Workspace by another route (manual), or one brought by an import from another platform (imported),
-// or one carried from the Contact's previous email or phone when it changed (address_change).
+// one carried from the Contact's previous email or phone when it changed (address_change), or one a
+// Rule's Action or an Automation's Step recorded (action, ADR 0277).
 // Ref: #/components/schemas/OptOutVia
 type OptOutVia string
 
@@ -31879,6 +31945,7 @@ const (
 	OptOutViaManual        OptOutVia = "manual"
 	OptOutViaImported      OptOutVia = "imported"
 	OptOutViaAddressChange OptOutVia = "address_change"
+	OptOutViaAction        OptOutVia = "action"
 )
 
 // AllValues returns all OptOutVia values.
@@ -31893,6 +31960,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaManual,
 		OptOutViaImported,
 		OptOutViaAddressChange,
+		OptOutViaAction,
 	}
 }
 
@@ -31916,6 +31984,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaImported:
 		return []byte(s), nil
 	case OptOutViaAddressChange:
+		return []byte(s), nil
+	case OptOutViaAction:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -31951,6 +32021,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaAddressChange:
 		*s = OptOutViaAddressChange
+		return nil
+	case OptOutViaAction:
+		*s = OptOutViaAction
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -32210,6 +32283,71 @@ func NewOptSegmentConditionInputFromPtr(v *SegmentConditionInput) OptSegmentCond
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSendingSourceKind returns new OptSendingSourceKind with value set to v.
+func NewOptSendingSourceKind(v SendingSourceKind) OptSendingSourceKind {
+	return OptSendingSourceKind{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSendingSourceKind is optional SendingSourceKind.
+type OptSendingSourceKind struct {
+	Value SendingSourceKind
+	Set   bool
+}
+
+// IsSet returns true if OptSendingSourceKind was set.
+func (o OptSendingSourceKind) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSendingSourceKind) Reset() {
+	var v SendingSourceKind
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSendingSourceKind) SetTo(v SendingSourceKind) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSendingSourceKind) Get() (v SendingSourceKind, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSendingSourceKind) Or(d SendingSourceKind) SendingSourceKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSendingSourceKindFromPtr returns new OptSendingSourceKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptSendingSourceKindFromPtr(v *SendingSourceKind) OptSendingSourceKind {
+	if v == nil {
+		return OptSendingSourceKind{}
+	}
+	return NewOptSendingSourceKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSendingSourceKind) Ptr() *SendingSourceKind {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -38599,12 +38737,13 @@ func (s *RuleActionStatus) UnmarshalText(data []byte) error {
 type RuleActionType string
 
 const (
-	RuleActionTypeApplyTag  RuleActionType = "apply_tag"
-	RuleActionTypeRemoveTag RuleActionType = "remove_tag"
-	RuleActionTypeEnroll    RuleActionType = "enroll"
-	RuleActionTypeHTTP      RuleActionType = "http"
-	RuleActionTypeNotify    RuleActionType = "notify"
-	RuleActionTypeSetField  RuleActionType = "set_field"
+	RuleActionTypeApplyTag     RuleActionType = "apply_tag"
+	RuleActionTypeRemoveTag    RuleActionType = "remove_tag"
+	RuleActionTypeEnroll       RuleActionType = "enroll"
+	RuleActionTypeHTTP         RuleActionType = "http"
+	RuleActionTypeNotify       RuleActionType = "notify"
+	RuleActionTypeSetField     RuleActionType = "set_field"
+	RuleActionTypeRecordOptOut RuleActionType = "record_opt_out"
 )
 
 // AllValues returns all RuleActionType values.
@@ -38616,6 +38755,7 @@ func (RuleActionType) AllValues() []RuleActionType {
 		RuleActionTypeHTTP,
 		RuleActionTypeNotify,
 		RuleActionTypeSetField,
+		RuleActionTypeRecordOptOut,
 	}
 }
 
@@ -38633,6 +38773,8 @@ func (s RuleActionType) MarshalText() ([]byte, error) {
 	case RuleActionTypeNotify:
 		return []byte(s), nil
 	case RuleActionTypeSetField:
+		return []byte(s), nil
+	case RuleActionTypeRecordOptOut:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -38659,6 +38801,9 @@ func (s *RuleActionType) UnmarshalText(data []byte) error {
 		return nil
 	case RuleActionTypeSetField:
 		*s = RuleActionTypeSetField
+		return nil
+	case RuleActionTypeRecordOptOut:
+		*s = RuleActionTypeRecordOptOut
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -60029,6 +60174,14 @@ type SiteRuleAction struct {
 	// The key of the property a set_field copies from the Event the Rule fired on (set_field with a
 	// property).
 	PropertyKey string `json:"propertyKey"`
+	// The Channel whose Destination opts out (record_opt_out).
+	OptOutChannel ChannelStateChannel `json:"optOutChannel"`
+	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take
+	// `everything` only.
+	OptOutSourceKind SendingSourceKind `json:"optOutSourceKind"`
+	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
+	// for any other kind.
+	OptOutAutomationId NilEntityId `json:"optOutAutomationId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -60092,6 +60245,21 @@ func (s *SiteRuleAction) GetLiteral() jx.Raw {
 // GetPropertyKey returns the value of PropertyKey.
 func (s *SiteRuleAction) GetPropertyKey() string {
 	return s.PropertyKey
+}
+
+// GetOptOutChannel returns the value of OptOutChannel.
+func (s *SiteRuleAction) GetOptOutChannel() ChannelStateChannel {
+	return s.OptOutChannel
+}
+
+// GetOptOutSourceKind returns the value of OptOutSourceKind.
+func (s *SiteRuleAction) GetOptOutSourceKind() SendingSourceKind {
+	return s.OptOutSourceKind
+}
+
+// GetOptOutAutomationId returns the value of OptOutAutomationId.
+func (s *SiteRuleAction) GetOptOutAutomationId() NilEntityId {
+	return s.OptOutAutomationId
 }
 
 // GetID returns the value of ID.
@@ -60174,6 +60342,21 @@ func (s *SiteRuleAction) SetPropertyKey(val string) {
 	s.PropertyKey = val
 }
 
+// SetOptOutChannel sets the value of OptOutChannel.
+func (s *SiteRuleAction) SetOptOutChannel(val ChannelStateChannel) {
+	s.OptOutChannel = val
+}
+
+// SetOptOutSourceKind sets the value of OptOutSourceKind.
+func (s *SiteRuleAction) SetOptOutSourceKind(val SendingSourceKind) {
+	s.OptOutSourceKind = val
+}
+
+// SetOptOutAutomationId sets the value of OptOutAutomationId.
+func (s *SiteRuleAction) SetOptOutAutomationId(val NilEntityId) {
+	s.OptOutAutomationId = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteRuleAction) SetID(val string) {
 	s.ID = val
@@ -60234,6 +60417,14 @@ type SiteRuleActionEdit struct {
 	// The key of the property a set_field copies from the Event the Rule fired on (set_field with a
 	// property).
 	PropertyKey string `json:"propertyKey"`
+	// The Channel whose Destination opts out (record_opt_out).
+	OptOutChannel ChannelStateChannel `json:"optOutChannel"`
+	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take
+	// `everything` only.
+	OptOutSourceKind SendingSourceKind `json:"optOutSourceKind"`
+	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
+	// for any other kind.
+	OptOutAutomationId NilEntityId `json:"optOutAutomationId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -60297,6 +60488,21 @@ func (s *SiteRuleActionEdit) GetLiteral() jx.Raw {
 // GetPropertyKey returns the value of PropertyKey.
 func (s *SiteRuleActionEdit) GetPropertyKey() string {
 	return s.PropertyKey
+}
+
+// GetOptOutChannel returns the value of OptOutChannel.
+func (s *SiteRuleActionEdit) GetOptOutChannel() ChannelStateChannel {
+	return s.OptOutChannel
+}
+
+// GetOptOutSourceKind returns the value of OptOutSourceKind.
+func (s *SiteRuleActionEdit) GetOptOutSourceKind() SendingSourceKind {
+	return s.OptOutSourceKind
+}
+
+// GetOptOutAutomationId returns the value of OptOutAutomationId.
+func (s *SiteRuleActionEdit) GetOptOutAutomationId() NilEntityId {
+	return s.OptOutAutomationId
 }
 
 // GetID returns the value of ID.
@@ -60379,6 +60585,21 @@ func (s *SiteRuleActionEdit) SetPropertyKey(val string) {
 	s.PropertyKey = val
 }
 
+// SetOptOutChannel sets the value of OptOutChannel.
+func (s *SiteRuleActionEdit) SetOptOutChannel(val ChannelStateChannel) {
+	s.OptOutChannel = val
+}
+
+// SetOptOutSourceKind sets the value of OptOutSourceKind.
+func (s *SiteRuleActionEdit) SetOptOutSourceKind(val SendingSourceKind) {
+	s.OptOutSourceKind = val
+}
+
+// SetOptOutAutomationId sets the value of OptOutAutomationId.
+func (s *SiteRuleActionEdit) SetOptOutAutomationId(val NilEntityId) {
+	s.OptOutAutomationId = val
+}
+
 // SetID sets the value of ID.
 func (s *SiteRuleActionEdit) SetID(val string) {
 	s.ID = val
@@ -60440,6 +60661,14 @@ type SiteRuleActionInput struct {
 	// The key of the property a set_field copies from the Event the Rule fired on (set_field with a
 	// property).
 	PropertyKey OptString `json:"propertyKey"`
+	// The Channel whose Destination opts out (record_opt_out).
+	OptOutChannel OptChannelStateChannel `json:"optOutChannel"`
+	// What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take
+	// `everything` only.
+	OptOutSourceKind OptSendingSourceKind `json:"optOutSourceKind"`
+	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
+	// for any other kind.
+	OptOutAutomationId OptNilEntityId `json:"optOutAutomationId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID OptString `json:"id"`
@@ -60503,6 +60732,21 @@ func (s *SiteRuleActionInput) GetLiteral() jx.Raw {
 // GetPropertyKey returns the value of PropertyKey.
 func (s *SiteRuleActionInput) GetPropertyKey() OptString {
 	return s.PropertyKey
+}
+
+// GetOptOutChannel returns the value of OptOutChannel.
+func (s *SiteRuleActionInput) GetOptOutChannel() OptChannelStateChannel {
+	return s.OptOutChannel
+}
+
+// GetOptOutSourceKind returns the value of OptOutSourceKind.
+func (s *SiteRuleActionInput) GetOptOutSourceKind() OptSendingSourceKind {
+	return s.OptOutSourceKind
+}
+
+// GetOptOutAutomationId returns the value of OptOutAutomationId.
+func (s *SiteRuleActionInput) GetOptOutAutomationId() OptNilEntityId {
+	return s.OptOutAutomationId
 }
 
 // GetID returns the value of ID.
@@ -60583,6 +60827,21 @@ func (s *SiteRuleActionInput) SetLiteral(val jx.Raw) {
 // SetPropertyKey sets the value of PropertyKey.
 func (s *SiteRuleActionInput) SetPropertyKey(val OptString) {
 	s.PropertyKey = val
+}
+
+// SetOptOutChannel sets the value of OptOutChannel.
+func (s *SiteRuleActionInput) SetOptOutChannel(val OptChannelStateChannel) {
+	s.OptOutChannel = val
+}
+
+// SetOptOutSourceKind sets the value of OptOutSourceKind.
+func (s *SiteRuleActionInput) SetOptOutSourceKind(val OptSendingSourceKind) {
+	s.OptOutSourceKind = val
+}
+
+// SetOptOutAutomationId sets the value of OptOutAutomationId.
+func (s *SiteRuleActionInput) SetOptOutAutomationId(val OptNilEntityId) {
+	s.OptOutAutomationId = val
 }
 
 // SetID sets the value of ID.

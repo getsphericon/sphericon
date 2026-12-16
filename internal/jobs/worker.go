@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
+	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
@@ -106,7 +107,9 @@ type Deps struct {
 	// Callbacks reads again a Delivery notice that came before its message (the late notice job).
 	Callbacks *callbackinterpretation.Module
 	Rules     *rules.Module
-	Users     *users.Module
+	// Unsubscribes records the opt-out of a Rule's Record opt-out Action (ADR 0277).
+	Unsubscribes *unsubscriberecording.UseCase
+	Users        *users.Module
 	// UnverifiedPrune deletes the Unverified Users past their retention (ADR 0030).
 	UnverifiedPrune *unverifieduserprune.UseCase
 	// SecondFactor reminds the Users whose Two-factor grace ends soon (ADR 0020).
@@ -186,7 +189,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunStepWorker(unscoped, stepper))
 	river.AddWorker(workers, NewLateNoticeWorker(unscoped, deps.Callbacks))
 	river.AddWorker(workers, NewEvaluateRulesWorker(unscoped, deps.Rules))
-	river.AddWorker(workers, NewRunRuleActionsWorker(unscoped, deps.Rules, stepper))
+	river.AddWorker(workers, NewRunRuleActionsWorker(unscoped, deps.Rules, stepper, deps.Unsubscribes))
 	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.Rules, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, stepper, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))

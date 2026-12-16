@@ -71,6 +71,15 @@ model SiteRuleActionFields {
   /** The key of the property a set_field copies from the Event the Rule fired on (set_field with a property) */
   propertyKey: string = "";
 
+  /** The Channel whose Destination opts out (record_opt_out) */
+  optOutChannel: ChannelStateChannel = ChannelStateChannel.email;
+
+  /** What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only. */
+  optOutSourceKind: SendingSourceKind = SendingSourceKind.everything;
+
+  /** The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind */
+  optOutAutomationId: EntityId | null = null;
+
   /** Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank. */
   id: string = "";
 

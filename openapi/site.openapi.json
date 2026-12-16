@@ -30751,9 +30751,10 @@
           "refused_send",
           "manual",
           "imported",
-          "address_change"
+          "address_change",
+          "action"
         ],
-        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)"
+        "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)"
       },
       "OrderCountTest": {
         "type": "object",
@@ -31957,6 +31958,44 @@
         },
         "description": "A rate as the (numerator, denominator, rate) triple (ADR 0011). The rate is null when it is\nundefined: when the denominator is zero, and for the Complaint rate while its denominator is\nunder the volume floor (ADR 0185). An undefined rate is never reported as 0; the counts always\nshow."
       },
+      "RecordOptOutAction": {
+        "type": "object",
+        "required": ["type", "channel", "sendingSource"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSource",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule."
+      },
+      "RecordOptOutActionInput": {
+        "type": "object",
+        "required": ["type", "channel", "sendingSource"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["record_opt_out"]
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out"
+          },
+          "sendingSource": {
+            "$ref": "#/components/schemas/SendingSourceInput",
+            "description": "What the Contact leaves"
+          }
+        },
+        "description": "An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not."
+      },
       "RegionalFormat": {
         "type": "string",
         "maxLength": 35,
@@ -32155,6 +32194,9 @@
           },
           {
             "$ref": "#/components/schemas/SetFieldAction"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutAction"
           }
         ],
         "discriminator": {
@@ -32165,7 +32207,8 @@
             "enroll": "#/components/schemas/EnrollAction",
             "http": "#/components/schemas/HttpAction",
             "notify": "#/components/schemas/NotifyAction",
-            "set_field": "#/components/schemas/SetFieldAction"
+            "set_field": "#/components/schemas/SetFieldAction",
+            "record_opt_out": "#/components/schemas/RecordOptOutAction"
           }
         },
         "description": "One Action of a Rule, run in order when the Rule fires, by `type`"
@@ -32190,6 +32233,9 @@
           },
           {
             "$ref": "#/components/schemas/SetFieldActionInput"
+          },
+          {
+            "$ref": "#/components/schemas/RecordOptOutActionInput"
           }
         ],
         "discriminator": {
@@ -32200,7 +32246,8 @@
             "enroll": "#/components/schemas/EnrollActionInput",
             "http": "#/components/schemas/HttpActionInput",
             "notify": "#/components/schemas/NotifyActionInput",
-            "set_field": "#/components/schemas/SetFieldActionInput"
+            "set_field": "#/components/schemas/SetFieldActionInput",
+            "record_opt_out": "#/components/schemas/RecordOptOutActionInput"
           }
         },
         "description": "One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused."
@@ -32232,7 +32279,15 @@
       },
       "RuleActionType": {
         "type": "string",
-        "enum": ["apply_tag", "remove_tag", "enroll", "http", "notify", "set_field"],
+        "enum": [
+          "apply_tag",
+          "remove_tag",
+          "enroll",
+          "http",
+          "notify",
+          "set_field",
+          "record_opt_out"
+        ],
         "description": "Kind of Rule action"
       },
       "RuleActivityState": {
@@ -41722,6 +41777,9 @@
           "field",
           "valueKind",
           "propertyKey",
+          "optOutChannel",
+          "optOutSourceKind",
+          "optOutAutomationId",
           "id",
           "url",
           "body",
@@ -41778,6 +41836,25 @@
             "type": "string",
             "description": "The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)"
           },
+          "optOutChannel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out (record_opt_out)"
+          },
+          "optOutSourceKind": {
+            "$ref": "#/components/schemas/SendingSourceKind",
+            "description": "What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only."
+          },
+          "optOutAutomationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind"
+          },
           "id": {
             "type": "string",
             "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
@@ -41823,6 +41900,9 @@
           "field",
           "valueKind",
           "propertyKey",
+          "optOutChannel",
+          "optOutSourceKind",
+          "optOutAutomationId",
           "id",
           "url",
           "headers",
@@ -41879,6 +41959,25 @@
             "type": "string",
             "description": "The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)"
           },
+          "optOutChannel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out (record_opt_out)"
+          },
+          "optOutSourceKind": {
+            "$ref": "#/components/schemas/SendingSourceKind",
+            "description": "What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only."
+          },
+          "optOutAutomationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind"
+          },
           "id": {
             "type": "string",
             "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
@@ -41926,6 +42025,9 @@
           "field",
           "valueKind",
           "propertyKey",
+          "optOutChannel",
+          "optOutSourceKind",
+          "optOutAutomationId",
           "id",
           "url",
           "headers",
@@ -41988,6 +42090,28 @@
             "type": "string",
             "description": "The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)",
             "default": ""
+          },
+          "optOutChannel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out (record_opt_out)",
+            "default": "email"
+          },
+          "optOutSourceKind": {
+            "$ref": "#/components/schemas/SendingSourceKind",
+            "description": "What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.",
+            "default": "everything"
+          },
+          "optOutAutomationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind",
+            "default": null
           },
           "id": {
             "type": "string",
@@ -42088,6 +42212,28 @@
             "type": "string",
             "description": "The key of the property a set_field copies from the Event the Rule fired on (set_field with a property)",
             "default": ""
+          },
+          "optOutChannel": {
+            "$ref": "#/components/schemas/ChannelStateChannel",
+            "description": "The Channel whose Destination opts out (record_opt_out)",
+            "default": "email"
+          },
+          "optOutSourceKind": {
+            "$ref": "#/components/schemas/SendingSourceKind",
+            "description": "What the Contact leaves (record_opt_out): the kind of Sending source. `sms` and `telegram` take `everything` only.",
+            "default": "everything"
+          },
+          "optOutAutomationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and for any other kind",
+            "default": null
           },
           "id": {
             "type": "string",

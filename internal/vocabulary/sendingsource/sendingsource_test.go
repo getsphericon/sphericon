@@ -1,6 +1,7 @@
 package sendingsource_test
 
 import (
+	"encoding/json"
 	"errors"
 	"testing"
 
@@ -82,4 +83,22 @@ func FuzzATextReadsBackOrIsRefused(f *testing.F) {
 
 		assert.True(t, accepted || refused, "%q reads as %v, %v", text, src, err)
 	})
+}
+
+// A stored document that holds a source (a Rule's Record opt-out) keeps its text form, and the
+// zero Source, which names none, as an empty text.
+func TestADocumentKeepsTheTextFormOfASource(t *testing.T) {
+	type doc struct {
+		Source sendingsource.Source `json:"source"`
+	}
+	for _, s := range []sendingsource.Source{sendingsource.Everything(), sendingsource.Broadcasts(), sendingsource.Automation(5), {}} {
+		raw, err := json.Marshal(doc{Source: s})
+		require.NoError(t, err)
+		assert.JSONEq(t, `{"source":"`+s.String()+`"}`, string(raw))
+
+		var back doc
+		require.NoError(t, json.Unmarshal(raw, &back))
+		assert.Equal(t, s, back.Source)
+	}
+	assert.Error(t, json.Unmarshal([]byte(`{"source":"nonsense"}`), &doc{}))
 }

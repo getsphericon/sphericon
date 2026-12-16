@@ -1343,6 +1343,7 @@ func (c *InputsImpl) RuleAction(source site.SiteRuleActionInput) ruleaction.Acti
 	ruleactionAction.EnrollMember = ruleEnrollIn(source)
 	ruleactionAction.NotifyMember = ruleNotifyIn(source)
 	ruleactionAction.SetFieldMember = ruleSetFieldIn(source)
+	ruleactionAction.OptOutMember = ruleOptOutIn(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = stringIn(source.Tag)
 	ruleactionAction.ID = stringIn(source.ID)
@@ -1359,6 +1360,8 @@ func (c *InputsImpl) RuleActionType(source site.RuleActionType) ruleaction.Type 
 		ruleactionType = ruleaction.HTTP
 	case site.RuleActionTypeNotify:
 		ruleactionType = ruleaction.Notify
+	case site.RuleActionTypeRecordOptOut:
+		ruleactionType = ruleaction.RecordOptOut
 	case site.RuleActionTypeRemoveTag:
 		ruleactionType = ruleaction.RemoveTag
 	case site.RuleActionTypeSetField:
@@ -1403,6 +1406,7 @@ func (c *InputsImpl) RuleEditAction(source site.SiteRuleActionEdit) ruleaction.A
 	ruleactionAction.EnrollMember = ruleEnrollEditIn(source)
 	ruleactionAction.NotifyMember = ruleNotifyEditIn(source)
 	ruleactionAction.SetFieldMember = ruleSetFieldEditIn(source)
+	ruleactionAction.OptOutMember = ruleOptOutEditIn(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = source.Tag
 	ruleactionAction.ID = source.ID

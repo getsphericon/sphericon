@@ -7,4 +7,5 @@ class RuleActionType(str, Enum):
     Http = "http",
     Notify = "notify",
     Set_field = "set_field",
+    Record_opt_out = "record_opt_out",
 

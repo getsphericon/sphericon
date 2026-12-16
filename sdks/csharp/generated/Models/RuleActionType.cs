@@ -31,5 +31,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Set_field,
         #pragma warning restore CS1591
+        [EnumMember(Value = "record_opt_out")]
+        #pragma warning disable CS1591
+        Record_opt_out,
+        #pragma warning restore CS1591
     }
 }

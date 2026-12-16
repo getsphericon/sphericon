@@ -518,6 +518,7 @@ var infraPackage = do.Package(
 			Staff:                do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:            do.MustInvoke[*callbackinterpretation.Module](i),
 			Rules:                do.MustInvoke[*rules.Module](i),
+			Unsubscribes:         do.MustInvoke[*unsubscriberecording.UseCase](i),
 			Users:                do.MustInvoke[*users.Module](i),
 			UnverifiedPrune:      do.MustInvoke[*unverifieduserprune.UseCase](i),
 			SecondFactor:         do.MustInvoke[*secondfactors.Module](i),

@@ -51,7 +51,7 @@ func TestAFiringInProgressKeepsTheVersionItBeganWith(t *testing.T) {
 	require.NoError(t, err)
 
 	// test writes: running the pending Firing after the publish is the check: it must run the version it fired on
-	require.NoError(t, rules.NewRunner(m, ruleEnroller(env)).Run(ctx, s, fixtures.RuleFiringPendingID))
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, s, fixtures.RuleFiringPendingID))
 
 	tags := tagNames(t, env, fixtures.ContactBobID)
 	assert.Equal(t, []string{"rule-clicked"}, tags)

@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RemoveTagAction, SetFieldAction
+ * Composed type wrapper for classes ApplyTagAction, EnrollAction, HttpAction, NotifyAction, RecordOptOutAction, RemoveTagAction, SetFieldAction
 */
 class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -45,6 +45,8 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setHttpAction(new HttpAction());
             } else if ('notify' === $mappingValue) {
                 $result->setNotifyAction(new NotifyAction());
+            } else if ('record_opt_out' === $mappingValue) {
+                $result->setRecordOptOutAction(new RecordOptOutAction());
             } else if ('remove_tag' === $mappingValue) {
                 $result->setRemoveTagAction(new RemoveTagAction());
             } else if ('set_field' === $mappingValue) {
@@ -99,6 +101,8 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getHttpAction()->getFieldDeserializers();
         } else if ($this->getNotifyAction() !== null) {
             return $this->getNotifyAction()->getFieldDeserializers();
+        } else if ($this->getRecordOptOutAction() !== null) {
+            return $this->getRecordOptOutAction()->getFieldDeserializers();
         } else if ($this->getRemoveTagAction() !== null) {
             return $this->getRemoveTagAction()->getFieldDeserializers();
         } else if ($this->getSetFieldAction() !== null) {
@@ -129,6 +133,18 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'notifyAction'");
+    }
+
+    /**
+     * Gets the RecordOptOutAction property value. Composed type representation for type RecordOptOutAction
+     * @return RecordOptOutAction|null
+    */
+    public function getRecordOptOutAction(): ?RecordOptOutAction {
+        $val = $this->getBackingStore()->get('recordOptOutAction');
+        if (is_null($val) || $val instanceof RecordOptOutAction) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'recordOptOutAction'");
     }
 
     /**
@@ -168,6 +184,8 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getHttpAction());
         } else if ($this->getNotifyAction() !== null) {
             $writer->writeObjectValue(null, $this->getNotifyAction());
+        } else if ($this->getRecordOptOutAction() !== null) {
+            $writer->writeObjectValue(null, $this->getRecordOptOutAction());
         } else if ($this->getRemoveTagAction() !== null) {
             $writer->writeObjectValue(null, $this->getRemoveTagAction());
         } else if ($this->getSetFieldAction() !== null) {
@@ -213,6 +231,14 @@ class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setNotifyAction(?NotifyAction $value): void {
         $this->getBackingStore()->set('notifyAction', $value);
+    }
+
+    /**
+     * Sets the RecordOptOutAction property value. Composed type representation for type RecordOptOutAction
+     * @param RecordOptOutAction|null $value Value to set for the RecordOptOutAction property.
+    */
+    public function setRecordOptOutAction(?RecordOptOutAction $value): void {
+        $this->getBackingStore()->set('recordOptOutAction', $value);
     }
 
     /**

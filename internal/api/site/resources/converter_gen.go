@@ -3860,6 +3860,8 @@ func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) s
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribe.Via) site.OptOutVia {
 	var siteapiOptOutVia site.OptOutVia
 	switch source {
+	case unsubscribe.ViaAction:
+		siteapiOptOutVia = site.OptOutViaAction
 	case unsubscribe.ViaAddressChange:
 		siteapiOptOutVia = site.OptOutViaAddressChange
 	case unsubscribe.ViaBlock:
@@ -4513,6 +4515,8 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 		siteapiRuleActionType = site.RuleActionTypeHTTP
 	case ruleaction.Notify:
 		siteapiRuleActionType = site.RuleActionTypeNotify
+	case ruleaction.RecordOptOut:
+		siteapiRuleActionType = site.RuleActionTypeRecordOptOut
 	case ruleaction.RemoveTag:
 		siteapiRuleActionType = site.RuleActionTypeRemoveTag
 	case ruleaction.SetField:

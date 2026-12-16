@@ -540,12 +540,14 @@ type Inputs interface {
 	// goverter:map . EnrollMember | ruleEnrollIn
 	// goverter:map . NotifyMember | ruleNotifyIn
 	// goverter:map . SetFieldMember | ruleSetFieldIn
+	// goverter:map . OptOutMember | ruleOptOutIn
 	RuleAction(source siteapi.SiteRuleActionInput) ruleaction.Action
 	RuleEditActions(source []siteapi.SiteRuleActionEdit) []ruleaction.Action
 	// goverter:map . Call
 	// goverter:map . EnrollMember | ruleEnrollEditIn
 	// goverter:map . NotifyMember | ruleNotifyEditIn
 	// goverter:map . SetFieldMember | ruleSetFieldEditIn
+	// goverter:map . OptOutMember | ruleOptOutEditIn
 	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
@@ -1024,6 +1026,50 @@ func ruleSetFieldIn(a siteapi.SiteRuleActionInput) ruleaction.SetFieldMember {
 // ruleSetFieldEditIn is ruleSetFieldIn for an update, which gives every field.
 func ruleSetFieldEditIn(a siteapi.SiteRuleActionEdit) ruleaction.SetFieldMember {
 	return ruleaction.SetFieldMember{Field: a.Field, Value: setValueIn(a.ValueKind, a.Literal, a.PropertyKey)}
+}
+
+// ruleOptOutIn is what a record_opt_out Action of a request does: the Channel and the Sending source the
+// console chose. A kind and an Automation that do not go together name no source, which the rules
+// module refuses for a record_opt_out Action and ignores for another kind.
+func ruleOptOutIn(a siteapi.SiteRuleActionInput) ruleaction.OptOutMember {
+	return ruleaction.OptOutMember{
+		Channel:       optOutChannelIn(a.OptOutChannel.Or(siteapi.ChannelStateChannelEmail)),
+		SendingSource: optOutSourceIn(a.OptOutSourceKind.Or(siteapi.SendingSourceKindEverything), ruleAutomationIn(a.OptOutAutomationId)),
+	}
+}
+
+// ruleOptOutEditIn is ruleOptOutIn for an update, which gives every field: null names no Automation.
+func ruleOptOutEditIn(a siteapi.SiteRuleActionEdit) ruleaction.OptOutMember {
+	return ruleaction.OptOutMember{
+		Channel: optOutChannelIn(a.OptOutChannel), SendingSource: optOutSourceIn(a.OptOutSourceKind, ruleAutomationEditIn(a.OptOutAutomationId)),
+	}
+}
+
+func optOutChannelIn(c siteapi.ChannelStateChannel) channels.Channel {
+	switch c {
+	case siteapi.ChannelStateChannelSMS:
+		return channels.SMS
+	case siteapi.ChannelStateChannelTelegram:
+		return channels.Telegram
+	case siteapi.ChannelStateChannelEmail:
+	}
+	return channels.Email
+}
+
+// optOutSourceIn is the Sending source of a flat Action: its kind and, for `automation`, the
+// Automation; the zero Source, which names none, for an `automation` kind without one.
+func optOutSourceIn(kind siteapi.SendingSourceKind, automationID int64) sendingsource.Source {
+	switch kind {
+	case siteapi.SendingSourceKindBroadcasts:
+		return sendingsource.Broadcasts()
+	case siteapi.SendingSourceKindAutomation:
+		if automationID > 0 {
+			return sendingsource.Automation(automationID)
+		}
+		return sendingsource.Source{}
+	case siteapi.SendingSourceKindEverything:
+	}
+	return sendingsource.Everything()
 }
 
 func setValueIn(kind siteapi.SetFieldValueKind, literal jx.Raw, key string) ruleaction.Value {

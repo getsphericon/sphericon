@@ -17320,6 +17320,8 @@ func (s OptOutVia) Validate() error {
 		return nil
 	case "address_change":
 		return nil
+	case "action":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -19408,6 +19410,114 @@ func (s *RecordEventsResult) Validate() error {
 	return nil
 }
 
+func (s *RecordOptOutAction) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SendingSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendingSource",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *RecordOptOutActionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.SendingSource.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sendingSource",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s RecordOptOutActionInputType) Validate() error {
+	switch s {
+	case "record_opt_out":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s RecordOptOutActionType) Validate() error {
+	switch s {
+	case "record_opt_out":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *RecordedEngagementTrackingConsent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -19811,6 +19921,11 @@ func (s RuleActionInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case RecordOptOutActionInputRuleActionInputSum:
+		if err := s.RecordOptOutActionInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -19897,6 +20012,11 @@ func (s RuleActionSum) Validate() error {
 			return err
 		}
 		return nil
+	case RecordOptOutActionRuleActionSum:
+		if err := s.RecordOptOutAction.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -19915,6 +20035,8 @@ func (s RuleActionType) Validate() error {
 	case "notify":
 		return nil
 	case "set_field":
+		return nil
+	case "record_opt_out":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
