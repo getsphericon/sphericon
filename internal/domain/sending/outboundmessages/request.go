@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -66,7 +67,7 @@ func BroadcastRecipient(b *ent.Broadcast, rec *ent.BroadcastRecipient, c *ent.Co
 		Contact:       c,
 		Content:       content,
 		Track:         true,
-		Ref:           BroadcastRef{BroadcastID: b.ID, RecipientID: rec.ID},
+		Ref:           BroadcastRef{BroadcastID: b.ID, RecipientID: rec.ID, TopicID: eligibility.BroadcastTopic(b.Channel, lo.FromPtr(b.TopicID))},
 		IntegrationID: b.IntegrationID,
 		Waited:        recipientWaited(rec),
 	}, nil

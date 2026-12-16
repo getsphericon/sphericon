@@ -25,6 +25,21 @@ model SiteTopicAutomation {
   activityState: AutomationActivityState;
 }
 
+/** A Broadcast that belongs to a topic, as the topic's page lists it (ADR 0276) */
+model SiteTopicBroadcast {
+  /** The Broadcast's id */
+  id: EntityId;
+
+  /** The Broadcast's name */
+  name: string;
+
+  /** The Channel the Broadcast sends on */
+  channel: BroadcastChannel;
+
+  /** Where the Broadcast is in its sending: only a scheduled or sending one holds its topic against an archive */
+  sendState: BroadcastSendState;
+}
+
 /** Topic resource used by the site UI (ADR 0276) */
 @resource("topics")
 @segment("topics")
@@ -42,6 +57,9 @@ model SiteTopicResource {
 
   /** The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write */
   automations: SiteTopicAutomation[];
+
+  /** The kept Broadcasts that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write */
+  broadcasts: SiteTopicBroadcast[];
 
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;

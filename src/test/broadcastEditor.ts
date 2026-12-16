@@ -4,6 +4,7 @@ import {
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
+  handleSiteTopicsList,
 } from '../generated/site/msw.gen.ts'
 import type { SiteSegmentResource } from '../generated/site/types.gen.ts'
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from './payloads.ts'
@@ -28,7 +29,7 @@ export const EVERYONE: SiteSegmentResource = {
 // Send now and Schedule name (ADR 0119).
 export const REVIEWED = 4
 
-// What an editor reads beside its Broadcast: the Segment of all contacts, nobody counted and
+// What an editor reads beside its Broadcast: the Segment of all contacts, no Topic, nobody counted and
 // nothing held, and a review with no author and no host (Schedule and Send now ask with it,
 // ADR 0132, ADR 0149) unless a test says so.
 export function broadcastReads() {
@@ -36,6 +37,7 @@ export function broadcastReads() {
     handleSiteSegmentsList({ body: page([EVERYONE]) }),
     handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
+    handleSiteTopicsList({ body: page([]) }),
     handleSiteBroadcastsOutsideWindow({ body: { held: 0, schedule: null } }),
     handleSiteBroadcastsReview({
       body: {

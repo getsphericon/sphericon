@@ -37247,7 +37247,7 @@
       },
       "SiteBroadcastFields": {
         "type": "object",
-        "required": ["name", "segmentId", "integrationId"],
+        "required": ["name", "segmentId", "topicId", "integrationId"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -37263,6 +37263,17 @@
               }
             ],
             "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept."
           },
           "integrationId": {
             "anyOf": [
@@ -37770,6 +37781,7 @@
           "name",
           "channel",
           "segmentId",
+          "topicId",
           "sendState",
           "holdReason",
           "schedule",
@@ -37804,6 +37816,17 @@
               }
             ],
             "description": "The segment the broadcast goes to; null while its audience is not chosen (ADR 0202)"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none"
           },
           "sendState": {
             "$ref": "#/components/schemas/BroadcastSendState",
@@ -39135,6 +39158,17 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
           },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400."
+          },
           "integrationId": {
             "anyOf": [
               {
@@ -39257,6 +39291,17 @@
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400."
           },
           "integrationId": {
             "anyOf": [
@@ -39751,6 +39796,17 @@
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
           },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400."
+          },
           "integrationId": {
             "anyOf": [
               {
@@ -39826,6 +39882,17 @@
           "segmentId": {
             "$ref": "#/components/schemas/EntityId",
             "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400."
           },
           "integrationId": {
             "anyOf": [
@@ -40514,6 +40581,7 @@
           "stats",
           "name",
           "segmentId",
+          "topicId",
           "integrationId",
           "content"
         ],
@@ -40622,6 +40690,17 @@
               }
             ],
             "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept."
           },
           "integrationId": {
             "anyOf": [
@@ -45647,6 +45726,7 @@
           "stats",
           "name",
           "segmentId",
+          "topicId",
           "integrationId",
           "content"
         ],
@@ -45755,6 +45835,17 @@
               }
             ],
             "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept."
           },
           "integrationId": {
             "anyOf": [
@@ -46257,6 +46348,7 @@
           "stats",
           "name",
           "segmentId",
+          "topicId",
           "integrationId",
           "content"
         ],
@@ -46365,6 +46457,17 @@
               }
             ],
             "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept."
           },
           "integrationId": {
             "anyOf": [
@@ -46492,6 +46595,29 @@
         },
         "description": "An Automation that belongs to a topic, as the topic's page lists it (ADR 0276)"
       },
+      "SiteTopicBroadcast": {
+        "type": "object",
+        "required": ["id", "name", "channel", "sendState"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Broadcast's id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Broadcast's name"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/BroadcastChannel",
+            "description": "The Channel the Broadcast sends on"
+          },
+          "sendState": {
+            "$ref": "#/components/schemas/BroadcastSendState",
+            "description": "Where the Broadcast is in its sending: only a scheduled or sending one holds its topic against an archive"
+          }
+        },
+        "description": "A Broadcast that belongs to a topic, as the topic's page lists it (ADR 0276)"
+      },
       "SiteTopicResource": {
         "type": "object",
         "required": [
@@ -46499,6 +46625,7 @@
           "name",
           "archivedAt",
           "automations",
+          "broadcasts",
           "revision",
           "createdAt",
           "updatedAt"
@@ -46529,6 +46656,13 @@
               "$ref": "#/components/schemas/SiteTopicAutomation"
             },
             "description": "The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write"
+          },
+          "broadcasts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteTopicBroadcast"
+            },
+            "description": "The kept Broadcasts that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write"
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -47190,7 +47324,7 @@
       },
       "SiteUpdateEmailBroadcastInput": {
         "type": "object",
-        "required": ["name", "segmentId", "integrationId", "content"],
+        "required": ["name", "segmentId", "topicId", "integrationId", "content"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -47206,6 +47340,17 @@
               }
             ],
             "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept."
           },
           "integrationId": {
             "anyOf": [
@@ -47566,7 +47711,7 @@
       },
       "SiteUpdateSmsBroadcastInput": {
         "type": "object",
-        "required": ["name", "segmentId", "integrationId", "content"],
+        "required": ["name", "segmentId", "topicId", "integrationId", "content"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -47582,6 +47727,17 @@
               }
             ],
             "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept."
           },
           "integrationId": {
             "anyOf": [
@@ -47643,7 +47799,7 @@
       },
       "SiteUpdateTelegramBroadcastInput": {
         "type": "object",
-        "required": ["name", "segmentId", "integrationId", "content"],
+        "required": ["name", "segmentId", "topicId", "integrationId", "content"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name",
@@ -47659,6 +47815,17 @@
               }
             ],
             "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not."
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept."
           },
           "integrationId": {
             "anyOf": [
@@ -47823,6 +47990,9 @@
           },
           "automations": {
             "description": "The resource's `automations` as read: taken and ignored"
+          },
+          "broadcasts": {
+            "description": "The resource's `broadcasts` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"

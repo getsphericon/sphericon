@@ -43,3 +43,21 @@ func TestATopicOfAnActiveAutomationIsNotArchivedAndTheRefusalNamesIt(t *testing.
 	require.NoError(t, err)
 	assert.NotNil(t, archived.ArchivedAt)
 }
+
+// A Topic with a scheduled or sending Broadcast is not archived, and the refusal names the Broadcast.
+func TestATopicOfAScheduledBroadcastIsNotArchivedAndTheRefusalNamesIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: the scheduled Broadcast belongs to the Topic: the archive refusal is the behaviour under test
+	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastScheduledID).SetTopicID(fixtures.TopicPromotionsID).ExecX(ctx)
+
+	_, err := testhelper.Module[*topicarchiving.UseCase](env).Archive(ctx, s, fixtures.TopicPromotionsID)
+
+	var in *liveuse.Error
+	require.ErrorAs(t, err, &in)
+	assert.Equal(t, liveuse.SubjectTopic, in.What)
+	names := lo.Map(in.Users, func(u liveuse.User, _ int) string { return u.Name })
+	assert.Equal(t, []string{env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).Name}, names)
+	assert.Nil(t, env.Unscoped.Topic.GetX(ctx, fixtures.TopicPromotionsID).ArchivedAt, "the Topic is kept")
+}

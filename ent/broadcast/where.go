@@ -144,6 +144,11 @@ func SegmentID(v int64) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldSegmentID, v))
 }
 
+// TopicID applies equality check predicate on the "topic_id" field. It's identical to TopicIDEQ.
+func TopicID(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldTopicID, v))
+}
+
 // IntegrationID applies equality check predicate on the "integration_id" field. It's identical to IntegrationIDEQ.
 func IntegrationID(v int64) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldIntegrationID, v))
@@ -1208,6 +1213,36 @@ func SegmentIDNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldSegmentID))
 }
 
+// TopicIDEQ applies the EQ predicate on the "topic_id" field.
+func TopicIDEQ(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldTopicID, v))
+}
+
+// TopicIDNEQ applies the NEQ predicate on the "topic_id" field.
+func TopicIDNEQ(v int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldTopicID, v))
+}
+
+// TopicIDIn applies the In predicate on the "topic_id" field.
+func TopicIDIn(vs ...int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldTopicID, vs...))
+}
+
+// TopicIDNotIn applies the NotIn predicate on the "topic_id" field.
+func TopicIDNotIn(vs ...int64) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldTopicID, vs...))
+}
+
+// TopicIDIsNil applies the IsNil predicate on the "topic_id" field.
+func TopicIDIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldTopicID))
+}
+
+// TopicIDNotNil applies the NotNil predicate on the "topic_id" field.
+func TopicIDNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldTopicID))
+}
+
 // ConditionIsNil applies the IsNil predicate on the "condition" field.
 func ConditionIsNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldIsNull(FieldCondition))
@@ -2147,6 +2182,29 @@ func HasIntegration() predicate.Broadcast {
 func HasIntegrationWith(preds ...predicate.Integration) predicate.Broadcast {
 	return predicate.Broadcast(func(s *sql.Selector) {
 		step := newIntegrationStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTopic applies the HasEdge predicate on the "topic" edge.
+func HasTopic() predicate.Broadcast {
+	return predicate.Broadcast(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, TopicTable, TopicColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTopicWith applies the HasEdge predicate on the "topic" edge with a given conditions (other predicates).
+func HasTopicWith(preds ...predicate.Topic) predicate.Broadcast {
+	return predicate.Broadcast(func(s *sql.Selector) {
+		step := newTopicStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

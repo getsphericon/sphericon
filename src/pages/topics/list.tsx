@@ -19,6 +19,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { topicsListQuery } from '../../utils/listQueries.ts'
 import { TopicModal } from './TopicModal.tsx'
 
@@ -102,6 +103,29 @@ export function TopicsListPage() {
                       size="sm"
                     >
                       {automation.name}
+                    </AnchorLink>
+                  ))}
+                </Group>
+              ),
+          },
+          {
+            // The Broadcasts that belong to the Topic (ADR 0276), each on its Channel's report.
+            id: 'broadcasts',
+            header: t(($) => $.topics.broadcasts),
+            enableSorting: false,
+            cell: ({ row: { original: record } }) =>
+              record.broadcasts.length === 0 ? (
+                '–'
+              ) : (
+                <Group gap="xs">
+                  {record.broadcasts.map((broadcast) => (
+                    <AnchorLink
+                      key={broadcast.id}
+                      to={broadcastRoutes[broadcast.channel].report}
+                      params={{ workspaceId, broadcastId: broadcast.id }}
+                      size="sm"
+                    >
+                      {broadcast.name}
                     </AnchorLink>
                   ))}
                 </Group>

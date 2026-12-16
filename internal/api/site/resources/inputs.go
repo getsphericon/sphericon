@@ -272,6 +272,7 @@ type Inputs interface {
 	// goverter:map Name | nameSet
 	// goverter:map Content | emailContentPatch
 	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map TopicId TopicID | nilEntityIDSet
 	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
 	EmailBroadcastUpdate(source *siteapi.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput
 
@@ -287,6 +288,7 @@ type Inputs interface {
 	// goverter:map Name | nameSet
 	// goverter:map Content | smsContentPatch
 	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map TopicId TopicID | nilEntityIDSet
 	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
 	SmsBroadcastUpdate(source *siteapi.SiteUpdateSmsBroadcastInput) broadcasts.UpdateInput
 	// A new Telegram Broadcast (ADR 0210): its content is Telegram's, an omitted one an empty text
@@ -297,6 +299,7 @@ type Inputs interface {
 	// goverter:map Name | nameSet
 	// goverter:map Content | telegramContentPatch
 	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map TopicId TopicID | nilEntityIDSet
 	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
 	TelegramBroadcastUpdate(source *siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput
 

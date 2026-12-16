@@ -124,3 +124,32 @@ func jobArgs(t *testing.T, args any) map[string]any {
 	require.NoError(t, json.Unmarshal(encoded, &decoded))
 	return decoded
 }
+
+// A one-click on a Broadcast's message under a Topic (ADR 0276) leaves the Topic and not
+// Broadcasts, and still names the Broadcast, whose report counts the unsubscribe.
+func TestALinkOfABroadcastUnderATopicLeavesTheTopicAndTheBroadcastReportCountsIt(t *testing.T) {
+	at := time.Date(2026, 11, 7, 12, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.InitechID)
+	// test writes: the Topic the Broadcast's message was sent under
+	topic := env.Unscoped.Topic.Create().SetWorkspaceID(fixtures.InitechID).SetName("Offers").SaveX(ctx)
+	target := linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Topic(topic.ID),
+		Destination: fixtures.ContactErasableEmail, WorkspaceID: fixtures.InitechID,
+		ContactID: fixtures.ContactErasableID, BroadcastID: fixtures.BroadcastInitechID,
+		OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID,
+	}
+
+	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
+	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
+
+	left, err := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(sendingsource.Topic(topic.ID))).Exist(ctx)
+	require.NoError(t, err)
+	assert.True(t, left, "the Topic is left")
+	stayed, err := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(sendingsource.Broadcasts())).Exist(ctx)
+	require.NoError(t, err)
+	assert.False(t, stayed, "Broadcasts are not")
+	r := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientErasableID)
+	assert.NotNil(t, r.UnsubscribedAt, "the Broadcast's report counts it")
+}

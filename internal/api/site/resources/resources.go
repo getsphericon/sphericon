@@ -283,7 +283,9 @@ type Converter interface {
 	SegmentsToResources(source []*ent.Segment) ([]siteapi.SiteSegmentResource, error)
 	// goverter:useEmptyOnNil:slice
 	TopicAutomations(source []*ent.Automation) []siteapi.SiteTopicAutomation
-	// A Topic with the Automations that belong to it; a write's answer lists none.
+	// goverter:useEmptyOnNil:slice
+	TopicBroadcasts(source []*ent.Broadcast) []siteapi.SiteTopicBroadcast
+	// A Topic with the Automations and Broadcasts that belong to it; a write's answer lists none.
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
 	TokenToResource(source *ent.ApiToken) siteapi.SiteApiTokenResource

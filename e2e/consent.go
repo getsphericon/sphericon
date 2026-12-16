@@ -257,3 +257,25 @@ func (w *Workspace) RequireOptedOutByAction(contactID externalapi.EntityId) {
 		}), nil
 	}, "the Contact's email never read as opted out of everything by an Action")
 }
+
+// CreateTopic creates a Topic (ADR 0276) through the external API, named after the test, and returns its id.
+func (w *Workspace) CreateTopic() externalapi.EntityId {
+	w.t.Helper()
+	res, err := w.api.TopicsCreate(w.t.Context(), &externalapi.CreateTopicInput{Name: externalapi.Name("e2e topic " + uniq())}, externalapi.TopicsCreateParams{})
+	return ok[externalapi.TopicResourceHeaders](w.t, "create topic", res, err).Response.ID
+}
+
+// RequireSkippedSendsUnderTopic asserts, through the external API, that the Contact with this email
+// has `want` Outbound messages sent under the Topic that were Skipped for the reason: an Automation of the
+// Topic sends under it. The sends run asynchronously, so it is polled.
+func (w *Workspace) RequireSkippedSendsUnderTopic(email string, topicID externalapi.EntityId, reason externalapi.SkippedReason, want int) {
+	w.t.Helper()
+	eventually(w.t, func() (bool, error) {
+		doc, found, err := w.contactExport(email)
+		return found && len(lo.Filter(doc.OutboundMessages, func(m externalapi.ContactExportOutboundMessage, _ int) bool {
+			return m.DeliveryState == "skipped" && m.SkippedReason == externalapi.NewNilSkippedReason(reason) &&
+				m.SendingSource.Value.Kind == externalapi.SendingSourceKindTopic &&
+				m.SendingSource.Value.TopicId == externalapi.NewOptEntityId(topicID)
+		})) == want, err
+	}, "%d sends under the Topic to %s were never Skipped as %s", want, email, reason)
+}

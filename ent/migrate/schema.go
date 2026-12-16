@@ -903,6 +903,7 @@ var (
 		{Name: "last_due_at", Type: field.TypeTime, Nullable: true},
 		{Name: "segment_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "integration_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "topic_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "bounces_accepted_by", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -925,14 +926,20 @@ var (
 				OnDelete:   schema.Restrict,
 			},
 			{
-				Symbol:     "broadcasts_users_bounces_accepter",
+				Symbol:     "broadcasts_topics_topic",
 				Columns:    []*schema.Column{BroadcastsColumns[39]},
+				RefColumns: []*schema.Column{TopicsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "broadcasts_users_bounces_accepter",
+				Columns:    []*schema.Column{BroadcastsColumns[40]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "broadcasts_workspaces_broadcasts",
-				Columns:    []*schema.Column{BroadcastsColumns[40]},
+				Columns:    []*schema.Column{BroadcastsColumns[41]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -941,22 +948,27 @@ var (
 			{
 				Name:    "broadcast_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[40], BroadcastsColumns[1], BroadcastsColumns[0]},
+				Columns: []*schema.Column{BroadcastsColumns[41], BroadcastsColumns[1], BroadcastsColumns[0]},
 			},
 			{
 				Name:    "broadcast_workspace_id_segment_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[40], BroadcastsColumns[37]},
+				Columns: []*schema.Column{BroadcastsColumns[41], BroadcastsColumns[37]},
 			},
 			{
 				Name:    "broadcast_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[40], BroadcastsColumns[38]},
+				Columns: []*schema.Column{BroadcastsColumns[41], BroadcastsColumns[38]},
+			},
+			{
+				Name:    "broadcasts_workspace_id_topic_id",
+				Unique:  false,
+				Columns: []*schema.Column{BroadcastsColumns[41], BroadcastsColumns[39]},
 			},
 			{
 				Name:    "broadcast_bounces_accepted_by",
 				Unique:  false,
-				Columns: []*schema.Column{BroadcastsColumns[39]},
+				Columns: []*schema.Column{BroadcastsColumns[40]},
 			},
 		},
 	}
@@ -5647,8 +5659,9 @@ func init() {
 	}
 	BroadcastsTable.ForeignKeys[0].RefTable = SegmentsTable
 	BroadcastsTable.ForeignKeys[1].RefTable = IntegrationsTable
-	BroadcastsTable.ForeignKeys[2].RefTable = UsersTable
-	BroadcastsTable.ForeignKeys[3].RefTable = WorkspacesTable
+	BroadcastsTable.ForeignKeys[2].RefTable = TopicsTable
+	BroadcastsTable.ForeignKeys[3].RefTable = UsersTable
+	BroadcastsTable.ForeignKeys[4].RefTable = WorkspacesTable
 	BroadcastsTable.Annotation = &entsql.Annotation{
 		Table: "broadcasts",
 	}

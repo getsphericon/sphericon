@@ -91,6 +91,7 @@ function broadcast(sendState: string, content: Record<string, unknown> = {}) {
     sendState,
     revision: 1,
     segmentId: EVERYONE.id,
+    topicId: null,
     integrationId: null,
   }
 }

@@ -167,6 +167,9 @@ model SiteBroadcastFields {
    */
   segmentId: EntityId | null;
 
+  /** The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId: EntityId | null;
+
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
 }
@@ -266,6 +269,9 @@ model SiteBroadcastSummary {
   /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0202) */
   segmentId: EntityId | null;
 
+  /** The topic the broadcast belongs to (ADR 0276); null for none */
+  topicId: EntityId | null;
+
   ...SiteBroadcastLifecycle;
 
   /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065). */
@@ -285,6 +291,9 @@ model SiteCreateBroadcastFields {
 
   /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
+
+  /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
+  topicId?: EntityId | null;
 
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;

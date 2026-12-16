@@ -1118,6 +1118,11 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 		pInt642 = source.Broadcast.SegmentID
 	}
 	externalapiBroadcastSummary.SegmentId = nilEntityID(pInt642)
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = source.Broadcast.TopicID
+	}
+	externalapiBroadcastSummary.TopicId = nilEntityID(pInt643)
 	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
 		pBroadcastSendState = &source.Broadcast.SendState
@@ -1141,12 +1146,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
 	externalapiBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime3)
-	var pInt643 *int64
+	var pInt644 *int64
 	if source.Broadcast != nil {
-		pInt643 = &source.Broadcast.Revision
+		pInt644 = &source.Broadcast.Revision
 	}
-	if pInt643 != nil {
-		externalapiBroadcastSummary.Revision = revision(*pInt643)
+	if pInt644 != nil {
+		externalapiBroadcastSummary.Revision = revision(*pInt644)
 	}
 	var pTimeTime4 *time.Time
 	if source.Broadcast != nil {
@@ -1873,6 +1878,7 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 		externalapiEmailBroadcastResource.Name = (*source).Name
 		externalapiEmailBroadcastResource.Content = c.entBroadcastToExternalapiEmailBroadcastContent((*source))
 		externalapiEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiEmailBroadcastResource.TopicId = nilEntityID((*source).TopicID)
 		externalapiEmailBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
 		externalapiEmailBroadcastResource.Schedule = nilSchedule(source)
 		externalapiEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
@@ -3639,6 +3645,7 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.S
 		externalapiSmsBroadcastResource.Name = (*source).Name
 		externalapiSmsBroadcastResource.Content = c.entBroadcastToExternalapiSmsBroadcastContent((*source))
 		externalapiSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiSmsBroadcastResource.TopicId = nilEntityID((*source).TopicID)
 		externalapiSmsBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
 		externalapiSmsBroadcastResource.Schedule = nilSchedule(source)
 		externalapiSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
@@ -3919,6 +3926,7 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 		externalapiTelegramBroadcastResource.Name = (*source).Name
 		externalapiTelegramBroadcastResource.Content = c.entBroadcastToExternalapiTelegramBroadcastContent((*source))
 		externalapiTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiTelegramBroadcastResource.TopicId = nilEntityID((*source).TopicID)
 		externalapiTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
 		externalapiTelegramBroadcastResource.Schedule = nilSchedule(source)
 		externalapiTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)

@@ -511,6 +511,7 @@ func (c *InputsImpl) EmailBroadcastCreate(source external.CreateEmailBroadcastIn
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = emailCreateContent(c, source.Content)
+	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicId)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	return broadcastsCreateInput
@@ -524,6 +525,7 @@ func (c *InputsImpl) EmailBroadcastUpdate(source external.UpdateEmailBroadcastIn
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
 	broadcastsUpdateInput.Content = emailContentPatch(c, source.Content)
+	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicId)
 	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentId)
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
 	return broadcastsUpdateInput, nil
@@ -1014,6 +1016,7 @@ func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSmsBroadcastInput)
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = smsCreateContent(c, source.Content)
+	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicId)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	return broadcastsCreateInput
@@ -1027,6 +1030,7 @@ func (c *InputsImpl) SmsBroadcastUpdate(source external.UpdateSmsBroadcastInput,
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
 	broadcastsUpdateInput.Content = smsContentPatch(c, source.Content)
+	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicId)
 	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentId)
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
 	return broadcastsUpdateInput, nil
@@ -1146,6 +1150,7 @@ func (c *InputsImpl) TelegramBroadcastCreate(source external.CreateTelegramBroad
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = telegramCreateContent(c, source.Content)
+	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicId)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	return broadcastsCreateInput
@@ -1159,6 +1164,7 @@ func (c *InputsImpl) TelegramBroadcastUpdate(source external.UpdateTelegramBroad
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
 	broadcastsUpdateInput.Content = telegramContentPatch(c, source.Content)
+	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicId)
 	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentId)
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
 	return broadcastsUpdateInput, nil

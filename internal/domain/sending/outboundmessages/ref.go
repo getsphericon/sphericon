@@ -50,12 +50,20 @@ func stampRef(c *ent.OutboundMessageScopedCreate, ref Ref) {
 type BroadcastRef struct {
 	BroadcastID int64
 	RecipientID int64
+	// TopicID is the Topic the Broadcast belongs to (ADR 0276), 0 for none, and only an email's: the
+	// message is then sent under the Topic, whose opt-out stops it with `broadcasts`: the Topic is its
+	// Sending source, stamped on it and signed into its unsubscribe link, and it goes on naming the
+	// Broadcast, whose report counts the unsubscribe.
+	TopicID int64
 }
 
 func (BroadcastRef) Kind() outboundmessage.Kind { return outboundmessage.KindBroadcast }
 
 func (r BroadcastRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
 	c.SetBroadcastID(r.BroadcastID)
+	if r.TopicID != 0 {
+		c.SetTopicID(r.TopicID)
+	}
 	if r.RecipientID != 0 {
 		c.SetBroadcastRecipientID(r.RecipientID)
 	}
@@ -70,9 +78,10 @@ func (r BroadcastRef) check() error {
 	return nil
 }
 
-// mode: all Broadcasts share one Sending source.
-func (BroadcastRef) mode() eligibility.Mode {
-	return eligibility.Marketing(sendingsource.Broadcasts())
+// mode: all Broadcasts share one Sending source, and an email of one with a Topic is sent under the
+// Topic (ADR 0276), which the audience of its plan reads through the same mode (eligibility.BroadcastMode).
+func (r BroadcastRef) mode() eligibility.Mode {
+	return eligibility.BroadcastMode(r.TopicID)
 }
 
 // policy: marketing, so it counts and waits under the limits of its recipient (ADR 0178), and the

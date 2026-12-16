@@ -48,6 +48,7 @@ const (
 	Brand                                         = "brand"
 	BrandColumn                                   = "brandColumn"
 	BroadcastID                                   = "broadcastId"
+	Broadcasts                                    = "broadcasts"
 	ButtonRadius                                  = "buttonRadius"
 	ButtonTextColor                               = "buttonTextColor"
 	Buttons                                       = "buttons"

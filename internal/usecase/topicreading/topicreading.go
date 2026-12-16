@@ -1,6 +1,6 @@
 // Package topicreading is the use case that reads a Topic as its page in the console shows it: the
-// Topic with the Automations that belong to it (ADR 0276). The topics module knows none of them, so
-// the read composes the two here. Broadcasts join the page the same way.
+// Topic with the Automations and Broadcasts that belong to it (ADR 0276). The topics module knows none
+// of them, so the read composes them here.
 package topicreading
 
 import (
@@ -9,57 +9,71 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// Listed is a Topic with the kept Automations that belong to it, by id.
+// Listed is a Topic with the kept Automations and Broadcasts that belong to it, each by id.
 type Listed struct {
 	Topic       *ent.Topic
 	Automations []*ent.Automation
+	Broadcasts  []*ent.Broadcast
 }
 
 // UseCase reads Topics with what belongs to them.
 type UseCase struct {
 	topics      *topics.Module
 	automations *automations.Module
+	broadcasts  *broadcasts.Module
 }
 
 // New builds the Topic page read.
-func New(t *topics.Module, a *automations.Module) *UseCase {
-	return &UseCase{topics: t, automations: a}
+func New(t *topics.Module, a *automations.Module, b *broadcasts.Module) *UseCase {
+	return &UseCase{topics: t, automations: a, broadcasts: b}
 }
 
-// List is one page of the Workspace's Topics, each with its Automations, read for the whole page at
+// List is one page of the Workspace's Topics, each with its Automations and Broadcasts, read for the whole page at
 // once.
 func (u *UseCase) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f topics.ListFilter) (pagination.Page[Listed], error) {
 	page, err := u.topics.List(ctx, s, p, f)
 	if err != nil {
 		return pagination.Page[Listed]{}, err
 	}
-	by, err := u.automationsOf(ctx, s, page.Items)
+	autos, bcasts, err := u.belongingTo(ctx, s, page.Items)
 	if err != nil {
 		return pagination.Page[Listed]{}, err
 	}
-	return page.Map(func(t *ent.Topic) Listed { return Listed{Topic: t, Automations: by[t.ID]} }), nil
+	return page.Map(func(t *ent.Topic) Listed {
+		return Listed{Topic: t, Automations: autos[t.ID], Broadcasts: bcasts[t.ID]}
+	}), nil
 }
 
-// Get is one Topic with its Automations. An unknown id is topics.ErrNotFound.
+// Get is one Topic with its Automations and Broadcasts. An unknown id is topics.ErrNotFound.
 func (u *UseCase) Get(ctx context.Context, s *ent.Scoped, id int64) (Listed, error) {
 	t, err := u.topics.Get(ctx, s, id)
 	if err != nil {
 		return Listed{}, err
 	}
-	by, err := u.automationsOf(ctx, s, []*ent.Topic{t})
+	autos, bcasts, err := u.belongingTo(ctx, s, []*ent.Topic{t})
 	if err != nil {
 		return Listed{}, err
 	}
-	return Listed{Topic: t, Automations: by[t.ID]}, nil
+	return Listed{Topic: t, Automations: autos[t.ID], Broadcasts: bcasts[t.ID]}, nil
 }
 
-func (u *UseCase) automationsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Topic) (map[int64][]*ent.Automation, error) {
+// belongingTo reads the Automations and the Broadcasts of the Topics, each keyed by the Topic's id.
+func (u *UseCase) belongingTo(ctx context.Context, s *ent.Scoped, rows []*ent.Topic) (map[int64][]*ent.Automation, map[int64][]*ent.Broadcast, error) {
 	ids := make([]int64, len(rows))
 	for i, t := range rows {
 		ids[i] = t.ID
 	}
-	return u.automations.InTopics(ctx, s, ids)
+	autos, err := u.automations.InTopics(ctx, s, ids)
+	if err != nil {
+		return nil, nil, err
+	}
+	bcasts, err := u.broadcasts.InTopics(ctx, s, ids)
+	if err != nil {
+		return nil, nil, err
+	}
+	return autos, bcasts, nil
 }

@@ -86,6 +86,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("segmentId", value); }
         }
 #endif
+        /// <summary>The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast&apos;s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.EntityId? TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId?>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.EntityId TopicId
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EntityId>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.CreateTelegramBroadcastInput"/> and sets the default values.
         /// </summary>
@@ -116,6 +132,7 @@ namespace Sphericon.Generated.Models
                 { "integrationId", n => { IntegrationId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "segmentId", n => { SegmentId = n.GetStringValue(); } },
+                { "topicId", n => { TopicId = n.GetObjectValue<global::Sphericon.Generated.Models.EntityId>(global::Sphericon.Generated.Models.EntityId.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -130,6 +147,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("integrationId", IntegrationId);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("segmentId", SegmentId);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EntityId>("topicId", TopicId);
         }
     }
 }

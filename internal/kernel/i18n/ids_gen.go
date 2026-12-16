@@ -181,6 +181,8 @@ var (
 	ErrorsBroadcastSegmentNotFound                        = ID{key: "errors.broadcast_segment_not_found"}
 	ErrorsBroadcastTextBlank                              = ID{key: "errors.broadcast_text_blank"}
 	ErrorsBroadcastTextTooLong                            = ID{key: "errors.broadcast_text_too_long"}
+	ErrorsBroadcastTopicArchived                          = ID{key: "errors.broadcast_topic_archived"}
+	ErrorsBroadcastTopicNotFound                          = ID{key: "errors.broadcast_topic_not_found"}
 	ErrorsCapturedMessageNotFound                         = ID{key: "errors.captured_message_not_found"}
 	ErrorsCheckFields                                     = ID{key: "errors.check_fields"}
 	ErrorsConfirmLinkBad                                  = ID{key: "errors.confirm_link_bad"}

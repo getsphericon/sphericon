@@ -600,6 +600,7 @@ export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): Si
     name: 'Launch',
     channel: 'email',
     segmentId: null,
+    topicId: null,
     sendState: 'draft',
     holdReason: null,
     schedule: null,
@@ -631,6 +632,7 @@ function broadcastRead(stats: object, content: object, fields: Record<string, un
     ...TIMESTAMPS,
     content,
     segmentId: testId(8),
+    topicId: null,
     integrationId: null,
     ...fields,
   }

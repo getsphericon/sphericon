@@ -26,6 +26,7 @@ const PROMOTIONS = {
   name: 'Promotions',
   archivedAt: null,
   automations: [],
+  broadcasts: [],
   revision: 1,
   ...TIMESTAMPS,
 }
@@ -34,6 +35,7 @@ const UPDATES = {
   name: 'Product updates',
   archivedAt: null,
   automations: [],
+  broadcasts: [],
   revision: 1,
   ...TIMESTAMPS,
 }

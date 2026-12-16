@@ -359,6 +359,7 @@ func (e *Broadcast) auditFields() map[string]any {
 		"body":                derefAudit(e.Body),
 		"doc":                 e.Doc,
 		"segment_id":          derefAudit(e.SegmentID),
+		"topic_id":            derefAudit(e.TopicID),
 		"condition":           e.Condition,
 		"integration_id":      derefAudit(e.IntegrationID),
 		"send_state":          e.SendState,

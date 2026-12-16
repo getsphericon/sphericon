@@ -57,6 +57,7 @@ const blankEmail: EmailBroadcastValues = {
     doc: null,
   },
   segmentId: null,
+  topicId: null,
   integrationId: null,
 }
 

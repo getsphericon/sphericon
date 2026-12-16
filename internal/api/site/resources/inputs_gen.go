@@ -784,6 +784,7 @@ func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastI
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = emailCreateContent(c, (*source).Content)
+		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 	}
@@ -795,6 +796,7 @@ func (c *InputsImpl) EmailBroadcastUpdate(source *site.SiteUpdateEmailBroadcastI
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
 		broadcastsUpdateInput.Content = emailContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicId)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
 	}
@@ -1765,6 +1767,7 @@ func (c *InputsImpl) SmsBroadcastCreate(source *site.SiteCreateSmsBroadcastInput
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = smsCreateContent(c, (*source).Content)
+		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 	}
@@ -1776,6 +1779,7 @@ func (c *InputsImpl) SmsBroadcastUpdate(source *site.SiteUpdateSmsBroadcastInput
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
 		broadcastsUpdateInput.Content = smsContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicId)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
 	}
@@ -1896,6 +1900,7 @@ func (c *InputsImpl) TelegramBroadcastCreate(source *site.SiteCreateTelegramBroa
 		pString := nameIn((*source).Name)
 		broadcastsCreateInput.Name = &pString
 		broadcastsCreateInput.Content = telegramCreateContent(c, (*source).Content)
+		broadcastsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
 		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
 		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
 	}
@@ -1907,6 +1912,7 @@ func (c *InputsImpl) TelegramBroadcastUpdate(source *site.SiteUpdateTelegramBroa
 		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
 		broadcastsUpdateInput.Content = telegramContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.TopicID = nilEntityIDSet((*source).TopicId)
 		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
 	}

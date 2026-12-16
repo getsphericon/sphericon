@@ -27,6 +27,8 @@ type Automation struct {
 	Text string
 	// PreviewText is the line an inbox shows after the subject; "" for none.
 	PreviewText string
+	// Topic is the Topic the Automation belongs to (ADR 0276); "" for none.
+	Topic externalapi.EntityId
 }
 
 // PublishAutomation creates an Automation with a single email step (no wait steps, so
@@ -34,12 +36,16 @@ type Automation struct {
 // Automation's id.
 func (w *Workspace) PublishAutomation(a Automation) externalapi.EntityId {
 	w.t.Helper()
-	return w.publishAutomation("email", &externalapi.CreateAutomationInput{
+	in := &externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(externalapi.AutomationStepInput{OneOf: externalapi.NewEmailStepInputAutomationStepInputSum(
 			w.previewedStepInput(a.Subject, a.PreviewText, a.Text),
 		)}),
-	})
+	}
+	if a.Topic != "" {
+		in.TopicId = externalapi.NewOptNilEntityId(a.Topic)
+	}
+	return w.publishAutomation("email", in)
 }
 
 // publishAutomation creates the Automation, named after its kind, and publishes it: creation

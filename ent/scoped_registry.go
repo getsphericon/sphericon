@@ -1324,6 +1324,15 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetSegmentID(to)
 					}
 				}
+				{
+					var stored int64
+					if src.TopicID != nil {
+						stored = *src.TopicID
+					}
+					if to := remap("topic", "Topic", stored); to != 0 {
+						b.SetTopicID(to)
+					}
+				}
 				if !reflect.ValueOf(src.Condition).IsZero() {
 					b.SetCondition(src.Condition)
 				}
@@ -1422,6 +1431,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "integration", Target: "Integration", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Broadcast().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "topic", Target: "Topic", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Broadcast().UpdateOneID(id).SetTopicID(target).Exec(ctx)
 					},
 				},
 			},

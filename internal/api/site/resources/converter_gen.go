@@ -1352,6 +1352,11 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pInt642 = source.Broadcast.SegmentID
 	}
 	siteapiSiteBroadcastSummary.SegmentId = nilEntityID(pInt642)
+	var pInt643 *int64
+	if source.Broadcast != nil {
+		pInt643 = source.Broadcast.TopicID
+	}
+	siteapiSiteBroadcastSummary.TopicId = nilEntityID(pInt643)
 	var pBroadcastSendState *broadcast.SendState
 	if source.Broadcast != nil {
 		pBroadcastSendState = &source.Broadcast.SendState
@@ -1380,12 +1385,12 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 		pTimeTime3 = source.Broadcast.ArchivedAt
 	}
 	siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime3)
-	var pInt643 *int64
+	var pInt644 *int64
 	if source.Broadcast != nil {
-		pInt643 = &source.Broadcast.Revision
+		pInt644 = &source.Broadcast.Revision
 	}
-	if pInt643 != nil {
-		siteapiSiteBroadcastSummary.Revision = revision(*pInt643)
+	if pInt644 != nil {
+		siteapiSiteBroadcastSummary.Revision = revision(*pInt644)
 	}
 	var pTimeTime4 *time.Time
 	if source.Broadcast != nil {
@@ -2744,9 +2749,14 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	siteapiSiteEmailBroadcastResource.SegmentId = nilEntityID(pInt643)
 	var pInt644 *int64
 	if source.Broadcast != nil {
-		pInt644 = source.Broadcast.IntegrationID
+		pInt644 = source.Broadcast.TopicID
 	}
-	siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID(pInt644)
+	siteapiSiteEmailBroadcastResource.TopicId = nilEntityID(pInt644)
+	var pInt645 *int64
+	if source.Broadcast != nil {
+		pInt645 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID(pInt645)
 	siteapiSiteEmailBroadcastResource.Content = c.EmailBroadcastContentToResource(source.Broadcast)
 	siteapiSiteEmailBroadcastResource.Warnings = c.LintFindingsToResource(source.Warnings)
 	return siteapiSiteEmailBroadcastResource
@@ -5520,9 +5530,14 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	siteapiSiteSmsBroadcastResource.SegmentId = nilEntityID(pInt643)
 	var pInt644 *int64
 	if source.Broadcast != nil {
-		pInt644 = source.Broadcast.IntegrationID
+		pInt644 = source.Broadcast.TopicID
 	}
-	siteapiSiteSmsBroadcastResource.IntegrationId = nilEntityID(pInt644)
+	siteapiSiteSmsBroadcastResource.TopicId = nilEntityID(pInt644)
+	var pInt645 *int64
+	if source.Broadcast != nil {
+		pInt645 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteSmsBroadcastResource.IntegrationId = nilEntityID(pInt645)
 	siteapiSiteSmsBroadcastResource.Content = c.SmsBroadcastContentToResource(source.Broadcast)
 	var pTimeTime6 *time.Time
 	if source.Broadcast != nil {
@@ -5959,9 +5974,14 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	siteapiSiteTelegramBroadcastResource.SegmentId = nilEntityID(pInt643)
 	var pInt644 *int64
 	if source.Broadcast != nil {
-		pInt644 = source.Broadcast.IntegrationID
+		pInt644 = source.Broadcast.TopicID
 	}
-	siteapiSiteTelegramBroadcastResource.IntegrationId = nilEntityID(pInt644)
+	siteapiSiteTelegramBroadcastResource.TopicId = nilEntityID(pInt644)
+	var pInt645 *int64
+	if source.Broadcast != nil {
+		pInt645 = source.Broadcast.IntegrationID
+	}
+	siteapiSiteTelegramBroadcastResource.IntegrationId = nilEntityID(pInt645)
 	siteapiSiteTelegramBroadcastResource.Content = c.TelegramBroadcastContentToResource(source.Broadcast)
 	return siteapiSiteTelegramBroadcastResource
 }
@@ -6095,6 +6115,14 @@ func (c *ConverterImpl) TopicAutomations(source []*ent.Automation) []site.SiteTo
 	}
 	return siteapiSiteTopicAutomationList
 }
+func (c *ConverterImpl) TopicBroadcasts(source []*ent.Broadcast) []site.SiteTopicBroadcast {
+	var siteapiSiteTopicBroadcastList []site.SiteTopicBroadcast
+	siteapiSiteTopicBroadcastList = make([]site.SiteTopicBroadcast, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteTopicBroadcastList[i] = c.pEntBroadcastToSiteapiSiteTopicBroadcast(source[i])
+	}
+	return siteapiSiteTopicBroadcastList
+}
 func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTopicResource {
 	var siteapiSiteTopicResource site.SiteTopicResource
 	var pInt64 *int64
@@ -6117,6 +6145,7 @@ func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTop
 	}
 	siteapiSiteTopicResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteTopicResource.Automations = c.TopicAutomations(source.Automations)
+	siteapiSiteTopicResource.Broadcasts = c.TopicBroadcasts(source.Broadcasts)
 	var pInt642 *int64
 	if source.Topic != nil {
 		pInt642 = &source.Topic.Revision
@@ -7110,6 +7139,16 @@ func (c *ConverterImpl) pEntAutomationToSiteapiSiteTopicAutomation(source *ent.A
 		siteapiSiteTopicAutomation.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
 	}
 	return siteapiSiteTopicAutomation
+}
+func (c *ConverterImpl) pEntBroadcastToSiteapiSiteTopicBroadcast(source *ent.Broadcast) site.SiteTopicBroadcast {
+	var siteapiSiteTopicBroadcast site.SiteTopicBroadcast
+	if source != nil {
+		siteapiSiteTopicBroadcast.ID = EntityID((*source).ID)
+		siteapiSiteTopicBroadcast.Name = (*source).Name
+		siteapiSiteTopicBroadcast.Channel = c.BroadcastChannelToResource((*source).Channel)
+		siteapiSiteTopicBroadcast.SendState = c.BroadcastSendStateToResource((*source).SendState)
+	}
+	return siteapiSiteTopicBroadcast
 }
 func (c *ConverterImpl) pFloat32ToSiteapiOpenRate(source *float32) site.OpenRate {
 	var siteapiOpenRate site.OpenRate

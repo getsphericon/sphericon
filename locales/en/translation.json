@@ -1071,7 +1071,10 @@
       "description": "To send to everyone, choose a segment with no conditions",
       "label": "Audience",
       "placeholder": "Choose a segment",
-      "segment": "Audience: segment {{name}}"
+      "segment": "Audience: segment {{name}}",
+      "topicDescription": "A person who leaves the topic, or all broadcasts, is not sent this broadcast, and its unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and applies to email only.",
+      "topicLabel": "Topic",
+      "topicPlaceholder": "No topic"
     },
     "bounceHold": {
       "continue": "Continue sending",
@@ -4362,6 +4365,7 @@
   "topics": {
     "addTopic": "Add topic",
     "automations": "Automations",
+    "broadcasts": "Broadcasts",
     "createTitle": "New topic",
     "emptyState": "A topic is a subject a person can leave as a whole, such as \"Promotions\". Give it a name your readers will recognise, then add automations and broadcasts to it so that one opt-out stops them all. You do not need a topic to send.",
     "nameDescription": "What a person reads when they leave the topic. It must differ from the name of every other topic that is not archived.",

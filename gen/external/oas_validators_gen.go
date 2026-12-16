@@ -5625,6 +5625,24 @@ func (s *BroadcastSummary) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.SendState.Validate(); err != nil {
 			return err
 		}
@@ -8995,6 +9013,24 @@ func (s *CreateEmailBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.IntegrationId.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -9987,6 +10023,24 @@ func (s *CreateSmsBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.IntegrationId.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -10198,6 +10252,24 @@ func (s *CreateTelegramBroadcastInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "segmentId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
 			Error: err,
 		})
 	}
@@ -12412,6 +12484,24 @@ func (s *EmailBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "segmentId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
 			Error: err,
 		})
 	}
@@ -25607,6 +25697,24 @@ func (s *SmsBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.SendState.Validate(); err != nil {
 			return err
 		}
@@ -27280,6 +27388,24 @@ func (s *TelegramBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "segmentId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
 			Error: err,
 		})
 	}
@@ -29313,6 +29439,24 @@ func (s *UpdateEmailBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.IntegrationId.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -29689,6 +29833,24 @@ func (s *UpdateSmsBroadcastInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.IntegrationId.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -29789,6 +29951,24 @@ func (s *UpdateTelegramBroadcastInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "segmentId",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.TopicId.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "topicId",
 			Error: err,
 		})
 	}

@@ -27,6 +27,7 @@ const blankSms: SmsBroadcastValues = {
   name: '',
   content: { channel: 'sms', text: '', linkTracking: true },
   segmentId: null,
+  topicId: null,
   integrationId: null,
 }
 

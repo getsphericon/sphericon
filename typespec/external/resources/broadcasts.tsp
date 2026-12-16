@@ -56,6 +56,9 @@ model BroadcastSummary {
   /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
   segmentId: EntityId | null;
 
+  /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
+  topicId: EntityId | null;
+
   ...BroadcastLifecycle;
 
   /** Why sending is currently held, when it is */
@@ -84,6 +87,9 @@ model BroadcastOf<Content> {
 
   /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
   segmentId: EntityId | null;
+
+  /** The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content. */
+  topicId: EntityId | null;
 
   ...BroadcastLifecycle;
 }
@@ -130,6 +136,9 @@ model CreateBroadcastFields {
 
   /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update or a change of its segment names one. An archived segment is refused with 400. */
   segmentId?: EntityId;
+
+  /** The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400. */
+  topicId?: EntityId | null;
 
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
@@ -208,6 +217,9 @@ model UpdateBroadcastFields {
 
   /** The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored one written again is kept, archived or not. */
   segmentId?: EntityId;
+
+  /** The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept. */
+  topicId?: EntityId | null;
 
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId?: EntityId | null;
@@ -606,6 +618,7 @@ const EXAMPLE_BROADCAST_SUMMARY: BroadcastSummary = #{
   name: "Spring sale",
   channel: BroadcastChannel.email,
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  topicId: null,
   sendState: BroadcastSendState.sent,
   schedule: #{ kind: "moment", at: "2026-03-20T08:00:00Z" },
   sentAt: "2026-03-20T08:05:00Z",
@@ -640,6 +653,7 @@ const EXAMPLE_EMAIL_BROADCAST: EmailBroadcastResource = #{
     doc: EXAMPLE_EMAIL_DOC,
   },
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  topicId: null,
   sendState: BroadcastSendState.draft,
   schedule: null,
   sentAt: null,
@@ -661,6 +675,7 @@ const EXAMPLE_SMS_BROADCAST: SmsBroadcastResource = #{
     linkTracking: true,
   },
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  topicId: null,
   sendState: BroadcastSendState.draft,
   schedule: null,
   sentAt: null,
@@ -685,6 +700,7 @@ const EXAMPLE_TELEGRAM_BROADCAST: TelegramBroadcastResource = #{
     unsubscribeButton: null,
   },
   segmentId: "sg_01HZX3K8M2Q7V4N9P5R6T1WYAB",
+  topicId: null,
   sendState: BroadcastSendState.draft,
   schedule: null,
   sentAt: null,

@@ -79,6 +79,7 @@ class UpdateTelegramBroadcastInput implements BackedModel, Parsable
             'integrationId' => fn(ParseNode $n) => $o->setIntegrationId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'segmentId' => fn(ParseNode $n) => $o->setSegmentId($n->getStringValue()),
+            'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -119,6 +120,18 @@ class UpdateTelegramBroadcastInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the topicId property value. The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+     * @return EntityId|null
+    */
+    public function getTopicId(): ?EntityId {
+        $val = $this->getBackingStore()->get('topicId');
+        if (is_null($val) || $val instanceof EntityId) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'topicId'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -128,6 +141,7 @@ class UpdateTelegramBroadcastInput implements BackedModel, Parsable
         $writer->writeObjectValue('integrationId', $this->getIntegrationId());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeStringValue('segmentId', $this->getSegmentId());
+        $writer->writeObjectValue('topicId', $this->getTopicId());
     }
 
     /**
@@ -176,6 +190,14 @@ class UpdateTelegramBroadcastInput implements BackedModel, Parsable
     */
     public function setSegmentId(?string $value): void {
         $this->getBackingStore()->set('segmentId', $value);
+    }
+
+    /**
+     * Sets the topicId property value. The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+     * @param EntityId|null $value Value to set for the topicId property.
+    */
+    public function setTopicId(?EntityId $value): void {
+        $this->getBackingStore()->set('topicId', $value);
     }
 
 }

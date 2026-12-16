@@ -1112,8 +1112,11 @@ type SourceStop func(context.Context, *ent.Scoped) (*time.Time, error)
 // Broadcast, which the message is on, why, and the source's stop (Request.Stopped), asked as a
 // claim asks it.
 type Failure struct {
-	Recipient            *ent.BroadcastRecipient
-	Channel              channels.Channel
+	Recipient *ent.BroadcastRecipient
+	Channel   channels.Channel
+	// TopicID is the Topic the Broadcast belongs to (ADR 0276), 0 for none: the Failed message is
+	// stamped as a send of it is (eligibility.BroadcastTopic).
+	TopicID              int64
 	Cause                error
 	Stopped              SourceStop
 	BeforePendingOutcome func(context.Context, *ent.Scoped) (*Result, error)
@@ -1136,7 +1139,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 	if err != nil {
 		return Result{}, err
 	}
-	req := Request{Key: key, Ref: BroadcastRef{BroadcastID: rec.BroadcastID, RecipientID: rec.ID}, BeforePendingOutcome: f.BeforePendingOutcome}
+	req := Request{Key: key, Ref: BroadcastRef{BroadcastID: rec.BroadcastID, RecipientID: rec.ID, TopicID: eligibility.BroadcastTopic(f.Channel, f.TopicID)}, BeforePendingOutcome: f.BeforePendingOutcome}
 	if msg == nil {
 		var holder *ent.OutboundMessage
 		res, err := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {

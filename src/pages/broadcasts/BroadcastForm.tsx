@@ -17,6 +17,7 @@ import { zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as newSegmentRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
+import { useTopicOptions } from '../automations/useTopicOptions.ts'
 import type { BroadcastValues } from './broadcastValues.ts'
 import { CheckRow } from './Checklist.tsx'
 import type { ChecklistRow } from './Checklist.tsx'
@@ -31,10 +32,15 @@ export interface ChecklistProps {
 export const checklistProps: ChecklistProps = { open: null, onOpen: noop, sendRow: null }
 
 // The fields every Channel's Broadcast holds besides its content, as its form holds them: its name,
-// its Segment (null while its audience is not chosen, ADR 0202) and its Integration (null for the
-// Channel's default).
-type BroadcastBasics = Pick<BroadcastValues, 'name' | 'segmentId' | 'integrationId'>
-const blankBasics: BroadcastBasics = { name: '', segmentId: null, integrationId: null }
+// its Segment (null while its audience is not chosen, ADR 0202), its Topic (null for none, ADR 0276)
+// and its Integration (null for the Channel's default).
+type BroadcastBasics = Pick<BroadcastValues, 'name' | 'segmentId' | 'topicId' | 'integrationId'>
+const blankBasics: BroadcastBasics = {
+  name: '',
+  segmentId: null,
+  topicId: null,
+  integrationId: null,
+}
 
 // What a Channel's editor hands the shell besides its form's fields: the note under the audience,
 // a notice above the checklist, its From row, its own rows and its message.
@@ -57,8 +63,7 @@ const shellProps: ShellProps = {
 // Channel's own rows, and when a draft goes out), then the message. Its From row's fields are names
 // in the form the group is of. Every row stays mounted while it
 // is closed, so a refusal the server names a field of lands on it (refusedBy) and its row says
-// so. A form renders it with `fields={{ name: 'name', segmentId: 'segmentId', integrationId:
-// 'integrationId' }}`.
+// so. A form renders it with `fields={BASICS}`.
 export const BroadcastShell = withFieldGroup({
   defaultValues: blankBasics,
   props: shellProps,
@@ -75,6 +80,7 @@ export const BroadcastShell = withFieldGroup({
       }),
     ).data?.items
     const audience = segments?.find((s) => s.id === segmentId)?.name
+    const topicOptions = useTopicOptions(workspaceId)
 
     const checklistRows: ChecklistRow[] = [
       {
@@ -102,7 +108,7 @@ export const BroadcastShell = withFieldGroup({
         summary: audience ?? t(($) => $.broadcasts.audience.placeholder),
         done: audience !== undefined,
         form: group.form,
-        fields: [group.getFormFieldName('segmentId')],
+        fields: [group.getFormFieldName('segmentId'), group.getFormFieldName('topicId')],
         panel: (
           <Stack gap="sm">
             {/* It has no default: a draft is made before its audience is chosen (ADR 0202), and
@@ -122,6 +128,20 @@ export const BroadcastShell = withFieldGroup({
                   }
                   data={(segments ?? []).map((s) => ({ value: s.id, label: s.name }))}
                   allowDeselect={false}
+                />
+              )}
+            </group.AppField>
+            {/* The Topic (ADR 0276) only narrows who is reached: a person who left it, or all
+                broadcasts, is not sent this one. A server refusal names it here. */}
+            <group.AppField name="topicId">
+              {(field) => (
+                <field.SelectField
+                  label={t(($) => $.broadcasts.audience.topicLabel)}
+                  placeholder={t(($) => $.broadcasts.audience.topicPlaceholder)}
+                  description={t(($) => $.broadcasts.audience.topicDescription)}
+                  data={topicOptions}
+                  searchable
+                  clearable
                 />
               )}
             </group.AppField>
@@ -226,6 +246,7 @@ export const IntegrationSelect = withFieldGroup({
 export const BASICS = {
   name: 'name',
   segmentId: 'segmentId',
+  topicId: 'topicId',
   integrationId: 'integrationId',
 } as const
 export const INTEGRATION = { integrationId: 'integrationId' } as const

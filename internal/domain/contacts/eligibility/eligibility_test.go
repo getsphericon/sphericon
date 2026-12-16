@@ -403,7 +403,7 @@ func TestZeroModeFailsClosed(t *testing.T) {
 // broadcastReach is the Contacts of a Workspace the Broadcast audience of a Channel keeps, in order.
 func broadcastReach(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, integrationID int64) []int64 {
 	t.Helper()
-	reached, err := eligibility.BroadcastAudience(ch, integrationID)
+	reached, err := eligibility.BroadcastAudience(ch, integrationID, 0)
 	require.NoError(t, err)
 	ids, err := env.DB.Scoped(ws).Contact().Query().Where(reached).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
@@ -430,7 +430,7 @@ func TestTheBroadcastAudienceOfEachChannelReachesItsEligibleContacts(t *testing.
 
 // A Channel with no Destination of its own has no Broadcast audience.
 func TestTheBroadcastAudienceOfAChannelWithoutADestinationIsRefused(t *testing.T) {
-	audience, err := eligibility.BroadcastAudience(channels.Channel("fax"), 0)
+	audience, err := eligibility.BroadcastAudience(channels.Channel("fax"), 0, 0)
 
 	require.Error(t, err)
 	assert.Nil(t, audience)

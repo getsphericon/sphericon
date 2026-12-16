@@ -1300,7 +1300,7 @@ var usecasePackage = do.Package(
 		return topicarchiving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*topics.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topicreading.UseCase, error) {
-		return topicreading.New(do.MustInvoke[*topics.Module](i), do.MustInvoke[*automations.Module](i)), nil
+		return topicreading.New(do.MustInvoke[*topics.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*customfieldretyping.UseCase, error) {
 		return customfieldretyping.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*contacts.Module](i)), nil

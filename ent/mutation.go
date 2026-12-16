@@ -5787,6 +5787,23 @@ func (m *BroadcastMutation) OldSegmentID(ctx context.Context) (v *int64, err err
 	return oldValue.SegmentID, nil
 }
 
+// OldTopicID returns the old "topic_id" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldTopicID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTopicID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTopicID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopicID: %w", err)
+	}
+	return oldValue.TopicID, nil
+}
+
 // OldCondition returns the old "condition" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -6157,6 +6174,8 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldDoc(ctx)
 	case broadcast.FieldSegmentID:
 		return m.OldSegmentID(ctx)
+	case broadcast.FieldTopicID:
+		return m.OldTopicID(ctx)
 	case broadcast.FieldCondition:
 		return m.OldCondition(ctx)
 	case broadcast.FieldIntegrationID:

@@ -259,12 +259,13 @@ func audience(dest Destination, mode Mode, byContact bool) predicate.Contact {
 }
 
 // BroadcastAudience narrows a Contact query to the Contacts a Broadcast on the channel reaches (ADR
-// 0080): those reachable at the Channel's Destination from the "broadcasts" source. On email the
+// 0080): those reachable at the Channel's Destination from the "broadcasts" source, and from the
+// Broadcast's Topic when it has one on email (ADR 0276, BroadcastTopic). On email the
 // Contact's address, on SMS its phone, on Telegram its Bindings on the Integration the Broadcast
 // routes through, named by the resolved integrationID; a route with none (0)
-// reaches nobody. It is the audience a Broadcast's plan takes and the one a Segment preview counts
-// for a Broadcast form, so the two cannot drift.
-func BroadcastAudience(channel channels.Channel, integrationID int64) (predicate.Contact, error) {
+// reaches nobody. topicID is the Broadcast's Topic, 0 for none. It is the audience a Broadcast's plan
+// takes and the one a Segment preview counts for a Broadcast form, so the two cannot drift.
+func BroadcastAudience(channel channels.Channel, integrationID, topicID int64) (predicate.Contact, error) {
 	var dest Destination
 	switch channel {
 	case channels.Email:
@@ -277,7 +278,28 @@ func BroadcastAudience(channel channels.Channel, integrationID int64) (predicate
 	if dest == nil {
 		return nil, fmt.Errorf("channel %q has no destination", channel)
 	}
-	return Audience(dest, Marketing(sendingsource.Broadcasts())), nil
+	return Audience(dest, BroadcastMode(BroadcastTopic(channel, topicID))), nil
+}
+
+// BroadcastTopic is the Topic a Broadcast on the channel is sent under (ADR 0276): its own on email, and
+// none on any other Channel, since SMS stays Channel-wide (ADR 0179) and a Telegram opt-out takes no
+// Topic. topicID is the Broadcast's, 0 for none.
+func BroadcastTopic(channel channels.Channel, topicID int64) int64 {
+	if channel == channels.Email {
+		return topicID
+	}
+	return 0
+}
+
+// BroadcastMode is the mode of a Broadcast's message sent under the Topic topicID (0 for none, see
+// BroadcastTopic): its Sending source is `broadcasts`, and under a Topic the Topic is the message's own
+// source, which covers it with `broadcasts`: an opt-out of either stops it. The send of a message, the
+// audience of a plan and its count are all decided by this one mode.
+func BroadcastMode(topicID int64) Mode {
+	if topicID != 0 {
+		return Marketing(sendingsource.Topic(topicID), sendingsource.Broadcasts())
+	}
+	return Marketing(sendingsource.Broadcasts())
 }
 
 // UnconfirmedMailable matches the Contacts whose email address is mailable and holds no

@@ -11455,6 +11455,10 @@ type BroadcastSummary struct {
 	// 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and
 	// this names the segment only as where its audience came from.
 	SegmentId NilEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
+	// email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It
+	// is chosen while the broadcast is a draft and fixed with its content.
+	TopicId NilEntityId `json:"topicId"`
 	// Where the broadcast is in its sending. Broadcasts created here are always drafts.
 	SendState BroadcastSendState `json:"sendState"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
@@ -11505,6 +11509,11 @@ func (s *BroadcastSummary) GetChannel() BroadcastChannel {
 // GetSegmentId returns the value of SegmentId.
 func (s *BroadcastSummary) GetSegmentId() NilEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *BroadcastSummary) GetTopicId() NilEntityId {
+	return s.TopicId
 }
 
 // GetSendState returns the value of SendState.
@@ -11585,6 +11594,11 @@ func (s *BroadcastSummary) SetChannel(val BroadcastChannel) {
 // SetSegmentId sets the value of SegmentId.
 func (s *BroadcastSummary) SetSegmentId(val NilEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *BroadcastSummary) SetTopicId(val NilEntityId) {
+	s.TopicId = val
 }
 
 // SetSendState sets the value of SendState.
@@ -16494,6 +16508,10 @@ type CreateEmailBroadcastInput struct {
 	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
 	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentId OptEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
+	// unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused
+	// with 400.
+	TopicId OptNilEntityId `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -16514,6 +16532,11 @@ func (s *CreateEmailBroadcastInput) GetName() Name {
 // GetSegmentId returns the value of SegmentId.
 func (s *CreateEmailBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *CreateEmailBroadcastInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetIntegrationId returns the value of IntegrationId.
@@ -16539,6 +16562,11 @@ func (s *CreateEmailBroadcastInput) SetName(val Name) {
 // SetSegmentId sets the value of SegmentId.
 func (s *CreateEmailBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *CreateEmailBroadcastInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetIntegrationId sets the value of IntegrationId.
@@ -17972,6 +18000,10 @@ type CreateSmsBroadcastInput struct {
 	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
 	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentId OptEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
+	// unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused
+	// with 400.
+	TopicId OptNilEntityId `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -17992,6 +18024,11 @@ func (s *CreateSmsBroadcastInput) GetName() Name {
 // GetSegmentId returns the value of SegmentId.
 func (s *CreateSmsBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *CreateSmsBroadcastInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetIntegrationId returns the value of IntegrationId.
@@ -18017,6 +18054,11 @@ func (s *CreateSmsBroadcastInput) SetName(val Name) {
 // SetSegmentId sets the value of SegmentId.
 func (s *CreateSmsBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *CreateSmsBroadcastInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetIntegrationId sets the value of IntegrationId.
@@ -18203,6 +18245,10 @@ type CreateTelegramBroadcastInput struct {
 	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
 	// an update or a change of its segment names one. An archived segment is refused with 400.
 	SegmentId OptEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
+	// unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused
+	// with 400.
+	TopicId OptNilEntityId `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -18224,6 +18270,11 @@ func (s *CreateTelegramBroadcastInput) GetName() Name {
 // GetSegmentId returns the value of SegmentId.
 func (s *CreateTelegramBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *CreateTelegramBroadcastInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetIntegrationId returns the value of IntegrationId.
@@ -18249,6 +18300,11 @@ func (s *CreateTelegramBroadcastInput) SetName(val Name) {
 // SetSegmentId sets the value of SegmentId.
 func (s *CreateTelegramBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *CreateTelegramBroadcastInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetIntegrationId sets the value of IntegrationId.
@@ -21398,6 +21454,10 @@ type EmailBroadcastResource struct {
 	// a copy of the segment's condition taken then, and this names the segment only as where its audience
 	// came from.
 	SegmentId NilEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
+	// email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It
+	// is chosen while the broadcast is a draft and fixed with its content.
+	TopicId NilEntityId `json:"topicId"`
 	// Where the broadcast is in its sending. Broadcasts created here are always drafts.
 	SendState BroadcastSendState `json:"sendState"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
@@ -21441,6 +21501,11 @@ func (s *EmailBroadcastResource) GetContent() EmailBroadcastContent {
 // GetSegmentId returns the value of SegmentId.
 func (s *EmailBroadcastResource) GetSegmentId() NilEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *EmailBroadcastResource) GetTopicId() NilEntityId {
+	return s.TopicId
 }
 
 // GetSendState returns the value of SendState.
@@ -21506,6 +21571,11 @@ func (s *EmailBroadcastResource) SetContent(val EmailBroadcastContent) {
 // SetSegmentId sets the value of SegmentId.
 func (s *EmailBroadcastResource) SetSegmentId(val NilEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *EmailBroadcastResource) SetTopicId(val NilEntityId) {
+	s.TopicId = val
 }
 
 // SetSendState sets the value of SendState.
@@ -53391,6 +53461,10 @@ type SmsBroadcastResource struct {
 	// a copy of the segment's condition taken then, and this names the segment only as where its audience
 	// came from.
 	SegmentId NilEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
+	// email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It
+	// is chosen while the broadcast is a draft and fixed with its content.
+	TopicId NilEntityId `json:"topicId"`
 	// Where the broadcast is in its sending. Broadcasts created here are always drafts.
 	SendState BroadcastSendState `json:"sendState"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
@@ -53434,6 +53508,11 @@ func (s *SmsBroadcastResource) GetContent() SmsBroadcastContent {
 // GetSegmentId returns the value of SegmentId.
 func (s *SmsBroadcastResource) GetSegmentId() NilEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *SmsBroadcastResource) GetTopicId() NilEntityId {
+	return s.TopicId
 }
 
 // GetSendState returns the value of SendState.
@@ -53499,6 +53578,11 @@ func (s *SmsBroadcastResource) SetContent(val SmsBroadcastContent) {
 // SetSegmentId sets the value of SegmentId.
 func (s *SmsBroadcastResource) SetSegmentId(val NilEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *SmsBroadcastResource) SetTopicId(val NilEntityId) {
+	s.TopicId = val
 }
 
 // SetSendState sets the value of SendState.
@@ -56645,6 +56729,10 @@ type TelegramBroadcastResource struct {
 	// a copy of the segment's condition taken then, and this names the segment only as where its audience
 	// came from.
 	SegmentId NilEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
+	// email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It
+	// is chosen while the broadcast is a draft and fixed with its content.
+	TopicId NilEntityId `json:"topicId"`
 	// Where the broadcast is in its sending. Broadcasts created here are always drafts.
 	SendState BroadcastSendState `json:"sendState"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
@@ -56688,6 +56776,11 @@ func (s *TelegramBroadcastResource) GetContent() TelegramBroadcastContent {
 // GetSegmentId returns the value of SegmentId.
 func (s *TelegramBroadcastResource) GetSegmentId() NilEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *TelegramBroadcastResource) GetTopicId() NilEntityId {
+	return s.TopicId
 }
 
 // GetSendState returns the value of SendState.
@@ -56753,6 +56846,11 @@ func (s *TelegramBroadcastResource) SetContent(val TelegramBroadcastContent) {
 // SetSegmentId sets the value of SegmentId.
 func (s *TelegramBroadcastResource) SetSegmentId(val NilEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *TelegramBroadcastResource) SetTopicId(val NilEntityId) {
+	s.TopicId = val
 }
 
 // SetSendState sets the value of SendState.
@@ -59955,6 +60053,9 @@ type UpdateEmailBroadcastInput struct {
 	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
 	// one written again is kept, archived or not.
 	SegmentId OptEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted
+	// keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+	TopicId OptNilEntityId `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
@@ -59976,6 +60077,11 @@ func (s *UpdateEmailBroadcastInput) GetName() OptName {
 // GetSegmentId returns the value of SegmentId.
 func (s *UpdateEmailBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *UpdateEmailBroadcastInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetIntegrationId returns the value of IntegrationId.
@@ -60001,6 +60107,11 @@ func (s *UpdateEmailBroadcastInput) SetName(val OptName) {
 // SetSegmentId sets the value of SegmentId.
 func (s *UpdateEmailBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *UpdateEmailBroadcastInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetIntegrationId sets the value of IntegrationId.
@@ -60273,6 +60384,9 @@ type UpdateSmsBroadcastInput struct {
 	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
 	// one written again is kept, archived or not.
 	SegmentId OptEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted
+	// keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+	TopicId OptNilEntityId `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
@@ -60294,6 +60408,11 @@ func (s *UpdateSmsBroadcastInput) GetName() OptName {
 // GetSegmentId returns the value of SegmentId.
 func (s *UpdateSmsBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *UpdateSmsBroadcastInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetIntegrationId returns the value of IntegrationId.
@@ -60319,6 +60438,11 @@ func (s *UpdateSmsBroadcastInput) SetName(val OptName) {
 // SetSegmentId sets the value of SegmentId.
 func (s *UpdateSmsBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *UpdateSmsBroadcastInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetIntegrationId sets the value of IntegrationId.
@@ -60376,6 +60500,9 @@ type UpdateTelegramBroadcastInput struct {
 	// The segment the broadcast goes to. A change to an archived segment is refused with 400; the stored
 	// one written again is kept, archived or not.
 	SegmentId OptEntityId `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted
+	// keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
+	TopicId OptNilEntityId `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
@@ -60397,6 +60524,11 @@ func (s *UpdateTelegramBroadcastInput) GetName() OptName {
 // GetSegmentId returns the value of SegmentId.
 func (s *UpdateTelegramBroadcastInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
+}
+
+// GetTopicId returns the value of TopicId.
+func (s *UpdateTelegramBroadcastInput) GetTopicId() OptNilEntityId {
+	return s.TopicId
 }
 
 // GetIntegrationId returns the value of IntegrationId.
@@ -60422,6 +60554,11 @@ func (s *UpdateTelegramBroadcastInput) SetName(val OptName) {
 // SetSegmentId sets the value of SegmentId.
 func (s *UpdateTelegramBroadcastInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
+}
+
+// SetTopicId sets the value of TopicId.
+func (s *UpdateTelegramBroadcastInput) SetTopicId(val OptNilEntityId) {
+	s.TopicId = val
 }
 
 // SetIntegrationId sets the value of IntegrationId.

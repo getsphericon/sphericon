@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -362,7 +363,7 @@ func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) 
 // armingRules are what refuses a claimed Broadcast that cannot go out as written, in the order
 // Schedule meets them: its Workspace has no postal address for an email's footer or no Consent
 // statement where one is required (ADR 0268), its Send route
-// cannot send, its From is on no verified Sending domain (ADR 0233), or its content breaks its
+// cannot send, its Topic was archived since it was chosen (ADR 0276), its From is on no verified Sending domain (ADR 0233), or its content breaks its
 // Channel's written-length rule. Schedule and Send stop at the first; the review gathers them all
 // (ADR 0272), so one rule decides each refusal and the two cannot drift. The Workspace is read in
 // the claim's transaction, under the Workspace lock a clearing of the postal address takes too.
@@ -371,6 +372,7 @@ func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadca
 		func() error { return m.out.RequirePostalAddress(ctx, ts, b.Channel) },
 		func() error { return m.out.RequireConsentStatement(ctx, ts, b.Channel) },
 		func() error { return m.out.RequireSendableRoute(ctx, ts, b.Channel, b.IntegrationID) },
+		func() error { return m.requireKeptTopic(ctx, ts, b) },
 		func() error { return m.requireVerifiedFrom(ctx, ts, b) },
 		func() error { return checkWritten(b) },
 		func() error { return m.requireSMSUnsubscribe(ctx, ts, b) },
@@ -564,6 +566,12 @@ var (
 	// Segment, which takes no part in new work (ADR 0100); the refusal names it, under segmentId as
 	// ErrAudienceNotChosen.
 	ErrSegmentArchived = validation.RefuseField(fieldname.SegmentID, "broadcasts: segment archived", i18n.ErrorsBroadcastSegmentArchived)
+	// ErrTopicNotFound: the Topic does not exist in this Workspace; the refusal names it, under topicId.
+	ErrTopicNotFound = validation.RefuseField(fieldname.TopicID, "broadcasts: topic not found", i18n.ErrorsBroadcastTopicNotFound)
+	// ErrTopicArchived: a write that sets the Topic names an archived one, or a draft that has one is
+	// scheduled or sent: an archived Topic takes no new sender (ADR 0276). The refusal names it, under
+	// topicId, which the editor places on its field.
+	ErrTopicArchived = validation.RefuseField(fieldname.TopicID, "broadcasts: the topic is archived", i18n.ErrorsBroadcastTopicArchived)
 	// ErrIntegrationNotFound: the Integration does not exist in this Workspace or is archived; the
 	// refusal names it, under integrationId.
 	ErrIntegrationNotFound = validation.RefuseField(fieldname.IntegrationID, "broadcasts: integration not found", i18n.ErrorsBroadcastIntegrationNotFound)
@@ -600,8 +608,11 @@ var (
 // A nil SegmentID leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the
 // draft with ErrAudienceNotChosen until an edit names its Segment.
 type CreateInput struct {
-	Name          *string
-	Content       ContentInput
+	Name    *string
+	Content ContentInput
+	// TopicID is the Topic the Broadcast belongs to (ADR 0276), nil for none: an opt-out of it stops
+	// the Broadcast's email with `broadcasts`. An unknown or archived Topic is refused.
+	TopicID       *int64
 	SegmentID     *int64
 	IntegrationID *int64
 }
@@ -613,9 +624,12 @@ type CreateInput struct {
 type UpdateInput struct {
 	// Revision is the Broadcast's revision the edit was made on (ADR 0119); nil names none, and
 	// the last write wins (ADR 0205).
-	Revision      *int64
-	Name          patch.Field[string]
-	Content       ContentPatch
+	Revision *int64
+	Name     patch.Field[string]
+	Content  ContentPatch
+	// TopicID is the Topic of the draft (ADR 0276): chosen while it can be edited and fixed with its
+	// content, so a clear drops it and a Topic is checked as on Create when it changes.
+	TopicID       patch.Field[int64]
 	SegmentID     patch.Field[int64]
 	IntegrationID patch.Field[int64]
 }
@@ -677,7 +691,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		}
 	case channels.Email, channels.Telegram: // No SMS integration check applies.
 	}
-	if err := m.checkRefs(ctx, s, channel, f.SegmentID, f.IntegrationID); err != nil {
+	if err := m.checkRefs(ctx, s, channel, refs{topicID: f.TopicID, segmentID: f.SegmentID, integrationID: f.IntegrationID}); err != nil {
 		return nil, err
 	}
 	var created *ent.Broadcast
@@ -689,6 +703,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 			// Both link settings start on; the content of the one Channel that reads each sets it.
 			SetLinkPreview(true).
 			SetLinkTracking(true).
+			SetNillableTopicID(f.TopicID).
 			SetNillableSegmentID(f.SegmentID).
 			SetNillableIntegrationID(f.IntegrationID)
 		if err := f.Content.create(ctx, m, ts, q); err != nil {
@@ -713,26 +728,37 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 	return created, nil
 }
 
-// checkRefs refuses a Segment or Integration that is missing or archived: an archived row leaves
-// new work (ADR 0049). A Broadcast already pointing at one keeps it as history. An Integration of
-// another Channel than the Broadcast's never sends it (ADR 0074) and is refused too.
-func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.Channel, segmentID, integrationID *int64) error {
-	if segmentID != nil {
-		if _, err := keptSegment(ctx, s, *segmentID); err != nil {
+// refs are the rows a write points a Broadcast at, each nil when the write sets none (or keeps the one
+// stored): what checkRefs holds to the rules of new work.
+type refs struct {
+	topicID, segmentID, integrationID *int64
+}
+
+// checkRefs refuses a Topic, Segment or Integration that is missing or archived: an archived row
+// leaves new work (ADR 0049, ADR 0276). A Broadcast already pointing at one keeps it as history. An
+// Integration of another Channel than the Broadcast's never sends it (ADR 0074) and is refused too.
+func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.Channel, r refs) error {
+	if r.topicID != nil {
+		if _, err := keptTopic(ctx, s, *r.topicID); err != nil {
 			return err
 		}
 	}
-	if integrationID == nil {
+	if r.segmentID != nil {
+		if _, err := keptSegment(ctx, s, *r.segmentID); err != nil {
+			return err
+		}
+	}
+	if r.integrationID == nil {
 		return nil
 	}
-	kept, err := integrations.NewRoutes().Kept(ctx, s, *integrationID)
+	kept, err := integrations.NewRoutes().Kept(ctx, s, *r.integrationID)
 	if err != nil {
 		return err
 	}
 	if !kept {
 		return ErrIntegrationNotFound
 	}
-	onChannel, err := integrations.NewRoutes().KeptOn(ctx, s, channel, *integrationID)
+	onChannel, err := integrations.NewRoutes().KeptOn(ctx, s, channel, *r.integrationID)
 	if err != nil {
 		return err
 	}
@@ -740,6 +766,33 @@ func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.
 		return ErrIntegrationOtherChannel
 	}
 	return nil
+}
+
+// keptTopic returns the Topic new work of a Broadcast takes (a write that sets it, a draft that is
+// armed), refusing one that is missing from the Workspace (ErrTopicNotFound) or archived
+// (ErrTopicArchived): an archived Topic takes no new sender (ADR 0276). A Broadcast already pointing
+// at one keeps it as history.
+func keptTopic(ctx context.Context, s *ent.Scoped, id int64) (*ent.Topic, error) {
+	t, err := s.Topic().QueryWithArchived().Where(topic.ID(id)).Only(ctx)
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrTopicNotFound)
+	}
+	if t.ArchivedAt != nil {
+		return nil, ErrTopicArchived.With(t.Name)
+	}
+	return t, nil
+}
+
+// requireKeptTopic refuses a Broadcast whose Topic was archived after it was chosen: a draft that has
+// an archived Topic is neither scheduled nor sent (ADR 0276), until the Topic is restored or the
+// draft has another. It holds the Workspace's lock, as the Topic's archive does, so the two cannot
+// race.
+func (m *Module) requireKeptTopic(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+	if b.TopicID == nil {
+		return nil
+	}
+	_, err := keptTopic(ctx, s, *b.TopicID)
+	return err
 }
 
 // keptAudience is the Segment a draft Broadcast goes to, which leaving draft copies the Condition
@@ -941,7 +994,9 @@ func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, 
 	if f.Content != nil && f.Content.Channel() != channel {
 		return nil, ErrChannelFixed
 	}
-	if err := m.checkRefs(ctx, s, channel, changedRef(f.SegmentID, cur.SegmentID), changedRef(f.IntegrationID, cur.IntegrationID)); err != nil {
+	if err := m.checkRefs(ctx, s, channel, refs{
+		topicID: changedRef(f.TopicID, cur.TopicID), segmentID: changedRef(f.SegmentID, cur.SegmentID), integrationID: changedRef(f.IntegrationID, cur.IntegrationID),
+	}); err != nil {
 		return nil, err
 	}
 	u := editOfDraft(s, id, f.Revision)
@@ -951,6 +1006,7 @@ func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, 
 		}
 	}
 	f.Name.ApplySet(u.SetName)
+	f.TopicID.Apply(u.SetTopicID, u.ClearTopicID)
 	f.SegmentID.Apply(u.SetSegmentID, u.ClearSegmentID)
 	f.IntegrationID.Apply(u.SetIntegrationID, u.ClearIntegrationID)
 	return m.editDraft(ctx, s, id, u)

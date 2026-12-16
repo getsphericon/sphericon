@@ -48,6 +48,8 @@ class TelegramBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
     send_state: Optional[BroadcastSendState] = None
     # When the broadcast finished sending
     sent_at: Optional[Timestamp] = None
+    # The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's email with an opt-out of all broadcasts, and the broadcast's unsubscribe link leaves the topic. It is chosen while the broadcast is a draft and fixed with its content.
+    topic_id: Optional[EntityId] = None
     # Last update timestamp
     updated_at: Optional[datetime.datetime] = None
     
@@ -94,6 +96,7 @@ class TelegramBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
             "segmentId": lambda n : setattr(self, 'segment_id', n.get_object_value(EntityId)),
             "sendState": lambda n : setattr(self, 'send_state', n.get_enum_value(BroadcastSendState)),
             "sentAt": lambda n : setattr(self, 'sent_at', n.get_object_value(Timestamp)),
+            "topicId": lambda n : setattr(self, 'topic_id', n.get_object_value(EntityId)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
         return fields
@@ -118,6 +121,7 @@ class TelegramBroadcastResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("segmentId", self.segment_id)
         writer.write_enum_value("sendState", self.send_state)
         writer.write_object_value("sentAt", self.sent_at)
+        writer.write_object_value("topicId", self.topic_id)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)
     

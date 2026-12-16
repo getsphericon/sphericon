@@ -3807,6 +3807,22 @@ func (c *BroadcastClient) QueryIntegration(_m *Broadcast) *IntegrationQuery {
 	return query
 }
 
+// QueryTopic queries the topic edge of a Broadcast.
+func (c *BroadcastClient) QueryTopic(_m *Broadcast) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcast.Table, broadcast.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcast.TopicTable, broadcast.TopicColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryBouncesAccepter queries the bounces_accepter edge of a Broadcast.
 func (c *BroadcastClient) QueryBouncesAccepter(_m *Broadcast) *UserQuery {
 	query := (&UserClient{config: c.config}).Query()

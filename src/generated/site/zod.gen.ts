@@ -3842,6 +3842,7 @@ export const zSiteAutomationsSort = z.enum(['name', 'createdAt']);
 export const zSiteBroadcastFields = z.object({
   name: zName,
   segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
   integrationId: zEntityId.nullable()
 });
 
@@ -3952,6 +3953,7 @@ export const zSiteContactTimeline = z.object({
 export const zSiteCreateBroadcastFields = z.object({
   name: zName,
   segmentId: zEntityId.exactOptional(),
+  topicId: zEntityId.nullable().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
 });
 
@@ -3961,6 +3963,7 @@ export const zSiteCreateBroadcastFields = z.object({
 export const zSiteCreateEmailBroadcastInput = z.strictObject({
   name: zName,
   segmentId: zEntityId.exactOptional(),
+  topicId: zEntityId.nullable().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional(),
   content: zEmailBroadcastContentInput.exactOptional()
 });
@@ -5639,6 +5642,16 @@ export const zSiteTopicAutomation = z.object({
   activityState: zAutomationActivityState
 });
 
+/**
+ * A Broadcast that belongs to a topic, as the topic's page lists it (ADR 0276)
+ */
+export const zSiteTopicBroadcast = z.object({
+  id: zEntityId,
+  name: z.string(),
+  channel: zBroadcastChannel,
+  sendState: zBroadcastSendState
+});
+
 export const zSiteTrackingCall = z.enum([
   'event',
   'identify',
@@ -5772,6 +5785,7 @@ export const zSiteUpdateCustomFieldInput = z.strictObject({
 export const zSiteUpdateEmailBroadcastInput = z.strictObject({
   name: zName,
   segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
   content: zSiteEmailBroadcastContentInput,
   id: z.unknown().exactOptional(),
@@ -5824,6 +5838,7 @@ export const zSiteUpdateRevenueSettingsInput = z.strictObject({
 export const zSiteUpdateSmsBroadcastInput = z.strictObject({
   name: zName,
   segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
   content: zSiteSmsBroadcastContentInput,
   id: z.unknown().exactOptional(),
@@ -5884,6 +5899,7 @@ export const zSiteUpdateTopicInput = z.strictObject({
   id: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
   automations: z.unknown().exactOptional(),
+  broadcasts: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
@@ -6059,6 +6075,7 @@ export const zSmsBroadcastContentInput = z.strictObject({
 export const zSiteCreateSmsBroadcastInput = z.strictObject({
   name: zName,
   segmentId: zEntityId.exactOptional(),
+  topicId: zEntityId.nullable().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional(),
   content: zSmsBroadcastContentInput.exactOptional()
 });
@@ -7099,6 +7116,7 @@ export const zSiteTelegramBroadcastContentInput = z.strictObject({
 export const zSiteUpdateTelegramBroadcastInput = z.strictObject({
   name: zName,
   segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
   content: zSiteTelegramBroadcastContentInput,
   id: z.unknown().exactOptional(),
@@ -7135,6 +7153,7 @@ export const zTelegramBroadcastContentInput = z.strictObject({
 export const zSiteCreateTelegramBroadcastInput = z.strictObject({
   name: zName,
   segmentId: zEntityId.exactOptional(),
+  topicId: zEntityId.nullable().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional(),
   content: zTelegramBroadcastContentInput.exactOptional()
 });
@@ -8359,6 +8378,7 @@ export const zSiteBroadcastSummary = z.object({
   name: zName,
   channel: zBroadcastChannel,
   segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
   sendState: zBroadcastSendState,
   holdReason: zHoldReason.nullable(),
   schedule: zBroadcastSchedule.nullable(),
@@ -8624,6 +8644,7 @@ export const zSiteEmailBroadcastResource = z.object({
   stats: zSiteEmailBroadcastFigures,
   name: zName,
   segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
   content: zSiteEmailBroadcastContent,
   warnings: z.array(zLintFinding).exactOptional()
@@ -8972,6 +8993,7 @@ export const zSiteSmsBroadcastResource = z.object({
   stats: zSiteSmsBroadcastFigures,
   name: zName,
   segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
   content: zSiteSmsBroadcastContent,
   contentHeldAt: zTimestamp.exactOptional()
@@ -9045,6 +9067,7 @@ export const zSiteTelegramBroadcastResource = z.object({
   stats: zSiteTelegramBroadcastFigures,
   name: zName,
   segmentId: zEntityId.nullable(),
+  topicId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
   content: zSiteTelegramBroadcastContent
 });
@@ -9057,6 +9080,7 @@ export const zSiteTopicResource = z.object({
   name: z.string(),
   archivedAt: zTimestamp.nullable(),
   automations: z.array(zSiteTopicAutomation),
+  broadcasts: z.array(zSiteTopicBroadcast),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp

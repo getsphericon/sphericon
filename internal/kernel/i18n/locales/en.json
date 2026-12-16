@@ -282,6 +282,8 @@
   "errors.broadcast_archived": "the broadcast is archived: unarchive it to change it",
   "errors.broadcast_segment_not_found": "segment not found",
   "errors.broadcast_segment_archived": "the broadcast's segment is archived",
+  "errors.broadcast_topic_not_found": "the workspace has no such topic",
+  "errors.broadcast_topic_archived": "the topic is archived: restore it or pick another",
   "errors.broadcast_audience_not_chosen": "choose the segment the broadcast goes to before you send or schedule it",
   "errors.broadcast_audience_uncountable": "the broadcast's audience cannot be counted: its segment's conditions no longer fit the contacts, so edit the segment first",
   "errors.broadcast_local_time_passed": "the local time has already come in the first time zone to reach it, so it cannot be scheduled",

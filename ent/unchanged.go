@@ -155,6 +155,7 @@ func (m *BroadcastMutation) ifChanged() (func(context.Context) (Value, error), b
 		case "workspace":
 		case "segment":
 		case "integration":
+		case "topic":
 		case "bounces_accepter":
 		default:
 			return nil, false

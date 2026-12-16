@@ -112,14 +112,19 @@ func (m *Module) CustomFieldRetype(ctx context.Context, l *ent.WorkspaceLocked, 
 }
 
 // Topic checks that no Live use sends under the Topic with the id (ADR 0276, ADR 0099): an active
-// Automation that belongs to it. Archiving it would put aside a subject people still receive. It
-// returns nil, or a *liveuse.Error naming them.
+// Automation that belongs to it, or a scheduled or sending Broadcast. Archiving it would put aside a
+// subject people still receive. It returns nil, or a *liveuse.Error naming them, Automations first,
+// then Broadcasts.
 func (m *Module) Topic(ctx context.Context, l *ent.WorkspaceLocked, id int64) error {
 	autos, err := m.automations.ActiveInTopic(ctx, l, id)
 	if err != nil {
 		return err
 	}
-	return refusal(liveuse.SubjectTopic, liveuse.Automations(autos))
+	armed, err := m.broadcasts.ScheduledInTopic(ctx, l, id)
+	if err != nil {
+		return err
+	}
+	return refusal(liveuse.SubjectTopic, slices.Concat(liveuse.Automations(autos), liveuse.Broadcasts(armed)))
 }
 
 // Integration checks that no Live use sends through the Integration with the id (ADR 0099): a

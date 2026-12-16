@@ -11762,6 +11762,10 @@ export type SiteBroadcastFields = {
    */
   segmentId: EntityId | null;
   /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
@@ -12082,6 +12086,10 @@ export type SiteBroadcastSummary = {
    * The segment the broadcast goes to; null while its audience is not chosen (ADR 0202)
    */
   segmentId: EntityId | null;
+  /**
+   * The topic the broadcast belongs to (ADR 0276); null for none
+   */
+  topicId: EntityId | null;
   /**
    * Where the broadcast is in its sending
    */
@@ -12895,6 +12903,10 @@ export type SiteCreateBroadcastFields = {
    */
   segmentId?: EntityId;
   /**
+   * The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
+   */
+  topicId?: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
@@ -12965,6 +12977,10 @@ export type SiteCreateEmailBroadcastInput = {
    * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
+  /**
+   * The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
+   */
+  topicId?: EntityId | null;
   /**
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
@@ -13279,6 +13295,10 @@ export type SiteCreateSmsBroadcastInput = {
    */
   segmentId?: EntityId;
   /**
+   * The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
+   */
+  topicId?: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
   integrationId?: EntityId | null;
@@ -13337,6 +13357,10 @@ export type SiteCreateTelegramBroadcastInput = {
    * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.
    */
   segmentId?: EntityId;
+  /**
+   * The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.
+   */
+  topicId?: EntityId | null;
   /**
    * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400.
    */
@@ -13878,6 +13902,10 @@ export type SiteEmailBroadcastResource = {
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
+  /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
   /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
@@ -17867,6 +17895,10 @@ export type SiteSmsBroadcastResource = {
    */
   segmentId: EntityId | null;
   /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
@@ -18277,6 +18309,10 @@ export type SiteTelegramBroadcastResource = {
    */
   segmentId: EntityId | null;
   /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
@@ -18371,6 +18407,28 @@ export type SiteTopicAutomation = {
 };
 
 /**
+ * A Broadcast that belongs to a topic, as the topic's page lists it (ADR 0276)
+ */
+export type SiteTopicBroadcast = {
+  /**
+   * The Broadcast's id
+   */
+  id: EntityId;
+  /**
+   * The Broadcast's name
+   */
+  name: string;
+  /**
+   * The Channel the Broadcast sends on
+   */
+  channel: BroadcastChannel;
+  /**
+   * Where the Broadcast is in its sending: only a scheduled or sending one holds its topic against an archive
+   */
+  sendState: BroadcastSendState;
+};
+
+/**
  * Topic resource used by the site UI (ADR 0276)
  */
 export type SiteTopicResource = {
@@ -18390,6 +18448,10 @@ export type SiteTopicResource = {
    * The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write
    */
   automations: Array<SiteTopicAutomation>;
+  /**
+   * The kept Broadcasts that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write
+   */
+  broadcasts: Array<SiteTopicBroadcast>;
   /**
    * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)
    */
@@ -18938,6 +19000,10 @@ export type SiteUpdateEmailBroadcastInput = {
    */
   segmentId: EntityId | null;
   /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
@@ -19290,6 +19356,10 @@ export type SiteUpdateSmsBroadcastInput = {
    */
   segmentId: EntityId | null;
   /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
+  /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
   integrationId: EntityId | null;
@@ -19367,6 +19437,10 @@ export type SiteUpdateTelegramBroadcastInput = {
    * is kept, archived or not.
    */
   segmentId: EntityId | null;
+  /**
+   * The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.
+   */
+  topicId: EntityId | null;
   /**
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.
    */
@@ -19540,6 +19614,10 @@ export type SiteUpdateTopicInput = {
    * The resource's `automations` as read: taken and ignored
    */
   automations?: unknown;
+  /**
+   * The resource's `broadcasts` as read: taken and ignored
+   */
+  broadcasts?: unknown;
   /**
    * The resource's `revision` as read: taken and ignored
    */

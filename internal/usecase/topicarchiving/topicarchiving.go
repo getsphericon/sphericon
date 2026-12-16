@@ -1,7 +1,7 @@
 // Package topicarchiving is the use case that archives a Topic (ADR 0276, ADR 0100). A Topic is
 // archived unless live work still sends under it: the Removal check
 // (internal/domain/orchestration/removalcheck) asks the modules above the Topics, the Automations
-// that belong to it today, and refuses with a *liveuse.Error naming them. The topics module knows
+// and Broadcasts that belong to it today, and refuses with a *liveuse.Error naming them. The topics module knows
 // none of them, so the check runs here, under the Workspace lock, before the module's unchecked
 // archive, topicsunchecked, which only a use case may import (ADR 0110), so New builds it, and
 // which keeps every rule of the Topic's own row (ADR 0145).
@@ -32,10 +32,10 @@ func New(bus *events.Bus, check *removalcheck.Module, catalogue *topics.Module) 
 }
 
 // Archive puts a Topic aside and returns it, unless live work still sends under it: an active
-// Automation that belongs to it (ADR 0276). Then the Removal check's *liveuse.Error names them. A
+// Automation or a scheduled or sending Broadcast that belongs to it (ADR 0276). Then the Removal check's *liveuse.Error names them. A
 // missing Topic is topics.ErrNotFound, and archiving an archived one changes nothing. The check and
 // the archive run in one transaction under the Workspace's lock (ADR 0099), which giving an
-// Automation a Topic and publishing one take too, so none of them starts to send under the Topic
+// Automation a Topic, publishing one and scheduling a Broadcast take too, so none of them starts to send under the Topic
 // between the check and the archive.
 func (u *UseCase) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Topic, error) {
 	var archived *ent.Topic

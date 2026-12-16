@@ -54,6 +54,17 @@ func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLo
 	}), nil
 }
 
+// ScheduledInTopic returns the Workspace's scheduled or sending Broadcasts that belong to the Topic, in
+// id order: the Live use that holds a Topic against its archive (ADR 0276), since they send under it
+// when they go out. A draft sends nothing until it is scheduled, and its Schedule is refused while the
+// Topic is archived; a finished or archived Broadcast is history.
+func (m *Module) ScheduledInTopic(ctx context.Context, l *ent.WorkspaceLocked, topicID int64) ([]*ent.Broadcast, error) {
+	return l.Broadcast().Query().
+		Where(broadcast.TopicID(topicID), broadcast.SendStateIn(broadcast.SendStateScheduled, broadcast.SendStateSending)).
+		Order(ent.Asc(broadcast.FieldID)).
+		All(ctx)
+}
+
 // armedWithCondition returns the armed Broadcasts that hold a copied Condition, in id order.
 func armedWithCondition(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Broadcast, error) {
 	return l.Broadcast().Query().

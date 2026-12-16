@@ -1020,6 +1020,9 @@ const (
 	RoleOf_BroadcastClient_QueryIntegration      = RoleRead
 	RoleOf_Broadcast_QueryIntegration            = RoleRead
 	RoleOf_BroadcastQuery_QueryIntegration       = RoleRead
+	RoleOf_BroadcastClient_QueryTopic            = RoleRead
+	RoleOf_Broadcast_QueryTopic                  = RoleRead
+	RoleOf_BroadcastQuery_QueryTopic             = RoleRead
 	RoleOf_BroadcastClient_QueryBouncesAccepter  = RoleRead
 	RoleOf_Broadcast_QueryBouncesAccepter        = RoleRead
 	RoleOf_BroadcastQuery_QueryBouncesAccepter   = RoleRead

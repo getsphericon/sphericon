@@ -267,6 +267,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcasts", "integration_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcasts", "integration_id"}]["Broadcast"] = edgeRef{edge: "integration", entity: "Integration"}
+	if serves[column{"broadcasts", "topic_id"}] == nil {
+		serves[column{"broadcasts", "topic_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"broadcasts", "topic_id"}]["Broadcast"] = edgeRef{edge: "topic", entity: "Topic"}
 	if serves[column{"broadcast_authors", "broadcast_id"}] == nil {
 		serves[column{"broadcast_authors", "broadcast_id"}] = map[string]edgeRef{}
 	}
@@ -16239,6 +16243,24 @@ func (x *BroadcastScopedCreate) SetNillableSegmentID(v *int64) *BroadcastScopedC
 
 const RoleOf_BroadcastScopedCreate_SetNillableSegmentID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *BroadcastScopedCreate) SetTopicID(v int64) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableTopicID(v *int64) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableTopicID = RoleStep
+
 // SetCondition sets the "condition" field.
 func (x *BroadcastScopedCreate) SetCondition(v *conditiontree.Segment) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetCondition(v) })
@@ -16592,6 +16614,14 @@ func (x *BroadcastScopedCreate) SetIntegration(v *Integration) *BroadcastScopedC
 }
 
 const RoleOf_BroadcastScopedCreate_SetIntegration = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *BroadcastScopedCreate) SetTopic(v *Topic) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetTopic = RoleStep
 
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (x *BroadcastScopedCreate) SetBouncesAccepterID(id int64) *BroadcastScopedCreate {
@@ -17125,6 +17155,22 @@ func (u *BroadcastScopedUpsert) ClearSegmentID() *BroadcastScopedUpsert {
 }
 
 const RoleOf_BroadcastScopedUpsert_ClearSegmentID = RoleStep
+
+// UpdateTopicID sets the "topic_id" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateTopicID() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldTopicID)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (u *BroadcastScopedUpsert) ClearTopicID() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldTopicID)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearTopicID = RoleStep
 
 // SetCondition sets the "condition" field.
 func (u *BroadcastScopedUpsert) SetCondition(v *conditiontree.Segment) *BroadcastScopedUpsert {
@@ -18269,6 +18315,32 @@ func (x *BroadcastScopedUpdateOne) ClearSegmentID() *BroadcastScopedUpdateOne {
 
 const RoleOf_BroadcastScopedUpdateOne_ClearSegmentID = RoleStep
 
+// SetTopicID sets the "topic_id" field.
+func (x *BroadcastScopedUpdateOne) SetTopicID(v int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableTopicID(v *int64) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *BroadcastScopedUpdateOne) ClearTopicID() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearTopicID = RoleStep
+
 // SetCondition sets the "condition" field.
 func (x *BroadcastScopedUpdateOne) SetCondition(v *conditiontree.Segment) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetCondition(v) })
@@ -18839,6 +18911,22 @@ func (x *BroadcastScopedUpdateOne) ClearIntegration() *BroadcastScopedUpdateOne 
 
 const RoleOf_BroadcastScopedUpdateOne_ClearIntegration = RoleStep
 
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *BroadcastScopedUpdateOne) SetTopic(v *Topic) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *BroadcastScopedUpdateOne) ClearTopic() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearTopic = RoleStep
+
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (x *BroadcastScopedUpdateOne) SetBouncesAccepterID(id int64) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetBouncesAccepterID(id) })
@@ -19355,6 +19443,32 @@ func (x *BroadcastScopedUpdate) ClearSegmentID() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearSegmentID = RoleStep
+
+// SetTopicID sets the "topic_id" field.
+func (x *BroadcastScopedUpdate) SetTopicID(v int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetTopicID = RoleStep
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableTopicID(v *int64) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetTopicID(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableTopicID = RoleStep
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (x *BroadcastScopedUpdate) ClearTopicID() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearTopicID() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearTopicID = RoleStep
 
 // SetCondition sets the "condition" field.
 func (x *BroadcastScopedUpdate) SetCondition(v *conditiontree.Segment) *BroadcastScopedUpdate {
@@ -19925,6 +20039,22 @@ func (x *BroadcastScopedUpdate) ClearIntegration() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearIntegration = RoleStep
+
+// SetTopic sets the "topic" edge to the Topic entity.
+func (x *BroadcastScopedUpdate) SetTopic(v *Topic) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetTopic(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetTopic = RoleStep
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (x *BroadcastScopedUpdate) ClearTopic() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearTopic() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearTopic = RoleStep
 
 // SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
 func (x *BroadcastScopedUpdate) SetBouncesAccepterID(id int64) *BroadcastScopedUpdate {
