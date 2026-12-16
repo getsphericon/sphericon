@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2880]
 ---
 
 # An Ingest hook that goes quiet Needs attention

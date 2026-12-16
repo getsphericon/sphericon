@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2884]
 ---
 
 # A Sending domain that carries both kinds of mail gets advice, not a rule

@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2883, 2885]
 ---
 
 # Arming marketing email on a `saas` Instance turns the Two-factor requirement on
