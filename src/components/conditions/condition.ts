@@ -4,6 +4,7 @@ import type { RuleGroupType, RuleType } from 'react-querybuilder'
 import * as z from 'zod'
 
 import type { Refusal } from '../../forms/refusals.ts'
+import { leafIssues } from '../../forms/validationIssues.ts'
 import {
   ChannelState,
   ChannelStateChannel,
@@ -1075,32 +1076,10 @@ export function toCondition<P extends ConditionPlace>(
   return parsed.success ? parsed.data : undefined
 }
 
-// What the place's schema says of a draft, at the part it is about: a blank count is missing at
-// `entries, 0, times`.
-interface DraftIssue {
-  path: PropertyKey[]
-  message: string
-}
-
 // draftIssues is what keeps a draft from being the place's Condition, each issue at the part of the
 // leaf it is about.
-function draftIssues(draft: AnyCondition | ConditionDraft, place: ConditionPlace): DraftIssue[] {
+function draftIssues(draft: AnyCondition | ConditionDraft, place: ConditionPlace) {
   return leafIssues(conditionSchemas[place].safeParse(draft).error?.issues ?? [])
-}
-
-// A Branch's entries are a union the generated schema does not tell apart by `kind`, so its issue is
-// about the entry as a whole and holds what each kind would say: the entry's own kind is the one
-// that does not refuse `kind`.
-function leafIssues(issues: readonly z.core.$ZodIssue[]): DraftIssue[] {
-  return issues.flatMap((issue): DraftIssue[] => {
-    const own =
-      issue.code === 'invalid_union'
-        ? issue.errors.find((said) => said.every(({ path }) => path[0] !== 'kind'))
-        : undefined
-    return own === undefined
-      ? [{ path: issue.path, message: issue.message }]
-      : leafIssues(own).map(({ path, message }) => ({ path: [...issue.path, ...path], message }))
-  })
 }
 
 // refuseDraft raises draftIssues in the schema of a form whose values are more than the contract's (an

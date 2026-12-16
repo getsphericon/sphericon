@@ -1,8 +1,10 @@
 import type { AnyFormApi } from '@tanstack/react-form'
 import { omit } from 'es-toolkit'
+import { core } from 'zod'
 
 import { getProblemFieldErrors } from '../utils/apiErrors.ts'
 import { shownError } from './fieldState.ts'
+import { isUnionIssue, leafIssues } from './validationIssues.ts'
 
 // A refused write's message as it lands on a field: about the field itself (`path` ''), or about a
 // part of its value that no field of its own renders, at the path below the field (`user` of
@@ -102,6 +104,12 @@ export function refusalsAt(
     return below === undefined
       ? []
       : (meta?.errors ?? []).flatMap((error) => {
+          if (isUnionIssue(error)) {
+            return leafIssues([error]).map(({ path, message }) => ({
+              path: pathUnder(core.toDotPath(path), name) ?? below,
+              message,
+            }))
+          }
           const message = shownError({ errors: [error] })
           return message === undefined
             ? []
