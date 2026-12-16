@@ -254,6 +254,7 @@ test('clicking a domain row opens its DNS records in a modal', async () => {
   await expect.element(screen.getByText('v=DMARC1; p=none', { exact: true })).toBeInTheDocument()
   // A pending domain says nothing of bulk-readiness yet.
   await expect.element(screen.getByText(/bulk-ready/i)).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 const checked = {
@@ -316,9 +317,9 @@ test('verifies a domain from its records modal and offers the agent prompt', asy
 
   await screen.getByText('mail.acme.com').click()
   await screen.getByRole('tab', { name: 'Prompt for agent' }).click()
-  await expect
-    .element(screen.getByRole('tabpanel', { name: 'Prompt for agent' }))
-    .toMatchTextContent('Set up the Sending domain mail.acme.com')
+  const prompt = screen.getByRole('tabpanel', { name: 'Prompt for agent' })
+  await expect.element(prompt).toMatchTextContent('Set up the Sending domain mail.acme.com')
+  await expect.element(prompt).toMatchTextContent('- TXT _dmarc.mail.acme.com -> v=DMARC1; p=none')
   await expect
     .element(screen.getByRole('button', { name: 'Copy prompt for agent' }))
     .toBeInTheDocument()

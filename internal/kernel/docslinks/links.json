@@ -2,6 +2,7 @@
   "home": "/",
   "docs": "/docs",
   "configuration": "/docs/configuration",
+  "guide-deliverability": "/docs/guide/deliverability",
   "guide-mcp": "/docs/guide/mcp",
   "guide-tracking": "/docs/guide/tracking",
   "integration-rudderstack": "/docs/integrations/rudderstack",
