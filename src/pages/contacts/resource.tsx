@@ -135,11 +135,10 @@ function ContactEdit() {
     ...siteContactConsentsGetOptions({ path: { workspaceId, contactId } }),
     enabled: contact.phone !== '',
   })
-  const phoneNote =
-    contact.phone !== '' &&
-    phone !== '' &&
-    phone !== contact.phone &&
-    channelConsent(consent.data, 'sms')?.confirmation !== null
+  // Only a Confirmation known to exist warns: not while the read loads, when it fails, or when the
+  // Contact has no entry on SMS.
+  const confirmed = (channelConsent(consent.data, 'sms')?.confirmation ?? null) !== null
+  const phoneNote = contact.phone !== '' && phone !== '' && phone !== contact.phone && confirmed
 
   return (
     <Stack>

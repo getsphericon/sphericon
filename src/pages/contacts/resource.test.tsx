@@ -437,3 +437,31 @@ test.each([
     .poll(() => screen.getByText(/new number does not inherit it/).query() !== null)
     .toBe(warns)
 })
+
+// The warning needs a Confirmation known to exist: a consent read that has not answered, one that
+// failed and one with no entry on SMS each leave the Contact's own number untouched, silent.
+test.each([
+  {
+    name: 'the consent read fails',
+    consent: handleSiteContactConsentsGet(() => new HttpResponse(null, { status: 500 })),
+  },
+  {
+    name: 'the Contact has no SMS entry',
+    consent: handleSiteContactConsentsGet({ body: contactConsent([]) }),
+  },
+  {
+    name: 'the consent read has not answered',
+    consent: handleSiteContactConsentsGet(async () => new Promise<never>(vi.fn<() => void>())),
+  },
+])('the phone field does not warn when $name', async ({ consent }) => {
+  worker.use(handleSiteContactsGet({ body: { ...LOADED_CONTACT, phone: TEXTER_PHONE } }), consent)
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+  await expect.element(screen.getByLabelText('Phone')).toHaveValue('+1 (415) 555-0810')
+
+  await screen.getByLabelText('Phone').fill('+14155550811')
+
+  await expect.element(screen.getByLabelText('Phone')).toHaveValue('+1 (415) 555-0811')
+  await expect
+    .poll(() => screen.getByText(/new number does not inherit it/).query() !== null)
+    .toBe(false)
+})
