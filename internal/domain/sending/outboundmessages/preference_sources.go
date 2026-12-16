@@ -43,3 +43,24 @@ func (m *Module) DestinationSources(ctx context.Context, s *ent.Scoped, channel 
 	}
 	return sources, nil
 }
+
+// DestinationAutomations reads the Automations that sent a message to the Destination on this
+// Channel, whatever Sending source the message was sent under: under a Topic (ADR 0276) the source
+// is the Topic and the Automation is the sender the Preference page lists beneath it.
+func (m *Module) DestinationAutomations(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) ([]int64, error) {
+	var rows []struct {
+		AutomationID int64 `json:"automation_id"`
+	}
+	err := s.OutboundMessage().Query().Where(
+		outboundmessage.ChannelEQ(channel), outboundmessage.DestinationEQ(destination),
+		outboundmessage.AutomationIDNotNil(), outboundmessage.SendingSourceNotNil(), outboundmessage.SentAtNotNil(),
+	).GroupBy(outboundmessage.FieldAutomationID).Scan(ctx, &rows)
+	if err != nil {
+		return nil, fmt.Errorf("read the destination's sending automations: %w", err)
+	}
+	ids := make([]int64, 0, len(rows))
+	for _, row := range rows {
+		ids = append(ids, row.AutomationID)
+	}
+	return ids, nil
+}

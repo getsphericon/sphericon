@@ -64,7 +64,7 @@ func (u *UseCase) returnPreference(ctx context.Context, s *ent.Scoped, link mess
 		if err != nil {
 			return err
 		}
-		if !slices.ContainsFunc(sources, func(choice PreferenceSource) bool { return choice.Source == source }) {
+		if !slices.ContainsFunc(sources, func(choice PreferenceSource) bool { return choice.Source == source && !choice.Covered }) {
 			return errPreferenceSourceUnavailable
 		}
 		key := unsubscribes.Key{Channel: target.Channel, Destination: target.Destination, Source: source}

@@ -40,6 +40,17 @@ type PreferenceSource struct {
 	PublicName *string
 	State      string
 	Widening   *string
+	// Covered marks an Automation under a Topic that stands opted out (ADR 0276): the Topic already
+	// stops it, so it offers no return of its own.
+	Covered bool
+	// Topic is the kept Topic an Automation is listed under, nil for any other source.
+	Topic *int64
+}
+
+// PreferenceTopic is a Topic and the Automations under it that the page lists.
+type PreferenceTopic struct {
+	Source      PreferenceSource
+	Automations []PreferenceSource
 }
 
 // PreferenceView is the public Preference page for one link.
@@ -51,6 +62,7 @@ type PreferenceView struct {
 	Destination    *MaskedDestination
 	FirstAction    *sendingsource.Source
 	Sources        []PreferenceSource
+	Topics         []PreferenceTopic
 	ChannelStop    *string
 	HasContact     bool
 	Widening       string
@@ -76,7 +88,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	if err != nil {
 		return PreferenceView{}, fmt.Errorf("read the preference page's brand: %w", err)
 	}
-	page := PreferenceView{Test: link.Inert, WorkspaceName: ws.Name, Brand: brand, Widening: wideningUnavailable, Sources: []PreferenceSource{}}
+	page := PreferenceView{Test: link.Inert, WorkspaceName: ws.Name, Brand: brand, Widening: wideningUnavailable, Sources: []PreferenceSource{}, Topics: []PreferenceTopic{}}
 	if link.Inert {
 		return page, nil
 	}
@@ -103,11 +115,12 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	if consent.Suppression != nil {
 		page.WideningReason = new("cannot_deliver")
 	}
-	page.Sources, err = u.sources(ctx, s, target, consent.OptOuts)
+	listed, err := u.sources(ctx, s, target, consent.OptOuts)
 	if err != nil {
 		return PreferenceView{}, err
 	}
-	for _, choice := range page.Sources {
+	page.Sources, page.Topics = nest(listed)
+	for _, choice := range listed {
 		if choice.Source == firstSource(target) {
 			page.FirstAction = new(choice.Source)
 		}
@@ -199,8 +212,16 @@ func channelStop(channel channels.Channel) *string {
 	return nil
 }
 
+// sources lists every source this Destination is offered, flat: Broadcasts, each Topic that is not
+// archived (a Topic is offered whether or not a message was sent under it, and never on SMS, whose
+// opt-out is Channel-wide), the Automations and Everything. An Automation of a listed Topic carries
+// it, and is Covered while the Topic stands opted out.
 func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, optOuts []*ent.Unsubscribe) ([]PreferenceSource, error) {
 	sent, err := u.out.DestinationSources(ctx, s, target.Channel, target.Destination)
+	if err != nil {
+		return nil, err
+	}
+	senders, err := u.out.DestinationAutomations(ctx, s, target.Channel, target.Destination)
 	if err != nil {
 		return nil, err
 	}
@@ -211,6 +232,9 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 		if !source.IsZero() {
 			states[source] = receiving
 		}
+	}
+	for _, id := range senders {
+		states[sendingsource.Automation(id)] = receiving
 	}
 	for _, row := range optOuts {
 		source, err := unsubscribes.SourceOf(row)
@@ -226,26 +250,61 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 		}
 	}
 	slices.Sort(ids)
-	names, err := u.automations.PublicNames(ctx, s, ids)
+	listings, err := u.automations.PublicListings(ctx, s, ids)
 	if err != nil {
 		return nil, err
 	}
-	broadcasts, everything := sendingsource.Broadcasts(), sendingsource.Everything()
-	list := []PreferenceSource{{Source: broadcasts, State: states[broadcasts]}}
-	for _, id := range ids {
-		if name, exists := names[id]; exists {
-			source := sendingsource.Automation(id)
-			list = append(list, PreferenceSource{Source: source, PublicName: name, State: states[source]})
-		}
-	}
-	if id, ok := target.Source.TopicID(); ok {
-		topic, err := u.topics.Get(ctx, s, id)
-		if err != nil {
+	var kept []*ent.Topic
+	if target.Channel != channels.SMS {
+		if kept, err = u.topics.Kept(ctx, s); err != nil {
 			return nil, err
 		}
-		list = append(list, PreferenceSource{Source: target.Source, PublicName: &topic.Name, State: states[target.Source]})
+	}
+	broadcasts, everything := sendingsource.Broadcasts(), sendingsource.Everything()
+	list := []PreferenceSource{{Source: broadcasts, State: states[broadcasts]}}
+	listed := make(map[int64]bool, len(kept))
+	for _, topic := range kept {
+		source := sendingsource.Topic(topic.ID)
+		listed[topic.ID] = true
+		list = append(list, PreferenceSource{Source: source, PublicName: &topic.Name, State: states[source]})
+	}
+	for _, id := range ids {
+		listing, exists := listings[id]
+		if !exists {
+			continue
+		}
+		source := sendingsource.Automation(id)
+		choice := PreferenceSource{Source: source, PublicName: listing.PublicName, State: states[source]}
+		if listing.TopicID != nil && listed[*listing.TopicID] {
+			choice.Topic = listing.TopicID
+			choice.Covered = states[sendingsource.Topic(*listing.TopicID)] == optedOut
+		}
+		list = append(list, choice)
 	}
 	return append(list, PreferenceSource{Source: everything, State: states[everything]}), nil
+}
+
+// nest splits the flat list into what stands on its own and the Topics with the Automations under them.
+func nest(list []PreferenceSource) ([]PreferenceSource, []PreferenceTopic) {
+	sources, topics := []PreferenceSource{}, []PreferenceTopic{}
+	at := map[int64]int{}
+	for _, choice := range list {
+		if id, ok := choice.Source.TopicID(); ok {
+			at[id] = len(topics)
+			topics = append(topics, PreferenceTopic{Source: choice, Automations: []PreferenceSource{}})
+		}
+	}
+	for _, choice := range list {
+		switch {
+		case choice.Source.Kind() == sendingsource.KindTopic:
+		case choice.Topic != nil:
+			i := at[*choice.Topic]
+			topics[i].Automations = append(topics[i].Automations, choice)
+		default:
+			sources = append(sources, choice)
+		}
+	}
+	return sources, topics
 }
 
 func (u *UseCase) describe(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (label string, hasContact bool, err error) {

@@ -39,10 +39,11 @@ const page: SitePreferencePage = {
   destination: { label: 'a***@example.com' },
   firstAction: automation,
   sources: [
-    { source: broadcasts, state: 'receiving' },
-    { source: automation, publicName: 'Weekly tips', state: 'receiving' },
-    { source: everything, state: 'receiving' },
+    { source: broadcasts, state: 'receiving', covered: false },
+    { source: automation, publicName: 'Weekly tips', state: 'receiving', covered: false },
+    { source: everything, state: 'receiving', covered: false },
   ],
+  topics: [],
   hasContact: true,
   widening: 'unavailable',
 }
@@ -127,9 +128,9 @@ test('the message source comes first and each press saves that selection inline'
     handleSitePublicPreferencesOptOut(async ({ request }) => {
       selections.push(await request.json())
       sources = [
-        { source: broadcasts, state: 'receiving' },
-        { source: automation, publicName: 'Weekly tips', state: 'opted_out' },
-        { source: everything, state: 'receiving' },
+        { source: broadcasts, state: 'receiving', covered: false },
+        { source: automation, publicName: 'Weekly tips', state: 'opted_out', covered: false },
+        { source: everything, state: 'receiving', covered: false },
       ]
       return HttpResponse.json({ test: false })
     }),
@@ -154,6 +155,7 @@ test('a recent link returns to one stopped source and restores its unsubscribe a
     source: automation,
     publicName: 'Weekly tips',
     state: 'opted_out',
+    covered: false,
   }
   const selections: SitePreferenceOptOutInput[] = []
   worker.use(
@@ -186,7 +188,9 @@ test('an older link asks for a new link and acknowledges the request', async () 
       HttpResponse.json({
         ...page,
         widening: 'fresh_link',
-        sources: [{ source: automation, publicName: 'Weekly tips', state: 'opted_out' }],
+        sources: [
+          { source: automation, publicName: 'Weekly tips', state: 'opted_out', covered: false },
+        ],
       }),
     ),
     handleSitePublicPreferencesRequestFreshLink(({ params }) => {
@@ -275,14 +279,19 @@ test('a refused token shows the invalid link page', async () => {
 })
 
 test('the email everything choice can return directly using fresh proof', async () => {
-  const stoppedChoice = { source: everything, state: 'opted_out', widening: 'direct' } as const
+  const stoppedChoice = {
+    source: everything,
+    state: 'opted_out',
+    covered: false,
+    widening: 'direct',
+  } as const
   let choice: SitePreferencePage['sources'][number] = stoppedChoice
   const selections: SitePreferenceOptOutInput[] = []
   worker.use(
     handleSitePublicPreferencesRead(() => HttpResponse.json({ ...page, sources: [choice] })),
     handleSitePublicPreferencesReturnToSource(async ({ request }) => {
       selections.push(await request.json())
-      choice = { source: everything, state: 'receiving' }
+      choice = { source: everything, state: 'receiving', covered: false }
       return HttpResponse.json({ test: false })
     }),
   )
@@ -302,8 +311,13 @@ test('an older email link offers confirmation to return from everything', async 
         ...page,
         widening: 'fresh_link',
         sources: [
-          { source: broadcasts, state: 'opted_out' },
-          { source: everything, state: 'opted_out', widening: 'confirmation_request' },
+          { source: broadcasts, state: 'opted_out', covered: false },
+          {
+            source: everything,
+            state: 'opted_out',
+            covered: false,
+            widening: 'confirmation_request',
+          },
         ],
       }),
     ),
@@ -319,4 +333,109 @@ test('an older email link offers confirmation to return from everything', async 
     .element(screen.getByText('Check your inbox for a confirmation email from this sender.'))
     .toBeVisible()
   expect(requested).toEqual(['preference-link'])
+})
+
+const promotions = { kind: 'topic', topicId: '7' } as const
+const topicPage = (state: 'receiving' | 'opted_out'): SitePreferencePage => ({
+  ...page,
+  firstAction: promotions,
+  sources: [
+    { source: broadcasts, state: 'receiving', covered: false },
+    { source: everything, state: 'receiving', covered: false },
+  ],
+  topics: [
+    {
+      source: { source: promotions, publicName: 'Promotions', state, covered: false },
+      automations: [
+        {
+          source: automation,
+          publicName: 'Weekly tips',
+          state: 'receiving',
+          covered: state === 'opted_out',
+        },
+      ],
+    },
+    {
+      source: {
+        source: { kind: 'topic', topicId: '8' },
+        publicName: 'Product updates',
+        state: 'receiving',
+        covered: false,
+      },
+      automations: [],
+    },
+  ],
+})
+
+test('a Topic comes first with its Automations beneath it, and another Topic never received from is listed', async () => {
+  const selections: SitePreferenceOptOutInput[] = []
+  worker.use(
+    handleSitePublicPreferencesRead(() => HttpResponse.json(topicPage('receiving'))),
+    handleSitePublicPreferencesOptOut(async ({ request }) => {
+      selections.push(await request.json())
+      return HttpResponse.json({ test: false })
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button').first())
+    .toHaveAccessibleName('Unsubscribe from Promotions')
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Product updates' }))
+    .toBeVisible()
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Unsubscribe from Product updates' }).click()
+  await screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }).click()
+  expect(selections).toEqual([{ source: { kind: 'topic', topicId: '8' } }, { source: automation }])
+})
+
+test('what is under an opted-out Topic shows as covered and offers no return of its own', async () => {
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({ ...topicPage('opted_out'), widening: 'direct' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect.element(screen.getByText('Promotions · Opted out')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Return to Promotions' })).toBeVisible()
+  await expect
+    .element(screen.getByText('Weekly tips · Stopped with the subject above'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Return to Weekly tips' }))
+    .not.toBeInTheDocument()
+})
+
+test('an Automation in no Topic keeps a line of its own beside the Topics', async () => {
+  worker.use(
+    handleSitePublicPreferencesRead(() =>
+      HttpResponse.json({
+        ...topicPage('receiving'),
+        firstAction: undefined,
+        sources: [
+          { source: broadcasts, state: 'receiving', covered: false },
+          {
+            source: { kind: 'automation', automationId: '2' },
+            publicName: 'Receipts',
+            state: 'receiving',
+            covered: false,
+          },
+          { source: everything, state: 'receiving', covered: false },
+        ],
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Receipts' }))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Promotions' }))
+    .toBeVisible()
 })
