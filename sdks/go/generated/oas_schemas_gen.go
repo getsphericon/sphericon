@@ -9119,8 +9119,8 @@ func (s *BranchPathInput) SetSteps(val []PathStepInput) {
 	s.Steps = val
 }
 
-// A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a key
-// holding a dot is one key.
+// A test of a Branch property from `of`, using a literal property key. List tests apply to the
+// triggering or awaited Event. HTTP response properties take text, number, or presence tests.
 // Ref: #/components/schemas/BranchPropertyLeaf
 type BranchPropertyLeaf struct {
 	Kind BranchPropertyLeafKind `json:"kind"`
@@ -9129,7 +9129,7 @@ type BranchPropertyLeaf struct {
 	// The property's key.
 	Key string `json:"key"`
 	// What it asks of the property's value.
-	Test PropertyTest `json:"test"`
+	Test EventPropertyTest `json:"test"`
 }
 
 // GetKind returns the value of Kind.
@@ -9148,7 +9148,7 @@ func (s *BranchPropertyLeaf) GetKey() string {
 }
 
 // GetTest returns the value of Test.
-func (s *BranchPropertyLeaf) GetTest() PropertyTest {
+func (s *BranchPropertyLeaf) GetTest() EventPropertyTest {
 	return s.Test
 }
 
@@ -9168,12 +9168,12 @@ func (s *BranchPropertyLeaf) SetKey(val string) {
 }
 
 // SetTest sets the value of Test.
-func (s *BranchPropertyLeaf) SetTest(val PropertyTest) {
+func (s *BranchPropertyLeaf) SetTest(val EventPropertyTest) {
 	s.Test = val
 }
 
-// A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a key
-// holding a dot is one key.
+// A test of a Branch property from `of`, using a literal property key. List tests apply to the
+// triggering or awaited Event. HTTP response properties take text, number, or presence tests.
 // Ref: #/components/schemas/BranchPropertyLeafInput
 type BranchPropertyLeafInput struct {
 	Kind BranchPropertyLeafInputKind `json:"kind"`
@@ -9182,7 +9182,7 @@ type BranchPropertyLeafInput struct {
 	// The property's key.
 	Key string `json:"key"`
 	// What it asks of the property's value.
-	Test PropertyTestInput `json:"test"`
+	Test EventPropertyTestInput `json:"test"`
 }
 
 // GetKind returns the value of Kind.
@@ -9201,7 +9201,7 @@ func (s *BranchPropertyLeafInput) GetKey() string {
 }
 
 // GetTest returns the value of Test.
-func (s *BranchPropertyLeafInput) GetTest() PropertyTestInput {
+func (s *BranchPropertyLeafInput) GetTest() EventPropertyTestInput {
 	return s.Test
 }
 
@@ -9221,7 +9221,7 @@ func (s *BranchPropertyLeafInput) SetKey(val string) {
 }
 
 // SetTest sets the value of Test.
-func (s *BranchPropertyLeafInput) SetTest(val PropertyTestInput) {
+func (s *BranchPropertyLeafInput) SetTest(val EventPropertyTestInput) {
 	s.Test = val
 }
 
@@ -21594,6 +21594,492 @@ func (s *DryRunRuleInput) SetEventId(val EntityId) {
 	s.EventId = val
 }
 
+// The tests one list element must pass. The filter can group scalar tests and negate a group.
+// Ref: #/components/schemas/ElementFilter
+type ElementFilter struct {
+	Kind ElementFilterKind `json:"kind"`
+	// How the entries combine.
+	Combinator ConditionCombinator `json:"combinator"`
+	// Negate the whole group.
+	Not OptBool `json:"not"`
+	// The group's tests and nested groups.
+	Entries []ElementFilterNode `json:"entries"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ElementFilter) GetKind() ElementFilterKind {
+	return s.Kind
+}
+
+// GetCombinator returns the value of Combinator.
+func (s *ElementFilter) GetCombinator() ConditionCombinator {
+	return s.Combinator
+}
+
+// GetNot returns the value of Not.
+func (s *ElementFilter) GetNot() OptBool {
+	return s.Not
+}
+
+// GetEntries returns the value of Entries.
+func (s *ElementFilter) GetEntries() []ElementFilterNode {
+	return s.Entries
+}
+
+// SetKind sets the value of Kind.
+func (s *ElementFilter) SetKind(val ElementFilterKind) {
+	s.Kind = val
+}
+
+// SetCombinator sets the value of Combinator.
+func (s *ElementFilter) SetCombinator(val ConditionCombinator) {
+	s.Combinator = val
+}
+
+// SetNot sets the value of Not.
+func (s *ElementFilter) SetNot(val OptBool) {
+	s.Not = val
+}
+
+// SetEntries sets the value of Entries.
+func (s *ElementFilter) SetEntries(val []ElementFilterNode) {
+	s.Entries = val
+}
+
+// The tests one list element must pass. The filter can group scalar tests and negate a group.
+// Ref: #/components/schemas/ElementFilterInput
+type ElementFilterInput struct {
+	Kind ElementFilterInputKind `json:"kind"`
+	// How the entries combine.
+	Combinator ConditionCombinator `json:"combinator"`
+	// Negate the whole group.
+	Not OptBool `json:"not"`
+	// The group's tests and nested groups.
+	Entries []ElementFilterNodeInput `json:"entries"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ElementFilterInput) GetKind() ElementFilterInputKind {
+	return s.Kind
+}
+
+// GetCombinator returns the value of Combinator.
+func (s *ElementFilterInput) GetCombinator() ConditionCombinator {
+	return s.Combinator
+}
+
+// GetNot returns the value of Not.
+func (s *ElementFilterInput) GetNot() OptBool {
+	return s.Not
+}
+
+// GetEntries returns the value of Entries.
+func (s *ElementFilterInput) GetEntries() []ElementFilterNodeInput {
+	return s.Entries
+}
+
+// SetKind sets the value of Kind.
+func (s *ElementFilterInput) SetKind(val ElementFilterInputKind) {
+	s.Kind = val
+}
+
+// SetCombinator sets the value of Combinator.
+func (s *ElementFilterInput) SetCombinator(val ConditionCombinator) {
+	s.Combinator = val
+}
+
+// SetNot sets the value of Not.
+func (s *ElementFilterInput) SetNot(val OptBool) {
+	s.Not = val
+}
+
+// SetEntries sets the value of Entries.
+func (s *ElementFilterInput) SetEntries(val []ElementFilterNodeInput) {
+	s.Entries = val
+}
+
+type ElementFilterInputKind string
+
+const (
+	ElementFilterInputKindGroup ElementFilterInputKind = "group"
+)
+
+// AllValues returns all ElementFilterInputKind values.
+func (ElementFilterInputKind) AllValues() []ElementFilterInputKind {
+	return []ElementFilterInputKind{
+		ElementFilterInputKindGroup,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ElementFilterInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ElementFilterInputKindGroup:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ElementFilterInputKind) UnmarshalText(data []byte) error {
+	switch ElementFilterInputKind(data) {
+	case ElementFilterInputKindGroup:
+		*s = ElementFilterInputKindGroup
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ElementFilterKind string
+
+const (
+	ElementFilterKindGroup ElementFilterKind = "group"
+)
+
+// AllValues returns all ElementFilterKind values.
+func (ElementFilterKind) AllValues() []ElementFilterKind {
+	return []ElementFilterKind{
+		ElementFilterKindGroup,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ElementFilterKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ElementFilterKindGroup:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ElementFilterKind) UnmarshalText(data []byte) error {
+	switch ElementFilterKind(data) {
+	case ElementFilterKindGroup:
+		*s = ElementFilterKindGroup
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ElementFilterNode
+type ElementFilterNode struct {
+	OneOf ElementFilterNodeSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *ElementFilterNode) GetOneOf() ElementFilterNodeSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *ElementFilterNode) SetOneOf(val ElementFilterNodeSum) {
+	s.OneOf = val
+}
+
+// Ref: #/components/schemas/ElementFilterNodeInput
+type ElementFilterNodeInput struct {
+	OneOf ElementFilterNodeInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *ElementFilterNodeInput) GetOneOf() ElementFilterNodeInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *ElementFilterNodeInput) SetOneOf(val ElementFilterNodeInputSum) {
+	s.OneOf = val
+}
+
+// ElementFilterNodeInputSum represents sum type.
+type ElementFilterNodeInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                     ElementFilterNodeInputSumType
+	ElementFilterInput       ElementFilterInput
+	ElementPropertyLeafInput ElementPropertyLeafInput
+}
+
+// ElementFilterNodeInputSumType is oneOf type of ElementFilterNodeInputSum.
+type ElementFilterNodeInputSumType string
+
+// Possible values for ElementFilterNodeInputSumType.
+const (
+	ElementFilterInputElementFilterNodeInputSum       ElementFilterNodeInputSumType = "group"
+	ElementPropertyLeafInputElementFilterNodeInputSum ElementFilterNodeInputSumType = "property"
+)
+
+// IsElementFilterInput reports whether ElementFilterNodeInputSum is ElementFilterInput.
+func (s ElementFilterNodeInputSum) IsElementFilterInput() bool {
+	return s.Type == ElementFilterInputElementFilterNodeInputSum
+}
+
+// IsElementPropertyLeafInput reports whether ElementFilterNodeInputSum is ElementPropertyLeafInput.
+func (s ElementFilterNodeInputSum) IsElementPropertyLeafInput() bool {
+	return s.Type == ElementPropertyLeafInputElementFilterNodeInputSum
+}
+
+// SetElementFilterInput sets ElementFilterNodeInputSum to ElementFilterInput.
+func (s *ElementFilterNodeInputSum) SetElementFilterInput(v ElementFilterInput) {
+	s.Type = ElementFilterInputElementFilterNodeInputSum
+	s.ElementFilterInput = v
+}
+
+// GetElementFilterInput returns ElementFilterInput and true boolean if ElementFilterNodeInputSum is ElementFilterInput.
+func (s ElementFilterNodeInputSum) GetElementFilterInput() (v ElementFilterInput, ok bool) {
+	if !s.IsElementFilterInput() {
+		return v, false
+	}
+	return s.ElementFilterInput, true
+}
+
+// NewElementFilterInputElementFilterNodeInputSum returns new ElementFilterNodeInputSum from ElementFilterInput.
+func NewElementFilterInputElementFilterNodeInputSum(v ElementFilterInput) ElementFilterNodeInputSum {
+	var s ElementFilterNodeInputSum
+	s.SetElementFilterInput(v)
+	return s
+}
+
+// SetElementPropertyLeafInput sets ElementFilterNodeInputSum to ElementPropertyLeafInput.
+func (s *ElementFilterNodeInputSum) SetElementPropertyLeafInput(v ElementPropertyLeafInput) {
+	s.Type = ElementPropertyLeafInputElementFilterNodeInputSum
+	s.ElementPropertyLeafInput = v
+}
+
+// GetElementPropertyLeafInput returns ElementPropertyLeafInput and true boolean if ElementFilterNodeInputSum is ElementPropertyLeafInput.
+func (s ElementFilterNodeInputSum) GetElementPropertyLeafInput() (v ElementPropertyLeafInput, ok bool) {
+	if !s.IsElementPropertyLeafInput() {
+		return v, false
+	}
+	return s.ElementPropertyLeafInput, true
+}
+
+// NewElementPropertyLeafInputElementFilterNodeInputSum returns new ElementFilterNodeInputSum from ElementPropertyLeafInput.
+func NewElementPropertyLeafInputElementFilterNodeInputSum(v ElementPropertyLeafInput) ElementFilterNodeInputSum {
+	var s ElementFilterNodeInputSum
+	s.SetElementPropertyLeafInput(v)
+	return s
+}
+
+// ElementFilterNodeSum represents sum type.
+type ElementFilterNodeSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                ElementFilterNodeSumType
+	ElementFilter       ElementFilter
+	ElementPropertyLeaf ElementPropertyLeaf
+}
+
+// ElementFilterNodeSumType is oneOf type of ElementFilterNodeSum.
+type ElementFilterNodeSumType string
+
+// Possible values for ElementFilterNodeSumType.
+const (
+	ElementFilterElementFilterNodeSum       ElementFilterNodeSumType = "group"
+	ElementPropertyLeafElementFilterNodeSum ElementFilterNodeSumType = "property"
+)
+
+// IsElementFilter reports whether ElementFilterNodeSum is ElementFilter.
+func (s ElementFilterNodeSum) IsElementFilter() bool {
+	return s.Type == ElementFilterElementFilterNodeSum
+}
+
+// IsElementPropertyLeaf reports whether ElementFilterNodeSum is ElementPropertyLeaf.
+func (s ElementFilterNodeSum) IsElementPropertyLeaf() bool {
+	return s.Type == ElementPropertyLeafElementFilterNodeSum
+}
+
+// SetElementFilter sets ElementFilterNodeSum to ElementFilter.
+func (s *ElementFilterNodeSum) SetElementFilter(v ElementFilter) {
+	s.Type = ElementFilterElementFilterNodeSum
+	s.ElementFilter = v
+}
+
+// GetElementFilter returns ElementFilter and true boolean if ElementFilterNodeSum is ElementFilter.
+func (s ElementFilterNodeSum) GetElementFilter() (v ElementFilter, ok bool) {
+	if !s.IsElementFilter() {
+		return v, false
+	}
+	return s.ElementFilter, true
+}
+
+// NewElementFilterElementFilterNodeSum returns new ElementFilterNodeSum from ElementFilter.
+func NewElementFilterElementFilterNodeSum(v ElementFilter) ElementFilterNodeSum {
+	var s ElementFilterNodeSum
+	s.SetElementFilter(v)
+	return s
+}
+
+// SetElementPropertyLeaf sets ElementFilterNodeSum to ElementPropertyLeaf.
+func (s *ElementFilterNodeSum) SetElementPropertyLeaf(v ElementPropertyLeaf) {
+	s.Type = ElementPropertyLeafElementFilterNodeSum
+	s.ElementPropertyLeaf = v
+}
+
+// GetElementPropertyLeaf returns ElementPropertyLeaf and true boolean if ElementFilterNodeSum is ElementPropertyLeaf.
+func (s ElementFilterNodeSum) GetElementPropertyLeaf() (v ElementPropertyLeaf, ok bool) {
+	if !s.IsElementPropertyLeaf() {
+		return v, false
+	}
+	return s.ElementPropertyLeaf, true
+}
+
+// NewElementPropertyLeafElementFilterNodeSum returns new ElementFilterNodeSum from ElementPropertyLeaf.
+func NewElementPropertyLeafElementFilterNodeSum(v ElementPropertyLeaf) ElementFilterNodeSum {
+	var s ElementFilterNodeSum
+	s.SetElementPropertyLeaf(v)
+	return s
+}
+
+// A scalar test of the current list element. Omitting the key tests the element itself. Providing a
+// key tests that literal key on an object element.
+// Ref: #/components/schemas/ElementPropertyLeaf
+type ElementPropertyLeaf struct {
+	Kind ElementPropertyLeafKind `json:"kind"`
+	Key  OptString               `json:"key"`
+	Test PropertyTest            `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ElementPropertyLeaf) GetKind() ElementPropertyLeafKind {
+	return s.Kind
+}
+
+// GetKey returns the value of Key.
+func (s *ElementPropertyLeaf) GetKey() OptString {
+	return s.Key
+}
+
+// GetTest returns the value of Test.
+func (s *ElementPropertyLeaf) GetTest() PropertyTest {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *ElementPropertyLeaf) SetKind(val ElementPropertyLeafKind) {
+	s.Kind = val
+}
+
+// SetKey sets the value of Key.
+func (s *ElementPropertyLeaf) SetKey(val OptString) {
+	s.Key = val
+}
+
+// SetTest sets the value of Test.
+func (s *ElementPropertyLeaf) SetTest(val PropertyTest) {
+	s.Test = val
+}
+
+// A scalar test of the current list element. Omitting the key tests the element itself. Providing a
+// key tests that literal key on an object element.
+// Ref: #/components/schemas/ElementPropertyLeafInput
+type ElementPropertyLeafInput struct {
+	Kind ElementPropertyLeafInputKind `json:"kind"`
+	Key  OptString                    `json:"key"`
+	Test PropertyTestInput            `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ElementPropertyLeafInput) GetKind() ElementPropertyLeafInputKind {
+	return s.Kind
+}
+
+// GetKey returns the value of Key.
+func (s *ElementPropertyLeafInput) GetKey() OptString {
+	return s.Key
+}
+
+// GetTest returns the value of Test.
+func (s *ElementPropertyLeafInput) GetTest() PropertyTestInput {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *ElementPropertyLeafInput) SetKind(val ElementPropertyLeafInputKind) {
+	s.Kind = val
+}
+
+// SetKey sets the value of Key.
+func (s *ElementPropertyLeafInput) SetKey(val OptString) {
+	s.Key = val
+}
+
+// SetTest sets the value of Test.
+func (s *ElementPropertyLeafInput) SetTest(val PropertyTestInput) {
+	s.Test = val
+}
+
+type ElementPropertyLeafInputKind string
+
+const (
+	ElementPropertyLeafInputKindProperty ElementPropertyLeafInputKind = "property"
+)
+
+// AllValues returns all ElementPropertyLeafInputKind values.
+func (ElementPropertyLeafInputKind) AllValues() []ElementPropertyLeafInputKind {
+	return []ElementPropertyLeafInputKind{
+		ElementPropertyLeafInputKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ElementPropertyLeafInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ElementPropertyLeafInputKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ElementPropertyLeafInputKind) UnmarshalText(data []byte) error {
+	switch ElementPropertyLeafInputKind(data) {
+	case ElementPropertyLeafInputKindProperty:
+		*s = ElementPropertyLeafInputKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ElementPropertyLeafKind string
+
+const (
+	ElementPropertyLeafKindProperty ElementPropertyLeafKind = "property"
+)
+
+// AllValues returns all ElementPropertyLeafKind values.
+func (ElementPropertyLeafKind) AllValues() []ElementPropertyLeafKind {
+	return []ElementPropertyLeafKind{
+		ElementPropertyLeafKindProperty,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ElementPropertyLeafKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ElementPropertyLeafKindProperty:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ElementPropertyLeafKind) UnmarshalText(data []byte) error {
+	switch ElementPropertyLeafKind(data) {
+	case ElementPropertyLeafKindProperty:
+		*s = ElementPropertyLeafKindProperty
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type EmailAddress string
 
 // One Email block of a message's document (ADR 0218): an object as the editor (BlockNote) stores it,
@@ -25598,6 +26084,282 @@ func (s *EventMatcherInput) SetFilter(val OptEventFilterInput) {
 	s.Filter = val
 }
 
+// What a test asks of an Event property, including a filter of one list element.
+// Ref: #/components/schemas/EventPropertyTest
+type EventPropertyTest struct {
+	OneOf EventPropertyTestSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *EventPropertyTest) GetOneOf() EventPropertyTestSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *EventPropertyTest) SetOneOf(val EventPropertyTestSum) {
+	s.OneOf = val
+}
+
+// What a test asks of an Event property, including a filter of one list element.
+// Ref: #/components/schemas/EventPropertyTestInput
+type EventPropertyTestInput struct {
+	OneOf EventPropertyTestInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *EventPropertyTestInput) GetOneOf() EventPropertyTestInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *EventPropertyTestInput) SetOneOf(val EventPropertyTestInputSum) {
+	s.OneOf = val
+}
+
+// EventPropertyTestInputSum represents sum type.
+type EventPropertyTestInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type              EventPropertyTestInputSumType
+	TextTestInput     TextTestInput
+	NumberTestInput   NumberTestInput
+	PresenceTestInput PresenceTestInput
+	ListTestInput     ListTestInput
+}
+
+// EventPropertyTestInputSumType is oneOf type of EventPropertyTestInputSum.
+type EventPropertyTestInputSumType string
+
+// Possible values for EventPropertyTestInputSumType.
+const (
+	TextTestInputEventPropertyTestInputSum     EventPropertyTestInputSumType = "text"
+	NumberTestInputEventPropertyTestInputSum   EventPropertyTestInputSumType = "number"
+	PresenceTestInputEventPropertyTestInputSum EventPropertyTestInputSumType = "presence"
+	ListTestInputEventPropertyTestInputSum     EventPropertyTestInputSumType = "list"
+)
+
+// IsTextTestInput reports whether EventPropertyTestInputSum is TextTestInput.
+func (s EventPropertyTestInputSum) IsTextTestInput() bool {
+	return s.Type == TextTestInputEventPropertyTestInputSum
+}
+
+// IsNumberTestInput reports whether EventPropertyTestInputSum is NumberTestInput.
+func (s EventPropertyTestInputSum) IsNumberTestInput() bool {
+	return s.Type == NumberTestInputEventPropertyTestInputSum
+}
+
+// IsPresenceTestInput reports whether EventPropertyTestInputSum is PresenceTestInput.
+func (s EventPropertyTestInputSum) IsPresenceTestInput() bool {
+	return s.Type == PresenceTestInputEventPropertyTestInputSum
+}
+
+// IsListTestInput reports whether EventPropertyTestInputSum is ListTestInput.
+func (s EventPropertyTestInputSum) IsListTestInput() bool {
+	return s.Type == ListTestInputEventPropertyTestInputSum
+}
+
+// SetTextTestInput sets EventPropertyTestInputSum to TextTestInput.
+func (s *EventPropertyTestInputSum) SetTextTestInput(v TextTestInput) {
+	s.Type = TextTestInputEventPropertyTestInputSum
+	s.TextTestInput = v
+}
+
+// GetTextTestInput returns TextTestInput and true boolean if EventPropertyTestInputSum is TextTestInput.
+func (s EventPropertyTestInputSum) GetTextTestInput() (v TextTestInput, ok bool) {
+	if !s.IsTextTestInput() {
+		return v, false
+	}
+	return s.TextTestInput, true
+}
+
+// NewTextTestInputEventPropertyTestInputSum returns new EventPropertyTestInputSum from TextTestInput.
+func NewTextTestInputEventPropertyTestInputSum(v TextTestInput) EventPropertyTestInputSum {
+	var s EventPropertyTestInputSum
+	s.SetTextTestInput(v)
+	return s
+}
+
+// SetNumberTestInput sets EventPropertyTestInputSum to NumberTestInput.
+func (s *EventPropertyTestInputSum) SetNumberTestInput(v NumberTestInput) {
+	s.Type = NumberTestInputEventPropertyTestInputSum
+	s.NumberTestInput = v
+}
+
+// GetNumberTestInput returns NumberTestInput and true boolean if EventPropertyTestInputSum is NumberTestInput.
+func (s EventPropertyTestInputSum) GetNumberTestInput() (v NumberTestInput, ok bool) {
+	if !s.IsNumberTestInput() {
+		return v, false
+	}
+	return s.NumberTestInput, true
+}
+
+// NewNumberTestInputEventPropertyTestInputSum returns new EventPropertyTestInputSum from NumberTestInput.
+func NewNumberTestInputEventPropertyTestInputSum(v NumberTestInput) EventPropertyTestInputSum {
+	var s EventPropertyTestInputSum
+	s.SetNumberTestInput(v)
+	return s
+}
+
+// SetPresenceTestInput sets EventPropertyTestInputSum to PresenceTestInput.
+func (s *EventPropertyTestInputSum) SetPresenceTestInput(v PresenceTestInput) {
+	s.Type = PresenceTestInputEventPropertyTestInputSum
+	s.PresenceTestInput = v
+}
+
+// GetPresenceTestInput returns PresenceTestInput and true boolean if EventPropertyTestInputSum is PresenceTestInput.
+func (s EventPropertyTestInputSum) GetPresenceTestInput() (v PresenceTestInput, ok bool) {
+	if !s.IsPresenceTestInput() {
+		return v, false
+	}
+	return s.PresenceTestInput, true
+}
+
+// NewPresenceTestInputEventPropertyTestInputSum returns new EventPropertyTestInputSum from PresenceTestInput.
+func NewPresenceTestInputEventPropertyTestInputSum(v PresenceTestInput) EventPropertyTestInputSum {
+	var s EventPropertyTestInputSum
+	s.SetPresenceTestInput(v)
+	return s
+}
+
+// SetListTestInput sets EventPropertyTestInputSum to ListTestInput.
+func (s *EventPropertyTestInputSum) SetListTestInput(v ListTestInput) {
+	s.Type = ListTestInputEventPropertyTestInputSum
+	s.ListTestInput = v
+}
+
+// GetListTestInput returns ListTestInput and true boolean if EventPropertyTestInputSum is ListTestInput.
+func (s EventPropertyTestInputSum) GetListTestInput() (v ListTestInput, ok bool) {
+	if !s.IsListTestInput() {
+		return v, false
+	}
+	return s.ListTestInput, true
+}
+
+// NewListTestInputEventPropertyTestInputSum returns new EventPropertyTestInputSum from ListTestInput.
+func NewListTestInputEventPropertyTestInputSum(v ListTestInput) EventPropertyTestInputSum {
+	var s EventPropertyTestInputSum
+	s.SetListTestInput(v)
+	return s
+}
+
+// EventPropertyTestSum represents sum type.
+type EventPropertyTestSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type         EventPropertyTestSumType
+	TextTest     TextTest
+	NumberTest   NumberTest
+	PresenceTest PresenceTest
+	ListTest     ListTest
+}
+
+// EventPropertyTestSumType is oneOf type of EventPropertyTestSum.
+type EventPropertyTestSumType string
+
+// Possible values for EventPropertyTestSumType.
+const (
+	TextTestEventPropertyTestSum     EventPropertyTestSumType = "text"
+	NumberTestEventPropertyTestSum   EventPropertyTestSumType = "number"
+	PresenceTestEventPropertyTestSum EventPropertyTestSumType = "presence"
+	ListTestEventPropertyTestSum     EventPropertyTestSumType = "list"
+)
+
+// IsTextTest reports whether EventPropertyTestSum is TextTest.
+func (s EventPropertyTestSum) IsTextTest() bool { return s.Type == TextTestEventPropertyTestSum }
+
+// IsNumberTest reports whether EventPropertyTestSum is NumberTest.
+func (s EventPropertyTestSum) IsNumberTest() bool { return s.Type == NumberTestEventPropertyTestSum }
+
+// IsPresenceTest reports whether EventPropertyTestSum is PresenceTest.
+func (s EventPropertyTestSum) IsPresenceTest() bool {
+	return s.Type == PresenceTestEventPropertyTestSum
+}
+
+// IsListTest reports whether EventPropertyTestSum is ListTest.
+func (s EventPropertyTestSum) IsListTest() bool { return s.Type == ListTestEventPropertyTestSum }
+
+// SetTextTest sets EventPropertyTestSum to TextTest.
+func (s *EventPropertyTestSum) SetTextTest(v TextTest) {
+	s.Type = TextTestEventPropertyTestSum
+	s.TextTest = v
+}
+
+// GetTextTest returns TextTest and true boolean if EventPropertyTestSum is TextTest.
+func (s EventPropertyTestSum) GetTextTest() (v TextTest, ok bool) {
+	if !s.IsTextTest() {
+		return v, false
+	}
+	return s.TextTest, true
+}
+
+// NewTextTestEventPropertyTestSum returns new EventPropertyTestSum from TextTest.
+func NewTextTestEventPropertyTestSum(v TextTest) EventPropertyTestSum {
+	var s EventPropertyTestSum
+	s.SetTextTest(v)
+	return s
+}
+
+// SetNumberTest sets EventPropertyTestSum to NumberTest.
+func (s *EventPropertyTestSum) SetNumberTest(v NumberTest) {
+	s.Type = NumberTestEventPropertyTestSum
+	s.NumberTest = v
+}
+
+// GetNumberTest returns NumberTest and true boolean if EventPropertyTestSum is NumberTest.
+func (s EventPropertyTestSum) GetNumberTest() (v NumberTest, ok bool) {
+	if !s.IsNumberTest() {
+		return v, false
+	}
+	return s.NumberTest, true
+}
+
+// NewNumberTestEventPropertyTestSum returns new EventPropertyTestSum from NumberTest.
+func NewNumberTestEventPropertyTestSum(v NumberTest) EventPropertyTestSum {
+	var s EventPropertyTestSum
+	s.SetNumberTest(v)
+	return s
+}
+
+// SetPresenceTest sets EventPropertyTestSum to PresenceTest.
+func (s *EventPropertyTestSum) SetPresenceTest(v PresenceTest) {
+	s.Type = PresenceTestEventPropertyTestSum
+	s.PresenceTest = v
+}
+
+// GetPresenceTest returns PresenceTest and true boolean if EventPropertyTestSum is PresenceTest.
+func (s EventPropertyTestSum) GetPresenceTest() (v PresenceTest, ok bool) {
+	if !s.IsPresenceTest() {
+		return v, false
+	}
+	return s.PresenceTest, true
+}
+
+// NewPresenceTestEventPropertyTestSum returns new EventPropertyTestSum from PresenceTest.
+func NewPresenceTestEventPropertyTestSum(v PresenceTest) EventPropertyTestSum {
+	var s EventPropertyTestSum
+	s.SetPresenceTest(v)
+	return s
+}
+
+// SetListTest sets EventPropertyTestSum to ListTest.
+func (s *EventPropertyTestSum) SetListTest(v ListTest) {
+	s.Type = ListTestEventPropertyTestSum
+	s.ListTest = v
+}
+
+// GetListTest returns ListTest and true boolean if EventPropertyTestSum is ListTest.
+func (s EventPropertyTestSum) GetListTest() (v ListTest, ok bool) {
+	if !s.IsListTest() {
+		return v, false
+	}
+	return s.ListTest, true
+}
+
+// NewListTestEventPropertyTestSum returns new EventPropertyTestSum from ListTest.
+func NewListTestEventPropertyTestSum(v ListTest) EventPropertyTestSum {
+	var s EventPropertyTestSum
+	s.SetListTest(v)
+	return s
+}
+
 // What became of one Event of the request, in request order.
 // Ref: #/components/schemas/EventResult
 type EventResult struct {
@@ -26011,7 +26773,7 @@ type FilterPropertyLeaf struct {
 	// The property's key.
 	Key string `json:"key"`
 	// What it asks of the property's value.
-	Test PropertyTest `json:"test"`
+	Test EventPropertyTest `json:"test"`
 }
 
 // GetKind returns the value of Kind.
@@ -26025,7 +26787,7 @@ func (s *FilterPropertyLeaf) GetKey() string {
 }
 
 // GetTest returns the value of Test.
-func (s *FilterPropertyLeaf) GetTest() PropertyTest {
+func (s *FilterPropertyLeaf) GetTest() EventPropertyTest {
 	return s.Test
 }
 
@@ -26040,7 +26802,7 @@ func (s *FilterPropertyLeaf) SetKey(val string) {
 }
 
 // SetTest sets the value of Test.
-func (s *FilterPropertyLeaf) SetTest(val PropertyTest) {
+func (s *FilterPropertyLeaf) SetTest(val EventPropertyTest) {
 	s.Test = val
 }
 
@@ -26052,7 +26814,7 @@ type FilterPropertyLeafInput struct {
 	// The property's key.
 	Key string `json:"key"`
 	// What it asks of the property's value.
-	Test PropertyTestInput `json:"test"`
+	Test EventPropertyTestInput `json:"test"`
 }
 
 // GetKind returns the value of Kind.
@@ -26066,7 +26828,7 @@ func (s *FilterPropertyLeafInput) GetKey() string {
 }
 
 // GetTest returns the value of Test.
-func (s *FilterPropertyLeafInput) GetTest() PropertyTestInput {
+func (s *FilterPropertyLeafInput) GetTest() EventPropertyTestInput {
 	return s.Test
 }
 
@@ -26081,7 +26843,7 @@ func (s *FilterPropertyLeafInput) SetKey(val string) {
 }
 
 // SetTest sets the value of Test.
-func (s *FilterPropertyLeafInput) SetTest(val PropertyTestInput) {
+func (s *FilterPropertyLeafInput) SetTest(val EventPropertyTestInput) {
 	s.Test = val
 }
 
@@ -30123,6 +30885,132 @@ func (s *LintFinding) SetElement(val OptString) {
 // SetDetail sets the value of Detail.
 func (s *LintFinding) SetDetail(val OptString) {
 	s.Detail = val
+}
+
+// A test that holds when at least one element of a list passes the whole filter. Separate list tests
+// may match different elements. A missing key, a value that is not a list, or an empty list fails the
+// test.
+// Ref: #/components/schemas/ListTest
+type ListTest struct {
+	Kind   ListTestKind  `json:"kind"`
+	Filter ElementFilter `json:"filter"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ListTest) GetKind() ListTestKind {
+	return s.Kind
+}
+
+// GetFilter returns the value of Filter.
+func (s *ListTest) GetFilter() ElementFilter {
+	return s.Filter
+}
+
+// SetKind sets the value of Kind.
+func (s *ListTest) SetKind(val ListTestKind) {
+	s.Kind = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *ListTest) SetFilter(val ElementFilter) {
+	s.Filter = val
+}
+
+// A test that holds when at least one element of a list passes the whole filter. Separate list tests
+// may match different elements. A missing key, a value that is not a list, or an empty list fails the
+// test.
+// Ref: #/components/schemas/ListTestInput
+type ListTestInput struct {
+	Kind   ListTestInputKind  `json:"kind"`
+	Filter ElementFilterInput `json:"filter"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ListTestInput) GetKind() ListTestInputKind {
+	return s.Kind
+}
+
+// GetFilter returns the value of Filter.
+func (s *ListTestInput) GetFilter() ElementFilterInput {
+	return s.Filter
+}
+
+// SetKind sets the value of Kind.
+func (s *ListTestInput) SetKind(val ListTestInputKind) {
+	s.Kind = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *ListTestInput) SetFilter(val ElementFilterInput) {
+	s.Filter = val
+}
+
+type ListTestInputKind string
+
+const (
+	ListTestInputKindList ListTestInputKind = "list"
+)
+
+// AllValues returns all ListTestInputKind values.
+func (ListTestInputKind) AllValues() []ListTestInputKind {
+	return []ListTestInputKind{
+		ListTestInputKindList,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListTestInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ListTestInputKindList:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListTestInputKind) UnmarshalText(data []byte) error {
+	switch ListTestInputKind(data) {
+	case ListTestInputKindList:
+		*s = ListTestInputKindList
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ListTestKind string
+
+const (
+	ListTestKindList ListTestKind = "list"
+)
+
+// AllValues returns all ListTestKind values.
+func (ListTestKind) AllValues() []ListTestKind {
+	return []ListTestKind{
+		ListTestKindList,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ListTestKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ListTestKindList:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ListTestKind) UnmarshalText(data []byte) error {
+	switch ListTestKind(data) {
+	case ListTestKindList:
+		*s = ListTestKindList
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 type LocalTime string
@@ -48199,7 +49087,7 @@ type RulePropertyLeaf struct {
 	// The property's key.
 	Key string `json:"key"`
 	// What it asks of the property's value.
-	Test PropertyTest `json:"test"`
+	Test EventPropertyTest `json:"test"`
 }
 
 // GetKind returns the value of Kind.
@@ -48218,7 +49106,7 @@ func (s *RulePropertyLeaf) GetKey() string {
 }
 
 // GetTest returns the value of Test.
-func (s *RulePropertyLeaf) GetTest() PropertyTest {
+func (s *RulePropertyLeaf) GetTest() EventPropertyTest {
 	return s.Test
 }
 
@@ -48238,7 +49126,7 @@ func (s *RulePropertyLeaf) SetKey(val string) {
 }
 
 // SetTest sets the value of Test.
-func (s *RulePropertyLeaf) SetTest(val PropertyTest) {
+func (s *RulePropertyLeaf) SetTest(val EventPropertyTest) {
 	s.Test = val
 }
 
@@ -48252,7 +49140,7 @@ type RulePropertyLeafInput struct {
 	// The property's key.
 	Key string `json:"key"`
 	// What it asks of the property's value.
-	Test PropertyTestInput `json:"test"`
+	Test EventPropertyTestInput `json:"test"`
 }
 
 // GetKind returns the value of Kind.
@@ -48271,7 +49159,7 @@ func (s *RulePropertyLeafInput) GetKey() string {
 }
 
 // GetTest returns the value of Test.
-func (s *RulePropertyLeafInput) GetTest() PropertyTestInput {
+func (s *RulePropertyLeafInput) GetTest() EventPropertyTestInput {
 	return s.Test
 }
 
@@ -48291,7 +49179,7 @@ func (s *RulePropertyLeafInput) SetKey(val string) {
 }
 
 // SetTest sets the value of Test.
-func (s *RulePropertyLeafInput) SetTest(val PropertyTestInput) {
+func (s *RulePropertyLeafInput) SetTest(val EventPropertyTestInput) {
 	s.Test = val
 }
 
@@ -63690,7 +64578,7 @@ type WaitForEventPropertyLeaf struct {
 	// The property's key.
 	Key string `json:"key"`
 	// What it asks of the property's value.
-	Test PropertyTest `json:"test"`
+	Test EventPropertyTest `json:"test"`
 }
 
 // GetKind returns the value of Kind.
@@ -63709,7 +64597,7 @@ func (s *WaitForEventPropertyLeaf) GetKey() string {
 }
 
 // GetTest returns the value of Test.
-func (s *WaitForEventPropertyLeaf) GetTest() PropertyTest {
+func (s *WaitForEventPropertyLeaf) GetTest() EventPropertyTest {
 	return s.Test
 }
 
@@ -63729,7 +64617,7 @@ func (s *WaitForEventPropertyLeaf) SetKey(val string) {
 }
 
 // SetTest sets the value of Test.
-func (s *WaitForEventPropertyLeaf) SetTest(val PropertyTest) {
+func (s *WaitForEventPropertyLeaf) SetTest(val EventPropertyTest) {
 	s.Test = val
 }
 
@@ -63743,7 +64631,7 @@ type WaitForEventPropertyLeafInput struct {
 	// The property's key.
 	Key string `json:"key"`
 	// What it asks of the property's value.
-	Test PropertyTestInput `json:"test"`
+	Test EventPropertyTestInput `json:"test"`
 }
 
 // GetKind returns the value of Kind.
@@ -63762,7 +64650,7 @@ func (s *WaitForEventPropertyLeafInput) GetKey() string {
 }
 
 // GetTest returns the value of Test.
-func (s *WaitForEventPropertyLeafInput) GetTest() PropertyTestInput {
+func (s *WaitForEventPropertyLeafInput) GetTest() EventPropertyTestInput {
 	return s.Test
 }
 
@@ -63782,7 +64670,7 @@ func (s *WaitForEventPropertyLeafInput) SetKey(val string) {
 }
 
 // SetTest sets the value of Test.
-func (s *WaitForEventPropertyLeafInput) SetTest(val PropertyTestInput) {
+func (s *WaitForEventPropertyLeafInput) SetTest(val EventPropertyTestInput) {
 	s.Test = val
 }
 

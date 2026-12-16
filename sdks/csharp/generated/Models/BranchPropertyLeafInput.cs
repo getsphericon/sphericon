@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A test of one property of an Event: whose it is in `of`, its key in a field of its own, so akey holding a dot is one key
+    /// A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.HTTP response properties take text, number, or presence tests.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class BranchPropertyLeafInput : IBackedModel, IParsable
@@ -57,16 +57,16 @@ namespace Sphericon.Generated.Models
         /// <summary>What it asks of the property&apos;s value</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.PropertyTestInput? Test
+        public global::Sphericon.Generated.Models.EventPropertyTestInput? Test
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.PropertyTestInput?>("test"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventPropertyTestInput?>("test"); }
             set { BackingStore?.Set("test", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.PropertyTestInput Test
+        public global::Sphericon.Generated.Models.EventPropertyTestInput Test
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.PropertyTestInput>("test"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventPropertyTestInput>("test"); }
             set { BackingStore?.Set("test", value); }
         }
 #endif
@@ -98,7 +98,7 @@ namespace Sphericon.Generated.Models
                 { "key", n => { Key = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.BranchPropertyLeafInput_kind>(); } },
                 { "of", n => { Of = n.GetObjectValue<global::Sphericon.Generated.Models.BranchPropertySourceInput>(global::Sphericon.Generated.Models.BranchPropertySourceInput.CreateFromDiscriminatorValue); } },
-                { "test", n => { Test = n.GetObjectValue<global::Sphericon.Generated.Models.PropertyTestInput>(global::Sphericon.Generated.Models.PropertyTestInput.CreateFromDiscriminatorValue); } },
+                { "test", n => { Test = n.GetObjectValue<global::Sphericon.Generated.Models.EventPropertyTestInput>(global::Sphericon.Generated.Models.EventPropertyTestInput.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -111,7 +111,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("key", Key);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BranchPropertyLeafInput_kind>("kind", Kind);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.BranchPropertySourceInput>("of", Of);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.PropertyTestInput>("test", Test);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EventPropertyTestInput>("test", Test);
         }
     }
 }

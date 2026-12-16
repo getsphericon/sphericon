@@ -287,6 +287,10 @@ const (
 	AutomationCartwheelCartUntrackedVersionID = 996102
 	// AutomationCartwheelCartVersionID is from fixtures/automation_versions.
 	AutomationCartwheelCartVersionID = 996100
+	// AutomationChecksEventListsID is from fixtures/automations.
+	AutomationChecksEventListsID = 938299
+	// AutomationChecksEventListsName is from fixtures/automations.
+	AutomationChecksEventListsName = "Checks the original order and purchase"
 	// AutomationControlledEmailsThenTagID is from fixtures/automations.
 	AutomationControlledEmailsThenTagID = 904100
 	// AutomationControlledEmailsThenTagName is from fixtures/automations.
@@ -733,6 +737,12 @@ const (
 	AutomationInEventideArchivedWinBackID = 988000
 	// AutomationInEventideArchivedWinBackName is from fixtures/automations.
 	AutomationInEventideArchivedWinBackName = "EventideWinBack"
+	// AutomationIndependentProductMatchesID is from fixtures/automations.
+	AutomationIndependentProductMatchesID = 930044
+	// AutomationIndependentProductMatchesName is from fixtures/automations.
+	AutomationIndependentProductMatchesName = "Independent product matches"
+	// AutomationIndependentProductMatchesVersionID is from fixtures/automation_versions.
+	AutomationIndependentProductMatchesVersionID = 930044
 	// AutomationInitechArchivedID is from fixtures/automations.
 	AutomationInitechArchivedID = 302
 	// AutomationInitechArchivedName is from fixtures/automations.
@@ -1635,6 +1645,12 @@ const (
 	AutomationOnboardingDripVersion1ID = 106
 	// AutomationOnboardingDripVersion2ID is from fixtures/automation_versions.
 	AutomationOnboardingDripVersion2ID = 1060
+	// AutomationOneQualifyingProductID is from fixtures/automations.
+	AutomationOneQualifyingProductID = 930043
+	// AutomationOneQualifyingProductName is from fixtures/automations.
+	AutomationOneQualifyingProductName = "One qualifying product"
+	// AutomationOneQualifyingProductVersionID is from fixtures/automation_versions.
+	AutomationOneQualifyingProductVersionID = 930043
 	// AutomationOptinOnMarketingConfirmedID is from fixtures/automations.
 	AutomationOptinOnMarketingConfirmedID = 975050
 	// AutomationOptinOnMarketingConfirmedName is from fixtures/automations.
@@ -14381,6 +14397,10 @@ const (
 	RuleOuroborosEnrollOnGoalName = "Enroll on a goal"
 	// RuleOuroborosEnrollOnGoalVersionID is from fixtures/rule_versions.
 	RuleOuroborosEnrollOnGoalVersionID = 15530
+	// RuleOutdoorPurchasesID is from fixtures/rules.
+	RuleOutdoorPurchasesID = 1070003
+	// RuleOutdoorPurchasesName is from fixtures/rules.
+	RuleOutdoorPurchasesName = "Outdoor purchases"
 	// RulePromotersID is from fixtures/rules.
 	RulePromotersID = 130
 	// RulePromotersName is from fixtures/rules.

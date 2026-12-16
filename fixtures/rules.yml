@@ -375,3 +375,13 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+
+# Acme: the published Rule that checks the current purchase's categories and products.
+- id: 1070003 # fixture: RuleOutdoorPurchases
+  revision: 1
+  name: Outdoor purchases
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

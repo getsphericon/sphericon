@@ -432,3 +432,24 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+
+- id: 1070003
+  rule_id: 1070003
+  version: 1
+  publication_state: live
+  condition: >-
+    {"kind":"group","combinator":"and","entries":[
+      {"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@example.com"}},
+      {"kind":"property","of":{"kind":"trigger"},"key":"status","test":{"kind":"text","operator":"eq","value":"paid"}},
+      {"kind":"property","of":{"kind":"trigger"},"key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
+        {"kind":"property","test":{"kind":"text","operator":"eq","value":"outdoors"}}
+      ]}}},
+      {"kind":"property","of":{"kind":"trigger"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
+        {"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},
+        {"kind":"property","key":"quantity","test":{"kind":"number","operator":"gt","value":1}}
+      ]}}}
+    ]}
+  actions: '[{"type":"apply_tag","tag":"outdoors"}]'
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

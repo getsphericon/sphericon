@@ -71,7 +71,7 @@ module Sphericon
             "key" => ->(n) { @backing_store.set("key", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::RulePropertyLeafInputKind)) },
             "of" => ->(n) { @backing_store.set("of", n.get_object_value(->(pn) { Sphericon::Generated::Models::RulePropertySourceInput.create_from_discriminator_value(pn) })) },
-            "test" => ->(n) { @backing_store.set("test", n.get_object_value(->(pn) { Sphericon::Generated::Models::PropertyTestInput.create_from_discriminator_value(pn) })) }
+            "test" => ->(n) { @backing_store.set("test", n.get_object_value(->(pn) { Sphericon::Generated::Models::EventPropertyTestInput.create_from_discriminator_value(pn) })) }
           }
         end
 

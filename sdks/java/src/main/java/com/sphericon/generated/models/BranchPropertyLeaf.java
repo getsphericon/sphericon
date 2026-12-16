@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so akey holding a dot is one key
+ * A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.HTTP response properties take text, number, or presence tests.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BranchPropertyLeaf implements AdditionalDataHolder, BackedModel, Parsable {
@@ -68,7 +68,7 @@ public class BranchPropertyLeaf implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("key", (n) -> { this.setKey(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(BranchPropertyLeafKind::forValue)); });
         deserializerMap.put("of", (n) -> { this.setOf(n.getObjectValue(BranchPropertySource::createFromDiscriminatorValue)); });
-        deserializerMap.put("test", (n) -> { this.setTest(n.getObjectValue(PropertyTest::createFromDiscriminatorValue)); });
+        deserializerMap.put("test", (n) -> { this.setTest(n.getObjectValue(EventPropertyTest::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -97,10 +97,10 @@ public class BranchPropertyLeaf implements AdditionalDataHolder, BackedModel, Pa
     }
     /**
      * Gets the test property value. What it asks of the property&apos;s value
-     * @return a {@link PropertyTest}
+     * @return a {@link EventPropertyTest}
      */
     @jakarta.annotation.Nullable
-    public PropertyTest getTest() {
+    public EventPropertyTest getTest() {
         return this.backingStore.get("test");
     }
     /**
@@ -155,7 +155,7 @@ public class BranchPropertyLeaf implements AdditionalDataHolder, BackedModel, Pa
      * Sets the test property value. What it asks of the property&apos;s value
      * @param value Value to set for the test property.
      */
-    public void setTest(@jakarta.annotation.Nullable final PropertyTest value) {
+    public void setTest(@jakarta.annotation.Nullable final EventPropertyTest value) {
         this.backingStore.set("test", value);
     }
 }

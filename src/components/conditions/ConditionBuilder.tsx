@@ -59,6 +59,8 @@ import { tagSuggestionsQuery } from '../../utils/listQueries.ts'
 import {
   channelStateFieldId,
   customFieldId,
+  elementPropertyField,
+  elementValueField,
   eventFieldId,
   eventPresets,
   isFilterPlace,
@@ -92,6 +94,7 @@ import {
 } from './fieldOperators.ts'
 import { ruleErrors } from './ruleErrors.ts'
 import type {
+  ElementFilterEditorProps,
   EventFilterEditorProps,
   LineFilterEditorProps,
   PropertyValues,
@@ -183,11 +186,11 @@ function contactFields(t: TFunction): Field[] {
 }
 
 // A property of the Event, its key typed beside it.
-function propertyField(t: TFunction): Field {
+function propertyField(t: TFunction, event: boolean): Field {
   return {
     name: subjectFields.property,
     label: t(($) => $.conditions.fields.property),
-    operators: propertyOperators(t),
+    operators: propertyOperators(t, { event }),
   }
 }
 
@@ -200,6 +203,10 @@ function builderTranslations(t: TFunction): Partial<Translations> {
     value: { title: t(($) => $.conditions.builder.value) },
     values: { title: t(($) => $.conditions.builder.values) },
     combinators: { title: t(($) => $.conditions.builder.combinator) },
+    notToggle: {
+      label: t(($) => $.conditions.builder.negateGroup),
+      title: t(($) => $.conditions.builder.negateGroup),
+    },
     addRule: {
       label: t(($) => $.conditions.builder.addRule),
       title: t(($) => $.conditions.builder.addRuleTitle),
@@ -219,11 +226,23 @@ function builderTranslations(t: TFunction): Partial<Translations> {
 // the properties of the Event it is about.
 const placeFields: Record<ConditionPlace, (t: TFunction, contact: Field[]) => Field[]> = {
   segment: (_t, contact) => contact,
-  rule: (t, contact) => [...contact, propertyField(t)],
-  branch: (t, contact) => [...contact, propertyField(t)],
-  waitForEvent: (t, contact) => [...contact, propertyField(t)],
-  eventFilter: (t) => [propertyField(t)],
-  lineFilter: (t) => [propertyField(t)],
+  rule: (t, contact) => [...contact, propertyField(t, true)],
+  branch: (t, contact) => [...contact, propertyField(t, true)],
+  waitForEvent: (t, contact) => [...contact, propertyField(t, true)],
+  eventFilter: (t) => [propertyField(t, true)],
+  lineFilter: (t) => [propertyField(t, false)],
+  elementFilter: (t) => [
+    {
+      name: elementPropertyField,
+      label: t(($) => $.conditions.elementProperty),
+      operators: propertyOperators(t),
+    },
+    {
+      name: elementValueField,
+      label: t(($) => $.conditions.elementValue),
+      operators: propertyOperators(t, { plain: true }),
+    },
+  ],
 }
 
 // What a place reads of the Workspace's catalogue to offer the Contact's fields: an Event filter
@@ -417,7 +436,7 @@ export function ConditionBuilder({
   // hands back none, whatever its combinator. Any other value (the form's start, a reset, a newer
   // Condition read) is loaded as it is.
   const [edited, setEdited] = useState<{ draft: ConditionDraft; query: RuleGroupType }>()
-  const loaded = useMemo(() => toQuery(value), [value])
+  const loaded = useMemo(() => toQuery(value, 'root', place === 'elementFilter'), [value, place])
   const echoed =
     edited !== undefined &&
     (isEqual(edited.draft, value) || (testsNothing(edited.draft) && testsNothing(value)))
@@ -489,6 +508,9 @@ export function ConditionBuilder({
       ...(propertyValues === undefined ? {} : { propertyValues }),
       ...(propertyKeys === undefined ? {} : { propertyKeys }),
       ...(onlyPropertyKeys === true ? { onlyPropertyKeys } : {}),
+      ...(testsContact(place) || place === 'eventFilter'
+        ? { workspaceId, elementFilterEditor: ElementFilterBuilder }
+        : {}),
       ...(testsContact(place)
         ? {
             workspaceId,
@@ -513,6 +535,13 @@ export function ConditionBuilder({
             enableMountQueryChange={false}
             controlClassnames={withBranches}
             showCombinatorsBetweenRules
+            showNotToggle={
+              place === 'eventFilter' ||
+              place === 'elementFilter' ||
+              place === 'rule' ||
+              place === 'branch' ||
+              place === 'waitForEvent'
+            }
             controlElements={controlElements}
             translations={translations}
             context={context}
@@ -709,6 +738,26 @@ function LineFilterBuilder({
       value={value}
       propertyKeys={LINE_KEYS}
       onlyPropertyKeys
+      onChange={onChange}
+      errors={errors}
+    />
+  )
+}
+
+// ElementFilterBuilder edits the group that one candidate element must pass.
+function ElementFilterBuilder({
+  workspaceId,
+  label,
+  value,
+  onChange,
+  errors = NO_REFUSALS,
+}: ElementFilterEditorProps) {
+  return (
+    <ConditionBuilder
+      workspaceId={workspaceId}
+      label={label}
+      place="elementFilter"
+      value={value}
       onChange={onChange}
       errors={errors}
     />

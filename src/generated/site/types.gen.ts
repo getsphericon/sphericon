@@ -1840,8 +1840,8 @@ export type BranchPathInput = {
 };
 
 /**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
- * key holding a dot is one key
+ * A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.
+ * HTTP response properties take text, number, or presence tests.
  */
 export type BranchPropertyLeaf = {
   kind: 'property';
@@ -1856,12 +1856,12 @@ export type BranchPropertyLeaf = {
   /**
    * What it asks of the property's value
    */
-  test: PropertyTest;
+  test: EventPropertyTest;
 };
 
 /**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
- * key holding a dot is one key
+ * A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.
+ * HTTP response properties take text, number, or presence tests.
  */
 export type BranchPropertyLeafInput = {
   kind: 'property';
@@ -1876,7 +1876,7 @@ export type BranchPropertyLeafInput = {
   /**
    * What it asks of the property's value
    */
-  test: PropertyTestInput;
+  test: EventPropertyTestInput;
 };
 
 /**
@@ -4954,6 +4954,76 @@ export type DryRunRuleInput = {
   eventId: EntityId;
 };
 
+/**
+ * The tests one list element must pass. The filter can group scalar tests and negate a group.
+ */
+export type ElementFilter = {
+  kind: 'group';
+  /**
+   * How the entries combine
+   */
+  combinator: ConditionCombinator;
+  /**
+   * Negate the whole group
+   */
+  not?: boolean;
+  /**
+   * The group's tests and nested groups
+   */
+  entries: Array<ElementFilterNode>;
+};
+
+/**
+ * The tests one list element must pass. The filter can group scalar tests and negate a group.
+ */
+export type ElementFilterInput = {
+  kind: 'group';
+  /**
+   * How the entries combine
+   */
+  combinator: ConditionCombinator;
+  /**
+   * Negate the whole group
+   */
+  not?: boolean;
+  /**
+   * The group's tests and nested groups
+   */
+  entries: Array<ElementFilterNodeInput>;
+};
+
+export type ElementFilterNode = ({
+  kind: 'group';
+} & ElementFilter) | ({
+  kind: 'property';
+} & ElementPropertyLeaf);
+
+export type ElementFilterNodeInput = ({
+  kind: 'group';
+} & ElementFilterInput) | ({
+  kind: 'property';
+} & ElementPropertyLeafInput);
+
+/**
+ * A scalar test of the current list element. Omitting the key tests the element itself.
+ * Providing a key tests that literal key on an object element.
+ */
+export type ElementPropertyLeaf = {
+  kind: 'property';
+  key?: string;
+  test: PropertyTest;
+};
+
+/**
+ * A scalar test of the current list element. Omitting the key tests the element itself.
+ * Providing a key tests that literal key on an object element.
+ */
+export type ElementPropertyLeafInput = {
+  kind: 'property';
+  key?: string;
+  test: PropertyTestInput;
+};
+
 export type EmailAddress = string;
 
 /**
@@ -5751,6 +5821,32 @@ export type EventMatcherInput = {
 };
 
 /**
+ * What a test asks of an Event property, including a filter of one list element.
+ */
+export type EventPropertyTest = ({
+  kind: 'text';
+} & TextTest) | ({
+  kind: 'number';
+} & NumberTest) | ({
+  kind: 'presence';
+} & PresenceTest) | ({
+  kind: 'list';
+} & ListTest);
+
+/**
+ * What a test asks of an Event property, including a filter of one list element.
+ */
+export type EventPropertyTestInput = ({
+  kind: 'text';
+} & TextTestInput) | ({
+  kind: 'number';
+} & NumberTestInput) | ({
+  kind: 'presence';
+} & PresenceTestInput) | ({
+  kind: 'list';
+} & ListTestInput);
+
+/**
  * A customer data platform an Event source receives from (ADR 0236)
  */
 export const EventSourcePlatform = { SEGMENT: 'segment', RUDDERSTACK: 'rudderstack' } as const;
@@ -5881,7 +5977,7 @@ export type FilterPropertyLeaf = {
   /**
    * What it asks of the property's value
    */
-  test: PropertyTest;
+  test: EventPropertyTest;
 };
 
 /**
@@ -5898,7 +5994,7 @@ export type FilterPropertyLeafInput = {
   /**
    * What it asks of the property's value
    */
-  test: PropertyTestInput;
+  test: EventPropertyTestInput;
 };
 
 /**
@@ -6730,6 +6826,26 @@ export type LintFinding = {
    * The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B`
    */
   detail?: string;
+};
+
+/**
+ * A test that holds when at least one element of a list passes the whole filter.
+ * Separate list tests may match different elements. A missing key, a value that is not
+ * a list, or an empty list fails the test.
+ */
+export type ListTest = {
+  kind: 'list';
+  filter: ElementFilter;
+};
+
+/**
+ * A test that holds when at least one element of a list passes the whole filter.
+ * Separate list tests may match different elements. A missing key, a value that is not
+ * a list, or an empty list fails the test.
+ */
+export type ListTestInput = {
+  kind: 'list';
+  filter: ElementFilterInput;
 };
 
 /**
@@ -8745,7 +8861,7 @@ export type RulePropertyLeaf = {
   /**
    * What it asks of the property's value
    */
-  test: PropertyTest;
+  test: EventPropertyTest;
 };
 
 /**
@@ -8765,7 +8881,7 @@ export type RulePropertyLeafInput = {
   /**
    * What it asks of the property's value
    */
-  test: PropertyTestInput;
+  test: EventPropertyTestInput;
 };
 
 /**
@@ -20992,7 +21108,7 @@ export type WaitForEventPropertyLeaf = {
   /**
    * What it asks of the property's value
    */
-  test: PropertyTest;
+  test: EventPropertyTest;
 };
 
 /**
@@ -21012,7 +21128,7 @@ export type WaitForEventPropertyLeafInput = {
   /**
    * What it asks of the property's value
    */
-  test: PropertyTestInput;
+  test: EventPropertyTestInput;
 };
 
 /**

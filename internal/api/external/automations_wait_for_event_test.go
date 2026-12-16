@@ -286,3 +286,28 @@ func TestExternalAutomationRefusesAWaitForEventNamingWhatTheWorkspaceLacks(t *te
 		})
 	}
 }
+
+func TestExternalAutomationKeepsAnAwaitedListTestAfterARefusedEdit(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	purchase := purchaseWait(waitForEventID, "purchase")
+	review := func(source string) string {
+		return `{"id":"` + otherWaitID + `","type":"wait_for_event","name":"review","timeoutSeconds":259200,` +
+			`"awaits":{"kind":"event","matchers":[{"action":"review.posted"}],"condition":{"kind":"group","combinator":"and","entries":[` +
+			`{"kind":"property","of":{"kind":"awaited","name":"` + source + `"},"key":"products","test":{"kind":"list","filter":{"kind":"group",` +
+			`"combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}}]}},` +
+			`"arrived":{"id":"` + arrivedPathID + `","steps":[]},"timedOut":{"id":"` + timedOutPathID + `","steps":[]}}`
+	}
+	created, err := saveWaitForEvent(t, c, nil, purchase, review("purchase"))
+	require.NoError(t, err)
+
+	_, err = editSteps(t, c, created, purchase, review("review"))
+
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/1/awaits/condition/entries/0/of/name")
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
+	require.NoError(t, err)
+	want := review("purchase")
+	stored := testhelper.JSONOf(t, &got.Response.Draft.Value.Steps.Steps[1].OneOf.WaitForEventStep)
+	assert.JSONEq(t, want, stored)
+}

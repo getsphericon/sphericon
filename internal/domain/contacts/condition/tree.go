@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/localcalendar"
 )
 
@@ -99,7 +100,7 @@ type stepMessageLeaf struct {
 	engagement conditiontree.Engagement
 }
 
-// propertyLeaf tests the property key of the Event of, by a text, presence or number test: the
+// propertyLeaf tests the property key of the Event of, by a scalar or list test: the
 // triggering Event, or the Event the Wait for event named name arrived on (ADR 0136), which the
 // Enrollment keeps.
 type propertyLeaf struct {
@@ -219,6 +220,40 @@ func decodeSkipping(g conditiontree.Group) group {
 	return d
 }
 
+// AwaitedReference identifies the name a property test reads and the field naming it.
+type AwaitedReference struct {
+	Name  string
+	Field string
+}
+
+// AwaitedReferences locates the awaited sources in a Condition so a save can report an
+// ineligible reference at its entry. A malformed entry names no source.
+func AwaitedReferences(g conditiontree.Group) []AwaitedReference {
+	var refs []AwaitedReference
+	walkPropertySources(g, "", func(leaf propertyLeaf, at string) {
+		if leaf.of == conditiontree.SourceAwaited {
+			field := validation.Nested(at, validation.Nested(fieldname.Of, fieldname.Name))
+			refs = append(refs, AwaitedReference{Name: leaf.name, Field: field})
+		}
+	})
+	return refs
+}
+
+// walkPropertySources visits valid property leaves with their stored entry paths,
+// including leaves under a negation. A malformed entry contributes no source.
+func walkPropertySources(g conditiontree.Group, prefix string, visit func(propertyLeaf, string)) {
+	for i, raw := range g.Entries {
+		at := prefix + fieldpath.Index(fieldname.Entries, i)
+		n, err := decodeEntry(raw, everyPlace, func(sub conditiontree.Group) (node, error) {
+			walkPropertySources(sub, at+".", visit)
+			return nil, nil
+		})
+		if leaf, ok := n.(propertyLeaf); err == nil && ok {
+			visit(leaf, at)
+		}
+	}
+}
+
 // entry is a stored entries[] item: a nested group or a leaf, as its `kind` says, with the fields
 // of every kind of leaf. Channel is an engagementTracking leaf's TrackingChannel or a channelState
 // leaf's StateChannel; Operator is a Tag leaf's HasOperator, a channelState leaf's
@@ -230,7 +265,7 @@ type entry struct {
 	Name       string                       `json:"name"`
 	Operator   string                       `json:"operator"`
 	States     []conditiontree.ChannelState `json:"states"`
-	Key        string                       `json:"key"`
+	Key        *string                      `json:"key"`
 	Of         *source                      `json:"of"`
 	Test       json.RawMessage              `json:"test"`
 	Action     string                       `json:"action"`
@@ -257,6 +292,7 @@ type storedTest struct {
 	Value    json.RawMessage        `json:"value"`
 	Day      *string                `json:"day"`
 	Days     *int                   `json:"days"`
+	Filter   *conditiontree.Group   `json:"filter"`
 }
 
 // decodeEntry reads an entries[] item by its `kind`: a nested group, which sub reads, or a leaf
@@ -307,14 +343,14 @@ func decodeEntry(raw json.RawMessage, p place, sub func(conditiontree.Group) (no
 	case conditiontree.KindEngagementTracking:
 		return decodeEngagementTracking(e)
 	case conditiontree.KindCustomField:
-		if e.Key == "" {
+		if e.Key == nil || *e.Key == "" {
 			return nil, errors.New("custom field key is required")
 		}
 		t, err := decodeTest(e.Test, conditiontree.CustomFieldTests)
 		if err != nil {
 			return nil, err
 		}
-		return customFieldLeaf{key: e.Key, test: t}, nil
+		return customFieldLeaf{key: *e.Key, test: t}, nil
 	case conditiontree.KindEvent:
 		return decodeEvent(e)
 	case conditiontree.KindOrder:
@@ -361,7 +397,15 @@ func decodeProperty(e entry, sources []conditiontree.Source) (node, error) {
 		}
 	case conditiontree.SourceTrigger:
 	}
-	key, t, err := decodePropertyTest(e)
+	key := lo.FromPtr(e.Key)
+	if err := CheckPropertyKey(key); err != nil {
+		return nil, err
+	}
+	tests := conditiontree.EventPropertyTests
+	if e.Of.Kind == conditiontree.SourceHttp {
+		tests = conditiontree.PropertyTests
+	}
+	t, err := decodePropertyTest(e.Test, tests)
 	if err != nil {
 		return nil, err
 	}
@@ -378,20 +422,17 @@ func CheckPropertyKey(key string) error {
 	return nil
 }
 
-// decodePropertyTest reads the key and the test of a property test, whatever its subject.
-func decodePropertyTest(e entry) (string, propertyTest, error) {
-	if err := CheckPropertyKey(e.Key); err != nil {
-		return "", nil, err
-	}
-	t, err := decodeTest(e.Test, conditiontree.PropertyTests)
+// decodePropertyTest reads a property test, whatever its subject.
+func decodePropertyTest(raw json.RawMessage, kinds []conditiontree.TestKind) (propertyTest, error) {
+	t, err := decodeTest(raw, kinds)
 	if err != nil {
-		return "", nil, err
+		return nil, err
 	}
 	pt, ok := t.(propertyTest)
 	if !ok {
-		return "", nil, fmt.Errorf("unsupported test %T for a property", t)
+		return nil, fmt.Errorf("unsupported test %T for a property", t)
 	}
-	return e.Key, pt, nil
+	return pt, nil
 }
 
 // hasOrNot is the presence test of a Tag leaf: has or doesNotHave.
@@ -426,6 +467,15 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 		return nil, fmt.Errorf("unknown test kind %q", t.Kind)
 	}
 	switch t.Kind {
+	case conditiontree.TestList:
+		if t.Filter == nil {
+			return nil, errors.New("a list test requires an element filter")
+		}
+		group, err := decodeFilterOf(*t.Filter, elementFilter)
+		if err != nil {
+			return nil, fmt.Errorf("filter: %w", err)
+		}
+		return listTest{filter: group}, nil
 	case conditiontree.TestText:
 		var value string
 		if err := json.Unmarshal(t.Value, &value); err != nil {

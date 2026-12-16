@@ -8,12 +8,12 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .branch_property_leaf_kind import BranchPropertyLeaf_kind
     from .branch_property_source import BranchPropertySource
-    from .property_test import PropertyTest
+    from .event_property_test import EventPropertyTest
 
 @dataclass
 class BranchPropertyLeaf(AdditionalDataHolder, BackedModel, Parsable):
     """
-    A test of one property of an Event: whose it is in `of`, its key in a field of its own, so akey holding a dot is one key
+    A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.HTTP response properties take text, number, or presence tests.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -27,7 +27,7 @@ class BranchPropertyLeaf(AdditionalDataHolder, BackedModel, Parsable):
     # Whose property it is
     of: Optional[BranchPropertySource] = None
     # What it asks of the property's value
-    test: Optional[PropertyTest] = None
+    test: Optional[EventPropertyTest] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> BranchPropertyLeaf:
@@ -47,17 +47,17 @@ class BranchPropertyLeaf(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .branch_property_leaf_kind import BranchPropertyLeaf_kind
         from .branch_property_source import BranchPropertySource
-        from .property_test import PropertyTest
+        from .event_property_test import EventPropertyTest
 
         from .branch_property_leaf_kind import BranchPropertyLeaf_kind
         from .branch_property_source import BranchPropertySource
-        from .property_test import PropertyTest
+        from .event_property_test import EventPropertyTest
 
         fields: dict[str, Callable[[Any], None]] = {
             "key": lambda n : setattr(self, 'key', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(BranchPropertyLeaf_kind)),
             "of": lambda n : setattr(self, 'of', n.get_object_value(BranchPropertySource)),
-            "test": lambda n : setattr(self, 'test', n.get_object_value(PropertyTest)),
+            "test": lambda n : setattr(self, 'test', n.get_object_value(EventPropertyTest)),
         }
         return fields
     

@@ -41,16 +41,16 @@ namespace Sphericon.Generated.Models
         /// <summary>What it asks of the property&apos;s value</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.PropertyTestInput? Test
+        public global::Sphericon.Generated.Models.EventPropertyTestInput? Test
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.PropertyTestInput?>("test"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventPropertyTestInput?>("test"); }
             set { BackingStore?.Set("test", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.PropertyTestInput Test
+        public global::Sphericon.Generated.Models.EventPropertyTestInput Test
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.PropertyTestInput>("test"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventPropertyTestInput>("test"); }
             set { BackingStore?.Set("test", value); }
         }
 #endif
@@ -81,7 +81,7 @@ namespace Sphericon.Generated.Models
             {
                 { "key", n => { Key = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.FilterPropertyLeafInput_kind>(); } },
-                { "test", n => { Test = n.GetObjectValue<global::Sphericon.Generated.Models.PropertyTestInput>(global::Sphericon.Generated.Models.PropertyTestInput.CreateFromDiscriminatorValue); } },
+                { "test", n => { Test = n.GetObjectValue<global::Sphericon.Generated.Models.EventPropertyTestInput>(global::Sphericon.Generated.Models.EventPropertyTestInput.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -93,7 +93,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("key", Key);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.FilterPropertyLeafInput_kind>("kind", Kind);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.PropertyTestInput>("test", Test);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.EventPropertyTestInput>("test", Test);
         }
     }
 }

@@ -90,6 +90,12 @@ var LineFilterKinds = []Kind{
 	KindProperty,
 }
 
+// ElementFilterKinds is every Kind a list element filter admits.
+var ElementFilterKinds = []Kind{
+	KindGroup,
+	KindProperty,
+}
+
 // TestKind is the kind of a leaf's test: what it asks of the value the leaf reads.
 type TestKind string
 
@@ -100,6 +106,7 @@ const (
 	TestMoment     TestKind = "moment"
 	TestWithinLast TestKind = "withinLast"
 	TestNumber     TestKind = "number"
+	TestList       TestKind = "list"
 )
 
 // AttributeTests is every TestKind an attribute leaf takes.
@@ -123,11 +130,19 @@ var CustomFieldTests = []TestKind{
 	TestPresence,
 }
 
-// PropertyTests is every TestKind a property leaf takes.
+// PropertyTests is every scalar TestKind a property leaf takes.
 var PropertyTests = []TestKind{
 	TestText,
 	TestNumber,
 	TestPresence,
+}
+
+// EventPropertyTests is every TestKind a test of an Event property takes.
+var EventPropertyTests = []TestKind{
+	TestText,
+	TestNumber,
+	TestPresence,
+	TestList,
 }
 
 // EngagementTrackingTests is every TestKind an engagementTracking leaf takes.

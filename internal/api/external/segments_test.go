@@ -158,6 +158,31 @@ func TestExternalSegmentsStoreAnEventCount(t *testing.T) {
 	assert.JSONEq(t, sentJSON, readJSON)
 }
 
+func TestExternalSegmentsStoreAnEventCountWithAListFilter(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
+	const def = `{"kind":"group","combinator":"and","entries":[
+		{"kind":"event","action":"order.completed","operator":"atLeast","times":2,"withinDays":7,
+		 "filter":{"kind":"group","combinator":"and","entries":[
+			{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
+				{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},
+				{"kind":"group","combinator":"or","not":true,"entries":[
+					{"kind":"property","key":"quantity","test":{"kind":"number","operator":"lte","value":1}}
+				]}
+			]}}}
+		]}}
+	]}`
+	sent := testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)
+
+	created, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{Name: "Repeat buyers", Condition: sent}, externalapi.SegmentsCreateParams{})
+	require.NoError(t, err)
+	stored, err := c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: created.Response.ID})
+	require.NoError(t, err)
+
+	storedCondition := testhelper.JSONOf(t, &stored.Response.Condition)
+	assert.JSONEq(t, def, storedCondition)
+}
+
 // A number test takes a number custom field, a moment test a datetime one, as on /site: Acme's
 // courses_completed is a number and plan a string.
 func TestExternalSegmentsPreviewFitsNumberAndDateLeavesToTheFieldType(t *testing.T) {

@@ -10,6 +10,7 @@ import {
 import {
   handleSiteCustomFieldsList,
   handleSiteEventsActions,
+  handleSiteEventsPropertyKeys,
   handleSiteSegmentsCreate,
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
@@ -17,13 +18,21 @@ import {
   handleSiteSegmentsUpdate,
 } from '../../generated/site/msw.gen.ts'
 import { NumberOperator, PresenceOperator, TextOperator } from '../../generated/site/types.gen.ts'
-import type { SegmentCondition } from '../../generated/site/types.gen.ts'
+import type { ElementFilterNode, SegmentCondition } from '../../generated/site/types.gen.ts'
 import { zSiteSegmentsUpdateBody } from '../../generated/site/zod.gen.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  and,
+  EMPTY_CONDITION,
+  eventActions,
+  page,
+  propertyIs,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { readAgain } from '../../test/queryClients.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
@@ -687,4 +696,96 @@ test.each([
   await expect.poll(() => warning.elements().map((el) => el.textContent)).toEqual(warnings)
   await screen.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => bodies).toMatchObject([{ name: 'Engaged', condition }])
+})
+
+const purchasesWithQuantityOver = (quantity: number): SegmentCondition =>
+  and({
+    kind: 'event',
+    action: 'purchase',
+    operator: 'atLeast',
+    times: 2,
+    withinDays: 7,
+    filter: and({
+      kind: 'property',
+      key: 'products',
+      test: {
+        kind: 'list',
+        filter: and<ElementFilterNode>(propertyIs('sku', 'Y'), {
+          kind: 'property',
+          key: 'quantity',
+          test: { kind: 'number', operator: 'gt', value: quantity },
+        }),
+      },
+    }),
+  })
+
+test('creates and reopens a Segment counting purchases with a qualifying line, then edits the line', async () => {
+  const stored = {
+    name: 'Repeat buyers',
+    id: testId(7),
+    archivedAt: null,
+    authors: [],
+    revision: 1,
+    ...TIMESTAMPS,
+    condition: purchasesWithQuantityOver(1),
+  }
+  const creates: unknown[] = []
+  const updates: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteEventsActions({ body: eventActions(['purchase']) }),
+    handleSiteEventsPropertyKeys({ body: { keys: [] } }),
+    handleSiteSegmentsCreate(recording(creates, stored, 201)),
+    handleSiteSegmentsGet({ body: stored }),
+    handleSiteSegmentsUpdate(
+      recording(updates, { ...stored, revision: 2, condition: purchasesWithQuantityOver(3) }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<SegmentCreatePage />, {
+    ...CREATE_ROUTE,
+    destinations: [{ route: segmentsEditRoute, ui: <SegmentEditPage /> }],
+  })
+  await screen.getByLabelText('Name', { exact: false }).fill(stored.name)
+  await screen.getByRole('button', { name: 'Add rule' }).click()
+  await screen.getByRole('combobox', { name: 'Field' }).click()
+  await screen.getByRole('option', { name: 'Did "purchase"' }).click()
+  await screen.getByRole('combobox', { name: 'Operator' }).click()
+  await screen.getByRole('option', { name: 'at least (times)', exact: true }).click()
+  await screen.getByLabelText('Times').fill('2')
+  await screen.getByLabelText('In the last (days)').fill('7')
+  await screen.getByRole('button', { name: 'Filter', exact: true }).click()
+
+  const events = screen.getByRole('dialog', { name: 'Which events count' })
+  await events.getByRole('button', { name: 'Add rule' }).click()
+  await events.getByLabelText('Event property name').fill('products')
+  await events.getByRole('combobox', { name: 'Operator' }).click()
+  await screen.getByRole('option', { name: 'has an element matching' }).click()
+  await events.getByRole('button', { name: 'Edit element filter' }).click()
+  const line = screen.getByRole('dialog', { name: 'List element filter' })
+  await line.getByRole('button', { name: 'Add rule' }).click()
+  await line.getByLabelText('Element property name').fill('sku')
+  await line.getByRole('textbox', { name: 'Value' }).fill('Y')
+  await line.getByRole('button', { name: 'Add rule' }).click()
+  const quantity = line.getByRole('group', { name: 'Rule 2' })
+  await quantity.getByLabelText('Element property name').fill('quantity')
+  await quantity.getByRole('combobox', { name: 'Operator' }).click()
+  await screen.getByRole('option', { name: 'greater than', exact: true }).click()
+  await quantity.getByRole('textbox', { name: 'Value' }).fill('1')
+  await line.getByRole('button', { name: 'Done' }).click()
+  await events.getByRole('button', { name: 'Done' }).click()
+  await screen.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect
+    .poll(() => creates)
+    .toEqual([{ name: stored.name, condition: purchasesWithQuantityOver(1) }])
+
+  await screen.getByRole('button', { name: 'Filter (1 test)', exact: true }).click()
+  await events.getByRole('button', { name: 'Element filter (2 tests)', exact: true }).click()
+  await expect.element(line.getByRole('textbox', { name: 'Value' }).first()).toHaveValue('Y')
+  await expect.element(quantity.getByRole('textbox', { name: 'Value' })).toHaveValue('1')
+  await expectAccessible()
+  await quantity.getByRole('textbox', { name: 'Value' }).fill('3')
+  await line.getByRole('button', { name: 'Done' }).click()
+  await events.getByRole('button', { name: 'Done' }).click()
+  await screen.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.poll(() => updates).toEqual([{ ...stored, condition: purchasesWithQuantityOver(3) }])
 })

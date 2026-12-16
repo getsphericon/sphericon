@@ -55,7 +55,7 @@ func Empty() Group {
 }
 
 // Size counts the nodes of the group: itself and every nested group and leaf, at any depth, and the
-// nodes of an event leaf's filter and an order leaf's line filter, so a filter does not hide tests from the bound on a Condition's
+// nodes inside event, list and line filters, so a filter does not hide tests from the bound on a Condition's
 // size. A malformed entry counts as one node.
 func (g Group) Size() int {
 	n := 1
@@ -69,12 +69,16 @@ func (g Group) Size() int {
 		var leaf struct {
 			Filter *Group `json:"filter"`
 			Test   struct {
-				Line *Group `json:"line"`
+				Line   *Group `json:"line"`
+				Filter *Group `json:"filter"`
 			} `json:"test"`
 		}
 		if json.Unmarshal(raw, &leaf) == nil {
 			if leaf.Filter != nil {
 				n += leaf.Filter.Size()
+			}
+			if leaf.Test.Filter != nil {
+				n += leaf.Test.Filter.Size()
 			}
 			if leaf.Test.Line != nil {
 				n += leaf.Test.Line.Size()

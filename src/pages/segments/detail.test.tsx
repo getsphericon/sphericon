@@ -8,13 +8,18 @@ import {
   handleSiteSegmentsUnarchive,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type { SiteContactResource, SiteSegmentResource } from '../../generated/site/types.gen.ts'
+import type {
+  ElementFilterNode,
+  SiteContactResource,
+  SiteSegmentResource,
+} from '../../generated/site/types.gen.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   and,
   EMPTY_CONDITION,
+  propertyIs,
   testId,
   TIMESTAMPS,
   workspace,
@@ -245,4 +250,61 @@ test('the segment actions menu archives the segment, and its archived page resto
   await expect.poll(() => calls).toEqual([`archive ${testId(1)}`, `restore ${testId(1)}`])
   await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
   await expect.element(screen.getByText('Archived', { exact: true })).not.toBeInTheDocument()
+})
+
+test('shows which tests share a list element in the Segment Condition', async () => {
+  const condition: SiteSegmentResource['condition'] = and({
+    kind: 'event',
+    action: 'purchase',
+    operator: 'atLeast',
+    times: 2,
+    filter: and(
+      {
+        kind: 'property',
+        key: 'products',
+        test: {
+          kind: 'list',
+          filter: and<ElementFilterNode>(propertyIs('sku', 'Y'), {
+            kind: 'group',
+            combinator: 'or',
+            not: true,
+            entries: [
+              {
+                kind: 'property',
+                key: 'quantity',
+                test: { kind: 'number', operator: 'lte', value: 1 },
+              },
+              propertyIs('kind', 'sample'),
+            ],
+          }),
+        },
+      },
+      {
+        kind: 'property',
+        key: 'categories',
+        test: {
+          kind: 'list',
+          filter: and({
+            kind: 'property',
+            test: { kind: 'text', operator: 'eq', value: 'outdoors' },
+          }),
+        },
+      },
+    ),
+  })
+  worker.use(
+    handleSiteSegmentsGet({ body: { ...SEGMENT_BODY, condition } }),
+    handleSiteSegmentContactsList({ body: NO_CONTACTS }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
+
+  await expect
+    .element(
+      screen.getByText(
+        /products .*\(sku .*"Y" and not \(quantity .*1 or kind .*"sample"\)\) and categories .*\(element value .*"outdoors"\)/i,
+      ),
+    )
+    .toBeVisible()
+  await expectAccessible()
 })

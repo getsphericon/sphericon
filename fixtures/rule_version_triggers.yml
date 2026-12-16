@@ -269,3 +269,10 @@
   workspace_id: 930100
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+
+- id: 1070003
+  version_id: 1070003
+  action: outdoor_list_checkout
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

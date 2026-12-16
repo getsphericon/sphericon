@@ -1,11 +1,12 @@
 // What each place's generated Condition type and schema admit (ADR 0181).
 import { expect, test } from 'vitest'
-import { z } from 'zod'
 
 import type { RuleConditionInput, SegmentConditionInput } from './generated/site/types.gen.ts'
 import {
   zBranchConditionInput,
+  zElementFilterInput,
   zEventFilterInput,
+  zLineFilterInput,
   zRuleConditionInput,
   zRuleConditionNode,
   zRuleConditionNodeInput,
@@ -28,18 +29,37 @@ const textOperatorOnANumber = {
   test: { kind: 'number', operator: 'contains', value: 2 },
 } as const
 
-// The generator breaks the recursion of a tree at one schema with a lazy `any`; when it is the
-// union's, the union loses its discriminator and a member reads as anything.
-test("each place's entry schema is a discriminated union with no member typed any", () => {
+test('the generated Condition nodes validate the body of a nested entry', () => {
+  const group = { kind: 'group', combinator: 'and' }
+  const tag = { kind: 'tag', name: 'vip', operator: 'has' }
   for (const node of [
     zSegmentConditionNode,
     zSegmentConditionNodeInput,
     zRuleConditionNode,
     zRuleConditionNodeInput,
   ]) {
-    expect(node).toBeInstanceOf(z.ZodDiscriminatedUnion)
-    expect(node.options.some((member) => member instanceof z.ZodAny)).toBe(false)
+    expect(node.safeParse({ ...group, entries: [tag] }).success).toBe(true)
+    expect(node.safeParse({ ...group, entries: [textOperatorOnANumber] }).success).toBe(false)
   }
+})
+
+test('an Event property can test a list while its element filter takes only scalar tests', () => {
+  const group = { kind: 'group', combinator: 'and' }
+  const value = { kind: 'property', test: { kind: 'number', operator: 'gt', value: 1 } }
+  const list = {
+    kind: 'property',
+    key: 'products',
+    test: { kind: 'list', filter: { ...group, entries: [value] } },
+  }
+  const condition = { ...group, entries: [list] }
+  const innerList = { ...group, entries: [{ ...group, entries: [list] }] }
+  const nestedList = { ...group, entries: [{ ...list, test: { kind: 'list', filter: innerList } }] }
+
+  expect(zEventFilterInput.safeParse(condition).success).toBe(true)
+  expect(zLineFilterInput.safeParse(condition).success).toBe(false)
+  expect(zEventFilterInput.safeParse(nestedList).success).toBe(false)
+  expect(zElementFilterInput.safeParse({ ...group, entries: [value] }).success).toBe(true)
+  expect(zElementFilterInput.safeParse(innerList).success).toBe(false)
 })
 
 test("a Segment's Condition takes neither a Rule's property test nor a text operator on a number", () => {

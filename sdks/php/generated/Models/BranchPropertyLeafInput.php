@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so akey holding a dot is one key
+ * A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.HTTP response properties take text, number, or presence tests.
 */
 class BranchPropertyLeafInput implements BackedModel, Parsable 
 {
@@ -53,7 +53,7 @@ class BranchPropertyLeafInput implements BackedModel, Parsable
             'key' => fn(ParseNode $n) => $o->setKey($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(BranchPropertyLeafInput_kind::class)),
             'of' => fn(ParseNode $n) => $o->setOf($n->getObjectValue([BranchPropertySourceInput::class, 'createFromDiscriminatorValue'])),
-            'test' => fn(ParseNode $n) => $o->setTest($n->getObjectValue([PropertyTestInput::class, 'createFromDiscriminatorValue'])),
+            'test' => fn(ParseNode $n) => $o->setTest($n->getObjectValue([EventPropertyTestInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -95,11 +95,11 @@ class BranchPropertyLeafInput implements BackedModel, Parsable
 
     /**
      * Gets the test property value. What it asks of the property's value
-     * @return PropertyTestInput|null
+     * @return EventPropertyTestInput|null
     */
-    public function getTest(): ?PropertyTestInput {
+    public function getTest(): ?EventPropertyTestInput {
         $val = $this->getBackingStore()->get('test');
-        if (is_null($val) || $val instanceof PropertyTestInput) {
+        if (is_null($val) || $val instanceof EventPropertyTestInput) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'test'");
@@ -150,9 +150,9 @@ class BranchPropertyLeafInput implements BackedModel, Parsable
 
     /**
      * Sets the test property value. What it asks of the property's value
-     * @param PropertyTestInput|null $value Value to set for the test property.
+     * @param EventPropertyTestInput|null $value Value to set for the test property.
     */
-    public function setTest(?PropertyTestInput $value): void {
+    public function setTest(?EventPropertyTestInput $value): void {
         $this->getBackingStore()->set('test', $value);
     }
 

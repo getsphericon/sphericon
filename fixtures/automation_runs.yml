@@ -2171,6 +2171,7 @@
   workspace_id: 938200
   progress_state: active
   event_action: waits_big_started
+  event_properties: '{"products":[{"sku":"Y","quantity":3}]}'
   current_step_id: '7af45f4d-556f-47f5-980c-89772794948a'
   resume_at: '{{hoursAhead 1}}'
   began_at: '{{now}}'

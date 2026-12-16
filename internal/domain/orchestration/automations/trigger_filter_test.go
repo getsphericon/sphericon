@@ -101,3 +101,38 @@ func TestATriggerFilterOnAPropertyEnrollsOnAMatchingEventOnly(t *testing.T) {
 	statuses := lo.Map(paidRuns, func(r *ent.AutomationRun, _ int) any { return r.EventProperties["status"] })
 	assert.Equal(t, []any{"paid"}, statuses)
 }
+
+func TestAListFilterOnlyEnrollsOnTheArrivingEvent(t *testing.T) {
+	env := testhelper.Setup(t)
+	const action = "list_filter_order_completed"
+	const together = fixtures.AutomationOneQualifyingProductID
+	const independent = fixtures.AutomationIndependentProductMatchesID
+	const buyer = fixtures.ContactOrScenariosBeaID
+	now := env.FixturesNow()
+	order := func(at time.Time, products ...map[string]any) *events.CollectedEvent {
+		return &events.CollectedEvent{
+			WorkspaceID: fixtures.OrScenariosID, ContactID: buyer, Action: action,
+			Properties: map[string]any{"products": products}, OccurredAt: at,
+		}
+	}
+	y1 := map[string]any{"sku": "Y", "quantity": 1}
+	y2 := map[string]any{"sku": "Y", "quantity": 2}
+	z3 := map[string]any{"sku": "Z", "quantity": 3}
+
+	// The buyer already has a matching purchase from yesterday in the Event history.
+	handStored(t, env, buyer, action, order(now, y1, z3))
+	missed := runsOf(t, env, together, buyer)
+	skipped := skippedOf(t, env, together, buyer)
+	splitMatches := runsOf(t, env, independent, buyer)
+	triggers := lo.Map(splitMatches, func(r *ent.AutomationRun, _ int) string { return lo.FromPtr(r.EventAction) })
+	assert.Empty(t, missed)
+	assert.Empty(t, skipped)
+	assert.Equal(t, []string{action}, triggers)
+
+	handStored(t, env, buyer, action, order(now.Add(time.Second), z3, y2))
+	runs := runsOf(t, env, together, buyer)
+	enrolledProducts := lo.Map(runs, func(r *ent.AutomationRun, _ int) any { return r.EventProperties["products"] })
+	products, err := json.Marshal(enrolledProducts)
+	require.NoError(t, err)
+	assert.JSONEq(t, `[[{"sku":"Z","quantity":3},{"sku":"Y","quantity":2}]]`, string(products))
+}

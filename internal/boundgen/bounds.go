@@ -44,6 +44,10 @@ const (
 // owner's code does not use. An entry that repeats a Name is another place of that bound.
 var Bounds = []Bound{
 	{
+		Name: "ElementPropertyKey", Doc: "is a literal key of an object element.",
+		Spec: site, Schema: "ElementPropertyLeafInput", Property: "key", Owners: []string{conditionOwner},
+	},
+	{
 		Name: "Name", Doc: "is what a person calls a named row (a Tag, a Segment, a Template, ...), trimmed.",
 		Spec: site, Schema: "Name", Owners: []string{"internal/kernel/validation"},
 	},

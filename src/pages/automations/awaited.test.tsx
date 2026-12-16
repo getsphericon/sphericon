@@ -1,7 +1,11 @@
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import type { AutomationStep, BranchCondition } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationStep,
+  BranchCondition,
+  WaitForEventStep,
+} from '../../generated/site/types.gen.ts'
 import {
   draftAutomation,
   eventTrigger,
@@ -18,7 +22,7 @@ import { stepId } from '../../test/payloads.ts'
 // come before the Step, and a Step reading a name not every path before it passes is warned of.
 
 // A stored Wait for event on order.created, its `arrived` path holding the Steps.
-function purchase(arrived: AutomationStep[] = []): AutomationStep {
+function purchase(arrived: AutomationStep[] = []): WaitForEventStep {
   return {
     id: stepId(20),
     type: 'wait_for_event',
@@ -166,4 +170,85 @@ test("the Branch's builder offers a test of the awaited Event by the Wait for ev
       },
     ],
   ])
+})
+
+test('a later Wait for event saves and reopens a list test on the saved purchase', async () => {
+  const review = {
+    ...purchase(),
+    id: stepId(60),
+    name: 'review',
+    awaits: { kind: 'event', matchers: [{ action: 'review.posted' }] },
+    arrived: { id: stepId(61), steps: [] },
+    timedOut: { id: stepId(62), steps: [] },
+  } satisfies AutomationStep
+  const { screen, saved } = await editing([purchase(), review])
+
+  await nodeButton(screen, 'Wait for event').last().click()
+  const condition = panelOf(screen, 'Wait for event').getByRole('group', {
+    name: 'Condition',
+    exact: true,
+  })
+  await condition.getByRole('button', { name: 'Add rule' }).click()
+  await condition.getByRole('combobox', { name: 'Field' }).click()
+  await screen.getByRole('option', { name: 'Property of awaited.purchase' }).click()
+  await condition.getByLabelText('Event property name').fill('products')
+  await condition.getByRole('switch', { name: 'Negate group' }).click()
+  await condition.getByRole('combobox', { name: 'Operator' }).click()
+  await screen.getByRole('option', { name: 'has an element matching' }).click()
+  await condition.getByRole('button', { name: 'Edit element filter' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'List element filter' })
+  await dialog.getByRole('button', { name: 'Add rule' }).click()
+  await dialog.getByLabelText('Element property name').fill('sku')
+  await dialog.getByRole('textbox', { name: 'Value' }).fill('Y')
+  await dialog.getByRole('switch', { name: 'Negate group' }).click()
+  await dialog.getByRole('button', { name: 'Done' }).click()
+  await save(screen)
+
+  const edited = (value: string): AutomationStep => ({
+    ...review,
+    awaits: {
+      ...review.awaits,
+      condition: {
+        kind: 'group',
+        combinator: 'and',
+        not: true,
+        entries: [
+          {
+            kind: 'property',
+            of: { kind: 'awaited', name: 'purchase' },
+            key: 'products',
+            test: {
+              kind: 'list',
+              filter: {
+                kind: 'group',
+                combinator: 'and',
+                not: true,
+                entries: [
+                  { kind: 'property', key: 'sku', test: { kind: 'text', operator: 'eq', value } },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    },
+  })
+  await expect.poll(saved).toEqual([[purchase(), edited('Y')]])
+  await screen.unmount()
+
+  const reopened = await editing([purchase(), edited('Y')])
+  await nodeButton(reopened.screen, 'Wait for event').last().click()
+  await panelOf(reopened.screen, 'Wait for event')
+    .getByRole('group', { name: 'Condition', exact: true })
+    .getByRole('button', { name: 'Element filter (1 test)', exact: true })
+    .click()
+  const element = reopened.screen.getByRole('dialog', { name: 'List element filter' })
+  await expect.element(element.getByRole('textbox', { name: 'Value' })).toHaveValue('Y')
+  await expect.element(element.getByRole('switch', { name: 'Negate group' })).toBeChecked()
+  await expectAccessible()
+  await element.getByRole('textbox', { name: 'Value' }).fill('Z')
+  await element.getByRole('button', { name: 'Done' }).click()
+  await save(reopened.screen)
+
+  await expect.poll(reopened.saved).toEqual([[purchase(), edited('Z')]])
 })

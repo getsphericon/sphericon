@@ -6961,13 +6961,12 @@ export const zPropertyTest = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A test of one property of the Event or line a filter is about, its key in a field of its own,
- * so a key holding a dot is one key. It names no subject: a filter tests the one object it is
- * about.
+ * A scalar test of the current list element. Omitting the key tests the element itself.
+ * Providing a key tests that literal key on an object element.
  */
-export const zFilterPropertyLeaf = z.object({
+export const zElementPropertyLeaf = z.object({
   kind: z.enum(['property']),
-  key: z.string(),
+  key: z.string().min(1).exactOptional(),
   test: zPropertyTest
 });
 
@@ -7021,13 +7020,12 @@ export const zPropertyTestInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A test of one property of the Event or line a filter is about, its key in a field of its own,
- * so a key holding a dot is one key. It names no subject: a filter tests the one object it is
- * about.
+ * A scalar test of the current list element. Omitting the key tests the element itself.
+ * Providing a key tests that literal key on an object element.
  */
-export const zFilterPropertyLeafInput = z.strictObject({
+export const zElementPropertyLeafInput = z.strictObject({
   kind: z.enum(['property']),
-  key: z.string(),
+  key: z.string().min(1).exactOptional(),
   test: zPropertyTestInput
 });
 
@@ -8929,31 +8927,9 @@ export const zBranchPropertySource = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
- * key holding a dot is one key
- */
-export const zBranchPropertyLeaf = z.object({
-  kind: z.enum(['property']),
-  of: zBranchPropertySource,
-  key: z.string(),
-  test: zPropertyTest
-});
-
-/**
  * Whose properties a Rule's property test reads, by `kind`: the triggering Event
  */
 export const zRulePropertySource = zTriggerSource;
-
-/**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
- * key holding a dot is one key
- */
-export const zRulePropertyLeaf = z.object({
-  kind: z.enum(['property']),
-  of: zRulePropertySource,
-  key: z.string(),
-  test: zPropertyTest
-});
 
 /**
  * A Set field that copies one property of an Event: whose it is in `subject`, its key in a field
@@ -9056,31 +9032,9 @@ export const zBranchPropertySourceInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
- * key holding a dot is one key
- */
-export const zBranchPropertyLeafInput = z.strictObject({
-  kind: z.enum(['property']),
-  of: zBranchPropertySourceInput,
-  key: z.string(),
-  test: zPropertyTestInput
-});
-
-/**
  * Whose properties a Rule's property test reads, by `kind`: the triggering Event
  */
 export const zRulePropertySourceInput = zTriggerSourceInput;
-
-/**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
- * key holding a dot is one key
- */
-export const zRulePropertyLeafInput = z.strictObject({
-  kind: z.enum(['property']),
-  of: zRulePropertySourceInput,
-  key: z.string(),
-  test: zPropertyTestInput
-});
 
 /**
  * A Set field that copies one property of an Event, as a request writes it
@@ -9545,17 +9499,6 @@ export const zWaitForEventPropertySource = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
- * key holding a dot is one key
- */
-export const zWaitForEventPropertyLeaf = z.object({
-  kind: z.enum(['property']),
-  of: zWaitForEventPropertySource,
-  key: z.string(),
-  test: zPropertyTest
-});
-
-/**
  * Whose properties a Wait for event's property test reads, by `kind`: the Event the Enrollment
  * began with, or the one an earlier Wait for event arrived on. The Event the Wait for event awaits
  * is tested by its matcher's filter.
@@ -9564,17 +9507,6 @@ export const zWaitForEventPropertySourceInput = z.discriminatedUnion('kind', [
   zTriggerSourceInput.extend({ kind: z.literal('trigger') }),
   zAwaitedSourceInput.extend({ kind: z.literal('awaited') })
 ]);
-
-/**
- * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
- * key holding a dot is one key
- */
-export const zWaitForEventPropertyLeafInput = z.strictObject({
-  kind: z.enum(['property']),
-  of: zWaitForEventPropertySourceInput,
-  key: z.string(),
-  test: zPropertyTestInput
-});
 
 /**
  * A Step that waits before the next one
@@ -10176,7 +10108,7 @@ export const zBranchConditionNode = z.union([
   }).and(z.lazy((): any => zOrderLeaf)),
   z.object({
     kind: z.literal('property')
-  }).and(zBranchPropertyLeaf),
+  }).and(z.lazy((): any => zBranchPropertyLeaf)),
   z.object({
     kind: z.literal('stepMessage')
   }).and(zStepMessageLeaf)
@@ -10216,7 +10148,7 @@ export const zBranchConditionNodeInput = z.union([
   }).and(z.lazy((): any => zOrderLeafInput)),
   z.object({
     kind: z.literal('property')
-  }).and(zBranchPropertyLeafInput),
+  }).and(z.lazy((): any => zBranchPropertyLeafInput)),
   z.object({
     kind: z.literal('stepMessage')
   }).and(zStepMessageLeafInput)
@@ -10238,6 +10170,28 @@ export const zBranchPathInput = z.strictObject({
   id: zStepId.exactOptional(),
   condition: zBranchConditionInput,
   steps: z.array(z.lazy((): any => zPathStepInput))
+});
+
+/**
+ * A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.
+ * HTTP response properties take text, number, or presence tests.
+ */
+export const zBranchPropertyLeaf = z.object({
+  kind: z.enum(['property']),
+  of: zBranchPropertySource,
+  key: z.string(),
+  test: z.lazy((): any => zEventPropertyTest)
+});
+
+/**
+ * A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.
+ * HTTP response properties take text, number, or presence tests.
+ */
+export const zBranchPropertyLeafInput = z.strictObject({
+  kind: z.enum(['property']),
+  of: zBranchPropertySourceInput,
+  key: z.string(),
+  test: z.lazy((): any => zEventPropertyTestInput)
 });
 
 /**
@@ -10305,6 +10259,36 @@ export const zCreateSegmentInput = z.strictObject({
 });
 
 /**
+ * The tests one list element must pass. The filter can group scalar tests and negate a group.
+ */
+export const zElementFilter = z.object({
+  kind: z.enum(['group']),
+  combinator: zConditionCombinator,
+  not: z.boolean().exactOptional(),
+  entries: z.array(z.lazy((): any => zElementFilterNode))
+});
+
+/**
+ * The tests one list element must pass. The filter can group scalar tests and negate a group.
+ */
+export const zElementFilterInput = z.strictObject({
+  kind: z.enum(['group']),
+  combinator: zConditionCombinator,
+  not: z.boolean().exactOptional(),
+  entries: z.array(z.lazy((): any => zElementFilterNodeInput))
+});
+
+export const zElementFilterNode = z.discriminatedUnion('kind', [
+  zElementFilter.extend({ kind: z.literal('group') }),
+  zElementPropertyLeaf.extend({ kind: z.literal('property') })
+]);
+
+export const zElementFilterNodeInput = z.discriminatedUnion('kind', [
+  zElementFilterInput.extend({ kind: z.literal('group') }),
+  zElementPropertyLeafInput.extend({ kind: z.literal('property') })
+]);
+
+/**
  * An Event matcher's filter (ADR 0133): the tests of the Event's own properties it holds. A
  * property the Event lacks, or holds with another type, fails its test, so a `not` over it holds.
  */
@@ -10331,10 +10315,16 @@ export const zEventFilterInput = z.strictObject({
  * about, of what sent the message a message's System event is about, or a nested group. A test of
  * the Contact is a Rule's, never a filter's (ADR 0133).
  */
-export const zEventFilterNode = z.discriminatedUnion('kind', [
-  zEventFilter.extend({ kind: z.literal('group') }),
-  zFilterPropertyLeaf.extend({ kind: z.literal('property') }),
-  zSentByLeaf.extend({ kind: z.literal('sentBy') })
+export const zEventFilterNode = z.union([
+  z.object({
+    kind: z.literal('group')
+  }).and(zEventFilter),
+  z.object({
+    kind: z.literal('property')
+  }).and(z.lazy((): any => zFilterPropertyLeaf)),
+  z.object({
+    kind: z.literal('sentBy')
+  }).and(zSentByLeaf)
 ]);
 
 /**
@@ -10342,10 +10332,16 @@ export const zEventFilterNode = z.discriminatedUnion('kind', [
  * about, of what sent the message a message's System event is about, or a nested group. A test of
  * the Contact is a Rule's, never a filter's (ADR 0133).
  */
-export const zEventFilterNodeInput = z.discriminatedUnion('kind', [
-  zEventFilterInput.extend({ kind: z.literal('group') }),
-  zFilterPropertyLeafInput.extend({ kind: z.literal('property') }),
-  zSentByLeafInput.extend({ kind: z.literal('sentBy') })
+export const zEventFilterNodeInput = z.union([
+  z.object({
+    kind: z.literal('group')
+  }).and(zEventFilterInput),
+  z.object({
+    kind: z.literal('property')
+  }).and(z.lazy((): any => zFilterPropertyLeafInput)),
+  z.object({
+    kind: z.literal('sentBy')
+  }).and(zSentByLeafInput)
 ]);
 
 /**
@@ -10400,6 +10396,42 @@ export const zEventMatcherInput = z.strictObject({
 });
 
 /**
+ * What a test asks of an Event property, including a filter of one list element.
+ */
+export const zEventPropertyTest = z.union([
+  z.object({
+    kind: z.literal('text')
+  }).and(zTextTest),
+  z.object({
+    kind: z.literal('number')
+  }).and(zNumberTest),
+  z.object({
+    kind: z.literal('presence')
+  }).and(zPresenceTest),
+  z.object({
+    kind: z.literal('list')
+  }).and(z.lazy((): any => zListTest))
+]);
+
+/**
+ * What a test asks of an Event property, including a filter of one list element.
+ */
+export const zEventPropertyTestInput = z.union([
+  z.object({
+    kind: z.literal('text')
+  }).and(zTextTestInput),
+  z.object({
+    kind: z.literal('number')
+  }).and(zNumberTestInput),
+  z.object({
+    kind: z.literal('presence')
+  }).and(zPresenceTestInput),
+  z.object({
+    kind: z.literal('list')
+  }).and(z.lazy((): any => zListTestInput))
+]);
+
+/**
  * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
  * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
@@ -10423,6 +10455,28 @@ export const zEventTriggerInput = z.strictObject({
   entryPolicy: zEntryPolicy.optional().default('once'),
   cooldownHours: zEntryCooldownHours.optional().default(1),
   enrollmentKey: z.string().exactOptional()
+});
+
+/**
+ * A test of one property of the Event or line a filter is about, its key in a field of its own,
+ * so a key holding a dot is one key. It names no subject: a filter tests the one object it is
+ * about.
+ */
+export const zFilterPropertyLeaf = z.object({
+  kind: z.enum(['property']),
+  key: z.string(),
+  test: zEventPropertyTest
+});
+
+/**
+ * A test of one property of the Event or line a filter is about, its key in a field of its own,
+ * so a key holding a dot is one key. It names no subject: a filter tests the one object it is
+ * about.
+ */
+export const zFilterPropertyLeafInput = z.strictObject({
+  kind: z.enum(['property']),
+  key: z.string(),
+  test: zEventPropertyTestInput
 });
 
 /**
@@ -10464,6 +10518,26 @@ export const zLineFilterNodeInput = z.discriminatedUnion('kind', [
   zLineFilterInput.extend({ kind: z.literal('group') }),
   zLineFilterPropertyLeafInput.extend({ kind: z.literal('property') })
 ]);
+
+/**
+ * A test that holds when at least one element of a list passes the whole filter.
+ * Separate list tests may match different elements. A missing key, a value that is not
+ * a list, or an empty list fails the test.
+ */
+export const zListTest = z.object({
+  kind: z.enum(['list']),
+  filter: zElementFilter
+});
+
+/**
+ * A test that holds when at least one element of a list passes the whole filter.
+ * Separate list tests may match different elements. A missing key, a value that is not
+ * a list, or an empty list fails the test.
+ */
+export const zListTestInput = z.strictObject({
+  kind: z.enum(['list']),
+  filter: zElementFilterInput
+});
 
 /**
  * A test of how many Orders a Contact has: at least or at most `times`, over all time or within the
@@ -10709,35 +10783,97 @@ export const zRuleConditionInput = z.strictObject({
  * An entry of a Rule's Condition, by `kind`: a Segment's, or a test of a property of the Event
  * that fired the Rule
  */
-export const zRuleConditionNode = z.discriminatedUnion('kind', [
-  zRuleCondition.extend({ kind: z.literal('group') }),
-  zAttributeLeaf.extend({ kind: z.literal('attribute') }),
-  zBirthdayLeaf.extend({ kind: z.literal('birthday') }),
-  zTagLeaf.extend({ kind: z.literal('tag') }),
-  zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
-  zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
-  zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
-  zEventLeaf.extend({ kind: z.literal('event') }),
-  zOrderLeaf.extend({ kind: z.literal('order') }),
-  zRulePropertyLeaf.extend({ kind: z.literal('property') })
+export const zRuleConditionNode = z.union([
+  z.object({
+    kind: z.literal('group')
+  }).and(zRuleCondition),
+  z.object({
+    kind: z.literal('attribute')
+  }).and(zAttributeLeaf),
+  z.object({
+    kind: z.literal('birthday')
+  }).and(zBirthdayLeaf),
+  z.object({
+    kind: z.literal('tag')
+  }).and(zTagLeaf),
+  z.object({
+    kind: z.literal('channelState')
+  }).and(zChannelStateLeaf),
+  z.object({
+    kind: z.literal('engagementTracking')
+  }).and(zEngagementTrackingLeaf),
+  z.object({
+    kind: z.literal('customField')
+  }).and(zCustomFieldLeaf),
+  z.object({
+    kind: z.literal('event')
+  }).and(zEventLeaf),
+  z.object({
+    kind: z.literal('order')
+  }).and(zOrderLeaf),
+  z.object({
+    kind: z.literal('property')
+  }).and(z.lazy((): any => zRulePropertyLeaf))
 ]);
 
 /**
  * An entry of a Rule's Condition, by `kind`: a Segment's, or a test of a property of the Event
  * that fired the Rule
  */
-export const zRuleConditionNodeInput = z.discriminatedUnion('kind', [
-  zRuleConditionInput.extend({ kind: z.literal('group') }),
-  zAttributeLeafInput.extend({ kind: z.literal('attribute') }),
-  zBirthdayLeafInput.extend({ kind: z.literal('birthday') }),
-  zTagLeafInput.extend({ kind: z.literal('tag') }),
-  zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
-  zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
-  zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
-  zEventLeafInput.extend({ kind: z.literal('event') }),
-  zOrderLeafInput.extend({ kind: z.literal('order') }),
-  zRulePropertyLeafInput.extend({ kind: z.literal('property') })
+export const zRuleConditionNodeInput = z.union([
+  z.object({
+    kind: z.literal('group')
+  }).and(zRuleConditionInput),
+  z.object({
+    kind: z.literal('attribute')
+  }).and(zAttributeLeafInput),
+  z.object({
+    kind: z.literal('birthday')
+  }).and(zBirthdayLeafInput),
+  z.object({
+    kind: z.literal('tag')
+  }).and(zTagLeafInput),
+  z.object({
+    kind: z.literal('channelState')
+  }).and(zChannelStateLeafInput),
+  z.object({
+    kind: z.literal('engagementTracking')
+  }).and(zEngagementTrackingLeafInput),
+  z.object({
+    kind: z.literal('customField')
+  }).and(zCustomFieldLeafInput),
+  z.object({
+    kind: z.literal('event')
+  }).and(zEventLeafInput),
+  z.object({
+    kind: z.literal('order')
+  }).and(zOrderLeafInput),
+  z.object({
+    kind: z.literal('property')
+  }).and(z.lazy((): any => zRulePropertyLeafInput))
 ]);
+
+/**
+ * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
+ * key holding a dot is one key
+ */
+export const zRulePropertyLeaf = z.object({
+  kind: z.enum(['property']),
+  of: zRulePropertySource,
+  key: z.string(),
+  test: zEventPropertyTest
+});
+
+/**
+ * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
+ * key holding a dot is one key
+ */
+export const zRulePropertyLeafInput = z.strictObject({
+  kind: z.enum(['property']),
+  of: zRulePropertySourceInput,
+  key: z.string(),
+  test: zEventPropertyTestInput
+});
 
 /**
  * One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions
@@ -11187,17 +11323,37 @@ export const zWaitForEventConditionInput = z.strictObject({
  * the Event the Enrollment began with. The test of the Enrollment's own message is a Branch's
  * only: a Wait for event on an open or click waits for one.
  */
-export const zWaitForEventConditionNode = z.discriminatedUnion('kind', [
-  zWaitForEventCondition.extend({ kind: z.literal('group') }),
-  zAttributeLeaf.extend({ kind: z.literal('attribute') }),
-  zBirthdayLeaf.extend({ kind: z.literal('birthday') }),
-  zTagLeaf.extend({ kind: z.literal('tag') }),
-  zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
-  zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
-  zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
-  zEventLeaf.extend({ kind: z.literal('event') }),
-  zOrderLeaf.extend({ kind: z.literal('order') }),
-  zWaitForEventPropertyLeaf.extend({ kind: z.literal('property') })
+export const zWaitForEventConditionNode = z.union([
+  z.object({
+    kind: z.literal('group')
+  }).and(zWaitForEventCondition),
+  z.object({
+    kind: z.literal('attribute')
+  }).and(zAttributeLeaf),
+  z.object({
+    kind: z.literal('birthday')
+  }).and(zBirthdayLeaf),
+  z.object({
+    kind: z.literal('tag')
+  }).and(zTagLeaf),
+  z.object({
+    kind: z.literal('channelState')
+  }).and(zChannelStateLeaf),
+  z.object({
+    kind: z.literal('engagementTracking')
+  }).and(zEngagementTrackingLeaf),
+  z.object({
+    kind: z.literal('customField')
+  }).and(zCustomFieldLeaf),
+  z.object({
+    kind: z.literal('event')
+  }).and(zEventLeaf),
+  z.object({
+    kind: z.literal('order')
+  }).and(zOrderLeaf),
+  z.object({
+    kind: z.literal('property')
+  }).and(z.lazy((): any => zWaitForEventPropertyLeaf))
 ]);
 
 /**
@@ -11205,18 +11361,60 @@ export const zWaitForEventConditionNode = z.discriminatedUnion('kind', [
  * the Event the Enrollment began with. The test of the Enrollment's own message is a Branch's
  * only: a Wait for event on an open or click waits for one.
  */
-export const zWaitForEventConditionNodeInput = z.discriminatedUnion('kind', [
-  zWaitForEventConditionInput.extend({ kind: z.literal('group') }),
-  zAttributeLeafInput.extend({ kind: z.literal('attribute') }),
-  zBirthdayLeafInput.extend({ kind: z.literal('birthday') }),
-  zTagLeafInput.extend({ kind: z.literal('tag') }),
-  zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
-  zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
-  zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
-  zEventLeafInput.extend({ kind: z.literal('event') }),
-  zOrderLeafInput.extend({ kind: z.literal('order') }),
-  zWaitForEventPropertyLeafInput.extend({ kind: z.literal('property') })
+export const zWaitForEventConditionNodeInput = z.union([
+  z.object({
+    kind: z.literal('group')
+  }).and(zWaitForEventConditionInput),
+  z.object({
+    kind: z.literal('attribute')
+  }).and(zAttributeLeafInput),
+  z.object({
+    kind: z.literal('birthday')
+  }).and(zBirthdayLeafInput),
+  z.object({
+    kind: z.literal('tag')
+  }).and(zTagLeafInput),
+  z.object({
+    kind: z.literal('channelState')
+  }).and(zChannelStateLeafInput),
+  z.object({
+    kind: z.literal('engagementTracking')
+  }).and(zEngagementTrackingLeafInput),
+  z.object({
+    kind: z.literal('customField')
+  }).and(zCustomFieldLeafInput),
+  z.object({
+    kind: z.literal('event')
+  }).and(zEventLeafInput),
+  z.object({
+    kind: z.literal('order')
+  }).and(zOrderLeafInput),
+  z.object({
+    kind: z.literal('property')
+  }).and(z.lazy((): any => zWaitForEventPropertyLeafInput))
 ]);
+
+/**
+ * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
+ * key holding a dot is one key
+ */
+export const zWaitForEventPropertyLeaf = z.object({
+  kind: z.enum(['property']),
+  of: zWaitForEventPropertySource,
+  key: z.string(),
+  test: zEventPropertyTest
+});
+
+/**
+ * A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a
+ * key holding a dot is one key
+ */
+export const zWaitForEventPropertyLeafInput = z.strictObject({
+  kind: z.enum(['property']),
+  of: zWaitForEventPropertySourceInput,
+  key: z.string(),
+  test: zEventPropertyTestInput
+});
 
 /**
  * A Step that holds the Enrollment until what it awaits arrives or its timeout passes (ADR

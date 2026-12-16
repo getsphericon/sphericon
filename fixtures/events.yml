@@ -6057,6 +6057,64 @@
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 
+# Dunder purchase Events for the Segment list filter and its action and time window.
+- id: 5527
+  contact_id: 5556
+  action: segment_purchase_completed
+  properties: '{"products":[{"sku":"Y","quantity":2}]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5528
+  contact_id: 5556
+  action: segment_purchase_completed
+  properties: '{"products":[{"sku":"Z","quantity":3},{"sku":"Y","quantity":3}]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 5529
+  contact_id: 5557
+  action: segment_purchase_completed
+  properties: '{"products":[{"sku":"Y","quantity":2},{"sku":"Y","quantity":5}]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5530
+  contact_id: 5557
+  action: segment_purchase_completed
+  properties: '{"products":[{"sku":"Y","quantity":2}]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+- id: 5531
+  contact_id: 5558
+  action: segment_purchase_completed
+  properties: '{"products":[{"sku":"Y","quantity":1},{"sku":"Z","quantity":3}]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5532
+  contact_id: 5558
+  action: segment_purchase_completed
+  properties: '{"products":[{"sku":"Z","quantity":2},{"sku":"Y","quantity":1}]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 5533
+  contact_id: 5558
+  action: segment_purchase_updated
+  properties: '{"products":[{"sku":"Y","quantity":2}]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5534
+  contact_id: 5558
+  action: segment_purchase_updated
+  properties: '{"products":[{"sku":"Y","quantity":3}]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+
 # Stored Events the Rule dry run reads (ids 9100+): Liam clicked and did a vip action, an
 # anonymous click, and two clicks of rule_url that differ by the property a Rule tests.
 - id: 9100 # fixture: EventRuleClickLiam
@@ -8096,6 +8154,15 @@
   workspace_id: 938200
   occurred_at: '{{hoursAgo 1}}'
   created_at: '{{hoursAgo 1}}'
+# The earlier qualifying purchase in the list-filter Trigger test.
+- id: 938211
+  contact_id: 938211
+  action: list_filter_order_completed
+  properties: '{"products":[{"sku":"Y","quantity":2}]}'
+  source_id: 'fixture:list-filter-order'
+  workspace_id: 938200
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
 # SqExportSource: an Event on each of the Contact's two Visitors, the tracker's and the RudderStack source's.
 - id: 974020 # fixture: EventSqExportSourceTrackerViewed
   contact_id: 974020

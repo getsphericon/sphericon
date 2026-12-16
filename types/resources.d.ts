@@ -1222,6 +1222,7 @@ export default interface Resources {
         "addRuleTitle": "Add rule",
         "combinator": "Combinator",
         "field": "Field",
+        "negateGroup": "Negate group",
         "operator": "Operator",
         "removeGroup": "Remove group",
         "removeRule": "Remove rule",
@@ -1238,6 +1239,13 @@ export default interface Resources {
         "is": "is one of",
         "isNot": "is not one of"
       },
+      "elementFilterButton": "Edit element filter",
+      "elementFilterDescription": "All tests in this filter apply to one element. Separate list tests can match different elements.",
+      "elementFilterTests": "Element filter ({{count, number}} test)" | "Element filter ({{count, number}} tests)",
+      "elementFilterTitle": "List element filter",
+      "elementProperty": "Element property",
+      "elementPropertyName": "Element property name",
+      "elementValue": "Element value",
       "eventOperators": {
         "atLeast": "at least (times)",
         "atMost": "at most (times)",
@@ -1261,6 +1269,7 @@ export default interface Resources {
         "has": "has"
       },
       "httpProperty": "Key of http.{{name}}.body",
+      "listOperator": "has an element matching",
       "messageEngagements": {
         "clicked": "was clicked",
         "opened": "was opened"
@@ -3016,6 +3025,7 @@ export default interface Resources {
         "doesNotHaveTag": "Does not have tag \"{{name}}\"",
         "hasTag": "Has tag \"{{name}}\"",
         "inLastDays": "{{test}} in the last day" | "{{test}} in the last {{count, number}} days",
+        "list": "{{key}} has an element matching ({{filter}})",
         "never": "{{event}} never",
         "noOrders": "No Orders",
         "not": "not ({{condition}})",

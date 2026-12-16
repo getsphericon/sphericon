@@ -6,7 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .property_test import PropertyTest
+    from .event_property_test import EventPropertyTest
     from .wait_for_event_property_leaf_kind import WaitForEventPropertyLeaf_kind
     from .wait_for_event_property_source import WaitForEventPropertySource
 
@@ -27,7 +27,7 @@ class WaitForEventPropertyLeaf(AdditionalDataHolder, BackedModel, Parsable):
     # Whose property it is
     of: Optional[WaitForEventPropertySource] = None
     # What it asks of the property's value
-    test: Optional[PropertyTest] = None
+    test: Optional[EventPropertyTest] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> WaitForEventPropertyLeaf:
@@ -45,11 +45,11 @@ class WaitForEventPropertyLeaf(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .property_test import PropertyTest
+        from .event_property_test import EventPropertyTest
         from .wait_for_event_property_leaf_kind import WaitForEventPropertyLeaf_kind
         from .wait_for_event_property_source import WaitForEventPropertySource
 
-        from .property_test import PropertyTest
+        from .event_property_test import EventPropertyTest
         from .wait_for_event_property_leaf_kind import WaitForEventPropertyLeaf_kind
         from .wait_for_event_property_source import WaitForEventPropertySource
 
@@ -57,7 +57,7 @@ class WaitForEventPropertyLeaf(AdditionalDataHolder, BackedModel, Parsable):
             "key": lambda n : setattr(self, 'key', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(WaitForEventPropertyLeaf_kind)),
             "of": lambda n : setattr(self, 'of', n.get_object_value(WaitForEventPropertySource)),
-            "test": lambda n : setattr(self, 'test', n.get_object_value(PropertyTest)),
+            "test": lambda n : setattr(self, 'test', n.get_object_value(EventPropertyTest)),
         }
         return fields
     

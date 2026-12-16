@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 import type { Field } from 'react-querybuilder'
 
 import { MessageEngagement } from '../../generated/site/types.gen.ts'
-import { stepMessageFieldId } from './condition.ts'
+import { awaitedFieldId, stepMessageFieldId } from './condition.ts'
 import { propertyOperators } from './fieldOperators.ts'
 
 // The fields a Branch path's Condition tests beside the Contact and the triggering Event (ADR
@@ -41,11 +41,28 @@ export function messageFields(t: TFunction, steps: readonly MessageStep[]): Fiel
 export function propertySourceFields(
   t: TFunction,
   names: readonly string[],
-  { idOf, labelOf }: { idOf: (name: string) => string; labelOf: (name: string) => string },
+  {
+    idOf,
+    labelOf,
+    event = false,
+  }: {
+    idOf: (name: string) => string
+    labelOf: (name: string) => string
+    event?: boolean
+  },
 ): Field[] {
   return names.map((name) => ({
     name: idOf(name),
     label: labelOf(name),
-    operators: propertyOperators(t),
+    operators: propertyOperators(t, { event }),
   }))
+}
+
+// The property fields of Events kept by earlier Wait for event steps.
+export function awaitedPropertyFields(t: TFunction, names: readonly string[]): Field[] {
+  return propertySourceFields(t, names, {
+    idOf: awaitedFieldId,
+    event: true,
+    labelOf: (name) => t(($) => $.conditions.awaitedProperty, { name }),
+  })
 }
