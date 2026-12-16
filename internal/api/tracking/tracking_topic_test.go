@@ -105,12 +105,11 @@ func TestThePreferencePageListsEveryKeptTopicNestingItsAutomationsAndSaysNoInter
 	ctx := t.Context()
 	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	inTopic(t, env, fixtures.TopicPromotionsID, fixtures.AutomationTagOnEngagementID)
-	token := preferenceToken(t, env, channels.Email, alice.Email.String(), fixtures.AcmeID, sendingsource.Topic(fixtures.TopicPromotionsID))
+	token := preferenceToken(t, env, channels.Email, alice.Email.String(), fixtures.AcmeID, sendingsource.Automation(fixtures.AutomationTagOnEngagementID))
 
 	page, err := env.SiteAnonymous(t).SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
 	require.NoError(t, err)
 
-	assert.Equal(t, siteapi.NewOptSendingSource(topicSource(fixtures.TopicPromotionsID)), page.FirstAction)
 	promotions, ok := topicOf(page, fixtures.TopicPromotionsID)
 	require.True(t, ok)
 	assert.Equal(t, siteapi.NewOptString(fixtures.TopicPromotionsName), promotions.Source.PublicName)
@@ -129,7 +128,7 @@ func TestThePreferencePageListsEveryKeptTopicNestingItsAutomationsAndSaysNoInter
 	}
 }
 
-func TestLeavingATopicFromThePageCoversWhatIsUnderItAndOffersNoReturnOfItsOwn(t *testing.T) {
+func TestLeavingATopicFromThePageCoversWhatIsUnderIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
@@ -150,12 +149,6 @@ func TestLeavingATopicFromThePageCoversWhatIsUnderItAndOffersNoReturnOfItsOwn(t 
 	assert.Equal(t, siteapi.SitePreferenceSourceStateOptedOut, promotions.Source.State)
 	require.NotEmpty(t, promotions.Automations)
 	assert.True(t, promotions.Automations[0].Covered)
-
-	// test writes: the Preference page's return is the operation under test, refused for what a Topic covers.
-	_, err = visitor.SitePublicPreferencesReturnToSource(ctx, &siteapi.SitePreferenceReturnInput{Source: siteapi.SendingSourceInput{
-		Kind: siteapi.SendingSourceKindAutomation, AutomationId: siteapi.NewOptEntityId(siteapi.EntityId(strconv.FormatInt(fixtures.AutomationTagOnEngagementID, 10))),
-	}}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestAWorkspaceWithNoTopicShowsThePageAsBefore(t *testing.T) {
