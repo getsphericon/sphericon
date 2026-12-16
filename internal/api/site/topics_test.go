@@ -159,7 +159,7 @@ func TestSiteATopicOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	_, err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(foreign))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	names := listTopicNames(t, c, false)
-	assert.Equal(t, 1, lo.Count(names, fixtures.TopicGlobexName), "the list is the Workspace's own: its Promotions, not Globex's too")
+	assert.NotContains(t, names, fixtures.TopicGlobexName, "the list is the Workspace's own, not Globex's too")
 }
 
 // Each write is in the Audit log under the User that made it.

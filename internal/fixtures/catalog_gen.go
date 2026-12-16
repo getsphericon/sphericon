@@ -17106,7 +17106,7 @@ const (
 	// TopicGlobexID is from fixtures/topics.
 	TopicGlobexID = 900
 	// TopicGlobexName is from fixtures/topics.
-	TopicGlobexName = "Promotions"
+	TopicGlobexName = "Globex announcements"
 	// TopicProductUpdatesID is from fixtures/topics.
 	TopicProductUpdatesID = 2
 	// TopicProductUpdatesName is from fixtures/topics.

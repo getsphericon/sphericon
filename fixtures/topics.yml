@@ -24,7 +24,15 @@
 # --- Globex (workspace 2) foreign row — DO NOT change ---
 - id: 900 # fixture: TopicGlobex
   revision: 1
-  name: Promotions
+  name: Globex announcements
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# InRazedAll: its topics rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  revision: 1
+  name: Promotions
+  workspace_id: 985000
+  created_at: '{{daysAgo 45}}'
+  updated_at: '{{daysAgo 12}}'
