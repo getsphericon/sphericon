@@ -26,6 +26,7 @@ const (
 	AttentionPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
+	AttentionEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
 	AttentionWorkspaceSuspended                  AttentionKind = "workspaceSuspended"
 	AttentionStaffHold                           AttentionKind = "staffHold"
 )
@@ -40,5 +41,6 @@ const (
 	AttentionObjectBroadcast             AttentionObjectType = "broadcast"
 	AttentionObjectAutomation            AttentionObjectType = "automation"
 	AttentionObjectWebhookEndpoint       AttentionObjectType = "webhookEndpoint"
+	AttentionObjectEventSource           AttentionObjectType = "eventSource"
 	AttentionObjectWorkspace             AttentionObjectType = "workspace"
 )

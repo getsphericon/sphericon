@@ -44,6 +44,17 @@ model SiteAttentionAutomationSubject
 model SiteAttentionWebhookEndpointSubject
   is SiteAttentionObjectSubjectOf<"webhookEndpoint">;
 
+/** An Event source a Needs attention item is about, named by the platform it receives from */
+model SiteAttentionEventSourceSubject {
+  type: "eventSource";
+
+  /** The Event source's id */
+  id: EntityId;
+
+  /** The platform it receives from */
+  platform: EventSourcePlatform;
+}
+
 /** The object a Needs attention item is about, by `type` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "type" })
 union SiteAttentionSubject {
@@ -53,6 +64,7 @@ union SiteAttentionSubject {
   integration: SiteAttentionIntegrationSubject,
   automation: SiteAttentionAutomationSubject,
   webhookEndpoint: SiteAttentionWebhookEndpointSubject,
+  eventSource: SiteAttentionEventSourceSubject,
 }
 
 /** One thing in the Workspace that needs a member's action now */

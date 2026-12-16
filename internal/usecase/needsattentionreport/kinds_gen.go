@@ -27,4 +27,5 @@ const (
 	KindPostalAddressMissing                Kind = "postalAddressMissing"
 	KindNotifyCapReached                    Kind = "notifyCapReached"
 	KindMailboxProviderRejectsSendingDomain Kind = "mailboxProviderRejectsSendingDomain"
+	KindEventSourceQuiet                    Kind = "eventSourceQuiet"
 )

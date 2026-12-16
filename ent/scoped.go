@@ -41063,6 +41063,24 @@ func (x *EventSourceScopedCreate) SetNillableKeyIssuedAt(v *time.Time) *EventSou
 
 const RoleOf_EventSourceScopedCreate_SetNillableKeyIssuedAt = RoleStep
 
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (x *EventSourceScopedCreate) SetLastDeliveredAt(v time.Time) *EventSourceScopedCreate {
+	x.set = append(x.set, func(b *EventSourceCreate) { b.SetLastDeliveredAt(v) })
+	return x
+}
+
+const RoleOf_EventSourceScopedCreate_SetLastDeliveredAt = RoleStep
+
+// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
+func (x *EventSourceScopedCreate) SetNillableLastDeliveredAt(v *time.Time) *EventSourceScopedCreate {
+	if v != nil {
+		x.SetLastDeliveredAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceScopedCreate_SetNillableLastDeliveredAt = RoleStep
+
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (x *EventSourceScopedCreate) AddVisitorIDs(ids ...int64) *EventSourceScopedCreate {
 	x.set = append(x.set, func(b *EventSourceCreate) { b.AddVisitorIDs(ids...) })
@@ -41291,6 +41309,30 @@ func (u *EventSourceScopedUpsert) ClearKeyIssuedAt() *EventSourceScopedUpsert {
 }
 
 const RoleOf_EventSourceScopedUpsert_ClearKeyIssuedAt = RoleStep
+
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (u *EventSourceScopedUpsert) SetLastDeliveredAt(v time.Time) *EventSourceScopedUpsert {
+	u.u.Set(eventsource.FieldLastDeliveredAt, v)
+	return u
+}
+
+const RoleOf_EventSourceScopedUpsert_SetLastDeliveredAt = RoleStep
+
+// UpdateLastDeliveredAt sets the "last_delivered_at" field to the value that was provided on create.
+func (u *EventSourceScopedUpsert) UpdateLastDeliveredAt() *EventSourceScopedUpsert {
+	u.u.SetExcluded(eventsource.FieldLastDeliveredAt)
+	return u
+}
+
+const RoleOf_EventSourceScopedUpsert_UpdateLastDeliveredAt = RoleStep
+
+// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
+func (u *EventSourceScopedUpsert) ClearLastDeliveredAt() *EventSourceScopedUpsert {
+	u.u.SetNull(eventsource.FieldLastDeliveredAt)
+	return u
+}
+
+const RoleOf_EventSourceScopedUpsert_ClearLastDeliveredAt = RoleStep
 
 // EventSourceScopedUpsertOne is the "upsert" of one EventSource: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -41582,6 +41624,32 @@ func (x *EventSourceScopedUpdateOne) ClearKeyIssuedAt() *EventSourceScopedUpdate
 
 const RoleOf_EventSourceScopedUpdateOne_ClearKeyIssuedAt = RoleStep
 
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (x *EventSourceScopedUpdateOne) SetLastDeliveredAt(v time.Time) *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.SetLastDeliveredAt(v) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_SetLastDeliveredAt = RoleStep
+
+// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
+func (x *EventSourceScopedUpdateOne) SetNillableLastDeliveredAt(v *time.Time) *EventSourceScopedUpdateOne {
+	if v != nil {
+		x.SetLastDeliveredAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_SetNillableLastDeliveredAt = RoleStep
+
+// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
+func (x *EventSourceScopedUpdateOne) ClearLastDeliveredAt() *EventSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.ClearLastDeliveredAt() })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdateOne_ClearLastDeliveredAt = RoleStep
+
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (x *EventSourceScopedUpdateOne) AddVisitorIDs(ids ...int64) *EventSourceScopedUpdateOne {
 	x.set = append(x.set, func(b *EventSourceUpdateOne) { b.AddVisitorIDs(ids...) })
@@ -41807,6 +41875,32 @@ func (x *EventSourceScopedUpdate) ClearKeyIssuedAt() *EventSourceScopedUpdate {
 }
 
 const RoleOf_EventSourceScopedUpdate_ClearKeyIssuedAt = RoleStep
+
+// SetLastDeliveredAt sets the "last_delivered_at" field.
+func (x *EventSourceScopedUpdate) SetLastDeliveredAt(v time.Time) *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.SetLastDeliveredAt(v) })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_SetLastDeliveredAt = RoleStep
+
+// SetNillableLastDeliveredAt sets the "last_delivered_at" field if the given value is not nil.
+func (x *EventSourceScopedUpdate) SetNillableLastDeliveredAt(v *time.Time) *EventSourceScopedUpdate {
+	if v != nil {
+		x.SetLastDeliveredAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_SetNillableLastDeliveredAt = RoleStep
+
+// ClearLastDeliveredAt clears the value of the "last_delivered_at" field.
+func (x *EventSourceScopedUpdate) ClearLastDeliveredAt() *EventSourceScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceUpdate) { b.ClearLastDeliveredAt() })
+	return x
+}
+
+const RoleOf_EventSourceScopedUpdate_ClearLastDeliveredAt = RoleStep
 
 // AddVisitorIDs adds the "visitors" edge to the Visitor entity by IDs.
 func (x *EventSourceScopedUpdate) AddVisitorIDs(ids ...int64) *EventSourceScopedUpdate {

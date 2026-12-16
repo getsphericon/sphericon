@@ -13,6 +13,7 @@ enum AttentionObjectType {
   broadcast,
   automation,
   webhookEndpoint,
+  eventSource,
 }
 
 /** A Broadcast that needs attention. */
@@ -41,6 +42,15 @@ model AttentionAutomationObject
 model AttentionWebhookEndpointObject
   is AttentionObjectOf<AttentionObjectType.webhookEndpoint>;
 
+/** An Event source that needs attention. */
+model AttentionEventSourceObject {
+  type: AttentionObjectType.eventSource;
+  id: EntityId;
+
+  /** The platform it receives from. */
+  platform: EventSourcePlatform;
+}
+
 /** The object that needs attention, by `type`. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "type" })
 union AttentionObject {
@@ -50,6 +60,7 @@ union AttentionObject {
   integration: AttentionIntegrationObject,
   automation: AttentionAutomationObject,
   webhookEndpoint: AttentionWebhookEndpointObject,
+  eventSource: AttentionEventSourceObject,
 }
 
 /** One current item in the Workspace's Needs attention report. */

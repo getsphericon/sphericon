@@ -48,7 +48,7 @@ func AttentionItemAbout(items []siteapi.SiteAttentionItem, kind siteapi.Attentio
 }
 
 // AttentionSubjectRef is the id and the name of what a Needs attention item is about, whatever
-// its type.
+// its type; an Event source's name is its platform.
 type AttentionSubjectRef struct {
 	ID   siteapi.EntityId
 	Name string
@@ -70,6 +70,8 @@ func AttentionSubjectOf(s siteapi.SiteAttentionSubject) AttentionSubjectRef {
 		return AttentionSubjectRef{ID: sum.SiteAttentionAutomationSubject.ID, Name: sum.SiteAttentionAutomationSubject.Name}
 	case siteapi.SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum:
 		return AttentionSubjectRef{ID: sum.SiteAttentionWebhookEndpointSubject.ID, Name: sum.SiteAttentionWebhookEndpointSubject.Name}
+	case siteapi.SiteAttentionEventSourceSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionEventSourceSubject.ID, Name: string(sum.SiteAttentionEventSourceSubject.Platform)}
 	}
 	return AttentionSubjectRef{}
 }

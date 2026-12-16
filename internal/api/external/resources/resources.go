@@ -461,6 +461,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend attentionIntegrationType
 // goverter:extend attentionAutomationType
 // goverter:extend attentionWebhookEndpointType
+// goverter:extend attentionEventSourceType
 type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	AttentionItemsToResources(source []needsattentionreport.Item) []externalapi.AttentionItem
@@ -484,6 +485,7 @@ type Converter interface {
 	AttentionIntegrationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionIntegrationObject
 	AttentionAutomationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionAutomationObject
 	AttentionWebhookEndpointObjectToResource(source needsattentionreport.Subject) externalapi.AttentionWebhookEndpointObject
+	AttentionEventSourceObjectToResource(source needsattentionreport.Subject) externalapi.AttentionEventSourceObject
 	// goverter:enum:transform value
 	DeliveryStateToResource(source outboundmessages.DeliveryState) externalapi.MessageDeliveryState
 	// goverter:enum:transform value
@@ -1354,6 +1356,8 @@ type Converter interface {
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) externalapi.CapturedMessageSurface
 	// goverter:enum:transform value
 	VisitorNamespaceToResource(source eventsource.Platform) externalapi.VisitorNamespace
+	// goverter:enum:transform value
+	EventSourcePlatformToResource(source eventsource.Platform) externalapi.EventSourcePlatform
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) externalapi.ContactExportSource
 	// goverter:enum:transform value
@@ -2321,6 +2325,8 @@ func attentionObject(c Converter, s needsattentionreport.Subject) externalapi.At
 		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionAutomationObjectAttentionObjectSum(c.AttentionAutomationObjectToResource(s))}
 	case needsattentionreport.ObjectWebhookEndpoint:
 		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionWebhookEndpointObjectAttentionObjectSum(c.AttentionWebhookEndpointObjectToResource(s))}
+	case needsattentionreport.ObjectEventSource:
+		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionEventSourceObjectAttentionObjectSum(c.AttentionEventSourceObjectToResource(s))}
 	}
 	return externalapi.AttentionObject{}
 }
@@ -2353,6 +2359,11 @@ func attentionAutomationType(needsattentionreport.ObjectType) externalapi.Attent
 // attentionWebhookEndpointType is the discriminator of a Webhook endpoint object's arm.
 func attentionWebhookEndpointType(needsattentionreport.ObjectType) externalapi.AttentionWebhookEndpointObjectType {
 	return externalapi.AttentionWebhookEndpointObjectTypeWebhookEndpoint
+}
+
+// attentionEventSourceType is the discriminator of an Event source object's arm.
+func attentionEventSourceType(needsattentionreport.ObjectType) externalapi.AttentionEventSourceObjectType {
+	return externalapi.AttentionEventSourceObjectTypeEventSource
 }
 
 func workspaceAddress(c Converter, ws *ent.Workspace) externalapi.NilPostalAddress {

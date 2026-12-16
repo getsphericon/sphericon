@@ -15062,6 +15062,24 @@
         },
         "description": "Counts for an SMS broadcast held for content refusals (ADR 0290)."
       },
+      "AttentionEventSourceObject": {
+        "type": "object",
+        "required": ["type", "id", "platform"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["eventSource"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/EventSourcePlatform",
+            "description": "The platform it receives from."
+          }
+        },
+        "description": "An Event source that needs attention."
+      },
       "AttentionIntegrationObject": {
         "type": "object",
         "required": ["type", "id"],
@@ -15200,7 +15218,8 @@
           "integrationNoInboundAdapter",
           "postalAddressMissing",
           "notifyCapReached",
-          "mailboxProviderRejectsSendingDomain"
+          "mailboxProviderRejectsSendingDomain",
+          "eventSourceQuiet"
         ],
         "description": "What a Needs attention item is about"
       },
@@ -15256,6 +15275,9 @@
           },
           {
             "$ref": "#/components/schemas/AttentionWebhookEndpointObject"
+          },
+          {
+            "$ref": "#/components/schemas/AttentionEventSourceObject"
           }
         ],
         "discriminator": {
@@ -15266,7 +15288,8 @@
             "sendingDomainEnvelope": "#/components/schemas/AttentionSendingDomainEnvelopeObject",
             "integration": "#/components/schemas/AttentionIntegrationObject",
             "automation": "#/components/schemas/AttentionAutomationObject",
-            "webhookEndpoint": "#/components/schemas/AttentionWebhookEndpointObject"
+            "webhookEndpoint": "#/components/schemas/AttentionWebhookEndpointObject",
+            "eventSource": "#/components/schemas/AttentionEventSourceObject"
           }
         },
         "description": "The object that needs attention, by `type`."
@@ -15279,7 +15302,8 @@
           "integration",
           "broadcast",
           "automation",
-          "webhookEndpoint"
+          "webhookEndpoint",
+          "eventSource"
         ],
         "description": "The type of object a Needs attention item identifies."
       },
@@ -15502,6 +15526,7 @@
           "postalAddressMissing",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
+          "eventSourceQuiet",
           "workspaceSuspended",
           "staffHold"
         ],
@@ -15516,6 +15541,7 @@
           "broadcast",
           "automation",
           "webhookEndpoint",
+          "eventSource",
           "workspace"
         ],
         "description": "The affected resource or Workspace."
@@ -27855,6 +27881,11 @@
         "type": "string",
         "enum": ["accepted", "failed"],
         "description": "Outcome of one Event of a request"
+      },
+      "EventSourcePlatform": {
+        "type": "string",
+        "enum": ["segment", "rudderstack"],
+        "description": "A customer data platform an Event source receives from (ADR 0236)"
       },
       "EventTrigger": {
         "type": "object",

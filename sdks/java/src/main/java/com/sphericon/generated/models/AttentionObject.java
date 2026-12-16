@@ -72,9 +72,10 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getEnumValue(BroadcastChannel::forValue)); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
+        deserializerMap.put("platform", (n) -> { this.setPlatform(n.getEnumValue(EventSourcePlatform::forValue)); });
         deserializerMap.put("type", (n) -> { this.setType(n.getEnumValue(AttentionObjectType::forValue)); });
         return deserializerMap;
     }
@@ -85,6 +86,14 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nullable
     public String getId() {
         return this.backingStore.get("id");
+    }
+    /**
+     * Gets the platform property value. The platform it receives from.
+     * @return a {@link EventSourcePlatform}
+     */
+    @jakarta.annotation.Nullable
+    public EventSourcePlatform getPlatform() {
+        return this.backingStore.get("platform");
     }
     /**
      * Gets the type property value. The type property
@@ -102,6 +111,7 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
         Objects.requireNonNull(writer);
         writer.writeEnumValue("channel", this.getChannel());
         writer.writeStringValue("id", this.getId());
+        writer.writeEnumValue("platform", this.getPlatform());
         writer.writeEnumValue("type", this.getType());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -133,6 +143,13 @@ public class AttentionObject implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setId(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("id", value);
+    }
+    /**
+     * Sets the platform property value. The platform it receives from.
+     * @param value Value to set for the platform property.
+     */
+    public void setPlatform(@jakarta.annotation.Nullable final EventSourcePlatform value) {
+        this.backingStore.set("platform", value);
     }
     /**
      * Sets the type property value. The type property

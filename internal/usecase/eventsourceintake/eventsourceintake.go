@@ -8,6 +8,7 @@ package eventsourceintake
 
 import (
 	"context"
+	"log/slog"
 
 	"github.com/samber/lo"
 
@@ -57,6 +58,7 @@ type UseCase struct {
 	contacts  *contacts.Module
 	recording *eventrecording.Module
 	visitors  *visitors.Module
+	sources   *eventsources.Module
 	bus       *events.Bus
 	calls     map[string]call
 }
@@ -64,9 +66,9 @@ type UseCase struct {
 type call func(ctx context.Context, s *ent.Scoped, in Input) (Result, error)
 
 // New builds the use case over the Contacts, the Event recording and the Visitors, in the
-// transaction the bus opens.
-func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Module, visits *visitors.Module) *UseCase {
-	u := &UseCase{bus: bus, contacts: people, recording: recording, visitors: visits}
+// transaction the bus opens; sources keeps when each Event source last delivered.
+func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Module, visits *visitors.Module, sources *eventsources.Module) *UseCase {
+	u := &UseCase{bus: bus, contacts: people, recording: recording, visitors: visits, sources: sources}
 	u.calls = map[string]call{
 		segmentspec.TypeTrack:    u.track,
 		segmentspec.TypeIdentify: u.identify,
@@ -83,6 +85,10 @@ func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Mod
 //
 // Every message is counted as it is read, and as stored or refused where that happens (ADR 0260), under
 // the platform of the Event source; an ignored one is received and neither.
+//
+// A stored message is a delivery of the Event source, recorded after the message's own transaction so
+// that the messages of one source do not wait for each other. A failure to record it is logged and
+// never fails the message, which is stored already: the next delivery records itself.
 func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	var res Result
 	err := eventintake.Intake(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(in.Platform)), 1, func(ctx context.Context) error {
@@ -95,7 +101,18 @@ func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result,
 		res, err = handle(ctx, s, in)
 		return err
 	})
-	return res, err
+	if err != nil {
+		return Result{}, err
+	}
+	switch res.Outcome {
+	case Stored:
+		if err := u.sources.RecordDelivery(ctx, s, in.SourceID); err != nil {
+			slog.WarnContext(ctx, "could not record the delivery of an Event source", "event_source_id", in.SourceID, "error", err)
+		}
+	case Ignored:
+		// Nothing was taken, so nothing was delivered.
+	}
+	return res, nil
 }
 
 // CountUnreadable counts a request of an Event source whose body could not be read as a message:

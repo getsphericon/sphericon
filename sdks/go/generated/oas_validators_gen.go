@@ -650,6 +650,60 @@ func (s AttentionBroadcastObjectType) Validate() error {
 	}
 }
 
+func (s *AttentionEventSourceObject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Platform.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "platform",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AttentionEventSourceObjectType) Validate() error {
+	switch s {
+	case "eventSource":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *AttentionIntegrationObject) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -841,6 +895,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "mailboxProviderRejectsSendingDomain":
 		return nil
+	case "eventSourceQuiet":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -979,6 +1035,11 @@ func (s AttentionObjectSum) Validate() error {
 		return nil
 	case AttentionWebhookEndpointObjectAttentionObjectSum:
 		if err := s.AttentionWebhookEndpointObject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case AttentionEventSourceObjectAttentionObjectSum:
+		if err := s.AttentionEventSourceObject.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -15881,6 +15942,17 @@ func (s EventResultStatus) Validate() error {
 	case "accepted":
 		return nil
 	case "failed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s EventSourcePlatform) Validate() error {
+	switch s {
+	case "segment":
+		return nil
+	case "rudderstack":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

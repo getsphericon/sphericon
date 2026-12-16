@@ -338,6 +338,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "mailboxProviderRejectsSendingDomain":
 		return nil
+	case "eventSourceQuiet":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -20648,6 +20650,60 @@ func (s SiteAttentionBroadcastSubjectType) Validate() error {
 	}
 }
 
+func (s *SiteAttentionEventSourceSubject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Platform.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "platform",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAttentionEventSourceSubjectType) Validate() error {
+	switch s {
+	case "eventSource":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteAttentionIntegrationSubject) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -20986,6 +21042,11 @@ func (s SiteAttentionSubjectSum) Validate() error {
 		return nil
 	case SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum:
 		if err := s.SiteAttentionWebhookEndpointSubject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteAttentionEventSourceSubjectSiteAttentionSubjectSum:
+		if err := s.SiteAttentionEventSourceSubject.Validate(); err != nil {
 			return err
 		}
 		return nil

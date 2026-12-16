@@ -13777,6 +13777,23 @@ func (m *EventSourceMutation) OldKeyIssuedAt(ctx context.Context) (v *time.Time,
 	return oldValue.KeyIssuedAt, nil
 }
 
+// OldLastDeliveredAt returns the old "last_delivered_at" field's value of the EventSource entity.
+// If the EventSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventSourceMutation) OldLastDeliveredAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastDeliveredAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastDeliveredAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastDeliveredAt: %w", err)
+	}
+	return oldValue.LastDeliveredAt, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -13798,6 +13815,8 @@ func (m *EventSourceMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldServerOnly(ctx)
 	case eventsource.FieldKeyIssuedAt:
 		return m.OldKeyIssuedAt(ctx)
+	case eventsource.FieldLastDeliveredAt:
+		return m.OldLastDeliveredAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown EventSource field %s", name)
 }

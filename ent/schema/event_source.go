@@ -62,6 +62,13 @@ func (EventSource) Fields() []ent.Field {
 			Annotations(Attribute(reasonLatest)).
 			Optional().
 			Nillable(),
+		// When the Event source last delivered: had an Event or an Identify taken, a Backfill
+		// included. Null while it never has. It outlives the Key, and it is up to a minute old while
+		// the platform sends (eventsources.Module.RecordDelivery). A Quiet Event source is read from it.
+		field.Time("last_delivered_at").
+			Annotations(Attribute(reasonLatest)).
+			Optional().
+			Nillable(),
 	}
 }
 

@@ -491,6 +491,13 @@ func (c *ConverterImpl) AttentionContentRefusalsToResource(source needsattention
 	siteapiAttentionContentRefusals.Left = count(source.Left)
 	return siteapiAttentionContentRefusals
 }
+func (c *ConverterImpl) AttentionEventSourceSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionEventSourceSubject {
+	var siteapiSiteAttentionEventSourceSubject site.SiteAttentionEventSourceSubject
+	siteapiSiteAttentionEventSourceSubject.Type = attentionEventSourceType(source.Type)
+	siteapiSiteAttentionEventSourceSubject.ID = EntityID(source.ID)
+	siteapiSiteAttentionEventSourceSubject.Platform = c.EventSourcePlatformToResource(source.Platform)
+	return siteapiSiteAttentionEventSourceSubject
+}
 func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionIntegrationSubject {
 	var siteapiSiteAttentionIntegrationSubject site.SiteAttentionIntegrationSubject
 	siteapiSiteAttentionIntegrationSubject.Type = attentionIntegrationType(source.Type)
@@ -520,6 +527,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:
 		siteapiAttentionKind = site.AttentionKindEnrollmentsFailed
+	case needsattentionreport.KindEventSourceQuiet:
+		siteapiAttentionKind = site.AttentionKindEventSourceQuiet
 	case needsattentionreport.KindIntegrationNoInboundAdapter:
 		siteapiAttentionKind = site.AttentionKindIntegrationNoInboundAdapter
 	case needsattentionreport.KindIntegrationProviderProbation:
@@ -3053,6 +3062,7 @@ func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.Site
 		siteapiSiteEventSourceResource.KeyPrefix = site.NewNilStringFromPtr((*source).KeyPrefix)
 		siteapiSiteEventSourceResource.KeyIssuedAt = nilTimestamp((*source).KeyIssuedAt)
 		siteapiSiteEventSourceResource.ServerOnly = (*source).ServerOnly
+		siteapiSiteEventSourceResource.LastDeliveredAt = nilTimestamp((*source).LastDeliveredAt)
 		siteapiSiteEventSourceResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiSiteEventSourceResource

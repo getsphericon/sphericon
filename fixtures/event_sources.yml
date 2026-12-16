@@ -64,3 +64,19 @@
   workspace_id: 1090010
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Hushed's two Event sources, which last delivered at the same moment; the RudderStack one was disconnected since.
+# The Segment one's Key is omes_hushedsegmnt_<secret>.
+- id: 904700 # fixture: EventSourceHushedSegment
+  platform: segment
+  key_prefix: hushedsegmnt
+  key_hash: '{{secretHash "hushed-segment-secret-000000000000000000"}}'
+  last_delivered_at: '{{daysAgo 3}}'
+  workspace_id: 904700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 904701 # fixture: EventSourceHushedRudderStack
+  platform: rudderstack
+  last_delivered_at: '{{daysAgo 3}}'
+  workspace_id: 904700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

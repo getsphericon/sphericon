@@ -8,6 +8,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .attention_object_type import AttentionObject_type
     from .broadcast_channel import BroadcastChannel
+    from .event_source_platform import EventSourcePlatform
 
 @dataclass
 class AttentionObject(AdditionalDataHolder, BackedModel, Parsable):
@@ -23,6 +24,8 @@ class AttentionObject(AdditionalDataHolder, BackedModel, Parsable):
     channel: Optional[BroadcastChannel] = None
     # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
     id: Optional[str] = None
+    # The platform it receives from.
+    platform: Optional[EventSourcePlatform] = None
     # The type property
     type: Optional[AttentionObject_type] = None
     
@@ -44,13 +47,16 @@ class AttentionObject(AdditionalDataHolder, BackedModel, Parsable):
         """
         from .attention_object_type import AttentionObject_type
         from .broadcast_channel import BroadcastChannel
+        from .event_source_platform import EventSourcePlatform
 
         from .attention_object_type import AttentionObject_type
         from .broadcast_channel import BroadcastChannel
+        from .event_source_platform import EventSourcePlatform
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(BroadcastChannel)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
+            "platform": lambda n : setattr(self, 'platform', n.get_enum_value(EventSourcePlatform)),
             "type": lambda n : setattr(self, 'type', n.get_enum_value(AttentionObject_type)),
         }
         return fields
@@ -65,6 +71,7 @@ class AttentionObject(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("channel", self.channel)
         writer.write_str_value("id", self.id)
+        writer.write_enum_value("platform", self.platform)
         writer.write_enum_value("type", self.type)
         writer.write_additional_data_value(self.additional_data)
     

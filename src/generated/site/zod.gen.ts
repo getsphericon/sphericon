@@ -129,7 +129,8 @@ export const zAttentionKind = z.enum([
   'integrationNoInboundAdapter',
   'postalAddressMissing',
   'notifyCapReached',
-  'mailboxProviderRejectsSendingDomain'
+  'mailboxProviderRejectsSendingDomain',
+  'eventSourceQuiet'
 ]);
 
 /**
@@ -3667,6 +3668,15 @@ export const zSiteAttentionBroadcastSubject = z.object({
 });
 
 /**
+ * An Event source a Needs attention item is about, named by the platform it receives from
+ */
+export const zSiteAttentionEventSourceSubject = z.object({
+  type: z.enum(['eventSource']),
+  id: zEntityId,
+  platform: zEventSourcePlatform
+});
+
+/**
  * An Integration a Needs attention item is about, with the Channel whose settings page holds it
  */
 export const zSiteAttentionIntegrationSubject = z.object({
@@ -3712,7 +3722,8 @@ export const zSiteAttentionSubject = z.discriminatedUnion('type', [
   zSiteAttentionSendingDomainEnvelopeSubject.extend({ type: z.literal('sendingDomainEnvelope') }),
   zSiteAttentionIntegrationSubject.extend({ type: z.literal('integration') }),
   zSiteAttentionAutomationSubject.extend({ type: z.literal('automation') }),
-  zSiteAttentionWebhookEndpointSubject.extend({ type: z.literal('webhookEndpoint') })
+  zSiteAttentionWebhookEndpointSubject.extend({ type: z.literal('webhookEndpoint') }),
+  zSiteAttentionEventSourceSubject.extend({ type: z.literal('eventSource') })
 ]);
 
 /**
@@ -8499,6 +8510,7 @@ export const zSiteEventSourceResource = z.object({
   keyPrefix: z.string().nullable(),
   keyIssuedAt: zTimestamp.nullable(),
   serverOnly: z.boolean(),
+  lastDeliveredAt: zTimestamp.nullable(),
   createdAt: zTimestamp
 });
 

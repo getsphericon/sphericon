@@ -203,6 +203,13 @@ func (c *ConverterImpl) AttentionContentRefusalsToResource(source needsattention
 	externalapiAttentionContentRefusals.Left = count(source.Left)
 	return externalapiAttentionContentRefusals
 }
+func (c *ConverterImpl) AttentionEventSourceObjectToResource(source needsattentionreport.Subject) external.AttentionEventSourceObject {
+	var externalapiAttentionEventSourceObject external.AttentionEventSourceObject
+	externalapiAttentionEventSourceObject.Type = attentionEventSourceType(source.Type)
+	externalapiAttentionEventSourceObject.ID = EntityID(source.ID)
+	externalapiAttentionEventSourceObject.Platform = c.EventSourcePlatformToResource(source.Platform)
+	return externalapiAttentionEventSourceObject
+}
 func (c *ConverterImpl) AttentionIntegrationObjectToResource(source needsattentionreport.Subject) external.AttentionIntegrationObject {
 	var externalapiAttentionIntegrationObject external.AttentionIntegrationObject
 	externalapiAttentionIntegrationObject.Type = attentionIntegrationType(source.Type)
@@ -245,6 +252,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindDeliverabilityWarning
 	case needsattentionreport.KindEnrollmentsFailed:
 		externalapiAttentionKind = external.AttentionKindEnrollmentsFailed
+	case needsattentionreport.KindEventSourceQuiet:
+		externalapiAttentionKind = external.AttentionKindEventSourceQuiet
 	case needsattentionreport.KindIntegrationNoInboundAdapter:
 		externalapiAttentionKind = external.AttentionKindIntegrationNoInboundAdapter
 	case needsattentionreport.KindIntegrationProviderProbation:
@@ -2131,6 +2140,18 @@ func (c *ConverterImpl) EventActionList(source pagination.NewestPage[string]) *e
 	}
 	externalapiEventActionList.NextCursor = omitEmpty(source.Next)
 	return &externalapiEventActionList
+}
+func (c *ConverterImpl) EventSourcePlatformToResource(source eventsource.Platform) external.EventSourcePlatform {
+	var externalapiEventSourcePlatform external.EventSourcePlatform
+	switch source {
+	case eventsource.PlatformRudderstack:
+		externalapiEventSourcePlatform = external.EventSourcePlatformRudderstack
+	case eventsource.PlatformSegment:
+		externalapiEventSourcePlatform = external.EventSourcePlatformSegment
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiEventSourcePlatform
 }
 func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportEvent {
 	var externalapiContactExportEvent external.ContactExportEvent

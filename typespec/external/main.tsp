@@ -23,6 +23,7 @@ import "../lib/effect.tsp";
 import "./crud.tsp";
 import "../common/contact-export.tsp";
 import "../common/visitor-namespace.tsp";
+import "../common/event-sources.tsp";
 import "../common/lint.tsp";
 import "../common/broadcasts.tsp";
 import "../common/authors.tsp";

@@ -253,6 +253,7 @@ export default interface Resources {
         "channel": "Open channel settings",
         "credentials": "Save its credentials",
         "domains": "Open domains",
+        "eventSources": "Open event sources",
         "inbound": "Set its inbound adapter",
         "postalAddress": "Set the postal address",
         "suppressions": "Review suppressions",
@@ -282,6 +283,10 @@ export default interface Resources {
         "enrollmentsFailed": {
           "detail": "The automation lists each failed enrollment with its reason",
           "title": "{{count, number}} run of {{name}} failed this week" | "{{count, number}} runs of {{name}} failed this week"
+        },
+        "eventSourceQuiet": {
+          "detail": "No events since {{since}}, so automations they trigger do not start. If {{platform}} sends in batches, this may be the wait between two. Otherwise check its webhook destination.",
+          "title": "No events recorded from {{platform}} for a day"
         },
         "integrationNoInboundAdapter": {
           "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.",
@@ -3312,7 +3317,9 @@ export default interface Resources {
         "issueError": "Failed to issue the Key",
         "keyNotice": "Copy this Key now. It will not be shown again.",
         "keyPrefix": "Key starting omes_{{prefix}}",
+        "lastDelivered": "Last delivered",
         "loadError": "Failed to load the Event sources",
+        "neverDelivered": "Nothing delivered yet",
         "notConnected": "Not connected",
         "platforms": {
           "rudderstack": "RudderStack",

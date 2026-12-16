@@ -1185,6 +1185,79 @@ func (s *AttentionContentRefusals) SetLeft(val int32) {
 	s.Left = val
 }
 
+// An Event source that needs attention.
+// Ref: #/components/schemas/AttentionEventSourceObject
+type AttentionEventSourceObject struct {
+	Type AttentionEventSourceObjectType `json:"type"`
+	ID   EntityId                       `json:"id"`
+	// The platform it receives from.
+	Platform EventSourcePlatform `json:"platform"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionEventSourceObject) GetType() AttentionEventSourceObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionEventSourceObject) GetID() EntityId {
+	return s.ID
+}
+
+// GetPlatform returns the value of Platform.
+func (s *AttentionEventSourceObject) GetPlatform() EventSourcePlatform {
+	return s.Platform
+}
+
+// SetType sets the value of Type.
+func (s *AttentionEventSourceObject) SetType(val AttentionEventSourceObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionEventSourceObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetPlatform sets the value of Platform.
+func (s *AttentionEventSourceObject) SetPlatform(val EventSourcePlatform) {
+	s.Platform = val
+}
+
+type AttentionEventSourceObjectType string
+
+const (
+	AttentionEventSourceObjectTypeEventSource AttentionEventSourceObjectType = "eventSource"
+)
+
+// AllValues returns all AttentionEventSourceObjectType values.
+func (AttentionEventSourceObjectType) AllValues() []AttentionEventSourceObjectType {
+	return []AttentionEventSourceObjectType{
+		AttentionEventSourceObjectTypeEventSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionEventSourceObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionEventSourceObjectTypeEventSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionEventSourceObjectType) UnmarshalText(data []byte) error {
+	switch AttentionEventSourceObjectType(data) {
+	case AttentionEventSourceObjectTypeEventSource:
+		*s = AttentionEventSourceObjectTypeEventSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Any other object that needs attention, of the given `type`.
 // Ref: #/components/schemas/AttentionIntegrationObject
 type AttentionIntegrationObject struct {
@@ -1413,6 +1486,7 @@ const (
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
+	AttentionKindEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
 )
 
 // AllValues returns all AttentionKind values.
@@ -1438,6 +1512,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindPostalAddressMissing,
 		AttentionKindNotifyCapReached,
 		AttentionKindMailboxProviderRejectsSendingDomain,
+		AttentionKindEventSourceQuiet,
 	}
 }
 
@@ -1483,6 +1558,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindNotifyCapReached:
 		return []byte(s), nil
 	case AttentionKindMailboxProviderRejectsSendingDomain:
+		return []byte(s), nil
+	case AttentionKindEventSourceQuiet:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1552,6 +1629,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 	case AttentionKindMailboxProviderRejectsSendingDomain:
 		*s = AttentionKindMailboxProviderRejectsSendingDomain
 		return nil
+	case AttentionKindEventSourceQuiet:
+		*s = AttentionKindEventSourceQuiet
+		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -1598,6 +1678,7 @@ type AttentionObjectSum struct {
 	AttentionIntegrationObject           AttentionIntegrationObject
 	AttentionAutomationObject            AttentionAutomationObject
 	AttentionWebhookEndpointObject       AttentionWebhookEndpointObject
+	AttentionEventSourceObject           AttentionEventSourceObject
 }
 
 // AttentionObjectSumType is oneOf type of AttentionObjectSum.
@@ -1611,6 +1692,7 @@ const (
 	AttentionIntegrationObjectAttentionObjectSum           AttentionObjectSumType = "integration"
 	AttentionAutomationObjectAttentionObjectSum            AttentionObjectSumType = "automation"
 	AttentionWebhookEndpointObjectAttentionObjectSum       AttentionObjectSumType = "webhookEndpoint"
+	AttentionEventSourceObjectAttentionObjectSum           AttentionObjectSumType = "eventSource"
 )
 
 // IsAttentionBroadcastObject reports whether AttentionObjectSum is AttentionBroadcastObject.
@@ -1641,6 +1723,11 @@ func (s AttentionObjectSum) IsAttentionAutomationObject() bool {
 // IsAttentionWebhookEndpointObject reports whether AttentionObjectSum is AttentionWebhookEndpointObject.
 func (s AttentionObjectSum) IsAttentionWebhookEndpointObject() bool {
 	return s.Type == AttentionWebhookEndpointObjectAttentionObjectSum
+}
+
+// IsAttentionEventSourceObject reports whether AttentionObjectSum is AttentionEventSourceObject.
+func (s AttentionObjectSum) IsAttentionEventSourceObject() bool {
+	return s.Type == AttentionEventSourceObjectAttentionObjectSum
 }
 
 // SetAttentionBroadcastObject sets AttentionObjectSum to AttentionBroadcastObject.
@@ -1766,6 +1853,27 @@ func (s AttentionObjectSum) GetAttentionWebhookEndpointObject() (v AttentionWebh
 func NewAttentionWebhookEndpointObjectAttentionObjectSum(v AttentionWebhookEndpointObject) AttentionObjectSum {
 	var s AttentionObjectSum
 	s.SetAttentionWebhookEndpointObject(v)
+	return s
+}
+
+// SetAttentionEventSourceObject sets AttentionObjectSum to AttentionEventSourceObject.
+func (s *AttentionObjectSum) SetAttentionEventSourceObject(v AttentionEventSourceObject) {
+	s.Type = AttentionEventSourceObjectAttentionObjectSum
+	s.AttentionEventSourceObject = v
+}
+
+// GetAttentionEventSourceObject returns AttentionEventSourceObject and true boolean if AttentionObjectSum is AttentionEventSourceObject.
+func (s AttentionObjectSum) GetAttentionEventSourceObject() (v AttentionEventSourceObject, ok bool) {
+	if !s.IsAttentionEventSourceObject() {
+		return v, false
+	}
+	return s.AttentionEventSourceObject, true
+}
+
+// NewAttentionEventSourceObjectAttentionObjectSum returns new AttentionObjectSum from AttentionEventSourceObject.
+func NewAttentionEventSourceObjectAttentionObjectSum(v AttentionEventSourceObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionEventSourceObject(v)
 	return s
 }
 
@@ -24680,6 +24788,49 @@ func (s *EventResultStatus) UnmarshalText(data []byte) error {
 		return nil
 	case EventResultStatusFailed:
 		*s = EventResultStatusFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A customer data platform an Event source receives from (ADR 0236).
+// Ref: #/components/schemas/EventSourcePlatform
+type EventSourcePlatform string
+
+const (
+	EventSourcePlatformSegment     EventSourcePlatform = "segment"
+	EventSourcePlatformRudderstack EventSourcePlatform = "rudderstack"
+)
+
+// AllValues returns all EventSourcePlatform values.
+func (EventSourcePlatform) AllValues() []EventSourcePlatform {
+	return []EventSourcePlatform{
+		EventSourcePlatformSegment,
+		EventSourcePlatformRudderstack,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EventSourcePlatform) MarshalText() ([]byte, error) {
+	switch s {
+	case EventSourcePlatformSegment:
+		return []byte(s), nil
+	case EventSourcePlatformRudderstack:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EventSourcePlatform) UnmarshalText(data []byte) error {
+	switch EventSourcePlatform(data) {
+	case EventSourcePlatformSegment:
+		*s = EventSourcePlatformSegment
+		return nil
+	case EventSourcePlatformRudderstack:
+		*s = EventSourcePlatformRudderstack
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

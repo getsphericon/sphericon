@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteEventSourcesIssueKeyMutation,
@@ -148,18 +149,30 @@ function EventSourceRow({
           </>
         ) : null}
         {source ? (
-          <Switch
-            label={t(($) => $.settings.eventSources.serverOnly)}
-            description={t(($) => $.settings.eventSources.serverOnlyDescription)}
-            checked={source.serverOnly}
-            disabled={declare.isPending}
-            onChange={(event) =>
-              declare.mutate({
-                path: { workspaceId, platform },
-                body: { serverOnly: event.currentTarget.checked },
-              })
-            }
-          />
+          <>
+            <Text size="sm" c="dimmed">
+              {source.lastDeliveredAt === null ? (
+                t(($) => $.settings.eventSources.neverDelivered)
+              ) : (
+                <>
+                  {t(($) => $.settings.eventSources.lastDelivered)}{' '}
+                  <RelativeTime value={source.lastDeliveredAt} />
+                </>
+              )}
+            </Text>
+            <Switch
+              label={t(($) => $.settings.eventSources.serverOnly)}
+              description={t(($) => $.settings.eventSources.serverOnlyDescription)}
+              checked={source.serverOnly}
+              disabled={declare.isPending}
+              onChange={(event) =>
+                declare.mutate({
+                  path: { workspaceId, platform },
+                  body: { serverOnly: event.currentTarget.checked },
+                })
+              }
+            />
+          </>
         ) : null}
         {issued?.platform === platform ? (
           <OneTimeSecret title={t(($) => $.settings.eventSources.keyNotice)} value={issued.key} />

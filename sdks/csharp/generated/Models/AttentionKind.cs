@@ -87,5 +87,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         MailboxProviderRejectsSendingDomain,
         #pragma warning restore CS1591
+        [EnumMember(Value = "eventSourceQuiet")]
+        #pragma warning disable CS1591
+        EventSourceQuiet,
+        #pragma warning restore CS1591
     }
 }

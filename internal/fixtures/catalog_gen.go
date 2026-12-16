@@ -8735,6 +8735,10 @@ const (
 	EventSourceAcmeRudderStackID = 4
 	// EventSourceGlobexSegmentID is from fixtures/event_sources.
 	EventSourceGlobexSegmentID = 1
+	// EventSourceHushedRudderStackID is from fixtures/event_sources.
+	EventSourceHushedRudderStackID = 904701
+	// EventSourceHushedSegmentID is from fixtures/event_sources.
+	EventSourceHushedSegmentID = 904700
 	// EventSourceSqExportSourceRudderStackID is from fixtures/event_sources.
 	EventSourceSqExportSourceRudderStackID = 974020
 	// EventSourceSqTrackerApartSegmentID is from fixtures/event_sources.
@@ -9603,6 +9607,22 @@ const (
 	HooliSallyMembershipID = 17
 	// HooliStaleUnverifiedMembershipID is from fixtures/memberships.
 	HooliStaleUnverifiedMembershipID = 5700
+	// HushedCollectKey is from fixtures/workspaces.
+	HushedCollectKey = "omck_test_hushed_collect_key"
+	// HushedID is from fixtures/workspaces.
+	HushedID = 904700
+	// HushedName is from fixtures/workspaces.
+	HushedName = "Hushed"
+	// HushedOwnerEmail is from fixtures/users.
+	HushedOwnerEmail = "owner@hushed.example.com"
+	// HushedOwnerID is from fixtures/users.
+	HushedOwnerID = 904700
+	// HushedOwnerMembershipID is from fixtures/memberships.
+	HushedOwnerMembershipID = 904700
+	// HushedOwnerName is from fixtures/users.
+	HushedOwnerName = "Hushed owner"
+	// HushedOwnerPassword is from fixtures/users.
+	HushedOwnerPassword = "password"
 	// IdempotencyKeyGlobexID is from fixtures/idempotency_keys.
 	IdempotencyKeyGlobexID = 2
 	// IdempotencyKeyGlobexKey is from fixtures/idempotency_keys.

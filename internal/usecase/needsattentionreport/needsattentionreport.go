@@ -2,7 +2,7 @@
 // which reads what in a Workspace Needs attention: what needs a member's action now, what has stopped its mail, what slows it or puts it at risk,
 // and what failed without a retry. It is the overview's first block, shown only while it holds
 // an item. The report asks each owner what of its own needs attention: the Sending domains, the
-// Integrations, the Broadcasts, the Automations (whose send steps the send path's Preflight
+// Integrations, the Event sources, the Broadcasts, the Automations (whose send steps the send path's Preflight
 // judges), the Webhook endpoints, the send path's Send cap and postal address, and the abuse
 // warning. It merges their answers into items, orders them by severity, and Observe remembers the
 // blocked items for subscribed Webhook endpoints (ADR 0187).
@@ -21,6 +21,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -65,15 +66,18 @@ const (
 	ObjectBroadcast             ObjectType = "broadcast"
 	ObjectAutomation            ObjectType = "automation"
 	ObjectWebhookEndpoint       ObjectType = "webhookEndpoint"
+	ObjectEventSource           ObjectType = "eventSource"
 )
 
 // Subject is the object an item is about. Channel is a Broadcast's or an Integration's, whose
-// pages open it; empty for any other type.
+// pages open it; empty for any other type. Platform is an Event source's, which names it in place
+// of Name; empty for any other type.
 type Subject struct {
-	Type    ObjectType
-	ID      int64
-	Name    string
-	Channel channels.Channel
+	Type     ObjectType
+	ID       int64
+	Name     string
+	Channel  channels.Channel
+	Platform eventsources.Platform
 }
 
 // Bounces is what a Broadcast held for its bounces shows (ADR 0269): the messages that bounced hard,
@@ -137,7 +141,7 @@ func severitiesOf(kind Kind) []Severity {
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
 		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
-		KindMailboxProviderRejectsSendingDomain:
+		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled:
 		return []Severity{SeverityNotice}
@@ -167,16 +171,17 @@ type UseCase struct {
 	integrations *integrations.Module
 	notifies     *notifies.Module
 	reputation   *reputation.Module
+	eventSources *eventsources.Module
 }
 
 // New is the use case: out is the send path, which says which Send cap applies (ADR 0067) and whether marketing
 // email lacks its postal address (ADR 0156); catalogue, senders, domains and integs answer what of
 // the Broadcasts, the Automations, the Sending domains and the Integrations needs attention; notifier
 // reads when the Workspace's Notify cap was reached; rates reads the Sender rejections of the Sending
-// domains by Mailbox provider; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
+// domains by Mailbox provider; sources reads the Quiet Event sources; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
 // with endpoints in a transaction of the bus.
-func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, notifier *notifies.Module, now func() time.Time) *UseCase {
-	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, bus: bus, now: now, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs}
+func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, notifier *notifies.Module, sources *eventsources.Module, now func() time.Time) *UseCase {
+	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, bus: bus, now: now, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs, eventSources: sources}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a
@@ -228,6 +233,7 @@ func (m *UseCase) readers() []reader {
 		{m.postalAddressMissing, []Kind{KindPostalAddressMissing}},
 		{m.notifyCap, []Kind{KindNotifyCapReached}},
 		{m.providerRejections, []Kind{KindMailboxProviderRejectsSendingDomain}},
+		{m.quietEventSources, []Kind{KindEventSourceQuiet}},
 	}
 }
 
@@ -548,6 +554,20 @@ func (m *UseCase) providerRejections(ctx context.Context, s *ent.Scoped, report 
 			Kind: KindMailboxProviderRejectsSendingDomain, Count: r.Count,
 			Subject:         &Subject{Type: ObjectSendingDomain, ID: r.Domain.ID, Name: r.Domain.Domain},
 			MailboxProvider: &r.Provider, StatusCode: lo.EmptyableToPtr(r.Code), ProviderAnswer: lo.EmptyableToPtr(r.Answer),
+		}
+	}), nil
+}
+
+// quietEventSources reads the Quiet Event sources, each since it last delivered.
+func (m *UseCase) quietEventSources(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	quiet, err := m.eventSources.Quiet(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(quiet, func(e *ent.EventSource, _ int) Item {
+		return Item{
+			Kind: KindEventSourceQuiet, Count: 1,
+			Subject: &Subject{Type: ObjectEventSource, ID: e.ID, Platform: e.Platform}, Since: e.LastDeliveredAt,
 		}
 	}), nil
 }
