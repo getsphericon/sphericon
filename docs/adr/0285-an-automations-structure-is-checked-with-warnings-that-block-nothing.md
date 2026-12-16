@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2871]
 ---
 
 # An Automation's structure is checked with warnings that block nothing
