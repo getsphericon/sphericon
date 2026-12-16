@@ -368,6 +368,8 @@ module Sphericon
       autoload :AutomationEmailFigures, ::File.expand_path("automation_email_figures", __dir__)
       autoload :AutomationEnrollFigures, ::File.expand_path("automation_enroll_figures", __dir__)
       autoload :AutomationEnrollSkippedCounts, ::File.expand_path("automation_enroll_skipped_counts", __dir__)
+      autoload :AutomationExitMatcher, ::File.expand_path("automation_exit_matcher", __dir__)
+      autoload :AutomationExitMatcherInput, ::File.expand_path("automation_exit_matcher_input", __dir__)
       autoload :AutomationHttpHeader, ::File.expand_path("automation_http_header", __dir__)
       autoload :AutomationHttpHeaderInput, ::File.expand_path("automation_http_header_input", __dir__)
       autoload :AutomationList, ::File.expand_path("automation_list", __dir__)

@@ -4405,6 +4405,99 @@ func (s *AutomationEnrollSkippedCounts) SetDateTrigger(val int32) {
 	s.DateTrigger = val
 }
 
+// An Event matcher that exits an Automation Enrollment.
+// Ref: #/components/schemas/AutomationExitMatcher
+type AutomationExitMatcher struct {
+	// The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the email
+	// events only opened, clicked and unsubscribed.
+	Action string `json:"action"`
+	// The tests of the Event's own properties it must pass; absent, every Event of the action matches. The
+	// `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or
+	// neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and engagement
+	// Events it may name the Broadcast or Automation that sent the message (`sentBy`).
+	Filter OptEventFilter `json:"filter"`
+	// For `email.unsubscribed`, require the source actually opted out of to be this Automation, its Topic,
+	// or all marketing email. The message that prompted the opt-out does not determine which source the
+	// Contact left. Omitted or false matches by action and filter alone.
+	CoversAutomationEmail OptBool `json:"coversAutomationEmail"`
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationExitMatcher) GetAction() string {
+	return s.Action
+}
+
+// GetFilter returns the value of Filter.
+func (s *AutomationExitMatcher) GetFilter() OptEventFilter {
+	return s.Filter
+}
+
+// GetCoversAutomationEmail returns the value of CoversAutomationEmail.
+func (s *AutomationExitMatcher) GetCoversAutomationEmail() OptBool {
+	return s.CoversAutomationEmail
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationExitMatcher) SetAction(val string) {
+	s.Action = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *AutomationExitMatcher) SetFilter(val OptEventFilter) {
+	s.Filter = val
+}
+
+// SetCoversAutomationEmail sets the value of CoversAutomationEmail.
+func (s *AutomationExitMatcher) SetCoversAutomationEmail(val OptBool) {
+	s.CoversAutomationEmail = val
+}
+
+// An Automation exit matcher as a request writes it.
+// Ref: #/components/schemas/AutomationExitMatcherInput
+type AutomationExitMatcherInput struct {
+	// The Event action (e.g. "plan_downgraded", "contact.tagged"). Any customer action; of the email
+	// events only opened, clicked and unsubscribed.
+	Action string `json:"action"`
+	// The tests of the Event's own properties it must pass; omitted, every Event of the action matches.
+	// The `tag` of contact.tagged and contact.untagged and the `key` of contact.field_changed, tested by
+	// eq or neq, must name a Tag or Custom field of the Workspace. On a message's sent, delivery and
+	// engagement Events it may name the Broadcast or Automation that sent the message (`sentBy`).
+	Filter OptEventFilterInput `json:"filter"`
+	// For `email.unsubscribed`, require the source actually opted out of to cover this Automation's
+	// marketing email. Use true to match this Automation, its Topic, or all marketing email.
+	CoversAutomationEmail OptBool `json:"coversAutomationEmail"`
+}
+
+// GetAction returns the value of Action.
+func (s *AutomationExitMatcherInput) GetAction() string {
+	return s.Action
+}
+
+// GetFilter returns the value of Filter.
+func (s *AutomationExitMatcherInput) GetFilter() OptEventFilterInput {
+	return s.Filter
+}
+
+// GetCoversAutomationEmail returns the value of CoversAutomationEmail.
+func (s *AutomationExitMatcherInput) GetCoversAutomationEmail() OptBool {
+	return s.CoversAutomationEmail
+}
+
+// SetAction sets the value of Action.
+func (s *AutomationExitMatcherInput) SetAction(val string) {
+	s.Action = val
+}
+
+// SetFilter sets the value of Filter.
+func (s *AutomationExitMatcherInput) SetFilter(val OptEventFilterInput) {
+	s.Filter = val
+}
+
+// SetCoversAutomationEmail sets the value of CoversAutomationEmail.
+func (s *AutomationExitMatcherInput) SetCoversAutomationEmail(val OptBool) {
+	s.CoversAutomationEmail = val
+}
+
 // Closed error kind of an HTTP step's body.
 // Ref: #/components/schemas/AutomationHttpErrorKind
 type AutomationHttpErrorKind string
@@ -7361,7 +7454,7 @@ type AutomationVersion struct {
 	Trigger AutomationTrigger `json:"trigger"`
 	// The Event matchers that end an active enrollment early, as exited. Only an Event that occurred once
 	// the enrollment began counts; machine opens and clicks never do.
-	ExitEvents []EventMatcher `json:"exitEvents"`
+	ExitEvents []AutomationExitMatcher `json:"exitEvents"`
 	// The Event matcher that ends an active enrollment as goal_reached; an Event that matches it and an
 	// exit reaches the goal. Null when there is none.
 	GoalEvent NilEventMatcher `json:"goalEvent"`
@@ -7382,7 +7475,7 @@ func (s *AutomationVersion) GetTrigger() AutomationTrigger {
 }
 
 // GetExitEvents returns the value of ExitEvents.
-func (s *AutomationVersion) GetExitEvents() []EventMatcher {
+func (s *AutomationVersion) GetExitEvents() []AutomationExitMatcher {
 	return s.ExitEvents
 }
 
@@ -7412,7 +7505,7 @@ func (s *AutomationVersion) SetTrigger(val AutomationTrigger) {
 }
 
 // SetExitEvents sets the value of ExitEvents.
-func (s *AutomationVersion) SetExitEvents(val []EventMatcher) {
+func (s *AutomationVersion) SetExitEvents(val []AutomationExitMatcher) {
 	s.ExitEvents = val
 }
 
@@ -16096,7 +16189,7 @@ type CreateAutomationInput struct {
 	Trigger AutomationTriggerInput `json:"trigger"`
 	// The Event matchers that end an active enrollment early. They may share an action with the trigger,
 	// with each other and with the goal.
-	ExitEvents []EventMatcherInput `json:"exitEvents"`
+	ExitEvents []AutomationExitMatcherInput `json:"exitEvents"`
 	// The Event matcher that ends an active enrollment as goal_reached; it may share an action with the
 	// trigger and the exits. Null or omitted is none.
 	GoalEvent OptNilEventMatcherInput `json:"goalEvent"`
@@ -16120,7 +16213,7 @@ func (s *CreateAutomationInput) GetTrigger() AutomationTriggerInput {
 }
 
 // GetExitEvents returns the value of ExitEvents.
-func (s *CreateAutomationInput) GetExitEvents() []EventMatcherInput {
+func (s *CreateAutomationInput) GetExitEvents() []AutomationExitMatcherInput {
 	return s.ExitEvents
 }
 
@@ -16150,7 +16243,7 @@ func (s *CreateAutomationInput) SetTrigger(val AutomationTriggerInput) {
 }
 
 // SetExitEvents sets the value of ExitEvents.
-func (s *CreateAutomationInput) SetExitEvents(val []EventMatcherInput) {
+func (s *CreateAutomationInput) SetExitEvents(val []AutomationExitMatcherInput) {
 	s.ExitEvents = val
 }
 
@@ -59692,7 +59785,7 @@ type UpdateAutomationInput struct {
 	// with it, and omitted keeps it.
 	Trigger OptAutomationTriggerInput `json:"trigger"`
 	// The Event matchers that end an active enrollment early; replaces the list, omitted keeps it.
-	ExitEvents []EventMatcherInput `json:"exitEvents"`
+	ExitEvents []AutomationExitMatcherInput `json:"exitEvents"`
 	// The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted keeps it.
 	GoalEvent OptNilEventMatcherInput `json:"goalEvent"`
 	// The version's Steps: its root path.
@@ -59715,7 +59808,7 @@ func (s *UpdateAutomationInput) GetTrigger() OptAutomationTriggerInput {
 }
 
 // GetExitEvents returns the value of ExitEvents.
-func (s *UpdateAutomationInput) GetExitEvents() []EventMatcherInput {
+func (s *UpdateAutomationInput) GetExitEvents() []AutomationExitMatcherInput {
 	return s.ExitEvents
 }
 
@@ -59745,7 +59838,7 @@ func (s *UpdateAutomationInput) SetTrigger(val OptAutomationTriggerInput) {
 }
 
 // SetExitEvents sets the value of ExitEvents.
-func (s *UpdateAutomationInput) SetExitEvents(val []EventMatcherInput) {
+func (s *UpdateAutomationInput) SetExitEvents(val []AutomationExitMatcherInput) {
 	s.ExitEvents = val
 }
 

@@ -612,6 +612,8 @@ export default interface Resources {
       },
       "entryPolicyHint": "Whether a contact who enrolled before enrolls again once that enrollment ended",
       "entryPolicyLabel": "Enroll a contact",
+      "exitCoversAutomationEmail": "Only when this automation’s email is opted out",
+      "exitCoversAutomationEmailHint": "Matches an opt-out from this automation, its topic, or all marketing email.",
       "exitEventAdd": "Add exit event",
       "exitEventNumbered": "Exit event {{number}}",
       "exitEventsHint": "Any of these events ends a contact's enrollment early. Leave empty for none.",

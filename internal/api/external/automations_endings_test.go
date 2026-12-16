@@ -26,7 +26,7 @@ func TestExternalAutomationExitAndGoalEvents(t *testing.T) {
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Upsell", Trigger: testhelper.ExternalTrigger(systemevent.ContactTagged),
-		ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("account_closed")},
+		ExitEvents: []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("account_closed")},
 		GoalEvent:  externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher(systemevent.ContactTagged, vip)),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
@@ -44,7 +44,7 @@ func TestExternalAutomationEndingsEditOfAPublishedAutomationWritesTheDraft(t *te
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	ctx := t.Context()
 
-	res, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("card_removed")},
+	res, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{ExitEvents: []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("card_removed")},
 		GoalEvent: externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher("invoice_paid")),
 	}, externalapi.AutomationsUpdateParams{ID: entityIDString(fixtures.AutomationPaymentRecoveryID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(entityIDString(fixtures.AutomationPaymentRecoveryID))))})
 	require.NoError(t, err)

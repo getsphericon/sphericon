@@ -243,7 +243,7 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 	if judged.skipped {
 		return entered{skipped: judged.reason}, recordSkip(ctx, s, automationID, contactID, o, judged.reason)
 	}
-	ending, endedAt, ended, err := endedSince(ctx, s, a.row.LiveVersion(), contactID, o)
+	ending, endedAt, ended, err := endedSince(ctx, s, a.row, contactID, o)
 	if err != nil {
 		return entered{}, err
 	}
@@ -373,7 +373,8 @@ func begin(ctx context.Context, s *ent.Scoped, held contactlock.Locked, a liveSh
 // leaves out loaded history and a machine open or click (ADR 0053); an exit and the goal at the
 // same moment are taken in the order they were recorded, and the Event found ends the Enrollment as
 // endingOf says.
-func endedSince(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, contactID int64, o origin) (trigger, time.Time, bool, error) {
+func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID int64, o origin) (trigger, time.Time, bool, error) {
+	v := a.LiveVersion()
 	exits, goal := ExitsOf(v), v.Goal
 	matchers := slices.Clone(exits)
 	if goal != nil {
@@ -384,7 +385,7 @@ func endedSince(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 	}
 	ending := make([]predicate.Event, 0, len(matchers))
 	for _, m := range matchers {
-		p, err := byHuman(m)
+		p, err := byHuman(m, exitScope(m, a)...)
 		if err != nil {
 			return "", time.Time{}, false, err
 		}
@@ -412,7 +413,7 @@ func endedSince(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 	if err != nil {
 		return "", time.Time{}, false, err
 	}
-	t, ends, err := endingOf(ctx, s, v, first.Action, event.ID(first.ID))
+	t, ends, err := endingOf(ctx, s, v, a, first.Action, event.ID(first.ID))
 	if err != nil || !ends {
 		return "", time.Time{}, false, err
 	}
@@ -421,8 +422,8 @@ func endedSince(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 
 // byHuman matches the Events the matcher matches (matching), leaving out an open or a click a
 // machine made (ADR 0053).
-func byHuman(m eventmatcher.Matcher) (predicate.Event, error) {
-	p, err := matching(m)
+func byHuman(m eventmatcher.Matcher, extra ...predicate.Event) (predicate.Event, error) {
+	p, err := matching(m, extra...)
 	if err != nil || !events.IsEngagement(m.Action) {
 		return p, err
 	}
@@ -565,7 +566,7 @@ func (m *StepExecution) endOnEvent(ctx context.Context, s *ent.Scoped, pub event
 	if err != nil || !locked {
 		return err // a Contact erased since has no Enrollment left to end
 	}
-	runs, err := s.AutomationRun().Query().
+	query := s.AutomationRun().Query().
 		Where(automationrun.ContactID(contactID), automationrun.ProgressStateEQ(automationrun.ProgressStateActive)).
 		// In id order, as every writer of many Enrollments takes them (endActive), so two of them
 		// never wait for each other's rows.
@@ -573,8 +574,11 @@ func (m *StepExecution) endOnEvent(ctx context.Context, s *ent.Scoped, pub event
 		// What endingFor reads of the version: its goal, exits and Enrollment key, not its steps.
 		WithVersion(func(q *ent.AutomationVersionQuery) {
 			q.Select(automationversion.FieldGoal, automationversion.FieldExits, automationversion.FieldEnrollmentKey)
-		}).
-		All(ctx)
+		})
+	if ev.Action == systemevent.EmailUnsubscribed {
+		query.WithAutomation(func(q *ent.AutomationQuery) { q.Select(automation.FieldID, automation.FieldTopicID) })
+	}
+	runs, err := query.All(ctx)
 	if err != nil {
 		return err
 	}
@@ -607,7 +611,7 @@ func (m *StepExecution) endingFor(ctx context.Context, s *ent.Scoped, run *ent.A
 	if ev.OccurredAt.Before(run.BeganAt) {
 		return "", false, nil
 	}
-	t, ends, err := endingOf(ctx, s, run.Edges.Version, ev.Action, event.SourceID(ev.SourceID))
+	t, ends, err := endingOf(ctx, s, run.Edges.Version, run.Edges.Automation, ev.Action, event.SourceID(ev.SourceID))
 	if err != nil || !ends {
 		return "", false, err
 	}
@@ -627,7 +631,7 @@ func (m *StepExecution) endingFor(ctx context.Context, s *ent.Scoped, run *ent.A
 // its exits does, else none. The goal comes first, so an Event matching the goal and an exit reaches
 // the goal (ADR 0133): the one place that order is stated, for an Event handled and for one an
 // Enrollment finds recorded as it is made (endedSince).
-func endingOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, action string, row predicate.Event) (trigger, bool, error) {
+func endingOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, a *ent.Automation, action string, row predicate.Event) (trigger, bool, error) {
 	if v.Goal != nil {
 		reached, err := matchesEvent(ctx, s, *v.Goal, action, row)
 		if err != nil || reached {
@@ -635,12 +639,24 @@ func endingOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, acti
 		}
 	}
 	for _, exit := range ExitsOf(v) {
-		exited, err := matchesEvent(ctx, s, exit, action, row)
+		if exit.CoversAutomationEmail && a == nil {
+			continue
+		}
+		exited, err := matchesEvent(ctx, s, exit, action, row, exitScope(exit, a)...)
 		if err != nil || exited {
 			return triggerExit, exited, err
 		}
 	}
 	return "", false, nil
+}
+
+// exitScope adds the Sending source test for a scoped email opt-out exit. The Automation's
+// Topic belongs to the Automation itself, so the check uses its current assignment.
+func exitScope(m eventmatcher.Matcher, a *ent.Automation) []predicate.Event {
+	if !m.CoversAutomationEmail {
+		return nil
+	}
+	return []predicate.Event{events.UnsubscribeCoversAutomationEmail(a.ID, a.TopicID)}
 }
 
 // triggeredBy lists the active Automations whose live version's Trigger the Event matches (ADR

@@ -867,6 +867,10 @@ func validateEvents(def definition) error {
 	case DateTrigger:
 	}
 	for i, e := range def.exits {
+		if e.CoversAutomationEmail && e.Action != systemevent.EmailUnsubscribed {
+			return ErrInvalidExitEvent.Reason(validation.Nested(fieldpath.Index(fieldname.ExitEvents, i), fieldname.Action),
+				"only email.unsubscribed can be limited to opt-outs that cover this automation's email", "")
+		}
 		if field, problem := matcherProblem(e); problem != "" {
 			return ErrInvalidExitEvent.Reason(validation.Nested(fieldpath.Index(fieldname.ExitEvents, i), field), problem, "")
 		}
@@ -981,8 +985,8 @@ func normalizeMatcher(m eventmatcher.Matcher) eventmatcher.Matcher {
 	return m
 }
 
-// normalizeExits turns a list of exit events into its stored form: each normalized, the first of a
-// repeat (the same action and the same filter) kept, never nil.
+// normalizeExits turns a list of exit events into its stored form: each normalized, the first
+// equivalent matcher kept, never nil.
 func normalizeExits(exits []eventmatcher.Matcher) []eventmatcher.Matcher {
 	out := []eventmatcher.Matcher{}
 	for _, e := range exits {
@@ -1067,10 +1071,9 @@ type entrySettings struct {
 	key      *string
 }
 
-// sameMatcher reports whether two Event matchers match the same Events by what they say: one action
-// and the same filter by value (ADR 0169).
+// sameMatcher compares the action, exit scope and filter by value (ADR 0169).
 func sameMatcher(a, b eventmatcher.Matcher) bool {
-	return a.Action == b.Action && jsonvalue.Same(a.Filter, b.Filter)
+	return a.Action == b.Action && a.CoversAutomationEmail == b.CoversAutomationEmail && jsonvalue.Same(a.Filter, b.Filter)
 }
 
 // CreateInput is the data for a new Automation. It is always created inactive: publishing is a

@@ -21,7 +21,7 @@ func TestExternalAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Purchase matchers", Trigger: testhelper.ExternalTrigger("order.placed"),
-		ExitEvents: []externalapi.EventMatcherInput{testhelper.ExternalMatcher("order.cancelled", filter)},
+		ExitEvents: []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("order.cancelled", filter)},
 		GoalEvent:  externalapi.NewOptNilEventMatcherInput(testhelper.ExternalMatcher("order.paid", filter)),
 		Steps:      externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(testhelper.ExternalWaitForEvent(t, wait))),
 	}, externalapi.AutomationsCreateParams{})

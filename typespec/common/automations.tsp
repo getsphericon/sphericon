@@ -1156,6 +1156,25 @@ model EventMatcherInput {
   filter?: EventFilterInput;
 }
 
+/** An Event matcher that exits an Automation Enrollment. */
+model AutomationExitMatcher {
+  ...EventMatcher;
+
+  /** For `email.unsubscribed`, require the source actually opted out of to be this Automation,
+   * its Topic, or all marketing email. The message that prompted the opt-out does not determine
+   * which source the Contact left. Omitted or false matches by action and filter alone. */
+  coversAutomationEmail?: boolean;
+}
+
+/** An Automation exit matcher as a request writes it. */
+model AutomationExitMatcherInput {
+  ...EventMatcherInput;
+
+  /** For `email.unsubscribed`, require the source actually opted out of to cover this Automation's
+   * marketing email. Use true to match this Automation, its Topic, or all marketing email. */
+  coversAutomationEmail?: boolean;
+}
+
 /** The structure that an Automation author may want to review before publishing (ADR 0285) */
 enum AutomationStructuralWarningCode {
   purchase_ending_missing,
@@ -1191,7 +1210,7 @@ model AutomationVersion {
 
   /** The Event matchers that end an active enrollment early, as exited. Only an Event that
    * occurred once the enrollment began counts; machine opens and clicks never do. */
-  exitEvents: EventMatcher[];
+  exitEvents: AutomationExitMatcher[];
 
   /** The Event matcher that ends an active enrollment as goal_reached; an Event that matches it and
    * an exit reaches the goal. Null when there is none. */
@@ -1226,7 +1245,7 @@ model CreateAutomationInput {
 
   /** The Event matchers that end an active enrollment early. They may share an action with the
    * trigger, with each other and with the goal. */
-  exitEvents?: EventMatcherInput[];
+  exitEvents?: AutomationExitMatcherInput[];
 
   /** The Event matcher that ends an active enrollment as goal_reached; it may share an action with
    * the trigger and the exits. Null or omitted is none. */
@@ -1251,7 +1270,7 @@ model UpdateAutomationInput {
   trigger?: AutomationTriggerInput;
 
   /** The Event matchers that end an active enrollment early; replaces the list, omitted keeps it */
-  exitEvents?: EventMatcherInput[];
+  exitEvents?: AutomationExitMatcherInput[];
 
   /** The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted
    * keeps it */

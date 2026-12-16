@@ -811,11 +811,11 @@ func (c *ConverterImpl) AutomationVersionToResource(source *ent.AutomationVersio
 			return externalapiAutomationVersion, err
 		}
 		externalapiAutomationVersion.Trigger = externalapiAutomationTrigger
-		externalapiEventMatcherList, err := automationExits(source)
+		externalapiAutomationExitMatcherList, err := automationExits(source)
 		if err != nil {
 			return externalapiAutomationVersion, err
 		}
-		externalapiAutomationVersion.ExitEvents = externalapiEventMatcherList
+		externalapiAutomationVersion.ExitEvents = externalapiAutomationExitMatcherList
 		externalapiNilEventMatcher, err := automationGoal((*source).Goal)
 		if err != nil {
 			return externalapiAutomationVersion, err
