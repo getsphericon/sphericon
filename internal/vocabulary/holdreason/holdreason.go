@@ -40,19 +40,23 @@ const (
 	// (Telegram's 401, a revoked bot token; Twilio's refused key, a suspended account, a sender the
 	// account cannot use); it lifts when the Integration is saved again.
 	ProviderRefused Reason = "provider_refused"
+	// HighBounces: an email Broadcast's hard bounces reached the core's limits (ADR 0269); only a
+	// person lifts it, by continuing the Broadcast in the console or cancelling it. Only a Broadcast
+	// is held for it.
+	HighBounces Reason = "high_bounces"
 )
 
 // order is every reason, Workspace-level first.
 var order = closedset.Order[Reason]{
 	WorkspaceSuspended: 0, WorkspacePendingDeletion: 1, StaffHold: 2,
-	NoIntegration: 3, UnverifiedDomain: 4, ProviderStopped: 5, ProviderRefused: 6,
+	NoIntegration: 3, UnverifiedDomain: 4, ProviderStopped: 5, ProviderRefused: 6, HighBounces: 7,
 }
 
 // source says of every reason whether it is source-level (a member fixes it on what sends) rather
 // than Workspace-level.
 var source = map[Reason]bool{
 	WorkspaceSuspended: false, WorkspacePendingDeletion: false, StaffHold: false,
-	NoIntegration: true, UnverifiedDomain: true, ProviderStopped: true, ProviderRefused: true,
+	NoIntegration: true, UnverifiedDomain: true, ProviderStopped: true, ProviderRefused: true, HighBounces: true,
 }
 
 // Values is every reason, as an ent enum column takes them.

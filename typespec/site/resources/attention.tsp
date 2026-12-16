@@ -77,7 +77,11 @@ model SiteAttentionItem {
    * reason of the object's own source makes an item: a Workspace-level hold is the layout's banner */
   holdReason: HoldReason | null;
 
-  /** The rate behind a deliverability warning */
+  /** The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,
+   * set on a `broadcastHeld` item whose `holdReason` is `high_bounces` only */
+  bounces: AttentionBounces | null;
+
+  /** The rate behind a deliverability warning, with the counts: one item per Sending domain and rate */
   abuse: AbuseWarning | null;
 
   /** The Mailbox provider that rejects the Sending domain's mail, set on a

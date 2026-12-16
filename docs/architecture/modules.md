@@ -171,8 +171,7 @@ wiring). The ent aggregate functions and filtered counts of the reports
 hold no domain rule (a filtered count takes its rule as a caller's predicate), so they are
 infrastructure (`internal/infra/aggregates`). Its raw-client holders are `automations`, `rules` and `webhookendpoints`, and the
 rest of the context but the Removal check and its readers is `domain-orchestration`. Insights, above orchestration, is
-one component (`domain-insights`): the read packages `setupchecklist`, `auditlog`,
-and `abusewarning` (the spec's list), with `dataexport`, the Data export of one
+one component (`domain-insights`): the read packages `setupchecklist` and `auditlog` (the spec's list), with `dataexport`, the Data export of one
 Contact, which reads Outbound messages and Broadcast recipients and so sits above orchestration.
 Instance, the top context (`domain-instance`), is `instancestates` and `instanceauditentries`,
 which hold the raw client, `upgrade`, `upgradenote` and `activityfacts` (which events tell the

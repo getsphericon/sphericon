@@ -708,6 +708,7 @@ export function attentionItem(
     severity,
     since: null,
     holdReason: null,
+    bounces: null,
     abuse: null,
     estimatedCompletionAt: null,
     mailboxProvider: null,

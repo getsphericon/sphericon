@@ -6746,3 +6746,67 @@
   workspace_id: 1160000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bounced: the audience of its two Broadcasts, and ContactBouncedLate, who matches the Segment and is
+# no Recipient of either: a Contact that came after the plan.
+- id: 903500 # fixture: ContactBouncedLate
+  source: manual
+  revision: 1
+  email: late@bounced.example.com
+  workspace_id: 903500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{range $i := seq 903600 903624}}
+- id: '{{$i}}'
+  source: manual
+  revision: 1
+  email: 'list-{{$i}}@bounced.example.com'
+  workspace_id: 903500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# {{range $i := seq 903700 903905}}
+- id: '{{$i}}'
+  source: manual
+  revision: 1
+  email: 'list-{{$i}}@bounced.example.com'
+  workspace_id: 903500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# Surge: 1,201 Contacts in four groups by their address: one.surge.test 1,000, two 1, three 199, four 1.
+# {{range $i := seq 9040000 9040999}}
+- id: '{{$i}}'
+  source: manual
+  revision: 1
+  email: 'a-{{$i}}@one.surge.test'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# {{range $i := seq 9041000 9041000}}
+- id: '{{$i}}'
+  source: manual
+  revision: 1
+  email: 'b-{{$i}}@two.surge.test'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# {{range $i := seq 9041001 9041199}}
+- id: '{{$i}}'
+  source: manual
+  revision: 1
+  email: 'c-{{$i}}@three.surge.test'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# {{range $i := seq 9041200 9041200}}
+- id: '{{$i}}'
+  source: manual
+  revision: 1
+  email: 'd-{{$i}}@four.surge.test'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}

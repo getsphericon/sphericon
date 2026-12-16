@@ -3765,6 +3765,22 @@ func (c *BroadcastClient) QueryIntegration(_m *Broadcast) *IntegrationQuery {
 	return query
 }
 
+// QueryBouncesAccepter queries the bounces_accepter edge of a Broadcast.
+func (c *BroadcastClient) QueryBouncesAccepter(_m *Broadcast) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcast.Table, broadcast.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcast.BouncesAccepterTable, broadcast.BouncesAccepterColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *BroadcastClient) Hooks() []Hook {
 	return c.hooks.Broadcast

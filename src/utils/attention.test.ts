@@ -115,6 +115,16 @@ test.each<Row>([
     detail: 'Nothing is lost: its remaining recipients are sent once the hold lifts',
   },
   {
+    kind: 'broadcastHeld',
+    severity: 'blocked',
+    names: ['Spring launch'],
+    holdReason: 'high_bounces',
+    over: { bounces: { hardBounces: 12, sent: 200, left: 42 } },
+    title: 'Spring launch is on hold',
+    detail:
+      '12 of 200 messages sent bounced hard, and 42 recipients are left. Open the broadcast to continue it or cancel it.',
+  },
+  {
     kind: 'automationCannotSend',
     severity: 'blocked',
     names: ['Welcome'],
@@ -134,10 +144,10 @@ test.each<Row>([
     kind: 'deliverabilityWarning',
     severity: 'degraded',
     names: [''],
-    over: { abuse: { domain: 'a.test', metric: 'complaint', rate: 0.002 } },
-    title: 'The complaint rate on a.test is 0.2% over the last 24 hours',
+    over: { abuse: { domain: 'a.test', metric: 'complaint', rate: 0.002, count: 2, total: 1000 } },
+    title: 'The complaint rate on a.test is 0.2% over the last 7 days (2 of 1,000)',
     detail:
-      'That is over the warning limit. Clean your list: if the rate keeps rising, sending for this workspace is suspended automatically.',
+      'That is over the warning limit. Clean your list and check the sending domain before your email provider acts on it.',
   },
   {
     kind: 'sendCapSpent',
@@ -345,11 +355,11 @@ test('items of a kind that carries its own figures, or whose objects are told ap
   const rows = attentionRows([
     {
       ...attentionItem({ kind: 'deliverabilityWarning', severity: 'degraded' }),
-      abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05 },
+      abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05, count: 10, total: 200 },
     },
     {
       ...attentionItem({ kind: 'deliverabilityWarning', severity: 'degraded' }),
-      abuse: { domain: 'b.test', metric: 'complaint', rate: 0.002 },
+      abuse: { domain: 'b.test', metric: 'complaint', rate: 0.002, count: 2, total: 1000 },
     },
     attentionItem({ kind: 'sendingDomainEnvelopeBroken', severity: 'blocked' }, testId(1), 'a'),
     attentionItem({ kind: 'sendingDomainEnvelopeBroken', severity: 'degraded' }, testId(2), 'b'),
@@ -358,13 +368,13 @@ test('items of a kind that carries its own figures, or whose objects are told ap
   expect(rows.map((row) => row.items.length)).toEqual([1, 1, 1, 1])
 })
 
-test('a deliverability warning says its metric, rate and domain', async () => {
+test('a deliverability warning says its metric, rate, domain and counts', async () => {
   const { said } = await say([
     {
       ...attentionItem({ kind: 'deliverabilityWarning', severity: 'degraded' }),
-      abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05 },
+      abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05, count: 10, total: 200 },
     },
   ])
 
-  expect(said?.title).toBe('The bounce rate on a.test is 5% over the last 24 hours')
+  expect(said?.title).toBe('The bounce rate on a.test is 5% over the last 7 days (10 of 200)')
 })

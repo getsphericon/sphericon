@@ -20,7 +20,6 @@ import { maxPageSize } from '../../utils/bounds.ts'
 import type { BroadcastValues } from './broadcastValues.ts'
 import { CheckRow } from './Checklist.tsx'
 import type { ChecklistRow } from './Checklist.tsx'
-import { SendCapWarning } from './SendCapWarning.tsx'
 
 // What the edit page hands every Channel's form besides it (withForm's props, typed by these
 // examples): the open row, and the Send row of a draft, whose time is Schedule's own form.
@@ -38,12 +37,9 @@ type BroadcastBasics = Pick<BroadcastValues, 'name' | 'segmentId' | 'integration
 const blankBasics: BroadcastBasics = { name: '', segmentId: null, integrationId: null }
 
 // What a Channel's editor hands the shell besides its form's fields: the note under the audience,
-// whose recipients the Send cap counts (the Integration's reach on a Channel narrower than the
-// Segment's match, none for the match itself), a notice above the checklist, its From row, its own
-// rows and its message.
+// a notice above the checklist, its From row, its own rows and its message.
 interface ShellProps extends ChecklistProps {
   note: string
-  reach?: BroadcastChannel
   notice?: ReactNode
   from: Pick<ChecklistRow, 'summary' | 'warn' | 'fields' | 'panel'>
   rows?: ChecklistRow[]
@@ -66,23 +62,11 @@ const shellProps: ShellProps = {
 export const BroadcastShell = withFieldGroup({
   defaultValues: blankBasics,
   props: shellProps,
-  render: function Render({
-    group,
-    open,
-    onOpen,
-    sendRow,
-    note,
-    reach,
-    notice,
-    from,
-    rows,
-    children,
-  }) {
+  render: function Render({ group, open, onOpen, sendRow, note, notice, from, rows, children }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
     const name = useSelector(group.store, (state) => state.values.name)
     const segmentId = useSelector(group.store, (state) => state.values.segmentId)
-    const integrationId = useSelector(group.store, (state) => state.values.integrationId)
 
     const segments = useQuery(
       siteSegmentsListOptions({
@@ -142,12 +126,6 @@ export const BroadcastShell = withFieldGroup({
               )}
             </group.AppField>
             <InlineHint>{note}</InlineHint>
-            <SendCapWarning
-              workspaceId={workspaceId}
-              segmentId={segmentId}
-              segments={segments}
-              {...(reach === undefined ? {} : { reach: { channel: reach, integrationId } })}
-            />
           </Stack>
         ),
       },

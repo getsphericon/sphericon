@@ -340,6 +340,20 @@ func (_c *OutboundMessageCreate) SetNillableBouncedAt(v *time.Time) *OutboundMes
 	return _c
 }
 
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (_c *OutboundMessageCreate) SetHardBouncedAt(v time.Time) *OutboundMessageCreate {
+	_c.mutation.SetHardBouncedAt(v)
+	return _c
+}
+
+// SetNillableHardBouncedAt sets the "hard_bounced_at" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableHardBouncedAt(v *time.Time) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetHardBouncedAt(*v)
+	}
+	return _c
+}
+
 // SetComplainedAt sets the "complained_at" field.
 func (_c *OutboundMessageCreate) SetComplainedAt(v time.Time) *OutboundMessageCreate {
 	_c.mutation.SetComplainedAt(v)
@@ -991,6 +1005,10 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 		_spec.SetField(outboundmessage.FieldBouncedAt, field.TypeTime, value)
 		_node.BouncedAt = &value
 	}
+	if value, ok := _c.mutation.HardBouncedAt(); ok {
+		_spec.SetField(outboundmessage.FieldHardBouncedAt, field.TypeTime, value)
+		_node.HardBouncedAt = &value
+	}
 	if value, ok := _c.mutation.ComplainedAt(); ok {
 		_spec.SetField(outboundmessage.FieldComplainedAt, field.TypeTime, value)
 		_node.ComplainedAt = &value
@@ -1617,6 +1635,24 @@ func (u *OutboundMessageUpsert) UpdateBouncedAt() *OutboundMessageUpsert {
 // ClearBouncedAt clears the value of the "bounced_at" field.
 func (u *OutboundMessageUpsert) ClearBouncedAt() *OutboundMessageUpsert {
 	u.SetNull(outboundmessage.FieldBouncedAt)
+	return u
+}
+
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (u *OutboundMessageUpsert) SetHardBouncedAt(v time.Time) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldHardBouncedAt, v)
+	return u
+}
+
+// UpdateHardBouncedAt sets the "hard_bounced_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateHardBouncedAt() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldHardBouncedAt)
+	return u
+}
+
+// ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
+func (u *OutboundMessageUpsert) ClearHardBouncedAt() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldHardBouncedAt)
 	return u
 }
 
@@ -2363,6 +2399,27 @@ func (u *OutboundMessageUpsertOne) UpdateBouncedAt() *OutboundMessageUpsertOne {
 func (u *OutboundMessageUpsertOne) ClearBouncedAt() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearBouncedAt()
+	})
+}
+
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (u *OutboundMessageUpsertOne) SetHardBouncedAt(v time.Time) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetHardBouncedAt(v)
+	})
+}
+
+// UpdateHardBouncedAt sets the "hard_bounced_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateHardBouncedAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateHardBouncedAt()
+	})
+}
+
+// ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
+func (u *OutboundMessageUpsertOne) ClearHardBouncedAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearHardBouncedAt()
 	})
 }
 
@@ -3321,6 +3378,27 @@ func (u *OutboundMessageUpsertBulk) UpdateBouncedAt() *OutboundMessageUpsertBulk
 func (u *OutboundMessageUpsertBulk) ClearBouncedAt() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearBouncedAt()
+	})
+}
+
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (u *OutboundMessageUpsertBulk) SetHardBouncedAt(v time.Time) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetHardBouncedAt(v)
+	})
+}
+
+// UpdateHardBouncedAt sets the "hard_bounced_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateHardBouncedAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateHardBouncedAt()
+	})
+}
+
+// ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
+func (u *OutboundMessageUpsertBulk) ClearHardBouncedAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearHardBouncedAt()
 	})
 }
 

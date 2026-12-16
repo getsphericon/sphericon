@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
@@ -69,7 +70,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
@@ -228,6 +228,7 @@ import (
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewOptStringFromPtr
 // goverter:extend nilAttentionSubject
 // goverter:extend nilAbuseWarning
+// goverter:extend nilAttentionBounces
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
 // goverter:extend nilMailboxProvider
@@ -452,7 +453,11 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsNewPeopleToResource(source *analyticsreport.NewPeople) *siteapi.SiteNewPeopleReport
-	AbuseWarningToResource(source abusewarning.Warning) siteapi.AbuseWarning
+	// goverter:map . Rate | warningRate
+	// goverter:map Numerator Count | narrowCount
+	// goverter:map Denominator Total | narrowCount
+	AbuseWarningToResource(source reputation.Warning) siteapi.AbuseWarning
+	AttentionBouncesToResource(source needsattentionreport.Bounces) siteapi.AttentionBounces
 
 	// What needs attention maps whole from the module's items; an absent subject, start, hold
 	// reason or rate is left out.
@@ -623,6 +628,7 @@ type Converter interface {
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map Figures.Delivered DeliveredCount
 	// goverter:map Figures.Bounced BouncedCount
+	// goverter:map Figures.HardBounced HardBouncedCount
 	// goverter:map Figures.Complained ComplainedCount
 	// goverter:map Figures.Captured CapturedCount
 	// goverter:map Figures.Untracked UntrackedCount
@@ -1134,7 +1140,21 @@ type Converter interface {
 	// Segment's last author and the hosts its message reaches.
 	// goverter:useEmptyOnNil:slice
 	// goverter:map SegmentAuthor | optAuthor
+	// goverter:map Recipients | optRecipients
+	// goverter:map Refusals | reviewRefusals
 	BroadcastReviewToResource(source broadcasts.Review) siteapi.BroadcastReview
+	// The warnings a review lists (ADR 0272): each with its code, message and the figures behind it,
+	// and for a Content check the lint finding.
+	// goverter:map Finding | optLintFinding
+	ReviewWarningToResource(source broadcasts.Warning) siteapi.ReviewWarning
+	// goverter:enum:transform value
+	ReviewWarningCodeToResource(source broadcasts.WarningCode) siteapi.ReviewWarningCode
+	// goverter:map Recipients | optInt32
+	// goverter:map PerDay | optInt32
+	// goverter:map FinishesAt | optTimestamp
+	// goverter:map SendingDomain | optNonEmpty
+	// goverter:map BusiestDay | optInt32
+	ReviewWarningFiguresToResource(source broadcasts.WarningFigures) siteapi.ReviewWarningFigures
 	// An author's User, token and client are columns of its row, nested in the contract, each only
 	// when the author has one.
 	// goverter:map Author.Kind Kind
@@ -1294,7 +1314,7 @@ type Converter interface {
 	// goverter:enum:map ReportPeriod90Days AutomationReportPeriod90d
 	AutomationReportPeriodToResource(source automations.ReportPeriod) siteapi.AutomationReportPeriod
 	// goverter:enum:transform value
-	AbuseMetricToResource(source abusewarning.Metric) siteapi.AbuseMetric
+	AbuseMetricToResource(source reputation.Metric) siteapi.AbuseMetric
 	// goverter:enum:transform value
 	AttentionKindToResource(source needsattentionreport.Kind) siteapi.AttentionKind
 	// goverter:enum:transform value
@@ -2531,8 +2551,19 @@ func attentionWebhookEndpointType(needsattentionreport.ObjectType) siteapi.SiteA
 	return siteapi.SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint
 }
 
+// nilAttentionBounces is the hard bounces of a Broadcast held for them, absent on every other item.
+func nilAttentionBounces(c Converter, v *needsattentionreport.Bounces) siteapi.NilAttentionBounces {
+	return convert.NilVia[siteapi.NilAttentionBounces](v, c.AttentionBouncesToResource)
+}
+
+// warningRate is the rate of a deliverability warning, 0–1.
+func warningRate(w reputation.Warning) float64 { return w.Rate() }
+
+// narrowCount is a count a contract carries as an int32.
+func narrowCount(n int) int32 { return narrow.Int32(n) }
+
 // nilAbuseWarning is the rate behind a deliverability warning, absent on every other item.
-func nilAbuseWarning(c Converter, v *abusewarning.Warning) siteapi.NilAbuseWarning {
+func nilAbuseWarning(c Converter, v *reputation.Warning) siteapi.NilAbuseWarning {
 	return convert.NilVia[siteapi.NilAbuseWarning](v, c.AbuseWarningToResource)
 }
 
@@ -2603,6 +2634,24 @@ func authorClient(c Converter, a ent.AuthorRecord) siteapi.OptAuthorClient {
 		return siteapi.OptAuthorClient{}
 	}
 	return siteapi.NewOptAuthorClient(c.AuthorClientToResource(a.Author))
+}
+
+// reviewRefusals are the refusals a review lists, as the problem of each would word them (ADR 0272).
+func reviewRefusals(rs []broadcasts.Refusal) []siteapi.ReviewRefusal {
+	return lo.Map(rs, func(r broadcasts.Refusal, _ int) siteapi.ReviewRefusal { return problem.ReviewRefusal(r.Err) })
+}
+
+// optLintFinding is the lint finding behind a Content check, absent for any other warning.
+func optLintFinding(c Converter, f *emailrender.Finding) siteapi.OptLintFinding {
+	return convert.OptVia[siteapi.OptLintFinding](f, c.LintFindingToResource)
+}
+
+// optRecipients is the count of Recipients a review carries, absent while it has none.
+func optRecipients(n *int) siteapi.OptInt32 {
+	if n == nil {
+		return siteapi.OptInt32{}
+	}
+	return siteapi.NewOptInt32(narrow.Int32(*n))
 }
 
 // optAuthor is an author that may be absent: the review's Segment author.

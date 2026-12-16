@@ -32,6 +32,9 @@ const recipientInsertChunk = 1000
 type Send struct {
 	RecipientID int64
 	At          time.Time
+	// Resumed marks the send of a Continue's wake: a job of the same recipient that the hold
+	// snoozed is still queued, and this one is not dropped as its duplicate.
+	Resumed bool
 }
 
 // Scheduler is the seam of the Broadcast lifecycle: "schedule this recipient's send at time
@@ -77,13 +80,19 @@ func (d *Delivery) run(ctx context.Context, s *ent.Scoped, id int64, c change) e
 	if err != nil || len(ids) == 0 {
 		return err
 	}
+	return d.schedule(ctx, s, id, ids, false)
+}
+
+// schedule paces the recipients and hands their sends to the scheduler; resumed marks them as the
+// wake of a Continue (Send.Resumed).
+func (d *Delivery) schedule(ctx context.Context, s *ent.Scoped, id int64, ids []int64, resumed bool) error {
 	times, err := d.Pace(ctx, s, id, ids)
 	if err != nil {
 		return err
 	}
 	sends := make([]Send, len(ids))
 	for i, rid := range ids {
-		sends[i].RecipientID = rid
+		sends[i].RecipientID, sends[i].Resumed = rid, resumed
 		if times != nil {
 			sends[i].At = times[i]
 		}

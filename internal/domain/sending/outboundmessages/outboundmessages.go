@@ -168,6 +168,8 @@ func HoldDetail(reason holdreason.Reason) string {
 		return "the email provider has stopped sending from this account"
 	case holdreason.ProviderRefused:
 		return "the provider refused the integration's credentials or account: save the integration again with working ones"
+	case holdreason.HighBounces:
+		return "the broadcast is held for its hard bounces until a member continues it or cancels it"
 	}
 	return "sending is currently on hold for this workspace: " + string(reason)
 }

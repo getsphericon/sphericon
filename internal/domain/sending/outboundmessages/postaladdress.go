@@ -54,6 +54,13 @@ func (m *Module) Armable(ctx context.Context, s *ent.Scoped, ch channels.Channel
 	if err := m.RequirePostalAddress(ctx, s, ch); err != nil {
 		return err
 	}
+	return m.RequireSendableRoute(ctx, s, ch, integrationID)
+}
+
+// RequireSendableRoute refuses a Send route on ch through the Integration integrationID (nil: the
+// Channel's default) that cannot send (Route.Armable), the half of Armable that is not the postal
+// address.
+func (m *Module) RequireSendableRoute(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) error {
 	route, err := m.Route(ctx, s, ch, integrationID)
 	if err != nil {
 		return err

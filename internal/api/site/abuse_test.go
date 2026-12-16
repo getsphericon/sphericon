@@ -16,12 +16,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
 
-// The traffic the dashboard judges is in fixtures/events.yml, one scenario per day offset (the
-// detector tests name them too): a test moves the clock back that many days, so the trailing
-// hours hold only its own scenario. The volumes are small, so the tests judge with a floor of 20.
-const warningDay = 30 // Vandelay: 3 of 40 bounced hard, in the warning tier
-
-const volumeFloor = 20
+// The traffic the dashboard judges is in fixtures/events.yml (the Needs attention tests name it too):
+// a test moves the clock back to the day Vandelay's mail domain had 10 hard bounces of 200 sent over
+// the last 7 days, the deliverability warning's limit.
+const warningDay = 79
 
 func daysAgo(days int) func() time.Time {
 	return func() time.Time { return time.Now().Add(-time.Duration(days) * 24 * time.Hour) }
@@ -40,8 +38,8 @@ func warning(t *testing.T, env *testhelper.TestEnv, email string, workspaceID si
 
 // The warning the report reads is the use case's (internal/usecase/needsattentionreport); the
 // dashboard shows its rate as the report holds it.
-func TestTheDashboardShowsTheWarningTierLive(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithClock(daysAgo(warningDay)), testhelper.WithStaffVolumeFloor(volumeFloor))
+func TestTheDashboardShowsTheDeliverabilityWarningLiveWithNoLicense(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithoutLicense(), testhelper.WithClock(daysAgo(warningDay)))
 	held, ok := lo.Find(reportOf(t, env, fixtures.VandelayID), func(i needsattentionreport.Item) bool {
 		return i.Kind == needsattentionreport.KindDeliverabilityWarning
 	})
@@ -54,7 +52,9 @@ func TestTheDashboardShowsTheWarningTierLive(t *testing.T) {
 	abuse := item.Abuse.Value
 	assert.Equal(t, held.Abuse.Domain, abuse.Domain)
 	assert.Equal(t, siteapi.AbuseMetricBounce, abuse.Metric)
-	assert.InDelta(t, held.Abuse.Rate, abuse.Rate, 1e-9)
+	assert.InDelta(t, held.Abuse.Rate(), abuse.Rate, 1e-9)
+	assert.EqualValues(t, 10, abuse.Count)
+	assert.EqualValues(t, 200, abuse.Total)
 }
 
 func TestASuspendedWorkspaceCarriesTheSupportContactForItsBanner(t *testing.T) {

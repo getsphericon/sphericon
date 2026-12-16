@@ -27,6 +27,8 @@ type BlockedItem struct {
 	ObjectType orchestrationevents.AttentionObjectType
 	ObjectID   string
 	StartedAt  time.Time
+	// Bounces are the hard bounces of a Broadcast held for them, when the item is about that.
+	Bounces *orchestrationevents.AttentionBounces
 }
 
 // RecordAttention compares this observation with the previous one. The first observation
@@ -60,7 +62,7 @@ func (m *Module) RecordAttention(ctx context.Context, l *ent.WorkspaceLocked, bl
 			return err
 		}
 		if baseline {
-			change := orchestrationevents.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: item.Kind, ObjectType: item.ObjectType, ObjectID: item.ObjectID, StartedAt: item.StartedAt}
+			change := orchestrationevents.AttentionChange{WorkspaceID: l.WorkspaceID(), Kind: item.Kind, ObjectType: item.ObjectType, ObjectID: item.ObjectID, StartedAt: item.StartedAt, Bounces: item.Bounces}
 			if err := m.bus.PublishIn(ctx, l.Scope(), &change); err != nil {
 				return err
 			}

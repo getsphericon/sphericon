@@ -12,7 +12,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none.
+ * What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
 */
 class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -82,8 +82,11 @@ class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'authors' => fn(ParseNode $n) => $o->setAuthors($n->getCollectionOfObjectValues([Author::class, 'createFromDiscriminatorValue'])),
             'hosts' => fn(ParseNode $n) => $o->setHosts($n->getCollectionOfObjectValues([ReviewHost::class, 'createFromDiscriminatorValue'])),
+            'recipients' => fn(ParseNode $n) => $o->setRecipients($n->getIntegerValue()),
+            'refusals' => fn(ParseNode $n) => $o->setRefusals($n->getCollectionOfObjectValues([ReviewRefusal::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'segmentAuthor' => fn(ParseNode $n) => $o->setSegmentAuthor($n->getObjectValue([Author::class, 'createFromDiscriminatorValue'])),
+            'warnings' => fn(ParseNode $n) => $o->setWarnings($n->getCollectionOfObjectValues([ReviewWarning::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -99,6 +102,32 @@ class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'hosts'");
+    }
+
+    /**
+     * Gets the recipients property value. The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted
+     * @return int|null
+    */
+    public function getRecipients(): ?int {
+        $val = $this->getBackingStore()->get('recipients');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'recipients'");
+    }
+
+    /**
+     * Gets the refusals property value. Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready
+     * @return array<ReviewRefusal>|null
+    */
+    public function getRefusals(): ?array {
+        $val = $this->getBackingStore()->get('refusals');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, ReviewRefusal::class);
+            /** @var array<ReviewRefusal>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'refusals'");
     }
 
     /**
@@ -126,14 +155,31 @@ class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the warnings property value. Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
+     * @return array<ReviewWarning>|null
+    */
+    public function getWarnings(): ?array {
+        $val = $this->getBackingStore()->get('warnings');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, ReviewWarning::class);
+            /** @var array<ReviewWarning>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'warnings'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('authors', $this->getAuthors());
         $writer->writeCollectionOfObjectValues('hosts', $this->getHosts());
+        $writer->writeIntegerValue('recipients', $this->getRecipients());
+        $writer->writeCollectionOfObjectValues('refusals', $this->getRefusals());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeObjectValue('segmentAuthor', $this->getSegmentAuthor());
+        $writer->writeCollectionOfObjectValues('warnings', $this->getWarnings());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -170,6 +216,22 @@ class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the recipients property value. The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted
+     * @param int|null $value Value to set for the recipients property.
+    */
+    public function setRecipients(?int $value): void {
+        $this->getBackingStore()->set('recipients', $value);
+    }
+
+    /**
+     * Sets the refusals property value. Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready
+     * @param array<ReviewRefusal>|null $value Value to set for the refusals property.
+    */
+    public function setRefusals(?array $value): void {
+        $this->getBackingStore()->set('refusals', $value);
+    }
+
+    /**
      * Sets the revision property value. The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve
      * @param int|null $value Value to set for the revision property.
     */
@@ -183,6 +245,14 @@ class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSegmentAuthor(?Author $value): void {
         $this->getBackingStore()->set('segmentAuthor', $value);
+    }
+
+    /**
+     * Sets the warnings property value. Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
+     * @param array<ReviewWarning>|null $value Value to set for the warnings property.
+    */
+    public function setWarnings(?array $value): void {
+        $this->getBackingStore()->set('warnings', $value);
     }
 
 }

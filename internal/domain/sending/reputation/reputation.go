@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -238,4 +239,50 @@ func senderRejection() predicate.Event {
 	return func(s *sql.Selector) {
 		s.Where(sqljson.ValueEQ(event.FieldProperties, systemevent.BounceKindSender, sqljson.Path(systemevent.BounceKindProperty)))
 	}
+}
+
+// BusiestDay is the most messages the Sending domain sent on one Report day of the window (ADR
+// 0057, in the Workspace's time zone), the measure a jump in volume is judged against (ADR 0272,
+// ADR 0273): zero for a domain that sent nothing in it. Captured sends and Test sends are left out,
+// as they are from the rates. The Broadcast's review and the Staff list both read it, so there is
+// one measure.
+func (m *Module) BusiestDay(ctx context.Context, s *ent.Scoped, domain string, w reportday.Window) (int, error) {
+	daily, err := m.DailySends(ctx, s, domain, w)
+	if err != nil {
+		return 0, err
+	}
+	return Busiest(daily, w.Dates), nil
+}
+
+// DailySends is the messages the Sending domain sent on each Report day of the window, by the
+// day's label; a day it sent none on is absent. BusiestDay is the most of them.
+func (m *Module) DailySends(ctx context.Context, s *ent.Scoped, domain string, w reportday.Window) (map[string]int, error) {
+	var rows []dayCount
+	err := s.Event().Query().
+		Where(event.Action(systemevent.EmailSent), counts(Window{Since: w.Since, Until: w.Until}, []string{domain})).
+		Modify(func(sel *sql.Selector) {
+			sel.Select(sql.As(sql.Count("*"), "count")).
+				AppendSelectExprAs(reportday.Label(sel.C(event.FieldOccurredAt), w.Loc), "day").
+				GroupBy("day")
+		}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	return lo.SliceToMap(rows, func(r dayCount) (string, int) { return r.Day, r.Count }), nil
+}
+
+// Busiest is the most of the daily sends on the days named, zero when it sent none on them: the
+// one reading of the busiest day, over any run of Report days.
+func Busiest(daily map[string]int, days []string) int {
+	busiest := 0
+	for _, d := range days {
+		busiest = max(busiest, daily[d])
+	}
+	return busiest
+}
+
+// dayCount is a row of DailySends: a Report day and its count of sends.
+type dayCount struct {
+	Day   string `sql:"day"`
+	Count int    `sql:"count"`
 }

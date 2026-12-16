@@ -12,4 +12,5 @@ class HoldReason extends Enum {
     public const UNVERIFIED_DOMAIN = "unverified_domain";
     public const PROVIDER_STOPPED = "provider_stopped";
     public const PROVIDER_REFUSED = "provider_refused";
+    public const HIGH_BOUNCES = "high_bounces";
 }

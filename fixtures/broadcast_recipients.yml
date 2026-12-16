@@ -3162,3 +3162,20 @@
   due_at: '2030-03-04 11:00:00+00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bounced: the Recipients of its two Broadcasts, the contact of each as its id.
+# {{range $i := seq 903600 903624}}
+- id: '{{$i}}'
+  broadcast_id: 903500
+  contact_id: '{{$i}}'
+  workspace_id: 903500
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# {{end}}
+# {{range $i := seq 903700 903905}}
+- id: '{{$i}}'
+  broadcast_id: 903501
+  contact_id: '{{$i}}'
+  workspace_id: 903500
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# {{end}}

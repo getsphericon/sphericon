@@ -107,6 +107,7 @@ forbid_symbol:
       # Workspace-owned entity through the bus's Unscoped (Bus.UnscopedIn) or a scope, never the client.
       - internal/domain/identity/signup/*.go
       - internal/usecase/contacterasure/*.go
+      - internal/usecase/deliverabilitywarning/*.go
       - internal/usecase/instanceactivity/*.go
       - internal/usecase/unverifieduserprune/*.go
       - internal/usecase/userdeletion/*.go
@@ -153,6 +154,7 @@ forbid_symbol:
       - internal/domain/sending/mailboxproviders/*.go
       - internal/domain/sending/outboundmessages/engagement/*.go
       - internal/domain/sending/providerlimit/*.go
+      - internal/domain/sending/reputation/*.go
       - internal/domain/sending/sendingdomains/*.go
       - internal/domain/sending/trackingdomains/*.go
       - internal/domain/sending/trackinghostchanges/*.go
@@ -162,6 +164,7 @@ forbid_symbol:
       - internal/domain/instance/instancestates/*.go
       - internal/usecase/userdeletion/*.go
       - internal/usecase/contacterasure/*.go
+      - internal/usecase/deliverabilitywarning/*.go
       - internal/usecase/workspacedeletion/*.go
       - internal/usecase/workspaceview/*.go
       - internal/infra/db/*.go
@@ -311,14 +314,6 @@ components:
     in: 'ee/*.go'
     allow_importers: [wiring]
     because: only the wiring assembles the Enterprise Edition
-  # The domain event types of the Enterprise Edition (ee/insightevents, ADR 0263): the Abuse warning,
-  # which the core neither declares nor registers. The Enterprise domain modules publish them and the
-  # wiring registers them (internal/app's EventRegistry); the core reads one by an interface of its
-  # own, so no core package imports it.
-  ee-events:
-    in: ee/insightevents
-    allow_importers: ['ee-domain-*', wiring, ee-edition]
-    because: an Enterprise event type is published by an Enterprise domain module and registered by the Edition's RegisterEvents, which the wiring calls (ADR 0263); the core never imports the Enterprise Edition and reads such an event through an interface of its own
   # The Enterprise job runner (ee/jobs, ADR 0111): the workers, periodic schedules and event
   # consumers of the Enterprise modules and use cases, a driver with the core runner's rules. Only
   # the wiring builds it and hands its jobextension.Extension to the core's job client.
@@ -557,8 +552,8 @@ components:
   domain-orchestration: { in: 'internal/domain/orchestration/**' }
 
   # Insights, above orchestration: the read packages that look across the contexts below without
-  # owning a table, the Setup checklist, the read side of the Audit log (auditlog), the Abuse warning the
-  # Enterprise Abuse detector fills (abusewarning) and the Data export of one Contact (dataexport).
+  # owning a table, the Setup checklist, the read side of the Audit log (auditlog) and the
+  # Data export of one Contact (dataexport).
   domain-insights: { in: 'internal/domain/insights/**' }
 
   # Instance, the top context: what belongs to the Instance rather than to a Workspace, its state
@@ -799,8 +794,6 @@ layers:
   - domain-identity-unchecked
   - domain-identity
   - domain-identity-base
-  # The Enterprise Edition's event types, which only an Enterprise domain module and the wiring import.
-  - ee-events
   # The core's event types, which the bus below them does not import.
   - event-types
   # The infrastructure and the kernel.
@@ -967,8 +960,6 @@ rules:
   event-types:
     may_depend_on: [bus, vocabulary]
     because: a context's event types are plain structs over the bus's interfaces and the vocabulary (ADR 0263); they import no other context's events, no domain module and no catalogue, so a message or another context's event never rebuilds them
-  ee-events:
-    because: an Enterprise event type is a plain struct over the bus's registry; it imports the infrastructure and the kernel, and a Notice reads it through an interface the core declares, so no core module imports it
   ee-licensekey:
     because: the License key's gate imports nothing of ours, so every Enterprise package can ask it what the License switches on
   ee-usecase:

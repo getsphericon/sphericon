@@ -53,7 +53,6 @@ import (
 	signinprovider "github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	abusewarning "github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	setupchecklist "github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
@@ -127,23 +126,25 @@ func (c *ConverterImpl) AbsentFigureReasonToResource(source automations.AbsentRe
 	}
 	return siteapiAbsentFigureReason
 }
-func (c *ConverterImpl) AbuseMetricToResource(source abusewarning.Metric) site.AbuseMetric {
+func (c *ConverterImpl) AbuseMetricToResource(source reputation.Metric) site.AbuseMetric {
 	var siteapiAbuseMetric site.AbuseMetric
 	switch source {
-	case abusewarning.MetricBounce:
+	case reputation.MetricBounce:
 		siteapiAbuseMetric = site.AbuseMetricBounce
-	case abusewarning.MetricComplaint:
+	case reputation.MetricComplaint:
 		siteapiAbuseMetric = site.AbuseMetricComplaint
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiAbuseMetric
 }
-func (c *ConverterImpl) AbuseWarningToResource(source abusewarning.Warning) site.AbuseWarning {
+func (c *ConverterImpl) AbuseWarningToResource(source reputation.Warning) site.AbuseWarning {
 	var siteapiAbuseWarning site.AbuseWarning
 	siteapiAbuseWarning.Domain = source.Domain
 	siteapiAbuseWarning.Metric = c.AbuseMetricToResource(source.Metric)
-	siteapiAbuseWarning.Rate = source.Rate
+	siteapiAbuseWarning.Rate = warningRate(source)
+	siteapiAbuseWarning.Count = narrowCount(source.Numerator)
+	siteapiAbuseWarning.Total = narrowCount(source.Denominator)
 	return siteapiAbuseWarning
 }
 func (c *ConverterImpl) AccountLinkToResource(source AccountLink) site.SiteAccountLinkResource {
@@ -466,6 +467,13 @@ func (c *ConverterImpl) AttentionAutomationSubjectToResource(source needsattenti
 	siteapiSiteAttentionAutomationSubject.ID = EntityID(source.ID)
 	siteapiSiteAttentionAutomationSubject.Name = source.Name
 	return siteapiSiteAttentionAutomationSubject
+}
+func (c *ConverterImpl) AttentionBouncesToResource(source needsattentionreport.Bounces) site.AttentionBounces {
+	var siteapiAttentionBounces site.AttentionBounces
+	siteapiAttentionBounces.HardBounces = count(source.HardBounces)
+	siteapiAttentionBounces.Sent = count(source.Sent)
+	siteapiAttentionBounces.Left = count(source.Left)
+	return siteapiAttentionBounces
 }
 func (c *ConverterImpl) AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionBroadcastSubject {
 	var siteapiSiteAttentionBroadcastSubject site.SiteAttentionBroadcastSubject
@@ -1210,6 +1218,12 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	siteapiBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
 	for i := 0; i < len(source.Hosts); i++ {
 		siteapiBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	}
+	siteapiBroadcastReview.Recipients = optRecipients(source.Recipients)
+	siteapiBroadcastReview.Refusals = reviewRefusals(source.Refusals)
+	siteapiBroadcastReview.Warnings = make([]site.ReviewWarning, len(source.Warnings))
+	for j := 0; j < len(source.Warnings); j++ {
+		siteapiBroadcastReview.Warnings[j] = c.ReviewWarningToResource(source.Warnings[j])
 	}
 	return siteapiBroadcastReview
 }
@@ -2538,6 +2552,9 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	if source.Figures.Bounced != nil {
 		siteapiSiteEmailBroadcastFigures.BouncedCount = count(*source.Figures.Bounced)
 	}
+	if source.Figures.HardBounced != nil {
+		siteapiSiteEmailBroadcastFigures.HardBouncedCount = count(*source.Figures.HardBounced)
+	}
 	if source.Figures.Complained != nil {
 		siteapiSiteEmailBroadcastFigures.ComplainedCount = count(*source.Figures.Complained)
 	}
@@ -3100,6 +3117,8 @@ func (c *ConverterImpl) HeldTrackingRefusalToResource(source *ent.EngagementTrac
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.HoldReason {
 	var siteapiHoldReason site.HoldReason
 	switch source {
+	case holdreason.HighBounces:
+		siteapiHoldReason = site.HoldReasonHighBounces
 	case holdreason.NoIntegration:
 		siteapiHoldReason = site.HoldReasonNoIntegration
 	case holdreason.ProviderRefused:
@@ -4474,6 +4493,37 @@ func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) site.Re
 	}
 	siteapiReviewHost.URL = optNonEmpty(source.Host.URL)
 	return siteapiReviewHost
+}
+func (c *ConverterImpl) ReviewWarningCodeToResource(source broadcasts.WarningCode) site.ReviewWarningCode {
+	var siteapiReviewWarningCode site.ReviewWarningCode
+	switch source {
+	case broadcasts.WarningContent:
+		siteapiReviewWarningCode = site.ReviewWarningCodeContent
+	case broadcasts.WarningSendCap:
+		siteapiReviewWarningCode = site.ReviewWarningCodeSendCap
+	case broadcasts.WarningVolumeJump:
+		siteapiReviewWarningCode = site.ReviewWarningCodeVolumeJump
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiReviewWarningCode
+}
+func (c *ConverterImpl) ReviewWarningFiguresToResource(source broadcasts.WarningFigures) site.ReviewWarningFigures {
+	var siteapiReviewWarningFigures site.ReviewWarningFigures
+	siteapiReviewWarningFigures.Recipients = optInt32(source.Recipients)
+	siteapiReviewWarningFigures.PerDay = optInt32(source.PerDay)
+	siteapiReviewWarningFigures.FinishesAt = optTimestamp(source.FinishesAt)
+	siteapiReviewWarningFigures.SendingDomain = optNonEmpty(source.SendingDomain)
+	siteapiReviewWarningFigures.BusiestDay = optInt32(source.BusiestDay)
+	return siteapiReviewWarningFigures
+}
+func (c *ConverterImpl) ReviewWarningToResource(source broadcasts.Warning) site.ReviewWarning {
+	var siteapiReviewWarning site.ReviewWarning
+	siteapiReviewWarning.Code = c.ReviewWarningCodeToResource(source.Code)
+	siteapiReviewWarning.Message = source.Message
+	siteapiReviewWarning.Finding = optLintFinding(c, source.Finding)
+	siteapiReviewWarning.Figures = c.ReviewWarningFiguresToResource(source.Figures)
+	return siteapiReviewWarning
 }
 func (c *ConverterImpl) RuleActionResultToResource(source ruleaction.Result) site.RuleActionResult {
 	var siteapiRuleActionResult site.RuleActionResult
@@ -6775,6 +6825,7 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	siteapiSiteAttentionItem.Count = count(source.Count)
 	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)
 	siteapiSiteAttentionItem.HoldReason = nilHoldReason(c, source.HoldReason)
+	siteapiSiteAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
 	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	siteapiSiteAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
 	siteapiSiteAttentionItem.StatusCode = site.NewNilStringFromPtr(source.StatusCode)

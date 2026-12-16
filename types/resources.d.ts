@@ -75,6 +75,7 @@ export default interface Resources {
       "automationStatusErrorTitle": "Failed to change automation status",
       "broadcastArchiveErrorTitle": "Failed to archive broadcast",
       "broadcastCancelErrorTitle": "Failed to cancel broadcast",
+      "broadcastContinueErrorTitle": "Failed to continue broadcast",
       "broadcastLoadErrorTitle": "Failed to load broadcasts",
       "broadcastRestoreErrorTitle": "Failed to restore broadcast",
       "broadcastSaveErrorTitle": "Failed to save broadcast",
@@ -270,11 +271,12 @@ export default interface Resources {
         },
         "broadcastHeld": {
           "detail": "Nothing is lost: its remaining recipients are sent once the hold lifts" | "Nothing is lost: the remaining recipients of each are sent once its hold lifts",
+          "detailBounces": "{{hardBounces, number}} of {{sent, number}} messages sent bounced hard, and {{left, number}} recipients are left. Open the broadcast to continue it or cancel it.",
           "title": "{{name}} is on hold" | "{{count, number}} broadcasts are on hold"
         },
         "deliverabilityWarning": {
-          "detail": "That is over the warning limit. Clean your list: if the rate keeps rising, sending for this workspace is suspended automatically.",
-          "title": "The {{metric}} rate on {{domain}} is {{rate}} over the last 24 hours"
+          "detail": "That is over the warning limit. Clean your list and check the sending domain before your email provider acts on it.",
+          "title": "The {{metric}} rate on {{domain}} is {{rate}} over the last 7 days ({{events, number}} of {{total, number}})"
         },
         "enrollmentsFailed": {
           "detail": "The automation lists each failed enrollment with its reason",
@@ -987,6 +989,11 @@ export default interface Resources {
         "placeholder": "Choose a segment",
         "segment": "Audience: segment {{name}}"
       },
+      "bounceHold": {
+        "continue": "Continue sending",
+        "description": "{{hardBounces, number}} of the {{sent, number}} messages sent bounced hard, and {{left, number}} recipients are left. Nothing more is sent until you continue the broadcast or cancel it.",
+        "title": "Held for its bounces"
+      },
       "cancel": {
         "action": "Cancel sending",
         "confirm": "Cancel broadcast",
@@ -1021,6 +1028,12 @@ export default interface Resources {
         "subject": "Subject",
         "subjectEmpty": "What the inbox shows",
         "to": "To"
+      },
+      "continue": {
+        "confirm": "Continue sending",
+        "description": "{{count, number}} recipient has not been sent it yet. It will be sent now, and the broadcast will not be held for its bounces again." | "{{count, number}} recipients have not been sent it yet. They will be sent now, and the broadcast will not be held for its bounces again.",
+        "keep": "Keep it held",
+        "title": "Continue “{{name}}” despite its bounces?"
       },
       "createDescription": "A broadcast is written for one channel. You can't change its channel after the broadcast is created.",
       "createTitle": "New broadcast",
@@ -1071,8 +1084,12 @@ export default interface Resources {
         "outsideWindow": "{{count, number}} of them ({{share}}) would wait for the sending window at that time: it is closed where they are. They are reached on {{reachedAt}}." | "{{count, number}} of them ({{share}}) would wait for their sending window at that time: it is closed where they are. The last of them is reached on {{reachedAt}}.",
         "outsideWindowError": "Could not read the sending window",
         "recipients": "It would reach {{count, number}} recipient now: the contacts of its audience who can receive it on its channel. Who receives it is settled when it sends." | "It would reach {{count, number}} recipients now: the contacts of its audience who can receive it on its channel. Who receives it is settled when it sends.",
+        "refusals": "It would be refused as it is",
+        "sendCap": "The send cap lets out {{perDay, number}} messages per 24 hours, fewer than the {{recipients, number}} recipients, so the broadcast would finish by {{finishesAt}}.",
         "span": "The send starts {{startsAt}} and ends {{endsAt}}, in your time zone",
-        "title": "Schedule this broadcast?"
+        "title": "Schedule this broadcast?",
+        "volumeJump": "This broadcast goes to {{recipients, number}} recipients, more than twice the most {{domain}} sent in one day over the last 90 days ({{busiestDay, number}}). Start with a smaller segment.",
+        "warnings": "Worth a look before it goes out"
       },
       "scheduleDateLabel": "Date",
       "scheduleFormLabel": "Send by",
@@ -1091,8 +1108,6 @@ export default interface Resources {
       "segmentNote": "Unsubscribed contacts are always excluded",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
-      "sendCapWarning": "This audience of {{audience, number}} contacts is more than the Send cap set by the platform ({{perDay, number}} per 24 hours) lets out within a day, so it will go out over about {{count, number}} day. You can still send or schedule it." | "This audience of {{audience, number}} contacts is more than the Send cap set by the platform ({{perDay, number}} per 24 hours) lets out within a day, so it will go out over about {{count, number}} days. You can still send or schedule it.",
-      "sendCapWarningError": "Could not read the Send cap",
       "sendConfirm": {
         "confirm": "Send broadcast",
         "consequence": "It starts sending as soon as you confirm",
@@ -1716,7 +1731,7 @@ export default interface Resources {
           "error": "Could not change the exemption",
           "exempt": "Exempt",
           "exemptButton": "Exempt from detector",
-          "exemptDescription": "The detector will neither warn nor freeze this Workspace. You can still suspend it by hand, and its rates stay visible here.",
+          "exemptDescription": "The detector will not freeze this Workspace, and its owners are not warned of its rates. You can still suspend it by hand, and its rates stay visible here.",
           "exemptDone": "The Workspace is exempt from the detector",
           "exemptTitle": "Exempt this Workspace?",
           "freezeNotifiedAt": "Owners told of freeze",
@@ -1730,11 +1745,11 @@ export default interface Resources {
           "title": "Abuse detector",
           "unchanged": "The Workspace was already in that state",
           "unexemptButton": "Police again",
-          "unexemptDescription": "The detector will warn and freeze this Workspace by its rates again",
+          "unexemptDescription": "The detector will freeze this Workspace by its rates again, and its owners are warned of them",
           "unexemptDone": "The Workspace is policed by the detector again",
           "unexemptTitle": "Police this Workspace again?",
           "warning": "Warning",
-          "warningDetail": "{{metric}} rate {{rate}} on {{domain}}",
+          "warningDetail": "{{metric}} rate {{rate}} on {{domain}} ({{events, number}} of {{total, number}} in 7 days)",
           "warningNotifiedAt": "Owners warned"
         },
         "actorStaff": "Staff member {{id}}",
@@ -1851,10 +1866,19 @@ export default interface Resources {
         "id": "Id",
         "loadError": "Could not load workspaces",
         "name": "Name",
+        "reasons": {
+          "bounceHeld": "A broadcast held for its bounces",
+          "label": "Worth a look",
+          "senderRejections": "A mailbox provider rejects a sending domain",
+          "volumeJump": "A jump in a sending domain's volume"
+        },
         "review": {
+          "bounceHeld": "A broadcast held for its bounces",
           "deleted": "Deleted",
           "label": "Review",
+          "senderRejections": "Sender rejections",
           "systemFrozen": "Frozen by the detector",
+          "volumeJump": "A jump in volume",
           "warned": "Warned"
         },
         "searchPlaceholder": "Search by id or name",
@@ -2340,6 +2364,7 @@ export default interface Resources {
       "createTitle": "New contact"
     },
     "holdReasons": {
+      "high_bounces": "At least 10 of its messages bounced hard, and they are at least 5% of what it has sent. Check the list, then continue the broadcast or cancel it.",
       "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
       "provider_refused": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Save the integration again with working ones to resume.",
       "provider_stopped": "Your email provider has stopped sending from your account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
@@ -2531,6 +2556,7 @@ export default interface Resources {
       "automationUpdated": "Automation updated",
       "broadcastArchived": "Broadcast archived",
       "broadcastCancelled": "Broadcast cancelled: {{count, number}} recipient left unsent" | "Broadcast cancelled: {{count, number}} recipients left unsent",
+      "broadcastContinued": "Broadcast continued: the remaining recipients are being sent",
       "broadcastCreated": "Broadcast created",
       "broadcastRestored": "Broadcast restored",
       "broadcastScheduled": "Broadcast scheduled",

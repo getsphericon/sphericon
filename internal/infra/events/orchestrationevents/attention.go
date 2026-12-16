@@ -24,6 +24,17 @@ type AttentionChange struct {
 	ObjectID    string              `json:"objectId"`
 	StartedAt   time.Time           `json:"startedAt"`
 	ResolvedAt  *time.Time          `json:"resolvedAt,omitempty"`
+	// Bounces are the hard bounces of a Broadcast held for them (ADR 0269) as they stood when the item
+	// opened; nil on any other item and on a resolution, which no row keeps them for.
+	Bounces *AttentionBounces `json:"bounces,omitempty"`
+}
+
+// AttentionBounces is the hard bounces, the messages sent and the Recipients left of a Broadcast held
+// for its bounces.
+type AttentionBounces struct {
+	HardBounces int `json:"hardBounces"`
+	Sent        int `json:"sent"`
+	Left        int `json:"left"`
 }
 
 // EventNames are the names the type answers to: an opening and a resolution (events.SharedNames).
@@ -61,13 +72,14 @@ type attentionData struct {
 	Object     attentionObjectData `json:"object"`
 	StartedAt  time.Time           `json:"startedAt"`
 	ResolvedAt *time.Time          `json:"resolvedAt"`
+	Bounces    *AttentionBounces   `json:"bounces"`
 }
 
 // WebhookShape is the `data` of the Needs attention webhook payload (events.WebhookShaped).
 func (e *AttentionChange) WebhookShape() any {
 	return attentionData{
 		Kind: e.Kind, Object: attentionObjectData{Type: e.ObjectType, ID: e.ObjectID},
-		StartedAt: e.StartedAt, ResolvedAt: e.ResolvedAt,
+		StartedAt: e.StartedAt, ResolvedAt: e.ResolvedAt, Bounces: e.Bounces,
 	}
 }
 

@@ -409,6 +409,26 @@ func (_u *OutboundMessageUpdate) ClearBouncedAt() *OutboundMessageUpdate {
 	return _u
 }
 
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (_u *OutboundMessageUpdate) SetHardBouncedAt(v time.Time) *OutboundMessageUpdate {
+	_u.mutation.SetHardBouncedAt(v)
+	return _u
+}
+
+// SetNillableHardBouncedAt sets the "hard_bounced_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableHardBouncedAt(v *time.Time) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetHardBouncedAt(*v)
+	}
+	return _u
+}
+
+// ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
+func (_u *OutboundMessageUpdate) ClearHardBouncedAt() *OutboundMessageUpdate {
+	_u.mutation.ClearHardBouncedAt()
+	return _u
+}
+
 // SetComplainedAt sets the "complained_at" field.
 func (_u *OutboundMessageUpdate) SetComplainedAt(v time.Time) *OutboundMessageUpdate {
 	_u.mutation.SetComplainedAt(v)
@@ -1052,6 +1072,12 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.BouncedAtCleared() {
 		_spec.ClearField(outboundmessage.FieldBouncedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.HardBouncedAt(); ok {
+		_spec.SetField(outboundmessage.FieldHardBouncedAt, field.TypeTime, value)
+	}
+	if _u.mutation.HardBouncedAtCleared() {
+		_spec.ClearField(outboundmessage.FieldHardBouncedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ComplainedAt(); ok {
 		_spec.SetField(outboundmessage.FieldComplainedAt, field.TypeTime, value)
@@ -1749,6 +1775,26 @@ func (_u *OutboundMessageUpdateOne) ClearBouncedAt() *OutboundMessageUpdateOne {
 	return _u
 }
 
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (_u *OutboundMessageUpdateOne) SetHardBouncedAt(v time.Time) *OutboundMessageUpdateOne {
+	_u.mutation.SetHardBouncedAt(v)
+	return _u
+}
+
+// SetNillableHardBouncedAt sets the "hard_bounced_at" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableHardBouncedAt(v *time.Time) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetHardBouncedAt(*v)
+	}
+	return _u
+}
+
+// ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
+func (_u *OutboundMessageUpdateOne) ClearHardBouncedAt() *OutboundMessageUpdateOne {
+	_u.mutation.ClearHardBouncedAt()
+	return _u
+}
+
 // SetComplainedAt sets the "complained_at" field.
 func (_u *OutboundMessageUpdateOne) SetComplainedAt(v time.Time) *OutboundMessageUpdateOne {
 	_u.mutation.SetComplainedAt(v)
@@ -2422,6 +2468,12 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	}
 	if _u.mutation.BouncedAtCleared() {
 		_spec.ClearField(outboundmessage.FieldBouncedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.HardBouncedAt(); ok {
+		_spec.SetField(outboundmessage.FieldHardBouncedAt, field.TypeTime, value)
+	}
+	if _u.mutation.HardBouncedAtCleared() {
+		_spec.ClearField(outboundmessage.FieldHardBouncedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ComplainedAt(); ok {
 		_spec.SetField(outboundmessage.FieldComplainedAt, field.TypeTime, value)

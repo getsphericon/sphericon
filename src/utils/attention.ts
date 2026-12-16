@@ -109,12 +109,15 @@ export const KINDS = {
     say: (t, items) => {
       const options = { count: items.length, name: nameOf(items[0]) }
       const reason = items[0].holdReason
-      return {
-        title: t(($) => $.attention.kinds.broadcastHeld.title, options),
-        detail: reason
-          ? holdExplanation(t, reason)
-          : t(($) => $.attention.kinds.broadcastHeld.detail, options),
+      const { bounces } = items[0]
+      // A hold for bounces says how many bounced, out of how many sent, and how many wait (ADR 0269).
+      let detail: string = t(($) => $.attention.kinds.broadcastHeld.detail, options)
+      if (bounces) {
+        detail = t(($) => $.attention.kinds.broadcastHeld.detailBounces, bounces)
+      } else if (reason) {
+        detail = holdExplanation(t, reason)
       }
+      return { title: t(($) => $.attention.kinds.broadcastHeld.title, options), detail }
     },
   },
   automationCannotSend: {
@@ -142,6 +145,8 @@ export const KINDS = {
         title: t(($) => $.attention.kinds.deliverabilityWarning.title, {
           metric: t(($) => $.attention.metrics[metric]),
           rate: format.formatPercent(item.abuse?.rate ?? 0),
+          events: item.abuse?.count ?? 0,
+          total: item.abuse?.total ?? 0,
           domain: item.abuse?.domain ?? '',
         }),
         detail: t(($) => $.attention.kinds.deliverabilityWarning.detail),

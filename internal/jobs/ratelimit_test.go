@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -129,7 +130,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 			"the audience outgrows the Send cap by one")
 		perToken := 24 * time.Hour / time.Duration(sendCap)
 
-		detail, err := broadcasts.New(e.Bus, mod, linkclick.New(), testhelper.Module[*providerlimit.Module](e.TestEnv), testhelper.Module[*knownhosts.Module](e.TestEnv), testhelper.Module[*orders.Revenues](e.TestEnv)).
+		detail, err := broadcasts.New(e.Bus, mod, linkclick.New(), testhelper.Module[*providerlimit.Module](e.TestEnv), testhelper.Module[*knownhosts.Module](e.TestEnv), testhelper.Module[*orders.Revenues](e.TestEnv), testhelper.Module[*reputation.Module](e.TestEnv)).
 			Detail(ctx, e.DB.Scoped(fixtures.PacedID), e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID))
 		require.NoError(t, err)
 		require.NotNil(t, detail.Progress)

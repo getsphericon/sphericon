@@ -62,6 +62,7 @@ const (
 	SiteBroadcastLinksListOperation                     OperationName = "SiteBroadcastLinksList"
 	SiteBroadcastsArchiveOperation                      OperationName = "SiteBroadcastsArchive"
 	SiteBroadcastsCancelOperation                       OperationName = "SiteBroadcastsCancel"
+	SiteBroadcastsContinueOperation                     OperationName = "SiteBroadcastsContinue"
 	SiteBroadcastsGetOperation                          OperationName = "SiteBroadcastsGet"
 	SiteBroadcastsListOperation                         OperationName = "SiteBroadcastsList"
 	SiteBroadcastsOutsideWindowOperation                OperationName = "SiteBroadcastsOutsideWindow"

@@ -472,6 +472,16 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
 	SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (*SiteBroadcastSummary, error)
+	// SiteBroadcastsContinue invokes SiteBroadcasts_continue operation.
+	//
+	// Continue a broadcast held for its hard bounces (`high_bounces`, ADR 0269): the hold is lifted, the
+	// broadcast records that the member accepted its bounces and who, an Audit entry is written and its
+	// pending recipients are sent to. It is not held for its bounces again. It names the `revision` the
+	// member saw, and a changed one is a 409 revision_changed. A broadcast that is not held for its
+	// bounces is a 409. The console's only: `/api` and MCP cannot continue a broadcast.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/{id}/continue
+	SiteBroadcastsContinue(ctx context.Context, request *RevisionInput, params SiteBroadcastsContinueParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsGet invokes SiteBroadcasts_get operation.
 	//
 	// Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
@@ -496,12 +506,12 @@ type Invoker interface {
 	SiteBroadcastsOutsideWindow(ctx context.Context, request *SiteBroadcastOutsideWindowInput, params SiteBroadcastsOutsideWindowParams) (*SiteBroadcastOutsideWindowResult, error)
 	// SiteBroadcastsReview invokes SiteBroadcasts_review operation.
 	//
-	// What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
-	// since it was last scheduled or sent, and the revision that was read on. Send and Schedule do not
-	// need it read, but it refuses what they would refuse for the audience and the From, before the
-	// confirmation opens: a draft whose audience is not chosen is a 400 naming `segmentId` (ADR 0203), and
-	// an email broadcast whose From (its own, else the integration's) is on no verified sending domain is
-	// a 400 naming `content.fromEmail` (ADR 0233).
+	// What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
+	// change to it since it was last scheduled or sent, and the revision that was read on, the
+	// `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would
+	// refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
+	// (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+	// cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{id}/review
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
@@ -10209,6 +10219,170 @@ func (c *Client) sendSiteBroadcastsCancel(ctx context.Context, params SiteBroadc
 	return result, nil
 }
 
+// SiteBroadcastsContinue invokes SiteBroadcasts_continue operation.
+//
+// Continue a broadcast held for its hard bounces (`high_bounces`, ADR 0269): the hold is lifted, the
+// broadcast records that the member accepted its bounces and who, an Audit entry is written and its
+// pending recipients are sent to. It is not held for its bounces again. It names the `revision` the
+// member saw, and a changed one is a 409 revision_changed. A broadcast that is not held for its
+// bounces is a 409. The console's only: `/api` and MCP cannot continue a broadcast.
+//
+// POST /workspaces/{workspaceId}/broadcasts/{id}/continue
+func (c *Client) SiteBroadcastsContinue(ctx context.Context, request *RevisionInput, params SiteBroadcastsContinueParams) (*SiteBroadcastSummary, error) {
+	res, err := c.sendSiteBroadcastsContinue(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendSiteBroadcastsContinue(ctx context.Context, request *RevisionInput, params SiteBroadcastsContinueParams) (res *SiteBroadcastSummary, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteBroadcasts_continue"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{id}/continue"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteBroadcastsContinueOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/broadcasts/"
+	{
+		// Encode "id" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "id",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/continue"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteBroadcastsContinueRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteBroadcastsContinueOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteBroadcastsContinueResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteBroadcastsGet invokes SiteBroadcasts_get operation.
 //
 // Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
@@ -10785,12 +10959,12 @@ func (c *Client) sendSiteBroadcastsOutsideWindow(ctx context.Context, request *S
 
 // SiteBroadcastsReview invokes SiteBroadcasts_review operation.
 //
-// What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
-// since it was last scheduled or sent, and the revision that was read on. Send and Schedule do not
-// need it read, but it refuses what they would refuse for the audience and the From, before the
-// confirmation opens: a draft whose audience is not chosen is a 400 naming `segmentId` (ADR 0203), and
-// an email broadcast whose From (its own, else the integration's) is on no verified sending domain is
-// a 400 naming `content.fromEmail` (ADR 0233).
+// What sending or scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a
+// change to it since it was last scheduled or sent, and the revision that was read on, the
+// `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would
+// refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
+// (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
+// cannot be sent is still answered with 200; only an unknown broadcast is a 404.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}/review
 func (c *Client) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error) {

@@ -67,7 +67,74 @@ model Author {
   lastWriteAt: Timestamp;
 }
 
-/** What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none. */
+/** One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the field at fault they refuse with */
+@example(#{
+  code: ProblemCode.unverifiedFrom,
+  message: "from email must be on a verified sending domain: news@example.com",
+  field: "/content/fromEmail",
+})
+model ReviewRefusal {
+  /** The code Schedule refuses with */
+  code: ProblemCode;
+
+  /** What is wrong, as Schedule words it */
+  message: string;
+
+  /** A JSON Pointer (RFC 6901) to the field of the broadcast's body at fault; absent when the refusal is about no one field */
+  field?: string;
+}
+
+/** What a review warns of (ADR 0272) */
+enum ReviewWarningCode {
+  /** A finding of the email lint over the message as it would go out; `finding` is it */
+  content,
+
+  /** The recipients are more than the workspace's send cap lets out in a day: the broadcast goes out over several days */
+  send_cap,
+
+  /** An email broadcast of more than 1,000 recipients, and more than twice the most its sending domain sent in one day over the last 90 days */
+  volume_jump,
+}
+
+/** The figures behind a warning; each is present for the warnings it is about */
+model ReviewWarningFigures {
+  /** The recipients the broadcast would take now (`send_cap`, `volume_jump`) */
+  recipients?: int32;
+
+  /** The messages per 24 hours the send cap lets out (`send_cap`) */
+  perDay?: int32;
+
+  /** When the send cap would have let the broadcast out in full (`send_cap`) */
+  finishesAt?: Timestamp;
+
+  /** The sending domain the broadcast goes out from (`volume_jump`) */
+  sendingDomain?: string;
+
+  /** The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`) */
+  busiestDay?: int32;
+}
+
+/** One thing a review warns of (ADR 0272). A warning never blocks a schedule or a send. */
+@example(#{
+  code: ReviewWarningCode.volume_jump,
+  message: "This broadcast goes to 5,000 recipients, more than twice the most example.com sent in one day lately (800). Start with a smaller segment.",
+  figures: #{ recipients: 5000, sendingDomain: "example.com", busiestDay: 800 },
+})
+model ReviewWarning {
+  /** What the warning is */
+  code: ReviewWarningCode;
+
+  /** What to know, in the server's words */
+  message: string;
+
+  /** The lint finding behind a `content` warning */
+  finding?: LintFinding;
+
+  /** The figures behind the warning */
+  figures: ReviewWarningFigures;
+}
+
+/** What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing. */
 @example(#{
   revision: 4,
   authors: #[
@@ -85,6 +152,9 @@ model Author {
     lastWriteAt: "2026-03-14T09:40:00Z",
   },
   hosts: #[#{ host: "example.com", new: false, uses: #[HostUse.link] }],
+  recipients: 1204,
+  refusals: #[],
+  warnings: #[],
 })
 model BroadcastReview {
   /** The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve */
@@ -98,6 +168,15 @@ model BroadcastReview {
 
   /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
   hosts: ReviewHost[];
+
+  /** The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted */
+  recipients?: int32;
+
+  /** Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready */
+  refusals: ReviewRefusal[];
+
+  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap */
+  warnings: ReviewWarning[];
 }
 
 /** What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was last published, and the hosts it reaches. It warns and never blocks. */

@@ -21,7 +21,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -76,6 +76,12 @@ type Subject struct {
 	Channel channels.Channel
 }
 
+// Bounces is what a Broadcast held for its bounces shows (ADR 0269): the messages that bounced hard,
+// the messages sent and the Recipients not sent to yet.
+type Bounces struct {
+	HardBounces, Sent, Left int
+}
+
 // Item is one thing that needs a member's action.
 type Item struct {
 	Kind     Kind
@@ -91,8 +97,11 @@ type Item struct {
 	// HoldReason is why a held Broadcast is held (the Broadcast's own hold reason), or what a send
 	// of an Automation that cannot send would be held for now.
 	HoldReason *holdreason.Reason
-	// Abuse is the rate behind a deliverability warning.
-	Abuse *abusewarning.Warning
+	// Bounces is the hard bounces of a Broadcast held for them, set on a KindBroadcastHeld item whose
+	// reason is holdreason.HighBounces only (ADR 0269).
+	Bounces *Bounces
+	// Abuse is the rate behind a deliverability warning: the Sending domain, the rate and the counts.
+	Abuse *reputation.Warning
 	// EstimatedCompletionAt is when the Send cap is expected to have let a Broadcast over it out.
 	EstimatedCompletionAt *time.Time
 	// MailboxProvider is who rejects the Sending domain's mail, StatusCode the most frequent code
@@ -145,7 +154,6 @@ type UseCase struct {
 	endpoints    *webhookendpoints.Module
 	bus          *events.Bus
 	now          func() time.Time
-	watch        abusewarning.Watch
 	out          *outboundmessages.Module
 	broadcasts   *broadcasts.Module
 	automations  *automations.Module
@@ -155,15 +163,14 @@ type UseCase struct {
 	reputation   *reputation.Module
 }
 
-// New is the use case: watch is the abuse detector's warning tier, nil where the detector does not
-// run; out is the send path, which says which Send cap applies (ADR 0067) and whether marketing
+// New is the use case: out is the send path, which says which Send cap applies (ADR 0067) and whether marketing
 // email lacks its postal address (ADR 0156); catalogue, senders, domains and integs answer what of
 // the Broadcasts, the Automations, the Sending domains and the Integrations needs attention; notifier
 // reads when the Workspace's Notify cap was reached; rates reads the Sender rejections of the Sending
 // domains by Mailbox provider; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
 // with endpoints in a transaction of the bus.
-func New(rates *reputation.Module, watch abusewarning.Watch, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, notifier *notifies.Module, now func() time.Time) *UseCase {
-	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, bus: bus, now: now, watch: watch, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs}
+func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, bus *events.Bus, notifier *notifies.Module, now func() time.Time) *UseCase {
+	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, bus: bus, now: now, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a
@@ -359,12 +366,25 @@ func (m *UseCase) heldBroadcasts(ctx context.Context, s *ent.Scoped, _ at) ([]It
 	if err != nil {
 		return nil, err
 	}
-	return lo.Map(held, func(b *ent.Broadcast, _ int) Item {
-		return Item{
+	items := make([]Item, 0, len(held))
+	for _, b := range held {
+		item := Item{
 			Kind: KindBroadcastHeld, Count: 1,
 			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name, Channel: b.Channel}, HoldReason: b.HoldReason,
 		}
-	}), nil
+		if b.HoldReason != nil && *b.HoldReason == holdreason.HighBounces {
+			// A hold for bounces says how many bounced, out of how many sent, and how many wait (ADR 0269).
+			stats, err := m.broadcasts.StatsOf(ctx, s, b.ID)
+			if err != nil {
+				return nil, err
+			}
+			st := stats[b.ID]
+			item.Since = b.BounceHeldAt
+			item.Bounces = &Bounces{HardBounces: st.HardBounced, Sent: st.Sent, Left: st.Pending}
+		}
+		items = append(items, item)
+	}
+	return items, nil
 }
 
 // automationsCannotSend reads the active Automations a send step of which would be held now for a
@@ -382,17 +402,22 @@ func (m *UseCase) automationsCannotSend(ctx context.Context, s *ent.Scoped, repo
 	}), nil
 }
 
-// deliverability is the Workspace's abuse warning, which the watch judges at the Instance clock it
-// reads itself.
-func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
-	if m.watch == nil {
+// deliverability reads the Sending domains over a limit of the deliverability warning (ADR 0273),
+// each one item: its rate and the counts behind it, over the last 7 days, in every install. A
+// Workspace that is exempt from the detector, suspended or deleted has none: the layout shows a
+// suspension, and the owners of the others are not warned. Nothing dates it: the window does not
+// say when it began.
+func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+	if !workspaces.IsAbuseWatched(report.ws) {
 		return nil, nil
 	}
-	w, err := m.watch.Warning(ctx, s)
-	if err != nil || w == nil {
+	warnings, err := m.reputation.Warnings(ctx, s)
+	if err != nil {
 		return nil, err
 	}
-	return []Item{{Kind: KindDeliverabilityWarning, Count: 1, Abuse: w}}, nil
+	return lo.Map(warnings, func(w reputation.Warning, _ int) Item {
+		return Item{Kind: KindDeliverabilityWarning, Count: 1, Abuse: &w}
+	}), nil
 }
 
 // sendCap reads the Send cap that applies to the Workspace, as the send path enforces it: spent
@@ -497,24 +522,14 @@ func (m *UseCase) notifyCap(ctx context.Context, s *ent.Scoped, _ at) ([]Item, e
 	return []Item{{Kind: KindNotifyCapReached, Count: 1, Since: since}}, nil
 }
 
-// The limits of a Mailbox provider's rejection of a Sending domain (ADR 0267): over the trailing
-// rejectionWindow the domain has at least minRejections Sender rejections from recipient domains at
-// the provider, and they are at least minRejectionShare of what it sent there. Our choice, not a
-// provider's figure, and not a setting. The window outlasts a week between two Broadcasts.
-const (
-	rejectionWindow   = recent
-	minRejections     = 20
-	minRejectionShare = 0.10
-)
-
 // providerRejections reads, per kept Sending domain and Mailbox provider, whether the provider
 // rejects the domain's mail: an item about the domain, which carries the number of rejections, the
 // provider, the most frequent code and its latest answer. A recipient domain not yet looked up is at
-// no provider until the job has run. Nothing dates it: the window does not say when it began.
+// no provider until the job has run. Nothing dates it: the window does not say when it began. The
+// window is the recent one, which outlasts a week between two Broadcasts, and the limits are
+// reputation's, which the Staff list reads too (ADR 0273).
 func (m *UseCase) providerRejections(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
-	rejections, err := m.reputation.RejectedBy(ctx, s, reputation.Trailing(rejectionWindow, report.now), func(rejected, sent int) bool {
-		return rejected >= minRejections && float64(rejected) >= minRejectionShare*float64(sent)
-	})
+	rejections, err := m.reputation.RejectedBy(ctx, s, reputation.Trailing(recent, report.now), reputation.RejectsMail)
 	if err != nil {
 		return nil, err
 	}

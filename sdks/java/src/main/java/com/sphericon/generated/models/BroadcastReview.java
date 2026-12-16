@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none.
+ * What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsable {
@@ -72,11 +72,14 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("authors", (n) -> { this.setAuthors(n.getCollectionOfObjectValues(Author::createFromDiscriminatorValue)); });
         deserializerMap.put("hosts", (n) -> { this.setHosts(n.getCollectionOfObjectValues(ReviewHost::createFromDiscriminatorValue)); });
+        deserializerMap.put("recipients", (n) -> { this.setRecipients(n.getIntegerValue()); });
+        deserializerMap.put("refusals", (n) -> { this.setRefusals(n.getCollectionOfObjectValues(ReviewRefusal::createFromDiscriminatorValue)); });
         deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("segmentAuthor", (n) -> { this.setSegmentAuthor(n.getObjectValue(Author::createFromDiscriminatorValue)); });
+        deserializerMap.put("warnings", (n) -> { this.setWarnings(n.getCollectionOfObjectValues(ReviewWarning::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -86,6 +89,22 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nullable
     public java.util.List<ReviewHost> getHosts() {
         return this.backingStore.get("hosts");
+    }
+    /**
+     * Gets the recipients property value. The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getRecipients() {
+        return this.backingStore.get("recipients");
+    }
+    /**
+     * Gets the refusals property value. Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready
+     * @return a {@link java.util.List<ReviewRefusal>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<ReviewRefusal> getRefusals() {
+        return this.backingStore.get("refusals");
     }
     /**
      * Gets the revision property value. The broadcast&apos;s revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve
@@ -104,6 +123,14 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
         return this.backingStore.get("segmentAuthor");
     }
     /**
+     * Gets the warnings property value. Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain&apos;s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
+     * @return a {@link java.util.List<ReviewWarning>}
+     */
+    @jakarta.annotation.Nullable
+    public java.util.List<ReviewWarning> getWarnings() {
+        return this.backingStore.get("warnings");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -111,8 +138,11 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
         Objects.requireNonNull(writer);
         writer.writeCollectionOfObjectValues("authors", this.getAuthors());
         writer.writeCollectionOfObjectValues("hosts", this.getHosts());
+        writer.writeIntegerValue("recipients", this.getRecipients());
+        writer.writeCollectionOfObjectValues("refusals", this.getRefusals());
         writer.writeIntegerValue("revision", this.getRevision());
         writer.writeObjectValue("segmentAuthor", this.getSegmentAuthor());
+        writer.writeCollectionOfObjectValues("warnings", this.getWarnings());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -145,6 +175,20 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
         this.backingStore.set("hosts", value);
     }
     /**
+     * Sets the recipients property value. The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted
+     * @param value Value to set for the recipients property.
+     */
+    public void setRecipients(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("recipients", value);
+    }
+    /**
+     * Sets the refusals property value. Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready
+     * @param value Value to set for the refusals property.
+     */
+    public void setRefusals(@jakarta.annotation.Nullable final java.util.List<ReviewRefusal> value) {
+        this.backingStore.set("refusals", value);
+    }
+    /**
      * Sets the revision property value. The broadcast&apos;s revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve
      * @param value Value to set for the revision property.
      */
@@ -157,5 +201,12 @@ public class BroadcastReview implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setSegmentAuthor(@jakarta.annotation.Nullable final Author value) {
         this.backingStore.set("segmentAuthor", value);
+    }
+    /**
+     * Sets the warnings property value. Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain&apos;s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
+     * @param value Value to set for the warnings property.
+     */
+    public void setWarnings(@jakarta.annotation.Nullable final java.util.List<ReviewWarning> value) {
+        this.backingStore.set("warnings", value);
     }
 }

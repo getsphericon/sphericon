@@ -7,7 +7,6 @@ import {
   handleSiteEmailBroadcastsUpdate,
   handleSiteIntegrationsList,
   handleSiteSegmentsList,
-  handleSiteSegmentsPreview,
   handleSiteSendingDomainsList,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
@@ -16,7 +15,6 @@ import {
 import type {
   MessageStyle,
   SegmentCondition,
-  SendCap,
   SiteEmailTemplateResource,
 } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
@@ -123,11 +121,9 @@ function savedTexts(bodies: unknown[]) {
 // Serves the draft, with `content` in place of none, and what the editor reads beside it; the
 // bodies of its Saves are recorded and returned.
 function serve({
-  sendCap = null,
   templates = [],
   content = DRAFT.content,
 }: {
-  sendCap?: SendCap | null
   templates?: SiteEmailTemplateResource[]
   content?: object
 } = {}) {
@@ -136,7 +132,7 @@ function serve({
   worker.use(
     handleSiteEmailBroadcastsGet(() => HttpResponse.json(draft)),
     handleSiteEmailBroadcastsUpdate(recording(bodies, draft)),
-    handleSiteWorkspacesList({ body: [{ ...workspace, sendCap }] }),
+    handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteSegmentsList(() =>
       HttpResponse.json(page([EVERYONE, { id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),
@@ -229,58 +225,4 @@ test('the template picker is hidden when the workspace has no templates', async 
 
   await expect.element(screen.getByRole('button', { name: 'Style' })).toBeVisible()
   expect(screen.getByText('Start from template').query()).toBeNull()
-})
-
-// No preview handler is installed: a count asked without a Send cap fails the test as an unmocked
-// request once it settles.
-test('without a Send cap nothing is warned about and the audience is not counted', async () => {
-  serve()
-  const screen = await openEditor()
-
-  await openRow(screen, 'To')
-  await expect
-    .element(screen.getByRole('combobox', { name: /^Audience/ }))
-    .toHaveValue('All contacts')
-  expect(screen.getByText(/Send cap/).query()).toBeNull()
-})
-
-// Each Segment is counted by its condition, all contacts' as any other.
-test('the chosen Segment is counted by its condition', async () => {
-  const previews: unknown[] = []
-  // The count of each condition by its number of entries: all contacts' has none.
-  const counts = new Map([
-    [EVERYONE.condition.entries.length, 3000],
-    [VIPS.entries.length, 20_000],
-  ])
-  serve({ sendCap: { perDay: 5000, sentLast24h: 0 } })
-  worker.use(
-    handleSiteSegmentsPreview(async ({ request }) => {
-      const body = await request.json()
-      previews.push(body)
-      return HttpResponse.json({ count: counts.get(body.condition?.entries.length ?? 0) })
-    }),
-  )
-  const screen = await openEditor()
-
-  await openRow(screen, 'To')
-  await expect.poll(() => previews).toEqual([{ condition: EVERYONE.condition }])
-  await screen.getByRole('combobox', { name: /^Audience/ }).click()
-  await screen.getByRole('option', { name: 'VIPs' }).click()
-
-  await expect.element(screen.getByText(/20,000 contacts.*about 3 days/)).toBeInTheDocument()
-  expect(previews).toEqual([{ condition: EVERYONE.condition }, { condition: VIPS }])
-})
-
-test('the Send cap warning does not stop the Broadcast from being saved', async () => {
-  const bodies = serve({ sendCap: { perDay: 5000, sentLast24h: 0 } })
-  worker.use(handleSiteSegmentsPreview({ body: { count: 12_000, unknownEngagement: 0 } }))
-  const screen = await openEditor()
-
-  await openRow(screen, 'To')
-  await expect.element(screen.getByText(/about 2 days/)).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ name: 'Launch', segmentId: EVERYONE.id, content: { channel: 'email' } }])
 })

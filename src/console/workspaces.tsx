@@ -1,10 +1,11 @@
-import { Text } from '@mantine/core'
+import { Badge, Group, Stack, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconEye } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../components/PagedTable.tsx'
+import { RelativeTime } from '../components/RelativeTime.tsx'
 import { MenuItemLink } from '../components/RouterLink.tsx'
 import { RowLink } from '../components/RowLink.tsx'
 import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
@@ -70,6 +71,28 @@ export function ConsoleWorkspacesPage() {
           header: t(($) => $.console.workspaces.status),
           filterFn: selectFilterFn,
           cell: ({ row: { original: record } }) => <WorkspaceState record={record} />,
+        },
+        {
+          // Why the Workspace is worth a look and when it last happened (ADR 0273): the list shows
+          // them for 7 days after the last. The review filter above narrows it to each.
+          id: 'reasons',
+          accessorKey: 'reasons',
+          header: t(($) => $.console.workspaces.reasons.label),
+          enableColumnFilter: false,
+          cell: ({ row: { original: record } }) => (
+            <Stack gap={4}>
+              {record.reasons.map((reason) => (
+                <Group key={reason.kind} gap="xs" wrap="nowrap">
+                  <Badge color="orange" variant="light">
+                    {t(($) => $.console.workspaces.reasons[reason.kind])}
+                  </Badge>
+                  <Text size="sm" c="dimmed">
+                    <RelativeTime value={reason.at} />
+                  </Text>
+                </Group>
+              ))}
+            </Stack>
+          ),
         },
         {
           accessorKey: 'createdAt',

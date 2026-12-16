@@ -112,6 +112,8 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
             ? t(($) => $.console.workspace.abuse.warningDetail, {
                 metric: t(($) => $.console.workspace.abuse.metrics[warning.metric]),
                 rate: formatPercent(warning.rate),
+                events: warning.count,
+                total: warning.total,
                 domain: warning.domain,
               })
             : t(($) => $.console.workspace.abuse.noWarning)}

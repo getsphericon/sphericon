@@ -107,7 +107,6 @@ const WORKSPACE = workspacePayload({
   postalAddress: null,
 })
 
-// The form reads the Workspace for its Send cap; this one has none, so nothing is counted.
 const workspaces = handleSiteWorkspacesList({ body: [WORKSPACE] })
 
 function empty() {
@@ -196,22 +195,39 @@ test('a draft can be sent now', async () => {
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
-test('a draft larger than the Send cap is warned about and can still be sent now', async () => {
+// The Send cap's warning is the review's (ADR 0272): the dialog words it from its figures, the
+// finish time the server worked out in the Workspace's time zone, and Send now stays open.
+test('a draft larger than the Send cap is warned about in the dialog and can still be sent now', async () => {
   serve('draft')
   worker.use(
-    handleSiteWorkspacesList({
-      body: [{ ...WORKSPACE, sendCap: { perDay: 1000, sentLast24h: 0 } }],
+    handleSiteBroadcastsReview({
+      body: reviewOf({
+        recipients: 2500,
+        warnings: [
+          {
+            code: 'send_cap',
+            message:
+              'The Send cap lets out 1000 messages per 24 hours, fewer than the 2500 recipients.',
+            figures: { recipients: 2500, perDay: 1000, finishesAt: '2030-05-08T07:08:00Z' },
+          },
+        ],
+      }),
     }),
-    handleSiteSegmentsPreview({ body: { count: 2500, unknownEngagement: 0 } }),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'To')
+  await expect.element(screen.getByText(/more than the Send cap/)).not.toBeInTheDocument()
 
-  // 1000 go at once, 1000 more within the day and the last 500 on the second.
-  await expect.element(screen.getByText(/2,500 contacts.*about 2 days/)).toBeInTheDocument()
-  const send = screen.getByRole('button', { name: 'Send now…' })
-  await expect.element(send).toBeEnabled()
-  await confirmSendNow(screen)
+  await screen.getByRole('button', { name: 'Send now…' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
+  await expect
+    .element(
+      dialog.getByText(
+        /lets out 1,000 messages per 24 hours, fewer than the 2,500 recipients, so the broadcast would finish by .*2030/,
+      ),
+    )
+    .toBeVisible()
+  await dialog.getByRole('button', { name: 'Send broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
@@ -600,14 +616,13 @@ test('a local time with no date is refused at its field before anything is asked
 })
 
 // Schedule first shows the Recipients the saved Broadcast would take now (ADR 0149), on a Workspace
-// without a Send cap too: the preview of its Segment (all contacts here) on its Channel. Nothing
-// is scheduled until it is confirmed.
+// without a Send cap too: the count its review carries (ADR 0272). Nothing is scheduled until it is
+// confirmed.
 test('scheduling first shows the recipients counted now, without a Send cap', async () => {
-  const previews: unknown[] = []
   const bodies: unknown[] = []
   serveDraft()
   worker.use(
-    handleSiteSegmentsPreview(recording(previews, { count: 1500, recipients: 1234 })),
+    handleSiteBroadcastsReview({ body: reviewOf({ recipients: 1234 }) }),
     handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ sendState: 'scheduled' }))),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -615,7 +630,6 @@ test('scheduling first shows the recipients counted now, without a Send cap', as
   await scheduleAt(screen, '2030-05-06T07:08')
 
   await expect.element(screen.getByText(/1,234 recipients/)).toBeVisible()
-  expect(previews).toEqual([{ condition: EVERYONE.condition, channel: 'email' }])
   expect(bodies).toEqual([])
   await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
   await expect
@@ -623,8 +637,8 @@ test('scheduling first shows the recipients counted now, without a Send cap', as
     .toEqual([{ schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED }])
 })
 
-// A Broadcast to a Segment through a chosen Integration is counted by the Segment's Condition as it
-// is now, on that Integration: the figure Schedule answers too.
+// A Broadcast to a Segment through a chosen Integration is counted by the server, on that
+// Integration: the figure Schedule answers too, which the confirmation shows as the review has it.
 const VIPS: SegmentCondition = {
   kind: 'group',
   combinator: 'and',
@@ -641,8 +655,7 @@ const VIP_SEGMENT: SiteSegmentResource = {
   ...TIMESTAMPS,
 }
 
-test("scheduling a Segment's broadcast counts the Segment's recipients on its Integration", async () => {
-  const previews: unknown[] = []
+test("scheduling a Segment's broadcast shows the recipients its review counted", async () => {
   serve('draft')
   worker.use(
     handleSiteEmailBroadcastsGet(() =>
@@ -654,14 +667,13 @@ test("scheduling a Segment's broadcast counts the Segment's recipients on its In
     ),
     handleSiteSegmentsList({ body: page([VIP_SEGMENT]) }),
     handleSiteSegmentsGet({ body: VIP_SEGMENT }),
-    handleSiteSegmentsPreview(recording(previews, { count: 40, recipients: 37 })),
+    handleSiteBroadcastsReview({ body: reviewOf({ recipients: 37 }) }),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await scheduleAt(screen, '2030-05-06T07:08')
 
   await expect.element(screen.getByText(/37 recipients/)).toBeVisible()
-  expect(previews).toEqual([{ condition: VIPS, channel: 'email', integrationId: testId(21) }])
 })
 
 // An email Broadcast meets no Sending window: nothing is asked or said of one.
@@ -669,7 +681,7 @@ test('scheduling an email broadcast says nothing of a Sending window', async () 
   const asked: unknown[] = []
   serveDraft()
   worker.use(
-    handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
+    handleSiteBroadcastsReview({ body: reviewOf({ recipients: 10 }) }),
     handleSiteBroadcastsOutsideWindow(recording(asked, { held: 0, schedule: null })),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -892,14 +904,18 @@ test('a save updates the warning count and hovering reveals its findings', async
   await expect.element(screen.getByText(missingAlt.element)).toBeVisible()
 })
 
-test('scheduling shows the warnings of the saved message and still schedules', async () => {
+test('scheduling shows the Content checks of the review and still schedules', async () => {
   const bodies: unknown[] = []
   serve('draft')
   worker.use(
-    handleSiteEmailBroadcastsGet(() =>
-      HttpResponse.json({ ...broadcast('draft'), warnings: [missingAlt] }),
-    ),
-    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
+    handleSiteBroadcastsReview({
+      body: reviewOf({
+        recipients: 2,
+        warnings: [
+          { code: 'content', message: missingAlt.message, finding: missingAlt, figures: {} },
+        ],
+      }),
+    }),
     handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ sendState: 'scheduled' }))),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -949,6 +965,19 @@ const agent = (host: string | null): Author => ({
 
 const PER_RECIPIENT_URL = 'https://{{ contact.shop }}/cart?a=1&b=2'
 
+// A review with nothing to read but what a test says: the Recipients and the refusals.
+function reviewOf(over: Partial<BroadcastReview>): BroadcastReview {
+  return {
+    revision: REVIEWED,
+    authors: [],
+    hosts: [],
+    recipients: 0,
+    refusals: [],
+    warnings: [],
+    ...over,
+  }
+}
+
 const REVIEW: BroadcastReview = {
   revision: REVIEWED,
   authors: [agent('agent.example'), inApp('Ada Lovelace'), personalToken, workspaceToken],
@@ -958,6 +987,9 @@ const REVIEW: BroadcastReview = {
     { host: 'shopfront.io', new: true, uses: [HostUse.LINK, HostUse.IMAGE] },
     { new: false, uses: [HostUse.LINK], url: PER_RECIPIENT_URL },
   ],
+  recipients: 37,
+  refusals: [],
+  warnings: [],
 }
 
 test('scheduling shows the review beside the count, a new host marked, and still schedules', async () => {
@@ -969,7 +1001,6 @@ test('scheduling shows the review beside the count, a new host marked, and still
     ),
     handleSiteSegmentsList({ body: page([VIP_SEGMENT]) }),
     handleSiteSegmentsGet({ body: VIP_SEGMENT }),
-    handleSiteSegmentsPreview({ body: { count: 40, recipients: 37, unknownEngagement: 0 } }),
     handleSiteBroadcastsReview({ body: REVIEW }),
     handleSiteBroadcastsSchedule(recording(bodies, broadcastSummary({ sendState: 'scheduled' }))),
   )
@@ -1011,9 +1042,8 @@ test('scheduling shows the review beside the count, a new host marked, and still
 test('the review shows a client with no host and a per-recipient link as written', async () => {
   serveDraft()
   worker.use(
-    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
     handleSiteBroadcastsReview({
-      body: { revision: REVIEWED, authors: [agent(null)], hosts: REVIEW.hosts },
+      body: reviewOf({ authors: [agent(null)], hosts: REVIEW.hosts, recipients: 2 }),
     }),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -1039,8 +1069,7 @@ test('Send now asks for confirmation with the review and sends only once confirm
   const sent: unknown[] = []
   serveDraft()
   worker.use(
-    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsReview({ body: REVIEW }),
+    handleSiteBroadcastsReview({ body: { ...REVIEW, recipients: 2 } }),
     handleSiteBroadcastsSend(recording(sent, broadcastSummary({ sendState: 'sending' }))),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -1095,41 +1124,47 @@ test('every Send now and Schedule confirmation reads the review again', async ()
   expect(reviewed).toEqual([testId(7), testId(7), testId(7)])
 })
 
-// A field in a closed row is out of sight (ADR 0205): a refusal the server names it by lands on it,
-// and the row says it in place of what it holds, with no toast and no confirmation.
-test("a draft with no audience is refused at Send now, in the closed To row's place", async () => {
+// The review lists every refusal Schedule would answer (ADR 0272): the confirmation shows them all
+// and offers no confirm, and the ones that name a field land on it too, as a refused Save's do. A
+// field in a closed row is out of sight (ADR 0205): the row says it in place of what it holds, with
+// no toast.
+test('a draft the server would refuse lists every refusal, placed on its fields too', async () => {
+  const sent: unknown[] = []
   serveDraft()
   worker.use(
-    handleSiteBroadcastsReview(() =>
-      problem(400, { errors: { segmentId: ['Choose who it goes to'] } }),
-    ),
+    handleSiteBroadcastsReview({
+      body: {
+        revision: REVIEWED,
+        authors: [],
+        hosts: [],
+        warnings: [],
+        refusals: [
+          { code: 'invalid_request', message: 'Choose who it goes to', field: '/segmentId' },
+          {
+            code: 'invalid_request',
+            message: 'From must be on a verified domain',
+            field: '/content/fromEmail',
+          },
+          { code: 'postal_address_required', message: 'Set a postal address' },
+        ],
+      },
+    }),
+    handleSiteBroadcastsSend(recording(sent, broadcastSummary({ sendState: 'sending' }))),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('button', { name: 'Send now…' }).click()
 
+  const dialog = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
+  await expect.element(dialog.getByText('Choose who it goes to')).toBeVisible()
+  await expect.element(dialog.getByText('From must be on a verified domain')).toBeVisible()
+  await expect.element(dialog.getByText('Set a postal address')).toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: 'Send broadcast' })).toBeDisabled()
+  await expect.element(dialog.getByText(/recipients? now/)).not.toBeInTheDocument()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect
     .element(screen.getByRole('button', { name: /^To Choose who it goes to/, expanded: false }))
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Send this broadcast now?' }))
-    .not.toBeInTheDocument()
-  await expect.element(screen.getByText(SEND_FAILED)).not.toBeInTheDocument()
-})
-
-// The review refuses a From on no verified Sending domain (ADR 0233): it lands on the From field,
-// in the closed From row's place, before any confirmation opens, with no toast.
-test("a From on no verified domain is refused at Send now, in the closed From row's place", async () => {
-  serveDraft()
-  worker.use(
-    handleSiteBroadcastsReview(() =>
-      problem(400, { errors: { 'content.fromEmail': ['From must be on a verified domain'] } }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await screen.getByRole('button', { name: 'Send now…' }).click()
-
   await expect
     .element(
       screen.getByRole('button', {
@@ -1138,10 +1173,8 @@ test("a From on no verified domain is refused at Send now, in the closed From ro
       }),
     )
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Send this broadcast now?' }))
-    .not.toBeInTheDocument()
   await expect.element(screen.getByText(SEND_FAILED)).not.toBeInTheDocument()
+  expect(sent).toEqual([])
 })
 
 // The time is picked on the Workspace's clock (ADR 0206), which the field names, and the Send row

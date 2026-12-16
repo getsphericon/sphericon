@@ -50,6 +50,7 @@ const HOOLI: StaffWorkspaceDetailResource = {
   holds: [],
   exempt: false,
   warned: false,
+  reasons: [],
   abuse: {
     clearedAt: null,
     warningNotifiedAt: null,
@@ -652,7 +653,13 @@ test('shows the warning the detector computes now and when the owners were last 
         abuse: {
           freezeNotifiedAt: null,
           exempt: false,
-          warning: { domain: 'mail.hooli.test', metric: 'complaint', rate: 0.0015 },
+          warning: {
+            domain: 'mail.hooli.test',
+            metric: 'complaint',
+            rate: 0.0015,
+            count: 3,
+            total: 2000,
+          },
           clearedAt: '2026-02-02T00:00:00Z',
           warningNotifiedAt: '2026-02-03T00:00:00Z',
         },
@@ -664,7 +671,7 @@ test('shows the warning the detector computes now and when the owners were last 
   await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
 
   await expect
-    .element(screen.getByText('Complaint rate 0.15% on mail.hooli.test'))
+    .element(screen.getByText('Complaint rate 0.15% on mail.hooli.test (3 of 2,000 in 7 days)'))
     .toBeInTheDocument()
   await expect.element(screen.getByText('Owners told of freeze')).toBeInTheDocument()
   await expect.element(screen.getByText('Never', { exact: true })).toBeInTheDocument()

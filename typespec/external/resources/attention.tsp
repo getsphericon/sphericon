@@ -1,3 +1,5 @@
+import "../../common/abuse.tsp";
+
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 
@@ -69,6 +71,12 @@ model AttentionItem {
 
   /** The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address. */
   statusCode: string | null;
+
+  /** The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only. */
+  bounces: AttentionBounces | null;
+
+  /** The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate. */
+  abuse: AbuseWarning | null;
 }
 
 @example(#{
@@ -81,6 +89,8 @@ model AttentionItem {
       count: 1,
       mailboxProvider: null,
       statusCode: null,
+      bounces: null,
+      abuse: null,
     }
   ],
 })
@@ -126,4 +136,7 @@ model AttentionWebhookData {
 
   /** When the observer first found the item clear; null on needs_attention.opened. */
   resolvedAt: Timestamp | null;
+
+  /** The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, as they stood when the item opened; null on any other item and on needs_attention.resolved. */
+  bounces: AttentionBounces | null;
 }

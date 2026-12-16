@@ -68,6 +68,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteBroadcastLinksListOperation:                     {workspace: true},
 	siteapi.SiteBroadcastsArchiveOperation:                      {workspace: true},
 	siteapi.SiteBroadcastsCancelOperation:                       {workspace: true},
+	siteapi.SiteBroadcastsContinueOperation:                     {workspace: true},
 	siteapi.SiteBroadcastsGetOperation:                          {workspace: true},
 	siteapi.SiteBroadcastsListOperation:                         {workspace: true},
 	siteapi.SiteBroadcastsOutsideWindowOperation:                {workspace: true},

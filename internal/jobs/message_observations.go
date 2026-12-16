@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 )
 
 // MessageObservationArgs deliberately carries no personal envelope: accepted measurements
@@ -36,13 +37,13 @@ func observeMessage(p events.Published) (river.JobArgs, error) {
 type MessageObservationWorker struct {
 	river.WorkerDefaults[MessageObservationArgs]
 
-	ent *ent.Client
-	out *outboundmessages.Module
+	ent          *ent.Client
+	observations *messageobservation.UseCase
 }
 
-func NewMessageObservationWorker(client *ent.Client, out *outboundmessages.Module) *MessageObservationWorker {
-	return &MessageObservationWorker{ent: client, out: out}
+func NewMessageObservationWorker(client *ent.Client, observations *messageobservation.UseCase) *MessageObservationWorker {
+	return &MessageObservationWorker{ent: client, observations: observations}
 }
 func (w *MessageObservationWorker) Work(ctx context.Context, job *river.Job[MessageObservationArgs]) error {
-	return w.out.RecordObservation(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.Observation)
+	return w.observations.Record(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.Observation)
 }

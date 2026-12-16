@@ -1,5 +1,5 @@
 import { ProblemCode } from '../generated/site/types.gen.ts'
-import type { ProblemDetails } from '../generated/site/types.gen.ts'
+import type { ProblemDetails, ReviewRefusal } from '../generated/site/types.gen.ts'
 import { zProblemDetails } from '../generated/site/zod.gen.ts'
 
 // What a failed call of the generated client rejects with: a problem body (RFC 7807) as the
@@ -87,6 +87,18 @@ export function getRateLimitWait(error: unknown) {
 export function getProblemMessage(error: unknown) {
   const problem = asProblem(error)
   return problem?.detail ?? problem?.title
+}
+
+// The refusals a Broadcast's review lists at a field (ADR 0272), as the error the refused write would
+// have been: a 400 problem listing each field in `errors`, so a form places them as it places the
+// refusal of a Save (src/forms/refusals.ts). The review answers 200, so nothing else raises them.
+export function refusedAtFields(refusals: readonly ReviewRefusal[]) {
+  const problem: ProblemDetails = {
+    code: ProblemCode.INVALID_REQUEST,
+    status: 400,
+    errors: refusals.map((r) => ({ pointer: r.field ?? '', code: r.code, detail: r.message })),
+  }
+  return Object.assign(new Error(problem.errors?.[0]?.detail ?? ''), problem)
 }
 
 export function getApiErrorMessage(error: unknown, fallback: string) {

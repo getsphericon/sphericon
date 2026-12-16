@@ -117,11 +117,8 @@ undefined everywhere, and the abuse detector (`staff` license) does not judge it
 Workspace may queue in an hour; one over is skipped, and Needs attention shows it while it
 lasts. A safety valve: two Notifies at once may pass it by a few.
  - `SPHERICON_ABUSE_VOLUME_FLOOR` (default: `1000`) - The fewest sends in the trailing 24 hours, per Sending domain, for the abuse detector (`staff`
-license, ADR 0026) to judge its Bounce rate; below it nothing is warned or frozen on bounces.
+license, ADR 0026) to judge its Bounce rate; below it nothing is frozen on bounces.
 The Complaint rate has its own floor, SPHERICON_COMPLAINT_RATE_FLOOR.
- - `SPHERICON_ABUSE_WARN_COMPLAINT_PERCENT` (default: `0.1`) - The complaint rate, in percent, at which the abuse detector warns the Workspace's Owners by
-email, freezing nothing.
- - `SPHERICON_ABUSE_WARN_BOUNCE_PERCENT` (default: `5`) - The bounce rate, in percent, at which the abuse detector warns the Workspace's Owners.
  - `SPHERICON_ABUSE_FREEZE_COMPLAINT_PERCENT` (default: `0.3`) - The complaint rate, in percent, at which the abuse detector suspends the whole Workspace and
 tells its Owners.
  - `SPHERICON_ABUSE_FREEZE_BOUNCE_PERCENT` (default: `10`) - The bounce rate, in percent, at which the abuse detector suspends the whole Workspace.

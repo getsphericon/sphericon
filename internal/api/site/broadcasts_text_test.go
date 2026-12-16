@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -15,7 +16,7 @@ import (
 
 // A text its Channel cannot send is refused at content.text (ADR 0203), by the review the Send and
 // Schedule confirmation shows and by Send and Schedule themselves, so the editor places it on the
-// text input and the confirmation does not open. The refusal keeps what it measured.
+// text input. The refusal keeps what it measured.
 func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -27,10 +28,6 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 		return siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id)))
 	}
 	operations := map[string]func(id siteapi.EntityId) error{
-		"review": func(id siteapi.EntityId) error {
-			_, err := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: acme(), ID: id})
-			return err
-		},
 		"schedule": func(id siteapi.EntityId) error {
 			_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: revision(id), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 				siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme(), ID: id})
@@ -61,4 +58,17 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 			})
 		}
 	}
+}
+
+// The review lists the same refusal beside the others, at the same field, and is answered.
+func TestSiteBroadcastReviewListsTheTextItsChannelCannotSend(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.AcmeTwilio(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceId: acme(), ID: idStr(fixtures.BroadcastSmsBlankDraftID)})
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{"/content/text"}, lo.Map(review.Refusals, func(r siteapi.ReviewRefusal, _ int) string { return r.Field.Value }))
+	assert.Contains(t, review.Refusals[0].Message, "the text is empty")
 }

@@ -3,10 +3,10 @@
 // rate per Sending domain over the trailing 24 hours, the rates of
 // internal/domain/sending/reputation, no new math: the Complaint rate is judged only where it is
 // defined, over its floor of deliveries to the providers that report complaints, ADR 0185), the
-// console's review filters and the detector's hourly pass (Detector, detector.go, ADR 0112). The
-// lower tier only warns the owners; the higher one freezes the Workspace. The Watch
-// only reads the standing, which the Staff console and the dashboard read through it too; the
-// Detector acts on it.
+// console's review filters and the detector's hourly pass (Detector, detector.go, ADR 0112). It
+// freezes the Workspace, and does nothing else: the warning is the core's (ADR 0273,
+// internal/usecase/deliverabilitywarning). The Watch only reads the standing, which the Staff
+// console reads through it too; the Detector acts on it.
 //
 // Governed by ee/LICENSE, not the AGPL.
 package abusedetector
@@ -16,7 +16,6 @@ import (
 	"math"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/insights/abusewarning"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 )
 
@@ -28,18 +27,16 @@ type Tier int
 
 const (
 	TierNone Tier = iota
-	// TierWarn only warns the owners.
-	TierWarn
 	// TierFreeze suspends the Workspace.
 	TierFreeze
 )
 
-// Metric is the rate that breached. It is core's, which the /site warning carries.
-type Metric = abusewarning.Metric
+// Metric is the rate that breached.
+type Metric = reputation.Metric
 
 const (
-	Complaint = abusewarning.MetricComplaint
-	Bounce    = abusewarning.MetricBounce
+	Complaint = reputation.MetricComplaint
+	Bounce    = reputation.MetricBounce
 )
 
 // Limits are the detector's thresholds in basis points (1 bp = 0.01%), so a comparison is
@@ -48,24 +45,19 @@ type Limits struct {
 	// VolumeFloor is the fewest sends in the window, per Sending domain, for its Bounce rate to be
 	// judged. The Complaint rate has its own floor, the reputation module's (ADR 0185).
 	VolumeFloor                       int
-	WarnComplaintBP, WarnBounceBP     int
 	FreezeComplaintBP, FreezeBounceBP int
 }
 
-// DefaultLimits are ADR 0026's: the Bounce rate judged from 1000 sent; warn at 0.1% complaints or
-// 5% bounces; freeze at 0.3% or 10%.
+// DefaultLimits are ADR 0026's: the Bounce rate judged from 1000 sent; freeze at 0.3% complaints or
+// 10% bounces.
 func DefaultLimits() Limits {
-	return Limits{VolumeFloor: 1000, WarnComplaintBP: 10, WarnBounceBP: 500, FreezeComplaintBP: 30, FreezeBounceBP: 1000}
+	return Limits{VolumeFloor: 1000, FreezeComplaintBP: 30, FreezeBounceBP: 1000}
 }
 
 // LimitsFromPercent builds Limits from the configured percentages.
-func LimitsFromPercent(floor int, warnComplaint, warnBounce, freezeComplaint, freezeBounce float64) Limits {
+func LimitsFromPercent(floor int, freezeComplaint, freezeBounce float64) Limits {
 	bp := func(p float64) int { return int(math.Round(p * 100)) }
-	return Limits{
-		VolumeFloor:     floor,
-		WarnComplaintBP: bp(warnComplaint), WarnBounceBP: bp(warnBounce),
-		FreezeComplaintBP: bp(freezeComplaint), FreezeBounceBP: bp(freezeBounce),
-	}
+	return Limits{VolumeFloor: floor, FreezeComplaintBP: bp(freezeComplaint), FreezeBounceBP: bp(freezeBounce)}
 }
 
 func (l Limits) orDefault() Limits {
@@ -89,12 +81,7 @@ type Breach struct {
 }
 
 // Rate is the breaching rate, 0–1.
-func (b Breach) Rate() float64 {
-	if b.Denominator == 0 {
-		return 0
-	}
-	return float64(b.Numerator) / float64(b.Denominator)
-}
+func (b Breach) Rate() float64 { return reputation.Share(b.Numerator, b.Denominator) }
 
 // Describe is the breach as a sentence, e.g. for a suspension reason.
 func (b Breach) Describe() string {
@@ -103,52 +90,33 @@ func (b Breach) Describe() string {
 		basis = "sent"
 	}
 	return fmt.Sprintf("%s rate %s (%d of %d %s) on %s in the last 24 hours, at or over the %s limit",
-		b.Metric, Percent(b.Rate()), b.Numerator, b.Denominator, basis, b.Domain, Percent(float64(b.LimitBP)/10000))
+		b.Metric, reputation.Percent(b.Rate()), b.Numerator, b.Denominator, basis, b.Domain, reputation.Percent(float64(b.LimitBP)/10000))
 }
-
-// Percent renders a 0–1 rate as a percentage without trailing zeros.
-func Percent(r float64) string { return fmt.Sprintf("%.4g%%", r*100) }
 
 // reached reports whether num/den is at or over bp basis points, exactly.
 func reached(num, den, bp int) bool { return den > 0 && num*10000 >= bp*den }
 
-// Classify is the one answer to "what tier is this Workspace in", shared by the detector,
-// the console and /site. A rate that is not judged reaches no tier: the Complaint rate while it is
-// undefined (under its floor of deliveries to the providers that report complaints, ADR 0185), the
-// Bounce rate while the Sending domain's sends are under the volume floor. Among breaches the
-// highest tier wins, the first domain and the complaint rate on a tie.
+// Classify is the one answer to "what tier is this Workspace in", shared by the detector and the
+// console. A rate that is not judged reaches no tier: the Complaint rate while it is undefined
+// (under its floor of deliveries to the providers that report complaints, ADR 0185), the Bounce
+// rate while the Sending domain's sends are under the volume floor. The first breach wins, the
+// first domain's and its Complaint rate before its Bounce rate.
 func (l Limits) Classify(rates []reputation.DomainRates) Breach {
 	l = l.orDefault()
-	var worst Breach
-	consider := func(tier Tier, b Breach) {
-		if tier > worst.Tier {
-			b.Tier = tier
-			worst = b
-		}
-	}
 	for _, r := range rates {
 		for _, m := range []struct {
-			metric       Metric
-			rate         reputation.Rate
-			judged       bool
-			warn, freeze int
+			metric Metric
+			rate   reputation.Rate
+			judged bool
+			freeze int
 		}{
-			{Complaint, r.Complaint, r.Complaint.Rate != nil, l.WarnComplaintBP, l.FreezeComplaintBP},
-			{Bounce, r.Bounce, r.Bounce.Denominator >= l.VolumeFloor, l.WarnBounceBP, l.FreezeBounceBP},
+			{Complaint, r.Complaint, r.Complaint.Rate != nil, l.FreezeComplaintBP},
+			{Bounce, r.Bounce, r.Bounce.Denominator >= l.VolumeFloor, l.FreezeBounceBP},
 		} {
-			if !m.judged {
-				continue
-			}
-			b := Breach{Domain: r.Domain.Domain, Metric: m.metric, Numerator: m.rate.Numerator, Denominator: m.rate.Denominator}
-			switch {
-			case reached(m.rate.Numerator, m.rate.Denominator, m.freeze):
-				b.LimitBP = m.freeze
-				consider(TierFreeze, b)
-			case reached(m.rate.Numerator, m.rate.Denominator, m.warn):
-				b.LimitBP = m.warn
-				consider(TierWarn, b)
+			if m.judged && reached(m.rate.Numerator, m.rate.Denominator, m.freeze) {
+				return Breach{Tier: TierFreeze, Domain: r.Domain.Domain, Metric: m.metric, Numerator: m.rate.Numerator, Denominator: m.rate.Denominator, LimitBP: m.freeze}
 			}
 		}
 	}
-	return worst
+	return Breach{}
 }

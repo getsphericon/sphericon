@@ -183,10 +183,16 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    (`Module.SetHold`, `ClearHold`, `ActiveHolds`; the send path and the site API read them
    through the `holds` module, which holds no raw client); the abuse detector
    (ADR 0026) scopes over the Workspace being judged, after its row is loaded, to read the
-   rates (`abusedetector.Watch` of `ee/domain/insights/abusedetector`, which the console's `UseCase.WorkspaceAbuse` and the `/site`
-   dashboard's warning also read through the `abusewarning.Watch` seam (`internal/domain/insights/abusewarning`, a leaf that `ee` implements and `site` consumes)); and the service usage
+   rates (`abusedetector.Watch` of `ee/domain/insights/abusedetector`); the deliverability warning's pass
+   (ADR 0273, `internal/usecase/deliverabilitywarning`, which takes an `*ent.Unscoped` to list the Workspaces) scopes the same way
+   over the Workspace it judges, to read its rates (`reputation.Module.Warnings`); and the service usage
    read (`Module.WorkspaceUsage`, `ee/domain/insights/workspaceoversight/service_usage.go`), scoped over the one
    Workspace a call names, after its row is loaded, to read its stored Usage figures; and
+   the Staff list's reasons (ADR 0273, `Module.ListWorkspaces` and `GetWorkspace`) read the recorded
+   Broadcasts, Sender rejections and sends of every Workspace through the `*ent.Unscoped` the module
+   holds (`reputation.Module.RejectionsSince` and `Bursts`, which take it in their scope slot), and scope
+   over a Workspace only after its row is loaded and found listed, to read a Sending domain's history
+   (`reputation.Module.JumpedAt`); and
    `Module.TrackingHostFeed` (ADR 0038) reads the Instance-wide tracking host change log, which
    holds hosts and states, no Workspace data, so it scopes over nothing; and the contacts peak
    of `ee/domain/insights/usages` (`raise`, run by its ent hook), which scopes over each
@@ -269,7 +275,7 @@ ent and test support. The packages that use an entity of no Workspace:
 
 The packages that hold no such entity but stay in the list are the ones that open or receive a bus
 transaction's `*ent.Client`, which no `*ent.Unscoped` or `*ent.Scoped` hands over: `signup`,
-`workspacefeed` (the hook) and the use cases `contacterasure`, `instanceactivity`,
+`workspacefeed` (the hook) and the use cases `contacterasure`, `deliverabilitywarning`, `instanceactivity`,
 `unverifieduserprune`, `userdeletion`, `workspacedeletion` and `workspaceview`. Holding an
 `*ent.Unscoped` is no use of `ent.Client` for easement. Needing raw access anywhere else means a new small package in this list, not
 a field on `Handlers`. `internal/domain/contacts/eligibility` holds no raw client: it takes a

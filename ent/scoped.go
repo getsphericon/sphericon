@@ -16276,6 +16276,60 @@ func (x *BroadcastScopedCreate) SetNillableHoldReason(v *holdreason.Reason) *Bro
 
 const RoleOf_BroadcastScopedCreate_SetNillableHoldReason = RoleStep
 
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (x *BroadcastScopedCreate) SetBounceHeldAt(v time.Time) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetBounceHeldAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetBounceHeldAt = RoleStep
+
+// SetNillableBounceHeldAt sets the "bounce_held_at" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableBounceHeldAt(v *time.Time) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetBounceHeldAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableBounceHeldAt = RoleStep
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (x *BroadcastScopedCreate) SetBouncesAcceptedAt(v time.Time) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetBouncesAcceptedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetBouncesAcceptedAt = RoleStep
+
+// SetNillableBouncesAcceptedAt sets the "bounces_accepted_at" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableBouncesAcceptedAt(v *time.Time) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetBouncesAcceptedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableBouncesAcceptedAt = RoleStep
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (x *BroadcastScopedCreate) SetBouncesAcceptedBy(v int64) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetBouncesAcceptedBy(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetBouncesAcceptedBy = RoleStep
+
+// SetNillableBouncesAcceptedBy sets the "bounces_accepted_by" field if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableBouncesAcceptedBy(v *int64) *BroadcastScopedCreate {
+	if v != nil {
+		x.SetBouncesAcceptedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableBouncesAcceptedBy = RoleStep
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (x *BroadcastScopedCreate) SetLastScheduledAt(v time.Time) *BroadcastScopedCreate {
 	x.set = append(x.set, func(b *BroadcastCreate) { b.SetLastScheduledAt(v) })
@@ -16361,6 +16415,32 @@ func (x *BroadcastScopedCreate) SetIntegration(v *Integration) *BroadcastScopedC
 }
 
 const RoleOf_BroadcastScopedCreate_SetIntegration = RoleStep
+
+// SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
+func (x *BroadcastScopedCreate) SetBouncesAccepterID(id int64) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetBouncesAccepterID(id) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetBouncesAccepterID = RoleStep
+
+// SetNillableBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID if the given value is not nil.
+func (x *BroadcastScopedCreate) SetNillableBouncesAccepterID(id *int64) *BroadcastScopedCreate {
+	if id != nil {
+		x.SetBouncesAccepterID(*id)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetNillableBouncesAccepterID = RoleStep
+
+// SetBouncesAccepter sets the "bounces_accepter" edge to the User entity.
+func (x *BroadcastScopedCreate) SetBouncesAccepter(v *User) *BroadcastScopedCreate {
+	x.set = append(x.set, func(b *BroadcastCreate) { b.SetBouncesAccepter(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedCreate_SetBouncesAccepter = RoleStep
 
 const (
 	TypeOf_BroadcastScopedCreate                        = TypeScopedCreate
@@ -17120,6 +17200,84 @@ func (u *BroadcastScopedUpsert) ClearHoldReason() *BroadcastScopedUpsert {
 }
 
 const RoleOf_BroadcastScopedUpsert_ClearHoldReason = RoleStep
+
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (u *BroadcastScopedUpsert) SetBounceHeldAt(v time.Time) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldBounceHeldAt, v)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_SetBounceHeldAt = RoleStep
+
+// UpdateBounceHeldAt sets the "bounce_held_at" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateBounceHeldAt() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldBounceHeldAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateBounceHeldAt = RoleStep
+
+// ClearBounceHeldAt clears the value of the "bounce_held_at" field.
+func (u *BroadcastScopedUpsert) ClearBounceHeldAt() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldBounceHeldAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearBounceHeldAt = RoleStep
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (u *BroadcastScopedUpsert) SetBouncesAcceptedAt(v time.Time) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldBouncesAcceptedAt, v)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_SetBouncesAcceptedAt = RoleStep
+
+const SetsState_BroadcastScopedUpsert_SetBouncesAcceptedAt = "BouncesAcceptedAt"
+
+// UpdateBouncesAcceptedAt sets the "bounces_accepted_at" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateBouncesAcceptedAt() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldBouncesAcceptedAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateBouncesAcceptedAt = RoleStep
+
+const SetsState_BroadcastScopedUpsert_UpdateBouncesAcceptedAt = "BouncesAcceptedAt"
+
+// ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
+func (u *BroadcastScopedUpsert) ClearBouncesAcceptedAt() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldBouncesAcceptedAt)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearBouncesAcceptedAt = RoleStep
+
+const ClearsState_BroadcastScopedUpsert_ClearBouncesAcceptedAt = "BouncesAcceptedAt"
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (u *BroadcastScopedUpsert) SetBouncesAcceptedBy(v int64) *BroadcastScopedUpsert {
+	u.u.Set(broadcast.FieldBouncesAcceptedBy, v)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_SetBouncesAcceptedBy = RoleStep
+
+// UpdateBouncesAcceptedBy sets the "bounces_accepted_by" field to the value that was provided on create.
+func (u *BroadcastScopedUpsert) UpdateBouncesAcceptedBy() *BroadcastScopedUpsert {
+	u.u.SetExcluded(broadcast.FieldBouncesAcceptedBy)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_UpdateBouncesAcceptedBy = RoleStep
+
+// ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
+func (u *BroadcastScopedUpsert) ClearBouncesAcceptedBy() *BroadcastScopedUpsert {
+	u.u.SetNull(broadcast.FieldBouncesAcceptedBy)
+	return u
+}
+
+const RoleOf_BroadcastScopedUpsert_ClearBouncesAcceptedBy = RoleStep
 
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (u *BroadcastScopedUpsert) SetLastScheduledAt(v time.Time) *BroadcastScopedUpsert {
@@ -18146,6 +18304,90 @@ func (x *BroadcastScopedUpdateOne) ClearHoldReason() *BroadcastScopedUpdateOne {
 
 const RoleOf_BroadcastScopedUpdateOne_ClearHoldReason = RoleStep
 
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (x *BroadcastScopedUpdateOne) SetBounceHeldAt(v time.Time) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetBounceHeldAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetBounceHeldAt = RoleStep
+
+// SetNillableBounceHeldAt sets the "bounce_held_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableBounceHeldAt(v *time.Time) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetBounceHeldAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableBounceHeldAt = RoleStep
+
+// ClearBounceHeldAt clears the value of the "bounce_held_at" field.
+func (x *BroadcastScopedUpdateOne) ClearBounceHeldAt() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearBounceHeldAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearBounceHeldAt = RoleStep
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (x *BroadcastScopedUpdateOne) SetBouncesAcceptedAt(v time.Time) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetBouncesAcceptedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetBouncesAcceptedAt = RoleStep
+
+const SetsState_BroadcastScopedUpdateOne_SetBouncesAcceptedAt = "BouncesAcceptedAt"
+
+// SetNillableBouncesAcceptedAt sets the "bounces_accepted_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableBouncesAcceptedAt(v *time.Time) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetBouncesAcceptedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableBouncesAcceptedAt = RoleStep
+
+const SetsState_BroadcastScopedUpdateOne_SetNillableBouncesAcceptedAt = "BouncesAcceptedAt"
+
+// ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
+func (x *BroadcastScopedUpdateOne) ClearBouncesAcceptedAt() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearBouncesAcceptedAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearBouncesAcceptedAt = RoleStep
+
+const ClearsState_BroadcastScopedUpdateOne_ClearBouncesAcceptedAt = "BouncesAcceptedAt"
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (x *BroadcastScopedUpdateOne) SetBouncesAcceptedBy(v int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetBouncesAcceptedBy(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetBouncesAcceptedBy = RoleStep
+
+// SetNillableBouncesAcceptedBy sets the "bounces_accepted_by" field if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableBouncesAcceptedBy(v *int64) *BroadcastScopedUpdateOne {
+	if v != nil {
+		x.SetBouncesAcceptedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableBouncesAcceptedBy = RoleStep
+
+// ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
+func (x *BroadcastScopedUpdateOne) ClearBouncesAcceptedBy() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearBouncesAcceptedBy() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearBouncesAcceptedBy = RoleStep
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (x *BroadcastScopedUpdateOne) SetLastScheduledAt(v time.Time) *BroadcastScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetLastScheduledAt(v) })
@@ -18295,6 +18537,40 @@ func (x *BroadcastScopedUpdateOne) ClearIntegration() *BroadcastScopedUpdateOne 
 }
 
 const RoleOf_BroadcastScopedUpdateOne_ClearIntegration = RoleStep
+
+// SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
+func (x *BroadcastScopedUpdateOne) SetBouncesAccepterID(id int64) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetBouncesAccepterID(id) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetBouncesAccepterID = RoleStep
+
+// SetNillableBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID if the given value is not nil.
+func (x *BroadcastScopedUpdateOne) SetNillableBouncesAccepterID(id *int64) *BroadcastScopedUpdateOne {
+	if id != nil {
+		x.SetBouncesAccepterID(*id)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetNillableBouncesAccepterID = RoleStep
+
+// SetBouncesAccepter sets the "bounces_accepter" edge to the User entity.
+func (x *BroadcastScopedUpdateOne) SetBouncesAccepter(v *User) *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.SetBouncesAccepter(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_SetBouncesAccepter = RoleStep
+
+// ClearBouncesAccepter clears the "bounces_accepter" edge to the User entity.
+func (x *BroadcastScopedUpdateOne) ClearBouncesAccepter() *BroadcastScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastUpdateOne) { b.ClearBouncesAccepter() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdateOne_ClearBouncesAccepter = RoleStep
 
 // Save updates the Broadcast.
 func (x *BroadcastScopedUpdateOne) Save(ctx context.Context) (*Broadcast, error) {
@@ -19051,6 +19327,90 @@ func (x *BroadcastScopedUpdate) ClearHoldReason() *BroadcastScopedUpdate {
 
 const RoleOf_BroadcastScopedUpdate_ClearHoldReason = RoleStep
 
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (x *BroadcastScopedUpdate) SetBounceHeldAt(v time.Time) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetBounceHeldAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetBounceHeldAt = RoleStep
+
+// SetNillableBounceHeldAt sets the "bounce_held_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableBounceHeldAt(v *time.Time) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetBounceHeldAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableBounceHeldAt = RoleStep
+
+// ClearBounceHeldAt clears the value of the "bounce_held_at" field.
+func (x *BroadcastScopedUpdate) ClearBounceHeldAt() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearBounceHeldAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearBounceHeldAt = RoleStep
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (x *BroadcastScopedUpdate) SetBouncesAcceptedAt(v time.Time) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetBouncesAcceptedAt(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetBouncesAcceptedAt = RoleStep
+
+const SetsState_BroadcastScopedUpdate_SetBouncesAcceptedAt = "BouncesAcceptedAt"
+
+// SetNillableBouncesAcceptedAt sets the "bounces_accepted_at" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableBouncesAcceptedAt(v *time.Time) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetBouncesAcceptedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableBouncesAcceptedAt = RoleStep
+
+const SetsState_BroadcastScopedUpdate_SetNillableBouncesAcceptedAt = "BouncesAcceptedAt"
+
+// ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
+func (x *BroadcastScopedUpdate) ClearBouncesAcceptedAt() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearBouncesAcceptedAt() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearBouncesAcceptedAt = RoleStep
+
+const ClearsState_BroadcastScopedUpdate_ClearBouncesAcceptedAt = "BouncesAcceptedAt"
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (x *BroadcastScopedUpdate) SetBouncesAcceptedBy(v int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetBouncesAcceptedBy(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetBouncesAcceptedBy = RoleStep
+
+// SetNillableBouncesAcceptedBy sets the "bounces_accepted_by" field if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableBouncesAcceptedBy(v *int64) *BroadcastScopedUpdate {
+	if v != nil {
+		x.SetBouncesAcceptedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableBouncesAcceptedBy = RoleStep
+
+// ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
+func (x *BroadcastScopedUpdate) ClearBouncesAcceptedBy() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearBouncesAcceptedBy() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearBouncesAcceptedBy = RoleStep
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (x *BroadcastScopedUpdate) SetLastScheduledAt(v time.Time) *BroadcastScopedUpdate {
 	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetLastScheduledAt(v) })
@@ -19200,6 +19560,40 @@ func (x *BroadcastScopedUpdate) ClearIntegration() *BroadcastScopedUpdate {
 }
 
 const RoleOf_BroadcastScopedUpdate_ClearIntegration = RoleStep
+
+// SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
+func (x *BroadcastScopedUpdate) SetBouncesAccepterID(id int64) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetBouncesAccepterID(id) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetBouncesAccepterID = RoleStep
+
+// SetNillableBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID if the given value is not nil.
+func (x *BroadcastScopedUpdate) SetNillableBouncesAccepterID(id *int64) *BroadcastScopedUpdate {
+	if id != nil {
+		x.SetBouncesAccepterID(*id)
+	}
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetNillableBouncesAccepterID = RoleStep
+
+// SetBouncesAccepter sets the "bounces_accepter" edge to the User entity.
+func (x *BroadcastScopedUpdate) SetBouncesAccepter(v *User) *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.SetBouncesAccepter(v) })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_SetBouncesAccepter = RoleStep
+
+// ClearBouncesAccepter clears the "bounces_accepter" edge to the User entity.
+func (x *BroadcastScopedUpdate) ClearBouncesAccepter() *BroadcastScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastUpdate) { b.ClearBouncesAccepter() })
+	return x
+}
+
+const RoleOf_BroadcastScopedUpdate_ClearBouncesAccepter = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *BroadcastScopedUpdate) build(s *Scoped) *BroadcastUpdate {
@@ -59794,6 +60188,24 @@ func (x *OutboundMessageScopedCreate) SetNillableBouncedAt(v *time.Time) *Outbou
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableBouncedAt = RoleStep
 
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (x *OutboundMessageScopedCreate) SetHardBouncedAt(v time.Time) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetHardBouncedAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetHardBouncedAt = RoleStep
+
+// SetNillableHardBouncedAt sets the "hard_bounced_at" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableHardBouncedAt(v *time.Time) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetHardBouncedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableHardBouncedAt = RoleStep
+
 // SetComplainedAt sets the "complained_at" field.
 func (x *OutboundMessageScopedCreate) SetComplainedAt(v time.Time) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetComplainedAt(v) })
@@ -60817,6 +61229,30 @@ func (u *OutboundMessageScopedUpsert) ClearBouncedAt() *OutboundMessageScopedUps
 
 const RoleOf_OutboundMessageScopedUpsert_ClearBouncedAt = RoleStep
 
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (u *OutboundMessageScopedUpsert) SetHardBouncedAt(v time.Time) *OutboundMessageScopedUpsert {
+	u.u.Set(outboundmessage.FieldHardBouncedAt, v)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_SetHardBouncedAt = RoleStep
+
+// UpdateHardBouncedAt sets the "hard_bounced_at" field to the value that was provided on create.
+func (u *OutboundMessageScopedUpsert) UpdateHardBouncedAt() *OutboundMessageScopedUpsert {
+	u.u.SetExcluded(outboundmessage.FieldHardBouncedAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_UpdateHardBouncedAt = RoleStep
+
+// ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
+func (u *OutboundMessageScopedUpsert) ClearHardBouncedAt() *OutboundMessageScopedUpsert {
+	u.u.SetNull(outboundmessage.FieldHardBouncedAt)
+	return u
+}
+
+const RoleOf_OutboundMessageScopedUpsert_ClearHardBouncedAt = RoleStep
+
 // SetComplainedAt sets the "complained_at" field.
 func (u *OutboundMessageScopedUpsert) SetComplainedAt(v time.Time) *OutboundMessageScopedUpsert {
 	u.u.Set(outboundmessage.FieldComplainedAt, v)
@@ -61825,6 +62261,32 @@ func (x *OutboundMessageScopedUpdateOne) ClearBouncedAt() *OutboundMessageScoped
 }
 
 const RoleOf_OutboundMessageScopedUpdateOne_ClearBouncedAt = RoleStep
+
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (x *OutboundMessageScopedUpdateOne) SetHardBouncedAt(v time.Time) *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetHardBouncedAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetHardBouncedAt = RoleStep
+
+// SetNillableHardBouncedAt sets the "hard_bounced_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdateOne) SetNillableHardBouncedAt(v *time.Time) *OutboundMessageScopedUpdateOne {
+	if v != nil {
+		x.SetHardBouncedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_SetNillableHardBouncedAt = RoleStep
+
+// ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
+func (x *OutboundMessageScopedUpdateOne) ClearHardBouncedAt() *OutboundMessageScopedUpdateOne {
+	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.ClearHardBouncedAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdateOne_ClearHardBouncedAt = RoleStep
 
 // SetComplainedAt sets the "complained_at" field.
 func (x *OutboundMessageScopedUpdateOne) SetComplainedAt(v time.Time) *OutboundMessageScopedUpdateOne {
@@ -62965,6 +63427,32 @@ func (x *OutboundMessageScopedUpdate) ClearBouncedAt() *OutboundMessageScopedUpd
 }
 
 const RoleOf_OutboundMessageScopedUpdate_ClearBouncedAt = RoleStep
+
+// SetHardBouncedAt sets the "hard_bounced_at" field.
+func (x *OutboundMessageScopedUpdate) SetHardBouncedAt(v time.Time) *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetHardBouncedAt(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetHardBouncedAt = RoleStep
+
+// SetNillableHardBouncedAt sets the "hard_bounced_at" field if the given value is not nil.
+func (x *OutboundMessageScopedUpdate) SetNillableHardBouncedAt(v *time.Time) *OutboundMessageScopedUpdate {
+	if v != nil {
+		x.SetHardBouncedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_SetNillableHardBouncedAt = RoleStep
+
+// ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
+func (x *OutboundMessageScopedUpdate) ClearHardBouncedAt() *OutboundMessageScopedUpdate {
+	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.ClearHardBouncedAt() })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedUpdate_ClearHardBouncedAt = RoleStep
 
 // SetComplainedAt sets the "complained_at" field.
 func (x *OutboundMessageScopedUpdate) SetComplainedAt(v time.Time) *OutboundMessageScopedUpdate {

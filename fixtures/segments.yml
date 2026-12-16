@@ -898,3 +898,18 @@
   workspace_id: 920730
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bounced: the Segment of every Contact.
+- id: 903500 # fixture: SegmentBouncedAll
+  revision: 1
+  name: All contacts
+  workspace_id: 903500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Surge: the Segment of the first two groups, 1,001 Contacts, which a Broadcast needs to be scheduled.
+- id: 903800 # fixture: SegmentSurgeFirstTwo
+  revision: 1
+  name: First two groups
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}}]}'
+  workspace_id: 903800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -55,9 +55,11 @@ func TestExternalBroadcastScheduleAndReviewRefuseAnUnverifiedFrom(t *testing.T) 
 	_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))))), ID: id})
 	scheduled := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	_, err = c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: id})
-	reviewed := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	reviewed, err := c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: id})
+	require.NoError(t, err, "the review lists the refusal, it does not answer it")
 
 	assert.Contains(t, testhelper.FieldDetails(scheduled.Errors), "/content/fromEmail")
-	assert.Contains(t, testhelper.FieldDetails(reviewed.Errors), "/content/fromEmail")
+	assert.Equal(t, []externalapi.ReviewRefusal{{
+		Code: externalapi.ProblemCodeInvalidRequest, Message: reviewed.Refusals[0].Message, Field: externalapi.NewOptString("/content/fromEmail"),
+	}}, reviewed.Refusals, "the code Schedule refuses with, on the From")
 }

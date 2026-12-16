@@ -42,7 +42,8 @@ func itemOfKind(items []needsattentionreport.Item, kind needsattentionreport.Kin
 }
 
 func TestAHealthyWorkspaceNeedsNoAttention(t *testing.T) {
-	env := testhelper.Setup(t)
+	// Vandelay's mail of the last 7 days is a scenario of the deliverability warning's: at day 60 it has none.
+	env := testhelper.Setup(t, testhelper.WithClock(daysAgo(quietDay)))
 
 	items := itemsOf(t, env, fixtures.VandelayID)
 

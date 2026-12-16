@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
 type toolReply struct {
@@ -263,6 +264,26 @@ func TestMCPCancelNeedsNoMCPSend(t *testing.T) {
 	assert.Contains(t, res.Text, `"unsent":0`)
 	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastSendingID).SendState
 	assert.Equal(t, broadcast.SendStateCancelled, status)
+}
+
+// A Broadcast held for its bounces shows its reason over MCP and is cancelled there, and no tool continues
+// it: the decision rests on knowing the list, so it is a person's, in the console (ADR 0269).
+func TestMCPShowsAHoldForBouncesAndCancelsItButCannotContinueIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	// test writes: the hold is the state the check leaves, whose own tests are the Broadcasts module's
+	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetHoldReason(holdreason.HighBounces).ExecX(t.Context())
+	agent := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsWrite, apitokens.ScopeBroadcastsRead))
+
+	shown := call(t, agent, "broadcasts_report", map[string]any{"id": testhelper.ID(fixtures.BroadcastSendingID)})
+	cancelled := call(t, agent, "broadcasts_cancel", map[string]any{"id": testhelper.ID(fixtures.BroadcastSendingID)})
+
+	require.False(t, shown.IsError, shown.Text)
+	assert.Contains(t, shown.Text, `"holdReason":"high_bounces"`)
+	require.False(t, cancelled.IsError, cancelled.Text)
+	assert.Contains(t, cancelled.Text, `"sendState":"cancelled"`)
+	for _, name := range toolNames(listedTools(t, agent)) {
+		assert.NotContains(t, name, "continue", "no tool continues a held Broadcast")
+	}
 }
 
 // Regenerating an Integration's hook key is hidden from agents: the new URL is a secret an

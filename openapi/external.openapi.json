@@ -3552,7 +3552,7 @@
     "/broadcasts/{id}/review": {
       "get": {
         "operationId": "Broadcasts_review",
-        "description": "Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. Schedule does not need it read, but it refuses what Schedule would refuse for the audience and the From: a draft whose audience is not chosen is a 400 naming `segmentId`, and an email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). Not send-class: over MCP no mcp:send.",
+        "description": "Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Schedule and Send keep all their own checks. Not send-class: over MCP no mcp:send.",
         "parameters": [
           {
             "$ref": "#/components/parameters/BroadcastSummaryKey"
@@ -14681,6 +14681,41 @@
         "enum": ["no_goal", "paths_unlike"],
         "description": "Why a figure of a Split is not given"
       },
+      "AbuseMetric": {
+        "type": "string",
+        "enum": ["complaint", "bounce"],
+        "description": "The metric of a Sending domain that is over a limit of the deliverability warning"
+      },
+      "AbuseWarning": {
+        "type": "object",
+        "required": ["domain", "metric", "rate", "count", "total"],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "The Sending domain over the limit"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/AbuseMetric",
+            "description": "Which rate is over"
+          },
+          "rate": {
+            "type": "number",
+            "format": "double",
+            "description": "The rate, 0–1"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The hard bounces, or the complaints, behind the rate"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "What the rate is over: the messages sent, or the deliveries to the Mailbox providers that\nreport complaints"
+          }
+        },
+        "description": "A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard\nbounces that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined,\nover the last 7 days. Computed live, never stored."
+      },
       "ApiResponseHeaders": {
         "type": "object",
         "description": "The headers every success response of /api declares, whoever writes them: the rate limit and the\nversion the answer was made at. The surfaces other than /api declare neither (ADR 0222)."
@@ -14965,6 +15000,28 @@
         },
         "description": "Any other object that needs attention, of the given `type`."
       },
+      "AttentionBounces": {
+        "type": "object",
+        "required": ["hardBounces", "sent", "left"],
+        "properties": {
+          "hardBounces": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Broadcast's messages that bounced hard"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The messages the Broadcast has sent"
+          },
+          "left": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Recipients not sent to yet"
+          }
+        },
+        "description": "The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read"
+      },
       "AttentionBroadcastObject": {
         "type": "object",
         "required": ["type", "id", "channel"],
@@ -15006,7 +15063,9 @@
           "since",
           "count",
           "mailboxProvider",
-          "statusCode"
+          "statusCode",
+          "bounces",
+          "abuse"
         ],
         "properties": {
           "kind": {
@@ -15063,6 +15122,28 @@
               }
             ],
             "description": "The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address."
+          },
+          "bounces": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttentionBounces"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only."
+          },
+          "abuse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AbuseWarning"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate."
           }
         },
         "description": "One current item in the Workspace's Needs attention report."
@@ -15117,7 +15198,9 @@
                 "since": "2026-03-13T18:00:00Z",
                 "count": 1,
                 "mailboxProvider": null,
-                "statusCode": null
+                "statusCode": null,
+                "bounces": null,
+                "abuse": null
               }
             ]
           }
@@ -15305,7 +15388,7 @@
       },
       "AttentionWebhookData": {
         "type": "object",
-        "required": ["kind", "object", "startedAt", "resolvedAt"],
+        "required": ["kind", "object", "startedAt", "resolvedAt", "bounces"],
         "properties": {
           "kind": {
             "$ref": "#/components/schemas/AttentionWebhookKind"
@@ -15337,6 +15420,17 @@
               }
             ],
             "description": "When the observer first found the item clear; null on needs_attention.opened."
+          },
+          "bounces": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttentionBounces"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, as they stood when the item opened; null on any other item and on needs_attention.resolved."
           }
         },
         "description": "The data sent to a receiver of needs_attention.opened or needs_attention.resolved."
@@ -19245,7 +19339,7 @@
       },
       "BroadcastReview": {
         "type": "object",
-        "required": ["revision", "authors", "hosts"],
+        "required": ["revision", "authors", "hosts", "refusals", "warnings"],
         "properties": {
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -19268,9 +19362,28 @@
               "$ref": "#/components/schemas/ReviewHost"
             },
             "description": "Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient"
+          },
+          "recipients": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted"
+          },
+          "refusals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewRefusal"
+            },
+            "description": "Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewWarning"
+            },
+            "description": "Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap"
           }
         },
-        "description": "What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none.",
+        "description": "What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.",
         "examples": [
           {
             "revision": 4,
@@ -19300,7 +19413,10 @@
                 "new": false,
                 "uses": ["link"]
               }
-            ]
+            ],
+            "recipients": 1204,
+            "refusals": [],
+            "warnings": []
           }
         ]
       },
@@ -27730,7 +27846,8 @@
           "no_integration",
           "unverified_domain",
           "provider_stopped",
-          "provider_refused"
+          "provider_refused",
+          "high_bounces"
         ],
         "description": "Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation's email steps wait."
       },
@@ -31354,6 +31471,100 @@
           }
         },
         "description": "A host a message reaches or an HTTP call is made to, or a link whose host is decided per recipient (ADR 0132)"
+      },
+      "ReviewRefusal": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ProblemCode",
+            "description": "The code Schedule refuses with"
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, as Schedule words it"
+          },
+          "field": {
+            "type": "string",
+            "description": "A JSON Pointer (RFC 6901) to the field of the broadcast's body at fault; absent when the refusal is about no one field"
+          }
+        },
+        "description": "One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the field at fault they refuse with",
+        "examples": [
+          {
+            "code": "unverified_from",
+            "message": "from email must be on a verified sending domain: news@example.com",
+            "field": "/content/fromEmail"
+          }
+        ]
+      },
+      "ReviewWarning": {
+        "type": "object",
+        "required": ["code", "message", "figures"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReviewWarningCode",
+            "description": "What the warning is"
+          },
+          "message": {
+            "type": "string",
+            "description": "What to know, in the server's words"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/LintFinding",
+            "description": "The lint finding behind a `content` warning"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/ReviewWarningFigures",
+            "description": "The figures behind the warning"
+          }
+        },
+        "description": "One thing a review warns of (ADR 0272). A warning never blocks a schedule or a send.",
+        "examples": [
+          {
+            "code": "volume_jump",
+            "message": "This broadcast goes to 5,000 recipients, more than twice the most example.com sent in one day lately (800). Start with a smaller segment.",
+            "figures": {
+              "recipients": 5000,
+              "sendingDomain": "example.com",
+              "busiestDay": 800
+            }
+          }
+        ]
+      },
+      "ReviewWarningCode": {
+        "type": "string",
+        "enum": ["content", "send_cap", "volume_jump"],
+        "description": "What a review warns of (ADR 0272)"
+      },
+      "ReviewWarningFigures": {
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The recipients the broadcast would take now (`send_cap`, `volume_jump`)"
+          },
+          "perDay": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The messages per 24 hours the send cap lets out (`send_cap`)"
+          },
+          "finishesAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the send cap would have let the broadcast out in full (`send_cap`)"
+          },
+          "sendingDomain": {
+            "type": "string",
+            "description": "The sending domain the broadcast goes out from (`volume_jump`)"
+          },
+          "busiestDay": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`)"
+          }
+        },
+        "description": "The figures behind a warning; each is present for the warnings it is about"
       },
       "Revision": {
         "type": "integer",

@@ -14,6 +14,22 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class AttentionItem : IAdditionalDataHolder, IBackedModel, IParsable
     {
+        /// <summary>The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AbuseWarning? Abuse
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AbuseWarning?>("abuse"); }
+            set { BackingStore?.Set("abuse", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AbuseWarning Abuse
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AbuseWarning>("abuse"); }
+            set { BackingStore?.Set("abuse", value); }
+        }
+#endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
         {
@@ -22,6 +38,22 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AttentionBounces? Bounces
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionBounces?>("bounces"); }
+            set { BackingStore?.Set("bounces", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AttentionBounces Bounces
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionBounces>("bounces"); }
+            set { BackingStore?.Set("bounces", value); }
+        }
+#endif
         /// <summary>How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.</summary>
         public int? Count
         {
@@ -120,6 +152,8 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "abuse", n => { Abuse = n.GetObjectValue<global::Sphericon.Generated.Models.AbuseWarning>(global::Sphericon.Generated.Models.AbuseWarning.CreateFromDiscriminatorValue); } },
+                { "bounces", n => { Bounces = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionBounces>(global::Sphericon.Generated.Models.AttentionBounces.CreateFromDiscriminatorValue); } },
                 { "count", n => { Count = n.GetIntValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionKind>(); } },
                 { "mailboxProvider", n => { MailboxProvider = n.GetEnumValue<global::Sphericon.Generated.Models.MailboxProvider>(); } },
@@ -136,6 +170,8 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AbuseWarning>("abuse", Abuse);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionBounces>("bounces", Bounces);
             writer.WriteIntValue("count", Count);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionKind>("kind", Kind);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.MailboxProvider>("mailboxProvider", MailboxProvider);

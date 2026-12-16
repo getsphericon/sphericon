@@ -24,19 +24,19 @@ export const AbsentFigureReason = { NO_GOAL: 'no_goal', PATHS_UNLIKE: 'paths_unl
 export type AbsentFigureReason = typeof AbsentFigureReason[keyof typeof AbsentFigureReason];
 
 /**
- * The metric of a Sending domain that is over a warning limit of the abuse detector
+ * The metric of a Sending domain that is over a limit of the deliverability warning
  */
 export const AbuseMetric = { COMPLAINT: 'complaint', BOUNCE: 'bounce' } as const;
 
 /**
- * The metric of a Sending domain that is over a warning limit of the abuse detector
+ * The metric of a Sending domain that is over a limit of the deliverability warning
  */
 export type AbuseMetric = typeof AbuseMetric[keyof typeof AbuseMetric];
 
 /**
- * A Sending domain in the warning tier of the abuse detector (ADR 0026): its rate is
- * over the warning limit but under the freeze limit. Computed live from the trailing
- * 24 hours since any clearance, never stored.
+ * A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard
+ * bounces that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined,
+ * over the last 7 days. Computed live, never stored.
  */
 export type AbuseWarning = {
   /**
@@ -51,6 +51,15 @@ export type AbuseWarning = {
    * The rate, 0–1
    */
   rate: number;
+  /**
+   * The hard bounces, or the complaints, behind the rate
+   */
+  count: number;
+  /**
+   * What the rate is over: the messages sent, or the deliveries to the Mailbox providers that
+   * report complaints
+   */
+  total: number;
 };
 
 /**
@@ -164,6 +173,24 @@ export type ApplyTagStepInput = {
    * The Tag's name, trimmed: a name blank once trimmed is refused
    */
   tag: string;
+};
+
+/**
+ * The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read
+ */
+export type AttentionBounces = {
+  /**
+   * The Broadcast's messages that bounced hard
+   */
+  hardBounces: number;
+  /**
+   * The messages the Broadcast has sent
+   */
+  sent: number;
+  /**
+   * The Recipients not sent to yet
+   */
+  left: number;
 };
 
 /**
@@ -2127,7 +2154,7 @@ export type BroadcastFigures = {
 };
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It refuses what Schedule and Send would refuse for the audience and the From: a draft whose audience is not chosen, or an email broadcast whose From is on no verified sending domain, has none.
+ * What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it since it was last scheduled or sent, who last changed its segment, how many recipients it would take and every reason Schedule would refuse it now. It is answered for any broadcast that can be read, ready or not, and sends nothing.
  */
 export type BroadcastReview = {
   /**
@@ -2146,6 +2173,18 @@ export type BroadcastReview = {
    * Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient
    */
   hosts: Array<ReviewHost>;
+  /**
+   * The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted
+   */
+  recipients?: number;
+  /**
+   * Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready
+   */
+  refusals: Array<ReviewRefusal>;
+  /**
+   * Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap
+   */
+  warnings: Array<ReviewWarning>;
 };
 
 /**
@@ -6060,7 +6099,8 @@ export const HoldReason = {
   NO_INTEGRATION: 'no_integration',
   UNVERIFIED_DOMAIN: 'unverified_domain',
   PROVIDER_STOPPED: 'provider_stopped',
-  PROVIDER_REFUSED: 'provider_refused'
+  PROVIDER_REFUSED: 'provider_refused',
+  HIGH_BOUNCES: 'high_bounces'
 } as const;
 
 /**
@@ -8299,6 +8339,86 @@ export type ReviewHost = {
    * The URL as written, with its merge tag, for a link whose host is decided per recipient; absent for a host
    */
   url?: string;
+};
+
+/**
+ * One reason Schedule and Send would refuse a broadcast now (ADR 0272): the code, the message and the field at fault they refuse with
+ */
+export type ReviewRefusal = {
+  /**
+   * The code Schedule refuses with
+   */
+  code: ProblemCode;
+  /**
+   * What is wrong, as Schedule words it
+   */
+  message: string;
+  /**
+   * A JSON Pointer (RFC 6901) to the field of the broadcast's body at fault; absent when the refusal is about no one field
+   */
+  field?: string;
+};
+
+/**
+ * One thing a review warns of (ADR 0272). A warning never blocks a schedule or a send.
+ */
+export type ReviewWarning = {
+  /**
+   * What the warning is
+   */
+  code: ReviewWarningCode;
+  /**
+   * What to know, in the server's words
+   */
+  message: string;
+  /**
+   * The lint finding behind a `content` warning
+   */
+  finding?: LintFinding;
+  /**
+   * The figures behind the warning
+   */
+  figures: ReviewWarningFigures;
+};
+
+/**
+ * What a review warns of (ADR 0272)
+ */
+export const ReviewWarningCode = {
+  CONTENT: 'content',
+  SEND_CAP: 'send_cap',
+  VOLUME_JUMP: 'volume_jump'
+} as const;
+
+/**
+ * What a review warns of (ADR 0272)
+ */
+export type ReviewWarningCode = typeof ReviewWarningCode[keyof typeof ReviewWarningCode];
+
+/**
+ * The figures behind a warning; each is present for the warnings it is about
+ */
+export type ReviewWarningFigures = {
+  /**
+   * The recipients the broadcast would take now (`send_cap`, `volume_jump`)
+   */
+  recipients?: number;
+  /**
+   * The messages per 24 hours the send cap lets out (`send_cap`)
+   */
+  perDay?: number;
+  /**
+   * When the send cap would have let the broadcast out in full (`send_cap`)
+   */
+  finishesAt?: Timestamp;
+  /**
+   * The sending domain the broadcast goes out from (`volume_jump`)
+   */
+  sendingDomain?: string;
+  /**
+   * The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`)
+   */
+  busiestDay?: number;
 };
 
 /**
@@ -10833,7 +10953,12 @@ export type SiteAttentionItem = {
    */
   holdReason: HoldReason | null;
   /**
-   * The rate behind a deliverability warning
+   * The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,
+   * set on a `broadcastHeld` item whose `holdReason` is `high_bounces` only
+   */
+  bounces: AttentionBounces | null;
+  /**
+   * The rate behind a deliverability warning, with the counts: one item per Sending domain and rate
    */
   abuse: AbuseWarning | null;
   /**
@@ -13076,6 +13201,10 @@ export type SiteEmailBroadcastFigures = {
    * Messages the provider reported bounced, read from the delivery result stamped on each message
    */
   bouncedCount: number;
+  /**
+   * Messages the provider reported bounced hard, read from the delivery result stamped on each message: a Soft bounce and a Sender rejection are not among them. The figure a held broadcast's hard bounces are judged by (ADR 0269)
+   */
+  hardBouncedCount: number;
   /**
    * Messages a recipient complained about, read from the delivery result stamped on each message
    */
@@ -25994,6 +26123,46 @@ export type SiteBroadcastsCancelResponses = {
 };
 
 export type SiteBroadcastsCancelResponse = SiteBroadcastsCancelResponses[keyof SiteBroadcastsCancelResponses];
+
+export type SiteBroadcastsContinueData = {
+  body: RevisionInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/broadcasts/{id}/continue';
+};
+
+export type SiteBroadcastsContinueErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteBroadcastsContinueError = SiteBroadcastsContinueErrors[keyof SiteBroadcastsContinueErrors];
+
+export type SiteBroadcastsContinueResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteBroadcastSummary;
+};
+
+export type SiteBroadcastsContinueResponse = SiteBroadcastsContinueResponses[keyof SiteBroadcastsContinueResponses];
 
 export type SiteBroadcastsReviewData = {
   body?: never;

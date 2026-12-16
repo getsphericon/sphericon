@@ -173,14 +173,9 @@ type Environment struct {
 	// lasts. A safety valve: two Notifies at once may pass it by a few.
 	NotifyCapPerHour int `env:"SPHERICON_NOTIFY_CAP_PER_HOUR" envDefault:"100"`
 	// The fewest sends in the trailing 24 hours, per Sending domain, for the abuse detector (`staff`
-	// license, ADR 0026) to judge its Bounce rate; below it nothing is warned or frozen on bounces.
+	// license, ADR 0026) to judge its Bounce rate; below it nothing is frozen on bounces.
 	// The Complaint rate has its own floor, SPHERICON_COMPLAINT_RATE_FLOOR.
 	AbuseVolumeFloor int `env:"SPHERICON_ABUSE_VOLUME_FLOOR" envDefault:"1000"`
-	// The complaint rate, in percent, at which the abuse detector warns the Workspace's Owners by
-	// email, freezing nothing.
-	AbuseWarnComplaintPercent float64 `env:"SPHERICON_ABUSE_WARN_COMPLAINT_PERCENT" envDefault:"0.1"`
-	// The bounce rate, in percent, at which the abuse detector warns the Workspace's Owners.
-	AbuseWarnBouncePercent float64 `env:"SPHERICON_ABUSE_WARN_BOUNCE_PERCENT" envDefault:"5"`
 	// The complaint rate, in percent, at which the abuse detector suspends the whole Workspace and
 	// tells its Owners.
 	AbuseFreezeComplaintPercent float64 `env:"SPHERICON_ABUSE_FREEZE_COMPLAINT_PERCENT" envDefault:"0.3"`

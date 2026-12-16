@@ -23,6 +23,10 @@ type SendRecipientArgs struct {
 
 	RecipientID int64 `json:"recipient_id"`
 	BroadcastID int64 `json:"broadcast_id"`
+	// Resumed marks a job queued by the wake of a Continue (ADR 0269). The jobs queued before the hold
+	// were snoozed by it, and a job with the same args is not queued twice, so the wake's own carry
+	// this to be queued and run at once; the snoozed ones find the recipient decided and end.
+	Resumed bool `json:"resumed,omitempty"`
 }
 
 func (SendRecipientArgs) Kind() string { return jobkind.SendRecipient.Kind }
@@ -88,7 +92,7 @@ func (RecipientJobs) Schedule(ctx context.Context, workspaceID, broadcastID int6
 	for i, send := range sends {
 		// A zero At is no schedule: river runs the job at once.
 		params[i] = river.InsertManyParams{
-			Args:       SendRecipientArgs{WorkspaceID: workspaceID, RecipientID: send.RecipientID, BroadcastID: broadcastID},
+			Args:       SendRecipientArgs{WorkspaceID: workspaceID, RecipientID: send.RecipientID, BroadcastID: broadcastID, Resumed: send.Resumed},
 			InsertOpts: &river.InsertOpts{ScheduledAt: send.At},
 		}
 	}

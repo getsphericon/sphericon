@@ -3,11 +3,14 @@ package workspaceoversight
 import (
 	"context"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent"
 	entworkspace "github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -74,36 +77,71 @@ func (m *Module) scopeOver(ctx context.Context, workspaceID int64) (*ent.Scoped,
 	return m.ent.Scoped(w.ID), nil
 }
 
-// ListWorkspacesInput narrows the console's Workspace list: to any of some review states, and to the
-// Workspaces whose name contains Search or whose id it is. Its zero value lists every live Workspace.
+// ListWorkspacesInput narrows the console's Workspace list: to any of some review states or reasons
+// (ADR 0273), and to the Workspaces whose name contains Search or whose id it is. Its zero value
+// lists every live Workspace.
 type ListWorkspacesInput struct {
 	Reviews []abusedetector.Review
+	// Reasons are the signs of trouble to narrow it to, beside the review states: a Workspace is
+	// listed for any one of them.
+	Reasons []ReasonKind
 	Search  string
 }
 
+// WorkspaceListing is a Workspace of the list with the reasons it shows now, newest first.
+type WorkspaceListing struct {
+	Workspace *ent.Workspace
+	Reasons   []Reason
+}
+
 // ListWorkspaces is one page of every Workspace, newest first, optionally only those
-// in a review state and those whose name contains the search, case-insensitively, or whose id
-// it is. It reads the Workspace rows themselves
+// in a review state or showing a reason, and those whose name contains the search, case-insensitively,
+// or whose id it is. Each comes with its reasons. It reads the Workspace rows themselves
 // through the raw client: the Staff console shows tenant metadata only, never a
 // Workspace's Contacts, content or Events, so no Workspace-scoped query is made.
-func (m *Module) ListWorkspaces(ctx context.Context, in ListWorkspacesInput, p pagination.Params) (pagination.Page[*ent.Workspace], error) {
+func (m *Module) ListWorkspaces(ctx context.Context, in ListWorkspacesInput, p pagination.Params) (pagination.Page[WorkspaceListing], error) {
 	if err := m.licensed(); err != nil {
-		return pagination.Page[*ent.Workspace]{}, err
+		return pagination.Page[WorkspaceListing]{}, err
 	}
 	q := m.ent.Workspace.Query().WithStanding()
 	if in.Search != "" {
 		q.Where(workspaces.NameOrID(in.Search))
 	}
-	return pagination.List(ctx, p, q.Where(abusedetector.Reviews(in.Reviews)).Order(ent.Desc(entworkspace.FieldID)))
+	filter := abusedetector.Reviews(in.Reviews)
+	if len(in.Reasons) > 0 {
+		showing, err := m.reasonsOf(ctx, nil, in.Reasons...)
+		if err != nil {
+			return pagination.Page[WorkspaceListing]{}, err
+		}
+		reason := entworkspace.IDIn(lo.Keys(showing)...)
+		filter = reason
+		if len(in.Reviews) > 0 {
+			filter = entworkspace.Or(abusedetector.Reviews(in.Reviews), reason)
+		}
+	}
+	page, err := pagination.List(ctx, p, q.Where(filter).Order(ent.Desc(entworkspace.FieldID)))
+	if err != nil {
+		return pagination.Page[WorkspaceListing]{}, err
+	}
+	reasons, err := m.reasonsOf(ctx, lo.Map(page.Items, func(w *ent.Workspace, _ int) int64 { return w.ID }), allReasons...)
+	if err != nil {
+		return pagination.Page[WorkspaceListing]{}, err
+	}
+	return page.Map(func(w *ent.Workspace) WorkspaceListing {
+		return WorkspaceListing{Workspace: w, Reasons: reasons[w.ID]}
+	}), nil
 }
 
 // WorkspaceDetail is what the Staff console shows of one Workspace.
 type WorkspaceDetail struct {
-	Workspace      *ent.Workspace
+	Workspace *ent.Workspace
+	// Reasons are the signs of trouble the Workspace shows now (ADR 0273), newest first.
+	Reasons        []Reason
 	Deliverability abusedetector.Deliverability
 	Holds          []*ent.Hold
-	// Breach is the abuse detector's warning now.
-	Breach abusedetector.Breach
+	// Warning is the core's deliverability warning now (ADR 0273): the first of its Sending domains
+	// over a limit, nil when there is none or the Workspace is not one the warning is about.
+	Warning *reputation.Warning
 	// SentLast24h is the Workspace's sends over the last 24 hours, the figure shown next to its
 	// Send cap; nil on an Instance without Send caps.
 	SentLast24h *int
@@ -130,9 +168,14 @@ func (m *Module) GetWorkspace(ctx context.Context, workspaceID int64) (Workspace
 	if d.Holds, err = m.holdsOf(ctx, m.ent.Scoped(w.ID)); err != nil {
 		return WorkspaceDetail{}, err
 	}
-	if d.Breach, err = m.watch.Warning(ctx, m.ent.Scoped(w.ID), w); err != nil {
+	if d.Warning, err = m.warning(ctx, w); err != nil {
 		return WorkspaceDetail{}, err
 	}
+	reasons, err := m.reasonsOf(ctx, []int64{w.ID}, allReasons...)
+	if err != nil {
+		return WorkspaceDetail{}, err
+	}
+	d.Reasons = reasons[w.ID]
 	if m.sendCaps {
 		sent, err := m.sentLast24h(ctx, w)
 		if err != nil {
@@ -141,6 +184,18 @@ func (m *Module) GetWorkspace(ctx context.Context, workspaceID int64) (Workspace
 		d.SentLast24h = &sent
 	}
 	return d, nil
+}
+
+// warning is the first deliverability warning of the Workspace now, nil for none.
+func (m *Module) warning(ctx context.Context, w *ent.Workspace) (*reputation.Warning, error) {
+	if !workspaces.IsAbuseWatched(w) {
+		return nil, nil
+	}
+	warnings, err := m.rates.Warnings(ctx, m.ent.Scoped(w.ID))
+	if err != nil || len(warnings) == 0 {
+		return nil, err
+	}
+	return &warnings[0], nil
 }
 
 // deliverability is the rates of one Workspace, by the existing reputation

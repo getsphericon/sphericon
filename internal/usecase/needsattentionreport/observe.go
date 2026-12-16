@@ -64,7 +64,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 		}
 		blocked = append(blocked, webhookendpoints.BlockedItem{
 			Kind: orchestrationevents.AttentionKind(item.Kind), ObjectType: orchestrationevents.AttentionObjectType(item.Subject.Type),
-			ObjectID: strconv.FormatInt(item.Subject.ID, 10), StartedAt: start,
+			ObjectID: strconv.FormatInt(item.Subject.ID, 10), StartedAt: start, Bounces: attentionBounces(item.Bounces),
 		})
 	}
 	standing, err := m.holds.StandingWith(ctx, s, ws)
@@ -78,4 +78,12 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 		aboutWorkspace(orchestrationevents.AttentionStaffHold, start)
 	}
 	return blocked, nil
+}
+
+// attentionBounces is the hard bounces of an item as the webhook's event carries them.
+func attentionBounces(b *Bounces) *orchestrationevents.AttentionBounces {
+	if b == nil {
+		return nil
+	}
+	return &orchestrationevents.AttentionBounces{HardBounces: b.HardBounces, Sent: b.Sent, Left: b.Left}
 }

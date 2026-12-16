@@ -458,6 +458,7 @@
   send_state: cancelled
   sending_started_at: '{{daysAgo 2}}'
   cancelled_at: '{{daysAgo 2}}'
+  bounce_held_at: '{{hoursAgo 49}}'
   workspace_id: 1
   segment_id: 60001
   condition: '{"kind":"group","combinator":"and","entries":[]}'
@@ -678,6 +679,27 @@
   send_state: draft
   workspace_id: 5
   segment_id: 60005
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
+
+# Vandelay (workspace 7): a Broadcast that was continued after it was held for its bounces, at day 51, an hour
+# before its Sending domain's mail was last rejected (the Staff list's reasons, ADR 0273).
+- id: 7350 # fixture: BroadcastVandelayContinued
+  channel: email
+  revision: 1
+  name: Vandelay continued
+  subject: Vandelay continued
+  from_name: Vandelay
+  from_email: hello@vandelay.test
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Vandelay.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Vandelay.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  send_state: sent
+  sent_at: '{{hoursAgo 1226}}'
+  bounce_held_at: '{{hoursAgo 1226}}'
+  workspace_id: 7
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   link_preview: true
@@ -1672,6 +1694,22 @@
   send_state: draft
   workspace_id: 900100
   segment_id: 900100
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'
+  link_preview: true
+  link_tracking: true
+- id: 900101 # fixture: BroadcastPostlessUnreadyDraft
+  channel: email
+  revision: 1
+  name: Postless unready draft
+  subject: Hello from Postless
+  from_name: Postless
+  from_email: hello@unverified.postless.test
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  send_state: draft
+  workspace_id: 900100
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 2}}'
   link_preview: true
@@ -3022,6 +3060,42 @@
   style: *bcrelayStyle
   send_state: sending
   sending_started_at: '{{daysAgo 1}}'
+  workspace_id: 920440
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+# BcCap2Spent's draft to Alice alone: one Recipient, within the Send cap of two a day though the bucket is empty.
+- id: 920442 # fixture: BroadcastBcCap2SpentDraftAlice
+  channel: email
+  revision: 1
+  name: BcCap2Spent draft to Alice
+  subject: Hello from BcCap2Spent
+  from_name: BcCap2Spent
+  from_email: hello@mail.bcbccap2spent.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 920440
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@bcbccap2spent.example.com"}}]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+# BcCap2Spent's draft to everyone: three Recipients, over the Send cap of two a day.
+- id: 920443 # fixture: BroadcastBcCap2SpentDraftAll
+  channel: email
+  revision: 1
+  name: BcCap2Spent draft to all
+  subject: Hello from BcCap2Spent
+  from_name: BcCap2Spent
+  from_email: hello@mail.bcbccap2spent.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
   workspace_id: 920440
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 1}}'
@@ -5755,5 +5829,116 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  link_preview: true
+  link_tracking: true
+# Bounced: the Broadcasts. The small one is sent to 20 of its 25 Recipients and the large one to 201 of
+# its 206, each message carrying the provider's id; the rest are pending.
+- id: 903500 # fixture: BroadcastBouncedSmall
+  channel: email
+  revision: 1
+  name: Bounced small
+  subject: Hello from Bounced
+  from_name: Bounced
+  from_email: hello@mail.bounced.test
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  workspace_id: 903500
+  segment_id: 903500
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 903501 # fixture: BroadcastBouncedLarge
+  channel: email
+  revision: 1
+  name: Bounced large
+  subject: Hello from Bounced
+  from_name: Bounced
+  from_email: hello@mail.bounced.test
+  body: "<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Lorem ipsum learning content.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n"
+  doc: '[{"type":"paragraph","content":[{"type":"text","text":"Lorem ipsum learning content.","styles":{}}]}]'
+  style: '{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}'
+  send_state: sending
+  sending_started_at: '{{daysAgo 1}}'
+  workspace_id: 903500
+  segment_id: 903500
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+# Surge: drafts whose audience is the size a limit of the volume warning is tested at, from a Sending domain with
+# a busiest day of 600 (1,200 and 1,201 Recipients) and from one with no history (1,000 and 1,001).
+- id: 903800 # fixture: BroadcastSurgeHistory1200
+  channel: email
+  revision: 1
+  name: Surge 1200
+  subject: Hello from Surge
+  from_name: Surge
+  from_email: hello@mail.surge.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 903800
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@three.surge.test"}}]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 903801 # fixture: BroadcastSurgeHistory1201
+  channel: email
+  revision: 1
+  name: Surge 1201
+  subject: Hello from Surge
+  from_name: Surge
+  from_email: hello@mail.surge.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 903800
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@three.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@four.surge.test"}}]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 903802 # fixture: BroadcastSurgeFresh1000
+  channel: email
+  revision: 1
+  name: Surge 1000
+  subject: Hello from Surge
+  from_name: Surge
+  from_email: hello@fresh.surge.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  send_state: draft
+  workspace_id: 903800
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}}]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true
+- id: 903803 # fixture: BroadcastSurgeFresh1001
+  channel: email
+  revision: 1
+  name: Surge 1001
+  subject: Hello from Surge
+  from_name: Surge
+  from_email: hello@fresh.surge.test
+  body: *bcrelayBody
+  doc: *bcrelayDoc
+  style: *bcrelayStyle
+  segment_id: 903800
+  send_state: draft
+  workspace_id: 903800
+  condition: '{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@one.surge.test"}},{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"@two.surge.test"}}]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
   link_preview: true
   link_tracking: true

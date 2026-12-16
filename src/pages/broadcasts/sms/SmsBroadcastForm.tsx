@@ -46,7 +46,6 @@ export const SmsBroadcastForm = withForm({
         form={form}
         fields={BASICS}
         {...checklist}
-        reach="sms"
         note={t(($) => $.broadcasts.segmentNoteSms)}
         from={{
           summary:

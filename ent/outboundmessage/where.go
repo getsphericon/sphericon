@@ -145,6 +145,11 @@ func BouncedAt(v time.Time) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldBouncedAt, v))
 }
 
+// HardBouncedAt applies equality check predicate on the "hard_bounced_at" field. It's identical to HardBouncedAtEQ.
+func HardBouncedAt(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldHardBouncedAt, v))
+}
+
 // ComplainedAt applies equality check predicate on the "complained_at" field. It's identical to ComplainedAtEQ.
 func ComplainedAt(v time.Time) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldComplainedAt, v))
@@ -1343,6 +1348,56 @@ func BouncedAtIsNil() predicate.OutboundMessage {
 // BouncedAtNotNil applies the NotNil predicate on the "bounced_at" field.
 func BouncedAtNotNil() predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldNotNull(FieldBouncedAt))
+}
+
+// HardBouncedAtEQ applies the EQ predicate on the "hard_bounced_at" field.
+func HardBouncedAtEQ(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldHardBouncedAt, v))
+}
+
+// HardBouncedAtNEQ applies the NEQ predicate on the "hard_bounced_at" field.
+func HardBouncedAtNEQ(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldHardBouncedAt, v))
+}
+
+// HardBouncedAtIn applies the In predicate on the "hard_bounced_at" field.
+func HardBouncedAtIn(vs ...time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldHardBouncedAt, vs...))
+}
+
+// HardBouncedAtNotIn applies the NotIn predicate on the "hard_bounced_at" field.
+func HardBouncedAtNotIn(vs ...time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldHardBouncedAt, vs...))
+}
+
+// HardBouncedAtGT applies the GT predicate on the "hard_bounced_at" field.
+func HardBouncedAtGT(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldHardBouncedAt, v))
+}
+
+// HardBouncedAtGTE applies the GTE predicate on the "hard_bounced_at" field.
+func HardBouncedAtGTE(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldHardBouncedAt, v))
+}
+
+// HardBouncedAtLT applies the LT predicate on the "hard_bounced_at" field.
+func HardBouncedAtLT(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldHardBouncedAt, v))
+}
+
+// HardBouncedAtLTE applies the LTE predicate on the "hard_bounced_at" field.
+func HardBouncedAtLTE(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldHardBouncedAt, v))
+}
+
+// HardBouncedAtIsNil applies the IsNil predicate on the "hard_bounced_at" field.
+func HardBouncedAtIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldHardBouncedAt))
+}
+
+// HardBouncedAtNotNil applies the NotNil predicate on the "hard_bounced_at" field.
+func HardBouncedAtNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldHardBouncedAt))
 }
 
 // ComplainedAtEQ applies the EQ predicate on the "complained_at" field.

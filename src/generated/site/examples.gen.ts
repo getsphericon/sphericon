@@ -257,7 +257,10 @@ export function broadcastReviewExample() {
           'link'
         ]
       }
-    ]
+    ],
+    recipients: 1204,
+    refusals: [],
+    warnings: []
   };
 }
 
@@ -511,6 +514,26 @@ export function enrollmentResourceExample() {
 export function issueTelegramStartLinkInputExample() {
   return {
     integrationId: '4410'
+  };
+}
+
+export function reviewRefusalExample() {
+  return {
+    code: 'unverified_from',
+    message: 'from email must be on a verified sending domain: news@example.com',
+    field: '/content/fromEmail'
+  };
+}
+
+export function reviewWarningExample() {
+  return {
+    code: 'volume_jump',
+    message: 'This broadcast goes to 5,000 recipients, more than twice the most example.com sent in one day lately (800). Start with a smaller segment.',
+    figures: {
+      recipients: 5000,
+      sendingDomain: 'example.com',
+      busiestDay: 800
+    }
   };
 }
 

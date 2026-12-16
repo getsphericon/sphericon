@@ -35,7 +35,7 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	}
 
 	refusedErr := schedule(created.Revision)
-	_, reviewErr := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
+	reviewOfDraft, reviewErr := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
 	chosen, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.SegmentId = siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID))
 	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ID: created.ID})
@@ -44,8 +44,12 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "choose the segment the broadcast goes to")
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/segmentId", "the refusal is placed on segmentId")
-	reviewRefused := testhelper.SiteRefusal(t, reviewErr, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(reviewRefused.Errors), "/segmentId")
+	require.NoError(t, reviewErr, "the review lists the refusal, it does not answer it")
+	reviewed := reviewOfDraft
+	assert.Equal(t, []siteapi.ReviewRefusal{{
+		Code: siteapi.ProblemCodeInvalidRequest, Message: reviewed.Refusals[0].Message, Field: siteapi.NewOptString("/segmentId"),
+	}}, reviewed.Refusals)
+	assert.False(t, reviewed.Recipients.Set, "no audience, no count")
 	require.NoError(t, schedule(chosen.Revision))
 }
 

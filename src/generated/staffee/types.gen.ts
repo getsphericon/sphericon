@@ -6,19 +6,19 @@ export type ClientOptions = {
 };
 
 /**
- * The metric of a Sending domain that is over a warning limit of the abuse detector
+ * The metric of a Sending domain that is over a limit of the deliverability warning
  */
 export const AbuseMetric = { COMPLAINT: 'complaint', BOUNCE: 'bounce' } as const;
 
 /**
- * The metric of a Sending domain that is over a warning limit of the abuse detector
+ * The metric of a Sending domain that is over a limit of the deliverability warning
  */
 export type AbuseMetric = typeof AbuseMetric[keyof typeof AbuseMetric];
 
 /**
- * A Sending domain in the warning tier of the abuse detector (ADR 0026): its rate is
- * over the warning limit but under the freeze limit. Computed live from the trailing
- * 24 hours since any clearance, never stored.
+ * A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard
+ * bounces that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined,
+ * over the last 7 days. Computed live, never stored.
  */
 export type AbuseWarning = {
   /**
@@ -33,6 +33,33 @@ export type AbuseWarning = {
    * The rate, 0–1
    */
   rate: number;
+  /**
+   * The hard bounces, or the complaints, behind the rate
+   */
+  count: number;
+  /**
+   * What the rate is over: the messages sent, or the deliveries to the Mailbox providers that
+   * report complaints
+   */
+  total: number;
+};
+
+/**
+ * The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read
+ */
+export type AttentionBounces = {
+  /**
+   * The Broadcast's messages that bounced hard
+   */
+  hardBounces: number;
+  /**
+   * The messages the Broadcast has sent
+   */
+  sent: number;
+  /**
+   * The Recipients not sent to yet
+   */
+  left: number;
 };
 
 /**
@@ -569,7 +596,7 @@ export type SoleOwnedWorkspace = {
  */
 export type StaffAbuse = {
   /**
-   * Exempt from the detector: neither warned nor frozen automatically
+   * Exempt from the detector: neither warned of its rates nor frozen automatically
    */
   exempt: boolean;
   /**
@@ -585,7 +612,7 @@ export type StaffAbuse = {
    */
   freezeNotifiedAt: Timestamp | null;
   /**
-   * Present while the Workspace is in the warning tier, computed now
+   * The first Sending domain over a limit of the deliverability warning, computed now; null when none is
    */
   warning: AbuseWarning | null;
 };
@@ -1060,9 +1087,15 @@ export type StaffWorkspaceDetailResource = {
    */
   exempt: boolean;
   /**
-   * The owners were warned and the Workspace has not left the warning tier since
+   * The owners were warned of the deliverability warning (ADR 0273) and the Workspace has not left it since
    */
   warned: boolean;
+  /**
+   * The signs of trouble the Workspace shows now, each with when it last occurred (ADR 0273): one
+   * entry per reason, newest first. Empty for a Workspace that shows none, or one the list does not
+   * surface (exempt, suspended, deleted). Computed from what is recorded; nothing is stored.
+   */
+  reasons: Array<StaffWorkspaceReason>;
   /**
    * Active Staff holds by key; a lapsed hold is not listed
    */
@@ -1074,6 +1107,31 @@ export type StaffWorkspaceDetailResource = {
    */
   sendCap?: StaffSendCap;
 };
+
+/**
+ * One reason a Workspace is worth a look, and when it last occurred
+ */
+export type StaffWorkspaceReason = {
+  kind: StaffWorkspaceReasonKind;
+  /**
+   * When it last occurred
+   */
+  at: Timestamp;
+};
+
+/**
+ * A sign of trouble at any volume, for 7 days after it last occurred (ADR 0273)
+ */
+export const StaffWorkspaceReasonKind = {
+  BOUNCE_HELD: 'bounceHeld',
+  SENDER_REJECTIONS: 'senderRejections',
+  VOLUME_JUMP: 'volumeJump'
+} as const;
+
+/**
+ * A sign of trouble at any volume, for 7 days after it last occurred (ADR 0273)
+ */
+export type StaffWorkspaceReasonKind = typeof StaffWorkspaceReasonKind[keyof typeof StaffWorkspaceReasonKind];
 
 /**
  * A Workspace as the Staff console sees it: metadata only, never Contacts,
@@ -1106,9 +1164,15 @@ export type StaffWorkspaceResource = {
    */
   exempt: boolean;
   /**
-   * The owners were warned and the Workspace has not left the warning tier since
+   * The owners were warned of the deliverability warning (ADR 0273) and the Workspace has not left it since
    */
   warned: boolean;
+  /**
+   * The signs of trouble the Workspace shows now, each with when it last occurred (ADR 0273): one
+   * entry per reason, newest first. Empty for a Workspace that shows none, or one the list does not
+   * surface (exempt, suspended, deleted). Computed from what is recorded; nothing is stored.
+   */
+  reasons: Array<StaffWorkspaceReason>;
 };
 
 /**
@@ -1117,7 +1181,10 @@ export type StaffWorkspaceResource = {
 export const StaffWorkspaceReview = {
   WARNED: 'warned',
   SYSTEM_FROZEN: 'systemFrozen',
-  DELETED: 'deleted'
+  DELETED: 'deleted',
+  BOUNCE_HELD: 'bounceHeld',
+  SENDER_REJECTIONS: 'senderRejections',
+  VOLUME_JUMP: 'volumeJump'
 } as const;
 
 /**

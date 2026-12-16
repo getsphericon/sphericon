@@ -16,7 +16,7 @@ import (
 )
 
 // Watch reads a Workspace's standing with the detector, without acting on it: the
-// console and the dashboard use it, the detector's pass (Detector) builds on it.
+// console uses it, the detector's pass (Detector) builds on it.
 type Watch struct {
 	lic    *licensekey.License
 	limits Limits
@@ -56,23 +56,14 @@ func (w *Watch) standing(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, 
 	return w.limits.Classify(rates), nil
 }
 
-// Warning is the Workspace's breach for display, at the clock's now: the detector's standing, but
-// none for an unlicensed instance, an exempt Workspace (never warned or frozen automatically) or
-// one that is already suspended.
-func (w *Watch) Warning(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (Breach, error) {
-	if !w.Licensed() || ws.AbuseExempt || suspension.Is(ws) {
-		return Breach{}, nil
-	}
-	return w.standing(ctx, s, ws, w.now())
-}
-
 // Review narrows the console's Workspace list to the ones the abuse detector surfaces
 // (ADR 0026); the filters are stated here, with the detector, once.
 type Review string
 
 const (
 	ReviewNone Review = ""
-	// ReviewWarned: the owners were warned and the Workspace is still in the warning tier.
+	// ReviewWarned: the owners were warned of the core's deliverability warning (ADR 0273) and the
+	// Workspace is still in it.
 	ReviewWarned Review = "warned"
 	// ReviewSystemFrozen: suspended by the detector (actor `system`).
 	ReviewSystemFrozen Review = "system_frozen"

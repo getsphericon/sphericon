@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailblocks"
@@ -562,6 +563,66 @@ func (_u *BroadcastUpdate) ClearHoldReason() *BroadcastUpdate {
 	return _u
 }
 
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (_u *BroadcastUpdate) SetBounceHeldAt(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetBounceHeldAt(v)
+	return _u
+}
+
+// SetNillableBounceHeldAt sets the "bounce_held_at" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableBounceHeldAt(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetBounceHeldAt(*v)
+	}
+	return _u
+}
+
+// ClearBounceHeldAt clears the value of the "bounce_held_at" field.
+func (_u *BroadcastUpdate) ClearBounceHeldAt() *BroadcastUpdate {
+	_u.mutation.ClearBounceHeldAt()
+	return _u
+}
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (_u *BroadcastUpdate) SetBouncesAcceptedAt(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetBouncesAcceptedAt(v)
+	return _u
+}
+
+// SetNillableBouncesAcceptedAt sets the "bounces_accepted_at" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableBouncesAcceptedAt(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetBouncesAcceptedAt(*v)
+	}
+	return _u
+}
+
+// ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
+func (_u *BroadcastUpdate) ClearBouncesAcceptedAt() *BroadcastUpdate {
+	_u.mutation.ClearBouncesAcceptedAt()
+	return _u
+}
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (_u *BroadcastUpdate) SetBouncesAcceptedBy(v int64) *BroadcastUpdate {
+	_u.mutation.SetBouncesAcceptedBy(v)
+	return _u
+}
+
+// SetNillableBouncesAcceptedBy sets the "bounces_accepted_by" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableBouncesAcceptedBy(v *int64) *BroadcastUpdate {
+	if v != nil {
+		_u.SetBouncesAcceptedBy(*v)
+	}
+	return _u
+}
+
+// ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
+func (_u *BroadcastUpdate) ClearBouncesAcceptedBy() *BroadcastUpdate {
+	_u.mutation.ClearBouncesAcceptedBy()
+	return _u
+}
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (_u *BroadcastUpdate) SetLastScheduledAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetLastScheduledAt(v)
@@ -647,6 +708,25 @@ func (_u *BroadcastUpdate) SetIntegration(v *Integration) *BroadcastUpdate {
 	return _u.SetIntegrationID(v.ID)
 }
 
+// SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
+func (_u *BroadcastUpdate) SetBouncesAccepterID(id int64) *BroadcastUpdate {
+	_u.mutation.SetBouncesAccepterID(id)
+	return _u
+}
+
+// SetNillableBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableBouncesAccepterID(id *int64) *BroadcastUpdate {
+	if id != nil {
+		_u = _u.SetBouncesAccepterID(*id)
+	}
+	return _u
+}
+
+// SetBouncesAccepter sets the "bounces_accepter" edge to the User entity.
+func (_u *BroadcastUpdate) SetBouncesAccepter(v *User) *BroadcastUpdate {
+	return _u.SetBouncesAccepterID(v.ID)
+}
+
 // Mutation returns the BroadcastMutation object of the builder.
 func (_u *BroadcastUpdate) Mutation() *BroadcastMutation {
 	return _u.mutation
@@ -682,6 +762,12 @@ func (_u *BroadcastUpdate) ClearSegment() *BroadcastUpdate {
 // ClearIntegration clears the "integration" edge to the Integration entity.
 func (_u *BroadcastUpdate) ClearIntegration() *BroadcastUpdate {
 	_u.mutation.ClearIntegration()
+	return _u
+}
+
+// ClearBouncesAccepter clears the "bounces_accepter" edge to the User entity.
+func (_u *BroadcastUpdate) ClearBouncesAccepter() *BroadcastUpdate {
+	_u.mutation.ClearBouncesAccepter()
 	return _u
 }
 
@@ -929,6 +1015,18 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.HoldReasonCleared() {
 		_spec.ClearField(broadcast.FieldHoldReason, field.TypeEnum)
 	}
+	if value, ok := _u.mutation.BounceHeldAt(); ok {
+		_spec.SetField(broadcast.FieldBounceHeldAt, field.TypeTime, value)
+	}
+	if _u.mutation.BounceHeldAtCleared() {
+		_spec.ClearField(broadcast.FieldBounceHeldAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.BouncesAcceptedAt(); ok {
+		_spec.SetField(broadcast.FieldBouncesAcceptedAt, field.TypeTime, value)
+	}
+	if _u.mutation.BouncesAcceptedAtCleared() {
+		_spec.ClearField(broadcast.FieldBouncesAcceptedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.LastScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldLastScheduledAt, field.TypeTime, value)
 	}
@@ -1043,6 +1141,35 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BouncesAccepterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.BouncesAccepterTable,
+			Columns: []string{broadcast.BouncesAccepterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BouncesAccepterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.BouncesAccepterTable,
+			Columns: []string{broadcast.BouncesAccepterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1595,6 +1722,66 @@ func (_u *BroadcastUpdateOne) ClearHoldReason() *BroadcastUpdateOne {
 	return _u
 }
 
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (_u *BroadcastUpdateOne) SetBounceHeldAt(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetBounceHeldAt(v)
+	return _u
+}
+
+// SetNillableBounceHeldAt sets the "bounce_held_at" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableBounceHeldAt(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetBounceHeldAt(*v)
+	}
+	return _u
+}
+
+// ClearBounceHeldAt clears the value of the "bounce_held_at" field.
+func (_u *BroadcastUpdateOne) ClearBounceHeldAt() *BroadcastUpdateOne {
+	_u.mutation.ClearBounceHeldAt()
+	return _u
+}
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (_u *BroadcastUpdateOne) SetBouncesAcceptedAt(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetBouncesAcceptedAt(v)
+	return _u
+}
+
+// SetNillableBouncesAcceptedAt sets the "bounces_accepted_at" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableBouncesAcceptedAt(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetBouncesAcceptedAt(*v)
+	}
+	return _u
+}
+
+// ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
+func (_u *BroadcastUpdateOne) ClearBouncesAcceptedAt() *BroadcastUpdateOne {
+	_u.mutation.ClearBouncesAcceptedAt()
+	return _u
+}
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (_u *BroadcastUpdateOne) SetBouncesAcceptedBy(v int64) *BroadcastUpdateOne {
+	_u.mutation.SetBouncesAcceptedBy(v)
+	return _u
+}
+
+// SetNillableBouncesAcceptedBy sets the "bounces_accepted_by" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableBouncesAcceptedBy(v *int64) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetBouncesAcceptedBy(*v)
+	}
+	return _u
+}
+
+// ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
+func (_u *BroadcastUpdateOne) ClearBouncesAcceptedBy() *BroadcastUpdateOne {
+	_u.mutation.ClearBouncesAcceptedBy()
+	return _u
+}
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (_u *BroadcastUpdateOne) SetLastScheduledAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetLastScheduledAt(v)
@@ -1680,6 +1867,25 @@ func (_u *BroadcastUpdateOne) SetIntegration(v *Integration) *BroadcastUpdateOne
 	return _u.SetIntegrationID(v.ID)
 }
 
+// SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID.
+func (_u *BroadcastUpdateOne) SetBouncesAccepterID(id int64) *BroadcastUpdateOne {
+	_u.mutation.SetBouncesAccepterID(id)
+	return _u
+}
+
+// SetNillableBouncesAccepterID sets the "bounces_accepter" edge to the User entity by ID if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableBouncesAccepterID(id *int64) *BroadcastUpdateOne {
+	if id != nil {
+		_u = _u.SetBouncesAccepterID(*id)
+	}
+	return _u
+}
+
+// SetBouncesAccepter sets the "bounces_accepter" edge to the User entity.
+func (_u *BroadcastUpdateOne) SetBouncesAccepter(v *User) *BroadcastUpdateOne {
+	return _u.SetBouncesAccepterID(v.ID)
+}
+
 // Mutation returns the BroadcastMutation object of the builder.
 func (_u *BroadcastUpdateOne) Mutation() *BroadcastMutation {
 	return _u.mutation
@@ -1715,6 +1921,12 @@ func (_u *BroadcastUpdateOne) ClearSegment() *BroadcastUpdateOne {
 // ClearIntegration clears the "integration" edge to the Integration entity.
 func (_u *BroadcastUpdateOne) ClearIntegration() *BroadcastUpdateOne {
 	_u.mutation.ClearIntegration()
+	return _u
+}
+
+// ClearBouncesAccepter clears the "bounces_accepter" edge to the User entity.
+func (_u *BroadcastUpdateOne) ClearBouncesAccepter() *BroadcastUpdateOne {
+	_u.mutation.ClearBouncesAccepter()
 	return _u
 }
 
@@ -1992,6 +2204,18 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	if _u.mutation.HoldReasonCleared() {
 		_spec.ClearField(broadcast.FieldHoldReason, field.TypeEnum)
 	}
+	if value, ok := _u.mutation.BounceHeldAt(); ok {
+		_spec.SetField(broadcast.FieldBounceHeldAt, field.TypeTime, value)
+	}
+	if _u.mutation.BounceHeldAtCleared() {
+		_spec.ClearField(broadcast.FieldBounceHeldAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.BouncesAcceptedAt(); ok {
+		_spec.SetField(broadcast.FieldBouncesAcceptedAt, field.TypeTime, value)
+	}
+	if _u.mutation.BouncesAcceptedAtCleared() {
+		_spec.ClearField(broadcast.FieldBouncesAcceptedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.LastScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldLastScheduledAt, field.TypeTime, value)
 	}
@@ -2106,6 +2330,35 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integration.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BouncesAccepterCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.BouncesAccepterTable,
+			Columns: []string{broadcast.BouncesAccepterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BouncesAccepterIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcast.BouncesAccepterTable,
+			Columns: []string{broadcast.BouncesAccepterColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

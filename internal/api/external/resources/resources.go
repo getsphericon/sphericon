@@ -367,6 +367,8 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilImageURL
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilDateFromPtr
 // goverter:extend nilAttentionObject
+// goverter:extend nilAbuseWarning
+// goverter:extend nilAttentionBounces
 // goverter:extend nilTimestamp
 // goverter:extend nilSchedule
 // goverter:extend nilEntityID
@@ -446,6 +448,15 @@ type Converter interface {
 	AttentionItemsToResources(source []needsattentionreport.Item) []externalapi.AttentionItem
 	// goverter:map Subject Object
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
+	// The rate behind a deliverability warning and the hard bounces behind a held Broadcast, the facts
+	// the console's item carries too.
+	// goverter:map . Rate | warningRate
+	// goverter:map Numerator Count | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
+	// goverter:map Denominator Total | github.com/getsphericon/sphericon/internal/kernel/narrow:Int32
+	AbuseWarningToResource(source reputation.Warning) externalapi.AbuseWarning
+	AttentionBouncesToResource(source needsattentionreport.Bounces) externalapi.AttentionBounces
+	// goverter:enum:transform value
+	AbuseMetricToResource(source reputation.Metric) externalapi.AbuseMetric
 	// The arms of the object an item is about, the one of its type that attentionObject wraps; a
 	// Broadcast's carries its Channel.
 	AttentionBroadcastObjectToResource(source needsattentionreport.Subject) externalapi.AttentionBroadcastObject
@@ -692,7 +703,21 @@ type Converter interface {
 	// Segment's last author and the hosts its message reaches.
 	// goverter:useEmptyOnNil:slice
 	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
+	// goverter:map Recipients | optRecipients
+	// goverter:map Refusals | reviewRefusals
 	BroadcastReviewToResource(source broadcasts.Review) externalapi.BroadcastReview
+	// The warnings a review lists (ADR 0272): each with its code, message and the figures behind it,
+	// and for a Content check the lint finding.
+	// goverter:map Finding | optLintFinding
+	ReviewWarningToResource(source broadcasts.Warning) externalapi.ReviewWarning
+	// goverter:enum:transform value
+	ReviewWarningCodeToResource(source broadcasts.WarningCode) externalapi.ReviewWarningCode
+	// goverter:map Recipients | optInt32
+	// goverter:map PerDay | optInt32
+	// goverter:map FinishesAt | optTimestamp
+	// goverter:map SendingDomain | optNonEmpty
+	// goverter:map BusiestDay | optInt32
+	ReviewWarningFiguresToResource(source broadcasts.WarningFigures) externalapi.ReviewWarningFigures
 	// An author's User, token and client are columns of its row, nested in the contract, each only
 	// when the author has one.
 	// goverter:map Author.Kind Kind
@@ -2178,6 +2203,26 @@ func authorClient(c Converter, a ent.AuthorRecord) externalapi.OptAuthorClient {
 	return externalapi.NewOptAuthorClient(c.AuthorClientToResource(a.Author))
 }
 
+// reviewRefusals are the refusals a review lists, as the problem of each would word them (ADR 0272).
+func reviewRefusals(rs []broadcasts.Refusal) []externalapi.ReviewRefusal {
+	return lo.Map(rs, func(r broadcasts.Refusal, _ int) externalapi.ReviewRefusal {
+		return problem.ExternalReviewRefusal(r.Err)
+	})
+}
+
+// optLintFinding is the lint finding behind a Content check, absent for any other warning.
+func optLintFinding(c Converter, f *emailrender.Finding) externalapi.OptLintFinding {
+	return convert.OptVia[externalapi.OptLintFinding](f, c.LintFindingToResource)
+}
+
+// optRecipients is the count of Recipients a review carries, absent while it has none.
+func optRecipients(n *int) externalapi.OptInt32 {
+	if n == nil {
+		return externalapi.OptInt32{}
+	}
+	return externalapi.NewOptInt32(narrow.Int32(*n))
+}
+
 // optAuthor is an author that may be absent: the review's Segment author.
 func optAuthor(c Converter, a *ent.AuthorRecord) externalapi.OptAuthor {
 	return convert.OptVia[externalapi.OptAuthor](a, c.AuthorToResource)
@@ -2192,6 +2237,19 @@ func segmentAuthors(c Converter, rows []*ent.SegmentAuthor) []externalapi.Author
 func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []externalapi.Author {
 	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
 }
+
+// nilAttentionBounces is the hard bounces of a Broadcast held for them, absent on every other item.
+func nilAttentionBounces(c Converter, v *needsattentionreport.Bounces) externalapi.NilAttentionBounces {
+	return convert.NilVia[externalapi.NilAttentionBounces](v, c.AttentionBouncesToResource)
+}
+
+// nilAbuseWarning is the rate behind a deliverability warning, absent on every other item.
+func nilAbuseWarning(c Converter, v *reputation.Warning) externalapi.NilAbuseWarning {
+	return convert.NilVia[externalapi.NilAbuseWarning](v, c.AbuseWarningToResource)
+}
+
+// warningRate is the rate of a deliverability warning, 0–1.
+func warningRate(w reputation.Warning) float64 { return w.Rate() }
 
 func nilAttentionObject(c Converter, v *needsattentionreport.Subject) externalapi.NilAttentionObject {
 	return convert.NilVia[externalapi.NilAttentionObject](v, func(s needsattentionreport.Subject) externalapi.AttentionObject {

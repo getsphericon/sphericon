@@ -57,6 +57,7 @@ import (
 	emailblocksrender "github.com/getsphericon/sphericon/internal/kernel/emailblocksrender"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	etag "github.com/getsphericon/sphericon/internal/kernel/etag"
+	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
@@ -100,6 +101,27 @@ func (c *ConverterImpl) AbsentFigureReasonToResource(source automations.AbsentRe
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiAbsentFigureReason
+}
+func (c *ConverterImpl) AbuseMetricToResource(source reputation.Metric) external.AbuseMetric {
+	var externalapiAbuseMetric external.AbuseMetric
+	switch source {
+	case reputation.MetricBounce:
+		externalapiAbuseMetric = external.AbuseMetricBounce
+	case reputation.MetricComplaint:
+		externalapiAbuseMetric = external.AbuseMetricComplaint
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAbuseMetric
+}
+func (c *ConverterImpl) AbuseWarningToResource(source reputation.Warning) external.AbuseWarning {
+	var externalapiAbuseWarning external.AbuseWarning
+	externalapiAbuseWarning.Domain = source.Domain
+	externalapiAbuseWarning.Metric = c.AbuseMetricToResource(source.Metric)
+	externalapiAbuseWarning.Rate = warningRate(source)
+	externalapiAbuseWarning.Count = narrow.Int32(source.Numerator)
+	externalapiAbuseWarning.Total = narrow.Int32(source.Denominator)
+	return externalapiAbuseWarning
 }
 func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external.PostalAddress {
 	var externalapiPostalAddress external.PostalAddress
@@ -160,6 +182,13 @@ func (c *ConverterImpl) AttentionAutomationObjectToResource(source needsattentio
 	externalapiAttentionAutomationObject.ID = EntityID(source.ID)
 	return externalapiAttentionAutomationObject
 }
+func (c *ConverterImpl) AttentionBouncesToResource(source needsattentionreport.Bounces) external.AttentionBounces {
+	var externalapiAttentionBounces external.AttentionBounces
+	externalapiAttentionBounces.HardBounces = count(source.HardBounces)
+	externalapiAttentionBounces.Sent = count(source.Sent)
+	externalapiAttentionBounces.Left = count(source.Left)
+	return externalapiAttentionBounces
+}
 func (c *ConverterImpl) AttentionBroadcastObjectToResource(source needsattentionreport.Subject) external.AttentionBroadcastObject {
 	var externalapiAttentionBroadcastObject external.AttentionBroadcastObject
 	externalapiAttentionBroadcastObject.Type = attentionBroadcastType(source.Type)
@@ -182,6 +211,8 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	externalapiAttentionItem.Count = count(source.Count)
 	externalapiAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
 	externalapiAttentionItem.StatusCode = external.NewNilStringFromPtr(source.StatusCode)
+	externalapiAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
+	externalapiAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	return externalapiAttentionItem
 }
 func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.Item) []external.AttentionItem {
@@ -945,6 +976,12 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 	externalapiBroadcastReview.Hosts = make([]external.ReviewHost, len(source.Hosts))
 	for i := 0; i < len(source.Hosts); i++ {
 		externalapiBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	}
+	externalapiBroadcastReview.Recipients = optRecipients(source.Recipients)
+	externalapiBroadcastReview.Refusals = reviewRefusals(source.Refusals)
+	externalapiBroadcastReview.Warnings = make([]external.ReviewWarning, len(source.Warnings))
+	for j := 0; j < len(source.Warnings); j++ {
+		externalapiBroadcastReview.Warnings[j] = c.ReviewWarningToResource(source.Warnings[j])
 	}
 	return externalapiBroadcastReview
 }
@@ -2109,6 +2146,8 @@ func (c *ConverterImpl) GenericReportsToResource(source []inbound.Report) []exte
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
 	var externalapiHoldReason external.HoldReason
 	switch source {
+	case holdreason.HighBounces:
+		externalapiHoldReason = external.HoldReasonHighBounces
 	case holdreason.NoIntegration:
 		externalapiHoldReason = external.HoldReasonNoIntegration
 	case holdreason.ProviderRefused:
@@ -2817,6 +2856,37 @@ func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) externa
 	}
 	externalapiReviewHost.URL = optNonEmpty(source.Host.URL)
 	return externalapiReviewHost
+}
+func (c *ConverterImpl) ReviewWarningCodeToResource(source broadcasts.WarningCode) external.ReviewWarningCode {
+	var externalapiReviewWarningCode external.ReviewWarningCode
+	switch source {
+	case broadcasts.WarningContent:
+		externalapiReviewWarningCode = external.ReviewWarningCodeContent
+	case broadcasts.WarningSendCap:
+		externalapiReviewWarningCode = external.ReviewWarningCodeSendCap
+	case broadcasts.WarningVolumeJump:
+		externalapiReviewWarningCode = external.ReviewWarningCodeVolumeJump
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiReviewWarningCode
+}
+func (c *ConverterImpl) ReviewWarningFiguresToResource(source broadcasts.WarningFigures) external.ReviewWarningFigures {
+	var externalapiReviewWarningFigures external.ReviewWarningFigures
+	externalapiReviewWarningFigures.Recipients = optInt32(source.Recipients)
+	externalapiReviewWarningFigures.PerDay = optInt32(source.PerDay)
+	externalapiReviewWarningFigures.FinishesAt = optTimestamp(source.FinishesAt)
+	externalapiReviewWarningFigures.SendingDomain = optNonEmpty(source.SendingDomain)
+	externalapiReviewWarningFigures.BusiestDay = optInt32(source.BusiestDay)
+	return externalapiReviewWarningFigures
+}
+func (c *ConverterImpl) ReviewWarningToResource(source broadcasts.Warning) external.ReviewWarning {
+	var externalapiReviewWarning external.ReviewWarning
+	externalapiReviewWarning.Code = c.ReviewWarningCodeToResource(source.Code)
+	externalapiReviewWarning.Message = source.Message
+	externalapiReviewWarning.Finding = optLintFinding(c, source.Finding)
+	externalapiReviewWarning.Figures = c.ReviewWarningFiguresToResource(source.Figures)
+	return externalapiReviewWarning
 }
 func (c *ConverterImpl) RuleActionResultToResource(source ruleaction.Result) external.RuleActionResult {
 	var externalapiRuleActionResult external.RuleActionResult

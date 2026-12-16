@@ -25,4 +25,7 @@ enum HoldReason {
 
   /** The provider refused the integration's credentials or account at send time (a revoked bot token or API key, a suspended account, a sender the account cannot use): saving the integration again with working credentials lifts it */
   provider_refused,
+
+  /** An email broadcast's hard bounces reached the core's limits (at least 10, and at least 5% of what it sent): its remaining recipients wait until a member continues it in the console or cancels it (ADR 0269) */
+  high_bounces,
 }

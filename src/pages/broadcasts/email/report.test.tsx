@@ -6,6 +6,7 @@ import {
   handleSiteBroadcastLinksList,
   handleSiteBroadcastsArchive,
   handleSiteBroadcastsCancel,
+  handleSiteBroadcastsContinue,
   handleSiteBroadcastsUnarchive,
   handleSiteEmailBroadcastsGet,
   handleSiteSegmentsGet,
@@ -47,6 +48,7 @@ const STATS = {
   failedCount: 10,
   deliveredCount: 171,
   bouncedCount: 13,
+  hardBouncedCount: 11,
   complainedCount: 6,
   capturedCount: 9,
   deliveryRate: 0.95,
@@ -311,6 +313,45 @@ test('cancels a sending broadcast after a confirmation that names the unsent', a
   await expect.poll(() => cancelled).toEqual([testId(5)])
   await expect
     .element(screen.getByText('Broadcast cancelled: 41 recipients left unsent'))
+    .toBeInTheDocument()
+})
+
+// A Broadcast held for its bounces (ADR 0269) says how many bounced, out of how many sent, and how
+// many are left, and a member continues it after a confirmation that names what follows.
+test('continues a broadcast held for its bounces after a confirmation', async () => {
+  const continued: unknown[] = []
+  worker.use(
+    handleSiteEmailBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        sendState: 'sending',
+        holdReason: 'high_bounces',
+        revision: 7,
+        stats: { ...STATS, sentCount: 200, pendingCount: 42, hardBouncedCount: 12 },
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+    handleSiteBroadcastsContinue(async ({ params, request }) => {
+      continued.push([params.id, await request.json()])
+      return HttpResponse.json(broadcastSummary({ id: BROADCAST.id, sendState: 'sending' }))
+    }),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect.element(screen.getByText('Held for its bounces')).toBeVisible()
+  await expect
+    .element(
+      screen.getByText(/12 of the 200 messages sent bounced hard, and 42 recipients are left/),
+    )
+    .toBeVisible()
+  await screen.getByRole('button', { name: 'Continue sending' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/will not be held for its bounces again/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Continue sending' }).click()
+
+  await expect.poll(() => continued).toEqual([[testId(5), { revision: 7 }]])
+  await expect
+    .element(screen.getByText('Broadcast continued: the remaining recipients are being sent'))
     .toBeInTheDocument()
 })
 

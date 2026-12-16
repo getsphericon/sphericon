@@ -262,6 +262,15 @@ func (v *Views) Cancel(ctx context.Context, s *ent.Scoped, id int64) (View, erro
 	return view, nil
 }
 
+// Continue lifts a Broadcast's hold for its bounces (Module.Continue) and returns its view.
+func (v *Views) Continue(ctx context.Context, s *ent.Scoped, id, revision int64) (View, error) {
+	b, err := v.m.Continue(ctx, s, id, revision)
+	if err != nil {
+		return View{}, err
+	}
+	return v.figured(ctx, s, b)
+}
+
 // Archive puts a draft, sent, failed or cancelled Broadcast aside (Module.Archive) and returns its view: its
 // figures stay.
 func (v *Views) Archive(ctx context.Context, s *ent.Scoped, id int64) (View, error) {

@@ -5949,6 +5949,57 @@ func (m *BroadcastMutation) OldHoldReason(ctx context.Context) (v *holdreason.Re
 	return oldValue.HoldReason, nil
 }
 
+// OldBounceHeldAt returns the old "bounce_held_at" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldBounceHeldAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBounceHeldAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBounceHeldAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBounceHeldAt: %w", err)
+	}
+	return oldValue.BounceHeldAt, nil
+}
+
+// OldBouncesAcceptedAt returns the old "bounces_accepted_at" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldBouncesAcceptedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBouncesAcceptedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBouncesAcceptedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBouncesAcceptedAt: %w", err)
+	}
+	return oldValue.BouncesAcceptedAt, nil
+}
+
+// OldBouncesAcceptedBy returns the old "bounces_accepted_by" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldBouncesAcceptedBy(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBouncesAcceptedBy is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBouncesAcceptedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBouncesAcceptedBy: %w", err)
+	}
+	return oldValue.BouncesAcceptedBy, nil
+}
+
 // OldLastScheduledAt returns the old "last_scheduled_at" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -6069,6 +6120,12 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldCancelledAt(ctx)
 	case broadcast.FieldHoldReason:
 		return m.OldHoldReason(ctx)
+	case broadcast.FieldBounceHeldAt:
+		return m.OldBounceHeldAt(ctx)
+	case broadcast.FieldBouncesAcceptedAt:
+		return m.OldBouncesAcceptedAt(ctx)
+	case broadcast.FieldBouncesAcceptedBy:
+		return m.OldBouncesAcceptedBy(ctx)
 	case broadcast.FieldLastScheduledAt:
 		return m.OldLastScheduledAt(ctx)
 	case broadcast.FieldFirstDueAt:
@@ -21343,6 +21400,23 @@ func (m *OutboundMessageMutation) OldBouncedAt(ctx context.Context) (v *time.Tim
 	return oldValue.BouncedAt, nil
 }
 
+// OldHardBouncedAt returns the old "hard_bounced_at" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldHardBouncedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldHardBouncedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldHardBouncedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHardBouncedAt: %w", err)
+	}
+	return oldValue.HardBouncedAt, nil
+}
+
 // OldComplainedAt returns the old "complained_at" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -21755,6 +21829,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDeliveredAt(ctx)
 	case outboundmessage.FieldBouncedAt:
 		return m.OldBouncedAt(ctx)
+	case outboundmessage.FieldHardBouncedAt:
+		return m.OldHardBouncedAt(ctx)
 	case outboundmessage.FieldComplainedAt:
 		return m.OldComplainedAt(ctx)
 	case outboundmessage.FieldUndeliveredAt:

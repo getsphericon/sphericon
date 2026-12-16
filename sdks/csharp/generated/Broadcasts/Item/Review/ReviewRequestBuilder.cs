@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Broadcasts.Item.Review
         {
         }
         /// <summary>
-        /// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. Schedule does not need it read, but it refuses what Schedule would refuse for the audience and the From: a draft whose audience is not chosen is a 400 naming `segmentId`, and an email broadcast whose From (its own, else the integration&apos;s) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). Not send-class: over MCP no mcp:send.
+        /// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Schedule and Send keep all their own checks. Not send-class: over MCP no mcp:send.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastReview"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -57,7 +57,7 @@ namespace Sphericon.Generated.Broadcasts.Item.Review
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastReview>(requestInfo, global::Sphericon.Generated.Models.BroadcastReview.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. Schedule does not need it read, but it refuses what Schedule would refuse for the audience and the From: a draft whose audience is not chosen is a 400 naming `segmentId`, and an email broadcast whose From (its own, else the integration&apos;s) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). Not send-class: over MCP no mcp:send.
+        /// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Schedule and Send keep all their own checks. Not send-class: over MCP no mcp:send.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

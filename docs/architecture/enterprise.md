@@ -47,15 +47,13 @@ collide with `ee/LICENSE`.
 `ee/usecase/<name>`, its surfaces in `ee/api`, its job runner in `ee/jobs` (the workers, the
 periodic schedules and the consumers of the domain events, ADR 0111), the Edition `ee/ee.go`,
 which builds the modules and surfaces and schedules nothing, and beside them the
-License key's gate `ee/licensekey` (component `ee-licensekey`), which imports nothing of ours,
-and its domain event types `ee/insightevents` (component `ee-events`, ADR 0263: the Abuse warning,
-registered by the wiring and read by the core's Notices through an interface of their own).
+License key's gate `ee/licensekey` (component `ee-licensekey`), which imports nothing of ours.
 The same rule places a package: one that owns a table is a domain module in the context of what
 it targets, an operation belongs to the module that owns its subject and is a use case only by
 the test of ADR 0112, and a package that is both is split.
 Identity: `servicecredentials` (the Service credentials, with their scope vocabulary generated
 from the service contract). Insights: `auditentries` (the Audit entries), `usages` (the Usage rows) and `abusedetector` (the Abuse detector: its limits, its reading
-of a Workspace's standing and its hourly pass, which warns and freezes through `workspaces`,
+of a Workspace's standing and its hourly pass, which freezes through `workspaces`,
 `memberships` and `suspension` across every Workspace, ADR 0112), which hold the raw client, and
 the Workspace oversight (`workspaceoversight`, which holds it too: the Staff console's Enterprise
 sections and the service endpoints over suspension, holds, the Audit log, Usage, the Abuse

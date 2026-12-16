@@ -19,6 +19,9 @@ const (
 	// NameJoinDomainLost: a verified Join domain of the Workspace lost its verification, by a
 	// re-check or by a hand-over to another Workspace (ADR 0051).
 	NameJoinDomainLost = "join_domain.lost"
+	// NameWorkspaceAbuseWarned: a Sending domain of the Workspace went over a limit of the
+	// deliverability warning, and its Owners are to be told (ADR 0273).
+	NameWorkspaceAbuseWarned = "workspace.abuse_warned"
 )
 
 // InvitationCreated is an Invitation of Email to the Workspace by the User InvitedBy (0 for
@@ -96,3 +99,21 @@ type WorkspaceCreated struct {
 func (*WorkspaceCreated) EventName() string  { return NameWorkspaceCreated }
 func (*WorkspaceCreated) EventVersion() int  { return 1 }
 func (e *WorkspaceCreated) Workspace() int64 { return e.WorkspaceID }
+
+// AbuseWarned is the deliverability warning of a breach on the Workspace's Sending domain Domain
+// (ADR 0273), worded as it was found: the breached rate's name (Metric), its value and its limit as
+// percentages, and the counts behind the rate. One goes out per episode. It belongs to its Workspace
+// and is not Projected: no Event row, no automation trigger, no webhook.
+type AbuseWarned struct {
+	WorkspaceID int64  `json:"workspaceId"`
+	Domain      string `json:"domain"`
+	Metric      string `json:"metric"`
+	Rate        string `json:"rate"`
+	Limit       string `json:"limit"`
+	Count       int64  `json:"count"`
+	Total       int64  `json:"total"`
+}
+
+func (*AbuseWarned) EventName() string  { return NameWorkspaceAbuseWarned }
+func (*AbuseWarned) EventVersion() int  { return 1 }
+func (e *AbuseWarned) Workspace() int64 { return e.WorkspaceID }

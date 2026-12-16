@@ -162,8 +162,7 @@ func issuerOf(ev events.DomainEvent) issuer {
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.secondFactorReminder(ctx, e) }
 	case *identityevents.WorkspaceSuspended:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.suspended(ctx, e) }
-	case abuseWarning:
-		// An Enterprise event, read through its interface: the core never imports ee.
+	case *identityevents.AbuseWarned:
 		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.abuseWarned(ctx, e) }
 	case *identityevents.JoinDomainLost:
 		return func(ctx context.Context, u *Module) ([]Notice, error) {
@@ -524,26 +523,18 @@ var disabledReasons = map[orchestrationevents.WebhookDisabledReason]i18n.ID{
 	orchestrationevents.WebhookDisabledPersistentFailure: i18n.EmailWebhookDisabledReasonPersistentFailure,
 }
 
-// abuseWarning is the Abuse warning, an event of the Enterprise Edition's detector (ee/insightevents,
-// ADR 0263). The core declares no such type and reads one by this method: the Sending domain, the
-// breached rate's name, its value and its limit as percentages, and the counts behind it, under the
-// names the Notice's copy uses.
-type abuseWarning interface {
-	events.WorkspaceEvent
-	AbuseWarning() map[string]any
-}
-
-// abuseWarned passes the abuse detector's warning of a breach on a Workspace's sending domain to its
-// Owners.
-func (u *Module) abuseWarned(ctx context.Context, e abuseWarning) ([]Notice, error) {
-	ws, err := u.workspace(ctx, e.Workspace())
+// abuseWarned passes the deliverability warning of a breach on a Workspace's Sending domain to its
+// Owners (ADR 0273).
+func (u *Module) abuseWarned(ctx context.Context, e *identityevents.AbuseWarned) ([]Notice, error) {
+	ws, err := u.workspace(ctx, e.WorkspaceID)
 	if err != nil {
 		return nil, err
 	}
-	data := e.AbuseWarning()
-	data[workspaceKey] = ws.Name
-	data["Support"] = u.cfg.Support
-	return u.toOwners(ctx, e.Workspace(), i18n.EmailAbuseWarningSubject, i18n.EmailAbuseWarningBody, data)
+	data := map[string]any{
+		workspaceKey: ws.Name, "Support": u.cfg.Support,
+		"Domain": e.Domain, "Metric": e.Metric, "Rate": e.Rate, "Limit": e.Limit, "Count": e.Count, "Total": e.Total,
+	}
+	return u.toOwners(ctx, e.WorkspaceID, i18n.EmailAbuseWarningSubject, i18n.EmailAbuseWarningBody, data)
 }
 
 // webhookDisabled tells a Workspace's Owners that the delivery disabled one of its Webhook

@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -91,6 +92,9 @@ type SendArgs struct {
 	BroadcastID int64 `json:"broadcast_id"`
 	// ScheduledAt is the time a delayed job was queued for; nil for an immediate send.
 	ScheduledAt *time.Time `json:"scheduled_at,omitempty"`
+	// Resume is the wake of a Continue (ADR 0269): the job schedules the sends of the Recipients the
+	// Broadcast has and plans no audience.
+	Resume bool `json:"resume,omitempty"`
 }
 
 func (SendArgs) Kind() string { return "send_broadcast" }
@@ -118,6 +122,8 @@ type Module struct {
 	split *mailboxproviders.Split
 	// hosts marks the hosts a review lists new and makes those of a confirmed claim known.
 	hosts *knownhosts.Module
+	// rates reads the busiest day of a Sending domain, the measure a jump in volume is judged by (ADR 0272).
+	rates *reputation.Module
 }
 
 // New builds the module. The bus runs a claim and its send job in one transaction; out is Outbound
@@ -125,8 +131,8 @@ type Module struct {
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks; limits
 // reads the Send cap bucket the scheduled Broadcasts are judged against; hosts marks the hosts a
 // review lists new (ADR 0132); revenues reads what its Broadcasts earned.
-func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, revenues *orders.Revenues) *Module {
-	return &Module{bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit()}
+func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, revenues *orders.Revenues, rates *reputation.Module) *Module {
+	return &Module{bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit(), rates: rates}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -342,19 +348,30 @@ type Scheduled struct {
 	Recipients int
 }
 
-// armable refuses a claimed Broadcast that cannot go out as written: its Workspace has no postal
-// address for an email's footer, its Send route cannot send, its From is on no verified Sending
-// domain (ADR 0233), or its content breaks its Channel's written-length rule.
+// armable refuses a claimed Broadcast that cannot go out as written, with the first of the refusals
+// armingRules lists.
 func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) error {
-	// The Workspace is read in the claim's transaction, under the Workspace lock a clearing of the
-	// postal address takes too.
-	if err := m.out.Armable(ctx, ts, b.Channel, b.IntegrationID); err != nil {
-		return err
+	for _, check := range m.armingRules(ctx, ts, b) {
+		if err := check(); err != nil {
+			return err
+		}
 	}
-	if err := m.requireVerifiedFrom(ctx, ts, b); err != nil {
-		return err
+	return nil
+}
+
+// armingRules are what refuses a claimed Broadcast that cannot go out as written, in the order
+// Schedule meets them: its Workspace has no postal address for an email's footer, its Send route
+// cannot send, its From is on no verified Sending domain (ADR 0233), or its content breaks its
+// Channel's written-length rule. Schedule and Send stop at the first; the review gathers them all
+// (ADR 0272), so one rule decides each refusal and the two cannot drift. The Workspace is read in
+// the claim's transaction, under the Workspace lock a clearing of the postal address takes too.
+func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) []func() error {
+	return []func() error{
+		func() error { return m.out.RequirePostalAddress(ctx, ts, b.Channel) },
+		func() error { return m.out.RequireSendableRoute(ctx, ts, b.Channel, b.IntegrationID) },
+		func() error { return m.requireVerifiedFrom(ctx, ts, b) },
+		func() error { return checkWritten(b) },
 	}
-	return checkWritten(b)
 }
 
 // requireVerifiedFrom refuses a Broadcast whose From (its own, else its Integration's) is on no
@@ -707,6 +724,16 @@ func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.
 		return ErrIntegrationOtherChannel
 	}
 	return nil
+}
+
+// keptAudience is the Segment a draft Broadcast goes to, which leaving draft copies the Condition
+// of: ErrAudienceNotChosen while it names none (ADR 0202), the refusal of keptSegment for one that is
+// gone or archived. The move out of draft and the review both ask it, so they cannot drift.
+func keptAudience(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*ent.Segment, error) {
+	if b.SegmentID == nil {
+		return nil, ErrAudienceNotChosen
+	}
+	return keptSegment(ctx, s, *b.SegmentID)
 }
 
 // keptSegment returns the Segment new work of a Broadcast takes (a write that sets it, a draft that

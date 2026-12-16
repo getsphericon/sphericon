@@ -6,6 +6,7 @@ import (
 
 	"github.com/samber/lo"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -154,4 +155,23 @@ func inUseBody(e *liveuse.Error) *siteapi.ProblemDetails {
 		return by
 	})
 	return p
+}
+
+// ReviewRefusal is the refusal err as a Broadcast's review lists it (ADR 0272): the code, the
+// message and the JSON Pointer of the field at fault ("" for none) that Schedule would answer it
+// with, read the same way, though nothing is answered or logged here. err is a refusal of a domain
+// module.
+func ReviewRefusal(err error) siteapi.ReviewRefusal {
+	_, p, _ := refusal(err)
+	out := siteapi.ReviewRefusal{Code: p.Code, Message: p.Detail.Or("")}
+	if len(p.Errors) > 0 {
+		out.Field = siteapi.NewOptString(p.Errors[0].Pointer)
+	}
+	return out
+}
+
+// ExternalReviewRefusal is ReviewRefusal on /api.
+func ExternalReviewRefusal(err error) externalapi.ReviewRefusal {
+	r := ReviewRefusal(err)
+	return externalapi.ReviewRefusal{Code: mapper.ExternalCode(r.Code), Message: r.Message, Field: externalapi.OptString(r.Field)}
 }

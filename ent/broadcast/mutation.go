@@ -21,54 +21,58 @@ import (
 
 // Mutation represents an operation that mutates the Broadcast nodes in the graph.
 type Mutation struct {
-	op                 ent.Op
-	typ                string
-	created_at         *time.Time
-	updated_at         *time.Time
-	archived_at        *time.Time
-	revision           *int64
-	addrevision        *int64
-	name               *string
-	channel            *channels.Channel
-	subject            *string
-	preview_text       *string
-	style              **emailblocks.Style
-	from_name          *string
-	from_email         *emailaddress.Address
-	text               *string
-	image_url          *string
-	buttons            *[]telegram.Button
-	appendbuttons      []telegram.Button
-	link_preview       *bool
-	unsubscribe_button *string
-	link_tracking      *bool
-	body               *string
-	doc                *json.RawMessage
-	appenddoc          json.RawMessage
-	condition          **conditiontree.Segment
-	send_state         *SendState
-	scheduled_at       *time.Time
-	local_date         *time.Time
-	local_time         *string
-	sending_started_at *time.Time
-	sent_at            *time.Time
-	failed_at          *time.Time
-	cancelled_at       *time.Time
-	hold_reason        *holdreason.Reason
-	last_scheduled_at  *time.Time
-	first_due_at       *time.Time
-	last_due_at        *time.Time
-	clearedFields      map[string]struct{}
-	workspace          *int64
-	clearedworkspace   bool
-	recipients         map[int64]struct{}
-	removedrecipients  map[int64]struct{}
-	clearedrecipients  bool
-	segment            *int64
-	clearedsegment     bool
-	integration        *int64
-	clearedintegration bool
-	predicates         []predicate.Broadcast
+	op                      ent.Op
+	typ                     string
+	created_at              *time.Time
+	updated_at              *time.Time
+	archived_at             *time.Time
+	revision                *int64
+	addrevision             *int64
+	name                    *string
+	channel                 *channels.Channel
+	subject                 *string
+	preview_text            *string
+	style                   **emailblocks.Style
+	from_name               *string
+	from_email              *emailaddress.Address
+	text                    *string
+	image_url               *string
+	buttons                 *[]telegram.Button
+	appendbuttons           []telegram.Button
+	link_preview            *bool
+	unsubscribe_button      *string
+	link_tracking           *bool
+	body                    *string
+	doc                     *json.RawMessage
+	appenddoc               json.RawMessage
+	condition               **conditiontree.Segment
+	send_state              *SendState
+	scheduled_at            *time.Time
+	local_date              *time.Time
+	local_time              *string
+	sending_started_at      *time.Time
+	sent_at                 *time.Time
+	failed_at               *time.Time
+	cancelled_at            *time.Time
+	hold_reason             *holdreason.Reason
+	bounce_held_at          *time.Time
+	bounces_accepted_at     *time.Time
+	last_scheduled_at       *time.Time
+	first_due_at            *time.Time
+	last_due_at             *time.Time
+	clearedFields           map[string]struct{}
+	workspace               *int64
+	clearedworkspace        bool
+	recipients              map[int64]struct{}
+	removedrecipients       map[int64]struct{}
+	clearedrecipients       bool
+	segment                 *int64
+	clearedsegment          bool
+	integration             *int64
+	clearedintegration      bool
+	bounces_accepter        *int64
+	clearedbounces_accepter bool
+	predicates              []predicate.Broadcast
 }
 
 // NewMutation creates a new Mutation for the Broadcast entity.
@@ -1044,6 +1048,102 @@ func (m *Mutation) ResetHoldReason() {
 	delete(m.clearedFields, FieldHoldReason)
 }
 
+// SetBounceHeldAt sets the "bounce_held_at" field.
+func (m *Mutation) SetBounceHeldAt(t time.Time) {
+	m.bounce_held_at = &t
+}
+
+// BounceHeldAt returns the value of the "bounce_held_at" field in the mutation.
+func (m *Mutation) BounceHeldAt() (r time.Time, exists bool) {
+	v := m.bounce_held_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearBounceHeldAt clears the value of the "bounce_held_at" field.
+func (m *Mutation) ClearBounceHeldAt() {
+	m.bounce_held_at = nil
+	m.clearedFields[FieldBounceHeldAt] = struct{}{}
+}
+
+// BounceHeldAtCleared returns if the "bounce_held_at" field was cleared in this mutation.
+func (m *Mutation) BounceHeldAtCleared() bool {
+	_, ok := m.clearedFields[FieldBounceHeldAt]
+	return ok
+}
+
+// ResetBounceHeldAt resets all changes to the "bounce_held_at" field.
+func (m *Mutation) ResetBounceHeldAt() {
+	m.bounce_held_at = nil
+	delete(m.clearedFields, FieldBounceHeldAt)
+}
+
+// SetBouncesAcceptedAt sets the "bounces_accepted_at" field.
+func (m *Mutation) SetBouncesAcceptedAt(t time.Time) {
+	m.bounces_accepted_at = &t
+}
+
+// BouncesAcceptedAt returns the value of the "bounces_accepted_at" field in the mutation.
+func (m *Mutation) BouncesAcceptedAt() (r time.Time, exists bool) {
+	v := m.bounces_accepted_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearBouncesAcceptedAt clears the value of the "bounces_accepted_at" field.
+func (m *Mutation) ClearBouncesAcceptedAt() {
+	m.bounces_accepted_at = nil
+	m.clearedFields[FieldBouncesAcceptedAt] = struct{}{}
+}
+
+// BouncesAcceptedAtCleared returns if the "bounces_accepted_at" field was cleared in this mutation.
+func (m *Mutation) BouncesAcceptedAtCleared() bool {
+	_, ok := m.clearedFields[FieldBouncesAcceptedAt]
+	return ok
+}
+
+// ResetBouncesAcceptedAt resets all changes to the "bounces_accepted_at" field.
+func (m *Mutation) ResetBouncesAcceptedAt() {
+	m.bounces_accepted_at = nil
+	delete(m.clearedFields, FieldBouncesAcceptedAt)
+}
+
+// SetBouncesAcceptedBy sets the "bounces_accepted_by" field.
+func (m *Mutation) SetBouncesAcceptedBy(i int64) {
+	m.bounces_accepter = &i
+}
+
+// BouncesAcceptedBy returns the value of the "bounces_accepted_by" field in the mutation.
+func (m *Mutation) BouncesAcceptedBy() (r int64, exists bool) {
+	v := m.bounces_accepter
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearBouncesAcceptedBy clears the value of the "bounces_accepted_by" field.
+func (m *Mutation) ClearBouncesAcceptedBy() {
+	m.bounces_accepter = nil
+	m.clearedFields[FieldBouncesAcceptedBy] = struct{}{}
+}
+
+// BouncesAcceptedByCleared returns if the "bounces_accepted_by" field was cleared in this mutation.
+func (m *Mutation) BouncesAcceptedByCleared() bool {
+	_, ok := m.clearedFields[FieldBouncesAcceptedBy]
+	return ok
+}
+
+// ResetBouncesAcceptedBy resets all changes to the "bounces_accepted_by" field.
+func (m *Mutation) ResetBouncesAcceptedBy() {
+	m.bounces_accepter = nil
+	delete(m.clearedFields, FieldBouncesAcceptedBy)
+}
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (m *Mutation) SetLastScheduledAt(t time.Time) {
 	m.last_scheduled_at = &t
@@ -1275,6 +1375,46 @@ func (m *Mutation) ResetIntegration() {
 	m.clearedintegration = false
 }
 
+// SetBouncesAccepterID sets the "bounces_accepter" edge to the User entity by id.
+func (m *Mutation) SetBouncesAccepterID(id int64) {
+	m.bounces_accepter = &id
+}
+
+// ClearBouncesAccepter clears the "bounces_accepter" edge to the User entity.
+func (m *Mutation) ClearBouncesAccepter() {
+	m.clearedbounces_accepter = true
+	m.clearedFields[FieldBouncesAcceptedBy] = struct{}{}
+}
+
+// BouncesAccepterCleared reports if the "bounces_accepter" edge to the User entity was cleared.
+func (m *Mutation) BouncesAccepterCleared() bool {
+	return m.BouncesAcceptedByCleared() || m.clearedbounces_accepter
+}
+
+// BouncesAccepterID returns the "bounces_accepter" edge ID in the mutation.
+func (m *Mutation) BouncesAccepterID() (id int64, exists bool) {
+	if m.bounces_accepter != nil {
+		return *m.bounces_accepter, true
+	}
+	return
+}
+
+// BouncesAccepterIDs returns the "bounces_accepter" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// BouncesAccepterID instead. It exists only for internal usage by the builders.
+func (m *Mutation) BouncesAccepterIDs() (ids []int64) {
+	if id := m.bounces_accepter; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetBouncesAccepter resets all changes to the "bounces_accepter" edge.
+func (m *Mutation) ResetBouncesAccepter() {
+	m.bounces_accepter = nil
+	m.clearedbounces_accepter = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.Broadcast) {
 	m.predicates = append(m.predicates, ps...)
@@ -1309,7 +1449,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 35)
+	fields := make([]string, 0, 38)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1406,6 +1546,15 @@ func (m *Mutation) Fields() []string {
 	if m.hold_reason != nil {
 		fields = append(fields, FieldHoldReason)
 	}
+	if m.bounce_held_at != nil {
+		fields = append(fields, FieldBounceHeldAt)
+	}
+	if m.bounces_accepted_at != nil {
+		fields = append(fields, FieldBouncesAcceptedAt)
+	}
+	if m.bounces_accepter != nil {
+		fields = append(fields, FieldBouncesAcceptedBy)
+	}
 	if m.last_scheduled_at != nil {
 		fields = append(fields, FieldLastScheduledAt)
 	}
@@ -1487,6 +1636,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.CancelledAt()
 	case FieldHoldReason:
 		return m.HoldReason()
+	case FieldBounceHeldAt:
+		return m.BounceHeldAt()
+	case FieldBouncesAcceptedAt:
+		return m.BouncesAcceptedAt()
+	case FieldBouncesAcceptedBy:
+		return m.BouncesAcceptedBy()
 	case FieldLastScheduledAt:
 		return m.LastScheduledAt()
 	case FieldFirstDueAt:
@@ -1733,6 +1888,27 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetHoldReason(v)
 		return nil
+	case FieldBounceHeldAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBounceHeldAt(v)
+		return nil
+	case FieldBouncesAcceptedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBouncesAcceptedAt(v)
+		return nil
+	case FieldBouncesAcceptedBy:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBouncesAcceptedBy(v)
+		return nil
 	case FieldLastScheduledAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -1868,6 +2044,15 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldHoldReason) {
 		fields = append(fields, FieldHoldReason)
 	}
+	if m.FieldCleared(FieldBounceHeldAt) {
+		fields = append(fields, FieldBounceHeldAt)
+	}
+	if m.FieldCleared(FieldBouncesAcceptedAt) {
+		fields = append(fields, FieldBouncesAcceptedAt)
+	}
+	if m.FieldCleared(FieldBouncesAcceptedBy) {
+		fields = append(fields, FieldBouncesAcceptedBy)
+	}
 	if m.FieldCleared(FieldLastScheduledAt) {
 		fields = append(fields, FieldLastScheduledAt)
 	}
@@ -1959,6 +2144,15 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldHoldReason:
 		m.ClearHoldReason()
+		return nil
+	case FieldBounceHeldAt:
+		m.ClearBounceHeldAt()
+		return nil
+	case FieldBouncesAcceptedAt:
+		m.ClearBouncesAcceptedAt()
+		return nil
+	case FieldBouncesAcceptedBy:
+		m.ClearBouncesAcceptedBy()
 		return nil
 	case FieldLastScheduledAt:
 		m.ClearLastScheduledAt()
@@ -2073,6 +2267,15 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldHoldReason:
 		m.ResetHoldReason()
 		return nil
+	case FieldBounceHeldAt:
+		m.ResetBounceHeldAt()
+		return nil
+	case FieldBouncesAcceptedAt:
+		m.ResetBouncesAcceptedAt()
+		return nil
+	case FieldBouncesAcceptedBy:
+		m.ResetBouncesAcceptedBy()
+		return nil
 	case FieldLastScheduledAt:
 		m.ResetLastScheduledAt()
 		return nil
@@ -2088,7 +2291,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -2100,6 +2303,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.integration != nil {
 		edges = append(edges, EdgeIntegration)
+	}
+	if m.bounces_accepter != nil {
+		edges = append(edges, EdgeBouncesAccepter)
 	}
 	return edges
 }
@@ -2126,13 +2332,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.integration; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeBouncesAccepter:
+		if id := m.bounces_accepter; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedrecipients != nil {
 		edges = append(edges, EdgeRecipients)
 	}
@@ -2155,7 +2365,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -2167,6 +2377,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedintegration {
 		edges = append(edges, EdgeIntegration)
+	}
+	if m.clearedbounces_accepter {
+		edges = append(edges, EdgeBouncesAccepter)
 	}
 	return edges
 }
@@ -2183,6 +2396,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsegment
 	case EdgeIntegration:
 		return m.clearedintegration
+	case EdgeBouncesAccepter:
+		return m.clearedbounces_accepter
 	}
 	return false
 }
@@ -2199,6 +2414,9 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeIntegration:
 		m.ClearIntegration()
+		return nil
+	case EdgeBouncesAccepter:
+		m.ClearBouncesAccepter()
 		return nil
 	}
 	return fmt.Errorf("unknown Broadcast unique edge %s", name)
@@ -2219,6 +2437,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeIntegration:
 		m.ResetIntegration()
+		return nil
+	case EdgeBouncesAccepter:
+		m.ResetBouncesAccepter()
 		return nil
 	}
 	return fmt.Errorf("unknown Broadcast edge %s", name)

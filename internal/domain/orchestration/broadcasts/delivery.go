@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -89,6 +90,14 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	if stopped, err := cancelledBefore(ctx, s, b, rec); err != nil || stopped {
 		return err
 	}
+	// A Broadcast held for its bounces sends nothing more until a person continues it (ADR 0269),
+	// asked before the claim: a message already claimed or handed over goes on.
+	if held, err := heldBeforeClaim(ctx, s, b, rec); err != nil || held {
+		if held {
+			return &HeldError{Reason: holdreason.HighBounces}
+		}
+		return err
+	}
 	c, err := s.Contact().Get(ctx, rec.ContactID)
 	if ent.IsNotFound(err) {
 		return nil // the Contact was erased (ADR 0021): never send to it
@@ -119,6 +128,19 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 // that lands after it is caught at the claim (Request.Stopped).
 func cancelledBefore(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient) (bool, error) {
 	if b.SendState != broadcast.SendStateCancelled {
+		return false, nil
+	}
+	none, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), unclaimed()).Exist(ctx)
+	if err != nil {
+		return false, fmt.Errorf("read recipient %d: %w", rec.ID, err)
+	}
+	return none, nil
+}
+
+// heldBeforeClaim reports whether the recipient's Broadcast b is held for its bounces (ADR 0269) and
+// nothing was claimed for the recipient yet. It reads b as loaded, as cancelledBefore does.
+func heldBeforeClaim(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient) (bool, error) {
+	if !heldForBounces(b) {
 		return false, nil
 	}
 	none, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), unclaimed()).Exist(ctx)
@@ -266,10 +288,17 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 // of the hold reason.
 func setHold(ctx context.Context, s *ent.Scoped, broadcastID int64, reason holdreason.Reason) error {
 	_, err := s.Broadcast().Update().
-		Where(broadcast.ID(broadcastID), broadcast.SendStateNEQ(broadcast.SendStateCancelled)).
+		Where(broadcast.ID(broadcastID), broadcast.SendStateNEQ(broadcast.SendStateCancelled), notHeldForBounces()).
 		SetHoldReason(reason).
 		Save(ctx)
 	return err
+}
+
+// notHeldForBounces fences the writes of the other holds off a Broadcast held for its bounces (ADR
+// 0269): only Continue (and Cancel, which ends the Broadcast) lifts that hold, and another reason
+// that comes and goes leaves it in place.
+func notHeldForBounces() predicate.Broadcast {
+	return broadcast.Or(broadcast.HoldReasonIsNil(), broadcast.HoldReasonNEQ(holdreason.HighBounces))
 }
 
 // clearHold records that a Broadcast is no longer held. It writes only a Broadcast that holds a
@@ -277,7 +306,7 @@ func setHold(ctx context.Context, s *ent.Scoped, broadcastID int64, reason holdr
 // Broadcast row once per recipient.
 func clearHold(ctx context.Context, s *ent.Scoped, broadcastID int64) error {
 	return s.Broadcast().Update().
-		Where(broadcast.ID(broadcastID), broadcast.HoldReasonNotNil()).
+		Where(broadcast.ID(broadcastID), broadcast.HoldReasonNotNil(), notHeldForBounces()).
 		ClearHoldReason().
 		Exec(ctx)
 }

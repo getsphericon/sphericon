@@ -31,7 +31,7 @@ func Message(reason holdreason.Reason) string {
 		return "this workspace is deleted and pending erasure"
 	case holdreason.StaffHold:
 		return "sending is on hold for this workspace"
-	case holdreason.NoIntegration, holdreason.UnverifiedDomain, holdreason.ProviderStopped, holdreason.ProviderRefused:
+	case holdreason.NoIntegration, holdreason.UnverifiedDomain, holdreason.ProviderStopped, holdreason.ProviderRefused, holdreason.HighBounces:
 		// A source-level reason: Outbound send words it (outboundmessages.HoldDetail).
 	}
 	return ""

@@ -81,6 +81,12 @@ const (
 	FieldCancelledAt = "cancelled_at"
 	// FieldHoldReason holds the string denoting the hold_reason field in the database.
 	FieldHoldReason = "hold_reason"
+	// FieldBounceHeldAt holds the string denoting the bounce_held_at field in the database.
+	FieldBounceHeldAt = "bounce_held_at"
+	// FieldBouncesAcceptedAt holds the string denoting the bounces_accepted_at field in the database.
+	FieldBouncesAcceptedAt = "bounces_accepted_at"
+	// FieldBouncesAcceptedBy holds the string denoting the bounces_accepted_by field in the database.
+	FieldBouncesAcceptedBy = "bounces_accepted_by"
 	// FieldLastScheduledAt holds the string denoting the last_scheduled_at field in the database.
 	FieldLastScheduledAt = "last_scheduled_at"
 	// FieldFirstDueAt holds the string denoting the first_due_at field in the database.
@@ -95,6 +101,8 @@ const (
 	EdgeSegment = "segment"
 	// EdgeIntegration holds the string denoting the integration edge name in mutations.
 	EdgeIntegration = "integration"
+	// EdgeBouncesAccepter holds the string denoting the bounces_accepter edge name in mutations.
+	EdgeBouncesAccepter = "bounces_accepter"
 	// Table holds the table name of the broadcast in the database.
 	Table = "broadcasts"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -125,6 +133,13 @@ const (
 	IntegrationInverseTable = "integrations"
 	// IntegrationColumn is the table column denoting the integration relation/edge.
 	IntegrationColumn = "integration_id"
+	// BouncesAccepterTable is the table that holds the bounces_accepter relation/edge.
+	BouncesAccepterTable = "broadcasts"
+	// BouncesAccepterInverseTable is the table name for the User entity.
+	// It exists in this package in order to avoid circular dependency with the "user" package.
+	BouncesAccepterInverseTable = "users"
+	// BouncesAccepterColumn is the table column denoting the bounces_accepter relation/edge.
+	BouncesAccepterColumn = "bounces_accepted_by"
 )
 
 // Columns holds all SQL columns for broadcast fields.
@@ -162,6 +177,9 @@ var Columns = []string{
 	FieldFailedAt,
 	FieldCancelledAt,
 	FieldHoldReason,
+	FieldBounceHeldAt,
+	FieldBouncesAcceptedAt,
+	FieldBouncesAcceptedBy,
 	FieldLastScheduledAt,
 	FieldFirstDueAt,
 	FieldLastDueAt,
@@ -234,7 +252,7 @@ func SendStateValidator(ss SendState) error {
 // HoldReasonValidator is a validator for the "hold_reason" field enum values. It is called by the builders before save.
 func HoldReasonValidator(hr holdreason.Reason) error {
 	switch hr {
-	case "workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "unverified_domain", "provider_stopped", "provider_refused":
+	case "workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "unverified_domain", "provider_stopped", "provider_refused", "high_bounces":
 		return nil
 	default:
 		return fmt.Errorf("broadcast: invalid enum value for hold_reason field: %q", hr)
@@ -389,6 +407,21 @@ func ByHoldReason(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHoldReason, opts...).ToFunc()
 }
 
+// ByBounceHeldAt orders the results by the bounce_held_at field.
+func ByBounceHeldAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBounceHeldAt, opts...).ToFunc()
+}
+
+// ByBouncesAcceptedAt orders the results by the bounces_accepted_at field.
+func ByBouncesAcceptedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBouncesAcceptedAt, opts...).ToFunc()
+}
+
+// ByBouncesAcceptedBy orders the results by the bounces_accepted_by field.
+func ByBouncesAcceptedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBouncesAcceptedBy, opts...).ToFunc()
+}
+
 // ByLastScheduledAt orders the results by the last_scheduled_at field.
 func ByLastScheduledAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastScheduledAt, opts...).ToFunc()
@@ -438,6 +471,13 @@ func ByIntegrationField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newIntegrationStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByBouncesAccepterField orders the results by bounces_accepter field.
+func ByBouncesAccepterField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBouncesAccepterStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -466,23 +506,33 @@ func newIntegrationStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, IntegrationTable, IntegrationColumn),
 	)
 }
+func newBouncesAccepterStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BouncesAccepterInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, BouncesAccepterTable, BouncesAccepterColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace       = ""
-	ReadsOf_HasWorkspaceWith   = "Workspace"
-	ReadsOf_ByWorkspaceField   = "Workspace"
-	ReadsOf_HasRecipients      = "BroadcastRecipient"
-	ReadsOf_HasRecipientsWith  = "BroadcastRecipient"
-	ReadsOf_ByRecipientsCount  = "BroadcastRecipient"
-	ReadsOf_ByRecipients       = "BroadcastRecipient"
-	ReadsOf_HasSegment         = ""
-	ReadsOf_HasSegmentWith     = "Segment"
-	ReadsOf_BySegmentField     = "Segment"
-	ReadsOf_HasIntegration     = ""
-	ReadsOf_HasIntegrationWith = "Integration"
-	ReadsOf_ByIntegrationField = "Integration"
+	ReadsOf_HasWorkspace           = ""
+	ReadsOf_HasWorkspaceWith       = "Workspace"
+	ReadsOf_ByWorkspaceField       = "Workspace"
+	ReadsOf_HasRecipients          = "BroadcastRecipient"
+	ReadsOf_HasRecipientsWith      = "BroadcastRecipient"
+	ReadsOf_ByRecipientsCount      = "BroadcastRecipient"
+	ReadsOf_ByRecipients           = "BroadcastRecipient"
+	ReadsOf_HasSegment             = ""
+	ReadsOf_HasSegmentWith         = "Segment"
+	ReadsOf_BySegmentField         = "Segment"
+	ReadsOf_HasIntegration         = ""
+	ReadsOf_HasIntegrationWith     = "Integration"
+	ReadsOf_ByIntegrationField     = "Integration"
+	ReadsOf_HasBouncesAccepter     = ""
+	ReadsOf_HasBouncesAccepterWith = "User"
+	ReadsOf_ByBouncesAccepterField = "User"
 )
 
 // Values is every value of the SendState enum, in the schema's order.
