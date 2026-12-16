@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/topic"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -677,6 +678,26 @@ func (_u *OutboundMessageUpdate) ClearAutomationRunID() *OutboundMessageUpdate {
 	return _u
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_u *OutboundMessageUpdate) SetTopicID(v int64) *OutboundMessageUpdate {
+	_u.mutation.SetTopicID(v)
+	return _u
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_u *OutboundMessageUpdate) SetNillableTopicID(v *int64) *OutboundMessageUpdate {
+	if v != nil {
+		_u.SetTopicID(*v)
+	}
+	return _u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (_u *OutboundMessageUpdate) ClearTopicID() *OutboundMessageUpdate {
+	_u.mutation.ClearTopicID()
+	return _u
+}
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (_u *OutboundMessageUpdate) SetAutomationStepID(v automationstep.ID) *OutboundMessageUpdate {
 	_u.mutation.SetAutomationStepID(v)
@@ -787,6 +808,11 @@ func (_u *OutboundMessageUpdate) AddFrequencyCounts(v ...*FrequencyCount) *Outbo
 	return _u.AddFrequencyCountIDs(ids...)
 }
 
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_u *OutboundMessageUpdate) SetTopic(v *Topic) *OutboundMessageUpdate {
+	return _u.SetTopicID(v.ID)
+}
+
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (_u *OutboundMessageUpdate) SetIntegration(v *Integration) *OutboundMessageUpdate {
 	return _u.SetIntegrationID(v.ID)
@@ -857,6 +883,12 @@ func (_u *OutboundMessageUpdate) RemoveFrequencyCounts(v ...*FrequencyCount) *Ou
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFrequencyCountIDs(ids...)
+}
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (_u *OutboundMessageUpdate) ClearTopic() *OutboundMessageUpdate {
+	_u.mutation.ClearTopic()
+	return _u
 }
 
 // ClearIntegration clears the "integration" edge to the Integration entity.
@@ -1260,6 +1292,35 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(frequencycount.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TopicCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   outboundmessage.TopicTable,
+			Columns: []string{outboundmessage.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   outboundmessage.TopicTable,
+			Columns: []string{outboundmessage.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -2069,6 +2130,26 @@ func (_u *OutboundMessageUpdateOne) ClearAutomationRunID() *OutboundMessageUpdat
 	return _u
 }
 
+// SetTopicID sets the "topic_id" field.
+func (_u *OutboundMessageUpdateOne) SetTopicID(v int64) *OutboundMessageUpdateOne {
+	_u.mutation.SetTopicID(v)
+	return _u
+}
+
+// SetNillableTopicID sets the "topic_id" field if the given value is not nil.
+func (_u *OutboundMessageUpdateOne) SetNillableTopicID(v *int64) *OutboundMessageUpdateOne {
+	if v != nil {
+		_u.SetTopicID(*v)
+	}
+	return _u
+}
+
+// ClearTopicID clears the value of the "topic_id" field.
+func (_u *OutboundMessageUpdateOne) ClearTopicID() *OutboundMessageUpdateOne {
+	_u.mutation.ClearTopicID()
+	return _u
+}
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (_u *OutboundMessageUpdateOne) SetAutomationStepID(v automationstep.ID) *OutboundMessageUpdateOne {
 	_u.mutation.SetAutomationStepID(v)
@@ -2179,6 +2260,11 @@ func (_u *OutboundMessageUpdateOne) AddFrequencyCounts(v ...*FrequencyCount) *Ou
 	return _u.AddFrequencyCountIDs(ids...)
 }
 
+// SetTopic sets the "topic" edge to the Topic entity.
+func (_u *OutboundMessageUpdateOne) SetTopic(v *Topic) *OutboundMessageUpdateOne {
+	return _u.SetTopicID(v.ID)
+}
+
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (_u *OutboundMessageUpdateOne) SetIntegration(v *Integration) *OutboundMessageUpdateOne {
 	return _u.SetIntegrationID(v.ID)
@@ -2249,6 +2335,12 @@ func (_u *OutboundMessageUpdateOne) RemoveFrequencyCounts(v ...*FrequencyCount) 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveFrequencyCountIDs(ids...)
+}
+
+// ClearTopic clears the "topic" edge to the Topic entity.
+func (_u *OutboundMessageUpdateOne) ClearTopic() *OutboundMessageUpdateOne {
+	_u.mutation.ClearTopic()
+	return _u
 }
 
 // ClearIntegration clears the "integration" edge to the Integration entity.
@@ -2682,6 +2774,35 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(frequencycount.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TopicCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   outboundmessage.TopicTable,
+			Columns: []string{outboundmessage.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   outboundmessage.TopicTable,
+			Columns: []string{outboundmessage.TopicColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(topic.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

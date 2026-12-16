@@ -655,6 +655,7 @@ func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, exist
 		u.AddAttempt(1).SetLeaseEndsAt(m.leaseEnd())
 		req.Waited.restamp(u)
 		u.SetWindowZones(windowZones(req.window))
+		restampSource(u, req.Ref)
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil, ErrInProgress
@@ -663,6 +664,23 @@ func (m *Module) takeOver(ctx context.Context, s *ent.Scoped, req Request, exist
 		return nil, err
 	}
 	return s.OutboundMessage().Get(ctx, existing.ID)
+}
+
+// restampSource writes the Sending source of ref on a claim an attempt takes over, as stampRef does
+// on a new one: the attempt that holds it now checks the message's eligibility under ref's source and
+// signs its link with it, so the row says the same (ADR 0276: a Topic added to the Automation since
+// the claim was written). A message of a mode with no source keeps what it has.
+func restampSource(u *ent.OutboundMessageScopedUpdate, ref Ref) {
+	src := ref.mode().Source()
+	if src.IsZero() {
+		return
+	}
+	u.SetSendingSource(src.Kind())
+	if id := src.TopicRef(); id != nil {
+		u.SetTopicID(*id)
+	} else {
+		u.ClearTopicID()
+	}
 }
 
 // claimTime is the module's "now" at the precision the database stores (microseconds).

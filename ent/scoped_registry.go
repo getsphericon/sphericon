@@ -4566,6 +4566,12 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
+					Name: "topic", Target: "Topic", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.OutboundMessage().UpdateOneID(id).SetTopicID(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "integration", Target: "Integration", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OutboundMessage().UpdateOneID(id).SetIntegrationID(target).Exec(ctx)
