@@ -1364,24 +1364,50 @@ before it is removed, or changed in a way that would break what uses it (a Custo
 refuses naming them.
 _Avoid_: Dependency check, in-use check
 
-**Integration**:
-A workspace-scoped, **outbound** connection to a sending provider, external or built in (the Test
-inbox, web push), for exactly **one Channel**: an account that sends SMS and WhatsApp is two
-Integrations. It holds encrypted credentials where the provider has any, and there is at most one
-default per (workspace, channel). A Broadcast and each Automation send step send _through_ an
+**Provider**:
+An external service or protocol available in the catalog. A Provider can offer several Capabilities
+and appear in several Categories. SMTP is a Provider in the same sense as Amazon SES.
+
+**Category**:
+A catalog grouping that helps a Member find a Provider. Membership alone grants no Capability.
+
+**Connection**:
+One Workspace's named authorization to use a Provider account. A Workspace may have several
+Connections to a Provider. A Connection may have no active Capabilities.
+_Avoid_: Integration (for an account)
+
+**Managed Connection**:
+A Connection provisioned by the operator. The operator controls which changes a Workspace can make.
+
+**Capability**:
+A function a Provider offers, such as SMS sending or importing orders. The account's permissions
+determine availability. The Workspace chooses what to activate.
+
+**Data sync**:
+An import of external records into a Workspace that can continue from saved progress and reconcile
+later changes. A historical import is a Backfill by default.
+
+**Business event**:
+An occurrence reported directly by a connected service, such as a store receiving an order.
+It can produce an Event independently of a Data sync.
+
+**Sending integration** (Integration in the sending context):
+One configured route through a Connection for exactly one Channel, or a built-in Test inbox.
+A Connection may serve several Sending integrations even on the same Channel. There is at most one
+default per Workspace and Channel. A Broadcast and each Automation send step send _through_ an
 Integration (its Channel's default when unspecified), by its Send route. Sending is one half of a loop: bounces and complaints come
 back via the Integration's Ingest hook and land in Suppression.
-A **Telegram** Integration is the Workspace's own bot on the `telegram` Channel: its credential is
+A **Telegram** Integration is the Workspace's own bot on the `telegram` Channel: its Connection holds
 the bot token, and it keeps the bot's id and @username as Telegram reported them. Saving it
 connects the bot before the save commits: Telegram must accept the token, an edit may only give a
 new token of the same bot, and the bot's webhook is pointed at the Integration's Ingest hook with
-a secret sphericon generates (replacing any webhook the bot had), read with the built-in
+a secret sphericon generates, read with the
 `telegram` adapter, which no other Integration takes. Its Provider limit is 30 a second, from
 Telegram's side. While it is enabled and not deleted it holds the bot's webhook: regenerating
 its hook key moves the webhook, and disabling or deleting it removes the webhook.
-A **Twilio** Integration is the Workspace's own Twilio account on the `sms` Channel. Its send
-credential (an API key and its secret, or the Account SID and its Auth Token) and its sender (a
-number of the account, an alphanumeric sender ID or a Messaging Service) are its config; the Auth
+A **Twilio** Integration is the Workspace's own Twilio account on the `sms` Channel. Its Connection holds the send
+credential (an API key and its secret, or the Account SID and its Auth Token). Its sender (a
+number of the account, an alphanumeric sender ID or a Messaging Service) belongs to the Sending integration; the Auth
 Token that signs Twilio's callbacks is the param of the `twilio` adapter, which no other
 Integration takes, so either is rotated alone. Saving it reads the sender with the credentials
 before the save commits (a wrong or revoked key, or a sender the account does not have, refuses
@@ -1390,9 +1416,6 @@ number's inbound webhook, a Messaging Service's inbound and status webhooks), ag
 key is regenerated; otherwise the hook URL is shown to paste into Twilio. Deleting it leaves the
 sender's webhooks as they are. Its Provider limit is the user's alone. Registering the sender with
 carriers (10DLC, toll-free verification, short codes) is the Workspace's.
-An **SMS over HTTP** Integration reaches an SMS provider sphericon does not ship, through a service that
-translates: its config is the service's `https` endpoint, an account id, a secret key and a sender, and
-reports and Inbound messages come back through the `generic` adapter.
 An **email** Integration has a From, the address its mail is sent from when the message names none.
 It need not be on a verified Sending domain when the Integration is saved, so a Workspace may
 connect its provider first and verify its domain after; no send through it starts until it is.
@@ -1532,7 +1555,7 @@ stored status — a core, user-facing number computed live; the automated-suspen
 read it are EE (ADR 0007). Always exposed as the triple `(numerator, denominator, rate)`; the rate is
 **undefined** below a volume floor of counted deliveries, never a scary ratio off a handful of sends.
 Both sides are counted over the same mail: only mail through a source that reported both complaints
-and deliveries when its notice arrived (its adapter, or for `generic` what the source declared).
+and deliveries when its notice arrived (as declared by its adapter).
 _Avoid_: Spam score, sender score, reputation score (we expose honest ratios, not a black-box score)
 
 **Bounce rate**:
@@ -1781,12 +1804,9 @@ The Go code of one provider that verifies its callbacks and turns their payload 
 of inbound facts: Delivery notices, Inbound messages and Reachability changes, each carrying the
 provider's event id. It sits next to the provider's outbound side and only parses what the provider
 says; what a fact means is read by the core, by the Channel of the Integration the callback came
-to, the same for every provider (a `/start` token, a STOP keyword), never by the adapter. Adapters
-are built into the binary (ses, postmark, mailgun, telegram, twilio, generic), never supplied by a
-Workspace. SES's callbacks come in one of two forms (an SNS notification, or the event posted as it is), chosen in the adapter's settings. `generic` is the one for a source with no adapter of its own (a provider that only
-publishes its events to a stream, a mail server of one's own): it reads Delivery notices already in
-the app's shape, signed with Standard Webhooks, so a small forwarder the operator writes converts
-them first. It reads Inbound messages too, and its settings say whether they come. An Integration may have none; nothing of its mail then comes back.
+to, the same for every provider (a `/start` token, a STOP keyword), never by the adapter. The operator
+chooses which adapters are available. SES accepts an SNS notification or the event posted as it is.
+A Sending integration may have no Inbound adapter and receive no reports.
 _Avoid_: plugin, provider (alone)
 
 **Delivery notice**:
