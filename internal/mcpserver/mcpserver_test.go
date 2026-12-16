@@ -693,6 +693,12 @@ func TestMCPConsentOnlyNarrows(t *testing.T) {
 	}
 
 	res := call(t, s, "unsubscribes_create", map[string]any{"destination": fixtures.ContactAliceEmail})
+	assert.True(t, res.IsError, "on email the Sending source has no default (ADR 0277)")
+	assert.Contains(t, res.Text, "sendingSource")
+
+	res = call(t, s, "unsubscribes_create", map[string]any{
+		"destination": fixtures.ContactAliceEmail, "sendingSource": map[string]any{"kind": "broadcasts"},
+	})
 	require.False(t, res.IsError, res.Text)
 	assert.Contains(t, res.Text, `"sendingSource":{"kind":"broadcasts"}`)
 

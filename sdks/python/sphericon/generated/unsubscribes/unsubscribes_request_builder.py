@@ -69,7 +69,7 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateUnsubscribeInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[UnsubscribeResource]:
         """
-        Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. Resubscribing is not available through the API.
         param body: Request body for recording an unsubscribe
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[UnsubscribeResource]
@@ -103,7 +103,7 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateUnsubscribeInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. Resubscribing is notavailable through the API.
+        Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. Resubscribing is not available through the API.
         param body: Request body for recording an unsubscribe
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
