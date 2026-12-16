@@ -2,8 +2,7 @@ import { Input, SegmentedControl, Stack } from '@mantine/core'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { propertySourceFields } from '../../components/conditions/branchFields.ts'
-import { awaitedFieldId } from '../../components/conditions/condition.ts'
+import { awaitedPropertyFields } from '../../components/conditions/branchFields.ts'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
 import { refusalsUnder } from '../../forms/refusals.ts'
@@ -55,12 +54,7 @@ export function WaitForEventForm({
   const infoOf = useStepInfo()
   const messageSteps = useMemo(() => messageStepsOf(infoOf, root, step.id), [infoOf, root, step.id])
   const awaitedFields = useMemo(
-    () =>
-      propertySourceFields(t, awaitedBefore(root, step.id), {
-        idOf: awaitedFieldId,
-        event: true,
-        labelOf: (name) => t(($) => $.conditions.awaitedProperty, { name }),
-      }),
+    () => awaitedPropertyFields(t, awaitedBefore(root, step.id)),
     [t, root, step.id],
   )
   const schemaOf = useWaitForEventSchema()

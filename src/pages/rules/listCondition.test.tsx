@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser'
 import {
   handleSiteCustomFieldsList,
   handleSiteEventsActions,
+  handleSiteEventsList,
   handleSiteRulesCreate,
   handleSiteRulesGet,
   handleSiteRulesUpdate,
@@ -68,6 +69,7 @@ test('creating and reopening a rule preserves the triggering event and each list
   const saved: RuleCondition[] = []
   worker.use(
     handleSiteEventsActions({ body: eventActions(['purchased']) }),
+    handleSiteEventsList({ body: page([]) }),
     handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteRulesCreate(async ({ request }) => {
       stored = savedRule(await request.json())

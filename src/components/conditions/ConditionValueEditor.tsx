@@ -1,7 +1,5 @@
-import { Autocomplete, Button, Group, Modal, Select, Stack, Text, TextInput } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { Autocomplete, Group, Select, Text, TextInput } from '@mantine/core'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
-import { IconFilter } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -16,9 +14,9 @@ import {
   propertyValue,
   propertyValueOf,
 } from './condition.ts'
-import { ErrorLine } from './ErrorLine.tsx'
 import { EventCountEditor } from './EventCountEditor.tsx'
 import { isPresence } from './fieldOperators.ts'
+import { FilterDialog } from './FilterDialog.tsx'
 import { OrderCountEditor } from './OrderCountEditor.tsx'
 import { OrderLastEditor } from './OrderLastEditor.tsx'
 import { OrderRevenueEditor } from './OrderRevenueEditor.tsx'
@@ -179,7 +177,6 @@ function PropertyValueEditor(
 // ElementFilterButton opens the tests that share a single element of this list.
 function ElementFilterButton(props: MantineValueEditorProps & { propertyKey: string }) {
   const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure(false)
   const context: ValueEditorContext = props.context ?? {}
   const { elementFilterEditor: Editor, workspaceId } = context
   if (Editor === undefined || workspaceId === undefined) {
@@ -188,29 +185,20 @@ function ElementFilterButton(props: MantineValueEditorProps & { propertyKey: str
   const filter = elementFilterDraft(props.value)
   const errors = ruleErrors(props.validation, ['key'])
   const title = t(($) => $.conditions.elementFilterTitle)
+  const buttonLabel =
+    filter.entries.length === 0
+      ? t(($) => $.conditions.elementFilterButton)
+      : t(($) => $.conditions.elementFilterTests, { count: filter.entries.length })
   return (
-    <Stack gap={0}>
-      <Button variant="subtle" leftSection={<IconFilter size={16} />} onClick={open}>
-        {filter.entries.length === 0
-          ? t(($) => $.conditions.elementFilterButton)
-          : t(($) => $.conditions.elementFilterTests, { count: filter.entries.length })}
-      </Button>
-      {opened ? null : <ErrorLine message={errors.rest} />}
-      <Modal opened={opened} onClose={close} size="xl" title={title}>
-        <Stack>
-          <Text variant="description">{t(($) => $.conditions.elementFilterDescription)}</Text>
-          <Editor
-            workspaceId={workspaceId}
-            label={title}
-            value={filter}
-            onChange={(draft) => props.handleOnChange(propertyValueOf(props.propertyKey, draft))}
-            errors={errors.under('test.filter')}
-          />
-          <Group justify="flex-end">
-            <Button onClick={close}>{t(($) => $.segments.lineFilterDone)}</Button>
-          </Group>
-        </Stack>
-      </Modal>
-    </Stack>
+    <FilterDialog buttonLabel={buttonLabel} title={title} error={errors.rest}>
+      <Text variant="description">{t(($) => $.conditions.elementFilterDescription)}</Text>
+      <Editor
+        workspaceId={workspaceId}
+        label={title}
+        value={filter}
+        onChange={(draft) => props.handleOnChange(propertyValueOf(props.propertyKey, draft))}
+        errors={errors.under('test.filter')}
+      />
+    </FilterDialog>
   )
 }

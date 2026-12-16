@@ -66,6 +66,18 @@ func TestABranchsConditionNamesOnlyTheWorkspacesCustomFields(t *testing.T) {
 	require.ErrorContains(t, err, `unknown custom field "no_such_field"`)
 }
 
+func TestABranchRefusesAListTestOfAnHTTPResponse(t *testing.T) {
+	env := testhelper.Setup(t)
+	cond := branchOf(leaf{
+		"kind": "property", "of": map[string]any{"kind": "http", "name": "catalog"},
+		"key": "products", "test": map[string]any{"kind": "list", "filter": opsGroup(prop("sku", text("eq", "Y")))},
+	})
+
+	err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), cond)
+
+	require.ErrorContains(t, err, `entry 0: unknown test kind "list"`)
+}
+
 // clickedIn is an event test of the clicks of a link holding /pricing in the Broadcast id: its
 // filter names what sent the message and tests the Event's own property (ADR 0153).
 func clickedIn(id int64) leaf {

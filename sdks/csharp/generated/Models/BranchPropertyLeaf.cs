@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A test of one property of an Event: whose it is in `of`, its key in a field of its own, so akey holding a dot is one key
+    /// A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.HTTP response properties take text, number, or presence tests.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class BranchPropertyLeaf : IAdditionalDataHolder, IBackedModel, IParsable

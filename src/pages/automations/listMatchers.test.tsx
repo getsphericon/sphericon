@@ -52,7 +52,7 @@ test('exit, goal, and Wait for event can save and reopen their own list filters'
   const exit = screen.getByRole('group', { name: 'Exit event 1' })
   const goal = screen.getByRole('group', { name: 'Goal event' })
   const awaited = panelOf(screen, 'Wait for event').getByRole('group', { name: 'Event 1' })
-  const dialog = screen.getByRole('dialog')
+  const dialog = screen.getByRole('dialog', { name: 'List element filter' })
 
   await exit.getByRole('combobox', { name: 'Event', exact: true }).fill('order.cancelled')
   await goal.getByRole('combobox', { name: 'Event', exact: true }).fill('order.paid')

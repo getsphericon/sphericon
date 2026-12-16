@@ -714,10 +714,14 @@ model OrderLeafInput is OrderLeafOf<OrderTestInput>;
 model SentByLeafInput is SentByLeaf;
 model StepMessageLeafInput is StepMessageLeaf;
 model RulePropertyLeaf is PropertyLeafOf<RulePropertySource, EventPropertyTest>;
+/** A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.
+ * HTTP response properties take text, number, or presence tests. */
 model BranchPropertyLeaf is PropertyLeafOf<
   BranchPropertySource,
   EventPropertyTest
 >;
+/** A test of a Branch property from `of`, using a literal property key. List tests apply to the triggering or awaited Event.
+ * HTTP response properties take text, number, or presence tests. */
 model BranchPropertyLeafInput is PropertyLeafOf<
   BranchPropertySourceInput,
   EventPropertyTestInput

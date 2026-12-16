@@ -910,11 +910,11 @@ func HTTPNames(g conditiontree.Group) []string {
 // tree's order, at any depth and under a negation too. A malformed entry names none.
 func sourceNames(g conditiontree.Group, of conditiontree.Source) []string {
 	var out []string
-	for n := range decodeSkipping(g).leaves() {
-		if l, ok := n.(propertyLeaf); ok && l.of == of && !slices.Contains(out, l.name) {
-			out = append(out, l.name)
+	walkPropertySources(g, "", func(leaf propertyLeaf, _ string) {
+		if leaf.of == of && !slices.Contains(out, leaf.name) {
+			out = append(out, leaf.name)
 		}
-	}
+	})
 	return out
 }
 

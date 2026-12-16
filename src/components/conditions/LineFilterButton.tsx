@@ -1,12 +1,9 @@
-import { Button, Group, Modal, Stack } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
-import { IconFilter } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import type { Refusal } from '../../forms/refusals.ts'
 import type { ConditionDraft } from './condition.ts'
 import { emptyGroup } from './condition.ts'
-import { ErrorLine } from './ErrorLine.tsx'
+import { FilterDialog } from './FilterDialog.tsx'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 
 interface LineFilterButtonProps {
@@ -23,34 +20,25 @@ interface LineFilterButtonProps {
 // the filter's first error under it until the filter is opened. It shows nothing where the builder offers no line filter editor.
 export function LineFilterButton({ context, filter, onChange, errors }: LineFilterButtonProps) {
   const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure(false)
   const { lineFilterEditor: Editor, workspaceId } = context
   if (Editor === undefined || workspaceId === undefined) {
     return null
   }
   const tests = filter?.entries.length ?? 0
+  const title = t(($) => $.segments.lineFilterTitle)
+  const buttonLabel =
+    tests === 0
+      ? t(($) => $.segments.lineFilterButton)
+      : t(($) => $.segments.lineFilterTests, { count: tests })
   return (
-    <Stack gap={0}>
-      <Button variant="subtle" leftSection={<IconFilter size={16} />} onClick={open}>
-        {tests === 0
-          ? t(($) => $.segments.lineFilterButton)
-          : t(($) => $.segments.lineFilterTests, { count: tests })}
-      </Button>
-      {opened ? null : <ErrorLine message={errors[0]?.message} />}
-      <Modal opened={opened} onClose={close} size="xl" title={t(($) => $.segments.lineFilterTitle)}>
-        <Stack>
-          <Editor
-            workspaceId={workspaceId}
-            label={t(($) => $.segments.lineFilterTitle)}
-            value={filter ?? emptyGroup}
-            onChange={onChange}
-            errors={errors}
-          />
-          <Group justify="flex-end">
-            <Button onClick={close}>{t(($) => $.segments.lineFilterDone)}</Button>
-          </Group>
-        </Stack>
-      </Modal>
-    </Stack>
+    <FilterDialog buttonLabel={buttonLabel} title={title} error={errors[0]?.message}>
+      <Editor
+        workspaceId={workspaceId}
+        label={title}
+        value={filter ?? emptyGroup}
+        onChange={onChange}
+        errors={errors}
+      />
+    </FilterDialog>
   )
 }

@@ -4,8 +4,12 @@ import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-r
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { messageFields, propertySourceFields } from '../../components/conditions/branchFields.ts'
-import { awaitedFieldId, httpFieldId } from '../../components/conditions/condition.ts'
+import {
+  awaitedPropertyFields,
+  messageFields,
+  propertySourceFields,
+} from '../../components/conditions/branchFields.ts'
+import { httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { zSplitPathInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -132,11 +136,7 @@ export function BranchForm({
   const extraFields = useMemo(
     () => [
       ...messageFields(t, messageStepsOf(infoOf, root, step.id)),
-      ...propertySourceFields(t, awaitedBefore(root, step.id), {
-        idOf: awaitedFieldId,
-        event: true,
-        labelOf: (name) => t(($) => $.conditions.awaitedProperty, { name }),
-      }),
+      ...awaitedPropertyFields(t, awaitedBefore(root, step.id)),
       ...propertySourceFields(t, httpBefore(root, step.id), {
         idOf: httpFieldId,
         labelOf: (name) => t(($) => $.conditions.httpProperty, { name }),
