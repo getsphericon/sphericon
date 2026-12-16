@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -377,6 +378,21 @@ func (_c *AutomationRunCreate) AddStepRecords(v ...*AutomationStepRecord) *Autom
 	return _c.AddStepRecordIDs(ids...)
 }
 
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (_c *AutomationRunCreate) AddOutboundMessageIDs(ids ...int64) *AutomationRunCreate {
+	_c.mutation.AddOutboundMessageIDs(ids...)
+	return _c
+}
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (_c *AutomationRunCreate) AddOutboundMessages(v ...*OutboundMessage) *AutomationRunCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOutboundMessageIDs(ids...)
+}
+
 // Mutation returns the AutomationRunMutation object of the builder.
 func (_c *AutomationRunCreate) Mutation() *AutomationRunMutation {
 	return _c.mutation
@@ -700,6 +716,22 @@ func (_c *AutomationRunCreate) createSpec() (*AutomationRun, *sqlgraph.CreateSpe
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(automationsteprecord.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OutboundMessagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   automationrun.OutboundMessagesTable,
+			Columns: []string{automationrun.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

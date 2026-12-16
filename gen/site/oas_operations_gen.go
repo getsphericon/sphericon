@@ -43,6 +43,7 @@ const (
 	SiteAuthSigninStartOperation                        OperationName = "SiteAuthSigninStart"
 	SiteAuthUndoEmailChangeOperation                    OperationName = "SiteAuthUndoEmailChange"
 	SiteAuthVerifyEmailOperation                        OperationName = "SiteAuthVerifyEmail"
+	SiteAutomationPathPreviewsPreviewOperation          OperationName = "SiteAutomationPathPreviewsPreview"
 	SiteAutomationReportsGetOperation                   OperationName = "SiteAutomationReportsGet"
 	SiteAutomationsArchiveOperation                     OperationName = "SiteAutomationsArchive"
 	SiteAutomationsCreateOperation                      OperationName = "SiteAutomationsCreate"

@@ -4,6 +4,12 @@ import type { AutomationChannelFigures, AutomationStep } from '../../generated/s
 
 // A step by its kind, with the subject of an email or the Tag of a tag step.
 export function stepLabel(t: TFunction, step: AutomationStep): string {
+  const detail = stepDetail(step)
+  const kind = stepKindLabel(t, step.type)
+  return detail ? `${kind}: ${detail}` : kind
+}
+
+export function stepKindLabel(t: TFunction, type: string): string {
   const kind: Record<AutomationStep['type'], string> = {
     email: t(($) => $.automations.stepEmail),
     telegram: t(($) => $.automations.stepTelegram),
@@ -22,8 +28,7 @@ export function stepLabel(t: TFunction, step: AutomationStep): string {
     notify: t(($) => $.automations.stepNotify),
     record_opt_out: t(($) => $.automations.stepRecordOptOut),
   }
-  const detail = stepDetail(step)
-  return detail ? `${kind[step.type]}: ${detail}` : kind[step.type]
+  return Object.entries(kind).find(([key]) => key === type)?.[1] ?? type
 }
 
 // What a step says beside its kind: an email's subject, a tag step's Tag, a Wait for event's name.

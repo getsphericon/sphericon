@@ -3,11 +3,13 @@ package automations
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 
 	entsql "entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
@@ -23,7 +25,7 @@ import (
 // properties' member key as text, NULL when it has none.
 func keyText(sel *entsql.Selector, key string) func(b *entsql.Builder) {
 	return func(b *entsql.Builder) {
-		b.WriteString("(").Ident(sel.C(event.FieldProperties)).WriteString(" ->> ").Arg(key).WriteString(")")
+		writeKeyText(b, key, func(b *entsql.Builder) { b.Ident(sel.C(event.FieldProperties)) })
 	}
 }
 
@@ -64,7 +66,7 @@ func keyOf(ctx context.Context, s *ent.Scoped, o origin, key string) (*string, e
 		Modify(func(sel *entsql.Selector) {
 			// raw sql: ent has no expression for a JSON member read as text (->>).
 			sel.Select().AppendSelectExprAs(entsql.ExprFunc(func(b *entsql.Builder) {
-				b.WriteString("(").Ident(sel.C(automationrun.FieldEventProperties)).WriteString(" ->> ").Arg(key).WriteString(")")
+				writeKeyText(b, key, func(b *entsql.Builder) { b.Ident(sel.C(automationrun.FieldEventProperties)) })
 			}), "value")
 		}).
 		Scan(ctx, &rows)
@@ -111,4 +113,34 @@ func endsKey(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, sourceI
 		values[*key] = value
 	}
 	return value == nil || *value == *run.KeyValue, nil
+}
+
+// previewKey reads a sample Event's key in the same PostgreSQL text form as a stored Event.
+func previewKey(ctx context.Context, s *ent.Scoped, contactID int64, key *string, properties map[string]any) (*string, error) {
+	if key == nil || properties[*key] == nil {
+		return nil, nil
+	}
+	raw, err := json.Marshal(properties)
+	if err != nil {
+		return nil, err
+	}
+	var rows []struct {
+		Value sql.NullString `sql:"value"`
+	}
+	err = s.Contact().Query().Where(contact.ID(contactID)).Modify(func(sel *entsql.Selector) {
+		// raw sql: read the sample JSON member with the same operator as an Event's stored properties.
+		sel.Select().AppendSelectExprAs(entsql.ExprFunc(func(b *entsql.Builder) {
+			writeKeyText(b, *key, func(b *entsql.Builder) { b.Arg(string(raw)).WriteString("::jsonb") })
+		}), "value")
+	}).Scan(ctx, &rows)
+	if err != nil || len(rows) == 0 || !rows[0].Value.Valid {
+		return nil, err
+	}
+	return &rows[0].Value.String, nil
+}
+
+func writeKeyText(b *entsql.Builder, key string, document func(*entsql.Builder)) {
+	b.WriteString("(")
+	document(b)
+	b.WriteString(" ->> ").Arg(key).WriteString(")")
 }

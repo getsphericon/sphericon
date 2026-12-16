@@ -152,6 +152,11 @@ func EnrollmentsList(automationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/automations/{automationId}/enrollments").Link(automationId)
 }
 
+// EnrollmentsTimeline is the link of GET /api/automations/{automationId}/enrollments/{enrollmentId}/timeline (Enrollments_timeline).
+func EnrollmentsTimeline(automationId, enrollmentId string) applink.Link {
+	return applink.NewEndpoint(paths.API+"/automations/{automationId}/enrollments/{enrollmentId}/timeline").Link(automationId, enrollmentId)
+}
+
 // EventActionsList is the link of GET /api/events/actions (EventActions_list).
 func EventActionsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/events/actions").Link()

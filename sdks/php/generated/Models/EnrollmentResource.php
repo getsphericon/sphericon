@@ -147,6 +147,18 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the endedAt property value. When the Enrollment completed, failed, exited or reached its goal.
+     * @return DateTime|null
+    */
+    public function getEndedAt(): ?DateTime {
+        $val = $this->getBackingStore()->get('endedAt');
+        if (is_null($val) || $val instanceof DateTime) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'endedAt'");
+    }
+
+    /**
      * Gets the failure property value. Present on a failed Enrollment whose failure an HTTP step recorded
      * @return EnrollmentFailure|null
     */
@@ -172,6 +184,7 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
             'currentStepId' => fn(ParseNode $n) => $o->setCurrentStepId($n->getStringValue()),
             'deferralCause' => fn(ParseNode $n) => $o->setDeferralCause($n->getEnumValue(DeferralCause::class)),
             'deferredSince' => fn(ParseNode $n) => $o->setDeferredSince($n->getDateTimeValue()),
+            'endedAt' => fn(ParseNode $n) => $o->setEndedAt($n->getDateTimeValue()),
             'failure' => fn(ParseNode $n) => $o->setFailure($n->getObjectValue([EnrollmentFailure::class, 'createFromDiscriminatorValue'])),
             'http' => fn(ParseNode $n) => $o->setHttp($n->getCollectionOfObjectValues([KeptResponse::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
@@ -180,6 +193,7 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
             'ordinal' => fn(ParseNode $n) => $o->setOrdinal($n->getIntegerValue()),
             'progressState' => fn(ParseNode $n) => $o->setProgressState($n->getEnumValue(EnrollmentProgressState::class)),
             'resumeAt' => fn(ParseNode $n) => $o->setResumeAt($n->getDateTimeValue()),
+            'timeline' => fn(ParseNode $n) => $o->setTimeline($n->getCollectionOfObjectValues([EnrollmentTimelineStep::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
     }
@@ -271,6 +285,20 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the timeline property value. The Steps the Enrollment reached, in order.
+     * @return array<EnrollmentTimelineStep>|null
+    */
+    public function getTimeline(): ?array {
+        $val = $this->getBackingStore()->get('timeline');
+        if (is_array($val) || is_null($val)) {
+            TypeUtils::validateCollectionValues($val, EnrollmentTimelineStep::class);
+            /** @var array<EnrollmentTimelineStep>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'timeline'");
+    }
+
+    /**
      * Gets the updatedAt property value. Last update timestamp
      * @return DateTime|null
     */
@@ -294,6 +322,7 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('currentStepId', $this->getCurrentStepId());
         $writer->writeEnumValue('deferralCause', $this->getDeferralCause());
         $writer->writeDateTimeValue('deferredSince', $this->getDeferredSince());
+        $writer->writeDateTimeValue('endedAt', $this->getEndedAt());
         $writer->writeObjectValue('failure', $this->getFailure());
         $writer->writeCollectionOfObjectValues('http', $this->getHttp());
         $writer->writeStringValue('id', $this->getId());
@@ -302,6 +331,7 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('ordinal', $this->getOrdinal());
         $writer->writeEnumValue('progressState', $this->getProgressState());
         $writer->writeDateTimeValue('resumeAt', $this->getResumeAt());
+        $writer->writeCollectionOfObjectValues('timeline', $this->getTimeline());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -379,6 +409,14 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the endedAt property value. When the Enrollment completed, failed, exited or reached its goal.
+     * @param DateTime|null $value Value to set for the endedAt property.
+    */
+    public function setEndedAt(?DateTime $value): void {
+        $this->getBackingStore()->set('endedAt', $value);
+    }
+
+    /**
      * Sets the failure property value. Present on a failed Enrollment whose failure an HTTP step recorded
      * @param EnrollmentFailure|null $value Value to set for the failure property.
     */
@@ -440,6 +478,14 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setResumeAt(?DateTime $value): void {
         $this->getBackingStore()->set('resumeAt', $value);
+    }
+
+    /**
+     * Sets the timeline property value. The Steps the Enrollment reached, in order.
+     * @param array<EnrollmentTimelineStep>|null $value Value to set for the timeline property.
+    */
+    public function setTimeline(?array $value): void {
+        $this->getBackingStore()->set('timeline', $value);
     }
 
     /**

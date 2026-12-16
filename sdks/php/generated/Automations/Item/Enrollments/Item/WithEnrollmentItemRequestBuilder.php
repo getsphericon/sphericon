@@ -8,6 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
+use Sphericon\Generated\Automations\Item\Enrollments\Item\Timeline\TimelineRequestBuilder;
 use Sphericon\Generated\Models\EnrollmentResource;
 use Sphericon\Generated\Models\ProblemDetails;
 
@@ -16,6 +17,13 @@ use Sphericon\Generated\Models\ProblemDetails;
 */
 class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder 
 {
+    /**
+     * The timeline property
+    */
+    public function timeline(): TimelineRequestBuilder {
+        return new TimelineRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
     /**
      * Instantiates a new WithEnrollmentItemRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.

@@ -87,6 +87,15 @@ module Sphericon
           @backing_store.set("deferredSince", value)
         end
 
+        # When the Enrollment completed, failed, exited or reached its goal.
+        def ended_at
+          @backing_store.get("endedAt")
+        end
+
+        def ended_at=(value)
+          @backing_store.set("endedAt", value)
+        end
+
         # Present on a failed Enrollment whose failure an HTTP step recorded
         def failure
           @backing_store.get("failure")
@@ -159,6 +168,15 @@ module Sphericon
           @backing_store.set("resumeAt", value)
         end
 
+        # The Steps the Enrollment reached, in order.
+        def timeline
+          @backing_store.get("timeline")
+        end
+
+        def timeline=(value)
+          @backing_store.set("timeline", value)
+        end
+
         # Last update timestamp
         def updated_at
           @backing_store.get("updatedAt")
@@ -195,6 +213,7 @@ module Sphericon
             "currentStepId" => ->(n) { @backing_store.set("currentStepId", n.get_guid_value) },
             "deferralCause" => ->(n) { @backing_store.set("deferralCause", n.get_enum_value(Sphericon::Generated::Models::DeferralCause)) },
             "deferredSince" => ->(n) { @backing_store.set("deferredSince", n.get_date_time_value) },
+            "endedAt" => ->(n) { @backing_store.set("endedAt", n.get_date_time_value) },
             "failure" => ->(n) { @backing_store.set("failure", n.get_object_value(->(pn) { Sphericon::Generated::Models::EnrollmentFailure.create_from_discriminator_value(pn) })) },
             "http" => ->(n) { @backing_store.set("http", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::KeptResponse.create_from_discriminator_value(pn) })) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
@@ -203,6 +222,7 @@ module Sphericon
             "ordinal" => ->(n) { @backing_store.set("ordinal", n.get_number_value) },
             "progressState" => ->(n) { @backing_store.set("progressState", n.get_enum_value(Sphericon::Generated::Models::EnrollmentProgressState)) },
             "resumeAt" => ->(n) { @backing_store.set("resumeAt", n.get_date_time_value) },
+            "timeline" => ->(n) { @backing_store.set("timeline", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EnrollmentTimelineStep.create_from_discriminator_value(pn) })) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
         end
@@ -220,6 +240,7 @@ module Sphericon
           writer.write_guid_value("currentStepId", @backing_store.get("currentStepId"))
           writer.write_enum_value("deferralCause", @backing_store.get("deferralCause"))
           writer.write_date_time_value("deferredSince", @backing_store.get("deferredSince"))
+          writer.write_date_time_value("endedAt", @backing_store.get("endedAt"))
           writer.write_object_value("failure", @backing_store.get("failure"))
           writer.write_collection_of_object_values("http", @backing_store.get("http"))
           writer.write_string_value("id", @backing_store.get("id"))
@@ -228,6 +249,7 @@ module Sphericon
           writer.write_number_value("ordinal", @backing_store.get("ordinal"))
           writer.write_enum_value("progressState", @backing_store.get("progressState"))
           writer.write_date_time_value("resumeAt", @backing_store.get("resumeAt"))
+          writer.write_collection_of_object_values("timeline", @backing_store.get("timeline"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

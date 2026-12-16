@@ -56,6 +56,8 @@ const (
 	FieldHTTPStatus = "http_status"
 	// FieldHTTPBody holds the string denoting the http_body field in the database.
 	FieldHTTPBody = "http_body"
+	// FieldEffect holds the string denoting the effect field in the database.
+	FieldEffect = "effect"
 	// FieldHTTPDropped holds the string denoting the http_dropped field in the database.
 	FieldHTTPDropped = "http_dropped"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -103,6 +105,7 @@ var Columns = []string{
 	FieldDeclinedEventIds,
 	FieldHTTPStatus,
 	FieldHTTPBody,
+	FieldEffect,
 	FieldHTTPDropped,
 }
 

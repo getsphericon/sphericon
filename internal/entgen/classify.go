@@ -246,6 +246,7 @@ func (c *checker) relate(n *gen.Type) {
 // enum draft, live, superseded, and one partial unique index per owner for live and for draft.
 func (c *checker) publication(v *gen.Type, owner *gen.Field) bool {
 	f := fieldNamed(v, schema.PublicationStateColumn)
+	// contractcopy-ignore-next-line -- the publication machine includes superseded, which Path preview cannot select.
 	if f == nil || !f.IsEnum() || !slices.Equal(f.EnumValues(), []string{"draft", "live", "superseded"}) {
 		return false
 	}

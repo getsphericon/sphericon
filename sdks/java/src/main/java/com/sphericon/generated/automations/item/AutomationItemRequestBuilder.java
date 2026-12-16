@@ -11,6 +11,7 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.automations.item.archive.ArchiveRequestBuilder;
 import com.sphericon.generated.automations.item.deactivate.DeactivateRequestBuilder;
 import com.sphericon.generated.automations.item.enrollments.EnrollmentsRequestBuilder;
+import com.sphericon.generated.automations.item.pathpreview.PathPreviewRequestBuilder;
 import com.sphericon.generated.automations.item.publish.PublishRequestBuilder;
 import com.sphericon.generated.automations.item.report.ReportRequestBuilder;
 import com.sphericon.generated.automations.item.revert.RevertRequestBuilder;
@@ -52,6 +53,14 @@ public class AutomationItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public EnrollmentsRequestBuilder enrollments() {
         return new EnrollmentsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The pathPreview property
+     * @return a {@link PathPreviewRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public PathPreviewRequestBuilder pathPreview() {
+        return new PathPreviewRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The publish property

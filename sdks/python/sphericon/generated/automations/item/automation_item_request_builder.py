@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from .archive.archive_request_builder import ArchiveRequestBuilder
     from .deactivate.deactivate_request_builder import DeactivateRequestBuilder
     from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
+    from .path_preview.path_preview_request_builder import PathPreviewRequestBuilder
     from .publish.publish_request_builder import PublishRequestBuilder
     from .report.report_request_builder import ReportRequestBuilder
     from .revert.revert_request_builder import RevertRequestBuilder
@@ -145,6 +146,15 @@ class AutomationItemRequestBuilder(BaseRequestBuilder):
         from .enrollments.enrollments_request_builder import EnrollmentsRequestBuilder
 
         return EnrollmentsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def path_preview(self) -> PathPreviewRequestBuilder:
+        """
+        The pathPreview property
+        """
+        from .path_preview.path_preview_request_builder import PathPreviewRequestBuilder
+
+        return PathPreviewRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def publish(self) -> PublishRequestBuilder:

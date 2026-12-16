@@ -23838,6 +23838,10 @@ type EnrollmentResource struct {
 	// The responses its HTTP steps received, by name (ADR 0161): kept while the Enrollment runs, and
 	// cleared when it ends, so empty once it ended.
 	HTTP []KeptResponse `json:"http"`
+	// The Steps the Enrollment reached, in order.
+	Timeline []EnrollmentTimelineStep `json:"timeline"`
+	// When the Enrollment completed, failed, exited or reached its goal.
+	EndedAt OptTimestamp `json:"endedAt"`
 	// When the Contact was enrolled.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -23912,6 +23916,16 @@ func (s *EnrollmentResource) GetAwaited() []KeptEvent {
 // GetHTTP returns the value of HTTP.
 func (s *EnrollmentResource) GetHTTP() []KeptResponse {
 	return s.HTTP
+}
+
+// GetTimeline returns the value of Timeline.
+func (s *EnrollmentResource) GetTimeline() []EnrollmentTimelineStep {
+	return s.Timeline
+}
+
+// GetEndedAt returns the value of EndedAt.
+func (s *EnrollmentResource) GetEndedAt() OptTimestamp {
+	return s.EndedAt
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -23994,6 +24008,16 @@ func (s *EnrollmentResource) SetHTTP(val []KeptResponse) {
 	s.HTTP = val
 }
 
+// SetTimeline sets the value of Timeline.
+func (s *EnrollmentResource) SetTimeline(val []EnrollmentTimelineStep) {
+	s.Timeline = val
+}
+
+// SetEndedAt sets the value of EndedAt.
+func (s *EnrollmentResource) SetEndedAt(val OptTimestamp) {
+	s.EndedAt = val
+}
+
 // SetCreatedAt sets the value of CreatedAt.
 func (s *EnrollmentResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
@@ -24002,6 +24026,294 @@ func (s *EnrollmentResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *EnrollmentResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// An Enrollment's recorded path and final state.
+// Ref: #/components/schemas/EnrollmentTimeline
+type EnrollmentTimeline struct {
+	ProgressState EnrollmentProgressState  `json:"progressState"`
+	KeyValue      OptString                `json:"keyValue"`
+	Timeline      []EnrollmentTimelineStep `json:"timeline"`
+	EndedAt       OptTimestamp             `json:"endedAt"`
+}
+
+// GetProgressState returns the value of ProgressState.
+func (s *EnrollmentTimeline) GetProgressState() EnrollmentProgressState {
+	return s.ProgressState
+}
+
+// GetKeyValue returns the value of KeyValue.
+func (s *EnrollmentTimeline) GetKeyValue() OptString {
+	return s.KeyValue
+}
+
+// GetTimeline returns the value of Timeline.
+func (s *EnrollmentTimeline) GetTimeline() []EnrollmentTimelineStep {
+	return s.Timeline
+}
+
+// GetEndedAt returns the value of EndedAt.
+func (s *EnrollmentTimeline) GetEndedAt() OptTimestamp {
+	return s.EndedAt
+}
+
+// SetProgressState sets the value of ProgressState.
+func (s *EnrollmentTimeline) SetProgressState(val EnrollmentProgressState) {
+	s.ProgressState = val
+}
+
+// SetKeyValue sets the value of KeyValue.
+func (s *EnrollmentTimeline) SetKeyValue(val OptString) {
+	s.KeyValue = val
+}
+
+// SetTimeline sets the value of Timeline.
+func (s *EnrollmentTimeline) SetTimeline(val []EnrollmentTimelineStep) {
+	s.Timeline = val
+}
+
+// SetEndedAt sets the value of EndedAt.
+func (s *EnrollmentTimeline) SetEndedAt(val OptTimestamp) {
+	s.EndedAt = val
+}
+
+// A Step the Enrollment reached, in the order it reached it.
+// Ref: #/components/schemas/EnrollmentTimelineStep
+type EnrollmentTimelineStep struct {
+	StepId    StepId       `json:"stepId"`
+	Kind      string       `json:"kind"`
+	ReachedAt Timestamp    `json:"reachedAt"`
+	LeftAt    OptTimestamp `json:"leftAt"`
+	DueAt     OptTimestamp `json:"dueAt"`
+	// Why a Wait until advanced immediately.
+	WentOn OptString `json:"wentOn"`
+	PathId OptStepId `json:"pathId"`
+	// The truth of each Branch Condition, keyed by path ID.
+	BranchOutcomes     OptEnrollmentTimelineStepBranchOutcomes `json:"branchOutcomes"`
+	Outcome            OptString                               `json:"outcome"`
+	Reason             OptString                               `json:"reason"`
+	HttpStatus         OptInt32                                `json:"httpStatus"`
+	DeferredSince      OptTimestamp                            `json:"deferredSince"`
+	DeferralCause      OptDeferralCause                        `json:"deferralCause"`
+	RetryAt            OptTimestamp                            `json:"retryAt"`
+	TargetAutomationId OptEntityId                             `json:"targetAutomationId"`
+	EntryVerdict       OptString                               `json:"entryVerdict"`
+	Field              OptString                               `json:"field"`
+	FieldValue         OptJsonObject                           `json:"fieldValue"`
+	RecipientIds       []EntityId                              `json:"recipientIds"`
+	Notification       OptString                               `json:"notification"`
+}
+
+// GetStepId returns the value of StepId.
+func (s *EnrollmentTimelineStep) GetStepId() StepId {
+	return s.StepId
+}
+
+// GetKind returns the value of Kind.
+func (s *EnrollmentTimelineStep) GetKind() string {
+	return s.Kind
+}
+
+// GetReachedAt returns the value of ReachedAt.
+func (s *EnrollmentTimelineStep) GetReachedAt() Timestamp {
+	return s.ReachedAt
+}
+
+// GetLeftAt returns the value of LeftAt.
+func (s *EnrollmentTimelineStep) GetLeftAt() OptTimestamp {
+	return s.LeftAt
+}
+
+// GetDueAt returns the value of DueAt.
+func (s *EnrollmentTimelineStep) GetDueAt() OptTimestamp {
+	return s.DueAt
+}
+
+// GetWentOn returns the value of WentOn.
+func (s *EnrollmentTimelineStep) GetWentOn() OptString {
+	return s.WentOn
+}
+
+// GetPathId returns the value of PathId.
+func (s *EnrollmentTimelineStep) GetPathId() OptStepId {
+	return s.PathId
+}
+
+// GetBranchOutcomes returns the value of BranchOutcomes.
+func (s *EnrollmentTimelineStep) GetBranchOutcomes() OptEnrollmentTimelineStepBranchOutcomes {
+	return s.BranchOutcomes
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *EnrollmentTimelineStep) GetOutcome() OptString {
+	return s.Outcome
+}
+
+// GetReason returns the value of Reason.
+func (s *EnrollmentTimelineStep) GetReason() OptString {
+	return s.Reason
+}
+
+// GetHttpStatus returns the value of HttpStatus.
+func (s *EnrollmentTimelineStep) GetHttpStatus() OptInt32 {
+	return s.HttpStatus
+}
+
+// GetDeferredSince returns the value of DeferredSince.
+func (s *EnrollmentTimelineStep) GetDeferredSince() OptTimestamp {
+	return s.DeferredSince
+}
+
+// GetDeferralCause returns the value of DeferralCause.
+func (s *EnrollmentTimelineStep) GetDeferralCause() OptDeferralCause {
+	return s.DeferralCause
+}
+
+// GetRetryAt returns the value of RetryAt.
+func (s *EnrollmentTimelineStep) GetRetryAt() OptTimestamp {
+	return s.RetryAt
+}
+
+// GetTargetAutomationId returns the value of TargetAutomationId.
+func (s *EnrollmentTimelineStep) GetTargetAutomationId() OptEntityId {
+	return s.TargetAutomationId
+}
+
+// GetEntryVerdict returns the value of EntryVerdict.
+func (s *EnrollmentTimelineStep) GetEntryVerdict() OptString {
+	return s.EntryVerdict
+}
+
+// GetField returns the value of Field.
+func (s *EnrollmentTimelineStep) GetField() OptString {
+	return s.Field
+}
+
+// GetFieldValue returns the value of FieldValue.
+func (s *EnrollmentTimelineStep) GetFieldValue() OptJsonObject {
+	return s.FieldValue
+}
+
+// GetRecipientIds returns the value of RecipientIds.
+func (s *EnrollmentTimelineStep) GetRecipientIds() []EntityId {
+	return s.RecipientIds
+}
+
+// GetNotification returns the value of Notification.
+func (s *EnrollmentTimelineStep) GetNotification() OptString {
+	return s.Notification
+}
+
+// SetStepId sets the value of StepId.
+func (s *EnrollmentTimelineStep) SetStepId(val StepId) {
+	s.StepId = val
+}
+
+// SetKind sets the value of Kind.
+func (s *EnrollmentTimelineStep) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetReachedAt sets the value of ReachedAt.
+func (s *EnrollmentTimelineStep) SetReachedAt(val Timestamp) {
+	s.ReachedAt = val
+}
+
+// SetLeftAt sets the value of LeftAt.
+func (s *EnrollmentTimelineStep) SetLeftAt(val OptTimestamp) {
+	s.LeftAt = val
+}
+
+// SetDueAt sets the value of DueAt.
+func (s *EnrollmentTimelineStep) SetDueAt(val OptTimestamp) {
+	s.DueAt = val
+}
+
+// SetWentOn sets the value of WentOn.
+func (s *EnrollmentTimelineStep) SetWentOn(val OptString) {
+	s.WentOn = val
+}
+
+// SetPathId sets the value of PathId.
+func (s *EnrollmentTimelineStep) SetPathId(val OptStepId) {
+	s.PathId = val
+}
+
+// SetBranchOutcomes sets the value of BranchOutcomes.
+func (s *EnrollmentTimelineStep) SetBranchOutcomes(val OptEnrollmentTimelineStepBranchOutcomes) {
+	s.BranchOutcomes = val
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *EnrollmentTimelineStep) SetOutcome(val OptString) {
+	s.Outcome = val
+}
+
+// SetReason sets the value of Reason.
+func (s *EnrollmentTimelineStep) SetReason(val OptString) {
+	s.Reason = val
+}
+
+// SetHttpStatus sets the value of HttpStatus.
+func (s *EnrollmentTimelineStep) SetHttpStatus(val OptInt32) {
+	s.HttpStatus = val
+}
+
+// SetDeferredSince sets the value of DeferredSince.
+func (s *EnrollmentTimelineStep) SetDeferredSince(val OptTimestamp) {
+	s.DeferredSince = val
+}
+
+// SetDeferralCause sets the value of DeferralCause.
+func (s *EnrollmentTimelineStep) SetDeferralCause(val OptDeferralCause) {
+	s.DeferralCause = val
+}
+
+// SetRetryAt sets the value of RetryAt.
+func (s *EnrollmentTimelineStep) SetRetryAt(val OptTimestamp) {
+	s.RetryAt = val
+}
+
+// SetTargetAutomationId sets the value of TargetAutomationId.
+func (s *EnrollmentTimelineStep) SetTargetAutomationId(val OptEntityId) {
+	s.TargetAutomationId = val
+}
+
+// SetEntryVerdict sets the value of EntryVerdict.
+func (s *EnrollmentTimelineStep) SetEntryVerdict(val OptString) {
+	s.EntryVerdict = val
+}
+
+// SetField sets the value of Field.
+func (s *EnrollmentTimelineStep) SetField(val OptString) {
+	s.Field = val
+}
+
+// SetFieldValue sets the value of FieldValue.
+func (s *EnrollmentTimelineStep) SetFieldValue(val OptJsonObject) {
+	s.FieldValue = val
+}
+
+// SetRecipientIds sets the value of RecipientIds.
+func (s *EnrollmentTimelineStep) SetRecipientIds(val []EntityId) {
+	s.RecipientIds = val
+}
+
+// SetNotification sets the value of Notification.
+func (s *EnrollmentTimelineStep) SetNotification(val OptString) {
+	s.Notification = val
+}
+
+// The truth of each Branch Condition, keyed by path ID.
+type EnrollmentTimelineStepBranchOutcomes map[string]string
+
+func (s *EnrollmentTimelineStepBranchOutcomes) init() EnrollmentTimelineStepBranchOutcomes {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
 }
 
 type EntityId string
@@ -37229,6 +37541,71 @@ func (o OptEnrollmentProgressState) Ptr() *EnrollmentProgressState {
 	return &v
 }
 
+// NewOptEnrollmentTimelineStepBranchOutcomes returns new OptEnrollmentTimelineStepBranchOutcomes with value set to v.
+func NewOptEnrollmentTimelineStepBranchOutcomes(v EnrollmentTimelineStepBranchOutcomes) OptEnrollmentTimelineStepBranchOutcomes {
+	return OptEnrollmentTimelineStepBranchOutcomes{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEnrollmentTimelineStepBranchOutcomes is optional EnrollmentTimelineStepBranchOutcomes.
+type OptEnrollmentTimelineStepBranchOutcomes struct {
+	Value EnrollmentTimelineStepBranchOutcomes
+	Set   bool
+}
+
+// IsSet returns true if OptEnrollmentTimelineStepBranchOutcomes was set.
+func (o OptEnrollmentTimelineStepBranchOutcomes) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEnrollmentTimelineStepBranchOutcomes) Reset() {
+	var v EnrollmentTimelineStepBranchOutcomes
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEnrollmentTimelineStepBranchOutcomes) SetTo(v EnrollmentTimelineStepBranchOutcomes) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEnrollmentTimelineStepBranchOutcomes) Get() (v EnrollmentTimelineStepBranchOutcomes, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEnrollmentTimelineStepBranchOutcomes) Or(d EnrollmentTimelineStepBranchOutcomes) EnrollmentTimelineStepBranchOutcomes {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEnrollmentTimelineStepBranchOutcomesFromPtr returns new OptEnrollmentTimelineStepBranchOutcomes with value set to *v.
+//
+// A nil v is not set.
+func NewOptEnrollmentTimelineStepBranchOutcomesFromPtr(v *EnrollmentTimelineStepBranchOutcomes) OptEnrollmentTimelineStepBranchOutcomes {
+	if v == nil {
+		return OptEnrollmentTimelineStepBranchOutcomes{}
+	}
+	return NewOptEnrollmentTimelineStepBranchOutcomes(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEnrollmentTimelineStepBranchOutcomes) Ptr() *EnrollmentTimelineStepBranchOutcomes {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEntityId returns new OptEntityId with value set to v.
 func NewOptEntityId(v EntityId) OptEntityId {
 	return OptEntityId{
@@ -40297,6 +40674,201 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 	}
 }
 
+// NewOptPathPreviewSend returns new OptPathPreviewSend with value set to v.
+func NewOptPathPreviewSend(v PathPreviewSend) OptPathPreviewSend {
+	return OptPathPreviewSend{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPathPreviewSend is optional PathPreviewSend.
+type OptPathPreviewSend struct {
+	Value PathPreviewSend
+	Set   bool
+}
+
+// IsSet returns true if OptPathPreviewSend was set.
+func (o OptPathPreviewSend) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPathPreviewSend) Reset() {
+	var v PathPreviewSend
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPathPreviewSend) SetTo(v PathPreviewSend) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPathPreviewSend) Get() (v PathPreviewSend, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPathPreviewSend) Or(d PathPreviewSend) PathPreviewSend {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPathPreviewSendFromPtr returns new OptPathPreviewSend with value set to *v.
+//
+// A nil v is not set.
+func NewOptPathPreviewSendFromPtr(v *PathPreviewSend) OptPathPreviewSend {
+	if v == nil {
+		return OptPathPreviewSend{}
+	}
+	return NewOptPathPreviewSend(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptPathPreviewSend) Ptr() *PathPreviewSend {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptPathPreviewStepBranchOutcomes returns new OptPathPreviewStepBranchOutcomes with value set to v.
+func NewOptPathPreviewStepBranchOutcomes(v PathPreviewStepBranchOutcomes) OptPathPreviewStepBranchOutcomes {
+	return OptPathPreviewStepBranchOutcomes{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPathPreviewStepBranchOutcomes is optional PathPreviewStepBranchOutcomes.
+type OptPathPreviewStepBranchOutcomes struct {
+	Value PathPreviewStepBranchOutcomes
+	Set   bool
+}
+
+// IsSet returns true if OptPathPreviewStepBranchOutcomes was set.
+func (o OptPathPreviewStepBranchOutcomes) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPathPreviewStepBranchOutcomes) Reset() {
+	var v PathPreviewStepBranchOutcomes
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPathPreviewStepBranchOutcomes) SetTo(v PathPreviewStepBranchOutcomes) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPathPreviewStepBranchOutcomes) Get() (v PathPreviewStepBranchOutcomes, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPathPreviewStepBranchOutcomes) Or(d PathPreviewStepBranchOutcomes) PathPreviewStepBranchOutcomes {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPathPreviewStepBranchOutcomesFromPtr returns new OptPathPreviewStepBranchOutcomes with value set to *v.
+//
+// A nil v is not set.
+func NewOptPathPreviewStepBranchOutcomesFromPtr(v *PathPreviewStepBranchOutcomes) OptPathPreviewStepBranchOutcomes {
+	if v == nil {
+		return OptPathPreviewStepBranchOutcomes{}
+	}
+	return NewOptPathPreviewStepBranchOutcomes(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptPathPreviewStepBranchOutcomes) Ptr() *PathPreviewStepBranchOutcomes {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptPreviewHttpSamples returns new OptPreviewHttpSamples with value set to v.
+func NewOptPreviewHttpSamples(v PreviewHttpSamples) OptPreviewHttpSamples {
+	return OptPreviewHttpSamples{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPreviewHttpSamples is optional PreviewHttpSamples.
+type OptPreviewHttpSamples struct {
+	Value PreviewHttpSamples
+	Set   bool
+}
+
+// IsSet returns true if OptPreviewHttpSamples was set.
+func (o OptPreviewHttpSamples) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPreviewHttpSamples) Reset() {
+	var v PreviewHttpSamples
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPreviewHttpSamples) SetTo(v PreviewHttpSamples) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPreviewHttpSamples) Get() (v PreviewHttpSamples, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPreviewHttpSamples) Or(d PreviewHttpSamples) PreviewHttpSamples {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPreviewHttpSamplesFromPtr returns new OptPreviewHttpSamples with value set to *v.
+//
+// A nil v is not set.
+func NewOptPreviewHttpSamplesFromPtr(v *PreviewHttpSamples) OptPreviewHttpSamples {
+	if v == nil {
+		return OptPreviewHttpSamples{}
+	}
+	return NewOptPreviewHttpSamples(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptPreviewHttpSamples) Ptr() *PreviewHttpSamples {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptPreviewText returns new OptPreviewText with value set to v.
 func NewOptPreviewText(v PreviewText) OptPreviewText {
 	return OptPreviewText{
@@ -40355,6 +40927,71 @@ func NewOptPreviewTextFromPtr(v *PreviewText) OptPreviewText {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptPreviewText) Ptr() *PreviewText {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptPreviewWaitOutcomes returns new OptPreviewWaitOutcomes with value set to v.
+func NewOptPreviewWaitOutcomes(v PreviewWaitOutcomes) OptPreviewWaitOutcomes {
+	return OptPreviewWaitOutcomes{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptPreviewWaitOutcomes is optional PreviewWaitOutcomes.
+type OptPreviewWaitOutcomes struct {
+	Value PreviewWaitOutcomes
+	Set   bool
+}
+
+// IsSet returns true if OptPreviewWaitOutcomes was set.
+func (o OptPreviewWaitOutcomes) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptPreviewWaitOutcomes) Reset() {
+	var v PreviewWaitOutcomes
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptPreviewWaitOutcomes) SetTo(v PreviewWaitOutcomes) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptPreviewWaitOutcomes) Get() (v PreviewWaitOutcomes, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptPreviewWaitOutcomes) Or(d PreviewWaitOutcomes) PreviewWaitOutcomes {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptPreviewWaitOutcomesFromPtr returns new OptPreviewWaitOutcomes with value set to *v.
+//
+// A nil v is not set.
+func NewOptPreviewWaitOutcomesFromPtr(v *PreviewWaitOutcomes) OptPreviewWaitOutcomes {
+	if v == nil {
+		return OptPreviewWaitOutcomes{}
+	}
+	return NewOptPreviewWaitOutcomes(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptPreviewWaitOutcomes) Ptr() *PreviewWaitOutcomes {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -42737,6 +43374,433 @@ func (s *PathComparison) SetDirection(val OptComparisonDirection) {
 	s.Direction = val
 }
 
+// Choices for walking an Automation version for a Contact.
+// Ref: #/components/schemas/PathPreviewInput
+type PathPreviewInput struct {
+	ContactId EntityId           `json:"contactId"`
+	Version   PathPreviewVersion `json:"version"`
+	// Assumed outcomes by Wait for event Step ID. Unspecified waits time out.
+	WaitOutcomes OptPreviewWaitOutcomes `json:"waitOutcomes"`
+	// Sample 2xx JSON bodies by HTTP Step name.
+	HttpSamples OptPreviewHttpSamples `json:"httpSamples"`
+	// Sample Trigger Event properties, including the Enrollment key when configured.
+	EventProperties OptJsonObject `json:"eventProperties"`
+}
+
+// GetContactId returns the value of ContactId.
+func (s *PathPreviewInput) GetContactId() EntityId {
+	return s.ContactId
+}
+
+// GetVersion returns the value of Version.
+func (s *PathPreviewInput) GetVersion() PathPreviewVersion {
+	return s.Version
+}
+
+// GetWaitOutcomes returns the value of WaitOutcomes.
+func (s *PathPreviewInput) GetWaitOutcomes() OptPreviewWaitOutcomes {
+	return s.WaitOutcomes
+}
+
+// GetHttpSamples returns the value of HttpSamples.
+func (s *PathPreviewInput) GetHttpSamples() OptPreviewHttpSamples {
+	return s.HttpSamples
+}
+
+// GetEventProperties returns the value of EventProperties.
+func (s *PathPreviewInput) GetEventProperties() OptJsonObject {
+	return s.EventProperties
+}
+
+// SetContactId sets the value of ContactId.
+func (s *PathPreviewInput) SetContactId(val EntityId) {
+	s.ContactId = val
+}
+
+// SetVersion sets the value of Version.
+func (s *PathPreviewInput) SetVersion(val PathPreviewVersion) {
+	s.Version = val
+}
+
+// SetWaitOutcomes sets the value of WaitOutcomes.
+func (s *PathPreviewInput) SetWaitOutcomes(val OptPreviewWaitOutcomes) {
+	s.WaitOutcomes = val
+}
+
+// SetHttpSamples sets the value of HttpSamples.
+func (s *PathPreviewInput) SetHttpSamples(val OptPreviewHttpSamples) {
+	s.HttpSamples = val
+}
+
+// SetEventProperties sets the value of EventProperties.
+func (s *PathPreviewInput) SetEventProperties(val OptJsonObject) {
+	s.EventProperties = val
+}
+
+// Ref: #/components/schemas/PathPreviewResult
+type PathPreviewResult struct {
+	Steps          []PathPreviewStep `json:"steps"`
+	NextOccurrence OptTimestamp      `json:"nextOccurrence"`
+	KeyValue       OptString         `json:"keyValue"`
+}
+
+// GetSteps returns the value of Steps.
+func (s *PathPreviewResult) GetSteps() []PathPreviewStep {
+	return s.Steps
+}
+
+// GetNextOccurrence returns the value of NextOccurrence.
+func (s *PathPreviewResult) GetNextOccurrence() OptTimestamp {
+	return s.NextOccurrence
+}
+
+// GetKeyValue returns the value of KeyValue.
+func (s *PathPreviewResult) GetKeyValue() OptString {
+	return s.KeyValue
+}
+
+// SetSteps sets the value of Steps.
+func (s *PathPreviewResult) SetSteps(val []PathPreviewStep) {
+	s.Steps = val
+}
+
+// SetNextOccurrence sets the value of NextOccurrence.
+func (s *PathPreviewResult) SetNextOccurrence(val OptTimestamp) {
+	s.NextOccurrence = val
+}
+
+// SetKeyValue sets the value of KeyValue.
+func (s *PathPreviewResult) SetKeyValue(val OptString) {
+	s.KeyValue = val
+}
+
+// The message and sending verdict a send Step would have.
+// Ref: #/components/schemas/PathPreviewSend
+type PathPreviewSend struct {
+	Verdict       PreviewSendVerdict     `json:"verdict"`
+	Reason        OptString              `json:"reason"`
+	DeferredUntil OptTimestamp           `json:"deferredUntil"`
+	Subject       OptString              `json:"subject"`
+	Text          OptString              `json:"text"`
+	HTML          OptString              `json:"html"`
+	ImageUrl      OptString              `json:"imageUrl"`
+	Buttons       []PreviewMessageButton `json:"buttons"`
+}
+
+// GetVerdict returns the value of Verdict.
+func (s *PathPreviewSend) GetVerdict() PreviewSendVerdict {
+	return s.Verdict
+}
+
+// GetReason returns the value of Reason.
+func (s *PathPreviewSend) GetReason() OptString {
+	return s.Reason
+}
+
+// GetDeferredUntil returns the value of DeferredUntil.
+func (s *PathPreviewSend) GetDeferredUntil() OptTimestamp {
+	return s.DeferredUntil
+}
+
+// GetSubject returns the value of Subject.
+func (s *PathPreviewSend) GetSubject() OptString {
+	return s.Subject
+}
+
+// GetText returns the value of Text.
+func (s *PathPreviewSend) GetText() OptString {
+	return s.Text
+}
+
+// GetHTML returns the value of HTML.
+func (s *PathPreviewSend) GetHTML() OptString {
+	return s.HTML
+}
+
+// GetImageUrl returns the value of ImageUrl.
+func (s *PathPreviewSend) GetImageUrl() OptString {
+	return s.ImageUrl
+}
+
+// GetButtons returns the value of Buttons.
+func (s *PathPreviewSend) GetButtons() []PreviewMessageButton {
+	return s.Buttons
+}
+
+// SetVerdict sets the value of Verdict.
+func (s *PathPreviewSend) SetVerdict(val PreviewSendVerdict) {
+	s.Verdict = val
+}
+
+// SetReason sets the value of Reason.
+func (s *PathPreviewSend) SetReason(val OptString) {
+	s.Reason = val
+}
+
+// SetDeferredUntil sets the value of DeferredUntil.
+func (s *PathPreviewSend) SetDeferredUntil(val OptTimestamp) {
+	s.DeferredUntil = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *PathPreviewSend) SetSubject(val OptString) {
+	s.Subject = val
+}
+
+// SetText sets the value of Text.
+func (s *PathPreviewSend) SetText(val OptString) {
+	s.Text = val
+}
+
+// SetHTML sets the value of HTML.
+func (s *PathPreviewSend) SetHTML(val OptString) {
+	s.HTML = val
+}
+
+// SetImageUrl sets the value of ImageUrl.
+func (s *PathPreviewSend) SetImageUrl(val OptString) {
+	s.ImageUrl = val
+}
+
+// SetButtons sets the value of Buttons.
+func (s *PathPreviewSend) SetButtons(val []PreviewMessageButton) {
+	s.Buttons = val
+}
+
+// One Step on the previewed path.
+// Ref: #/components/schemas/PathPreviewStep
+type PathPreviewStep struct {
+	StepId             StepId                           `json:"stepId"`
+	Kind               string                           `json:"kind"`
+	ReachedAt          Timestamp                        `json:"reachedAt"`
+	DueAt              OptTimestamp                     `json:"dueAt"`
+	WentOn             OptString                        `json:"wentOn"`
+	PathId             OptStepId                        `json:"pathId"`
+	BranchOutcomes     OptPathPreviewStepBranchOutcomes `json:"branchOutcomes"`
+	HttpHost           OptString                        `json:"httpHost"`
+	Send               OptPathPreviewSend               `json:"send"`
+	TargetAutomationId OptEntityId                      `json:"targetAutomationId"`
+	EntryVerdict       OptString                        `json:"entryVerdict"`
+	Field              OptString                        `json:"field"`
+	EffectReason       OptString                        `json:"effectReason"`
+	FieldValue         OptJsonObject                    `json:"fieldValue"`
+	RecipientIds       []EntityId                       `json:"recipientIds"`
+	Notification       OptString                        `json:"notification"`
+}
+
+// GetStepId returns the value of StepId.
+func (s *PathPreviewStep) GetStepId() StepId {
+	return s.StepId
+}
+
+// GetKind returns the value of Kind.
+func (s *PathPreviewStep) GetKind() string {
+	return s.Kind
+}
+
+// GetReachedAt returns the value of ReachedAt.
+func (s *PathPreviewStep) GetReachedAt() Timestamp {
+	return s.ReachedAt
+}
+
+// GetDueAt returns the value of DueAt.
+func (s *PathPreviewStep) GetDueAt() OptTimestamp {
+	return s.DueAt
+}
+
+// GetWentOn returns the value of WentOn.
+func (s *PathPreviewStep) GetWentOn() OptString {
+	return s.WentOn
+}
+
+// GetPathId returns the value of PathId.
+func (s *PathPreviewStep) GetPathId() OptStepId {
+	return s.PathId
+}
+
+// GetBranchOutcomes returns the value of BranchOutcomes.
+func (s *PathPreviewStep) GetBranchOutcomes() OptPathPreviewStepBranchOutcomes {
+	return s.BranchOutcomes
+}
+
+// GetHttpHost returns the value of HttpHost.
+func (s *PathPreviewStep) GetHttpHost() OptString {
+	return s.HttpHost
+}
+
+// GetSend returns the value of Send.
+func (s *PathPreviewStep) GetSend() OptPathPreviewSend {
+	return s.Send
+}
+
+// GetTargetAutomationId returns the value of TargetAutomationId.
+func (s *PathPreviewStep) GetTargetAutomationId() OptEntityId {
+	return s.TargetAutomationId
+}
+
+// GetEntryVerdict returns the value of EntryVerdict.
+func (s *PathPreviewStep) GetEntryVerdict() OptString {
+	return s.EntryVerdict
+}
+
+// GetField returns the value of Field.
+func (s *PathPreviewStep) GetField() OptString {
+	return s.Field
+}
+
+// GetEffectReason returns the value of EffectReason.
+func (s *PathPreviewStep) GetEffectReason() OptString {
+	return s.EffectReason
+}
+
+// GetFieldValue returns the value of FieldValue.
+func (s *PathPreviewStep) GetFieldValue() OptJsonObject {
+	return s.FieldValue
+}
+
+// GetRecipientIds returns the value of RecipientIds.
+func (s *PathPreviewStep) GetRecipientIds() []EntityId {
+	return s.RecipientIds
+}
+
+// GetNotification returns the value of Notification.
+func (s *PathPreviewStep) GetNotification() OptString {
+	return s.Notification
+}
+
+// SetStepId sets the value of StepId.
+func (s *PathPreviewStep) SetStepId(val StepId) {
+	s.StepId = val
+}
+
+// SetKind sets the value of Kind.
+func (s *PathPreviewStep) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetReachedAt sets the value of ReachedAt.
+func (s *PathPreviewStep) SetReachedAt(val Timestamp) {
+	s.ReachedAt = val
+}
+
+// SetDueAt sets the value of DueAt.
+func (s *PathPreviewStep) SetDueAt(val OptTimestamp) {
+	s.DueAt = val
+}
+
+// SetWentOn sets the value of WentOn.
+func (s *PathPreviewStep) SetWentOn(val OptString) {
+	s.WentOn = val
+}
+
+// SetPathId sets the value of PathId.
+func (s *PathPreviewStep) SetPathId(val OptStepId) {
+	s.PathId = val
+}
+
+// SetBranchOutcomes sets the value of BranchOutcomes.
+func (s *PathPreviewStep) SetBranchOutcomes(val OptPathPreviewStepBranchOutcomes) {
+	s.BranchOutcomes = val
+}
+
+// SetHttpHost sets the value of HttpHost.
+func (s *PathPreviewStep) SetHttpHost(val OptString) {
+	s.HttpHost = val
+}
+
+// SetSend sets the value of Send.
+func (s *PathPreviewStep) SetSend(val OptPathPreviewSend) {
+	s.Send = val
+}
+
+// SetTargetAutomationId sets the value of TargetAutomationId.
+func (s *PathPreviewStep) SetTargetAutomationId(val OptEntityId) {
+	s.TargetAutomationId = val
+}
+
+// SetEntryVerdict sets the value of EntryVerdict.
+func (s *PathPreviewStep) SetEntryVerdict(val OptString) {
+	s.EntryVerdict = val
+}
+
+// SetField sets the value of Field.
+func (s *PathPreviewStep) SetField(val OptString) {
+	s.Field = val
+}
+
+// SetEffectReason sets the value of EffectReason.
+func (s *PathPreviewStep) SetEffectReason(val OptString) {
+	s.EffectReason = val
+}
+
+// SetFieldValue sets the value of FieldValue.
+func (s *PathPreviewStep) SetFieldValue(val OptJsonObject) {
+	s.FieldValue = val
+}
+
+// SetRecipientIds sets the value of RecipientIds.
+func (s *PathPreviewStep) SetRecipientIds(val []EntityId) {
+	s.RecipientIds = val
+}
+
+// SetNotification sets the value of Notification.
+func (s *PathPreviewStep) SetNotification(val OptString) {
+	s.Notification = val
+}
+
+type PathPreviewStepBranchOutcomes map[string]string
+
+func (s *PathPreviewStepBranchOutcomes) init() PathPreviewStepBranchOutcomes {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/PathPreviewVersion
+type PathPreviewVersion string
+
+const (
+	PathPreviewVersionDraft PathPreviewVersion = "draft"
+	PathPreviewVersionLive  PathPreviewVersion = "live"
+)
+
+// AllValues returns all PathPreviewVersion values.
+func (PathPreviewVersion) AllValues() []PathPreviewVersion {
+	return []PathPreviewVersion{
+		PathPreviewVersionDraft,
+		PathPreviewVersionLive,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PathPreviewVersion) MarshalText() ([]byte, error) {
+	switch s {
+	case PathPreviewVersionDraft:
+		return []byte(s), nil
+	case PathPreviewVersionLive:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PathPreviewVersion) UnmarshalText(data []byte) error {
+	switch PathPreviewVersion(data) {
+	case PathPreviewVersionDraft:
+		*s = PathPreviewVersionDraft
+		return nil
+	case PathPreviewVersionLive:
+		*s = PathPreviewVersionLive
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One Step of a Branch's listed path, by `type`: the arms of AutomationStep.
 // Ref: #/components/schemas/PathStep
 type PathStep struct {
@@ -44107,6 +45171,44 @@ func (s *PresenceTestKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/PreviewHttpSamples
+type PreviewHttpSamples map[string]JsonObject
+
+func (s *PreviewHttpSamples) init() PreviewHttpSamples {
+	m := *s
+	if m == nil {
+		m = map[string]JsonObject{}
+		*s = m
+	}
+	return m
+}
+
+// Ref: #/components/schemas/PreviewMessageButton
+type PreviewMessageButton struct {
+	Label string `json:"label"`
+	URL   string `json:"url"`
+}
+
+// GetLabel returns the value of Label.
+func (s *PreviewMessageButton) GetLabel() string {
+	return s.Label
+}
+
+// GetURL returns the value of URL.
+func (s *PreviewMessageButton) GetURL() string {
+	return s.URL
+}
+
+// SetLabel sets the value of Label.
+func (s *PreviewMessageButton) SetLabel(val string) {
+	s.Label = val
+}
+
+// SetURL sets the value of URL.
+func (s *PreviewMessageButton) SetURL(val string) {
+	s.URL = val
+}
+
 // Request body for previewing a condition's segment.
 // Ref: #/components/schemas/PreviewSegmentInput
 type PreviewSegmentInput struct {
@@ -44195,7 +45297,110 @@ func (s *PreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
 }
 
+// Ref: #/components/schemas/PreviewSendVerdict
+type PreviewSendVerdict string
+
+const (
+	PreviewSendVerdictSent     PreviewSendVerdict = "sent"
+	PreviewSendVerdictDeferred PreviewSendVerdict = "deferred"
+	PreviewSendVerdictSkipped  PreviewSendVerdict = "skipped"
+)
+
+// AllValues returns all PreviewSendVerdict values.
+func (PreviewSendVerdict) AllValues() []PreviewSendVerdict {
+	return []PreviewSendVerdict{
+		PreviewSendVerdictSent,
+		PreviewSendVerdictDeferred,
+		PreviewSendVerdictSkipped,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PreviewSendVerdict) MarshalText() ([]byte, error) {
+	switch s {
+	case PreviewSendVerdictSent:
+		return []byte(s), nil
+	case PreviewSendVerdictDeferred:
+		return []byte(s), nil
+	case PreviewSendVerdictSkipped:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PreviewSendVerdict) UnmarshalText(data []byte) error {
+	switch PreviewSendVerdict(data) {
+	case PreviewSendVerdictSent:
+		*s = PreviewSendVerdictSent
+		return nil
+	case PreviewSendVerdictDeferred:
+		*s = PreviewSendVerdictDeferred
+		return nil
+	case PreviewSendVerdictSkipped:
+		*s = PreviewSendVerdictSkipped
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type PreviewText string
+
+// Ref: #/components/schemas/PreviewWaitOutcome
+type PreviewWaitOutcome string
+
+const (
+	PreviewWaitOutcomeArrived  PreviewWaitOutcome = "arrived"
+	PreviewWaitOutcomeTimedOut PreviewWaitOutcome = "timed_out"
+)
+
+// AllValues returns all PreviewWaitOutcome values.
+func (PreviewWaitOutcome) AllValues() []PreviewWaitOutcome {
+	return []PreviewWaitOutcome{
+		PreviewWaitOutcomeArrived,
+		PreviewWaitOutcomeTimedOut,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s PreviewWaitOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case PreviewWaitOutcomeArrived:
+		return []byte(s), nil
+	case PreviewWaitOutcomeTimedOut:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *PreviewWaitOutcome) UnmarshalText(data []byte) error {
+	switch PreviewWaitOutcome(data) {
+	case PreviewWaitOutcomeArrived:
+		*s = PreviewWaitOutcomeArrived
+		return nil
+	case PreviewWaitOutcomeTimedOut:
+		*s = PreviewWaitOutcomeTimedOut
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/PreviewWaitOutcomes
+type PreviewWaitOutcomes map[string]PreviewWaitOutcome
+
+func (s *PreviewWaitOutcomes) init() PreviewWaitOutcomes {
+	m := *s
+	if m == nil {
+		m = map[string]PreviewWaitOutcome{}
+		*s = m
+	}
+	return m
+}
 
 // The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
 // status. Every problem carries one `code`, and so does each of its field errors. Within an API

@@ -152,7 +152,9 @@ type StepNotify struct {
 
 // Outcome is how a Notify ended: Skipped is "" when its Notice was queued.
 type Outcome struct {
-	Skipped SkipReason
+	Skipped      SkipReason
+	RecipientIDs []int64
+	Text         *string
 }
 
 // StepReason is the reason the Notify was skipped as a Step record and a Firing's result keep it
@@ -311,11 +313,7 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcom
 	if err != nil {
 		return Outcome{}, err
 	}
-	bindings, ok := inertBindings(outboundmessages.Bindings(contact, in.variables)).(map[string]any)
-	if !ok {
-		return Outcome{}, errors.New("the bindings of a notify are no map")
-	}
-	text, err := liquid.Render(in.text, bindings)
+	text, err := renderText(contact, in.variables, in.text)
 	if err != nil {
 		return skip(RenderFailed)
 	}
@@ -328,9 +326,9 @@ func (m *Module) decide(ctx context.Context, ts *ent.Scoped, in request) (Outcom
 	}
 	err = m.bus.PublishIn(ctx, ts, &orchestrationevents.NotifyQueued{
 		WorkspaceID: ts.WorkspaceID(), ContactID: contact.ID, Source: in.kind, SourceName: in.name,
-		ContactLabel: contactLabel(contact), MembershipIDs: members, Text: strings.TrimSpace(text),
+		ContactLabel: contactLabel(contact), MembershipIDs: members, Text: text,
 	})
-	return Outcome{}, err
+	return Outcome{RecipientIDs: members, Text: &text}, err
 }
 
 // contactLabel is how a Notice names the Contact: its name, else its address, else its id, inert.
@@ -361,4 +359,26 @@ func (m *Module) CapReachedSince(ctx context.Context, s *ent.Scoped) (*time.Time
 		return nil, err
 	}
 	return &first.CreatedAt, nil
+}
+
+// PreviewStep reads the existing Members and renders the text in the same way as a queued Notify.
+func (m *Module) PreviewStep(ctx context.Context, s *ent.Scoped, contact *ent.Contact, in StepNotify) (Outcome, error) {
+	members, err := s.Membership().Query().Where(membership.IDIn(in.MembershipIDs...)).IDs(ctx)
+	if err != nil {
+		return Outcome{}, err
+	}
+	text, err := renderText(contact, in.Variables, in.Text)
+	if err == nil {
+		return Outcome{RecipientIDs: members, Text: &text}, nil
+	}
+	return Outcome{Skipped: RenderFailed}, nil
+}
+
+func renderText(contact *ent.Contact, variables map[string]any, template string) (string, error) {
+	bindings, ok := inertBindings(outboundmessages.Bindings(contact, variables)).(map[string]any)
+	if !ok {
+		return "", errors.New("the bindings of a notify are no map")
+	}
+	text, err := liquid.Render(template, bindings)
+	return strings.TrimSpace(text), err
 }

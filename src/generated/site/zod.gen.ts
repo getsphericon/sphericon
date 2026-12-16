@@ -2424,6 +2424,8 @@ export const zOptOutVia = z.enum([
   'action'
 ]);
 
+export const zPathPreviewVersion = z.enum(['draft', 'live']);
+
 /**
  * A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),
  * written `resource:verb` like the API token scopes. A Role is a set of them; the table
@@ -2630,6 +2632,19 @@ export const zPresenceTestInput = z.strictObject({
   operator: zPresenceOperator
 });
 
+export const zPreviewHttpSamples = z.record(z.string(), zJsonObject);
+
+export const zPreviewMessageButton = z.object({
+  label: z.string(),
+  url: z.string()
+});
+
+export const zPreviewSendVerdict = z.enum([
+  'sent',
+  'deferred',
+  'skipped'
+]);
+
 /**
  * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
  */
@@ -2647,6 +2662,21 @@ export const zEmailBroadcastContentInput = z.strictObject({
   fromName: z.string().nullable().exactOptional(),
   fromEmail: zEmailAddress.nullable().exactOptional(),
   doc: z.array(zEmailBlock).exactOptional()
+});
+
+export const zPreviewWaitOutcome = z.enum(['arrived', 'timed_out']);
+
+export const zPreviewWaitOutcomes = z.record(z.string(), zPreviewWaitOutcome);
+
+/**
+ * Choices for walking an Automation version for a Contact.
+ */
+export const zPathPreviewInput = z.strictObject({
+  contactId: zEntityId,
+  version: zPathPreviewVersion,
+  waitOutcomes: zPreviewWaitOutcomes.exactOptional(),
+  httpSamples: zPreviewHttpSamples.exactOptional(),
+  eventProperties: zJsonObject.exactOptional()
 });
 
 /**
@@ -7965,6 +7995,42 @@ export const zEngagementTrackingObservationResult = z.object({
 });
 
 /**
+ * A Step the Enrollment reached, in the order it reached it.
+ */
+export const zEnrollmentTimelineStep = z.object({
+  stepId: zStepId,
+  kind: z.string(),
+  reachedAt: zTimestamp,
+  leftAt: zTimestamp.exactOptional(),
+  dueAt: zTimestamp.exactOptional(),
+  wentOn: z.string().exactOptional(),
+  pathId: zStepId.exactOptional(),
+  branchOutcomes: z.record(z.string(), z.string()).exactOptional(),
+  outcome: z.string().exactOptional(),
+  reason: z.string().exactOptional(),
+  httpStatus: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).exactOptional(),
+  deferredSince: zTimestamp.exactOptional(),
+  deferralCause: zDeferralCause.exactOptional(),
+  retryAt: zTimestamp.exactOptional(),
+  targetAutomationId: zEntityId.exactOptional(),
+  entryVerdict: z.string().exactOptional(),
+  field: z.string().exactOptional(),
+  fieldValue: zJsonObject.exactOptional(),
+  recipientIds: z.array(zEntityId).exactOptional(),
+  notification: z.string().exactOptional()
+});
+
+/**
+ * An Enrollment's recorded path and final state.
+ */
+export const zEnrollmentTimeline = z.object({
+  progressState: zEnrollmentProgressState,
+  keyValue: z.string().exactOptional(),
+  timeline: z.array(zEnrollmentTimelineStep),
+  endedAt: zTimestamp.exactOptional()
+});
+
+/**
  * A Broadcast scheduled for a local time in each Recipient's time zone (ADR 0157): every Recipient is sent at the time on the date where it is, in the Contact's time zone, else the Workspace's, else UTC
  */
 export const zLocalTimeSchedule = z.object({
@@ -8006,6 +8072,48 @@ export const zBroadcastScheduleInput = z.discriminatedUnion('kind', [
   zMomentScheduleInput.extend({ kind: z.literal('moment') }),
   zLocalTimeScheduleInput.extend({ kind: z.literal('localTime') })
 ]);
+
+/**
+ * The message and sending verdict a send Step would have.
+ */
+export const zPathPreviewSend = z.object({
+  verdict: zPreviewSendVerdict,
+  reason: z.string().exactOptional(),
+  deferredUntil: zTimestamp.exactOptional(),
+  subject: z.string().exactOptional(),
+  text: z.string().exactOptional(),
+  html: z.string().exactOptional(),
+  imageUrl: z.string().exactOptional(),
+  buttons: z.array(zPreviewMessageButton).exactOptional()
+});
+
+/**
+ * One Step on the previewed path.
+ */
+export const zPathPreviewStep = z.object({
+  stepId: zStepId,
+  kind: z.string(),
+  reachedAt: zTimestamp,
+  dueAt: zTimestamp.exactOptional(),
+  wentOn: z.string().exactOptional(),
+  pathId: zStepId.exactOptional(),
+  branchOutcomes: z.record(z.string(), z.string()).exactOptional(),
+  httpHost: z.string().exactOptional(),
+  send: zPathPreviewSend.exactOptional(),
+  targetAutomationId: zEntityId.exactOptional(),
+  entryVerdict: z.string().exactOptional(),
+  field: z.string().exactOptional(),
+  effectReason: z.string().exactOptional(),
+  fieldValue: zJsonObject.exactOptional(),
+  recipientIds: z.array(zEntityId).exactOptional(),
+  notification: z.string().exactOptional()
+});
+
+export const zPathPreviewResult = z.object({
+  steps: z.array(zPathPreviewStep),
+  nextOccurrence: zTimestamp.exactOptional(),
+  keyValue: z.string().exactOptional()
+});
 
 /**
  * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
@@ -10423,6 +10531,8 @@ export const zEnrollmentResource = z.object({
   failure: zEnrollmentFailure.exactOptional(),
   awaited: z.array(zKeptEvent),
   http: z.array(zKeptResponse),
+  timeline: z.array(zEnrollmentTimelineStep),
+  endedAt: zTimestamp.exactOptional(),
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });
@@ -13377,6 +13487,18 @@ export const zSiteSkippedEntriesListResponse = z.object({
   totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
+
+export const zSiteAutomationPathPreviewsPreviewBody = zPathPreviewInput;
+
+export const zSiteAutomationPathPreviewsPreviewPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAutomationPathPreviewsPreviewResponse = zPathPreviewResult;
 
 export const zSiteAutomationsReviewPath = z.object({
   workspaceId: zEntityId,

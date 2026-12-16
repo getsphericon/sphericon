@@ -6,6 +6,7 @@ using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Automations.Item.Archive;
 using Sphericon.Generated.Automations.Item.Deactivate;
 using Sphericon.Generated.Automations.Item.Enrollments;
+using Sphericon.Generated.Automations.Item.PathPreview;
 using Sphericon.Generated.Automations.Item.Publish;
 using Sphericon.Generated.Automations.Item.Report;
 using Sphericon.Generated.Automations.Item.Revert;
@@ -40,6 +41,11 @@ namespace Sphericon.Generated.Automations.Item
         public global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder Enrollments
         {
             get => new global::Sphericon.Generated.Automations.Item.Enrollments.EnrollmentsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The pathPreview property</summary>
+        public global::Sphericon.Generated.Automations.Item.PathPreview.PathPreviewRequestBuilder PathPreview
+        {
+            get => new global::Sphericon.Generated.Automations.Item.PathPreview.PathPreviewRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The publish property</summary>
         public global::Sphericon.Generated.Automations.Item.Publish.PublishRequestBuilder Publish

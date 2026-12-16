@@ -34,3 +34,19 @@ func (h *Handlers) SkippedEntriesList(ctx context.Context, params externalapi.Sk
 	}
 	return mapper.SkippedEntryList(page), nil
 }
+
+func (h *Handlers) AutomationPathPreviewsPreview(ctx context.Context, req *externalapi.PathPreviewInput, params externalapi.AutomationPathPreviewsPreviewParams) (*externalapi.PathPreviewResult, error) {
+	result, err := h.Automations.PathPreview(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ID), resources.PreviewAutomation(req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.PathPreviewToResource(result)), nil
+}
+
+func (h *Handlers) EnrollmentsTimeline(ctx context.Context, params externalapi.EnrollmentsTimelineParams) (*externalapi.EnrollmentTimeline, error) {
+	r, err := h.Automations.Enrollment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationId), resources.EntityKey(params.EnrollmentId))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.EnrollmentTimelineToResource(r)), nil
+}

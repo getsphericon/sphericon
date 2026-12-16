@@ -255,3 +255,16 @@ namespace SiteAutomationReports {
   SiteAutomations.update,
   "Update an automation: its name, and its definition written to the draft. 409 when the automation is archived."
 );
+
+@route("/workspaces/{workspaceId}/automations/{id}/path-preview")
+@tag("Site Automations")
+namespace SiteAutomationPathPreviews {
+  /** Preview one Contact's path through a draft or live Automation without running it. */
+  @post
+  @requiresPermissions(#[])
+  op preview(
+    @path workspaceId: EntityId,
+    @path id: EntityId,
+    @body input: PathPreviewInput,
+  ): PathPreviewResult | Problem;
+}

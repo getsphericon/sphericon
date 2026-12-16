@@ -2158,6 +2158,16 @@ func (c *ConverterImpl) EnrollmentProgressStateToResource(source automationrun.P
 	}
 	return externalapiEnrollmentProgressState
 }
+func (c *ConverterImpl) EnrollmentTimelineToResource(source *ent.AutomationRun) external.EnrollmentTimeline {
+	var externalapiEnrollmentTimeline external.EnrollmentTimeline
+	if source != nil {
+		externalapiEnrollmentTimeline.ProgressState = c.EnrollmentProgressStateToResource((*source).ProgressState)
+		externalapiEnrollmentTimeline.KeyValue = external.NewOptStringFromPtr((*source).KeyValue)
+		externalapiEnrollmentTimeline.Timeline = enrollmentTimeline(c, source)
+		externalapiEnrollmentTimeline.EndedAt = optTimestamp((*source).EndedAt)
+	}
+	return externalapiEnrollmentTimeline
+}
 func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external.EnrollmentResource {
 	var externalapiEnrollmentResource external.EnrollmentResource
 	if source != nil {
@@ -2175,6 +2185,8 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external
 		externalapiEnrollmentResource.Failure = enrollmentFailure(c, source)
 		externalapiEnrollmentResource.Awaited = enrollmentAwaited(c, source)
 		externalapiEnrollmentResource.HTTP = enrollmentHTTP(c, source)
+		externalapiEnrollmentResource.Timeline = enrollmentTimeline(c, source)
+		externalapiEnrollmentResource.EndedAt = optTimestamp((*source).EndedAt)
 		externalapiEnrollmentResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiEnrollmentResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
@@ -2860,6 +2872,13 @@ func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparis
 	externalapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
 	return externalapiPathComparison
 }
+func (c *ConverterImpl) PathPreviewToResource(source automations.PathPreviewResult) external.PathPreviewResult {
+	var externalapiPathPreviewResult external.PathPreviewResult
+	externalapiPathPreviewResult.Steps = c.PreviewStepsToResources(source.Steps)
+	externalapiPathPreviewResult.NextOccurrence = optTimestamp(source.NextOccurrence)
+	externalapiPathPreviewResult.KeyValue = external.NewOptStringFromPtr(source.KeyValue)
+	return externalapiPathPreviewResult
+}
 func (c *ConverterImpl) PathStepSum(source external.AutomationStepSum) external.PathStepSum {
 	var externalapiPathStepSum external.PathStepSum
 	externalapiPathStepSum.Type = c.PathStepType(source.Type)
@@ -2932,6 +2951,76 @@ func (c *ConverterImpl) PresenceOperatorToResource(source conditiontree.Presence
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiPresenceOperator
+}
+func (c *ConverterImpl) PreviewMessageButtonToResource(source messaging.TelegramButton) external.PreviewMessageButton {
+	var externalapiPreviewMessageButton external.PreviewMessageButton
+	externalapiPreviewMessageButton.Label = source.Label
+	externalapiPreviewMessageButton.URL = source.URL
+	return externalapiPreviewMessageButton
+}
+func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSend) external.PathPreviewSend {
+	var externalapiPathPreviewSend external.PathPreviewSend
+	externalapiPathPreviewSend.Verdict = c.PreviewVerdictToResource(source.Verdict)
+	externalapiPathPreviewSend.Reason = external.NewOptStringFromPtr(source.Reason)
+	externalapiPathPreviewSend.DeferredUntil = optTimestamp(source.DeferredUntil)
+	externalapiPathPreviewSend.Subject = external.NewOptStringFromPtr(source.Subject)
+	externalapiPathPreviewSend.Text = external.NewOptStringFromPtr(source.Text)
+	externalapiPathPreviewSend.HTML = external.NewOptStringFromPtr(source.HTML)
+	externalapiPathPreviewSend.ImageUrl = external.NewOptStringFromPtr(source.ImageURL)
+	if source.Buttons != nil {
+		externalapiPathPreviewSend.Buttons = make([]external.PreviewMessageButton, len(source.Buttons))
+		for i := 0; i < len(source.Buttons); i++ {
+			externalapiPathPreviewSend.Buttons[i] = c.PreviewMessageButtonToResource(source.Buttons[i])
+		}
+	}
+	return externalapiPathPreviewSend
+}
+func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep) external.PathPreviewStep {
+	var externalapiPathPreviewStep external.PathPreviewStep
+	externalapiPathPreviewStep.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiPathPreviewStep.Kind = source.Kind
+	externalapiPathPreviewStep.ReachedAt = timestamp(source.ReachedAt)
+	externalapiPathPreviewStep.DueAt = optTimestamp(source.DueAt)
+	externalapiPathPreviewStep.WentOn = external.NewOptStringFromPtr(source.WentOn)
+	externalapiPathPreviewStep.PathId = optStepID(source.PathID)
+	externalapiPathPreviewStep.BranchOutcomes = previewBranchOutcomes(source.BranchOutcomes)
+	externalapiPathPreviewStep.HttpHost = external.NewOptStringFromPtr(source.HTTPHost)
+	externalapiPathPreviewStep.Send = previewSend(c, source.Send)
+	externalapiPathPreviewStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
+	externalapiPathPreviewStep.EntryVerdict = external.NewOptStringFromPtr(source.EntryVerdict)
+	externalapiPathPreviewStep.Field = external.NewOptStringFromPtr(source.Field)
+	externalapiPathPreviewStep.EffectReason = external.NewOptStringFromPtr(source.EffectReason)
+	externalapiPathPreviewStep.FieldValue = keptBody(source.FieldValue)
+	if source.RecipientIDs != nil {
+		externalapiPathPreviewStep.RecipientIds = make([]external.EntityId, len(source.RecipientIDs))
+		for i := 0; i < len(source.RecipientIDs); i++ {
+			externalapiPathPreviewStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
+		}
+	}
+	externalapiPathPreviewStep.Notification = external.NewOptStringFromPtr(source.Notification)
+	return externalapiPathPreviewStep
+}
+func (c *ConverterImpl) PreviewStepsToResources(source []automations.PathPreviewStep) []external.PathPreviewStep {
+	var externalapiPathPreviewStepList []external.PathPreviewStep
+	externalapiPathPreviewStepList = make([]external.PathPreviewStep, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiPathPreviewStepList[i] = c.PreviewStepToResource(source[i])
+	}
+	return externalapiPathPreviewStepList
+}
+func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.PreviewVerdict) external.PreviewSendVerdict {
+	var externalapiPreviewSendVerdict external.PreviewSendVerdict
+	switch source {
+	case outboundmessages.PreviewDeferred:
+		externalapiPreviewSendVerdict = external.PreviewSendVerdictDeferred
+	case outboundmessages.PreviewSent:
+		externalapiPreviewSendVerdict = external.PreviewSendVerdictSent
+	case outboundmessages.PreviewSkipped:
+		externalapiPreviewSendVerdict = external.PreviewSendVerdictSkipped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiPreviewSendVerdict
 }
 func (c *ConverterImpl) ProviderLimitSourceToResource(source providerlimit.Source) external.ProviderLimitSource {
 	var externalapiProviderLimitSource external.ProviderLimitSource
@@ -4066,6 +4155,43 @@ func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiTextOperator
+}
+func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) external.EnrollmentTimelineStep {
+	var externalapiEnrollmentTimelineStep external.EnrollmentTimelineStep
+	externalapiEnrollmentTimelineStep.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiEnrollmentTimelineStep.Kind = source.Kind
+	externalapiEnrollmentTimelineStep.ReachedAt = timestamp(source.ReachedAt)
+	externalapiEnrollmentTimelineStep.LeftAt = optTimestamp(source.LeftAt)
+	externalapiEnrollmentTimelineStep.DueAt = optTimestamp(source.DueAt)
+	externalapiEnrollmentTimelineStep.WentOn = external.NewOptStringFromPtr(source.WentOn)
+	externalapiEnrollmentTimelineStep.PathId = optStepID(source.PathID)
+	externalapiEnrollmentTimelineStep.BranchOutcomes = timelineBranchOutcomes(source.BranchOutcomes)
+	externalapiEnrollmentTimelineStep.Outcome = external.NewOptStringFromPtr(source.Outcome)
+	externalapiEnrollmentTimelineStep.Reason = external.NewOptStringFromPtr(source.Reason)
+	externalapiEnrollmentTimelineStep.HttpStatus = timelineHTTPStatus(source.HTTPStatus)
+	externalapiEnrollmentTimelineStep.DeferredSince = optTimestamp(source.DeferredSince)
+	externalapiEnrollmentTimelineStep.DeferralCause = optDeferralCause(c, source.DeferralCause)
+	externalapiEnrollmentTimelineStep.RetryAt = optTimestamp(source.RetryAt)
+	externalapiEnrollmentTimelineStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
+	externalapiEnrollmentTimelineStep.EntryVerdict = external.NewOptStringFromPtr(source.EntryVerdict)
+	externalapiEnrollmentTimelineStep.Field = external.NewOptStringFromPtr(source.Field)
+	externalapiEnrollmentTimelineStep.FieldValue = keptBody(source.FieldValue)
+	if source.RecipientIDs != nil {
+		externalapiEnrollmentTimelineStep.RecipientIds = make([]external.EntityId, len(source.RecipientIDs))
+		for i := 0; i < len(source.RecipientIDs); i++ {
+			externalapiEnrollmentTimelineStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
+		}
+	}
+	externalapiEnrollmentTimelineStep.Notification = external.NewOptStringFromPtr(source.Notification)
+	return externalapiEnrollmentTimelineStep
+}
+func (c *ConverterImpl) TimelineStepsToResources(source []automations.TimelineStep) []external.EnrollmentTimelineStep {
+	var externalapiEnrollmentTimelineStepList []external.EnrollmentTimelineStep
+	externalapiEnrollmentTimelineStepList = make([]external.EnrollmentTimelineStep, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiEnrollmentTimelineStepList[i] = c.TimelineStepToResource(source[i])
+	}
+	return externalapiEnrollmentTimelineStepList
 }
 func (c *ConverterImpl) TokenMinted(source apitokens.Minted) external.CreateApiTokenResponseHeaders {
 	var externalapiCreateApiTokenResponseHeaders external.CreateApiTokenResponseHeaders

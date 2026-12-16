@@ -65,6 +65,12 @@ type AuthTokensListParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
+// AutomationPathPreviewsPreviewParams is parameters of AutomationPathPreviews_preview operation.
+type AutomationPathPreviewsPreviewParams struct {
+	// The Automation whose version to preview.
+	ID EntityId
+}
+
 // AutomationsArchiveParams is parameters of Automations_archive operation.
 type AutomationsArchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
@@ -456,6 +462,14 @@ type EnrollmentsListParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 	// Only Enrollments in this progress state.
 	ProgressState OptEnrollmentProgressState `json:",omitempty,omitzero"`
+}
+
+// EnrollmentsTimelineParams is parameters of Enrollments_timeline operation.
+type EnrollmentsTimelineParams struct {
+	// The id of the Automation the Enrollment belongs to.
+	AutomationId EntityId
+	// The id of the Enrollment whose timeline to read.
+	EnrollmentId EntityId
 }
 
 // EventActionsListParams is parameters of EventActions_list operation.

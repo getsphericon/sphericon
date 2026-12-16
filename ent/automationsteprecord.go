@@ -62,6 +62,8 @@ type AutomationStepRecord struct {
 	HTTPStatus *int32 `json:"http_status,omitempty"`
 	// HTTPBody holds the value of the "http_body" field.
 	HTTPBody map[string]interface{} `json:"http_body,omitempty"`
+	// Effect holds the value of the "effect" field.
+	Effect *automationstep.RecordedEffect `json:"effect,omitempty"`
 	// HTTPDropped holds the value of the "http_dropped" field.
 	HTTPDropped *automationstep.BodyDropped `json:"http_dropped,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -110,7 +112,7 @@ func (*AutomationStepRecord) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case automationsteprecord.FieldPathID, automationsteprecord.FieldDecidedPathID:
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
-		case automationsteprecord.FieldPathOutcomes, automationsteprecord.FieldAwaitedProperties, automationsteprecord.FieldDeclinedEventIds, automationsteprecord.FieldHTTPBody:
+		case automationsteprecord.FieldPathOutcomes, automationsteprecord.FieldAwaitedProperties, automationsteprecord.FieldDeclinedEventIds, automationsteprecord.FieldHTTPBody, automationsteprecord.FieldEffect:
 			values[i] = new([]byte)
 		case automationsteprecord.FieldStepID:
 			values[i] = new(automationstep.ID)
@@ -279,6 +281,14 @@ func (_m *AutomationStepRecord) assignValues(columns []string, values []any) err
 					return fmt.Errorf("unmarshal field http_body: %w", err)
 				}
 			}
+		case automationsteprecord.FieldEffect:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field effect", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Effect); err != nil {
+					return fmt.Errorf("unmarshal field effect: %w", err)
+				}
+			}
 		case automationsteprecord.FieldHTTPDropped:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field http_dropped", values[i])
@@ -411,6 +421,9 @@ func (_m *AutomationStepRecord) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("http_body=")
 	builder.WriteString(fmt.Sprintf("%v", _m.HTTPBody))
+	builder.WriteString(", ")
+	builder.WriteString("effect=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Effect))
 	builder.WriteString(", ")
 	if v := _m.HTTPDropped; v != nil {
 		builder.WriteString("http_dropped=")

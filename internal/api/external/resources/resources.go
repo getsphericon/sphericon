@@ -1107,7 +1107,37 @@ type Converter interface {
 	// goverter:map Occurrence | enrollmentOccurrence
 	// goverter:map . Awaited | enrollmentAwaited
 	// goverter:map . HTTP | enrollmentHTTP
+	// goverter:map . Timeline | enrollmentTimeline
 	EnrollmentToResource(source *ent.AutomationRun) externalapi.EnrollmentResource
+	// goverter:map . Timeline | enrollmentTimeline
+	EnrollmentTimelineToResource(source *ent.AutomationRun) externalapi.EnrollmentTimeline
+	// goverter:map StepID StepId
+	// goverter:map PathID PathId
+	// goverter:map HTTPStatus HttpStatus | timelineHTTPStatus
+	// goverter:map BranchOutcomes | timelineBranchOutcomes
+	// goverter:map TargetAutomationID TargetAutomationId
+	// goverter:map RecipientIDs RecipientIds
+	// goverter:map FieldValue | keptBody
+	TimelineStepToResource(source automations.TimelineStep) externalapi.EnrollmentTimelineStep
+	// goverter:useEmptyOnNil:slice
+	TimelineStepsToResources(source []automations.TimelineStep) []externalapi.EnrollmentTimelineStep
+	PathPreviewToResource(source automations.PathPreviewResult) externalapi.PathPreviewResult
+	// goverter:useEmptyOnNil:slice
+	PreviewStepsToResources(source []automations.PathPreviewStep) []externalapi.PathPreviewStep
+	// goverter:map StepID StepId
+	// goverter:map PathID PathId
+	// goverter:map HTTPHost HttpHost
+	// goverter:map TargetAutomationID TargetAutomationId
+	// goverter:map RecipientIDs RecipientIds
+	// goverter:map FieldValue | keptBody
+	// goverter:map BranchOutcomes | previewBranchOutcomes
+	// goverter:map Send | previewSend
+	PreviewStepToResource(source automations.PathPreviewStep) externalapi.PathPreviewStep
+	// goverter:map ImageURL ImageUrl
+	PreviewSendToResource(source outboundmessages.PreviewSend) externalapi.PathPreviewSend
+	// goverter:enum:transform value
+	PreviewVerdictToResource(source outboundmessages.PreviewVerdict) externalapi.PreviewSendVerdict
+	PreviewMessageButtonToResource(source messaging.TelegramButton) externalapi.PreviewMessageButton
 	// goverter:map Properties | awaitedProperties
 	KeptEventToResource(source automations.KeptEvent) externalapi.KeptEvent
 	// goverter:useEmptyOnNil:slice
@@ -2629,4 +2659,30 @@ func optComparisonDirection(c Converter, d statistics.Direction) externalapi.Opt
 
 func automationPublicName(name *string) externalapi.NilName {
 	return externalapi.NewNilNameFromPtr((*externalapi.Name)(name))
+}
+
+func enrollmentTimeline(c Converter, r *ent.AutomationRun) []externalapi.EnrollmentTimelineStep {
+	return c.TimelineStepsToResources(automations.Timeline(r))
+}
+
+func timelineBranchOutcomes(m map[string]string) externalapi.OptEnrollmentTimelineStepBranchOutcomes {
+	if m == nil {
+		return externalapi.OptEnrollmentTimelineStepBranchOutcomes{}
+	}
+	return externalapi.NewOptEnrollmentTimelineStepBranchOutcomes(externalapi.EnrollmentTimelineStepBranchOutcomes(m))
+}
+
+func previewBranchOutcomes(m map[string]string) externalapi.OptPathPreviewStepBranchOutcomes {
+	if m == nil {
+		return externalapi.OptPathPreviewStepBranchOutcomes{}
+	}
+	return externalapi.NewOptPathPreviewStepBranchOutcomes(externalapi.PathPreviewStepBranchOutcomes(m))
+}
+
+func previewSend(c Converter, in *outboundmessages.PreviewSend) externalapi.OptPathPreviewSend {
+	return convert.OptVia[externalapi.OptPathPreviewSend](in, c.PreviewSendToResource)
+}
+
+func timelineHTTPStatus(v *int32) externalapi.OptInt32 {
+	return externalapi.NewOptInt32FromPtr(v)
 }

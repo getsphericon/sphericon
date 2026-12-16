@@ -513,6 +513,7 @@ export function enrollmentResourceExample() {
     contactId: 'ct_01HZX8K2M4N6P8Q0R2S4T6V8W0',
     progressState: 'active',
     ordinal: 1,
+    timeline: [],
     awaited: [],
     http: [],
     createdAt: '2026-03-14T09:30:00Z',
@@ -520,9 +521,29 @@ export function enrollmentResourceExample() {
   };
 }
 
+export function enrollmentTimelineExample() {
+  return {
+    progressState: 'active',
+    timeline: []
+  };
+}
+
 export function issueTelegramStartLinkInputExample() {
   return {
     integrationId: '4410'
+  };
+}
+
+export function pathPreviewInputExample() {
+  return {
+    contactId: 'ct_01HZX8K2M4N6P8Q0R2S4T6V8W0',
+    version: 'draft'
+  };
+}
+
+export function pathPreviewResultExample() {
+  return {
+    steps: []
   };
 }
 

@@ -2,6 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../../models/models"
+require_relative "./timeline/timeline_request_builder"
 
 module Sphericon
   module Generated
@@ -11,6 +12,11 @@ module Sphericon
           module Item
             # Builds and executes requests for operations under #automations#{automation-id}#enrollments#{enrollmentId}
             class WithEnrollmentItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
+              # The timeline property
+              def timeline
+                Sphericon::Generated::Automations::Item::Enrollments::Item::Timeline::TimelineRequestBuilder.new(@path_parameters, @request_adapter)
+              end
+
               # Instantiates a new WithEnrollmentItemRequestBuilder and sets the default values.
               # @param path_parameters Path parameters for the request
               # @param request_adapter The request adapter to use to execute the requests.

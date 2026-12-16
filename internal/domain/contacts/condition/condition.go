@@ -239,7 +239,9 @@ type compiler struct {
 	http map[string]map[string]any
 	// messages is what a Branch's tests of the Enrollment's own messages read, by the send Step
 	// that sent each (ADR 0122); nil where none is read, as in a check, which reads them unknown.
-	messages map[automationstep.ID]SentMessage
+	messages        map[automationstep.ID]SentMessage
+	projectedFields json.RawMessage
+	projectedTags   map[string]bool
 }
 
 // catalog is what compiling reads of the Workspace, each the first time a leaf needs it: the types
@@ -393,11 +395,12 @@ func (c *compiler) workspace(ctx context.Context) (*ent.Workspace, error) {
 }
 
 // target writes the JSON value a jsonpath filter reads, from the custom_fields column and key.
-type target func(b *sql.Builder, column, key string)
+type target func(b *sql.Builder, document func(*sql.Builder), key string)
 
 // asIs is the value of key as it is.
-func asIs(b *sql.Builder, column, key string) {
-	b.WriteString(column).WriteString(" -> ").Arg(key).WriteString("::text")
+func asIs(b *sql.Builder, document func(*sql.Builder), key string) {
+	document(b)
+	b.WriteString(" -> ").Arg(key).WriteString("::text")
 }
 
 // asMoment is the value of key as text with a trailing Z written +00:00. jsonpath's datetime()
@@ -405,8 +408,10 @@ func asIs(b *sql.Builder, column, key string) {
 // as JavaScript and RFC 3339 write UTC, would make a moment no moment. A value of another type
 // becomes its text, which is no date-time; a missing key stays NULL. Only an upper-case Z is
 // UTC, as localcalendar.IsISODate reads it.
-func asMoment(b *sql.Builder, column, key string) {
-	b.WriteString("to_jsonb(regexp_replace(").WriteString(column).WriteString(" ->> ").Arg(key).
+func asMoment(b *sql.Builder, document func(*sql.Builder), key string) {
+	b.WriteString("to_jsonb(regexp_replace(")
+	document(b)
+	b.WriteString(" ->> ").Arg(key).
 		WriteString("::text, 'Z$', '+00:00'))")
 }
 
@@ -425,7 +430,7 @@ func readAsMoment(filter string) string {
 // jsonPath is the jsonpath filter holding for the value of key in the custom_fields column, read by
 // at, with vars bound to its $names. In strict mode a list is not unwrapped, and a value of another
 // type, a string that is no date or a missing key makes it false.
-func jsonPath(key string, at target, filter string, vars map[string]any) (predicate.Contact, error) {
+func (c *compiler) jsonPath(key string, at target, filter string, vars map[string]any) (predicate.Contact, error) {
 	operands, err := json.Marshal(vars)
 	if err != nil {
 		return nil, fmt.Errorf("encode operands: %w", err)
@@ -437,7 +442,11 @@ func jsonPath(key string, at target, filter string, vars map[string]any) (predic
 	path := Path{Text: "strict $ ? (" + filter + ")", Vars: operands}
 	return predicate.Contact(func(s *sql.Selector) {
 		column := s.C(contact.FieldCustomFields)
-		s.Where(path.On(func(b *sql.Builder) { at(b, column, key) }))
+		doc := func(b *sql.Builder) { b.WriteString(column) }
+		if c.projectedFields != nil {
+			doc = func(b *sql.Builder) { b.Arg(string(c.projectedFields)).WriteString("::jsonb") }
+		}
+		s.Where(path.On(func(b *sql.Builder) { at(b, doc, key) }))
 	}), nil
 }
 
@@ -556,8 +565,15 @@ func (c *compiler) stepMessage(l stepMessageLeaf) predicate.Contact {
 
 // tagRule is the subject has (or lacks) the Tag. Evaluated live — membership is never
 // materialized.
-func tagRule(l tagLeaf) predicate.Contact {
-	has := contact.HasTagsWith(tag.NameKey(tagname.Key(l.name)))
+func (c *compiler) tagRule(l tagLeaf) predicate.Contact {
+	key := tagname.Key(l.name)
+	if applies, hasProjection := c.projectedTags[key]; hasProjection {
+		return func(s *sql.Selector) {
+			// raw sql: ent has no constant predicate; a previewed Tag makes this test constant.
+			s.Where(sql.ExprP("?", applies == l.test.set))
+		}
+	}
+	has := contact.HasTagsWith(tag.NameKey(key))
 	return present(has, l.test)
 }
 
@@ -584,31 +600,31 @@ func (c *compiler) custom(ctx context.Context, l customFieldLeaf) (predicate.Con
 	}
 	switch test := l.test.(type) {
 	case numberTest:
-		return jsonPath(l.key, asIs, `@.type() == "number" && `+test.meaning.filter(), map[string]any{"v": test.value})
+		return c.jsonPath(l.key, asIs, `@.type() == "number" && `+test.meaning.filter(), map[string]any{"v": test.value})
 	case momentTest:
 		return c.customMoment(ctx, l.key, test)
 	case withinLastTest:
 		return c.customWindow(ctx, l.key, test)
 	case presenceTest:
-		return customSet(l.key, t)
+		return c.customSet(l.key, t)
 	case textTest:
-		return customText(l.key, t, test)
+		return c.customText(l.key, t, test)
 	}
 	return nil, fmt.Errorf("unsupported test %T for custom field %q", l.test, l.key)
 }
 
 // customSet is the is-set test of a Custom field: it holds for a value the field's type reads
 // (contacts.TypeReads), not for a missing key, a null or a value of another type.
-func customSet(key string, t customfield.Type) (predicate.Contact, error) {
+func (c *compiler) customSet(key string, t customfield.Type) (predicate.Contact, error) {
 	kind, ok := contacts.ReadJSONType(t)
 	if !ok {
 		return nil, fmt.Errorf("custom field %q: no type %q", key, t)
 	}
 	switch t {
 	case customfield.TypeNumber, customfield.TypeBool, customfield.TypeString:
-		return jsonPath(key, asIs, `@.type() == "`+kind+`"`, map[string]any{})
+		return c.jsonPath(key, asIs, `@.type() == "`+kind+`"`, map[string]any{})
 	case customfield.TypeDatetime:
-		return jsonPath(key, asMoment, readAsMoment("1 == 1"), map[string]any{})
+		return c.jsonPath(key, asMoment, readAsMoment("1 == 1"), map[string]any{})
 	}
 	return nil, fmt.Errorf("custom field %q: no type %q", key, t)
 }
@@ -616,29 +632,29 @@ func customSet(key string, t customfield.Type) (predicate.Contact, error) {
 // customText is a text test of a Custom field of type t: eq and neq compare the value as the
 // field's type reads it, the operand parsed as that type, and contains is membership of a JSON
 // list (or equality with a string) of a string field.
-func customText(key string, t customfield.Type, test textTest) (predicate.Contact, error) {
+func (c *compiler) customText(key string, t customfield.Type, test textTest) (predicate.Contact, error) {
 	switch test.op {
 	case conditiontree.TextContains:
-		return jsonPath(key, asIs,
+		return c.jsonPath(key, asIs,
 			`(@.type() == "string" && @ == $v) || (@.type() == "array" && exists(@[*] ? (@ == $v)))`,
 			map[string]any{"v": test.value})
 	case conditiontree.TextEq:
-		return customCompare(key, t, test, "==")
+		return c.customCompare(key, t, test, "==")
 	case conditiontree.TextNeq:
-		return customCompare(key, t, test, "!=")
+		return c.customCompare(key, t, test, "!=")
 	case conditiontree.TextBeginsWith:
 	}
 	return nil, fmt.Errorf("custom field %q of type %s takes no text test %q", key, t, test.op)
 }
 
 // customCompare is eq or neq (compare) of a Custom field of type t, against the operand read as t.
-func customCompare(key string, t customfield.Type, test textTest, compare string) (predicate.Contact, error) {
+func (c *compiler) customCompare(key string, t customfield.Type, test textTest, compare string) (predicate.Contact, error) {
 	operand, err := customOperand(key, t, test)
 	if err != nil {
 		return nil, err
 	}
 	kind, _ := contacts.ReadJSONType(t)
-	return jsonPath(key, asIs, `@.type() == "`+kind+`" && @ `+compare+" $v", map[string]any{"v": operand})
+	return c.jsonPath(key, asIs, `@.type() == "`+kind+`" && @ `+compare+" $v", map[string]any{"v": operand})
 }
 
 // customOperand reads the operand of an eq or neq test as the type of the Custom field key: a
@@ -712,7 +728,7 @@ func (c *compiler) customMoment(ctx context.Context, key string, t momentTest) (
 	if err != nil {
 		return nil, err
 	}
-	return jsonPath(key, asMoment, readAsMoment(t.side.filter), map[string]any{
+	return c.jsonPath(key, asMoment, readAsMoment(t.side.filter), map[string]any{
 		"at": at.UTC().Format(momentLayout), "atLocal": t.bound.Midnight().Format(localLayout),
 	})
 }
@@ -725,7 +741,7 @@ func (c *compiler) customWindow(ctx context.Context, key string, t withinLastTes
 		return nil, err
 	}
 	since := c.since(t.days)
-	return jsonPath(key, asMoment, readAsMoment(window), map[string]any{
+	return c.jsonPath(key, asMoment, readAsMoment(window), map[string]any{
 		"since": since.UTC().Format(momentLayout), "now": c.now.UTC().Format(momentLayout),
 		"sinceLocal": since.In(loc).Format(localLayout), "nowLocal": c.now.In(loc).Format(localLayout),
 	})

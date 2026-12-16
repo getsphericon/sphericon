@@ -1,0 +1,161 @@
+package outboundmessages
+
+import (
+	"context"
+	"slices"
+	"time"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+)
+
+// PreviewSend is the rendered message and the result of the checks before the claim.
+type PreviewSend struct {
+	Verdict       PreviewVerdict
+	StopsPath     bool
+	Tracked       bool
+	ImageURL      *string
+	Buttons       []messaging.TelegramButton
+	Reason        *string
+	DeferredUntil *time.Time
+	Subject       *string
+	Text          *string
+	HTML          *string
+}
+
+// PreviewVerdict is the result of a send Step's preview.
+type PreviewVerdict string
+
+const (
+	PreviewSent     PreviewVerdict = "sent"
+	PreviewSkipped  PreviewVerdict = "skipped"
+	PreviewDeferred PreviewVerdict = "deferred"
+)
+
+// PreviewAutomationStepInput describes the send and the conditions projected at that Step.
+type PreviewAutomationStepInput struct {
+	Request Request
+	At      time.Time
+	OptOuts []ruleaction.OptOutMember
+}
+
+// PreviewAutomationStep renders the message with inert links and reads the sending checks at the supplied time.
+// It never claims a message, issues a live token, shortens a link or hands off to a provider.
+func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in PreviewAutomationStepInput) (PreviewSend, error) {
+	req := in.Request
+	ws, err := m.workspace(ctx, s)
+	if err != nil {
+		return PreviewSend{}, err
+	}
+	ch, err := m.channel(req.Channel())
+	if err != nil {
+		return PreviewSend{}, err
+	}
+	dest := destination(req.Destination)
+	out, err := m.previewVerdict(ctx, s, req, ch, ws, dest, in.At, in.OptOuts)
+	if err != nil {
+		return out, err
+	}
+	var rendered any
+	if _, email := ch.(emailChannel); email {
+		rendered, err = m.renderEmail(ctx, s, req, 0, dest, ws, false, inertLinks{ws: ws})
+	} else {
+		req.inertPreview = true
+		rendered, err = ch.render(ctx, s, req, 0, dest, ws, false)
+	}
+	switch {
+	case isContentError(err):
+		if out.Verdict != PreviewSkipped {
+			out = PreviewSend{Verdict: PreviewSkipped, Reason: new(err.Error()), StopsPath: true}
+		}
+	case err != nil:
+		return PreviewSend{}, err
+	}
+	switch message := rendered.(type) {
+	case messaging.EmailMessage:
+		out.Subject, out.Text, out.HTML = &message.Subject, &message.Text, &message.HTML
+	case smsMessage:
+		out.Text = &message.body
+	case telegramMessage:
+		out.Text, out.Buttons = &message.text, message.buttons
+		if message.imageURL != "" {
+			out.ImageURL = &message.imageURL
+		}
+	}
+	return out, nil
+}
+
+func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, req Request, ch channel, ws *ent.Workspace, dest string, at time.Time, optOuts []ruleaction.OptOutMember) (PreviewSend, error) {
+	g, err := m.gate(ctx, s, ws, req.Content, req.IntegrationID)
+	if err != nil {
+		return PreviewSend{}, err
+	}
+	if g.hold != "" {
+		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(g.hold)), StopsPath: true}, nil
+	}
+	targets, skip, err := m.recipients(ctx, s, req, ch, g, dest)
+	switch {
+	case err != nil:
+		return PreviewSend{}, err
+	case len(targets) == 0:
+		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(skip))}, nil
+	}
+	skip = projectedOptOut(req, optOuts)
+	if skip != "" {
+		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(skip))}, nil
+	}
+	_, stop, err := m.checkSendingWindow(ctx, s, req, targets, at)
+	switch {
+	case err != nil:
+		return PreviewSend{}, err
+	case stop != nil && stop.Outcome == Skipped:
+		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(stop.SkippedReason))}, nil
+	case stop != nil:
+		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), targets)
+		return PreviewSend{Verdict: PreviewDeferred, Reason: new(string(stop.Cause)), DeferredUntil: &stop.Until, Tracked: tracked}, err
+	}
+
+	stands, err := m.caps.Probe(ctx, s, frequencycap.ProbeInput{Channel: req.Channel(), Destinations: destinationsOf(targets), At: at})
+	if err != nil {
+		return PreviewSend{}, err
+	}
+	room := make([]target, 0, len(targets))
+	for _, candidate := range targets {
+		if !stands.Over(candidate.dest) {
+			room = append(room, candidate)
+		}
+	}
+	if len(room) != 0 {
+		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), room)
+		return PreviewSend{Verdict: PreviewSent, Tracked: tracked}, err
+	}
+	over, err := overCap(req, stands, targets, at)
+	if err != nil {
+		return PreviewSend{}, err
+	}
+	if !over.until.IsZero() {
+		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), targets)
+		return PreviewSend{Verdict: PreviewDeferred, Reason: new(string(deferralcause.FrequencyCap)), DeferredUntil: &over.until, Tracked: tracked}, err
+	}
+	return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(over.skip))}, nil
+}
+
+// projectedOptOut is a read-only overlay of the opt-outs the preview walked.
+func projectedOptOut(req Request, optOuts []ruleaction.OptOutMember) skipreason.Reason {
+	for _, optOut := range optOuts {
+		if optOut.Channel == req.Channel() && optOut.SendingSource == sendingsource.Everything() {
+			return skipreason.UnsubscribedEverything
+		}
+	}
+	for _, optOut := range optOuts {
+		if optOut.Channel == req.Channel() && slices.Contains(req.Mode().Covering(), optOut.SendingSource) {
+			return skipreason.UnsubscribedSource
+		}
+	}
+	return ""
+}

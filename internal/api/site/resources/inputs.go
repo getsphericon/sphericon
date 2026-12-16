@@ -1651,3 +1651,14 @@ func PreferenceSourceInput(c Inputs, source siteapi.OptSendingSourceInput) (send
 	}
 	return sendingsource.Source{}, nil
 }
+
+// PreviewAutomation translates the scoped Contact and the author's sample data.
+func PreviewAutomation(req *siteapi.PathPreviewInput) automations.PathPreviewInput {
+	return automations.PathPreviewInput{
+		ContactID:       EntityKey(req.ContactId),
+		Draft:           req.Version == siteapi.PathPreviewVersionDraft,
+		WaitOutcomes:    lo.MapValues(req.WaitOutcomes.Or(nil), func(v siteapi.PreviewWaitOutcome, _ string) string { return string(v) }),
+		HTTPSamples:     lo.MapValues(req.HttpSamples.Or(nil), func(v siteapi.JsonObject, _ string) map[string]any { return convert.NumberMap(v) }),
+		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
+	}
+}

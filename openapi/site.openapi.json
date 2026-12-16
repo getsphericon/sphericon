@@ -7292,6 +7292,88 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/automations/{id}/path-preview": {
+      "post": {
+        "operationId": "SiteAutomationPathPreviews_preview",
+        "description": "Preview one Contact's path through a draft or live Automation without running it.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathPreviewResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Automations"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathPreviewInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/automations/{id}/publish": {
       "post": {
         "operationId": "SiteAutomations_publish",
@@ -29984,6 +30066,7 @@
           "ordinal",
           "awaited",
           "http",
+          "timeline",
           "createdAt",
           "updatedAt"
         ],
@@ -30052,6 +30135,17 @@
             },
             "description": "The responses its HTTP steps received, by name (ADR 0161): kept while the Enrollment runs, and cleared when it ends, so empty once it ended"
           },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentTimelineStep"
+            },
+            "description": "The Steps the Enrollment reached, in order."
+          },
+          "endedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the Enrollment completed, failed, exited or reached its goal."
+          },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the Contact was enrolled"
@@ -30069,12 +30163,121 @@
             "contactId": "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
             "progressState": "active",
             "ordinal": 1,
+            "timeline": [],
             "awaited": [],
             "http": [],
             "createdAt": "2026-03-14T09:30:00Z",
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
+      },
+      "EnrollmentTimeline": {
+        "type": "object",
+        "required": ["progressState", "timeline"],
+        "properties": {
+          "progressState": {
+            "$ref": "#/components/schemas/EnrollmentProgressState"
+          },
+          "keyValue": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentTimelineStep"
+            }
+          },
+          "endedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "description": "An Enrollment's recorded path and final state.",
+        "examples": [
+          {
+            "progressState": "active",
+            "timeline": []
+          }
+        ]
+      },
+      "EnrollmentTimelineStep": {
+        "type": "object",
+        "required": ["stepId", "kind", "reachedAt"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reachedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "leftAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "dueAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "wentOn": {
+            "type": "string",
+            "description": "Why a Wait until advanced immediately."
+          },
+          "pathId": {
+            "$ref": "#/components/schemas/StepId"
+          },
+          "branchOutcomes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The truth of each Branch Condition, keyed by path ID."
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "httpStatus": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "deferredSince": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "deferralCause": {
+            "$ref": "#/components/schemas/DeferralCause"
+          },
+          "retryAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "targetAutomationId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "entryVerdict": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "fieldValue": {
+            "$ref": "#/components/schemas/JsonObject",
+            "x-untrusted": true
+          },
+          "recipientIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          "notification": {
+            "type": "string",
+            "x-untrusted": true
+          }
+        },
+        "description": "A Step the Enrollment reached, in the order it reached it."
       },
       "EntityId": {
         "type": "string",
@@ -32573,6 +32776,170 @@
         },
         "description": "A path of a Split against the first on one figure"
       },
+      "PathPreviewInput": {
+        "type": "object",
+        "required": ["contactId", "version"],
+        "properties": {
+          "contactId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "version": {
+            "$ref": "#/components/schemas/PathPreviewVersion"
+          },
+          "waitOutcomes": {
+            "$ref": "#/components/schemas/PreviewWaitOutcomes",
+            "description": "Assumed outcomes by Wait for event Step ID. Unspecified waits time out."
+          },
+          "httpSamples": {
+            "$ref": "#/components/schemas/PreviewHttpSamples",
+            "description": "Sample 2xx JSON bodies by HTTP Step name.",
+            "x-untrusted": true
+          },
+          "eventProperties": {
+            "$ref": "#/components/schemas/JsonObject",
+            "description": "Sample Trigger Event properties, including the Enrollment key when configured.",
+            "x-untrusted": true
+          }
+        },
+        "description": "Choices for walking an Automation version for a Contact.",
+        "examples": [
+          {
+            "contactId": "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
+            "version": "draft"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "PathPreviewResult": {
+        "type": "object",
+        "required": ["steps"],
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathPreviewStep"
+            }
+          },
+          "nextOccurrence": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "keyValue": {
+            "type": "string",
+            "x-untrusted": true
+          }
+        },
+        "examples": [
+          {
+            "steps": []
+          }
+        ]
+      },
+      "PathPreviewSend": {
+        "type": "object",
+        "required": ["verdict"],
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/PreviewSendVerdict"
+          },
+          "reason": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "deferredUntil": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "subject": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "text": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "html": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreviewMessageButton"
+            }
+          }
+        },
+        "description": "The message and sending verdict a send Step would have."
+      },
+      "PathPreviewStep": {
+        "type": "object",
+        "required": ["stepId", "kind", "reachedAt"],
+        "properties": {
+          "stepId": {
+            "$ref": "#/components/schemas/StepId"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reachedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "dueAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "wentOn": {
+            "type": "string"
+          },
+          "pathId": {
+            "$ref": "#/components/schemas/StepId"
+          },
+          "branchOutcomes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "httpHost": {
+            "type": "string"
+          },
+          "send": {
+            "$ref": "#/components/schemas/PathPreviewSend"
+          },
+          "targetAutomationId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "entryVerdict": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "effectReason": {
+            "type": "string"
+          },
+          "fieldValue": {
+            "$ref": "#/components/schemas/JsonObject",
+            "x-untrusted": true
+          },
+          "recipientIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          "notification": {
+            "type": "string",
+            "x-untrusted": true
+          }
+        },
+        "description": "One Step on the previewed path."
+      },
+      "PathPreviewVersion": {
+        "type": "string",
+        "enum": ["draft", "live"]
+      },
       "PathStep": {
         "type": "object",
         "oneOf": [
@@ -33046,10 +33413,44 @@
         "description": "A test of whether a value is set at all",
         "additionalProperties": false
       },
+      "PreviewHttpSamples": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/JsonObject"
+        }
+      },
+      "PreviewMessageButton": {
+        "type": "object",
+        "required": ["label", "url"],
+        "properties": {
+          "label": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "url": {
+            "type": "string",
+            "x-untrusted": true
+          }
+        }
+      },
+      "PreviewSendVerdict": {
+        "type": "string",
+        "enum": ["sent", "deferred", "skipped"]
+      },
       "PreviewText": {
         "type": "string",
         "maxLength": 500,
         "description": "The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part"
+      },
+      "PreviewWaitOutcome": {
+        "type": "string",
+        "enum": ["arrived", "timed_out"]
+      },
+      "PreviewWaitOutcomes": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/PreviewWaitOutcome"
+        }
       },
       "ProblemCode": {
         "type": "string",

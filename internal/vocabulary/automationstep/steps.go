@@ -251,6 +251,13 @@ func (BodyDropped) Values() []string {
 	return []string{string(BodyNotJSON), string(BodyNotObject), string(BodyTooLarge)}
 }
 
+// RecordedEffect is what a Set field or Notify Step did (ADR 0159).
+type RecordedEffect struct {
+	FieldValue   map[string]any `json:"fieldValue,omitempty"`
+	RecipientIDs []int64        `json:"recipientIds,omitempty"`
+	Notification *string        `json:"notification,omitempty"`
+}
+
 // End finishes its path and ends the Enrollment as completed at once (ADR 0124): a path stops early
 // by design, which is no exit. It holds nothing but its id, and it is the last Step of its path.
 type End struct{}

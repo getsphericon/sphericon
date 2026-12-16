@@ -11,6 +11,7 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Automations\Item\Archive\ArchiveRequestBuilder;
 use Sphericon\Generated\Automations\Item\Deactivate\DeactivateRequestBuilder;
 use Sphericon\Generated\Automations\Item\Enrollments\EnrollmentsRequestBuilder;
+use Sphericon\Generated\Automations\Item\PathPreview\PathPreviewRequestBuilder;
 use Sphericon\Generated\Automations\Item\Publish\PublishRequestBuilder;
 use Sphericon\Generated\Automations\Item\Report\ReportRequestBuilder;
 use Sphericon\Generated\Automations\Item\Revert\RevertRequestBuilder;
@@ -45,6 +46,13 @@ class AutomationItemRequestBuilder extends BaseRequestBuilder
     */
     public function enrollments(): EnrollmentsRequestBuilder {
         return new EnrollmentsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The pathPreview property
+    */
+    public function pathPreview(): PathPreviewRequestBuilder {
+        return new PathPreviewRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

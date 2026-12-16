@@ -9,8 +9,8 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
+import { Route as enrollmentRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { contactProfile } from '../../utils/contactProfile.ts'
 import { failedEnrollmentsListQuery } from '../../utils/listQueries.ts'
 
 /**
@@ -72,7 +72,12 @@ function FailedEnrollmentsButton({
           loadErrorTitle={t(($) => $.automations.failedEnrollmentsLoadError)}
           collection={title}
           empty={{ title: t(($) => $.automations.noFailedEnrollments) }}
-          rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
+          rowClick={{
+            link: (record) => ({
+              to: enrollmentRoute.to,
+              params: { workspaceId, automationId, enrollmentId: record.id },
+            }),
+          }}
           columns={[
             {
               accessorKey: 'contactId',

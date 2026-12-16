@@ -77,20 +77,31 @@ func (m *Module) WriteField(ctx context.Context, s *ent.Scoped, contactID int64,
 // the Enrollment began with, an earlier step's kept copy). A source with no such key is
 // ErrNoSuchProperty, and the writes refuse as SetFieldIn does.
 func (m *Module) WriteFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, write FieldWrite) error {
-	w, source := write.Set, write.Source
-	switch w.Value.Kind {
-	case ruleaction.Clear:
-		return m.ClearFieldIn(ctx, s, contactID, w.Field)
-	case ruleaction.Literal:
-		return m.SetFieldIn(ctx, s, contactID, FieldValue{Key: w.Field, Value: w.Value.Literal})
-	case ruleaction.Property:
-		value, ok := source[w.Value.Key]
-		if !ok {
-			return ErrNoSuchProperty
-		}
-		return m.SetFieldIn(ctx, s, contactID, FieldValue{Key: w.Field, Value: value})
+	value, err := write.Value()
+	if err != nil {
+		return err
 	}
-	return fmt.Errorf("contacts: a field write of the unknown kind %q", w.Value.Kind)
+	if value == nil {
+		return m.ClearFieldIn(ctx, s, contactID, write.Set.Field)
+	}
+	return m.SetFieldIn(ctx, s, contactID, FieldValue{Key: write.Set.Field, Value: *value})
+}
+
+// Value resolves the field value. A nil pointer means clear, and a missing property is an error.
+func (w FieldWrite) Value() (*any, error) {
+	switch w.Set.Value.Kind {
+	case ruleaction.Clear:
+		return nil, nil
+	case ruleaction.Literal:
+		return &w.Set.Value.Literal, nil
+	case ruleaction.Property:
+		value, ok := w.Source[w.Set.Value.Key]
+		if !ok {
+			return nil, ErrNoSuchProperty
+		}
+		return &value, nil
+	}
+	return nil, fmt.Errorf("contacts: a field write of the unknown kind %q", w.Set.Value.Kind)
 }
 
 // FieldWriteSkip is the reason a write that failed with err is skipped for, as a Step record and a

@@ -195,7 +195,12 @@ func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Requ
 	if err != nil {
 		return err
 	}
-	url, err := tr.UnsubscribeURL(linktarget.UnsubscribeOf(req.Channel(), req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID))
+	var url string
+	if req.inertPreview {
+		url, err = tr.InertUnsubscribeURL(ws.ID)
+	} else {
+		url, err = tr.UnsubscribeURL(linktarget.UnsubscribeOf(req.Channel(), req.source(), dest, ws.ID, req.contactID(), req.broadcastID(), messageID))
+	}
 	if err != nil {
 		return contentError{fmt.Errorf("unsubscribe url: %w", err)}
 	}

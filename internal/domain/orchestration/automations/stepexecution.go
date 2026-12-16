@@ -558,11 +558,19 @@ func (m *StepExecution) setFieldStep(ctx context.Context, s *ent.Scoped, run *en
 		}
 	}
 	return m.advance(ctx, s, run.ID, at, stepMove{contactID: run.ContactID, decide: func(ts *ent.Scoped, _ events.Publisher, _ events.Enqueuer, _ time.Time) (leaving, error) {
-		err := m.contacts.WriteFieldIn(ctx, m.out.AsSystem(ts), run.ContactID, contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: properties})
+		write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: properties}
+		err := m.contacts.WriteFieldIn(ctx, m.out.AsSystem(ts), run.ContactID, write)
 		if reason, skipped := contacts.FieldWriteSkip(err); skipped {
 			return leaving{skipped: reason}, nil
 		}
-		return leaving{}, err
+		if err != nil {
+			return leaving{}, err
+		}
+		value, err := write.Value()
+		if err != nil {
+			return leaving{}, err
+		}
+		return leaving{effect: &automationstep.RecordedEffect{FieldValue: map[string]any{"value": lo.FromPtr(value)}}}, nil
 	}})
 }
 
@@ -593,7 +601,7 @@ func (m *StepExecution) notifyStep(ctx context.Context, s *ent.Scoped, run *ent.
 		if !out.Queued() {
 			return leaving{skipped: out.StepReason()}, nil
 		}
-		return leaving{}, nil
+		return leaving{effect: &automationstep.RecordedEffect{RecipientIDs: out.RecipientIDs, Notification: out.Text}}, nil
 	}})
 }
 
@@ -834,8 +842,8 @@ func (m *StepExecution) end(ctx context.Context, s *ent.Scoped, runID int64, at 
 
 // completeOn completes the Enrollment on the Step of the id, which it leaves at now as how says, in
 // the transaction s is bound to. A Wait for event it leaves keeps no copy of the Event it arrived
-// on, and an HTTP step no response, only why it dropped the body: the end clears every copy and
-// response (clearKept), and no Step comes after to read them.
+// on, and an HTTP step keeps its status but no response body. The end clears every copy and body
+// (clearKept), and no Step comes after to read them.
 func completeOn(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int64, step automationstep.ID, now time.Time, how leaving) error {
 	if err := completeRun(ctx, s, pub, runID, step, now); err != nil {
 		return err
@@ -846,7 +854,7 @@ func completeOn(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID 
 		how.path = &path
 	}
 	if how.response != nil {
-		how.response = &responseKept{dropped: how.response.dropped}
+		how.response = &responseKept{status: how.response.status, dropped: how.response.dropped}
 	}
 	return leave(ctx, s, runID, step, now, how)
 }

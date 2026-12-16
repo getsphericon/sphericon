@@ -240,6 +240,12 @@ func (_c *AutomationStepRecordCreate) SetHTTPBody(v map[string]interface{}) *Aut
 	return _c
 }
 
+// SetEffect sets the "effect" field.
+func (_c *AutomationStepRecordCreate) SetEffect(v *automationstep.RecordedEffect) *AutomationStepRecordCreate {
+	_c.mutation.SetEffect(v)
+	return _c
+}
+
 // SetHTTPDropped sets the "http_dropped" field.
 func (_c *AutomationStepRecordCreate) SetHTTPDropped(v automationstep.BodyDropped) *AutomationStepRecordCreate {
 	_c.mutation.SetHTTPDropped(v)
@@ -464,6 +470,10 @@ func (_c *AutomationStepRecordCreate) createSpec() (*AutomationStepRecord, *sqlg
 	if value, ok := _c.mutation.HTTPBody(); ok {
 		_spec.SetField(automationsteprecord.FieldHTTPBody, field.TypeJSON, value)
 		_node.HTTPBody = value
+	}
+	if value, ok := _c.mutation.Effect(); ok {
+		_spec.SetField(automationsteprecord.FieldEffect, field.TypeJSON, value)
+		_node.Effect = value
 	}
 	if value, ok := _c.mutation.HTTPDropped(); ok {
 		_spec.SetField(automationsteprecord.FieldHTTPDropped, field.TypeEnum, value)

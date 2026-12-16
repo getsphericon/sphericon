@@ -48,7 +48,7 @@ func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f Enrollme
 	if _, err := s.Automation().Get(ctx, f.AutomationID); err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
-	q := withKept(s.AutomationRun().Query().Where(automationrun.AutomationID(f.AutomationID)))
+	q := withTimeline(s.AutomationRun().Query().Where(automationrun.AutomationID(f.AutomationID)))
 	if f.ProgressState != "" {
 		q = q.Where(automationrun.ProgressStateEQ(automationrun.ProgressState(f.ProgressState)))
 	}
@@ -69,7 +69,7 @@ func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f Enrollme
 // ErrEnrollmentNotFound when the Workspace has no such Automation, or the Automation no such
 // Enrollment.
 func (m *Module) Enrollment(ctx context.Context, s *ent.Scoped, automationID, id int64) (*ent.AutomationRun, error) {
-	r, err := withKept(s.AutomationRun().Query().
+	r, err := withTimeline(s.AutomationRun().Query().
 		Where(automationrun.ID(id), automationrun.AutomationID(automationID))).Only(ctx)
 	return r, db.NotFoundAs(err, ErrEnrollmentNotFound)
 }

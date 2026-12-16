@@ -7893,6 +7893,14 @@ export type EnrollmentResource = {
    */
   http: Array<KeptResponse>;
   /**
+   * The Steps the Enrollment reached, in order.
+   */
+  timeline: Array<EnrollmentTimelineStep>;
+  /**
+   * When the Enrollment completed, failed, exited or reached its goal.
+   */
+  endedAt?: Timestamp;
+  /**
    * When the Contact was enrolled
    */
   createdAt: Timestamp;
@@ -7900,6 +7908,50 @@ export type EnrollmentResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+};
+
+/**
+ * An Enrollment's recorded path and final state.
+ */
+export type EnrollmentTimeline = {
+  progressState: EnrollmentProgressState;
+  keyValue?: string;
+  timeline: Array<EnrollmentTimelineStep>;
+  endedAt?: Timestamp;
+};
+
+/**
+ * A Step the Enrollment reached, in the order it reached it.
+ */
+export type EnrollmentTimelineStep = {
+  stepId: StepId;
+  kind: string;
+  reachedAt: Timestamp;
+  leftAt?: Timestamp;
+  dueAt?: Timestamp;
+  /**
+   * Why a Wait until advanced immediately.
+   */
+  wentOn?: string;
+  pathId?: StepId;
+  /**
+   * The truth of each Branch Condition, keyed by path ID.
+   */
+  branchOutcomes?: {
+    [key: string]: string;
+  };
+  outcome?: string;
+  reason?: string;
+  httpStatus?: number;
+  deferredSince?: Timestamp;
+  deferralCause?: DeferralCause;
+  retryAt?: Timestamp;
+  targetAutomationId?: EntityId;
+  entryVerdict?: string;
+  field?: string;
+  fieldValue?: JsonObject;
+  recipientIds?: Array<EntityId>;
+  notification?: string;
 };
 
 /**
@@ -10452,6 +10504,74 @@ export type PathComparison = {
 };
 
 /**
+ * Choices for walking an Automation version for a Contact.
+ */
+export type PathPreviewInput = {
+  contactId: EntityId;
+  version: PathPreviewVersion;
+  /**
+   * Assumed outcomes by Wait for event Step ID. Unspecified waits time out.
+   */
+  waitOutcomes?: PreviewWaitOutcomes;
+  /**
+   * Sample 2xx JSON bodies by HTTP Step name.
+   */
+  httpSamples?: PreviewHttpSamples;
+  /**
+   * Sample Trigger Event properties, including the Enrollment key when configured.
+   */
+  eventProperties?: JsonObject;
+};
+
+export type PathPreviewResult = {
+  steps: Array<PathPreviewStep>;
+  nextOccurrence?: Timestamp;
+  keyValue?: string;
+};
+
+/**
+ * The message and sending verdict a send Step would have.
+ */
+export type PathPreviewSend = {
+  verdict: PreviewSendVerdict;
+  reason?: string;
+  deferredUntil?: Timestamp;
+  subject?: string;
+  text?: string;
+  html?: string;
+  imageUrl?: string;
+  buttons?: Array<PreviewMessageButton>;
+};
+
+/**
+ * One Step on the previewed path.
+ */
+export type PathPreviewStep = {
+  stepId: StepId;
+  kind: string;
+  reachedAt: Timestamp;
+  dueAt?: Timestamp;
+  wentOn?: string;
+  pathId?: StepId;
+  branchOutcomes?: {
+    [key: string]: string;
+  };
+  httpHost?: string;
+  send?: PathPreviewSend;
+  targetAutomationId?: EntityId;
+  entryVerdict?: string;
+  field?: string;
+  effectReason?: string;
+  fieldValue?: JsonObject;
+  recipientIds?: Array<EntityId>;
+  notification?: string;
+};
+
+export const PathPreviewVersion = { DRAFT: 'draft', LIVE: 'live' } as const;
+
+export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
+
+/**
  * One Step of a Branch's listed path, by `type`: the arms of AutomationStep
  */
 export type PathStep = ({
@@ -10681,6 +10801,15 @@ export type PresenceTestInput = {
   operator: PresenceOperator;
 };
 
+export type PreviewHttpSamples = {
+  [key: string]: JsonObject;
+};
+
+export type PreviewMessageButton = {
+  label: string;
+  url: string;
+};
+
 /**
  * Request body for previewing a condition's segment
  */
@@ -10722,10 +10851,26 @@ export type PreviewSegmentResult = {
   recipients?: number;
 };
 
+export const PreviewSendVerdict = {
+  SENT: 'sent',
+  DEFERRED: 'deferred',
+  SKIPPED: 'skipped'
+} as const;
+
+export type PreviewSendVerdict = typeof PreviewSendVerdict[keyof typeof PreviewSendVerdict];
+
 /**
  * The line an inbox shows after a message's subject, written into the body as its hidden preheader and left out of its text part
  */
 export type PreviewText = string;
+
+export const PreviewWaitOutcome = { ARRIVED: 'arrived', TIMED_OUT: 'timed_out' } as const;
+
+export type PreviewWaitOutcome = typeof PreviewWaitOutcome[keyof typeof PreviewWaitOutcome];
+
+export type PreviewWaitOutcomes = {
+  [key: string]: PreviewWaitOutcome;
+};
 
 /**
  * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
@@ -17364,6 +17509,41 @@ export type EnrollmentsGetResponses = {
 
 export type EnrollmentsGetResponse = EnrollmentsGetResponses[keyof EnrollmentsGetResponses];
 
+export type EnrollmentsTimelineData = {
+  body?: never;
+  path: {
+    /**
+     * The id of the Automation the Enrollment belongs to
+     */
+    automationId: EntityId;
+    /**
+     * The id of the Enrollment whose timeline to read
+     */
+    enrollmentId: EntityId;
+  };
+  query?: never;
+  url: '/automations/{automationId}/enrollments/{enrollmentId}/timeline';
+};
+
+export type EnrollmentsTimelineErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type EnrollmentsTimelineError = EnrollmentsTimelineErrors[keyof EnrollmentsTimelineErrors];
+
+export type EnrollmentsTimelineResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: EnrollmentTimeline;
+};
+
+export type EnrollmentsTimelineResponse = EnrollmentsTimelineResponses[keyof EnrollmentsTimelineResponses];
+
 export type SkippedEntriesListData = {
   body?: never;
   path: {
@@ -17555,6 +17735,37 @@ export type AutomationsDeactivateResponses = {
 };
 
 export type AutomationsDeactivateResponse = AutomationsDeactivateResponses[keyof AutomationsDeactivateResponses];
+
+export type AutomationPathPreviewsPreviewData = {
+  body: PathPreviewInput;
+  path: {
+    /**
+     * The Automation whose version to preview.
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/automations/{id}/path-preview';
+};
+
+export type AutomationPathPreviewsPreviewErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type AutomationPathPreviewsPreviewError = AutomationPathPreviewsPreviewErrors[keyof AutomationPathPreviewsPreviewErrors];
+
+export type AutomationPathPreviewsPreviewResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: PathPreviewResult;
+};
+
+export type AutomationPathPreviewsPreviewResponse = AutomationPathPreviewsPreviewResponses[keyof AutomationPathPreviewsPreviewResponses];
 
 export type AutomationsPublishData = {
   body?: never;

@@ -179,3 +179,20 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	assert.False(t, moved.DeferralCause.Set)
 	assert.False(t, moved.ResumeAt.Set)
 }
+
+func TestExternalEnrollmentTimelineShowsTheReachedStepAndItsDueMoment(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	one, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{
+		AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID),
+		EnrollmentId: entityIDString(fixtures.AutomationRunWelcomeWaitingID),
+	})
+	require.NoError(t, err)
+	step, found := lo.Find(one.Timeline, func(step externalapi.EnrollmentTimelineStep) bool {
+		return step.StepId == one.CurrentStepId.Or(externalapi.StepId{})
+	})
+	require.True(t, found)
+	assert.Equal(t, "wait", step.Kind)
+	require.True(t, step.DueAt.Set)
+	assert.Equal(t, one.ResumeAt, step.DueAt)
+}

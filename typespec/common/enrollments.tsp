@@ -99,6 +99,56 @@ model KeptResponse {
   dropped?: HttpBodyDropped;
 }
 
+/** A Step the Enrollment reached, in the order it reached it. */
+model EnrollmentTimelineStep {
+  stepId: StepId;
+  kind: string;
+  reachedAt: Timestamp;
+  leftAt?: Timestamp;
+  dueAt?: Timestamp;
+
+  /** Why a Wait until advanced immediately. */
+  wentOn?: string;
+
+  pathId?: StepId;
+
+  /** The truth of each Branch Condition, keyed by path ID. */
+  branchOutcomes?: Record<string>;
+
+  outcome?: string;
+
+  @untrusted
+  reason?: string;
+
+  httpStatus?: int32;
+  deferredSince?: Timestamp;
+  deferralCause?: DeferralCause;
+  retryAt?: Timestamp;
+  targetAutomationId?: EntityId;
+  entryVerdict?: string;
+  field?: string;
+
+  @untrusted
+  fieldValue?: JsonObject;
+
+  recipientIds?: EntityId[];
+
+  @untrusted
+  notification?: string;
+}
+
+/** An Enrollment's recorded path and final state. */
+@example(#{ progressState: EnrollmentProgressState.active, timeline: #[] })
+model EnrollmentTimeline {
+  progressState: EnrollmentProgressState;
+
+  @untrusted
+  keyValue?: string;
+
+  timeline: EnrollmentTimelineStep[];
+  endedAt?: Timestamp;
+}
+
 /** One Contact's progress through an Automation. Erased with the Contact. */
 @example(#{
   id: "enr_01HZXA2B3C4D5E6F7G8H9J0K1M",
@@ -106,6 +156,7 @@ model KeptResponse {
   contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
   progressState: EnrollmentProgressState.active,
   ordinal: 1,
+  timeline: #[],
   awaited: #[],
   http: #[],
   createdAt: "2026-03-14T09:30:00Z",
@@ -158,6 +209,12 @@ model EnrollmentResource {
 
   /** The responses its HTTP steps received, by name (ADR 0161): kept while the Enrollment runs, and cleared when it ends, so empty once it ended */
   http: KeptResponse[];
+
+  /** The Steps the Enrollment reached, in order. */
+  timeline: EnrollmentTimelineStep[];
+
+  /** When the Enrollment completed, failed, exited or reached its goal. */
+  endedAt?: Timestamp;
 
   /** When the Contact was enrolled */
   createdAt: Timestamp;
@@ -232,3 +289,112 @@ const skippedEntryExample: SkippedEntryResource = #{
   occurredAt: "2026-03-14T09:30:00Z",
   createdAt: "2026-03-14T09:30:01Z",
 };
+
+enum PathPreviewVersion {
+  draft,
+  live,
+}
+
+enum PreviewWaitOutcome {
+  arrived,
+  timed_out,
+}
+
+@openMap
+model PreviewWaitOutcomes is Record<PreviewWaitOutcome>;
+
+@openMap
+model PreviewHttpSamples is Record<JsonObject>;
+
+/** Choices for walking an Automation version for a Contact. */
+@example(#{
+  contactId: "ct_01HZX8K2M4N6P8Q0R2S4T6V8W0",
+  version: PathPreviewVersion.draft,
+})
+model PathPreviewInput {
+  contactId: EntityId;
+  version: PathPreviewVersion;
+
+  /** Assumed outcomes by Wait for event Step ID. Unspecified waits time out. */
+  waitOutcomes?: PreviewWaitOutcomes;
+
+  /** Sample 2xx JSON bodies by HTTP Step name. */
+  @untrusted
+  httpSamples?: PreviewHttpSamples;
+
+  /** Sample Trigger Event properties, including the Enrollment key when configured. */
+  @untrusted
+  eventProperties?: JsonObject;
+}
+
+enum PreviewSendVerdict {
+  sent,
+  deferred,
+  skipped,
+}
+
+model PreviewMessageButton {
+  @untrusted
+  label: string;
+
+  @untrusted
+  url: string;
+}
+
+/** The message and sending verdict a send Step would have. */
+model PathPreviewSend {
+  verdict: PreviewSendVerdict;
+
+  @untrusted
+  reason?: string;
+
+  deferredUntil?: Timestamp;
+
+  @untrusted
+  subject?: string;
+
+  @untrusted
+  text?: string;
+
+  @untrusted
+  html?: string;
+
+  @untrusted
+  imageUrl?: string;
+
+  buttons?: PreviewMessageButton[];
+}
+
+/** One Step on the previewed path. */
+model PathPreviewStep {
+  stepId: StepId;
+  kind: string;
+  reachedAt: Timestamp;
+  dueAt?: Timestamp;
+  wentOn?: string;
+  pathId?: StepId;
+  branchOutcomes?: Record<string>;
+  httpHost?: string;
+  send?: PathPreviewSend;
+  targetAutomationId?: EntityId;
+  entryVerdict?: string;
+  field?: string;
+  effectReason?: string;
+
+  @untrusted
+  fieldValue?: JsonObject;
+
+  recipientIds?: EntityId[];
+
+  @untrusted
+  notification?: string;
+}
+
+@example(#{ steps: #[] })
+model PathPreviewResult {
+  steps: PathPreviewStep[];
+  nextOccurrence?: Timestamp;
+
+  @untrusted
+  keyValue?: string;
+}

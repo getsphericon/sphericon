@@ -8,6 +8,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
+import com.sphericon.generated.automations.item.enrollments.item.timeline.TimelineRequestBuilder;
 import com.sphericon.generated.models.EnrollmentResource;
 import com.sphericon.generated.models.ProblemDetails;
 import java.util.Collection;
@@ -19,6 +20,14 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder {
+    /**
+     * The timeline property
+     * @return a {@link TimelineRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TimelineRequestBuilder timeline() {
+        return new TimelineRequestBuilder(pathParameters, requestAdapter);
+    }
     /**
      * Instantiates a new {@link WithEnrollmentItemRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request

@@ -259,6 +259,11 @@ func WorkspacesWorkspaceIdAutomationsAutomationIdEdit(workspaceId, automationId 
 	return applink.NewEndpoint("/workspaces/{workspaceId}/automations/{automationId}/edit").Link(workspaceId, automationId)
 }
 
+// WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentId is the link of the app's page /workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.
+func WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentId(workspaceId, automationId, enrollmentId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId}").Link(workspaceId, automationId, enrollmentId)
+}
+
 // WorkspacesWorkspaceIdAutomationsAutomationIdReport is the link of the app's page /workspaces/$workspaceId/automations/$automationId/report.
 func WorkspacesWorkspaceIdAutomationsAutomationIdReport(workspaceId, automationId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/automations/{automationId}/report").Link(workspaceId, automationId)

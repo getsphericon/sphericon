@@ -4169,6 +4169,23 @@ func (m *AutomationStepRecordMutation) OldHTTPBody(ctx context.Context) (v map[s
 	return oldValue.HTTPBody, nil
 }
 
+// OldEffect returns the old "effect" field's value of the AutomationStepRecord entity.
+// If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AutomationStepRecordMutation) OldEffect(ctx context.Context) (v *automationstep.RecordedEffect, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEffect is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEffect requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEffect: %w", err)
+	}
+	return oldValue.Effect, nil
+}
+
 // OldHTTPDropped returns the old "http_dropped" field's value of the AutomationStepRecord entity.
 // If the AutomationStepRecord object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -4231,6 +4248,8 @@ func (m *AutomationStepRecordMutation) OldField(ctx context.Context, name string
 		return m.OldHTTPStatus(ctx)
 	case automationsteprecord.FieldHTTPBody:
 		return m.OldHTTPBody(ctx)
+	case automationsteprecord.FieldEffect:
+		return m.OldEffect(ctx)
 	case automationsteprecord.FieldHTTPDropped:
 		return m.OldHTTPDropped(ctx)
 	}

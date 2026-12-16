@@ -132,15 +132,15 @@ func (AutomationStepRecord) Fields() []ent.Field {
 		// At an HTTP step that is done, the response the Steps after it read under its name (ADR
 		// 0161): its status code, a 2xx, and its body when it was a JSON object within the bounds of
 		// an Event's properties (events.BoundedProperties), else null with http_dropped saying why.
-		// Written once, in the latch of left_at with the outcome `done`. The status and the body are
-		// cleared in the move that ends the Enrollment, whatever its end, as an awaited Event's copy
-		// is, since nothing reads them after and the body is a stranger's data; http_dropped stays,
-		// as the record of what the Step did. Null for any other Step.
+		// Written once, in the latch of left_at with the outcome `done`. The body is cleared when the Enrollment ends,
+		// as an awaited Event's copy is. The status and http_dropped stay for the timeline. Null for any other Step.
 		field.Int32("http_status").
 			Optional().
 			Nillable(),
 		field.JSON("http_body", map[string]any{}).
 			Optional(),
+		// The value written or the text and recipients queued, recorded with the successful Step.
+		field.JSON("effect", (*automationstep.RecordedEffect)(nil)).Optional(),
 		field.Enum("http_dropped").
 			GoType(automationstep.BodyDropped("")).
 			Optional().

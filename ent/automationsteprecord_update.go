@@ -246,6 +246,18 @@ func (_u *AutomationStepRecordUpdate) ClearHTTPBody() *AutomationStepRecordUpdat
 	return _u
 }
 
+// SetEffect sets the "effect" field.
+func (_u *AutomationStepRecordUpdate) SetEffect(v *automationstep.RecordedEffect) *AutomationStepRecordUpdate {
+	_u.mutation.SetEffect(v)
+	return _u
+}
+
+// ClearEffect clears the value of the "effect" field.
+func (_u *AutomationStepRecordUpdate) ClearEffect() *AutomationStepRecordUpdate {
+	_u.mutation.ClearEffect()
+	return _u
+}
+
 // SetHTTPDropped sets the "http_dropped" field.
 func (_u *AutomationStepRecordUpdate) SetHTTPDropped(v automationstep.BodyDropped) *AutomationStepRecordUpdate {
 	_u.mutation.SetHTTPDropped(v)
@@ -439,6 +451,12 @@ func (_u *AutomationStepRecordUpdate) sqlSave(ctx context.Context) (_node int, e
 	}
 	if _u.mutation.HTTPBodyCleared() {
 		_spec.ClearField(automationsteprecord.FieldHTTPBody, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Effect(); ok {
+		_spec.SetField(automationsteprecord.FieldEffect, field.TypeJSON, value)
+	}
+	if _u.mutation.EffectCleared() {
+		_spec.ClearField(automationsteprecord.FieldEffect, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.HTTPDropped(); ok {
 		_spec.SetField(automationsteprecord.FieldHTTPDropped, field.TypeEnum, value)
@@ -682,6 +700,18 @@ func (_u *AutomationStepRecordUpdateOne) ClearHTTPBody() *AutomationStepRecordUp
 	return _u
 }
 
+// SetEffect sets the "effect" field.
+func (_u *AutomationStepRecordUpdateOne) SetEffect(v *automationstep.RecordedEffect) *AutomationStepRecordUpdateOne {
+	_u.mutation.SetEffect(v)
+	return _u
+}
+
+// ClearEffect clears the value of the "effect" field.
+func (_u *AutomationStepRecordUpdateOne) ClearEffect() *AutomationStepRecordUpdateOne {
+	_u.mutation.ClearEffect()
+	return _u
+}
+
 // SetHTTPDropped sets the "http_dropped" field.
 func (_u *AutomationStepRecordUpdateOne) SetHTTPDropped(v automationstep.BodyDropped) *AutomationStepRecordUpdateOne {
 	_u.mutation.SetHTTPDropped(v)
@@ -905,6 +935,12 @@ func (_u *AutomationStepRecordUpdateOne) sqlSave(ctx context.Context) (_node *Au
 	}
 	if _u.mutation.HTTPBodyCleared() {
 		_spec.ClearField(automationsteprecord.FieldHTTPBody, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.Effect(); ok {
+		_spec.SetField(automationsteprecord.FieldEffect, field.TypeJSON, value)
+	}
+	if _u.mutation.EffectCleared() {
+		_spec.ClearField(automationsteprecord.FieldEffect, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.HTTPDropped(); ok {
 		_spec.SetField(automationsteprecord.FieldHTTPDropped, field.TypeEnum, value)
