@@ -79,6 +79,16 @@ func TestTrackingConsentFromOlderRecentAndFreshPreferenceLinks(t *testing.T) {
 	assert.Contains(t, untracked.HTML, `href="https://example.com/news"`)
 
 	recent := w.linkedPageToken(untracked, "/e/u/", "/preferences")
+	// Mailpit can receive the email before the sender records it as sent. Wait for the
+	// Preference page to recognize the recent delivery as proof before asking it to grant.
+	eventually(t, func() (bool, error) {
+		read, err := visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: recent})
+		if err != nil {
+			return false, err
+		}
+		tracking, known := read.Tracking.Get()
+		return known && tracking.Grant == siteapi.SitePreferenceTrackingGrantDirect, nil
+	}, "the recent message never became usable as proof")
 	// test writes: the recent message proves the Destination and restores tracking.
 	_, grantErr2 := visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: recent})
 	require.NoError(t, grantErr2)
