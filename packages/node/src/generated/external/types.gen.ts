@@ -110,6 +110,8 @@ export const ApiTokenScope = {
   EVENTS_WRITE: 'events:write',
   SEGMENTS_READ: 'segments:read',
   SEGMENTS_WRITE: 'segments:write',
+  TOPICS_READ: 'topics:read',
+  TOPICS_WRITE: 'topics:write',
   BROADCASTS_READ: 'broadcasts:read',
   BROADCASTS_WRITE: 'broadcasts:write',
   AUTOMATIONS_READ: 'automations:read',
@@ -771,6 +773,11 @@ export const AuditAction = {
   TAG_CREATE: 'tag.create',
   TAG_UPDATE: 'tag.update',
   TAG_DELETE: 'tag.delete',
+  TOPIC_CREATE: 'topic.create',
+  TOPIC_UPDATE: 'topic.update',
+  TOPIC_DELETE: 'topic.delete',
+  TOPIC_ARCHIVE: 'topic.archive',
+  TOPIC_UNARCHIVE: 'topic.unarchive',
   TRACKING_DOMAIN_CREATE: 'tracking_domain.create',
   TRACKING_DOMAIN_UPDATE: 'tracking_domain.update',
   TRACKING_DOMAIN_DELETE: 'tracking_domain.delete',
@@ -1463,6 +1470,38 @@ export type AutomationNotifySkippedCounts = {
 };
 
 /**
+ * What one Record opt-out step did in the current period, over every version that had it
+ */
+export type AutomationOptOutFigures = {
+  /**
+   * The Record opt-out step's id, the same in every version
+   */
+  stepId: StepId;
+  /**
+   * Enrollments whose Contact the Step opted out, or found opted out already; one whose opt-out covered the Automation itself is counted here, as the Step completes and the Enrollment ends as exited
+   */
+  done: number;
+  /**
+   * Enrollments the Step skipped, the sum of `skipped`
+   */
+  skippedTotal: number;
+  /**
+   * The skips by reason
+   */
+  skipped: AutomationOptOutSkippedCounts;
+};
+
+/**
+ * How many times a Record opt-out step was skipped, by reason
+ */
+export type AutomationOptOutSkippedCounts = {
+  /**
+   * The Contact had no Destination on the Step's Channel: no address, phone number or Telegram chat to opt out
+   */
+  noDestination: number;
+};
+
+/**
  * A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
  */
 export type AutomationPath = {
@@ -1648,6 +1687,13 @@ export type AutomationReport = {
    * Enrollment left in the period.
    */
   notifySteps: Array<AutomationNotifyFigures>;
+  /**
+   * Each Record opt-out step by its Step id, summed over every version that had it: the Enrollments
+   * whose Contact it opted out, or found opted out already, and those it skipped, by reason,
+   * counted in the current period on the moment the Enrollment left the Step (ADR 0277). In Step id
+   * order: one entry per Record opt-out step any Enrollment left in the period.
+   */
+  optOutSteps: Array<AutomationOptOutFigures>;
   /**
    * Each Split of the version read (the `version` query, the live one by default): its paths'
    * figures over that version's enrollments and each path other than the first, the control,
@@ -1993,7 +2039,9 @@ export type AutomationStep = ({
   type: 'set_field';
 } & SetFieldStep) | ({
   type: 'notify';
-} & NotifyStep);
+} & NotifyStep) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStep);
 
 /**
  * The messages of one send Step, over every version that had it
@@ -2077,7 +2125,9 @@ export type AutomationStepInput = ({
   type: 'set_field';
 } & SetFieldStepInput) | ({
   type: 'notify';
-} & NotifyStepInput);
+} & NotifyStepInput) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStepInput);
 
 /**
  * Advice computed from this version's definition. A warning alone never blocks Publish.
@@ -5593,6 +5643,16 @@ export type CreateTemplateInput = {
 };
 
 /**
+ * Request body for creating a topic
+ */
+export type CreateTopicInput = {
+  /**
+   * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
+   */
+  name: Name;
+};
+
+/**
  * A Twilio account sending with an API key as a create writes it: its secret is required
  */
 export type CreateTwilioApiKeyConfigInput = {
@@ -5658,7 +5718,7 @@ export type CreateUnsubscribeInput = {
    */
   destination: string;
   /**
-   * The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel
+   * The sending source to opt out of: `broadcasts`, an Automation of the Workspace, archived or not, or `everything` (leave entirely). Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel
    */
   sendingSource?: SendingSourceInput;
 };
@@ -8300,6 +8360,8 @@ export const GrantableScope = {
   EVENTS_WRITE: 'events:write',
   SEGMENTS_READ: 'segments:read',
   SEGMENTS_WRITE: 'segments:write',
+  TOPICS_READ: 'topics:read',
+  TOPICS_WRITE: 'topics:write',
   BROADCASTS_READ: 'broadcasts:read',
   BROADCASTS_WRITE: 'broadcasts:write',
   AUTOMATIONS_READ: 'automations:read',
@@ -9907,7 +9969,7 @@ export type OptOutMessage = {
 };
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export const OptOutVia = {
   KEYWORD: 'keyword',
@@ -9919,11 +9981,12 @@ export const OptOutVia = {
   MANUAL: 'manual',
   API: 'api',
   IMPORTED: 'imported',
-  ADDRESS_CHANGE: 'address_change'
+  ADDRESS_CHANGE: 'address_change',
+  ACTION: 'action'
 } as const;
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export type OptOutVia = typeof OptOutVia[keyof typeof OptOutVia];
 
@@ -10236,7 +10299,9 @@ export type PathStep = ({
   type: 'set_field';
 } & SetFieldStep) | ({
   type: 'notify';
-} & NotifyStep);
+} & NotifyStep) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStep);
 
 /**
  * One Step of a Branch's listed path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -10271,7 +10336,9 @@ export type PathStepInput = ({
   type: 'set_field';
 } & SetFieldStepInput) | ({
   type: 'notify';
-} & NotifyStepInput);
+} & NotifyStepInput) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStepInput);
 
 /**
  * A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),
@@ -10800,6 +10867,74 @@ export type RecordEventsResult = {
 };
 
 /**
+ * An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule.
+ */
+export type RecordOptOutAction = {
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSource;
+};
+
+/**
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ */
+export type RecordOptOutActionInput = {
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSourceInput;
+};
+
+/**
+ * A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out.
+ */
+export type RecordOptOutStep = {
+  /**
+   * The Step's id
+   */
+  id: StepId;
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace, as one by any route does
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSource;
+};
+
+/**
+ * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ */
+export type RecordOptOutStepInput = {
+  /**
+   * The Step's id; omitted, the Step is given one
+   */
+  id?: StepId;
+  type: 'record_opt_out';
+  /**
+   * The Channel whose Destination opts out
+   */
+  channel: ChannelStateChannel;
+  /**
+   * What the Contact leaves
+   */
+  sendingSource: SendingSourceInput;
+};
+
+/**
  * The answer to recording an Engagement tracking consent: what became of the observation and the consent that stands after it, with the id the consent is read by
  */
 export type RecordedEngagementTrackingConsent = {
@@ -11044,7 +11179,9 @@ export type RuleAction = ({
   type: 'notify';
 } & NotifyAction) | ({
   type: 'set_field';
-} & SetFieldAction);
+} & SetFieldAction) | ({
+  type: 'record_opt_out';
+} & RecordOptOutAction);
 
 /**
  * One Action of a Rule, by `type`, as a request writes it. A field of another kind is refused.
@@ -11061,7 +11198,9 @@ export type RuleActionInput = ({
   type: 'notify';
 } & NotifyActionInput) | ({
   type: 'set_field';
-} & SetFieldActionInput);
+} & SetFieldActionInput) | ({
+  type: 'record_opt_out';
+} & RecordOptOutActionInput);
 
 /**
  * What one Action did when a Rule fired
@@ -11105,7 +11244,8 @@ export const RuleActionType = {
   ENROLL: 'enroll',
   HTTP: 'http',
   NOTIFY: 'notify',
-  SET_FIELD: 'set_field'
+  SET_FIELD: 'set_field',
+  RECORD_OPT_OUT: 'record_opt_out'
 } as const;
 
 /**
@@ -13496,7 +13636,9 @@ export type SplitPathStep = ({
   type: 'set_field';
 } & SetFieldStep) | ({
   type: 'notify';
-} & NotifyStep);
+} & NotifyStep) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStep);
 
 /**
  * One Step of a Split's path, by `type`, as a request writes it: the arms of AutomationStepInput
@@ -13531,7 +13673,9 @@ export type SplitPathStepInput = ({
   type: 'set_field';
 } & SetFieldStepInput) | ({
   type: 'notify';
-} & NotifyStepInput);
+} & NotifyStepInput) | ({
+  type: 'record_opt_out';
+} & RecordOptOutStepInput);
 
 /**
  * A Step that sends each Enrollment down one of its paths by weight (ADR 0124): a hash of the
@@ -14724,6 +14868,47 @@ export const TokenOnlyScope = {
 export type TokenOnlyScope = typeof TokenOnlyScope[keyof typeof TokenOnlyScope];
 
 /**
+ * A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ */
+export type TopicList = {
+  items: Array<TopicResource>;
+  /**
+   * Pass as `cursor` for the next page; null on the last page
+   */
+  nextCursor: string | null;
+};
+
+/**
+ * Topic resource: a subject a person can leave as a whole, named for the people who read it (ADR 0276)
+ */
+export type TopicResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * The name a person reads when they leave the topic
+   */
+  name: string;
+  /**
+   * When the topic was archived; null while it is kept
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+};
+
+/**
  * The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it retired), so every one is in one response, with no cursor and no total.
  */
 export type TrackingDomainList = {
@@ -15313,6 +15498,16 @@ export type UpdateTemplateInput = {
    * The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.
    */
   doc?: Array<EmailBlock>;
+};
+
+/**
+ * Request body for renaming a topic
+ */
+export type UpdateTopicInput = {
+  /**
+   * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
+   */
+  name?: Name;
 };
 
 /**
@@ -16438,6 +16633,11 @@ export type TemplateResourceKey = EntityId;
  * Keeps the templates made for any of these purposes; every purpose when absent
  */
 export type TemplatesListFilter = Array<TemplatePurpose>;
+
+/**
+ * Unique identifier
+ */
+export type TopicResourceKey = EntityId;
 
 /**
  * Unique identifier
@@ -20384,6 +20584,226 @@ export type TemplatesUpdateResponses = {
 };
 
 export type TemplatesUpdateResponse = TemplatesUpdateResponses[keyof TemplatesUpdateResponses];
+
+export type TopicsListData = {
+  body?: never;
+  path?: never;
+  query?: {
+    /**
+     * The `nextCursor` of the page before, opaque; absent for the first page
+     */
+    cursor?: string;
+    /**
+     * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     */
+    limit?: number;
+    /**
+     * true lists the archived resources instead of the kept ones; the default hides them
+     */
+    archived?: boolean;
+  };
+  url: '/topics';
+};
+
+export type TopicsListErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsListError = TopicsListErrors[keyof TopicsListErrors];
+
+export type TopicsListResponses = {
+  /**
+   * A success response whose body is `Body` and which declares the API's headers: a `200`
+   */
+  200: TopicList;
+};
+
+export type TopicsListResponse = TopicsListResponses[keyof TopicsListResponses];
+
+export type TopicsCreateData = {
+  body: CreateTopicInput;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path?: never;
+  query?: never;
+  url: '/topics';
+};
+
+export type TopicsCreateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsCreateError = TopicsCreateErrors[keyof TopicsCreateErrors];
+
+export type TopicsCreateResponses = {
+  /**
+   * The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,
+   * where it is read in `Location` and its Revision in `ETag`.
+   */
+  201: TopicResource;
+};
+
+export type TopicsCreateResponse = TopicsCreateResponses[keyof TopicsCreateResponses];
+
+export type TopicsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/topics/{id}';
+};
+
+export type TopicsGetErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsGetError = TopicsGetErrors[keyof TopicsGetErrors];
+
+export type TopicsGetResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TopicResource;
+};
+
+export type TopicsGetResponse = TopicsGetResponses[keyof TopicsGetResponses];
+
+export type TopicsUpdateData = {
+  body: UpdateTopicInput;
+  headers: {
+    /**
+     * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+     * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+     * resource has moved since
+     */
+    'If-Match': string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/topics/{id}';
+};
+
+export type TopicsUpdateErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsUpdateError = TopicsUpdateErrors[keyof TopicsUpdateErrors];
+
+export type TopicsUpdateResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TopicResource;
+};
+
+export type TopicsUpdateResponse = TopicsUpdateResponses[keyof TopicsUpdateResponses];
+
+export type TopicsArchiveData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/topics/{id}/archive';
+};
+
+export type TopicsArchiveErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsArchiveError = TopicsArchiveErrors[keyof TopicsArchiveErrors];
+
+export type TopicsArchiveResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TopicResource;
+};
+
+export type TopicsArchiveResponse = TopicsArchiveResponses[keyof TopicsArchiveResponses];
+
+export type TopicsUnarchiveData = {
+  body?: never;
+  headers?: {
+    /**
+     * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+     */
+    'Idempotency-Key'?: string;
+  };
+  path: {
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/topics/{id}/unarchive';
+};
+
+export type TopicsUnarchiveErrors = {
+  /**
+   * The answer of every request /api refuses or fails: the `Problem`, which also declares the
+   * `Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.
+   */
+  default: ProblemDetails;
+};
+
+export type TopicsUnarchiveError = TopicsUnarchiveErrors[keyof TopicsUnarchiveErrors];
+
+export type TopicsUnarchiveResponses = {
+  /**
+   * The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and
+   * the Revision as its `ETag`.
+   */
+  200: TopicResource;
+};
+
+export type TopicsUnarchiveResponse = TopicsUnarchiveResponses[keyof TopicsUnarchiveResponses];
 
 export type TrackingDomainsListData = {
   body?: never;

@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Composed type wrapper for classes {@link ApplyTagAction}, {@link EnrollAction}, {@link HttpAction}, {@link NotifyAction}, {@link RemoveTagAction}, {@link SetFieldAction}
+ * Composed type wrapper for classes {@link ApplyTagAction}, {@link EnrollAction}, {@link HttpAction}, {@link NotifyAction}, {@link RecordOptOutAction}, {@link RemoveTagAction}, {@link SetFieldAction}
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
@@ -46,6 +46,8 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
                 result.setHttpAction(new HttpAction());
             } else if ("notify".equalsIgnoreCase(mappingValue)) {
                 result.setNotifyAction(new NotifyAction());
+            } else if ("record_opt_out".equalsIgnoreCase(mappingValue)) {
+                result.setRecordOptOutAction(new RecordOptOutAction());
             } else if ("remove_tag".equalsIgnoreCase(mappingValue)) {
                 result.setRemoveTagAction(new RemoveTagAction());
             } else if ("set_field".equalsIgnoreCase(mappingValue)) {
@@ -92,6 +94,8 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
             return this.getHttpAction().getFieldDeserializers();
         } else if (this.getNotifyAction() != null) {
             return this.getNotifyAction().getFieldDeserializers();
+        } else if (this.getRecordOptOutAction() != null) {
+            return this.getRecordOptOutAction().getFieldDeserializers();
         } else if (this.getRemoveTagAction() != null) {
             return this.getRemoveTagAction().getFieldDeserializers();
         } else if (this.getSetFieldAction() != null) {
@@ -114,6 +118,14 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
     @jakarta.annotation.Nullable
     public NotifyAction getNotifyAction() {
         return this.backingStore.get("notifyAction");
+    }
+    /**
+     * Gets the RecordOptOutAction property value. Composed type representation for type {@link RecordOptOutAction}
+     * @return a {@link RecordOptOutAction}
+     */
+    @jakarta.annotation.Nullable
+    public RecordOptOutAction getRecordOptOutAction() {
+        return this.backingStore.get("recordOptOutAction");
     }
     /**
      * Gets the RemoveTagAction property value. Composed type representation for type {@link RemoveTagAction}
@@ -145,6 +157,8 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
             writer.writeObjectValue(null, this.getHttpAction());
         } else if (this.getNotifyAction() != null) {
             writer.writeObjectValue(null, this.getNotifyAction());
+        } else if (this.getRecordOptOutAction() != null) {
+            writer.writeObjectValue(null, this.getRecordOptOutAction());
         } else if (this.getRemoveTagAction() != null) {
             writer.writeObjectValue(null, this.getRemoveTagAction());
         } else if (this.getSetFieldAction() != null) {
@@ -186,6 +200,13 @@ public class RuleAction implements BackedModel, ComposedTypeWrapper, Parsable {
      */
     public void setNotifyAction(@jakarta.annotation.Nullable final NotifyAction value) {
         this.backingStore.set("notifyAction", value);
+    }
+    /**
+     * Sets the RecordOptOutAction property value. Composed type representation for type {@link RecordOptOutAction}
+     * @param value Value to set for the RecordOptOutAction property.
+     */
+    public void setRecordOptOutAction(@jakarta.annotation.Nullable final RecordOptOutAction value) {
+        this.backingStore.set("recordOptOutAction", value);
     }
     /**
      * Sets the RemoveTagAction property value. Composed type representation for type {@link RemoveTagAction}

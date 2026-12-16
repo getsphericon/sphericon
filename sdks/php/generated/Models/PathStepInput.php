@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, NotifyStepInput, RemoveTagStepInput, SetFieldStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
+ * Composed type wrapper for classes ApplyTagStepInput, BranchStepInput, EmailStepInput, EndStepInput, EnrollStepInput, HttpStepInput, NotifyStepInput, RecordOptOutStepInput, RemoveTagStepInput, SetFieldStepInput, SmsStepInput, SplitStepInput, TelegramStepInput, WaitForEventStepInput, WaitStepInput, WaitUntilStepInput
 */
 class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -51,6 +51,8 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setHttpStepInput(new HttpStepInput());
             } else if ('notify' === $mappingValue) {
                 $result->setNotifyStepInput(new NotifyStepInput());
+            } else if ('record_opt_out' === $mappingValue) {
+                $result->setRecordOptOutStepInput(new RecordOptOutStepInput());
             } else if ('remove_tag' === $mappingValue) {
                 $result->setRemoveTagStepInput(new RemoveTagStepInput());
             } else if ('set_field' === $mappingValue) {
@@ -159,6 +161,8 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getHttpStepInput()->getFieldDeserializers();
         } else if ($this->getNotifyStepInput() !== null) {
             return $this->getNotifyStepInput()->getFieldDeserializers();
+        } else if ($this->getRecordOptOutStepInput() !== null) {
+            return $this->getRecordOptOutStepInput()->getFieldDeserializers();
         } else if ($this->getRemoveTagStepInput() !== null) {
             return $this->getRemoveTagStepInput()->getFieldDeserializers();
         } else if ($this->getSetFieldStepInput() !== null) {
@@ -201,6 +205,18 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'notifyStepInput'");
+    }
+
+    /**
+     * Gets the RecordOptOutStepInput property value. Composed type representation for type RecordOptOutStepInput
+     * @return RecordOptOutStepInput|null
+    */
+    public function getRecordOptOutStepInput(): ?RecordOptOutStepInput {
+        $val = $this->getBackingStore()->get('recordOptOutStepInput');
+        if (is_null($val) || $val instanceof RecordOptOutStepInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'recordOptOutStepInput'");
     }
 
     /**
@@ -318,6 +334,8 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getHttpStepInput());
         } else if ($this->getNotifyStepInput() !== null) {
             $writer->writeObjectValue(null, $this->getNotifyStepInput());
+        } else if ($this->getRecordOptOutStepInput() !== null) {
+            $writer->writeObjectValue(null, $this->getRecordOptOutStepInput());
         } else if ($this->getRemoveTagStepInput() !== null) {
             $writer->writeObjectValue(null, $this->getRemoveTagStepInput());
         } else if ($this->getSetFieldStepInput() !== null) {
@@ -399,6 +417,14 @@ class PathStepInput implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setNotifyStepInput(?NotifyStepInput $value): void {
         $this->getBackingStore()->set('notifyStepInput', $value);
+    }
+
+    /**
+     * Sets the RecordOptOutStepInput property value. Composed type representation for type RecordOptOutStepInput
+     * @param RecordOptOutStepInput|null $value Value to set for the RecordOptOutStepInput property.
+    */
+    public function setRecordOptOutStepInput(?RecordOptOutStepInput $value): void {
+        $this->getBackingStore()->set('recordOptOutStepInput', $value);
     }
 
     /**

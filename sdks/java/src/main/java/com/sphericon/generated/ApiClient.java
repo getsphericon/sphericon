@@ -36,6 +36,7 @@ import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
 import com.sphericon.generated.suppressions.SuppressionsRequestBuilder;
 import com.sphericon.generated.tags.TagsRequestBuilder;
 import com.sphericon.generated.templates.TemplatesRequestBuilder;
+import com.sphericon.generated.topics.TopicsRequestBuilder;
 import com.sphericon.generated.trackingdomains.TrackingDomainsRequestBuilder;
 import com.sphericon.generated.unsubscribes.UnsubscribesRequestBuilder;
 import com.sphericon.generated.webhooks.WebhooksRequestBuilder;
@@ -222,6 +223,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public TemplatesRequestBuilder templates() {
         return new TemplatesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The topics property
+     * @return a {@link TopicsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public TopicsRequestBuilder topics() {
+        return new TopicsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The trackingDomains property

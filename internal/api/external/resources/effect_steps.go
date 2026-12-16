@@ -5,9 +5,11 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 )
@@ -35,6 +37,23 @@ func setFieldStepSum(v automations.SetFieldView) externalapi.AutomationStepSum {
 func notifyStepSum(v automations.NotifyView) externalapi.AutomationStepSum {
 	return externalapi.NewNotifyStepAutomationStepSum(externalapi.NotifyStep{
 		ID: externalapi.StepId(v.ID), Type: externalapi.NotifyStepTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](v.MembershipIDs), Text: v.Text})
+}
+
+// optOutStepIn is a Record opt-out step (ADR 0277) as a request wrote it. A kind and an Automation that
+// do not go together name no source (the zero Source), which the save refuses, naming the Step.
+func optOutStepIn(c Inputs, o externalapi.RecordOptOutStepInput) automationstep.Step {
+	source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId))
+	if err != nil {
+		source = sendingsource.Source{}
+	}
+	return automationstep.Step{ID: stepIDIn(o.ID), Payload: automationstep.OptOut{Channel: c.ChannelStateChannelIn(o.Channel), SendingSource: source}}
+}
+
+// optOutStepSum is the arm of a Record opt-out step's view.
+func optOutStepSum(c Converter, v automations.OptOutView) externalapi.AutomationStepSum {
+	return externalapi.NewRecordOptOutStepAutomationStepSum(externalapi.RecordOptOutStep{
+		ID: externalapi.StepId(v.ID), Type: externalapi.RecordOptOutStepTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(v.Channel),
+		SendingSource: sendingSource(c, v.SendingSource.Kind(), v.SendingSource.AutomationRef())})
 }
 
 // stepSetFieldValueIn is what a Set field step writes, by the member of the union its `kind` selects.

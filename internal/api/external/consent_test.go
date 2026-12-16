@@ -83,15 +83,15 @@ func TestExternalSuppressionsCreateIsIdempotent(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.SuppressionGhostBounceID}, kept, "the fixture Suppression, and no second one")
 }
 
-// An unsubscribe defaults to the broadcasts source: alice leaves broadcasts but
-// remains eligible for automations and transactional mail.
-func TestExternalUnsubscribesCreateDefaultsToBroadcasts(t *testing.T) {
+// An email unsubscribe of the broadcasts source: alice leaves broadcasts but remains eligible for
+// automations and transactional mail.
+func TestExternalUnsubscribesCreateOfBroadcasts(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	broadcastsBefore := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	require.True(t, broadcastsBefore.Eligible)
 
-	createdAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: "Alice@Example.com"}, externalapi.UnsubscribesCreateParams{})
+	createdAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: "Alice@Example.com", SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 	created := createdAnswer.Response
 	assert.Equal(t, fixtures.ContactAliceEmail, created.Destination)
@@ -103,6 +103,26 @@ func TestExternalUnsubscribesCreateDefaultsToBroadcasts(t *testing.T) {
 	assert.True(t, welcomeSeries.Eligible)
 	transactional := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Transactional())
 	assert.True(t, transactional.Eligible)
+}
+
+// On email the Sending source has no default (ADR 0277): a request without one is refused, the
+// problem names `sendingSource`, and nothing is recorded.
+func TestExternalUnsubscribesCreateOnEmailRequiresASource(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	for name, channel := range map[string]externalapi.OptConsentChannel{
+		"channel omitted": {},
+		"channel email":   externalapi.NewOptConsentChannel(externalapi.ConsentChannelEmail),
+	} {
+		_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+			Channel: channel, Destination: fixtures.ContactAliceEmail,
+		}, externalapi.UnsubscribesCreateParams{})
+		refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
+		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/sendingSource", name)
+	}
+	written, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactAliceEmail)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, written)
 }
 
 func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
@@ -128,7 +148,7 @@ func TestExternalUnsubscribesCreateIsRecordedAsAPI(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesCreateParams{})
+	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 
 	read := channelOf(t, consentOf(t, env.ExternalScoped(t, apitokens.ScopeContactsRead), fixtures.ContactAliceID), externalapi.ChannelStateChannelEmail)
@@ -187,7 +207,7 @@ func TestExternalConsentRequiresWriteScope(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
 	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: fixtures.ContactAliceEmail}, externalapi.SuppressionsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail}, externalapi.UnsubscribesCreateParams{})
+	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	broadcasts := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, broadcasts.Eligible)

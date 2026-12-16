@@ -3,6 +3,7 @@ package external_test
 import (
 	"context"
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -19,7 +20,12 @@ type guardCase struct {
 	call func(c *externalapi.Client, id externalapi.EntityId) error
 }
 
+// idGuardCases is every id-addressed operation: the ones below and the Topics.
 func idGuardCases() []guardCase {
+	return slices.Concat(resourceGuardCases(), topicGuardCases())
+}
+
+func resourceGuardCases() []guardCase {
 	ctx := context.Background()
 	return []guardCase{
 		{"AutomationsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -224,5 +230,30 @@ func TestExternalIDOperationsRequireACredential(t *testing.T) {
 			err := tc.call(c, entityIDString(1))
 			testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 		})
+	}
+}
+
+func topicGuardCases() []guardCase {
+	ctx := context.Background()
+	return []guardCase{
+		{"TopicsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
+			_, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{ID: id})
+			return err
+		}},
+		{"TopicsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
+			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
+			_, err := c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{}, externalapi.TopicsUpdateParams{ID: id, IfMatch: testhelper.ETag(int64(1))})
+			return err
+		}},
+		{"TopicsArchive", func(c *externalapi.Client, id externalapi.EntityId) error {
+			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
+			_, err := c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{ID: id})
+			return err
+		}},
+		{"TopicsUnarchive", func(c *externalapi.Client, id externalapi.EntityId) error {
+			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
+			_, err := c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{ID: id})
+			return err
+		}},
 	}
 }

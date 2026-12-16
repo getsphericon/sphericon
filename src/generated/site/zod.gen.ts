@@ -39,6 +39,8 @@ export const zApiTokenScope = z.enum([
   'events:write',
   'segments:read',
   'segments:write',
+  'topics:read',
+  'topics:write',
   'broadcasts:read',
   'broadcasts:write',
   'automations:read',
@@ -252,6 +254,11 @@ export const zAuditAction = z.enum([
   'tag.create',
   'tag.update',
   'tag.delete',
+  'topic.create',
+  'topic.update',
+  'topic.delete',
+  'topic.archive',
+  'topic.unarchive',
   'tracking_domain.create',
   'tracking_domain.update',
   'tracking_domain.delete',
@@ -384,6 +391,13 @@ export const zAutomationNotifySkippedCounts = z.object({
   notifyCap: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   noSystemSender: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   renderFailed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * How many times a Record opt-out step was skipped, by reason
+ */
+export const zAutomationOptOutSkippedCounts = z.object({
+  noDestination: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -1557,6 +1571,8 @@ export const zGrantableScope = z.enum([
   'events:write',
   'segments:read',
   'segments:write',
+  'topics:read',
+  'topics:write',
   'broadcasts:read',
   'broadcasts:write',
   'automations:read',
@@ -2192,6 +2208,13 @@ export const zContactImportMappingInput = z.strictObject({
 });
 
 /**
+ * Request body for creating a topic
+ */
+export const zCreateTopicInput = z.strictObject({
+  name: zName
+});
+
+/**
  * A write-only secret a create sets: never blank, as a create has no stored one to keep (ADR 0234)
  */
 export const zNewSecret = z.string().min(1);
@@ -2371,7 +2394,7 @@ export const zOptOutMessage = z.object({
 });
 
 /**
- * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), or one brought by an import from another platform (imported), or one carried from the Contact's previous email or phone when it changed (address_change)
+ * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)
  */
 export const zOptOutVia = z.enum([
   'keyword',
@@ -2383,7 +2406,8 @@ export const zOptOutVia = z.enum([
   'manual',
   'api',
   'imported',
-  'address_change'
+  'address_change',
+  'action'
 ]);
 
 /**
@@ -2437,6 +2461,8 @@ export const zPersonalScope = z.enum([
   'events:write',
   'segments:read',
   'segments:write',
+  'topics:read',
+  'topics:write',
   'broadcasts:read',
   'broadcasts:write',
   'automations:read',
@@ -2841,7 +2867,8 @@ export const zRuleActionType = z.enum([
   'enroll',
   'http',
   'notify',
-  'set_field'
+  'set_field',
+  'record_opt_out'
 ]);
 
 /**
@@ -2947,6 +2974,15 @@ export const zSendingSource = z.object({
 });
 
 /**
+ * An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is `action`. A Contact with no Destination on the Channel is skipped with `no_destination`; an opt-out that already stands succeeds and changes nothing. There is no Action that lifts an opt-out, and the Event it records fires no Rule.
+ */
+export const zRecordOptOutAction = z.object({
+  type: z.enum(['record_opt_out']),
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSource
+});
+
+/**
  * A Sending source a request names (ADR 0148)
  */
 export const zSendingSourceInput = z.strictObject({
@@ -2958,6 +2994,15 @@ export const zSendingSourceInput = z.strictObject({
  * An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page
  */
 export const zContactOptOutInput = z.strictObject({
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSourceInput
+});
+
+/**
+ * An Action that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ */
+export const zRecordOptOutActionInput = z.object({
+  type: z.enum(['record_opt_out']),
   channel: zChannelStateChannel,
   sendingSource: zSendingSourceInput
 });
@@ -4821,6 +4866,9 @@ export const zSiteRuleAction = z.object({
   valueKind: zSetFieldValueKind,
   literal: z.unknown().exactOptional(),
   propertyKey: z.string(),
+  optOutChannel: zChannelStateChannel,
+  optOutSourceKind: zSendingSourceKind,
+  optOutAutomationId: zEntityId.nullable(),
   id: z.string(),
   url: z.string(),
   body: z.string(),
@@ -4851,6 +4899,9 @@ export const zSiteRuleActionEdit = z.strictObject({
   valueKind: zSetFieldValueKind,
   literal: z.unknown().exactOptional(),
   propertyKey: z.string(),
+  optOutChannel: zChannelStateChannel,
+  optOutSourceKind: zSendingSourceKind,
+  optOutAutomationId: zEntityId.nullable(),
   id: z.string(),
   url: z.string(),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5),
@@ -4878,6 +4929,9 @@ export const zSiteRuleActionFields = z.object({
   valueKind: zSetFieldValueKind.default('literal'),
   literal: z.unknown().exactOptional(),
   propertyKey: z.string().default(''),
+  optOutChannel: zChannelStateChannel.default('email'),
+  optOutSourceKind: zSendingSourceKind.default('everything'),
+  optOutAutomationId: zEntityId.nullable().default(null),
   id: z.string().default(''),
   url: z.string().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).default([]),
@@ -4900,6 +4954,9 @@ export const zSiteRuleActionInput = z.strictObject({
   valueKind: zSetFieldValueKind.optional().default('literal'),
   literal: z.unknown().exactOptional(),
   propertyKey: z.string().optional().default(''),
+  optOutChannel: zChannelStateChannel.optional().default('email'),
+  optOutSourceKind: zSendingSourceKind.optional().default('everything'),
+  optOutAutomationId: zEntityId.nullish().default(null),
   id: z.string().optional().default(''),
   url: z.string().optional().default(''),
   headers: z.array(zSiteRuleHttpHeaderInput).max(5).optional().default([]),
@@ -5788,6 +5845,18 @@ export const zSiteUpdateTokenInput = z.strictObject({
 });
 
 /**
+ * Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205)
+ */
+export const zSiteUpdateTopicInput = z.strictObject({
+  name: zName.exactOptional(),
+  id: z.unknown().exactOptional(),
+  archivedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
+});
+
+/**
  * Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export const zSiteUpdateWebhookInput = z.strictObject({
@@ -6452,6 +6521,16 @@ export const zAutomationNotifyFigures = z.object({
 });
 
 /**
+ * What one Record opt-out step did in the current period, over every version that had it
+ */
+export const zAutomationOptOutFigures = z.object({
+  stepId: zStepId,
+  done: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skippedTotal: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skipped: zAutomationOptOutSkippedCounts
+});
+
+/**
  * The enrollments that took one path of a fork, over every version that had it
  */
 export const zAutomationPathFigures = z.object({
@@ -6660,6 +6739,26 @@ export const zAutomationSplitFigures = z.object({
   paths: z.array(zAutomationSplitPathFigures),
   comparisons: z.array(zPathComparison),
   absent: z.array(zAbsentFigure)
+});
+
+/**
+ * A Step that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending source (ADR 0277), exactly as an opt-out by any other route does: an Enrollment in an Automation it leaves ends, a Confirmation that `everything` withdraws is withdrawn, and the same Events follow. It is a Rule's Record opt-out Action with the Step's id beside it, and its `via` is `action`. When the source covers the Automation the Step runs in, the Step completes and the Enrollment ends as exited: no later Step runs. A Contact with no Destination on the Channel is skipped with `no_destination`, and the Enrollment goes on; an opt-out that already stands succeeds and changes nothing. There is no Step that lifts an opt-out.
+ */
+export const zRecordOptOutStep = z.object({
+  id: zStepId,
+  type: z.enum(['record_opt_out']),
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSource
+});
+
+/**
+ * A Step that records an opt-out, as a request writes it. It is checked when saved as the API's create of an Unsubscribe is: `sms` and `telegram` take `everything` only, `email` takes `everything`, `broadcasts` or an Automation of the Workspace, archived or not.
+ */
+export const zRecordOptOutStepInput = z.strictObject({
+  id: zStepId.exactOptional(),
+  type: z.enum(['record_opt_out']),
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSourceInput
 });
 
 /**
@@ -7871,6 +7970,7 @@ export const zAutomationReport = z.object({
   enrollSteps: z.array(zAutomationEnrollFigures),
   setFieldSteps: z.array(zAutomationSetFieldFigures),
   notifySteps: z.array(zAutomationNotifyFigures),
+  optOutSteps: z.array(zAutomationOptOutFigures),
   splits: z.array(zAutomationSplitFigures)
 });
 
@@ -8915,6 +9015,18 @@ export const zSiteTelegramBroadcastResource = z.object({
 });
 
 /**
+ * Topic resource used by the site UI (ADR 0276)
+ */
+export const zSiteTopicResource = z.object({
+  id: zEntityId,
+  name: z.string(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp
+});
+
+/**
  * A tracking item as received, including unsuccessful submissions (ADR 0199).
  */
 export const zSiteTrackingAttempt = z.object({
@@ -9231,7 +9343,8 @@ export const zRuleAction = z.discriminatedUnion('type', [
   zEnrollAction.extend({ type: z.literal('enroll') }),
   zHttpAction.extend({ type: z.literal('http') }),
   zNotifyAction.extend({ type: z.literal('notify') }),
-  zSetFieldAction.extend({ type: z.literal('set_field') })
+  zSetFieldAction.extend({ type: z.literal('set_field') }),
+  zRecordOptOutAction.extend({ type: z.literal('record_opt_out') })
 ]);
 
 /**
@@ -9332,7 +9445,8 @@ export const zRuleActionInput = z.discriminatedUnion('type', [
   zEnrollActionInput.extend({ type: z.literal('enroll') }),
   zHttpActionInput.extend({ type: z.literal('http') }),
   zNotifyActionInput.extend({ type: z.literal('notify') }),
-  zSetFieldActionInput.extend({ type: z.literal('set_field') })
+  zSetFieldActionInput.extend({ type: z.literal('set_field') }),
+  zRecordOptOutActionInput.extend({ type: z.literal('record_opt_out') })
 ]);
 
 /**
@@ -9593,6 +9707,13 @@ export const zUpdateTemplateInput = z.object({
   previewText: zPreviewText.exactOptional(),
   style: zMessageStyleInput.exactOptional(),
   doc: z.array(zEmailBlock).exactOptional()
+});
+
+/**
+ * Request body for renaming a topic
+ */
+export const zUpdateTopicInput = z.object({
+  name: zName.exactOptional()
 });
 
 /**
@@ -10204,7 +10325,10 @@ export const zAutomationStep = z.union([
   }).and(zSetFieldStep),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStep)
+  }).and(zNotifyStep),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStep)
 ]);
 
 /**
@@ -10255,7 +10379,10 @@ export const zAutomationStepInput = z.union([
   }).and(zSetFieldStepInput),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStepInput)
+  }).and(zNotifyStepInput),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStepInput)
 ]);
 
 /**
@@ -10968,7 +11095,10 @@ export const zPathStep = z.union([
   }).and(zSetFieldStep),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStep)
+  }).and(zNotifyStep),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStep)
 ]);
 
 /**
@@ -11019,7 +11149,10 @@ export const zPathStepInput = z.union([
   }).and(zSetFieldStepInput),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStepInput)
+  }).and(zNotifyStepInput),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStepInput)
 ]);
 
 /**
@@ -11430,7 +11563,10 @@ export const zSplitPathStep = z.union([
   }).and(zSetFieldStep),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStep)
+  }).and(zNotifyStep),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStep)
 ]);
 
 /**
@@ -11481,7 +11617,10 @@ export const zSplitPathStepInput = z.union([
   }).and(zSetFieldStepInput),
   z.object({
     type: z.literal('notify')
-  }).and(zNotifyStepInput)
+  }).and(zNotifyStepInput),
+  z.object({
+    type: z.literal('record_opt_out')
+  }).and(zRecordOptOutStepInput)
 ]);
 
 /**
@@ -12156,6 +12295,23 @@ export const zSiteTemplatesListFilterPurpose = z.array(zTemplatePurpose);
  * Text contained in the name or identifying text of a record
  */
 export const zSiteTemplatesListFilterSearch = z.string();
+
+/**
+ * Unique identifier
+ */
+export const zSiteTopicResourceKeyId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteTopicResourceKeyWorkspaceId = zEntityId;
+
+/**
+ * The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const zSiteTopicResourceParentKey = zEntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
@@ -14699,6 +14855,81 @@ export const zSiteTokensUpdatePath = z.object({
  * The request has succeeded.
  */
 export const zSiteTokensUpdateResponse = zSiteApiTokenResource;
+
+export const zSiteTopicsListPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteTopicsListQuery = z.object({
+  page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
+  pageSize: z.int().gte(1).lte(100).optional().default(25),
+  archived: z.boolean().exactOptional(),
+  search: z.string().exactOptional()
+});
+
+/**
+ * Paginated response
+ */
+export const zSiteTopicsListResponse = z.object({
+  items: z.array(zSiteTopicResource),
+  page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  pageSize: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zSiteTopicsCreateBody = zCreateTopicInput;
+
+export const zSiteTopicsCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteTopicsCreateResponse = zSiteTopicResource;
+
+export const zSiteTopicsGetPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTopicsGetResponse = zSiteTopicResource;
+
+export const zSiteTopicsUpdateBody = zSiteUpdateTopicInput;
+
+export const zSiteTopicsUpdatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTopicsUpdateResponse = zSiteTopicResource;
+
+export const zSiteTopicsArchivePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTopicsArchiveResponse = zSiteTopicResource;
+
+export const zSiteTopicsUnarchivePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTopicsUnarchiveResponse = zSiteTopicResource;
 
 export const zSiteTrackingDomainsListPath = z.object({
   workspaceId: zEntityId

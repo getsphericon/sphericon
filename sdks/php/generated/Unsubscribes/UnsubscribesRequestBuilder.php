@@ -67,7 +67,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
+     * Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
      * @param CreateUnsubscribeInput $body Request body for recording an unsubscribe
      * @param UnsubscribesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<UnsubscribeResource|null>
@@ -103,7 +103,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Record that a destination unsubscribed from a sending source (default`broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
+     * Record that a destination unsubscribed from a sending source, for an opt-out that reached youby any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`and may be left out. Idempotent. An opt-out recorded by anAPI token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connectionrecords is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`one and counts no second unsubscribe. Lifting a Suppression is not available through the API.
      * @param CreateUnsubscribeInput $body Request body for recording an unsubscribe
      * @param UnsubscribesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

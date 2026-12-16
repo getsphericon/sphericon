@@ -84,6 +84,9 @@ type Mutation struct {
 	segment_erasure_candidates               map[int64]struct{}
 	removedsegment_erasure_candidates        map[int64]struct{}
 	clearedsegment_erasure_candidates        bool
+	topics                                   map[int64]struct{}
+	removedtopics                            map[int64]struct{}
+	clearedtopics                            bool
 	events                                   map[int64]struct{}
 	removedevents                            map[int64]struct{}
 	clearedevents                            bool
@@ -1911,6 +1914,60 @@ func (m *Mutation) ResetSegmentErasureCandidates() {
 	m.segment_erasure_candidates = nil
 	m.clearedsegment_erasure_candidates = false
 	m.removedsegment_erasure_candidates = nil
+}
+
+// AddTopicIDs adds the "topics" edge to the Topic entity by ids.
+func (m *Mutation) AddTopicIDs(ids ...int64) {
+	if m.topics == nil {
+		m.topics = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.topics[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTopics clears the "topics" edge to the Topic entity.
+func (m *Mutation) ClearTopics() {
+	m.clearedtopics = true
+}
+
+// TopicsCleared reports if the "topics" edge to the Topic entity was cleared.
+func (m *Mutation) TopicsCleared() bool {
+	return m.clearedtopics
+}
+
+// RemoveTopicIDs removes the "topics" edge to the Topic entity by IDs.
+func (m *Mutation) RemoveTopicIDs(ids ...int64) {
+	if m.removedtopics == nil {
+		m.removedtopics = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.topics, ids[i])
+		m.removedtopics[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTopics returns the removed IDs of the "topics" edge to the Topic entity.
+func (m *Mutation) RemovedTopicsIDs() (ids []int64) {
+	for id := range m.removedtopics {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TopicsIDs returns the "topics" edge IDs in the mutation.
+func (m *Mutation) TopicsIDs() (ids []int64) {
+	for id := range m.topics {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTopics resets all changes to the "topics" edge.
+func (m *Mutation) ResetTopics() {
+	m.topics = nil
+	m.clearedtopics = false
+	m.removedtopics = nil
 }
 
 // AddEventIDs adds the "events" edge to the Event entity by ids.
@@ -6828,7 +6885,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 83)
+	edges := make([]string, 0, 84)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -6852,6 +6909,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.segment_erasure_candidates != nil {
 		edges = append(edges, EdgeSegmentErasureCandidates)
+	}
+	if m.topics != nil {
+		edges = append(edges, EdgeTopics)
 	}
 	if m.events != nil {
 		edges = append(edges, EdgeEvents)
@@ -7130,6 +7190,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeSegmentErasureCandidates:
 		ids := make([]ent.Value, 0, len(m.segment_erasure_candidates))
 		for id := range m.segment_erasure_candidates {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeTopics:
+		ids := make([]ent.Value, 0, len(m.topics))
+		for id := range m.topics {
 			ids = append(ids, id)
 		}
 		return ids
@@ -7585,7 +7651,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 83)
+	edges := make([]string, 0, 84)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -7609,6 +7675,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedsegment_erasure_candidates != nil {
 		edges = append(edges, EdgeSegmentErasureCandidates)
+	}
+	if m.removedtopics != nil {
+		edges = append(edges, EdgeTopics)
 	}
 	if m.removedevents != nil {
 		edges = append(edges, EdgeEvents)
@@ -7881,6 +7950,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeSegmentErasureCandidates:
 		ids := make([]ent.Value, 0, len(m.removedsegment_erasure_candidates))
 		for id := range m.removedsegment_erasure_candidates {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeTopics:
+		ids := make([]ent.Value, 0, len(m.removedtopics))
+		for id := range m.removedtopics {
 			ids = append(ids, id)
 		}
 		return ids
@@ -8328,7 +8403,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 83)
+	edges := make([]string, 0, 84)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8352,6 +8427,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedsegment_erasure_candidates {
 		edges = append(edges, EdgeSegmentErasureCandidates)
+	}
+	if m.clearedtopics {
+		edges = append(edges, EdgeTopics)
 	}
 	if m.clearedevents {
 		edges = append(edges, EdgeEvents)
@@ -8601,6 +8679,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsegment_erasures
 	case EdgeSegmentErasureCandidates:
 		return m.clearedsegment_erasure_candidates
+	case EdgeTopics:
+		return m.clearedtopics
 	case EdgeEvents:
 		return m.clearedevents
 	case EdgeTrackingAttempts:
@@ -8796,6 +8876,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeSegmentErasureCandidates:
 		m.ResetSegmentErasureCandidates()
+		return nil
+	case EdgeTopics:
+		m.ResetTopics()
 		return nil
 	case EdgeEvents:
 		m.ResetEvents()

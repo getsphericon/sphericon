@@ -48,6 +48,8 @@ func siteStepIDs(p siteapi.AutomationPath) []string {
 			ids[i] = uuid.UUID(s.SetFieldStep.ID).String()
 		case siteapi.NotifyStepAutomationStepSum:
 			ids[i] = uuid.UUID(s.NotifyStep.ID).String()
+		case siteapi.RecordOptOutStepAutomationStepSum:
+			ids[i] = uuid.UUID(s.RecordOptOutStep.ID).String()
 		case siteapi.WaitStepAutomationStepSum:
 			ids[i] = uuid.UUID(s.WaitStep.ID).String()
 		case siteapi.WaitUntilStepAutomationStepSum:

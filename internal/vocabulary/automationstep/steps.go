@@ -46,6 +46,9 @@ const (
 	KindSetField Kind = "set_field"
 	// KindNotify mails chosen Members of the Workspace a Notice about the Contact (ADR 0125).
 	KindNotify Kind = "notify"
+	// KindOptOut records an Unsubscribe of the Contact's Destination on a Channel from a Sending
+	// source, as a Rule's Record opt-out Action does (ADR 0277).
+	KindOptOut Kind = "record_opt_out"
 )
 
 // Channel is the Channel a send step of the kind sends on (ADR 0081: the step's kind fixes its
@@ -97,7 +100,7 @@ type Step struct {
 func New(p Payload) Step { return Step{Payload: p} }
 
 // Payload is what a Step does, one type per kind: Email, Telegram, SMS, Wait, WaitUntil, ApplyTag,
-// RemoveTag, HTTP, End, Branch, Split, WaitForEvent, Enroll, SetField and Notify.
+// RemoveTag, HTTP, End, Branch, Split, WaitForEvent, Enroll, SetField, Notify and OptOut.
 type Payload interface {
 	Kind() Kind
 	// Stored is the payload as a version stores it: tag names, a Telegram step's image and
@@ -213,6 +216,11 @@ type SetField ruleaction.SetFieldMember
 // as the Enrollment goes on (ADR 0125). It is the Rule Action's member of the same name with the
 // Step's id beside it.
 type Notify ruleaction.NotifyMember
+
+// OptOut records an Unsubscribe of the Contact's own Destination on the Channel from the Sending
+// source as the Enrollment goes on (ADR 0277). It is the Rule Action's member of the same name with
+// the Step's id beside it. A source that covers the Automation the Step runs in ends the Enrollment.
+type OptOut ruleaction.OptOutMember
 
 // HTTP calls a hook (ADR 0039): the call, stored beside Name. In a step being saved, the call's
 // empty URL, header value or secret keeps the stored value of the step with the same id. Name is
@@ -421,6 +429,9 @@ func (p Notify) Stored() Payload {
 	return Notify{MembershipIDs: slices.Clone(p.MembershipIDs), Text: p.Text}
 }
 
+// Stored is the OptOut as it is.
+func (p OptOut) Stored() Payload { return p }
+
 // Stored is the Branch as it is: the walker stores the Steps of its paths (Rewrite).
 func (b Branch) Stored() Payload { return b }
 
@@ -438,6 +449,7 @@ func (End) Kind() Kind       { return KindEnd }
 func (Enroll) Kind() Kind    { return KindEnroll }
 func (SetField) Kind() Kind  { return KindSetField }
 func (Notify) Kind() Kind    { return KindNotify }
+func (OptOut) Kind() Kind    { return KindOptOut }
 func (Branch) Kind() Kind    { return KindBranch }
 func (Split) Kind() Kind     { return KindSplit }
 
@@ -458,6 +470,7 @@ var decoders = map[Kind]func([]byte) (Payload, error){
 	KindEnroll:       decodeAs[Enroll],
 	KindSetField:     decodeAs[SetField],
 	KindNotify:       decodeAs[Notify],
+	KindOptOut:       decodeAs[OptOut],
 }
 
 func decodeAs[P Payload](b []byte) (Payload, error) {

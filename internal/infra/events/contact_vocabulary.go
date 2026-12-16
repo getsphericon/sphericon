@@ -64,6 +64,8 @@ const (
 	UnsubscribedByAPI = "api"
 	// UnsubscribedByImported is an opt-out an import brought from another platform (ADR 0138).
 	UnsubscribedByImported = "imported"
+	// UnsubscribedByAction is an opt-out a Rule's Action or an Automation's Step recorded (ADR 0277).
+	UnsubscribedByAction = "action"
 	// UnsubscribedByRefusedSend is a provider refusing a send because the number opted out.
 	UnsubscribedByRefusedSend = "refused_send"
 )

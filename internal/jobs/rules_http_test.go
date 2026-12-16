@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -43,6 +44,10 @@ func recoverAfterFirstCall(rcv *hookReceiver) {
 
 func ruleEnroller(env *testhelper.TestEnv) rules.Enroller {
 	return jobs.RuleEnroller(testhelper.Module[*automations.StepExecution](env))
+}
+
+func ruleOptOuter(env *testhelper.TestEnv) rules.OptOuter {
+	return jobs.RuleOptOuter(testhelper.Module[*unsubscriberecording.UseCase](env))
 }
 
 // httpRuleHarness works the pending call of a fixture Firing of RuleQuahogHook, whose Actions
@@ -102,7 +107,7 @@ func TestAnHTTPActionIsPendingWhileTheActionsAfterItRun(t *testing.T) {
 	quahog := env.DB.Scoped(fixtures.QuahogID)
 
 	// test writes: running the firing's actions is the operation under test: the HTTP action stays pending while the actions after it run
-	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), quahog, fixtures.RuleFiringQuahogHookToRunID))
+	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now), ruleEnroller(env), ruleOptOuter(env)).Run(t.Context(), quahog, fixtures.RuleFiringQuahogHookToRunID))
 
 	f := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringQuahogHookToRunID)
 	results := f.Results

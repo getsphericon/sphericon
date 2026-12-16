@@ -212,6 +212,8 @@ type Unscoped struct {
 	Tag *TagClient
 	// TestSendReceipt is the client for interacting with the TestSendReceipt builders.
 	TestSendReceipt *TestSendReceiptClient
+	// Topic is the client for interacting with the Topic builders.
+	Topic *TopicClient
 	// TrackedLink is the client for interacting with the TrackedLink builders.
 	TrackedLink *TrackedLinkClient
 	// TrackingAttempt is the client for interacting with the TrackingAttempt builders.
@@ -347,6 +349,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		Suppression:                   c.Suppression,
 		Tag:                           c.Tag,
 		TestSendReceipt:               c.TestSendReceipt,
+		Topic:                         c.Topic,
 		TrackedLink:                   c.TrackedLink,
 		TrackingAttempt:               c.TrackingAttempt,
 		TrackingDomain:                c.TrackingDomain,

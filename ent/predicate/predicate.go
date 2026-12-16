@@ -300,6 +300,9 @@ type Tag func(*sql.Selector)
 // TestSendReceipt is the predicate function for testsendreceipt builders.
 type TestSendReceipt func(*sql.Selector)
 
+// Topic is the predicate function for topic builders.
+type Topic func(*sql.Selector)
+
 // TrackedLink is the predicate function for trackedlink builders.
 type TrackedLink func(*sql.Selector)
 

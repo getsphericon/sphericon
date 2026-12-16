@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // created is what a create answered: the Location it named and the id of the resource it made.
@@ -126,6 +127,12 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
+		"POST /topics": func(t *testing.T) created {
+			t.Helper()
+			res, err := c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: "Located"}, externalapi.TopicsCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
 		"POST /webhooks": func(t *testing.T) created {
 			t.Helper()
 			res, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://example.com/located"}, externalapi.WebhooksCreateParams{})
@@ -146,7 +153,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		},
 		"POST /unsubscribes": func(t *testing.T) created {
 			t.Helper()
-			res, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "located@example.com"}, externalapi.UnsubscribesCreateParams{})
+			res, err := c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: "located@example.com", SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},

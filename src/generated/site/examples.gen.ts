@@ -183,6 +183,7 @@ export function automationReportExample() {
     enrollSteps: [],
     setFieldSteps: [],
     notifySteps: [],
+    optOutSteps: [],
     splits: []
   };
 }
@@ -463,6 +464,12 @@ export function createTemplateInputExample() {
   };
 }
 
+export function createTopicInputExample() {
+  return {
+    name: 'Promotions'
+  };
+}
+
 export function createWebhookInputExample() {
   return {
     url: 'https://example.com/hooks/sphericon',
@@ -737,6 +744,12 @@ export function updateSiteSendingDomainInputExample() {
 export function updateTemplateInputExample() {
   return {
     subject: 'Welcome aboard, {{ firstName }}'
+  };
+}
+
+export function updateTopicInputExample() {
+  return {
+    name: 'Offers and promotions'
   };
 }
 

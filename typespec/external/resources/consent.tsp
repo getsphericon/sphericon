@@ -82,7 +82,7 @@ model CreateUnsubscribeInput {
   @maxLength(320)
   destination: string;
 
-  /** The sending source to opt out of: `broadcasts` (default), an Automation of the Workspace, archived or not, or `everything` (leave entirely). On `telegram` and `sms` only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel */
+  /** The sending source to opt out of: `broadcasts`, an Automation of the Workspace, archived or not, or `everything` (leave entirely). Required on `email`, with no default: a request without it is refused with a validation problem naming `sendingSource`, since `broadcasts` is too little for a person who left all marketing and `everything` too much for one who left a newsletter. Optional on `telegram` and `sms`, where only `everything` (the default) is accepted: a person stops all of the Workspace's messages on the Channel */
   sendingSource?: SendingSourceInput;
 }
 
@@ -193,8 +193,10 @@ namespace Suppressions {
 @tag("Consent")
 namespace Unsubscribes {
   /**
-   * Record that a destination unsubscribed from a sending source (default
-   * `broadcasts`), for an opt-out that reached you by any route. Idempotent. An opt-out recorded by an
+   * Record that a destination unsubscribed from a sending source, for an opt-out that reached you
+   * by any route. On `email` the request names the `sendingSource` the person left, `broadcasts`,
+   * an Automation or `everything`, and has no default; on `telegram` and `sms` it is `everything`
+   * and may be left out. Idempotent. An opt-out recorded by an
    * API token has the `via` `api`, which `POST /unsubscribes/lift` can lift; one an Agent connection
    * records is `manual`. A later opt-out by any other route replaces the `via` of a standing `api`
    * one and counts no second unsubscribe. Lifting a Suppression is not available through the API.

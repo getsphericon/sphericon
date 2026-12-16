@@ -14,6 +14,8 @@ class ApiTokenScope extends Enum {
     public const EVENTS_WRITE = "events:write";
     public const SEGMENTS_READ = "segments:read";
     public const SEGMENTS_WRITE = "segments:write";
+    public const TOPICS_READ = "topics:read";
+    public const TOPICS_WRITE = "topics:write";
     public const BROADCASTS_READ = "broadcasts:read";
     public const BROADCASTS_WRITE = "broadcasts:write";
     public const AUTOMATIONS_READ = "automations:read";

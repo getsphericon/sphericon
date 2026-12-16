@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagAction"/>, <see cref="global::Sphericon.Generated.Models.EnrollAction"/>, <see cref="global::Sphericon.Generated.Models.HttpAction"/>, <see cref="global::Sphericon.Generated.Models.NotifyAction"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagAction"/>, <see cref="global::Sphericon.Generated.Models.SetFieldAction"/>
+    /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ApplyTagAction"/>, <see cref="global::Sphericon.Generated.Models.EnrollAction"/>, <see cref="global::Sphericon.Generated.Models.HttpAction"/>, <see cref="global::Sphericon.Generated.Models.NotifyAction"/>, <see cref="global::Sphericon.Generated.Models.RecordOptOutAction"/>, <see cref="global::Sphericon.Generated.Models.RemoveTagAction"/>, <see cref="global::Sphericon.Generated.Models.SetFieldAction"/>
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class RuleAction : IBackedModel, IComposedTypeWrapper, IParsable
@@ -80,6 +80,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("NotifyAction", value); }
         }
 #endif
+        /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RecordOptOutAction"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.RecordOptOutAction? RecordOptOutAction
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RecordOptOutAction?>("RecordOptOutAction"); }
+            set { BackingStore?.Set("RecordOptOutAction", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.RecordOptOutAction RecordOptOutAction
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.RecordOptOutAction>("RecordOptOutAction"); }
+            set { BackingStore?.Set("RecordOptOutAction", value); }
+        }
+#endif
         /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.RemoveTagAction"/></summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -145,6 +161,10 @@ namespace Sphericon.Generated.Models
             {
                 result.NotifyAction = new global::Sphericon.Generated.Models.NotifyAction();
             }
+            else if("record_opt_out".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
+            {
+                result.RecordOptOutAction = new global::Sphericon.Generated.Models.RecordOptOutAction();
+            }
             else if("remove_tag".Equals(mappingValue, StringComparison.OrdinalIgnoreCase))
             {
                 result.RemoveTagAction = new global::Sphericon.Generated.Models.RemoveTagAction();
@@ -176,6 +196,10 @@ namespace Sphericon.Generated.Models
             else if(NotifyAction != null)
             {
                 return NotifyAction.GetFieldDeserializers();
+            }
+            else if(RecordOptOutAction != null)
+            {
+                return RecordOptOutAction.GetFieldDeserializers();
             }
             else if(RemoveTagAction != null)
             {
@@ -209,6 +233,10 @@ namespace Sphericon.Generated.Models
             else if(NotifyAction != null)
             {
                 writer.WriteObjectValue<global::Sphericon.Generated.Models.NotifyAction>(null, NotifyAction);
+            }
+            else if(RecordOptOutAction != null)
+            {
+                writer.WriteObjectValue<global::Sphericon.Generated.Models.RecordOptOutAction>(null, RecordOptOutAction);
             }
             else if(RemoveTagAction != null)
             {

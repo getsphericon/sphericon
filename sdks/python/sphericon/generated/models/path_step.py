@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from .enroll_step import EnrollStep
     from .http_step import HttpStep
     from .notify_step import NotifyStep
+    from .record_opt_out_step import RecordOptOutStep
     from .remove_tag_step import RemoveTagStep
     from .set_field_step import SetFieldStep
     from .sms_step import SmsStep
@@ -25,7 +26,7 @@ if TYPE_CHECKING:
 @dataclass
 class PathStep(BackedModel, ComposedTypeWrapper, Parsable):
     """
-    Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
+    Composed type wrapper for classes ApplyTagStep, BranchStep, EmailStep, EndStep, EnrollStep, HttpStep, NotifyStep, RecordOptOutStep, RemoveTagStep, SetFieldStep, SmsStep, SplitStep, TelegramStep, WaitForEventStep, WaitStep, WaitUntilStep
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -44,6 +45,8 @@ class PathStep(BackedModel, ComposedTypeWrapper, Parsable):
     http_step: Optional[HttpStep] = None
     # Composed type representation for type NotifyStep
     notify_step: Optional[NotifyStep] = None
+    # Composed type representation for type RecordOptOutStep
+    record_opt_out_step: Optional[RecordOptOutStep] = None
     # Composed type representation for type RemoveTagStep
     remove_tag_step: Optional[RemoveTagStep] = None
     # Composed type representation for type SetFieldStep
@@ -104,6 +107,10 @@ class PathStep(BackedModel, ComposedTypeWrapper, Parsable):
             from .notify_step import NotifyStep
 
             result.notify_step = NotifyStep()
+        elif mapping_value and mapping_value.casefold() == "record_opt_out".casefold():
+            from .record_opt_out_step import RecordOptOutStep
+
+            result.record_opt_out_step = RecordOptOutStep()
         elif mapping_value and mapping_value.casefold() == "remove_tag".casefold():
             from .remove_tag_step import RemoveTagStep
 
@@ -150,6 +157,7 @@ class PathStep(BackedModel, ComposedTypeWrapper, Parsable):
         from .enroll_step import EnrollStep
         from .http_step import HttpStep
         from .notify_step import NotifyStep
+        from .record_opt_out_step import RecordOptOutStep
         from .remove_tag_step import RemoveTagStep
         from .set_field_step import SetFieldStep
         from .sms_step import SmsStep
@@ -173,6 +181,8 @@ class PathStep(BackedModel, ComposedTypeWrapper, Parsable):
             return self.http_step.get_field_deserializers()
         if self.notify_step:
             return self.notify_step.get_field_deserializers()
+        if self.record_opt_out_step:
+            return self.record_opt_out_step.get_field_deserializers()
         if self.remove_tag_step:
             return self.remove_tag_step.get_field_deserializers()
         if self.set_field_step:
@@ -213,6 +223,8 @@ class PathStep(BackedModel, ComposedTypeWrapper, Parsable):
             writer.write_object_value(None, self.http_step)
         elif self.notify_step is not None:
             writer.write_object_value(None, self.notify_step)
+        elif self.record_opt_out_step is not None:
+            writer.write_object_value(None, self.record_opt_out_step)
         elif self.remove_tag_step is not None:
             writer.write_object_value(None, self.remove_tag_step)
         elif self.set_field_step is not None:

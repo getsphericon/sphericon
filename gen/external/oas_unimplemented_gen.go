@@ -1212,6 +1212,62 @@ func (UnimplementedHandler) TemplatesUpdate(ctx context.Context, req *UpdateTemp
 	return r, ht.ErrNotImplemented
 }
 
+// TopicsArchive implements Topics_archive operation.
+//
+// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+// with 409 while live work uses it.
+//
+// POST /topics/{id}/archive
+func (UnimplementedHandler) TopicsArchive(ctx context.Context, params TopicsArchiveParams) (r *TopicsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TopicsCreate implements Topics_create operation.
+//
+// Create a resource.
+//
+// POST /topics
+func (UnimplementedHandler) TopicsCreate(ctx context.Context, req *CreateTopicInput, params TopicsCreateParams) (r *TopicResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TopicsGet implements Topics_get operation.
+//
+// Get a resource by ID. The answer's `ETag` is its Revision.
+//
+// GET /topics/{id}
+func (UnimplementedHandler) TopicsGet(ctx context.Context, params TopicsGetParams) (r *TopicsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TopicsList implements Topics_list operation.
+//
+// List resources, newest first, a page at a time (ADR 0222).
+//
+// GET /topics
+func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListParams) (r *TopicList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TopicsUnarchive implements Topics_unarchive operation.
+//
+// Restore an archived resource.
+//
+// POST /topics/{id}/unarchive
+func (UnimplementedHandler) TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams) (r *TopicsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TopicsUpdate implements Topics_update operation.
+//
+// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+//
+// PATCH /topics/{id}
+func (UnimplementedHandler) TopicsUpdate(ctx context.Context, req *UpdateTopicInput, params TopicsUpdateParams) (r *TopicsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // TrackingDomainsCreate implements TrackingDomains_create operation.
 //
 // Create a Tracking domain of the Workspace. With none it becomes the current one. While the current
@@ -1268,11 +1324,13 @@ func (UnimplementedHandler) TrackingDomainsVerify(ctx context.Context, params Tr
 
 // UnsubscribesCreate implements Unsubscribes_create operation.
 //
-// Record that a destination unsubscribed from a sending source (default `broadcasts`), for an opt-out
-// that reached you by any route. Idempotent. An opt-out recorded by an API token has the `via` `api`,
-// which `POST /unsubscribes/lift` can lift; one an Agent connection records is `manual`. A later
-// opt-out by any other route replaces the `via` of a standing `api` one and counts no second
-// unsubscribe. Lifting a Suppression is not available through the API.
+// Record that a destination unsubscribed from a sending source, for an opt-out that reached you by any
+// route. On `email` the request names the `sendingSource` the person left, `broadcasts`, an Automation
+// or `everything`, and has no default; on `telegram` and `sms` it is `everything` and may be left out.
+// Idempotent. An opt-out recorded by an API token has the `via` `api`, which `POST /unsubscribes/lift`
+// can lift; one an Agent connection records is `manual`. A later opt-out by any other route replaces
+// the `via` of a standing `api` one and counts no second unsubscribe. Lifting a Suppression is not
+// available through the API.
 //
 // POST /unsubscribes
 func (UnimplementedHandler) UnsubscribesCreate(ctx context.Context, req *CreateUnsubscribeInput, params UnsubscribesCreateParams) (r *UnsubscribeResourceHeaders, _ error) {

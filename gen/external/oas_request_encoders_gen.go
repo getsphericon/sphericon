@@ -528,6 +528,34 @@ func encodeTemplatesUpdateRequest(
 	return nil
 }
 
+func encodeTopicsCreateRequest(
+	req *CreateTopicInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTopicsUpdateRequest(
+	req *UpdateTopicInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeTrackingDomainsCreateRequest(
 	req *SetTrackingDomainInput,
 	r *http.Request,
