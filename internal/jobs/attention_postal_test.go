@@ -80,18 +80,15 @@ func TestASendingDomainWithoutDMARCDeliversNothing(t *testing.T) {
 }
 
 // A Workspace that must still state its Consent statement is about the Workspace itself, as a
-// missing postal address is, and its item is delivered once (ADR 0268). Fixtures: JcPostlessObserved
-// has an email Integration and no address, so it is given one, and its fixture statement is
-// cleared so the rule asks for one: the statement is the one item.
+// missing postal address is, and its item is delivered once (ADR 0268). Fixtures: JcStatementObserved
+// has an email Integration and a postal address and no statement: the statement is the one item.
 func TestAMissingConsentStatementDeliversTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: an address and no statement make the Consent statement the one thing required, which the observation under test reads
-	env.DB.Workspace.UpdateOneID(fixtures.JcPostlessObservedID).SetPostalCountry("US").SetPostalLine1("100 Market Street").ClearConsentStatedAt().ExecX(t.Context())
-	tick := attentionObserver(t, env, fixtures.WebhookJcPostlessObservedID)
+	tick := attentionObserver(t, env, fixtures.WebhookJcStatementObservedID)
 
 	deliveries := tick()
 
-	opened := deliveryFor(t, deliveries, orchestrationevents.NameAttentionOpened, "consentStatementMissing", testhelper.ID(fixtures.JcPostlessObservedID))
+	opened := deliveryFor(t, deliveries, orchestrationevents.NameAttentionOpened, "consentStatementMissing", testhelper.ID(fixtures.JcStatementObservedID))
 	require.Equal(t, "workspace", opened.Data.Object.Type)
 	require.Empty(t, tick())
 }

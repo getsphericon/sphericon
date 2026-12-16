@@ -2956,3 +2956,33 @@
   workspace_id: 938200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Unstated: the draft Automation whose Publish arms an email send, and the inactive one whose resume does (its live version sends one email).
+- id: 900500 # fixture: AutomationUnstatedWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 900500
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 900501 # fixture: AutomationUnstatedInactive
+  revision: 1
+  name: Inactive email
+  activity_state: inactive
+  workspace_id: 900500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# UnstatedConfirming: the draft Automation whose Publish arms an email send, and the inactive one whose resume does (its live version sends one email).
+- id: 900600 # fixture: AutomationUnstatedConfirmingWinBack
+  revision: 1
+  name: Win-back
+  activity_state: inactive
+  workspace_id: 900600
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 900601 # fixture: AutomationUnstatedConfirmingInactive
+  revision: 1
+  name: Inactive email
+  activity_state: inactive
+  workspace_id: 900600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

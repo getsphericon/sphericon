@@ -39,8 +39,8 @@ func TestAMissingConsentStatementNeedsAttentionUntilItIsStated(t *testing.T) {
 }
 
 // Nothing is asked where the rule says nothing is required, and nothing is shown where the
-// Workspace sends no email (ADR 0268): on a self-hosted Instance, under confirmed opt-in, and
-// without an email Integration.
+// Workspace sends no email (ADR 0268): on a self-hosted Instance, under confirmed opt-in
+// (UnstatedConfirming has no statement), and without an email Integration (PostlessSms has none and no statement).
 func TestNoConsentStatementItemWhereNothingIsAsked(t *testing.T) {
 	t.Run("self-hosted Instance", func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
@@ -51,19 +51,15 @@ func TestNoConsentStatementItemWhereNothingIsAsked(t *testing.T) {
 	})
 	t.Run("confirmed opt-in", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		// test writes: confirmed opt-in is the precondition under test: the statement is asked only while it is off
-		env.DB.Workspace.UpdateOneID(fixtures.PostlessID).SetRequireConfirmedOptIn(true).ExecX(t.Context())
 
-		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.PostlessID)))
+		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID)))
 
 		assert.False(t, ok)
 	})
 	t.Run("no email Integration", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		// test writes: Sabre has a Telegram bot and no email Integration; clearing its statement makes the rule ask for one
-		env.DB.Workspace.UpdateOneID(fixtures.SabreID).ClearConsentStatedAt().ExecX(t.Context())
 
-		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.SabreOwnerSueEmail), testhelper.EID[siteapi.EntityId](fixtures.SabreID)))
+		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.PostlessSmsOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.PostlessSmsID)))
 
 		assert.False(t, ok)
 	})

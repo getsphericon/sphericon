@@ -8903,3 +8903,12 @@
   occurred_at: '{{hoursAgo 241}}'
   created_at: '{{hoursAgo 241}}'
 # {{end}}
+# Carried Confirmation (ADR 0274): the confirmed Event of CarrySegment's own address, one of the two the Segment counts.
+- id: 2786001 # fixture: EventCarrySegmentConfirmed
+  email: seg-old@carried.example.com
+  contact_id: 2786007
+  action: marketing.confirmed
+  properties: '{"provenance":"imported"}'
+  workspace_id: 2786000
+  occurred_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'

@@ -1611,3 +1611,36 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Unstated: its Owner's Membership.
+- id: 900500 # fixture: UnstatedOwnerMembership
+  source: creator
+  user_id: 900500
+  workspace_id: 900500
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# UnstatedConfirming: its Owner's Membership.
+- id: 900600 # fixture: UnstatedConfirmingOwnerMembership
+  source: creator
+  user_id: 900600
+  workspace_id: 900600
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JcStatementObserved's Owner.
+- id: 919601 # fixture: JcStatementObservedOwnerMembership
+  source: creator
+  user_id: 919601
+  workspace_id: 928001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Unstated: its Admin's Membership.
+- id: 900501 # fixture: UnstatedAdminMembership
+  source: invitation
+  user_id: 900501
+  workspace_id: 900500
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

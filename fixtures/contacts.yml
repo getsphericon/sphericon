@@ -6874,3 +6874,69 @@
   workspace_id: 1310000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Carried Confirmation (ADR 0274), in Carrier: Contacts whose email a write replaces, each holding the Confirmation of its address
+# (internal/domain/contacts/contacts carried_confirmation_test.go). CarryCarried already holds a carried one.
+- id: 2786001 # fixture: ContactCarryBasic
+  source: manual
+  revision: 1
+  email: carry-old@carried.example.com
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786002 # fixture: ContactCarryKept
+  source: manual
+  revision: 1
+  email: keep-old@carried.example.com
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786003 # fixture: ContactCarryOwnOptOut
+  source: manual
+  revision: 1
+  email: own-old@carried.example.com
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786004 # fixture: ContactCarryLeft
+  source: manual
+  revision: 1
+  email: left-old@carried.example.com
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786005 # fixture: ContactCarryPhone
+  source: manual
+  revision: 1
+  email: plain@carried.example.com
+  phone: '+14155573001'
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786006 # fixture: ContactCarrySuppressed
+  source: manual
+  revision: 1
+  email: supp-old@carried.example.com
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786007 # fixture: ContactCarrySegment
+  source: manual
+  revision: 1
+  email: seg-old@carried.example.com
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786008 # fixture: ContactCarryCarried
+  source: manual
+  revision: 1
+  email: dopt-new@carried.example.com
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2786009 # fixture: ContactCarryRace
+  source: manual
+  revision: 1
+  email: race-old@carried.example.com
+  workspace_id: 2786000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

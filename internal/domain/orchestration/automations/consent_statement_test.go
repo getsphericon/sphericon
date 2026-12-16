@@ -15,12 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func publishPostlessWinBack(t *testing.T, env *testhelper.TestEnv) error {
+// publishWinBack publishes the draft Automation of a Workspace the fixtures leave with a postal address and no
+// Consent statement: Unstated, or UnstatedConfirming under confirmed opt-in.
+func publishWinBack(t *testing.T, env *testhelper.TestEnv, workspaceID, automationID int64) error {
 	t.Helper()
-	s := env.DB.Scoped(fixtures.PostlessID)
+	s := env.DB.Scoped(workspaceID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: arming marketing email is the operation under test: each caller asserts whether the Consent statement refuses it
-	_, err := m.Publish(t.Context(), s, fixtures.AutomationPostlessWinBackID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationPostlessWinBackID))
+	_, err := m.Publish(t.Context(), s, automationID, testhelper.AutomationRevisionIn(t.Context(), t, s, automationID))
 	return err
 }
 
@@ -28,44 +30,37 @@ func publishPostlessWinBack(t *testing.T, env *testhelper.TestEnv) error {
 // that its list consented (ADR 0268), and resuming an inactive Automation is refused as well.
 func TestPublishOfAnEmailStepIsRefusedWithoutAConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the Workspace's postal address is the precondition of the Consent statement gate under test
-	env.PostlessWithAnAddress(t)
 
-	err := publishPostlessWinBack(t, env)
+	err := publishWinBack(t, env, fixtures.UnstatedID, fixtures.AutomationUnstatedWinBackID)
 	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
 
-	s := env.DB.Scoped(fixtures.PostlessID)
+	s := env.DB.Scoped(fixtures.UnstatedID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: arming marketing email is the operation under test: each caller asserts whether the Consent statement refuses it
-	_, err = m.Publish(t.Context(), s, fixtures.AutomationPostlessInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationPostlessInactiveID))
+	_, err = m.Publish(t.Context(), s, fixtures.AutomationUnstatedInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationUnstatedInactiveID))
 	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
-	assert.Equal(t, automation.ActivityStateInactive, env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationPostlessInactiveID).ActivityState)
+	assert.Equal(t, automation.ActivityStateInactive, env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationUnstatedInactiveID).ActivityState)
 }
 
-// After the statement Publish and the resume of an inactive Automation really go through. Acme's
-// fixtures send from a verified From, so it stands in for Postless here: its statement is taken away
-// first, as the Workspace had it before it was stated.
+// After the statement Publish and the resume of an inactive Automation really go through. Unstated is
+// the Workspace as it was before it stated its consent.
 func TestPublishAndResumeOfAnEmailAutomationGoThroughAfterTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	s := env.DB.Scoped(fixtures.UnstatedID)
 	m := testhelper.Module[*automations.Module](env)
-	_, err := m.Deactivate(t.Context(), acme, fixtures.AutomationWelcomeSeriesID)
-	require.NoError(t, err)
-	// test writes: the Workspace has no statement yet is the precondition: the fixture Workspaces carry one
-	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearConsentStatedAt().ExecX(t.Context())
 	// test writes: arming is the operation under test: each Publish is asserted before and after the statement
-	_, refused := m.Publish(t.Context(), acme, fixtures.AutomationWelcomeSeriesID, testhelper.AutomationRevisionIn(t.Context(), t, acme, fixtures.AutomationWelcomeSeriesID))
+	_, refused := m.Publish(t.Context(), s, fixtures.AutomationUnstatedInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationUnstatedInactiveID))
 	require.ErrorIs(t, refused, outboundmessages.ErrConsentStatementRequired)
 	// test writes: the statement is the transition under test
-	_, err = testhelper.Module[*workspaces.Module](env).StateConsent(t.Context(), acme, fixtures.OwnerJohnID)
+	_, err := testhelper.Module[*workspaces.Module](env).StateConsent(t.Context(), s, fixtures.UnstatedOwnerID)
 	require.NoError(t, err)
 
 	// test writes: arming is the operation under test
-	resumed, err := m.Publish(t.Context(), acme, fixtures.AutomationWelcomeSeriesID, testhelper.AutomationRevisionIn(t.Context(), t, acme, fixtures.AutomationWelcomeSeriesID))
+	resumed, err := m.Publish(t.Context(), s, fixtures.AutomationUnstatedInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationUnstatedInactiveID))
 	require.NoError(t, err)
 	assert.Equal(t, automation.ActivityStateActive, resumed.ActivityState)
 	// test writes: arming is the operation under test
-	published, err := m.Publish(t.Context(), acme, fixtures.AutomationWinBackID, testhelper.AutomationRevisionIn(t.Context(), t, acme, fixtures.AutomationWinBackID))
+	published, err := m.Publish(t.Context(), s, fixtures.AutomationUnstatedWinBackID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationUnstatedWinBackID))
 	require.NoError(t, err)
 	assert.Equal(t, automation.ActivityStateActive, published.ActivityState)
 }
@@ -74,10 +69,8 @@ func TestPublishAndResumeOfAnEmailAutomationGoThroughAfterTheConsentStatement(t 
 // gate after the statement's, so a Publish that gets past it ends there.
 func TestPublishOfAnEmailStepNeedsNoConsentStatementOnASelfHostedInstance(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
-	// test writes: the Workspace's postal address is the precondition of the Consent statement gate under test
-	env.PostlessWithAnAddress(t)
 
-	err := publishPostlessWinBack(t, env)
+	err := publishWinBack(t, env, fixtures.UnstatedID, fixtures.AutomationUnstatedWinBackID)
 
 	require.NotErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
 }
@@ -85,12 +78,8 @@ func TestPublishOfAnEmailStepNeedsNoConsentStatementOnASelfHostedInstance(t *tes
 // A Workspace that requires confirmed opt-in is not asked.
 func TestPublishOfAnEmailStepNeedsNoConsentStatementUnderConfirmedOptIn(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the Workspace's postal address is the precondition of the Consent statement gate under test
-	env.PostlessWithAnAddress(t)
-	// test writes: the policy is the precondition of the gate under test: a Workspace that requires confirmed opt-in is not asked for a statement
-	env.DB.Workspace.UpdateOneID(fixtures.PostlessID).SetRequireConfirmedOptIn(true).ExecX(t.Context())
 
-	err := publishPostlessWinBack(t, env)
+	err := publishWinBack(t, env, fixtures.UnstatedConfirmingID, fixtures.AutomationUnstatedConfirmingWinBackID)
 
 	require.NotErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
 }

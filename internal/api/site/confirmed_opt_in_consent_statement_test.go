@@ -16,14 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// postlessUnderConfirmedOptIn turns confirmed opt-in on for Postless, a saas Workspace with no
-// Consent statement, so that turning it off is what makes the statement required (ADR 0268).
-func postlessUnderConfirmedOptIn(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	// test writes: confirmed opt-in on and no statement is the precondition under test: turning it off is what asks for the statement
-	env.DB.Workspace.UpdateOneID(fixtures.PostlessID).SetRequireConfirmedOptIn(true).ExecX(t.Context())
-}
-
 func turnOffConfirmedOptIn(t *testing.T, c *siteapi.Client, workspaceID int64, statesConsent bool) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	// test writes: the switch is the operation under test: every caller asserts what it refuses or records
@@ -36,16 +28,15 @@ func turnOffConfirmedOptIn(t *testing.T, c *siteapi.Client, workspaceID int64, s
 // console's switch reads to ask for it in its dialog (ADR 0268).
 func TestTheWorkspaceSaysWhetherTurningConfirmedOptInOffAsksForTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
-	postlessUnderConfirmedOptIn(t, env)
-	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
 	read := func() *siteapi.SiteWorkspaceResource {
-		got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.PostlessID)})
+		got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID)})
 		require.NoError(t, err)
 		return got
 	}
 
 	asked := read()
-	_, err := stateConsent(t, owner, fixtures.PostlessID)
+	_, err := stateConsent(t, owner, fixtures.UnstatedConfirmingID)
 	require.NoError(t, err)
 	stated := read()
 
@@ -56,35 +47,33 @@ func TestTheWorkspaceSaysWhetherTurningConfirmedOptInOffAsksForTheConsentStateme
 
 func TestTurningConfirmedOptInOffWithoutTheConsentStatementIsRefusedAndThePolicyStays(t *testing.T) {
 	env := testhelper.Setup(t)
-	postlessUnderConfirmedOptIn(t, env)
-	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
 
-	_, err := turnOffConfirmedOptIn(t, owner, fixtures.PostlessID, false)
+	_, err := turnOffConfirmedOptIn(t, owner, fixtures.UnstatedConfirmingID, false)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeConsentStatementRequired, refused.Code)
-	ws := env.DB.Workspace.GetX(t.Context(), fixtures.PostlessID)
+	ws := env.DB.Workspace.GetX(t.Context(), fixtures.UnstatedConfirmingID)
 	assert.True(t, ws.RequireConfirmedOptIn, "the policy stays on")
 	assert.Nil(t, ws.ConsentStatedAt, "nothing is stated")
 }
 
 func TestTurningConfirmedOptInOffStatingTheConsentStatementWritesBothAndTheAuditEntry(t *testing.T) {
 	env := testhelper.Setup(t)
-	postlessUnderConfirmedOptIn(t, env)
-	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
 
-	got, err := turnOffConfirmedOptIn(t, owner, fixtures.PostlessID, true)
+	got, err := turnOffConfirmedOptIn(t, owner, fixtures.UnstatedConfirmingID, true)
 
 	require.NoError(t, err)
 	assert.False(t, got.RequireConfirmedOptIn)
 	assert.False(t, got.ConsentStatementRequired)
 	statement, ok := got.ConsentStatement.Get()
 	require.True(t, ok, "the statement is recorded")
-	assert.Equal(t, fixtures.PostlessOwnerEmail, string(statement.StatedBy.Value), "by the caller")
+	assert.Equal(t, fixtures.UnstatedConfirmingOwnerEmail, string(statement.StatedBy.Value), "by the caller")
 	assert.NotEmpty(t, statement.StatedAt, "and when")
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 	statedEntries, err := env.Unscoped.AuditEntry.Query().
-		Where(auditentry.WorkspaceID(fixtures.PostlessID), auditentry.Action("workspace.update")).All(t.Context())
+		Where(auditentry.WorkspaceID(fixtures.UnstatedConfirmingID), auditentry.Action("workspace.update")).All(t.Context())
 	require.NoError(t, err)
 	assert.True(t, slices.ContainsFunc(statedEntries, func(e *ent.AuditEntry) bool { _, ok := e.Diff["consent_stated_at"]; return ok }),
 		"the statement is in an Audit entry")
@@ -93,35 +82,32 @@ func TestTurningConfirmedOptInOffStatingTheConsentStatementWritesBothAndTheAudit
 func TestTurningConfirmedOptInOffAsksForNothingWhereAStatementExistsOrTheInstanceIsSelfHosted(t *testing.T) {
 	t.Run("a statement exists", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		postlessUnderConfirmedOptIn(t, env)
-		owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
-		_, err := stateConsent(t, owner, fixtures.PostlessID)
+		owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
+		_, err := stateConsent(t, owner, fixtures.UnstatedConfirmingID)
 		require.NoError(t, err)
-		first := env.DB.Workspace.GetX(t.Context(), fixtures.PostlessID).ConsentStatedAt
+		first := env.DB.Workspace.GetX(t.Context(), fixtures.UnstatedConfirmingID).ConsentStatedAt
 
-		got, err := turnOffConfirmedOptIn(t, owner, fixtures.PostlessID, false)
+		got, err := turnOffConfirmedOptIn(t, owner, fixtures.UnstatedConfirmingID, false)
 
 		require.NoError(t, err)
 		assert.False(t, got.RequireConfirmedOptIn)
-		assert.Equal(t, first, env.DB.Workspace.GetX(t.Context(), fixtures.PostlessID).ConsentStatedAt)
+		assert.Equal(t, first, env.DB.Workspace.GetX(t.Context(), fixtures.UnstatedConfirmingID).ConsentStatedAt)
 	})
 	t.Run("self-hosted Instance", func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
-		postlessUnderConfirmedOptIn(t, env)
 
-		got, err := turnOffConfirmedOptIn(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), fixtures.PostlessID, false)
+		got, err := turnOffConfirmedOptIn(t, env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail), fixtures.UnstatedConfirmingID, false)
 
 		require.NoError(t, err)
 		assert.False(t, got.RequireConfirmedOptIn)
-		assert.Nil(t, env.DB.Workspace.GetX(t.Context(), fixtures.PostlessID).ConsentStatedAt)
+		assert.Nil(t, env.DB.Workspace.GetX(t.Context(), fixtures.UnstatedConfirmingID).ConsentStatedAt)
 	})
 	t.Run("stating where nothing is asked states nothing", func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
-		postlessUnderConfirmedOptIn(t, env)
 
-		_, err := turnOffConfirmedOptIn(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), fixtures.PostlessID, true)
+		_, err := turnOffConfirmedOptIn(t, env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail), fixtures.UnstatedConfirmingID, true)
 
 		require.NoError(t, err)
-		assert.Nil(t, env.DB.Workspace.GetX(t.Context(), fixtures.PostlessID).ConsentStatedAt)
+		assert.Nil(t, env.DB.Workspace.GetX(t.Context(), fixtures.UnstatedConfirmingID).ConsentStatedAt)
 	})
 }

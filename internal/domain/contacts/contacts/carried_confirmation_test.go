@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -26,39 +25,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// confirmedContact makes a Contact of Stark with the email and phone given ("" for none) and
-// confirms each by the evidence an API client collected.
-func confirmedContact(t *testing.T, env *testhelper.TestEnv, email, phone string) int64 {
-	t.Helper()
-	s := env.DB.Scoped(fixtures.StarkID)
-	// test writes: the Contact an address change then replaces is the setup, made the way the console makes one
-	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), s, contact.SourceManual, contacts.CreateInput{
-		Email: lo.EmptyableToPtr(email), Phone: lo.EmptyableToPtr(phone),
-	})
-	require.NoError(t, err)
-	for ch, dest := range map[channels.Channel]string{channels.Email: email, channels.SMS: phone} {
-		if dest == "" {
-			continue
-		}
-		// test writes: the consent standing before the change is the setup, recorded the way a caller records it
-		_, err = testhelper.Module[*confirmations.Module](env).Confirm(t.Context(), s, confirmations.ConfirmInput{
-			Channel: ch, Destination: dest, Evidence: confirmations.Evidence{Wording: "I agree", Source: "form", Brand: "Stark"},
-		})
-		require.NoError(t, err)
-	}
-	return c.ID
-}
-
 func changeEmail(t *testing.T, env *testhelper.TestEnv, id int64, to string) {
 	t.Helper()
-	s := env.DB.Scoped(fixtures.StarkID)
+	s := env.DB.Scoped(fixtures.CarrierID)
 	// test writes: the change of address is the operation under test, made through the console's update
 	_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), s, id, contacts.UpdateInput{
 		Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Set(to),
@@ -78,7 +53,7 @@ func confirmedAs(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, des
 
 func confirmationOf(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, destination string) *ent.Confirmation {
 	t.Helper()
-	row, err := env.Unscoped.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.StarkID), confirmation.ChannelEQ(ch), confirmation.DestinationEQ(destination)).Only(t.Context())
+	row, err := env.Unscoped.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.CarrierID), confirmation.ChannelEQ(ch), confirmation.DestinationEQ(destination)).Only(t.Context())
 	if ent.IsNotFound(err) {
 		return nil
 	}
@@ -88,7 +63,7 @@ func confirmationOf(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, 
 
 func TestAnEmailChangeCarriesTheConfirmationToTheNewAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	id := confirmedContact(t, env, "carry-old@carried.example.com", "")
+	id := int64(fixtures.ContactCarryBasicID)
 
 	changeEmail(t, env, id, "carry-new@carried.example.com")
 
@@ -96,16 +71,16 @@ func TestAnEmailChangeCarriesTheConfirmationToTheNewAddress(t *testing.T) {
 	require.NotNil(t, carried)
 	assert.Equal(t, confirmation.ProvenanceCarried, carried.Provenance)
 	assert.Equal(t, id, lo.FromPtr(carried.ContactID))
-	old := confirmationOf(t, env, channels.Email, "carry-old@carried.example.com")
+	old := confirmationOf(t, env, channels.Email, fixtures.ContactCarryBasicEmail)
 	require.NotNil(t, old, "the old address keeps its Confirmation")
 	assert.Equal(t, confirmation.ProvenanceImported, old.Provenance)
 
-	s := env.DB.Scoped(fixtures.StarkID)
+	s := env.DB.Scoped(fixtures.CarrierID)
 	fact := channelOf(t, env, s, id, channels.Email).Confirmation
 	require.NotNil(t, fact)
 	assert.Equal(t, confirmation.ProvenanceCarried, fact.Provenance, "the Contact's consent says it was carried")
 
-	confirmed := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.StarkID), event.Action(systemevent.MarketingConfirmed), event.ContactID(id), event.Email("carry-new@carried.example.com")).AllX(t.Context())
+	confirmed := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.CarrierID), event.Action(systemevent.MarketingConfirmed), event.ContactID(id), event.Email("carry-new@carried.example.com")).AllX(t.Context())
 	type seen struct {
 		history         bool
 		provenance, via any
@@ -116,66 +91,35 @@ func TestAnEmailChangeCarriesTheConfirmationToTheNewAddress(t *testing.T) {
 		}), "one Event, history that starts nothing, naming the change of address")
 }
 
-func TestACarriedConfirmationNeverReplacesOneStandingAndALaterOneReplacesIt(t *testing.T) {
+// A carried Confirmation never replaces one that stands at the new address.
+func TestACarriedConfirmationNeverReplacesOneStanding(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.StarkID)
-	evidence := confirmations.Evidence{Wording: "I agree", Source: "form", Brand: "Stark"}
-	confs := testhelper.Module[*confirmations.Module](env)
 
-	// The new address stands confirmed already.
-	kept := confirmedContact(t, env, "keep-old@carried.example.com", "")
-	// test writes: the consent standing before the change is the setup, recorded the way a caller records it
-	_, err := confs.Confirm(t.Context(), s, confirmations.ConfirmInput{Channel: channels.Email, Destination: "keep-new@carried.example.com", Evidence: evidence})
-	require.NoError(t, err)
-	changeEmail(t, env, kept, "keep-new@carried.example.com")
-	got := confirmedAs(t, env, channels.Email, "keep-new@carried.example.com")
-	assert.Equal(t, confirmation.ProvenanceImported, got)
+	changeEmail(t, env, fixtures.ContactCarryKeptID, fixtures.ConfirmationCarryKeptNewAddressDestination)
 
-	// A double opt-in given later replaces the carried one.
-	moved := confirmedContact(t, env, "later-old@carried.example.com", "")
-	changeEmail(t, env, moved, "later-new@carried.example.com")
-	got = confirmedAs(t, env, channels.Email, "later-new@carried.example.com")
-	require.Equal(t, confirmation.ProvenanceCarried, got)
-	// test writes: the consent standing before the change is the setup, recorded the way a caller records it
-	_, err = confs.Confirm(t.Context(), s, confirmations.ConfirmInput{Channel: channels.Email, Destination: "later-new@carried.example.com", Evidence: evidence})
-	require.NoError(t, err)
-	got = confirmedAs(t, env, channels.Email, "later-new@carried.example.com")
+	got := confirmedAs(t, env, channels.Email, fixtures.ConfirmationCarryKeptNewAddressDestination)
 	assert.Equal(t, confirmation.ProvenanceImported, got)
 }
 
 func TestAnEverythingOptOutOfTheNewAddressMeansNoConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.StarkID)
-	unsubs := testhelper.Module[*unsubscribes.Module](env)
 
 	// The new address opted out of everything itself.
-	own := confirmedContact(t, env, "own-old@carried.example.com", "")
-	// test writes: the consent standing before the change is the setup, recorded the way a caller records it
-	_, err := unsubs.Add(t.Context(), s, unsubscribes.OptOut{
-		Channel: channels.Email, Destination: "own-new@carried.example.com", Source: sendingsource.Everything(), Via: unsubscribe.ViaLink, At: consentstamps.At(time.Now()),
-	})
-	require.NoError(t, err)
-	changeEmail(t, env, own, "own-new@carried.example.com")
+	changeEmail(t, env, fixtures.ContactCarryOwnOptOutID, "own-new@carried.example.com")
 	got := confirmedAs(t, env, channels.Email, "own-new@carried.example.com")
 	assert.Empty(t, got)
 
 	// The old address's own opt-out of everything is carried, and then so is nothing else.
-	left := confirmedContact(t, env, "left-old@carried.example.com", "")
-	// test writes: the consent standing before the change is the setup, recorded the way a caller records it
-	_, err = unsubs.Add(t.Context(), s, unsubscribes.OptOut{
-		Channel: channels.Email, Destination: "left-old@carried.example.com", Source: sendingsource.Everything(), ContactID: left, Via: unsubscribe.ViaLink, At: consentstamps.At(time.Now()),
-	})
-	require.NoError(t, err)
-	changeEmail(t, env, left, "left-new@carried.example.com")
+	changeEmail(t, env, fixtures.ContactCarryLeftID, "left-new@carried.example.com")
 	got = confirmedAs(t, env, channels.Email, "left-new@carried.example.com")
 	assert.Empty(t, got)
 }
 
 func TestAPhoneChangeCarriesNoConfirmationAndAFilledOrClearedAddressCarriesNone(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.StarkID)
+	s := env.DB.Scoped(fixtures.CarrierID)
 	m := testhelper.Module[*contacts.Module](env)
-	id := confirmedContact(t, env, "plain@carried.example.com", "+14155573001")
+	id := int64(fixtures.ContactCarryPhoneID)
 
 	_, err := m.Update(t.Context(), s, id, contacts.UpdateInput{Origin: contact.SourceManual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Phone: patch.Set("+14155573002")})
 	require.NoError(t, err)
@@ -197,36 +141,27 @@ func TestAPhoneChangeCarriesNoConfirmationAndAFilledOrClearedAddressCarriesNone(
 // A Suppression of the new address stands: the carry lifts nothing.
 func TestASuppressionOfTheNewAddressStillStopsMailAfterTheCarry(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.StarkID)
-	id := confirmedContact(t, env, "supp-old@carried.example.com", "")
-	// test writes: the Suppression the new address already holds is the setup
-	_, err := testhelper.Module[*suppressions.Module](env).AddManual(t.Context(), s, channels.Email, "supp-new@carried.example.com")
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.CarrierID)
 
-	changeEmail(t, env, id, "supp-new@carried.example.com")
+	changeEmail(t, env, fixtures.ContactCarrySuppressedID, fixtures.SuppressionCarryNewAddressDestination)
 
-	got := confirmedAs(t, env, channels.Email, "supp-new@carried.example.com")
+	got := confirmedAs(t, env, channels.Email, fixtures.SuppressionCarryNewAddressDestination)
 	assert.Equal(t, confirmation.ProvenanceCarried, got, "the Confirmation is carried, as it is to any address")
 	decision, err := eligibility.New().Check(t.Context(), s, eligibility.CheckInput{
-		Channel: channels.Email, Destination: "supp-new@carried.example.com", Mode: eligibility.Marketing(sendingsource.Broadcasts()),
+		Channel: channels.Email, Destination: fixtures.SuppressionCarryNewAddressDestination, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, eligibility.Decision{Reason: skipreason.Suppressed}, decision)
 }
 
-// A Segment on the confirmed Event includes the Contact the Confirmation was carried for.
+// A Segment on the confirmed Event includes the Contact the Confirmation was carried for: the old address's own
+// confirmation is one Event of the Contact, so two stand only once the carry has recorded its own.
 func TestASegmentOnTheConfirmedEventIncludesTheContactAfterTheCarry(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.StarkID)
-	// The old address's own confirmation is one Event of the Contact, so two stand only once the carry has recorded its own.
-	id := confirmedContact(t, env, "seg-old@carried.example.com", "")
-	// test writes: the Segment on the confirmed Event is the setup the Contact is read against
-	seg, err := testhelper.Module[*segmentsaving.UseCase](env).Create(t.Context(), s, segments.CreateInput{Name: "Confirmed lately", Condition: new(testhelper.SegmentCondition(t,
-		`{"kind":"group","combinator":"and","entries":[{"kind":"event","action":"marketing.confirmed","operator":"atLeast","times":2,"withinDays":1},`+
-			`{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"seg-new@carried.example.com"}}]}`))})
-	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.CarrierID)
+	id := int64(fixtures.ContactCarrySegmentID)
 	members := func() []int64 {
-		page, err := testhelper.Module[*segments.Module](env).Contacts(t.Context(), s, segments.ContactsInput{SegmentID: &seg.ID, Limit: 1000})
+		page, err := testhelper.Module[*segments.Module](env).Contacts(t.Context(), s, segments.ContactsInput{SegmentID: new(int64(fixtures.SegmentCarrierConfirmedLatelyID)), Limit: 1000})
 		require.NoError(t, err)
 		return lo.Map(page.Items, func(c *ent.Contact, _ int) int64 { return c.ID })
 	}
@@ -236,21 +171,49 @@ func TestASegmentOnTheConfirmedEventIncludesTheContactAfterTheCarry(t *testing.T
 	assert.Equal(t, []int64{id}, members())
 }
 
-// A double opt-in the person gives later replaces the carried Confirmation.
+// A double opt-in the person gives later replaces the carried Confirmation CarryCarried holds.
 func TestADoubleOptInAtTheNewAddressReplacesTheCarriedConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.StarkID)
-	id := confirmedContact(t, env, "dopt-old@carried.example.com", "")
-	changeEmail(t, env, id, "dopt-new@carried.example.com")
-	carried := confirmedAs(t, env, channels.Email, "dopt-new@carried.example.com")
-	require.Equal(t, confirmation.ProvenanceCarried, carried)
+	s := env.DB.Scoped(fixtures.CarrierID)
+	id := int64(fixtures.ContactCarryCarriedID)
 
 	// test writes: the person following the confirmation link is the operation under test
 	err := testhelper.Module[*confirmations.Module](env).RecordConfirmation(t.Context(), s, linktarget.Confirmation{
-		Destination: "dopt-new@carried.example.com", WorkspaceID: fixtures.StarkID, ContactID: id,
+		Destination: fixtures.ConfirmationCarryCarriedDestination, WorkspaceID: fixtures.CarrierID, ContactID: id,
 	}, "203.0.113.10")
 	require.NoError(t, err)
 
-	got := confirmedAs(t, env, channels.Email, "dopt-new@carried.example.com")
+	got := confirmedAs(t, env, channels.Email, fixtures.ConfirmationCarryCarriedDestination)
 	assert.Equal(t, confirmation.ProvenanceDoubleOptIn, got)
+}
+
+// An opt-out of everything that commits at the same moment as the change of address is not missed: the carry
+// holds the new address's consent stamp before it reads the opt-out, so it waits for the opt-out and then sees it.
+// The opt-out is held open here, so the change of address meets it uncommitted.
+func TestAnOptOutOfEverythingCommittingWithTheChangeOfAddressIsNotMissedByTheCarry(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	s := env.DB.Scoped(fixtures.CarrierID)
+	const to = "race-new@carried.example.com"
+	id := int64(fixtures.ContactCarryRaceID)
+	unsubs := testhelper.Module[*unsubscribes.Module](env)
+	revision := testhelper.ContactRevisionIn(t.Context(), t, s, id)
+
+	release := env.HoldOpen(t, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the opt-out committing at the same moment is the race under test
+		_, err := unsubs.Add(t.Context(), ts, unsubscribes.OptOut{
+			Channel: channels.Email, Destination: to, Source: sendingsource.Everything(), Via: unsubscribe.ViaLink, At: consentstamps.At(time.Now()),
+		})
+		return err
+	})
+	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "change of address", Run: func() error {
+		// test writes: the change of address is the operation under test, racing the opt-out
+		_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), s, id, contacts.UpdateInput{
+			Origin: contact.SourceManual, Revision: &revision, Email: patch.Set(to),
+		})
+		return err
+	}})
+
+	require.NoError(t, errs["change of address"])
+	carried := confirmedAs(t, env, channels.Email, to)
+	assert.Empty(t, carried, "the opt-out stands, so no Confirmation is carried over it")
 }

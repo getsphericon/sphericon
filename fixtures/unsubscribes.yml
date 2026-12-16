@@ -802,3 +802,22 @@
   workspace_id: 87
   created_at: '2026-01-05 00:00:00'
   updated_at: '2026-01-05 00:00:00'
+# Carried Confirmation (ADR 0274): an opt-out of everything the new address holds itself, and the one the old address holds, which
+# follows its Contact (carried_confirmation_test.go).
+- id: 2786001 # fixture: UnsubscribeCarryNewAddressEverything
+  channel: email
+  destination: 'own-new@carried.example.com'
+  sending_source: everything
+  via: link
+  workspace_id: 2786000
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 2786002 # fixture: UnsubscribeCarryLeftEverything
+  channel: email
+  destination: 'left-old@carried.example.com'
+  sending_source: everything
+  via: link
+  contact_id: 2786004
+  workspace_id: 2786000
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
