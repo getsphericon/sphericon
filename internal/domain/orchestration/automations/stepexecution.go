@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -678,7 +679,7 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, run *ent.Automa
 		var sendErr error
 		req := outboundmessages.AutomationStep(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run))
 		// The claim holds the Automation's Topic as this send read it (ErrSourceMoved, ADR 0276).
-		req.HoldSource = holdsTopic(a.ID, req.Ref.(outboundmessages.AutomationRef).TopicID, content.Channel())
+		req.HoldSource = holdsTopic(a.ID, eligibility.AutomationTopic(content.Channel(), lo.FromPtr(a.TopicID)), content.Channel())
 		res, sendErr = m.out.Send(ctx, s, req)
 		return sendErr
 	})

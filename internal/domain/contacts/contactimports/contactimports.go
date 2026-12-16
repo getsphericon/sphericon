@@ -60,8 +60,8 @@ type Module struct {
 // members builds the scope of the Member a job acts as; links issues and claims the report's
 // download link; topics reads the Topics a column's refusals name; stops records the opt-outs its rows bring on every Channel, each with its effects
 // as any opt-out has them; now is the Instance clock, which also stamps its Suppressions' module.
-func New(bus *events.Bus, people *contacts.Module, members *memberships.Module, links *downloadlinks.Module, stops *channelstop.Module, topics *topics.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, contacts: people, members: members, links: links, stops: stops, topics: topics, suppressions: suppressions.New(bus, now), now: now}
+func New(bus *events.Bus, people *contacts.Module, members *memberships.Module, links *downloadlinks.Module, stops *channelstop.Module, tp *topics.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, contacts: people, members: members, links: links, stops: stops, topics: tp, suppressions: suppressions.New(bus, now), now: now}
 }
 
 // View is an import as a Member sees it: its row, the mapping it reads its file by (the saved one,

@@ -61,6 +61,7 @@ func TestATopicChangeThatLandsBeforeTheClaimIsCheckedAgainstTheNewTopic(t *testi
 	// test writes: the step execution is the send under test; it runs again as its requeue would
 	first := stepper.Step(ctx, e.scoped, runID, e.env.CurrentStepID(t, runID))
 	require.NoError(t, first)
+	// test writes: the requeued step execution of the same send
 	again := stepper.Step(ctx, e.scoped, runID, e.env.CurrentStepID(t, runID))
 	require.NoError(t, again)
 
