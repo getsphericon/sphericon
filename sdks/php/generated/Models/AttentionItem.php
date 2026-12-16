@@ -83,6 +83,18 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the contentRefusals property value. The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
+     * @return AttentionContentRefusals|null
+    */
+    public function getContentRefusals(): ?AttentionContentRefusals {
+        $val = $this->getBackingStore()->get('contentRefusals');
+        if (is_null($val) || $val instanceof AttentionContentRefusals) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'contentRefusals'");
+    }
+
+    /**
      * Gets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
      * @return int|null
     */
@@ -115,14 +127,28 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'abuse' => fn(ParseNode $n) => $o->setAbuse($n->getObjectValue([AbuseWarning::class, 'createFromDiscriminatorValue'])),
             'bounces' => fn(ParseNode $n) => $o->setBounces($n->getObjectValue([AttentionBounces::class, 'createFromDiscriminatorValue'])),
+            'contentRefusals' => fn(ParseNode $n) => $o->setContentRefusals($n->getObjectValue([AttentionContentRefusals::class, 'createFromDiscriminatorValue'])),
             'count' => fn(ParseNode $n) => $o->setCount($n->getIntegerValue()),
             'object' => fn(ParseNode $n) => $o->setEscapedObject($n->getObjectValue([AttentionObject::class, 'createFromDiscriminatorValue'])),
+            'holdReason' => fn(ParseNode $n) => $o->setHoldReason($n->getEnumValue(HoldReason::class)),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(AttentionKind::class)),
             'mailboxProvider' => fn(ParseNode $n) => $o->setMailboxProvider($n->getEnumValue(MailboxProvider::class)),
             'severity' => fn(ParseNode $n) => $o->setSeverity($n->getEnumValue(AttentionSeverity::class)),
             'since' => fn(ParseNode $n) => $o->setSince($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'statusCode' => fn(ParseNode $n) => $o->setStatusCode($n->getObjectValue([AttentionItem_statusCode::class, 'createFromDiscriminatorValue'])),
         ];
+    }
+
+    /**
+     * Gets the holdReason property value. The reason a broadcast is held or an automation cannot send.
+     * @return HoldReason|null
+    */
+    public function getHoldReason(): ?HoldReason {
+        $val = $this->getBackingStore()->get('holdReason');
+        if (is_null($val) || $val instanceof HoldReason) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'holdReason'");
     }
 
     /**
@@ -192,8 +218,10 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('abuse', $this->getAbuse());
         $writer->writeObjectValue('bounces', $this->getBounces());
+        $writer->writeObjectValue('contentRefusals', $this->getContentRefusals());
         $writer->writeIntegerValue('count', $this->getCount());
         $writer->writeObjectValue('object', $this->getEscapedObject());
+        $writer->writeEnumValue('holdReason', $this->getHoldReason());
         $writer->writeEnumValue('kind', $this->getKind());
         $writer->writeEnumValue('mailboxProvider', $this->getMailboxProvider());
         $writer->writeEnumValue('severity', $this->getSeverity());
@@ -235,6 +263,14 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the contentRefusals property value. The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
+     * @param AttentionContentRefusals|null $value Value to set for the contentRefusals property.
+    */
+    public function setContentRefusals(?AttentionContentRefusals $value): void {
+        $this->getBackingStore()->set('contentRefusals', $value);
+    }
+
+    /**
      * Sets the count property value. How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.
      * @param int|null $value Value to set for the count property.
     */
@@ -248,6 +284,14 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setEscapedObject(?AttentionObject $value): void {
         $this->getBackingStore()->set('escapedObject', $value);
+    }
+
+    /**
+     * Sets the holdReason property value. The reason a broadcast is held or an automation cannot send.
+     * @param HoldReason|null $value Value to set for the holdReason property.
+    */
+    public function setHoldReason(?HoldReason $value): void {
+        $this->getBackingStore()->set('holdReason', $value);
     }
 
     /**

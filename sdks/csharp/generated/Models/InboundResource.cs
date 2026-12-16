@@ -44,6 +44,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("form", value); }
         }
 #endif
+        /// <summary>Whether the SMS over HTTP translator forwards Inbound messages.</summary>
+        public bool? ReceivesReplies
+        {
+            get { return BackingStore?.Get<bool?>("receivesReplies"); }
+            set { BackingStore?.Set("receivesReplies", value); }
+        }
         /// <summary>What the sender reports besides bounces, delays and drops</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -136,6 +142,7 @@ namespace Sphericon.Generated.Models
             {
                 { "adapter", n => { Adapter = n.GetEnumValue<global::Sphericon.Generated.Models.InboundResource_adapter>(); } },
                 { "form", n => { Form = n.GetObjectValue<global::Sphericon.Generated.Models.SesFormResource>(global::Sphericon.Generated.Models.SesFormResource.CreateFromDiscriminatorValue); } },
+                { "receivesReplies", n => { ReceivesReplies = n.GetBoolValue(); } },
                 { "reports", n => { Reports = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.GenericReport>()?.AsList(); } },
                 { "secretsRetiring", n => { SecretsRetiring = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.PostmarkSecret>()?.AsList(); } },
                 { "secretsSet", n => { SecretsSet = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.PostmarkSecret>()?.AsList(); } },
@@ -151,6 +158,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.InboundResource_adapter>("adapter", Adapter);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SesFormResource>("form", Form);
+            writer.WriteBoolValue("receivesReplies", ReceivesReplies);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.GenericReport>("reports", Reports);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.PostmarkSecret>("secretsRetiring", SecretsRetiring);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.PostmarkSecret>("secretsSet", SecretsSet);

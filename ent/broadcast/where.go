@@ -199,6 +199,16 @@ func BouncesAcceptedBy(v int64) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldBouncesAcceptedBy, v))
 }
 
+// ContentHeldAt applies equality check predicate on the "content_held_at" field. It's identical to ContentHeldAtEQ.
+func ContentHeldAt(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldContentHeldAt, v))
+}
+
+// ContentAcceptedAt applies equality check predicate on the "content_accepted_at" field. It's identical to ContentAcceptedAtEQ.
+func ContentAcceptedAt(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldContentAcceptedAt, v))
+}
+
 // LastScheduledAt applies equality check predicate on the "last_scheduled_at" field. It's identical to LastScheduledAtEQ.
 func LastScheduledAt(v time.Time) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldLastScheduledAt, v))
@@ -1801,6 +1811,106 @@ func BouncesAcceptedByIsNil() predicate.Broadcast {
 // BouncesAcceptedByNotNil applies the NotNil predicate on the "bounces_accepted_by" field.
 func BouncesAcceptedByNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldBouncesAcceptedBy))
+}
+
+// ContentHeldAtEQ applies the EQ predicate on the "content_held_at" field.
+func ContentHeldAtEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldContentHeldAt, v))
+}
+
+// ContentHeldAtNEQ applies the NEQ predicate on the "content_held_at" field.
+func ContentHeldAtNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldContentHeldAt, v))
+}
+
+// ContentHeldAtIn applies the In predicate on the "content_held_at" field.
+func ContentHeldAtIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldContentHeldAt, vs...))
+}
+
+// ContentHeldAtNotIn applies the NotIn predicate on the "content_held_at" field.
+func ContentHeldAtNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldContentHeldAt, vs...))
+}
+
+// ContentHeldAtGT applies the GT predicate on the "content_held_at" field.
+func ContentHeldAtGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldContentHeldAt, v))
+}
+
+// ContentHeldAtGTE applies the GTE predicate on the "content_held_at" field.
+func ContentHeldAtGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldContentHeldAt, v))
+}
+
+// ContentHeldAtLT applies the LT predicate on the "content_held_at" field.
+func ContentHeldAtLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldContentHeldAt, v))
+}
+
+// ContentHeldAtLTE applies the LTE predicate on the "content_held_at" field.
+func ContentHeldAtLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldContentHeldAt, v))
+}
+
+// ContentHeldAtIsNil applies the IsNil predicate on the "content_held_at" field.
+func ContentHeldAtIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldContentHeldAt))
+}
+
+// ContentHeldAtNotNil applies the NotNil predicate on the "content_held_at" field.
+func ContentHeldAtNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldContentHeldAt))
+}
+
+// ContentAcceptedAtEQ applies the EQ predicate on the "content_accepted_at" field.
+func ContentAcceptedAtEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldContentAcceptedAt, v))
+}
+
+// ContentAcceptedAtNEQ applies the NEQ predicate on the "content_accepted_at" field.
+func ContentAcceptedAtNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldContentAcceptedAt, v))
+}
+
+// ContentAcceptedAtIn applies the In predicate on the "content_accepted_at" field.
+func ContentAcceptedAtIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldContentAcceptedAt, vs...))
+}
+
+// ContentAcceptedAtNotIn applies the NotIn predicate on the "content_accepted_at" field.
+func ContentAcceptedAtNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldContentAcceptedAt, vs...))
+}
+
+// ContentAcceptedAtGT applies the GT predicate on the "content_accepted_at" field.
+func ContentAcceptedAtGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldContentAcceptedAt, v))
+}
+
+// ContentAcceptedAtGTE applies the GTE predicate on the "content_accepted_at" field.
+func ContentAcceptedAtGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldContentAcceptedAt, v))
+}
+
+// ContentAcceptedAtLT applies the LT predicate on the "content_accepted_at" field.
+func ContentAcceptedAtLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldContentAcceptedAt, v))
+}
+
+// ContentAcceptedAtLTE applies the LTE predicate on the "content_accepted_at" field.
+func ContentAcceptedAtLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldContentAcceptedAt, v))
+}
+
+// ContentAcceptedAtIsNil applies the IsNil predicate on the "content_accepted_at" field.
+func ContentAcceptedAtIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldContentAcceptedAt))
+}
+
+// ContentAcceptedAtNotNil applies the NotNil predicate on the "content_accepted_at" field.
+func ContentAcceptedAtNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldContentAcceptedAt))
 }
 
 // LastScheduledAtEQ applies the EQ predicate on the "last_scheduled_at" field.

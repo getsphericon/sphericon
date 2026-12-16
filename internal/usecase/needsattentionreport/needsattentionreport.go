@@ -82,6 +82,11 @@ type Bounces struct {
 	HardBounces, Sent, Left int
 }
 
+// ContentRefusals are the figures of an SMS Broadcast held for its content (ADR 0290).
+type ContentRefusals struct {
+	Refused, Sent, Left int
+}
+
 // Item is one thing that needs a member's action.
 type Item struct {
 	Kind     Kind
@@ -99,7 +104,8 @@ type Item struct {
 	HoldReason *holdreason.Reason
 	// Bounces is the hard bounces of a Broadcast held for them, set on a KindBroadcastHeld item whose
 	// reason is holdreason.HighBounces only (ADR 0269).
-	Bounces *Bounces
+	Bounces         *Bounces
+	ContentRefusals *ContentRefusals
 	// Abuse is the rate behind a deliverability warning: the Sending domain, the rate and the counts.
 	Abuse *reputation.Warning
 	// EstimatedCompletionAt is when the Send cap is expected to have let a Broadcast over it out.
@@ -372,15 +378,19 @@ func (m *UseCase) heldBroadcasts(ctx context.Context, s *ent.Scoped, _ at) ([]It
 			Kind: KindBroadcastHeld, Count: 1,
 			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name, Channel: b.Channel}, HoldReason: b.HoldReason,
 		}
-		if b.HoldReason != nil && *b.HoldReason == holdreason.HighBounces {
-			// A hold for bounces says how many bounced, out of how many sent, and how many wait (ADR 0269).
+		if b.HoldReason != nil && (*b.HoldReason == holdreason.HighBounces || *b.HoldReason == holdreason.ContentRefused) {
 			stats, err := m.broadcasts.StatsOf(ctx, s, b.ID)
 			if err != nil {
 				return nil, err
 			}
 			st := stats[b.ID]
-			item.Since = b.BounceHeldAt
-			item.Bounces = &Bounces{HardBounces: st.HardBounced, Sent: st.Sent, Left: st.Pending}
+			if *b.HoldReason == holdreason.ContentRefused {
+				item.Since = b.ContentHeldAt
+				item.ContentRefusals = &ContentRefusals{Refused: st.ContentRefused, Sent: st.Sent, Left: st.Pending}
+			} else {
+				item.Since = b.BounceHeldAt
+				item.Bounces = &Bounces{HardBounces: st.HardBounced, Sent: st.Sent, Left: st.Pending}
+			}
 		}
 		items = append(items, item)
 	}

@@ -25,7 +25,7 @@ func (m *Module) Held(ctx context.Context, s *ent.Scoped) ([]*ent.Broadcast, err
 			broadcast.HoldReasonIn(holdreason.Source()...),
 		).
 		Order(ent.Asc(broadcast.FieldID)).
-		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldHoldReason, broadcast.FieldBounceHeldAt).
+		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldHoldReason, broadcast.FieldBounceHeldAt, broadcast.FieldContentHeldAt).
 		All(ctx)
 }
 

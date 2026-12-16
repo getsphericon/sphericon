@@ -112,8 +112,7 @@ type Module struct {
 
 // New builds the module on the raw client an ingest key is resolved with, the bus the facts'
 // System events are published through, the Integrations module, Outbound send, whose messages
-// the facts land on, the chats of the Telegram bots
-// and the Instance clock the hook reads.
+// the facts land on, the Telegram chats and the Instance clock.
 func New(client *ent.Unscoped, bus *events.Bus, integ *integrations.Module, out *outboundmessages.Module, chats *bindings.Chats, now func() time.Time) *Module {
 	return &Module{
 		client: client, bus: bus, integ: integ, out: out,
@@ -166,8 +165,17 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, row *ent.Integrat
 			continue
 		}
 		switch row.Channel {
-		case channels.Email, channels.SMS:
+		case channels.Email:
 			keys = append(keys, suppressions.DestinationLockKey(s, row.Channel, n.Destination))
+		case channels.SMS:
+			destination, err := m.out.FindSMSMessageDestination(ctx, s, row.ID, n.MessageID)
+			if err != nil {
+				return err
+			}
+			n.Destination = destination
+			if destination != "" {
+				keys = append(keys, suppressions.DestinationLockKey(s, row.Channel, destination))
+			}
 		case channels.Telegram:
 			// Telegram has no Delivery notices that write Suppressions.
 		}

@@ -4,11 +4,18 @@ import { page as browserPage } from 'vitest/browser'
 
 import {
   handleSiteBroadcastLinksList,
+  handleSiteBroadcastsCancel,
+  handleSiteBroadcastsContinue,
   handleSiteSmsBroadcastsGet,
 } from '../../../generated/site/msw.gen.ts'
 import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { SMS_BROADCAST_FIGURES, smsBroadcast, testId } from '../../../test/payloads.ts'
+import {
+  SMS_BROADCAST_FIGURES,
+  broadcastSummary,
+  smsBroadcast,
+  testId,
+} from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
@@ -116,4 +123,70 @@ test('a broadcast of another Channel at the SMS report path shows the not-found 
   await renderApp(REPORT_ROUTE.initialPath)
 
   await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+})
+
+function serveContentHold() {
+  serve(
+    smsBroadcast({
+      ...NO_AUDIENCE,
+      id: testId(7),
+      revision: 7,
+      sendState: 'sending',
+      holdReason: 'content_refused',
+      contentHeldAt: '2026-12-15T12:00:00Z',
+      stats: {
+        ...SMS_BROADCAST_FIGURES,
+        recipientsTotal: 253,
+        sentCount: 200,
+        failedCount: 11,
+        pendingCount: 42,
+        contentRefusedCount: 10,
+      },
+    }),
+  )
+}
+
+test('a content hold shows its figures and can be continued', async () => {
+  const continued: unknown[] = []
+  serveContentHold()
+  worker.use(
+    handleSiteBroadcastsContinue(async ({ params, request }) => {
+      continued.push({ id: params.id, body: await request.json() })
+      return HttpResponse.json(broadcastSummary({ sendState: 'sending' }))
+    }),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect.element(screen.getByText('Held for SMS content refusals')).toBeVisible()
+  await expect
+    .element(screen.getByText(/10 texts were refused for their content, 200 were sent/))
+    .toBeVisible()
+  await expect.element(screen.getByText(/Held since/)).toBeVisible()
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Continue sending' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/42 recipients are left to send to/)).toBeVisible()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Continue sending' }).click()
+  await expect.poll(() => continued).toEqual([{ id: testId(7), body: { revision: 7 } }])
+})
+
+test('a content hold can be cancelled with the remaining recipient count', async () => {
+  const cancelled: string[] = []
+  serveContentHold()
+  worker.use(
+    handleSiteBroadcastsCancel(({ params }) => {
+      cancelled.push(params.id)
+      return HttpResponse.json(broadcastSummary({ sendState: 'cancelled', unsent: 42 }))
+    }),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastReportPage />, REPORT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Broadcast actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Cancel sending' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/42 recipients have not been sent it yet/)).toBeVisible()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Cancel broadcast' }).click()
+  await expect.poll(() => cancelled).toEqual([testId(7)])
 })

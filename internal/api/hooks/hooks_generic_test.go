@@ -46,7 +46,9 @@ func TestGenericAdapterHookSuppressesASignedHardBounce(t *testing.T) {
 	env := setupHooks(t)
 	key := genericIntegration(t, env)
 
-	rec := signedPost(t, env, key, secretA, "msg_1", failureBody("evt_1", strings.ToUpper(fixtures.ContactAliceEmail), true))
+	body := failureBody("evt_1", strings.ToUpper(fixtures.ContactAliceEmail), true)
+	body = strings.TrimSuffix(body, "}") + `,"reason":"content"}`
+	rec := signedPost(t, env, key, secretA, "msg_1", body)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 
 	got := failuresFor(t, env, fixtures.ContactAliceEmail)

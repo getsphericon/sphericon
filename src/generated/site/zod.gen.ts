@@ -98,6 +98,15 @@ export const zAttentionBounces = z.object({
 });
 
 /**
+ * Counts for an SMS broadcast held for content refusals (ADR 0290).
+ */
+export const zAttentionContentRefusals = z.object({
+  refused: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  left: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * What a Needs attention item is about
  */
 export const zAttentionKind = z.enum([
@@ -1523,6 +1532,7 @@ export const zGenericSecret = z.enum(['secret']);
  */
 export const zGenericInboundResource = z.object({
   adapter: z.enum(['generic']),
+  receivesReplies: z.boolean(),
   reports: z.array(zGenericReport),
   secretsSet: z.array(zGenericSecret),
   secretsRetiring: z.array(zGenericSecret)
@@ -1583,7 +1593,8 @@ export const zHoldReason = z.enum([
   'unverified_domain',
   'provider_stopped',
   'provider_refused',
-  'high_bounces'
+  'high_bounces',
+  'content_refused'
 ]);
 
 /**
@@ -1698,7 +1709,8 @@ export const zIntegrationProvider = z.enum([
   'ses',
   'inbox',
   'telegram',
-  'twilio'
+  'twilio',
+  'smsHttp'
 ]);
 
 /**
@@ -1754,7 +1766,8 @@ export const zCreateTwilioInboundInput = z.object({
 export const zGenericInboundInput = z.object({
   adapter: z.enum(['generic']),
   secret: zKeptSecret,
-  reports: z.array(zGenericReport)
+  reports: z.array(zGenericReport),
+  receivesReplies: z.boolean().exactOptional()
 });
 
 /**
@@ -2185,7 +2198,8 @@ export const zNewSecret = z.string().min(1);
 export const zCreateGenericInboundInput = z.object({
   adapter: z.enum(['generic']),
   secret: zNewSecret,
-  reports: z.array(zGenericReport)
+  reports: z.array(zGenericReport),
+  receivesReplies: z.boolean().exactOptional()
 });
 
 /**
@@ -3877,6 +3891,7 @@ export const zSiteCreateGenericInboundInput = z.strictObject({
   adapter: z.enum(['generic']),
   secret: zNewSecret,
   reports: z.array(zGenericReport),
+  receivesReplies: z.boolean().exactOptional(),
   secretsSet: z.unknown().exactOptional(),
   secretsRetiring: z.unknown().exactOptional()
 });
@@ -4095,6 +4110,7 @@ export const zSiteGenericInbound = z.object({
   adapter: z.enum(['generic']),
   secret: z.string(),
   reports: z.array(zGenericReport),
+  receivesReplies: z.boolean(),
   secretsSet: z.array(zGenericSecret),
   secretsRetiring: z.array(zGenericSecret)
 });
@@ -4106,6 +4122,7 @@ export const zSiteGenericInboundInput = z.strictObject({
   adapter: z.enum(['generic']),
   secret: zKeptSecret,
   reports: z.array(zGenericReport),
+  receivesReplies: z.boolean().exactOptional(),
   secretsSet: z.unknown().exactOptional(),
   secretsRetiring: z.unknown().exactOptional()
 });
@@ -5451,19 +5468,6 @@ export const zSiteSmtpConfigInput = z.strictObject({
   fromName: z.string()
 });
 
-/**
- * An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)
- */
-export const zSiteCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zSiteSmtpConfigInput.extend({ kind: z.literal('smtp') }),
-  zSiteCreateSesConfigInput.extend({ kind: z.literal('ses') }),
-  zSiteCreateSesCompatibleConfigInput.extend({ kind: z.literal('sesCompatible') }),
-  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
-  zSiteCreateTelegramConfigInput.extend({ kind: z.literal('telegram') }),
-  zSiteCreateTwilioApiKeyConfigInput.extend({ kind: z.literal('twilioApiKey') }),
-  zSiteCreateTwilioAuthTokenConfigInput.extend({ kind: z.literal('twilioAuthToken') })
-]);
-
 export const zSiteStartSegmentErasureInput = z.strictObject({
   confirmedCount: z.int().min(0, { error: 'Invalid value: Expected uint32 to be >= 0' }).max(4294967295, { error: 'Invalid value: Expected uint32 to be <= 4294967295' })
 });
@@ -5578,42 +5582,6 @@ export const zSiteTwilioAuthTokenConfigInput = z.strictObject({
   from: z.string().min(1),
   fromKind: z.unknown().exactOptional(),
   callbacksSet: z.unknown().exactOptional()
-});
-
-/**
- * An Integration's config as the console writes it, discriminated by `kind`
- */
-export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
-  zSiteSmtpConfigInput.extend({ kind: z.literal('smtp') }),
-  zSiteSesConfigInput.extend({ kind: z.literal('ses') }),
-  zSiteSesCompatibleConfigInput.extend({ kind: z.literal('sesCompatible') }),
-  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
-  zSiteTelegramConfigInput.extend({ kind: z.literal('telegram') }),
-  zSiteTwilioApiKeyConfigInput.extend({ kind: z.literal('twilioApiKey') }),
-  zSiteTwilioAuthTokenConfigInput.extend({ kind: z.literal('twilioAuthToken') })
-]);
-
-/**
- * Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew
- */
-export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
-  config: zSiteIntegrationConfigInput,
-  id: z.unknown().exactOptional(),
-  name: z.unknown().exactOptional(),
-  channel: z.unknown().exactOptional(),
-  provider: z.unknown().exactOptional(),
-  enabled: z.unknown().exactOptional(),
-  isDefault: z.unknown().exactOptional(),
-  maxPerSecond: z.unknown().exactOptional(),
-  maxPerDay: z.unknown().exactOptional(),
-  providerLimit: z.unknown().exactOptional(),
-  inbound: z.unknown().exactOptional(),
-  inboundAdapters: z.unknown().exactOptional(),
-  hookUrl: z.unknown().exactOptional(),
-  discardedAt: z.unknown().exactOptional(),
-  revision: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
-  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -5750,7 +5718,8 @@ export const zSiteUpdateSmsBroadcastInput = z.strictObject({
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional(),
   progress: z.unknown().exactOptional(),
-  stats: z.unknown().exactOptional()
+  stats: z.unknown().exactOptional(),
+  contentHeldAt: z.unknown().exactOptional()
 });
 
 /**
@@ -5994,6 +5963,63 @@ export const zSiteTwilioAuthTokenConfig = z.object({
 });
 
 /**
+ * Non-empty HTTP Basic account identifier without a colon.
+ */
+export const zSmsHttpAccountId = z.string().min(1).regex(/^[^:]+$/);
+
+/**
+ * The configured sender of an SMS over HTTP Integration.
+ */
+export const zSmsHttpSender = z.string().min(1);
+
+/**
+ * SMS over HTTP credentials as a create writes them
+ */
+export const zCreateSmsHttpConfigInput = z.object({
+  kind: z.enum(['smsHttp']),
+  endpoint: z.string(),
+  accountId: zSmsHttpAccountId,
+  from: zSmsHttpSender,
+  secret: zNewSecret
+});
+
+/**
+ * SMS over HTTP credentials as a create writes them
+ */
+export const zSiteCreateSmsHttpConfigInput = z.strictObject({
+  kind: z.enum(['smsHttp']),
+  endpoint: z.string(),
+  accountId: zSmsHttpAccountId,
+  from: zSmsHttpSender,
+  secret: zNewSecret
+});
+
+/**
+ * An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)
+ */
+export const zSiteCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
+  zSiteSmtpConfigInput.extend({ kind: z.literal('smtp') }),
+  zSiteCreateSesConfigInput.extend({ kind: z.literal('ses') }),
+  zSiteCreateSesCompatibleConfigInput.extend({ kind: z.literal('sesCompatible') }),
+  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
+  zSiteCreateTelegramConfigInput.extend({ kind: z.literal('telegram') }),
+  zSiteCreateTwilioApiKeyConfigInput.extend({ kind: z.literal('twilioApiKey') }),
+  zSiteCreateTwilioAuthTokenConfigInput.extend({ kind: z.literal('twilioAuthToken') }),
+  zSiteCreateSmsHttpConfigInput.extend({ kind: z.literal('smsHttp') })
+]);
+
+/**
+ * SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication.
+ */
+export const zSiteSmsHttpConfig = z.object({
+  kind: z.enum(['smsHttp']),
+  endpoint: z.string(),
+  accountId: zSmsHttpAccountId,
+  from: zSmsHttpSender,
+  secret: z.string()
+});
+
+/**
  * An Integration's config as the console reads it, discriminated by `kind`
  */
 export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
@@ -6003,8 +6029,78 @@ export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
   zInboxConfig.extend({ kind: z.literal('inbox') }),
   zSiteTelegramConfig.extend({ kind: z.literal('telegram') }),
   zSiteTwilioApiKeyConfig.extend({ kind: z.literal('twilioApiKey') }),
-  zSiteTwilioAuthTokenConfig.extend({ kind: z.literal('twilioAuthToken') })
+  zSiteTwilioAuthTokenConfig.extend({ kind: z.literal('twilioAuthToken') }),
+  zSiteSmsHttpConfig.extend({ kind: z.literal('smsHttp') })
 ]);
+
+/**
+ * SMS over HTTP credentials as an update writes them
+ */
+export const zSiteSmsHttpConfigInput = z.strictObject({
+  kind: z.enum(['smsHttp']),
+  endpoint: z.string(),
+  accountId: zSmsHttpAccountId,
+  from: zSmsHttpSender,
+  secret: zKeptSecret
+});
+
+/**
+ * An Integration's config as the console writes it, discriminated by `kind`
+ */
+export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
+  zSiteSmtpConfigInput.extend({ kind: z.literal('smtp') }),
+  zSiteSesConfigInput.extend({ kind: z.literal('ses') }),
+  zSiteSesCompatibleConfigInput.extend({ kind: z.literal('sesCompatible') }),
+  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
+  zSiteTelegramConfigInput.extend({ kind: z.literal('telegram') }),
+  zSiteTwilioApiKeyConfigInput.extend({ kind: z.literal('twilioApiKey') }),
+  zSiteTwilioAuthTokenConfigInput.extend({ kind: z.literal('twilioAuthToken') }),
+  zSiteSmsHttpConfigInput.extend({ kind: z.literal('smsHttp') })
+]);
+
+/**
+ * Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew
+ */
+export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
+  config: zSiteIntegrationConfigInput,
+  id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  channel: z.unknown().exactOptional(),
+  provider: z.unknown().exactOptional(),
+  enabled: z.unknown().exactOptional(),
+  isDefault: z.unknown().exactOptional(),
+  maxPerSecond: z.unknown().exactOptional(),
+  maxPerDay: z.unknown().exactOptional(),
+  providerLimit: z.unknown().exactOptional(),
+  inbound: z.unknown().exactOptional(),
+  inboundAdapters: z.unknown().exactOptional(),
+  hookUrl: z.unknown().exactOptional(),
+  discardedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
+});
+
+/**
+ * SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication.
+ */
+export const zSmsHttpConfig = z.object({
+  kind: z.enum(['smsHttp']),
+  endpoint: z.string(),
+  accountId: zSmsHttpAccountId,
+  from: zSmsHttpSender
+});
+
+/**
+ * SMS over HTTP credentials as an update writes them
+ */
+export const zSmsHttpConfigInput = z.object({
+  kind: z.enum(['smsHttp']),
+  endpoint: z.string(),
+  accountId: zSmsHttpAccountId,
+  from: zSmsHttpSender,
+  secret: zKeptSecret
+});
 
 /**
  * SMTP config without the password
@@ -6041,7 +6137,8 @@ export const zCreateIntegrationConfigInput = z.discriminatedUnion('kind', [
   zInboxConfigInput.extend({ kind: z.literal('inbox') }),
   zCreateTelegramConfigInput.extend({ kind: z.literal('telegram') }),
   zCreateTwilioApiKeyConfigInput.extend({ kind: z.literal('twilioApiKey') }),
-  zCreateTwilioAuthTokenConfigInput.extend({ kind: z.literal('twilioAuthToken') })
+  zCreateTwilioAuthTokenConfigInput.extend({ kind: z.literal('twilioAuthToken') }),
+  zCreateSmsHttpConfigInput.extend({ kind: z.literal('smsHttp') })
 ]);
 
 /**
@@ -7459,6 +7556,7 @@ export const zContactExportOutboundMessage = z.object({
   bouncedAt: zTimestamp.nullable(),
   undeliveredAt: zTimestamp.nullable(),
   undeliveredCode: z.string().nullable(),
+  contentRefusedAt: zTimestamp.nullable(),
   complainedAt: zTimestamp.nullable(),
   openedAt: zTimestamp.nullable(),
   clickedAt: zTimestamp.nullable(),
@@ -7966,6 +8064,7 @@ export const zSiteAttentionItem = z.object({
   since: zTimestamp.nullable(),
   holdReason: zHoldReason.nullable(),
   bounces: zAttentionBounces.nullable(),
+  contentRefusals: zAttentionContentRefusals.exactOptional(),
   abuse: zAbuseWarning.nullable(),
   mailboxProvider: zMailboxProvider.nullable(),
   statusCode: z.string().nullable(),
@@ -8671,6 +8770,7 @@ export const zSiteSmsBroadcastFigures = z.object({
   singleZoneCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   deliveredCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   undeliveredCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  contentRefusedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   deliveryRate: z.number()
 });
 
@@ -8693,7 +8793,8 @@ export const zSiteSmsBroadcastResource = z.object({
   name: zName,
   segmentId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
-  content: zSiteSmsBroadcastContent
+  content: zSiteSmsBroadcastContent,
+  contentHeldAt: zTimestamp.exactOptional()
 });
 
 /**
@@ -9268,7 +9369,8 @@ export const zIntegrationConfig = z.discriminatedUnion('kind', [
   zInboxConfig.extend({ kind: z.literal('inbox') }),
   zTelegramConfig.extend({ kind: z.literal('telegram') }),
   zTwilioApiKeyConfig.extend({ kind: z.literal('twilioApiKey') }),
-  zTwilioAuthTokenConfig.extend({ kind: z.literal('twilioAuthToken') })
+  zTwilioAuthTokenConfig.extend({ kind: z.literal('twilioAuthToken') }),
+  zSmsHttpConfig.extend({ kind: z.literal('smsHttp') })
 ]);
 
 /**
@@ -9291,7 +9393,8 @@ export const zIntegrationConfigInput = z.discriminatedUnion('kind', [
   zInboxConfigInput.extend({ kind: z.literal('inbox') }),
   zTelegramConfigInput.extend({ kind: z.literal('telegram') }),
   zTwilioApiKeyConfigInput.extend({ kind: z.literal('twilioApiKey') }),
-  zTwilioAuthTokenConfigInput.extend({ kind: z.literal('twilioAuthToken') })
+  zTwilioAuthTokenConfigInput.extend({ kind: z.literal('twilioAuthToken') }),
+  zSmsHttpConfigInput.extend({ kind: z.literal('smsHttp') })
 ]);
 
 /**
@@ -9303,7 +9406,7 @@ export const zTwilioInboundInput = z.object({
 });
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
  */
 export const zInboundInput = z.discriminatedUnion('adapter', [
   zSesInboundInput.extend({ adapter: z.literal('ses') }),

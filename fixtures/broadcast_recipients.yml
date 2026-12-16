@@ -3179,3 +3179,129 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # {{end}}
+
+- id: 1312000
+  broadcast_id: 1310000
+  contact_id: 1311000
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{range $i := seq 1 99}}
+- id: '1312{{printf "%03d" $i}}'
+  broadcast_id: 1310000
+  contact_id: '1311{{printf "%03d" $i}}'
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{end}}
+- id: 1312100 # fixture: BroadcastRecipientSmsContentHoldBelowCountImmediate
+  broadcast_id: 1310000
+  contact_id: 1311300
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 1312101 # fixture: BroadcastRecipientSmsContentHoldBelowCountWaiting
+  broadcast_id: 1310000
+  contact_id: 1311301
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 1312102 # fixture: BroadcastRecipientSmsContentHoldBelowCountLast
+  broadcast_id: 1310000
+  contact_id: 1311302
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+
+- id: 1313000
+  broadcast_id: 1310001
+  contact_id: 1311000
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{range $i := seq 1 199}}
+- id: '1313{{printf "%03d" $i}}'
+  broadcast_id: 1310001
+  contact_id: '1311{{printf "%03d" $i}}'
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{end}}
+- id: 1313200 # fixture: BroadcastRecipientSmsContentHoldExactShareImmediate
+  broadcast_id: 1310001
+  contact_id: 1311300
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 1313201 # fixture: BroadcastRecipientSmsContentHoldExactShareWaiting
+  broadcast_id: 1310001
+  contact_id: 1311301
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 1313202 # fixture: BroadcastRecipientSmsContentHoldExactShareLast
+  broadcast_id: 1310001
+  contact_id: 1311302
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+
+- id: 1314000
+  broadcast_id: 1310002
+  contact_id: 1311000
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{range $i := seq 1 200}}
+- id: '1314{{printf "%03d" $i}}'
+  broadcast_id: 1310002
+  contact_id: '1311{{printf "%03d" $i}}'
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# {{end}}
+- id: 1314201 # fixture: BroadcastRecipientSmsContentHoldBelowShareImmediate
+  broadcast_id: 1310002
+  contact_id: 1311300
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 1314202 # fixture: BroadcastRecipientSmsContentHoldBelowShareWaiting
+  broadcast_id: 1310002
+  contact_id: 1311301
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 1314203 # fixture: BroadcastRecipientSmsContentHoldBelowShareLast
+  broadcast_id: 1310002
+  contact_id: 1311302
+  workspace_id: 1310000
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+
+- id: 1315100 # fixture: BroadcastRecipientTranslatorImmediate
+  broadcast_id: 1315000
+  contact_id: 1315100
+  workspace_id: 1315000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{range $i := seq 101 110}}
+- id: '1315{{$i}}'
+  broadcast_id: 1315000
+  contact_id: '1315{{$i}}'
+  workspace_id: 1315000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+- id: 1315111 # fixture: BroadcastRecipientTranslatorWaiting
+  broadcast_id: 1315000
+  contact_id: 1315111
+  workspace_id: 1315000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 1315112 # fixture: BroadcastRecipientTranslatorLast
+  broadcast_id: 1315000
+  contact_id: 1315112
+  workspace_id: 1315000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

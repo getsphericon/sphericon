@@ -25,8 +25,8 @@ const (
 	MinHardBounceShare = 5
 )
 
-// ErrNotHeldForBounces is Continue asked of a Broadcast that is not held for its bounces (409).
-var ErrNotHeldForBounces = validation.Conflict("broadcasts: broadcast is not held for its bounces", i18n.ErrorsBroadcastNotHeldForBounces)
+// ErrNotHeldForReview is Continue asked of a Broadcast that is not held for review (409).
+var ErrNotHeldForReview = validation.Conflict("broadcasts: broadcast is not held for review", i18n.ErrorsBroadcastNotHeldForBounces)
 
 // bouncesLimitReached says whether hard bounces out of sent messages reach the limits.
 func bouncesLimitReached(hard, sent int) bool {
@@ -36,6 +36,10 @@ func bouncesLimitReached(hard, sent int) bool {
 // heldForBounces says whether the Broadcast b holds for its bounces (ADR 0269).
 func heldForBounces(b *ent.Broadcast) bool {
 	return b.HoldReason != nil && *b.HoldReason == holdreason.HighBounces
+}
+
+func heldForReview(b *ent.Broadcast) bool {
+	return heldForBounces(b) || heldForContent(b)
 }
 
 // HoldOnBounces is the check a recorded hard bounce of Outbound message messageID asks of its
@@ -88,27 +92,37 @@ func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int
 		Exec(ctx)
 }
 
-// Continue lifts a Broadcast's hold for its bounces (ADR 0269): the person who continues it has
-// accepted them. It names the revision the person saw (ErrRevisionChanged otherwise), clears the
-// hold, records when and by whom its bounces were accepted, so the Broadcast is not held for them
-// again, and wakes its pending Recipients (SendArgs.Resume: the Recipients it has, no new ones). The write is an update of the
-// Broadcast by the scope's actor, which the Audit log records. A Broadcast not held for its bounces
-// is ErrNotHeldForBounces.
+// Continue lifts a review Hold and records its acceptance in the Audit log. It checks
+// the Member's revision, latches the decision, and queues a wake for the pending Recipients.
 func (m *Module) Continue(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {
 	userID, err := events.UserOf(s.Actor())
 	if err != nil {
 		return nil, err
 	}
 	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
+		b, err := ts.Broadcast().Query().Where(broadcast.ID(id)).
+			Select(broadcast.FieldID, broadcast.FieldHoldReason).Only(ctx)
+		if ent.IsNotFound(err) {
+			return ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
 		// The acceptance is a latch (ADR 0109): it is written only while it is not set.
-		err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+		err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 			u := ts.Broadcast().EditAt(id, &revision).
-				Where(broadcast.SendStateEQ(broadcast.SendStateSending), broadcast.HoldReasonEQ(holdreason.HighBounces), broadcast.BouncesAcceptedAtIsNil()).
-				Refusing(ErrNotFound, ErrRevisionChanged, refuseNotHeldForBounces).
-				ClearHoldReason().
-				SetBouncesAcceptedAt(m.out.Now())
-			if userID != 0 {
-				u.SetBouncesAcceptedBy(userID)
+				Where(broadcast.SendStateEQ(broadcast.SendStateSending)).
+				Refusing(ErrNotFound, ErrRevisionChanged, refuseNotHeldForReview).
+				ClearHoldReason()
+			if heldForContent(b) {
+				u.Where(broadcast.HoldReasonEQ(holdreason.ContentRefused), broadcast.ContentAcceptedAtIsNil()).
+					SetContentAcceptedAt(m.out.Now())
+			} else {
+				u.Where(broadcast.HoldReasonEQ(holdreason.HighBounces), broadcast.BouncesAcceptedAtIsNil()).
+					SetBouncesAcceptedAt(m.out.Now())
+				if userID != 0 {
+					u.SetBouncesAcceptedBy(userID)
+				}
 			}
 			_, err := u.Save(ctx)
 			return err == nil, err
@@ -124,10 +138,10 @@ func (m *Module) Continue(ctx context.Context, s *ent.Scoped, id, revision int64
 	return m.Get(ctx, s, id)
 }
 
-// refuseNotHeldForBounces is ErrNotHeldForBounces for a Broadcast the Continue found otherwise.
-func refuseNotHeldForBounces(b *ent.Broadcast) error {
-	if !heldForBounces(b) || b.SendState != broadcast.SendStateSending {
-		return ErrNotHeldForBounces
+// refuseNotHeldForReview refuses Continue when no review Hold applies.
+func refuseNotHeldForReview(b *ent.Broadcast) error {
+	if !heldForReview(b) || b.SendState != broadcast.SendStateSending {
+		return ErrNotHeldForReview
 	}
 	return nil
 }
@@ -143,7 +157,7 @@ func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return err
 	}
-	if b.SendState != broadcast.SendStateSending || heldForBounces(b) {
+	if b.SendState != broadcast.SendStateSending || heldForReview(b) {
 		return fmt.Errorf("%w: broadcast %d is not sending", lifecycle.ErrInvalidTransition, id)
 	}
 	ids, err := s.BroadcastRecipient().Query().

@@ -286,6 +286,27 @@ func TestMCPShowsAHoldForBouncesAndCancelsItButCannotContinueIt(t *testing.T) {
 	}
 }
 
+func TestMCPShowsAnSMSContentHoldAndCancelsItButCannotContinueIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	id := int64(fixtures.BroadcastSmsContentHoldExactShareID)
+	// test writes: the SMS worker suite exercises the Hold decision; the MCP calls exercise this committed state.
+	env.Unscoped.Broadcast.UpdateOneID(id).SetHoldReason(holdreason.ContentRefused).ExecX(t.Context())
+	token := env.ScopedBearerFor(t, fixtures.SmsContentHoldID, apitokens.ScopeBroadcastsWrite, apitokens.ScopeBroadcastsRead)
+	agent := env.MCPClient(t, token)
+	params := map[string]any{"id": testhelper.ID(id)}
+
+	shown := call(t, agent, "broadcasts_report", params)
+	require.False(t, shown.IsError, shown.Text)
+	assert.Contains(t, shown.Text, `"holdReason":"content_refused"`)
+	tools := toolNames(listedTools(t, agent))
+	assert.NotContains(t, tools, "broadcasts_continue")
+
+	cancelled := call(t, agent, "broadcasts_cancel", params)
+	require.False(t, cancelled.IsError, cancelled.Text)
+	assert.Contains(t, cancelled.Text, `"sendState":"cancelled"`)
+	assert.Contains(t, cancelled.Text, `"unsent":3`)
+}
+
 // Regenerating an Integration's hook key is hidden from agents: the new URL is a secret an
 // agent should not be handed, and the old one stops working at once.
 func TestMCPRegenerateKeyIsHidden(t *testing.T) {

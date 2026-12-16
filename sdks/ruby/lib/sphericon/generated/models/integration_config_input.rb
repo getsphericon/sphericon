@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Composed type wrapper for classes InboxConfigInput, SesCompatibleConfigInput, SesConfigInput, SmtpConfigInput, TelegramConfigInput, TwilioApiKeyConfigInput, TwilioAuthTokenConfigInput
+      # Composed type wrapper for classes InboxConfigInput, SesCompatibleConfigInput, SesConfigInput, SmsHttpConfigInput, SmtpConfigInput, TelegramConfigInput, TwilioApiKeyConfigInput, TwilioAuthTokenConfigInput
       class IntegrationConfigInput
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -38,6 +38,15 @@ module Sphericon
 
         def ses_config_input=(value)
           @backing_store.set("SesConfigInput", value)
+        end
+
+        # Composed type representation for type SmsHttpConfigInput
+        def sms_http_config_input
+          @backing_store.get("SmsHttpConfigInput")
+        end
+
+        def sms_http_config_input=(value)
+          @backing_store.set("SmsHttpConfigInput", value)
         end
 
         # Composed type representation for type SmtpConfigInput
@@ -96,6 +105,8 @@ module Sphericon
             result.ses_compatible_config_input = Sphericon::Generated::Models::SesCompatibleConfigInput.new
           elsif mapping_value&.downcase == "ses".downcase
             result.ses_config_input = Sphericon::Generated::Models::SesConfigInput.new
+          elsif mapping_value&.downcase == "smsHttp".downcase
+            result.sms_http_config_input = Sphericon::Generated::Models::SmsHttpConfigInput.new
           elsif mapping_value&.downcase == "smtp".downcase
             result.smtp_config_input = Sphericon::Generated::Models::SmtpConfigInput.new
           elsif mapping_value&.downcase == "telegram".downcase
@@ -108,6 +119,7 @@ module Sphericon
             result.inbox_config_input = Sphericon::Generated::Models::InboxConfigInput.new
             result.ses_compatible_config_input = Sphericon::Generated::Models::SesCompatibleConfigInput.new
             result.ses_config_input = Sphericon::Generated::Models::SesConfigInput.new
+            result.sms_http_config_input = Sphericon::Generated::Models::SmsHttpConfigInput.new
             result.smtp_config_input = Sphericon::Generated::Models::SmtpConfigInput.new
             result.telegram_config_input = Sphericon::Generated::Models::TelegramConfigInput.new
             result.twilio_api_key_config_input = Sphericon::Generated::Models::TwilioApiKeyConfigInput.new
@@ -119,7 +131,7 @@ module Sphericon
         # The deserialization information for the current model
         # @return a i_dictionary
         def get_field_deserializers
-          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("InboxConfigInput"), @backing_store.get("SesCompatibleConfigInput"), @backing_store.get("SesConfigInput"), @backing_store.get("SmtpConfigInput"), @backing_store.get("TelegramConfigInput"), @backing_store.get("TwilioApiKeyConfigInput"), @backing_store.get("TwilioAuthTokenConfigInput")) if @backing_store.get("InboxConfigInput") || @backing_store.get("SesCompatibleConfigInput") || @backing_store.get("SesConfigInput") || @backing_store.get("SmtpConfigInput") || @backing_store.get("TelegramConfigInput") || @backing_store.get("TwilioApiKeyConfigInput") || @backing_store.get("TwilioAuthTokenConfigInput")
+          return MicrosoftKiotaAbstractions::ParseNodeHelper.merge_deserializers_for_intersection_wrapper(@backing_store.get("InboxConfigInput"), @backing_store.get("SesCompatibleConfigInput"), @backing_store.get("SesConfigInput"), @backing_store.get("SmsHttpConfigInput"), @backing_store.get("SmtpConfigInput"), @backing_store.get("TelegramConfigInput"), @backing_store.get("TwilioApiKeyConfigInput"), @backing_store.get("TwilioAuthTokenConfigInput")) if @backing_store.get("InboxConfigInput") || @backing_store.get("SesCompatibleConfigInput") || @backing_store.get("SesConfigInput") || @backing_store.get("SmsHttpConfigInput") || @backing_store.get("SmtpConfigInput") || @backing_store.get("TelegramConfigInput") || @backing_store.get("TwilioApiKeyConfigInput") || @backing_store.get("TwilioAuthTokenConfigInput")
 
           {}
         end
@@ -130,7 +142,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          composed_values = [@backing_store.get("InboxConfigInput"), @backing_store.get("SesCompatibleConfigInput"), @backing_store.get("SesConfigInput"), @backing_store.get("SmtpConfigInput"), @backing_store.get("TelegramConfigInput"), @backing_store.get("TwilioApiKeyConfigInput"), @backing_store.get("TwilioAuthTokenConfigInput")].compact
+          composed_values = [@backing_store.get("InboxConfigInput"), @backing_store.get("SesCompatibleConfigInput"), @backing_store.get("SesConfigInput"), @backing_store.get("SmsHttpConfigInput"), @backing_store.get("SmtpConfigInput"), @backing_store.get("TelegramConfigInput"), @backing_store.get("TwilioApiKeyConfigInput"), @backing_store.get("TwilioAuthTokenConfigInput")].compact
           writer.write_object_value(nil, *composed_values) unless composed_values.empty?
         end
       end

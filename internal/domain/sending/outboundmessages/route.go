@@ -43,6 +43,8 @@ type Route struct {
 	// Hold is why nothing can go through the route (holdreason.NoIntegration, holdreason.ProviderStopped); ""
 	// when it can send.
 	Hold holdreason.Reason
+
+	sms integrations.SMSHandOver
 }
 
 // Held reports whether nothing can go through the route.
@@ -73,11 +75,20 @@ func (r Route) Armable() error {
 // (holdreason.ProviderRefused). It says nothing of the Workspace freeze or the Channel's own check (the
 // From's Sending domain on email): those are the send's own checks (gate).
 func (m *Module) Route(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64) (Route, error) {
+	return m.route(ctx, s, ch, integrationID, false)
+}
+
+func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, lock bool) (Route, error) {
 	part, err := m.channel(ch)
 	if err != nil {
 		return Route{}, err
 	}
-	integ, err := integrations.NewRoutes().ForSend(ctx, s, ch, integrationID)
+	routes := integrations.NewRoutes()
+	selectRoute := routes.ForSend
+	if lock {
+		selectRoute = routes.ForSendLocked
+	}
+	integ, err := selectRoute(ctx, s, ch, integrationID)
 	if err != nil && !errors.Is(err, messaging.ErrNoProvider) {
 		return Route{}, fmt.Errorf("outbound: load integration: %w", err)
 	}
@@ -85,6 +96,10 @@ func (m *Module) Route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 		return Route{Hold: holdreason.NoIntegration}, nil
 	}
 	r := Route{Integration: integ}
+	r.sms, err = m.integrations.SMSHandOverOf(integ)
+	if err != nil {
+		return Route{}, fmt.Errorf("outbound: load SMS hand-over capabilities: %w", err)
+	}
 	if integ != nil {
 		r.Limits = providerlimit.EffectiveOf(integ).Limits()
 		switch {

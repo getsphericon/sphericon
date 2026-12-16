@@ -84,6 +84,7 @@ import "./resources/workspace.tsp";
 import "./resources/attention.tsp";
 import "./resources/audit.tsp";
 import "./resources/webhook-events.tsp";
+import "./resources/sms-translator.tsp";
 import "./mcp.tsp";
 
 using TypeSpec.Http;

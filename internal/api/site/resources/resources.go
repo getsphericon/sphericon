@@ -235,6 +235,7 @@ import (
 // goverter:extend nilAttentionSubject
 // goverter:extend nilAbuseWarning
 // goverter:extend nilAttentionBounces
+// goverter:extend optAttentionContentRefusals
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
 // goverter:extend nilMailboxProvider
@@ -464,6 +465,7 @@ type Converter interface {
 	// goverter:map Denominator Total | narrowCount
 	AbuseWarningToResource(source reputation.Warning) siteapi.AbuseWarning
 	AttentionBouncesToResource(source needsattentionreport.Bounces) siteapi.AttentionBounces
+	AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) siteapi.AttentionContentRefusals
 
 	// What needs attention maps whole from the module's items; an absent subject, start, hold
 	// reason or rate is left out.
@@ -594,6 +596,7 @@ type Converter interface {
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map Figures.Delivered DeliveredCount
 	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.ContentRefused ContentRefusedCount
 	// goverter:map Figures.Untracked UntrackedCount
 	// goverter:map Figures.SingleZone SingleZoneCount
 	// goverter:map Figures.DeliveredRate DeliveryRate
@@ -813,6 +816,10 @@ type Converter interface {
 	WaitUntilDateToResource(source datetrigger.Date) siteapi.WaitUntilDate
 	// goverter:enum:transform value
 	SmsFromKindToResource(source messaging.SMSFromKind) siteapi.SmsFromKind
+	// goverter:map . Kind | smsHttpConfigKind
+	// goverter:map AccountID AccountId
+	// goverter:map Secret | blank
+	SmsHttpConfigToResource(source integrations.RedactedSMSHTTP) siteapi.SiteSmsHttpConfig
 	// goverter:map . Kind | twilioApiKeyConfigKind
 	// goverter:map AccountSID AccountSid
 	// goverter:map APIKeySID ApiKeySid
@@ -2412,6 +2419,10 @@ func siteSesConfigurationSet(s string) siteapi.SiteSesConfigurationSet {
 	return siteapi.SiteSesConfigurationSet(s)
 }
 
+func smsHttpConfigKind(integrations.RedactedSMSHTTP) siteapi.SiteSmsHttpConfigKind {
+	return siteapi.SiteSmsHttpConfigKindSmsHttp
+}
+
 func twilioApiKeyConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioApiKeyConfigKind {
 	return siteapi.SiteTwilioApiKeyConfigKindTwilioApiKey
 }
@@ -2587,6 +2598,10 @@ func attentionAutomationType(needsattentionreport.ObjectType) siteapi.SiteAttent
 // attentionWebhookEndpointType is the discriminator of a Webhook endpoint subject's arm.
 func attentionWebhookEndpointType(needsattentionreport.ObjectType) siteapi.SiteAttentionWebhookEndpointSubjectType {
 	return siteapi.SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint
+}
+
+func optAttentionContentRefusals(c Converter, v *needsattentionreport.ContentRefusals) siteapi.OptAttentionContentRefusals {
+	return convert.OptVia[siteapi.OptAttentionContentRefusals](v, c.AttentionContentRefusalsToResource)
 }
 
 // nilAttentionBounces is the hard bounces of a Broadcast held for them, absent on every other item.
@@ -2858,6 +2873,8 @@ func integrationConfig(c Converter, cfg integrations.RedactedConfig) (siteapi.Si
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}, nil
 	case integrations.KindTelegram:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(c.TelegramConfigToResource(*cfg.Telegram))}, nil
+	case integrations.KindSMSHTTP:
+		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmsHttpConfigSiteIntegrationConfigSum(c.SmsHttpConfigToResource(*cfg.SMSHTTP))}, nil
 	case integrations.KindTwilioAPIKey:
 		return siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioApiKeyConfigSiteIntegrationConfigSum(c.TwilioApiKeyConfigToResource(*cfg.Twilio))}, nil
 	case integrations.KindTwilioAuthToken:

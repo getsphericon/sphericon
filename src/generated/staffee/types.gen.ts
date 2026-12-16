@@ -63,6 +63,24 @@ export type AttentionBounces = {
 };
 
 /**
+ * Counts for an SMS broadcast held for content refusals (ADR 0290).
+ */
+export type AttentionContentRefusals = {
+  /**
+   * Distinct texts refused for their content, at send time or in a delivery report
+   */
+  refused: number;
+  /**
+   * Texts accepted by the provider
+   */
+  sent: number;
+  /**
+   * Pending recipients
+   */
+  left: number;
+};
+
+/**
  * What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
  * own, or the create, update or delete of an audited object
  */

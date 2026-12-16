@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes CreateSesCompatibleConfigInput, CreateSesConfigInput, CreateTelegramConfigInput, CreateTwilioApiKeyConfigInput, CreateTwilioAuthTokenConfigInput, InboxConfigInput, SmtpConfigInput
+ * Composed type wrapper for classes CreateSesCompatibleConfigInput, CreateSesConfigInput, CreateSmsHttpConfigInput, CreateTelegramConfigInput, CreateTwilioApiKeyConfigInput, CreateTwilioAuthTokenConfigInput, InboxConfigInput, SmtpConfigInput
 */
 class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -41,6 +41,8 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
                 $result->setCreateSesCompatibleConfigInput(new CreateSesCompatibleConfigInput());
             } else if ('ses' === $mappingValue) {
                 $result->setCreateSesConfigInput(new CreateSesConfigInput());
+            } else if ('smsHttp' === $mappingValue) {
+                $result->setCreateSmsHttpConfigInput(new CreateSmsHttpConfigInput());
             } else if ('telegram' === $mappingValue) {
                 $result->setCreateTelegramConfigInput(new CreateTelegramConfigInput());
             } else if ('twilioApiKey' === $mappingValue) {
@@ -89,6 +91,18 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     }
 
     /**
+     * Gets the CreateSmsHttpConfigInput property value. Composed type representation for type CreateSmsHttpConfigInput
+     * @return CreateSmsHttpConfigInput|null
+    */
+    public function getCreateSmsHttpConfigInput(): ?CreateSmsHttpConfigInput {
+        $val = $this->getBackingStore()->get('createSmsHttpConfigInput');
+        if (is_null($val) || $val instanceof CreateSmsHttpConfigInput) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'createSmsHttpConfigInput'");
+    }
+
+    /**
      * Gets the CreateTelegramConfigInput property value. Composed type representation for type CreateTelegramConfigInput
      * @return CreateTelegramConfigInput|null
     */
@@ -133,6 +147,8 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
             return $this->getCreateSesCompatibleConfigInput()->getFieldDeserializers();
         } else if ($this->getCreateSesConfigInput() !== null) {
             return $this->getCreateSesConfigInput()->getFieldDeserializers();
+        } else if ($this->getCreateSmsHttpConfigInput() !== null) {
+            return $this->getCreateSmsHttpConfigInput()->getFieldDeserializers();
         } else if ($this->getCreateTelegramConfigInput() !== null) {
             return $this->getCreateTelegramConfigInput()->getFieldDeserializers();
         } else if ($this->getCreateTwilioApiKeyConfigInput() !== null) {
@@ -180,6 +196,8 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
             $writer->writeObjectValue(null, $this->getCreateSesCompatibleConfigInput());
         } else if ($this->getCreateSesConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getCreateSesConfigInput());
+        } else if ($this->getCreateSmsHttpConfigInput() !== null) {
+            $writer->writeObjectValue(null, $this->getCreateSmsHttpConfigInput());
         } else if ($this->getCreateTelegramConfigInput() !== null) {
             $writer->writeObjectValue(null, $this->getCreateTelegramConfigInput());
         } else if ($this->getCreateTwilioApiKeyConfigInput() !== null) {
@@ -215,6 +233,14 @@ class CreateIntegrationConfigInput implements BackedModel, ComposedTypeWrapper, 
     */
     public function setCreateSesConfigInput(?CreateSesConfigInput $value): void {
         $this->getBackingStore()->set('createSesConfigInput', $value);
+    }
+
+    /**
+     * Sets the CreateSmsHttpConfigInput property value. Composed type representation for type CreateSmsHttpConfigInput
+     * @param CreateSmsHttpConfigInput|null $value Value to set for the CreateSmsHttpConfigInput property.
+    */
+    public function setCreateSmsHttpConfigInput(?CreateSmsHttpConfigInput $value): void {
+        $this->getBackingStore()->set('createSmsHttpConfigInput', $value);
     }
 
     /**

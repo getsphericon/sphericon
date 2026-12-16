@@ -15040,6 +15040,28 @@
         },
         "description": "A Broadcast that needs attention."
       },
+      "AttentionContentRefusals": {
+        "type": "object",
+        "required": ["refused", "sent", "left"],
+        "properties": {
+          "refused": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Distinct texts refused for their content, at send time or in a delivery report"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts accepted by the provider"
+          },
+          "left": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Pending recipients"
+          }
+        },
+        "description": "Counts for an SMS broadcast held for content refusals (ADR 0290)."
+      },
       "AttentionIntegrationObject": {
         "type": "object",
         "required": ["type", "id"],
@@ -15133,6 +15155,14 @@
               }
             ],
             "description": "The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only."
+          },
+          "contentRefusals": {
+            "$ref": "#/components/schemas/AttentionContentRefusals",
+            "description": "The figures of an SMS broadcast held for repeated content refusals (ADR 0290)."
+          },
+          "holdReason": {
+            "$ref": "#/components/schemas/HoldReason",
+            "description": "The reason a broadcast is held or an automation cannot send."
           },
           "abuse": {
             "anyOf": [
@@ -21863,6 +21893,7 @@
           "bouncedAt",
           "undeliveredAt",
           "undeliveredCode",
+          "contentRefusedAt",
           "complainedAt",
           "openedAt",
           "clickedAt",
@@ -22025,6 +22056,17 @@
               }
             ],
             "description": "The provider's error code of the undelivered report (Twilio's ErrorCode)"
+          },
+          "contentRefusedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the SMS provider refused the message for its content, at send time or in a final delivery report"
           },
           "complainedAt": {
             "anyOf": [
@@ -23429,6 +23471,10 @@
               "$ref": "#/components/schemas/GenericReport"
             },
             "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
+          },
+          "receivesReplies": {
+            "type": "boolean",
+            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
           }
         },
         "description": "The `generic` Inbound adapter as a create writes it",
@@ -23492,6 +23538,9 @@
           },
           {
             "$ref": "#/components/schemas/CreateTwilioAuthTokenConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateSmsHttpConfigInput"
           }
         ],
         "discriminator": {
@@ -23503,7 +23552,8 @@
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/CreateTelegramConfigInput",
             "twilioApiKey": "#/components/schemas/CreateTwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/CreateTwilioAuthTokenConfigInput"
+            "twilioAuthToken": "#/components/schemas/CreateTwilioAuthTokenConfigInput",
+            "smsHttp": "#/components/schemas/CreateSmsHttpConfigInput"
           }
         },
         "description": "Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)"
@@ -23923,6 +23973,34 @@
             }
           }
         ],
+        "additionalProperties": false
+      },
+      "CreateSmsHttpConfigInput": {
+        "type": "object",
+        "required": ["kind", "endpoint", "accountId", "from", "secret"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["smsHttp"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS translator endpoint without user information or a fragment"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/SmsHttpAccountId",
+            "description": "HTTP Basic account identifier, without a colon"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
+          }
+        },
+        "description": "SMS over HTTP credentials as a create writes them",
         "additionalProperties": false
       },
       "CreateSuppressionInput": {
@@ -27993,6 +28071,10 @@
               "$ref": "#/components/schemas/GenericReport"
             },
             "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
+          },
+          "receivesReplies": {
+            "type": "boolean",
+            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
           }
         },
         "description": "The `generic` Inbound adapter as an update writes it",
@@ -28000,11 +28082,15 @@
       },
       "GenericInboundResource": {
         "type": "object",
-        "required": ["adapter", "reports", "secretsSet", "secretsRetiring"],
+        "required": ["adapter", "receivesReplies", "reports", "secretsSet", "secretsRetiring"],
         "properties": {
           "adapter": {
             "type": "string",
             "enum": ["generic"]
+          },
+          "receivesReplies": {
+            "type": "boolean",
+            "description": "Whether the SMS over HTTP translator forwards Inbound messages."
           },
           "reports": {
             "type": "array",
@@ -28174,7 +28260,8 @@
           "unverified_domain",
           "provider_stopped",
           "provider_refused",
-          "high_bounces"
+          "high_bounces",
+          "content_refused"
         ],
         "description": "Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation's email steps wait."
       },
@@ -28460,7 +28547,7 @@
             "telegram": "#/components/schemas/TelegramInboundInput"
           }
         },
-        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes"
+        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes"
       },
       "InboundResource": {
         "type": "object",
@@ -28562,6 +28649,9 @@
           },
           {
             "$ref": "#/components/schemas/TwilioAuthTokenConfig"
+          },
+          {
+            "$ref": "#/components/schemas/SmsHttpConfig"
           }
         ],
         "discriminator": {
@@ -28573,7 +28663,8 @@
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/TelegramConfig",
             "twilioApiKey": "#/components/schemas/TwilioApiKeyConfig",
-            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfig"
+            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfig",
+            "smsHttp": "#/components/schemas/SmsHttpConfig"
           }
         },
         "description": "Provider config as returned, discriminated by `kind`. Secrets are omitted."
@@ -28601,6 +28692,9 @@
           },
           {
             "$ref": "#/components/schemas/TwilioAuthTokenConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/SmsHttpConfigInput"
           }
         ],
         "discriminator": {
@@ -28612,7 +28706,8 @@
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/TelegramConfigInput",
             "twilioApiKey": "#/components/schemas/TwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfigInput"
+            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfigInput",
+            "smsHttp": "#/components/schemas/SmsHttpConfigInput"
           }
         },
         "description": "Provider config submitted by the caller, discriminated by `kind`."
@@ -28687,7 +28782,7 @@
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "inbox", "telegram", "twilio"],
+        "enum": ["smtp", "ses", "inbox", "telegram", "twilio", "smsHttp"],
         "description": "Concrete sending provider"
       },
       "IntegrationResource": {
@@ -35136,6 +35231,68 @@
         "enum": ["number", "alphanumeric", "messagingService"],
         "description": "What an SMS integration's messages go out from"
       },
+      "SmsHttpAccountId": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^:]+$",
+        "description": "Non-empty HTTP Basic account identifier without a colon."
+      },
+      "SmsHttpConfig": {
+        "type": "object",
+        "required": ["kind", "endpoint", "accountId", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["smsHttp"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS translator endpoint"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/SmsHttpAccountId",
+            "description": "HTTP Basic account identifier"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          }
+        },
+        "description": "SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication."
+      },
+      "SmsHttpConfigInput": {
+        "type": "object",
+        "required": ["kind", "endpoint", "accountId", "from", "secret"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["smsHttp"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS translator endpoint without user information or a fragment"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/SmsHttpAccountId",
+            "description": "HTTP Basic account identifier, without a colon"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
+          }
+        },
+        "description": "SMS over HTTP credentials as an update writes them",
+        "additionalProperties": false
+      },
+      "SmsHttpSender": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The configured sender of an SMS over HTTP Integration."
+      },
       "SmsReceivedWebhookData": {
         "type": "object",
         "required": ["contactId", "email", "phone", "integrationId", "text"],
@@ -35336,6 +35493,213 @@
         },
         "description": "A Step that sends an SMS, as a request writes it",
         "additionalProperties": false
+      },
+      "SmsTranslatorAccepted": {
+        "type": "object",
+        "required": ["status", "providerMessageId"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["accepted"]
+          },
+          "providerMessageId": {
+            "$ref": "#/components/schemas/SmsTranslatorProviderId",
+            "description": "Non-empty provider message id. Use it in later delivery reports."
+          }
+        },
+        "description": "The provider accepted the message. Reply with a 2xx status to confirm hand-over."
+      },
+      "SmsTranslatorAnswer": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SmsTranslatorAccepted"
+          },
+          {
+            "$ref": "#/components/schemas/SmsTranslatorRefused"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "status",
+          "mapping": {
+            "accepted": "#/components/schemas/SmsTranslatorAccepted",
+            "refused": "#/components/schemas/SmsTranslatorRefused"
+          }
+        },
+        "description": "A definite answer. An absent or unusable answer after hand-over leaves a production message Unconfirmed."
+      },
+      "SmsTranslatorDeliveryNotice": {
+        "type": "object",
+        "required": ["channel", "kind", "id", "message_id"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["delivery", "undelivered"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/SmsTranslatorProviderId",
+            "description": "Unique provider event id."
+          },
+          "message_id": {
+            "$ref": "#/components/schemas/SmsTranslatorProviderId",
+            "description": "The previously returned providerMessageId. The recipient number is read from the matched message."
+          },
+          "error_code": {
+            "type": "string",
+            "description": "Original provider code when reporting an undelivered SMS."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Provider explanation when reporting an undelivered SMS."
+          },
+          "sms_refusal": {
+            "$ref": "#/components/schemas/SmsTranslatorRefusalReason",
+            "description": "Normalized refusal reason for an undelivered SMS. An unknown value is treated as ambiguous. Content counts toward the Broadcast Hold while the original send remains Sent."
+          }
+        },
+        "description": "Final report for a previously accepted SMS. Sign the JSON using Standard Webhooks."
+      },
+      "SmsTranslatorInboundMessage": {
+        "type": "object",
+        "required": ["channel", "kind", "id", "destination", "text", "message_id"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["inbound_message"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/SmsTranslatorProviderId",
+            "description": "Unique provider event id, kept the same on retries."
+          },
+          "destination": {
+            "type": "string",
+            "description": "The sender's phone number in E.164."
+          },
+          "text": {
+            "type": "string",
+            "description": "The received text."
+          },
+          "message_id": {
+            "$ref": "#/components/schemas/SmsTranslatorProviderId",
+            "description": "The provider id of the inbound SMS."
+          },
+          "occurred_at": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the reply occurred."
+          }
+        },
+        "description": "An SMS reply for an Integration that declares receivesReplies. Sign the JSON using Standard Webhooks."
+      },
+      "SmsTranslatorProviderId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 255,
+        "description": "A non-empty provider identifier of at most 255 UTF-8 bytes."
+      },
+      "SmsTranslatorRefusalReason": {
+        "type": "string",
+        "enum": [
+          "account",
+          "rate",
+          "transient",
+          "destination",
+          "opted_out",
+          "dead_number",
+          "ambiguous",
+          "content"
+        ],
+        "description": "Normalized SMS refusal reason. Only rate and transient permit retries of a send."
+      },
+      "SmsTranslatorRefused": {
+        "type": "object",
+        "required": ["status", "reason", "code", "explanation"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["refused"]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SmsTranslatorRefusalReason",
+            "description": "An unknown refusal reason is treated as ambiguous. A content refusal fails the send."
+          },
+          "code": {
+            "type": "string",
+            "description": "Original provider code as a string. Use an empty string when the provider gave no code."
+          },
+          "explanation": {
+            "type": "string",
+            "description": "Provider explanation suitable for the Workspace to read"
+          }
+        },
+        "description": "Definitive refusal. Reply with a 2xx, 4xx or 5xx status and this body only when the provider definitively refused the message."
+      },
+      "SmsTranslatorRequest": {
+        "type": "object",
+        "required": [
+          "outboundMessageId",
+          "sender",
+          "destination",
+          "text",
+          "reportUrl",
+          "latestDeliveryAt"
+        ],
+        "properties": {
+          "outboundMessageId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stable opaque Outbound message id, the same on a retry. Null for a Test send, which records no Outbound message."
+          },
+          "sender": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          },
+          "destination": {
+            "type": "string",
+            "description": "Destination phone number in E.164"
+          },
+          "text": {
+            "type": "string",
+            "description": "Rendered text to forward"
+          },
+          "reportUrl": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Integration's current generic Ingest URL. Use it to post an SmsTranslatorDeliveryNotice or an array of notices signed using Standard Webhooks. Null for a Test send, which requests no report.\n\nAn Integration that declares `receivesReplies` also accepts signed SmsTranslatorInboundMessage items on this URL, alone or in an array with Delivery notices."
+          },
+          "latestDeliveryAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Latest permissible delivery time (RFC 3339). Null for an unrestricted Sending window and for a Test send. Pass the deadline to the provider when present."
+          }
+        },
+        "description": "One JSON POST to the configured SMS over HTTP translator, authenticated with the configured account id and secret via HTTP Basic authentication. The request's `Sphericon-Version` header identifies the external API version defining this body and the answer. Reply with JSON as defined by `SmsTranslatorAnswer`. This operation is served by the translator."
       },
       "SmsUndeliveredWebhookEvent": {
         "type": "object",

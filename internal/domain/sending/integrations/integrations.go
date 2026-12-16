@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smshttp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
@@ -188,6 +189,7 @@ type ConfigInput struct {
 	Inbox    *InboxConfig
 	Telegram *TelegramConfig
 	Twilio   *TwilioConfig
+	SMSHTTP  *smshttp.Config
 }
 
 // CreateInput is a new Integration. A blank Name names it after where it sends from (defaultName).
@@ -741,6 +743,14 @@ func (m *Module) marshal(in ConfigInput) (providers.Provider, channels.Channel, 
 	case in.Inbox != nil:
 		provider = providers.Inbox
 		plaintext = []byte("{}")
+	case in.SMSHTTP != nil:
+		c := *in.SMSHTTP
+		c.Endpoint = strings.TrimSpace(c.Endpoint)
+		c.AccountID = strings.TrimSpace(c.AccountID)
+		c.From = strings.TrimSpace(c.From)
+		provider = providers.SMSHTTP
+		plaintext, err := json.Marshal(c)
+		return provider, provider.Channel(), plaintext, err
 	case in.Twilio != nil:
 		// A blank secret is an update that keeps the stored one; the rest of the config is checked
 		// when it connects.
@@ -802,6 +812,12 @@ func blankField(provider providers.Provider, plaintext []byte) error {
 			requiredField(fieldname.Region, c.Region, integrationbounds.SesRegionMinLength),
 			requiredField(fieldname.AccessKeyID, c.AccessKeyID, integrationbounds.NewSecretMinLength),
 			validEndpoint(c.Endpoint))
+	case providers.SMSHTTP:
+		var c smshttp.Config
+		if err := json.Unmarshal(plaintext, &c); err != nil {
+			return err
+		}
+		return validateSMSHTTP(c)
 	case providers.Inbox, providers.Telegram, providers.Twilio:
 		// A Test inbox has no fields, and a bot's or an account's are checked with its provider.
 	}
@@ -860,6 +876,8 @@ func defaultName(c ConfigInput) string {
 		return "Telegram bot"
 	case c.Twilio != nil:
 		return "Twilio (" + strings.TrimSpace(c.Twilio.From) + ")"
+	case c.SMSHTTP != nil:
+		return "SMS over HTTP (" + strings.TrimSpace(c.SMSHTTP.From) + ")"
 	}
 	return ""
 }
@@ -966,6 +984,7 @@ type RedactedConfig struct {
 	Inbox    *RedactedInbox
 	Telegram *RedactedTelegram
 	Twilio   *RedactedTwilio
+	SMSHTTP  *RedactedSMSHTTP
 }
 
 type (

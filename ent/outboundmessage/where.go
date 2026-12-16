@@ -150,6 +150,11 @@ func HardBouncedAt(v time.Time) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldHardBouncedAt, v))
 }
 
+// ContentRefusedAt applies equality check predicate on the "content_refused_at" field. It's identical to ContentRefusedAtEQ.
+func ContentRefusedAt(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldContentRefusedAt, v))
+}
+
 // ComplainedAt applies equality check predicate on the "complained_at" field. It's identical to ComplainedAtEQ.
 func ComplainedAt(v time.Time) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldComplainedAt, v))
@@ -1398,6 +1403,56 @@ func HardBouncedAtIsNil() predicate.OutboundMessage {
 // HardBouncedAtNotNil applies the NotNil predicate on the "hard_bounced_at" field.
 func HardBouncedAtNotNil() predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldNotNull(FieldHardBouncedAt))
+}
+
+// ContentRefusedAtEQ applies the EQ predicate on the "content_refused_at" field.
+func ContentRefusedAtEQ(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldContentRefusedAt, v))
+}
+
+// ContentRefusedAtNEQ applies the NEQ predicate on the "content_refused_at" field.
+func ContentRefusedAtNEQ(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldContentRefusedAt, v))
+}
+
+// ContentRefusedAtIn applies the In predicate on the "content_refused_at" field.
+func ContentRefusedAtIn(vs ...time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldContentRefusedAt, vs...))
+}
+
+// ContentRefusedAtNotIn applies the NotIn predicate on the "content_refused_at" field.
+func ContentRefusedAtNotIn(vs ...time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldContentRefusedAt, vs...))
+}
+
+// ContentRefusedAtGT applies the GT predicate on the "content_refused_at" field.
+func ContentRefusedAtGT(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldContentRefusedAt, v))
+}
+
+// ContentRefusedAtGTE applies the GTE predicate on the "content_refused_at" field.
+func ContentRefusedAtGTE(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldContentRefusedAt, v))
+}
+
+// ContentRefusedAtLT applies the LT predicate on the "content_refused_at" field.
+func ContentRefusedAtLT(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldContentRefusedAt, v))
+}
+
+// ContentRefusedAtLTE applies the LTE predicate on the "content_refused_at" field.
+func ContentRefusedAtLTE(v time.Time) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldContentRefusedAt, v))
+}
+
+// ContentRefusedAtIsNil applies the IsNil predicate on the "content_refused_at" field.
+func ContentRefusedAtIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldContentRefusedAt))
+}
+
+// ContentRefusedAtNotNil applies the NotNil predicate on the "content_refused_at" field.
+func ContentRefusedAtNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldContentRefusedAt))
 }
 
 // ComplainedAtEQ applies the EQ predicate on the "complained_at" field.

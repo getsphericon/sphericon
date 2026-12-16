@@ -96,3 +96,41 @@ func (w Window) starts(at, until time.Time, loc *time.Location) []time.Time {
 	}
 	return out
 }
+
+// closes finds the first instant the current open stretch ends in any zone.
+// Re-evaluate at the earlier of the local closing minute and a clock change, since a clock
+// change can jump past a closing minute or repeat it. Midnight may start another open day.
+func (w Window) closes(at time.Time, zones []*time.Location) time.Time {
+	if w.alwaysOpen() {
+		return time.Time{}
+	}
+	var earliest time.Time
+	for _, zone := range zones {
+		cursor := at
+		for w.openIn(cursor, zone) {
+			local := cursor.In(zone)
+			hours := w.days[localcalendar.DateOf(local).Weekday()]
+			remainingMinutes := hours.EndMinute - (local.Hour()*60 + local.Minute())
+			end := cursor.Add(time.Duration(remainingMinutes)*time.Minute -
+				time.Duration(local.Second())*time.Second - time.Duration(local.Nanosecond()))
+			if _, change := local.ZoneBounds(); change.After(cursor) && change.Before(end) {
+				end = change
+			}
+			cursor = end
+		}
+		if earliest.IsZero() || cursor.Before(earliest) {
+			earliest = cursor
+		}
+	}
+	return earliest.UTC()
+}
+
+func (w Window) alwaysOpen() bool {
+	for _, day := range localcalendar.Weekdays {
+		hours := w.days[day]
+		if hours.StartMinute != 0 || hours.EndMinute != 24*60 {
+			return false
+		}
+	}
+	return true
+}

@@ -90,6 +90,8 @@ type Judgement struct {
 	// Opens is, when it is neither open nor without a local time, the next moment it is open in
 	// every zone; zero otherwise.
 	Opens time.Time
+	// Closes is when the current open stretch ends in any candidate zone, or nil when unrestricted.
+	Closes *time.Time
 }
 
 // Judge reads the window that holds number at the moment at, in every zone the recipient may be in:
@@ -125,6 +127,9 @@ func (r Rule) Judge(number string, contactZone *string, at time.Time) (Judgement
 		j.NoLocalTime = true
 	case opens.Equal(at):
 		j.Open = true
+		if closes := w.closes(at, locs); !closes.IsZero() {
+			j.Closes = &closes
+		}
 	default:
 		j.Opens = opens
 	}

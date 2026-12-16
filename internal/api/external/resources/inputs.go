@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smshttp"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -1232,6 +1233,9 @@ func integrationConfigIn(c Inputs, in externalapi.IntegrationConfigInput) (integ
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.TelegramConfigInputIntegrationConfigInputSum:
 		return integrations.ConfigInput{Telegram: c.TelegramConfigIn(in.OneOf.TelegramConfigInput)}, nil
+	case externalapi.SmsHttpConfigInputIntegrationConfigInputSum:
+		cfg := in.OneOf.SmsHttpConfigInput
+		return integrations.ConfigInput{SMSHTTP: &smshttp.Config{Endpoint: cfg.Endpoint, AccountID: string(cfg.AccountId), Secret: string(cfg.Secret), From: string(cfg.From)}}, nil
 	case externalapi.TwilioApiKeyConfigInputIntegrationConfigInputSum:
 		return integrations.ConfigInput{Twilio: c.TwilioApiKeyConfigIn(in.OneOf.TwilioApiKeyConfigInput)}, nil
 	case externalapi.TwilioAuthTokenConfigInputIntegrationConfigInputSum:
@@ -1254,6 +1258,9 @@ func integrationCreateConfigIn(c Inputs, in externalapi.CreateIntegrationConfigI
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case externalapi.CreateTelegramConfigInputCreateIntegrationConfigInputSum:
 		return integrations.ConfigInput{Telegram: c.CreateTelegramConfigIn(in.OneOf.CreateTelegramConfigInput)}, nil
+	case externalapi.CreateSmsHttpConfigInputCreateIntegrationConfigInputSum:
+		cfg := in.OneOf.CreateSmsHttpConfigInput
+		return integrations.ConfigInput{SMSHTTP: &smshttp.Config{Endpoint: cfg.Endpoint, AccountID: string(cfg.AccountId), Secret: string(cfg.Secret), From: string(cfg.From)}}, nil
 	case externalapi.CreateTwilioApiKeyConfigInputCreateIntegrationConfigInputSum:
 		return integrations.ConfigInput{Twilio: c.CreateTwilioApiKeyConfigIn(in.OneOf.CreateTwilioApiKeyConfigInput)}, nil
 	case externalapi.CreateTwilioAuthTokenConfigInputCreateIntegrationConfigInputSum:

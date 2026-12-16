@@ -49,6 +49,9 @@ type sms struct {
 // number like a hard bounce, as the same answer at send time does. A report of a text whose Contact
 // was erased records nothing: Erasure dropped the provider's id the report names the text by.
 func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice) error {
+	if n.TestSend {
+		return nil
+	}
 	result, action := outboundmessages.ResultDelivered, systemevent.SmsDelivered
 	switch n.Kind {
 	case inbound.Delivery:
@@ -61,18 +64,33 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	if err != nil {
 		return err
 	}
-	if msg == nil {
+	// A match that committed after the destination-lock lookup belongs to the late recheck.
+	if msg == nil || msg.Destination != n.Destination {
 		return tx.deferNotice(ctx, n)
 	}
 	code := lo.Ternary(result == outboundmessages.ResultUndelivered, n.ErrorCode, "")
-	err = t.out.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{Result: result, Code: code, At: tx.Now})
+	refusal := n.SMSRefusal
+	if refusal == "" {
+		refusal = smsReportRefusal(tx.Integration.Provider, code)
+	}
+	err = t.out.StampFinal(ctx, tx.Scoped, msg.ID, outboundmessages.StampFinalInput{
+		Result: result, Code: code, At: tx.Now, ContentRefused: refusal == messaging.SMSRefusalContent,
+	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return nil // the text has its final report already, or was never sent: this one records nothing
 	}
-	if err != nil || msg.ContactID == nil {
+	if err != nil {
 		return err
 	}
-	if result == outboundmessages.ResultUndelivered && deadNumber(tx.Integration.Provider, code) {
+	if refusal == messaging.SMSRefusalContent && msg.BroadcastID != nil {
+		if err := tx.Pub.Publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: tx.Scoped.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: tx.Now}); err != nil {
+			return err
+		}
+	}
+	if msg.ContactID == nil {
+		return nil
+	}
+	if refusal == messaging.SMSRefusalDeadNumber {
 		err := tx.Pub.Publish(ctx, &sendingevents.SmsDestinationUnreachable{
 			WorkspaceID: tx.Scoped.WorkspaceID(), Phone: msg.Destination, ContactID: *msg.ContactID,
 			DedupID: tx.DedupKey(n.ID), ObservedAt: tx.Now,
@@ -93,15 +111,13 @@ func (t sms) DeliveryNotice(ctx context.Context, tx Tx, n inbound.DeliveryNotice
 	})
 }
 
-// deadNumber says whether the provider's error code of an undelivered report means the number
-// reaches no handset (Twilio's 30005, 30006), read the way the provider's adapter reads the same
-// code at send time.
-func deadNumber(provider providers.Provider, code string) bool {
+// smsReportRefusal reads Twilio's error code the same way the adapter reads it at send time.
+func smsReportRefusal(provider providers.Provider, code string) messaging.SMSRefusal {
 	n, err := strconv.Atoi(code)
 	if err != nil || provider != providers.Twilio {
-		return false
+		return ""
 	}
-	return twilio.Classify(0, n, "") == messaging.SMSRefusalDeadNumber
+	return twilio.Classify(0, n, "")
 }
 
 // InboundMessage reads a text for what it means: a stop, a start, or a reply.

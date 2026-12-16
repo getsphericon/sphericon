@@ -152,7 +152,11 @@ func spend(ctx context.Context, s *ent.Scoped, tx Tx, r Reservation, now time.Ti
 	case 1:
 		err = run(s)
 	default:
-		err = tx(ctx, s, run)
+		if _, inTx := s.Underlying(); inTx {
+			err = s.Savepoint(ctx, func() error { return run(s) })
+		} else {
+			err = tx(ctx, s, run)
+		}
 	}
 	if errors.Is(err, errShort) {
 		return shortfall(ctx, s, r, now)

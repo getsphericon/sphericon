@@ -50,8 +50,8 @@ func (m *Module) buildReport(ctx context.Context, now time.Time) (telemetryapi.T
 			kinds = append(kinds, telemetryapi.TelemetryIntegrationKindSes)
 		case providers.Inbox:
 			// A Test inbox sends nothing: it is not a sending Integration in use.
-		case providers.Telegram, providers.Twilio:
-			// The Telemetry report lists email providers; a Telegram or Twilio kind is a change of its
+		case providers.Telegram, providers.Twilio, providers.SMSHTTP:
+			// The Telemetry report lists email providers; a Telegram or SMS kind is a change of its
 			// schema.
 		}
 	}

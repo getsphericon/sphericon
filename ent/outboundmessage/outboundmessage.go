@@ -71,6 +71,8 @@ const (
 	FieldBouncedAt = "bounced_at"
 	// FieldHardBouncedAt holds the string denoting the hard_bounced_at field in the database.
 	FieldHardBouncedAt = "hard_bounced_at"
+	// FieldContentRefusedAt holds the string denoting the content_refused_at field in the database.
+	FieldContentRefusedAt = "content_refused_at"
 	// FieldComplainedAt holds the string denoting the complained_at field in the database.
 	FieldComplainedAt = "complained_at"
 	// FieldUndeliveredAt holds the string denoting the undelivered_at field in the database.
@@ -245,6 +247,7 @@ var Columns = []string{
 	FieldDeliveredAt,
 	FieldBouncedAt,
 	FieldHardBouncedAt,
+	FieldContentRefusedAt,
 	FieldComplainedAt,
 	FieldUndeliveredAt,
 	FieldUndeliveredCode,
@@ -549,6 +552,11 @@ func ByBouncedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByHardBouncedAt orders the results by the hard_bounced_at field.
 func ByHardBouncedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHardBouncedAt, opts...).ToFunc()
+}
+
+// ByContentRefusedAt orders the results by the content_refused_at field.
+func ByContentRefusedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldContentRefusedAt, opts...).ToFunc()
 }
 
 // ByComplainedAt orders the results by the complained_at field.

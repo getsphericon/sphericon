@@ -25,6 +25,8 @@ class InboundResource(AdditionalDataHolder, BackedModel, Parsable):
     adapter: Optional[InboundResource_adapter] = None
     # The form SES's callbacks are read in, as saved
     form: Optional[SesFormResource] = None
+    # Whether the SMS over HTTP translator forwards Inbound messages.
+    receives_replies: Optional[bool] = None
     # What the sender reports besides bounces, delays and drops
     reports: Optional[list[GenericReport]] = None
     # The secret settings that are rotating: a retiring value is still accepted beside the current one
@@ -63,6 +65,7 @@ class InboundResource(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "adapter": lambda n : setattr(self, 'adapter', n.get_enum_value(InboundResource_adapter)),
             "form": lambda n : setattr(self, 'form', n.get_object_value(SesFormResource)),
+            "receivesReplies": lambda n : setattr(self, 'receives_replies', n.get_bool_value()),
             "reports": lambda n : setattr(self, 'reports', n.get_collection_of_enum_values(GenericReport)),
             "secretsRetiring": lambda n : setattr(self, 'secrets_retiring', n.get_collection_of_enum_values(PostmarkSecret)),
             "secretsSet": lambda n : setattr(self, 'secrets_set', n.get_collection_of_enum_values(PostmarkSecret)),
@@ -80,6 +83,7 @@ class InboundResource(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("adapter", self.adapter)
         writer.write_object_value("form", self.form)
+        writer.write_bool_value("receivesReplies", self.receives_replies)
         writer.write_collection_of_enum_values("reports", self.reports)
         writer.write_collection_of_enum_values("secretsRetiring", self.secrets_retiring)
         writer.write_collection_of_enum_values("secretsSet", self.secrets_set)

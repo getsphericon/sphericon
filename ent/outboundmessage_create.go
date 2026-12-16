@@ -354,6 +354,20 @@ func (_c *OutboundMessageCreate) SetNillableHardBouncedAt(v *time.Time) *Outboun
 	return _c
 }
 
+// SetContentRefusedAt sets the "content_refused_at" field.
+func (_c *OutboundMessageCreate) SetContentRefusedAt(v time.Time) *OutboundMessageCreate {
+	_c.mutation.SetContentRefusedAt(v)
+	return _c
+}
+
+// SetNillableContentRefusedAt sets the "content_refused_at" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableContentRefusedAt(v *time.Time) *OutboundMessageCreate {
+	if v != nil {
+		_c.SetContentRefusedAt(*v)
+	}
+	return _c
+}
+
 // SetComplainedAt sets the "complained_at" field.
 func (_c *OutboundMessageCreate) SetComplainedAt(v time.Time) *OutboundMessageCreate {
 	_c.mutation.SetComplainedAt(v)
@@ -1009,6 +1023,10 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 		_spec.SetField(outboundmessage.FieldHardBouncedAt, field.TypeTime, value)
 		_node.HardBouncedAt = &value
 	}
+	if value, ok := _c.mutation.ContentRefusedAt(); ok {
+		_spec.SetField(outboundmessage.FieldContentRefusedAt, field.TypeTime, value)
+		_node.ContentRefusedAt = &value
+	}
 	if value, ok := _c.mutation.ComplainedAt(); ok {
 		_spec.SetField(outboundmessage.FieldComplainedAt, field.TypeTime, value)
 		_node.ComplainedAt = &value
@@ -1653,6 +1671,24 @@ func (u *OutboundMessageUpsert) UpdateHardBouncedAt() *OutboundMessageUpsert {
 // ClearHardBouncedAt clears the value of the "hard_bounced_at" field.
 func (u *OutboundMessageUpsert) ClearHardBouncedAt() *OutboundMessageUpsert {
 	u.SetNull(outboundmessage.FieldHardBouncedAt)
+	return u
+}
+
+// SetContentRefusedAt sets the "content_refused_at" field.
+func (u *OutboundMessageUpsert) SetContentRefusedAt(v time.Time) *OutboundMessageUpsert {
+	u.Set(outboundmessage.FieldContentRefusedAt, v)
+	return u
+}
+
+// UpdateContentRefusedAt sets the "content_refused_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsert) UpdateContentRefusedAt() *OutboundMessageUpsert {
+	u.SetExcluded(outboundmessage.FieldContentRefusedAt)
+	return u
+}
+
+// ClearContentRefusedAt clears the value of the "content_refused_at" field.
+func (u *OutboundMessageUpsert) ClearContentRefusedAt() *OutboundMessageUpsert {
+	u.SetNull(outboundmessage.FieldContentRefusedAt)
 	return u
 }
 
@@ -2420,6 +2456,27 @@ func (u *OutboundMessageUpsertOne) UpdateHardBouncedAt() *OutboundMessageUpsertO
 func (u *OutboundMessageUpsertOne) ClearHardBouncedAt() *OutboundMessageUpsertOne {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearHardBouncedAt()
+	})
+}
+
+// SetContentRefusedAt sets the "content_refused_at" field.
+func (u *OutboundMessageUpsertOne) SetContentRefusedAt(v time.Time) *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetContentRefusedAt(v)
+	})
+}
+
+// UpdateContentRefusedAt sets the "content_refused_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertOne) UpdateContentRefusedAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateContentRefusedAt()
+	})
+}
+
+// ClearContentRefusedAt clears the value of the "content_refused_at" field.
+func (u *OutboundMessageUpsertOne) ClearContentRefusedAt() *OutboundMessageUpsertOne {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearContentRefusedAt()
 	})
 }
 
@@ -3399,6 +3456,27 @@ func (u *OutboundMessageUpsertBulk) UpdateHardBouncedAt() *OutboundMessageUpsert
 func (u *OutboundMessageUpsertBulk) ClearHardBouncedAt() *OutboundMessageUpsertBulk {
 	return u.Update(func(s *OutboundMessageUpsert) {
 		s.ClearHardBouncedAt()
+	})
+}
+
+// SetContentRefusedAt sets the "content_refused_at" field.
+func (u *OutboundMessageUpsertBulk) SetContentRefusedAt(v time.Time) *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.SetContentRefusedAt(v)
+	})
+}
+
+// UpdateContentRefusedAt sets the "content_refused_at" field to the value that was provided on create.
+func (u *OutboundMessageUpsertBulk) UpdateContentRefusedAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.UpdateContentRefusedAt()
+	})
+}
+
+// ClearContentRefusedAt clears the value of the "content_refused_at" field.
+func (u *OutboundMessageUpsertBulk) ClearContentRefusedAt() *OutboundMessageUpsertBulk {
+	return u.Update(func(s *OutboundMessageUpsert) {
+		s.ClearContentRefusedAt()
 	})
 }
 

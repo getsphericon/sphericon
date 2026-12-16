@@ -12,6 +12,8 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+
 	kernelchannels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -91,16 +93,21 @@ type DeliveryNotice struct {
 	Status string `json:"status,omitempty"`
 	// ErrorCode is the provider's error code for a failure (Twilio's ErrorCode), "" when none.
 	ErrorCode string `json:"error_code,omitempty"`
+	// SMSRefusal is the normalized classification of an undelivered SMS report.
+	SMSRefusal messaging.SMSRefusal `json:"sms_refusal,omitempty"`
 }
 
 // Channel is the Channel an Inbound message came in on: one of the Channels of ADR 0074.
 type Channel string
 
+// SMSChannel is the Channel of a notice about a text message.
+const SMSChannel = Channel(kernelchannels.SMS)
+
 // channels are the Channels of ADR 0074. A Channel sphericon does not build yet is still read
 // here: the Ingest hook drops a message whose Channel is not its Integration's.
 // The Channels sphericon builds are the kernel's; the others are named here until they are built.
 var channels = []Channel{
-	Channel(kernelchannels.Email), Channel(kernelchannels.SMS), "whatsapp", Channel(kernelchannels.Telegram),
+	EmailChannel, SMSChannel, "whatsapp", Channel(kernelchannels.Telegram),
 	"web_push", "mobile_push",
 }
 

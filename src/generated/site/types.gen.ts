@@ -194,6 +194,24 @@ export type AttentionBounces = {
 };
 
 /**
+ * Counts for an SMS broadcast held for content refusals (ADR 0290).
+ */
+export type AttentionContentRefusals = {
+  /**
+   * Distinct texts refused for their content, at send time or in a delivery report
+   */
+  refused: number;
+  /**
+   * Texts accepted by the provider
+   */
+  sent: number;
+  /**
+   * Pending recipients
+   */
+  left: number;
+};
+
+/**
  * What a Needs attention item is about
  */
 export const AttentionKind = {
@@ -3133,6 +3151,10 @@ export type ContactExportOutboundMessage = {
    */
   undeliveredCode: string | null;
   /**
+   * When the SMS provider refused the message for its content, at send time or in a final delivery report
+   */
+  contentRefusedAt: Timestamp | null;
+  /**
    * When the provider first reported a spam complaint about the message
    */
   complainedAt: Timestamp | null;
@@ -4281,6 +4303,10 @@ export type CreateGenericInboundInput = {
    * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
    */
   reports: Array<GenericReport>;
+  /**
+   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+   */
+  receivesReplies?: boolean;
 };
 
 /**
@@ -4317,7 +4343,9 @@ export type CreateIntegrationConfigInput = ({
   kind: 'twilioApiKey';
 } & CreateTwilioApiKeyConfigInput) | ({
   kind: 'twilioAuthToken';
-} & CreateTwilioAuthTokenConfigInput);
+} & CreateTwilioAuthTokenConfigInput) | ({
+  kind: 'smsHttp';
+} & CreateSmsHttpConfigInput);
 
 /**
  * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
@@ -4505,6 +4533,29 @@ export type CreateSesFormInput = ({
 export type CreateSesInboundInput = {
   adapter: 'ses';
   form: CreateSesFormInput;
+};
+
+/**
+ * SMS over HTTP credentials as a create writes them
+ */
+export type CreateSmsHttpConfigInput = {
+  kind: 'smsHttp';
+  /**
+   * HTTPS translator endpoint without user information or a fragment
+   */
+  endpoint: string;
+  /**
+   * HTTP Basic account identifier, without a colon
+   */
+  accountId: SmsHttpAccountId;
+  /**
+   * Configured sender
+   */
+  from: SmsHttpSender;
+  /**
+   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
+   */
+  secret: NewSecret;
 };
 
 /**
@@ -6220,6 +6271,10 @@ export type GenericInboundInput = {
    * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
    */
   reports: Array<GenericReport>;
+  /**
+   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+   */
+  receivesReplies?: boolean;
 };
 
 /**
@@ -6227,6 +6282,10 @@ export type GenericInboundInput = {
  */
 export type GenericInboundResource = {
   adapter: 'generic';
+  /**
+   * Whether the SMS over HTTP translator forwards Inbound messages.
+   */
+  receivesReplies: boolean;
   /**
    * What the sender reports besides bounces, delays and drops
    */
@@ -6328,7 +6387,8 @@ export const HoldReason = {
   UNVERIFIED_DOMAIN: 'unverified_domain',
   PROVIDER_STOPPED: 'provider_stopped',
   PROVIDER_REFUSED: 'provider_refused',
-  HIGH_BOUNCES: 'high_bounces'
+  HIGH_BOUNCES: 'high_bounces',
+  CONTENT_REFUSED: 'content_refused'
 } as const;
 
 /**
@@ -6571,7 +6631,7 @@ export const InboundAdapterName = {
 export type InboundAdapterName = typeof InboundAdapterName[keyof typeof InboundAdapterName];
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
  */
 export type InboundInput = ({
   adapter: 'ses';
@@ -6672,7 +6732,9 @@ export type IntegrationConfig = ({
   kind: 'twilioApiKey';
 } & TwilioApiKeyConfig) | ({
   kind: 'twilioAuthToken';
-} & TwilioAuthTokenConfig);
+} & TwilioAuthTokenConfig) | ({
+  kind: 'smsHttp';
+} & SmsHttpConfig);
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
@@ -6691,7 +6753,9 @@ export type IntegrationConfigInput = ({
   kind: 'twilioApiKey';
 } & TwilioApiKeyConfigInput) | ({
   kind: 'twilioAuthToken';
-} & TwilioAuthTokenConfigInput);
+} & TwilioAuthTokenConfigInput) | ({
+  kind: 'smsHttp';
+} & SmsHttpConfigInput);
 
 /**
  * Concrete sending provider
@@ -6701,7 +6765,8 @@ export const IntegrationProvider = {
   SES: 'ses',
   INBOX: 'inbox',
   TELEGRAM: 'telegram',
-  TWILIO: 'twilio'
+  TWILIO: 'twilio',
+  SMS_HTTP: 'smsHttp'
 } as const;
 
 /**
@@ -11206,6 +11271,10 @@ export type SiteAttentionItem = {
    */
   bounces: AttentionBounces | null;
   /**
+   * The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
+   */
+  contentRefusals?: AttentionContentRefusals;
+  /**
    * The rate behind a deliverability warning, with the counts: one item per Sending domain and rate
    */
   abuse: AbuseWarning | null;
@@ -12682,6 +12751,10 @@ export type SiteCreateGenericInboundInput = {
    * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
    */
   reports: Array<GenericReport>;
+  /**
+   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+   */
+  receivesReplies?: boolean;
   secretsSet?: unknown;
   secretsRetiring?: unknown;
 };
@@ -12720,7 +12793,9 @@ export type SiteCreateIntegrationConfigInput = ({
   kind: 'twilioApiKey';
 } & SiteCreateTwilioApiKeyConfigInput) | ({
   kind: 'twilioAuthToken';
-} & SiteCreateTwilioAuthTokenConfigInput);
+} & SiteCreateTwilioAuthTokenConfigInput) | ({
+  kind: 'smsHttp';
+} & SiteCreateSmsHttpConfigInput);
 
 /**
  * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
@@ -12974,6 +13049,29 @@ export type SiteCreateSmsBroadcastInput = {
    * What the broadcast says; omitted is an empty text with link tracking on
    */
   content?: SmsBroadcastContentInput;
+};
+
+/**
+ * SMS over HTTP credentials as a create writes them
+ */
+export type SiteCreateSmsHttpConfigInput = {
+  kind: 'smsHttp';
+  /**
+   * HTTPS translator endpoint without user information or a fragment
+   */
+  endpoint: string;
+  /**
+   * HTTP Basic account identifier, without a colon
+   */
+  accountId: SmsHttpAccountId;
+  /**
+   * Configured sender
+   */
+  from: SmsHttpSender;
+  /**
+   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
+   */
+  secret: NewSecret;
 };
 
 /**
@@ -13814,6 +13912,10 @@ export type SiteGenericInbound = {
    */
   reports: Array<GenericReport>;
   /**
+   * Whether the SMS over HTTP translator forwards Inbound messages
+   */
+  receivesReplies: boolean;
+  /**
    * The secret settings that have a stored value
    */
   secretsSet: Array<GenericSecret>;
@@ -13836,6 +13938,10 @@ export type SiteGenericInboundInput = {
    * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
    */
   reports: Array<GenericReport>;
+  /**
+   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+   */
+  receivesReplies?: boolean;
   secretsSet?: unknown;
   secretsRetiring?: unknown;
 };
@@ -14032,7 +14138,9 @@ export type SiteIntegrationConfig = ({
   kind: 'twilioApiKey';
 } & SiteTwilioApiKeyConfig) | ({
   kind: 'twilioAuthToken';
-} & SiteTwilioAuthTokenConfig);
+} & SiteTwilioAuthTokenConfig) | ({
+  kind: 'smsHttp';
+} & SiteSmsHttpConfig);
 
 /**
  * An Integration's config as the console writes it, discriminated by `kind`
@@ -14051,7 +14159,9 @@ export type SiteIntegrationConfigInput = ({
   kind: 'twilioApiKey';
 } & SiteTwilioApiKeyConfigInput) | ({
   kind: 'twilioAuthToken';
-} & SiteTwilioAuthTokenConfigInput);
+} & SiteTwilioAuthTokenConfigInput) | ({
+  kind: 'smsHttp';
+} & SiteSmsHttpConfigInput);
 
 /**
  * A workspace sending-provider integration
@@ -17311,6 +17421,10 @@ export type SiteSmsBroadcastFigures = {
    */
   undeliveredCount: number;
   /**
+   * Distinct texts the provider refused for their content (ADR 0290)
+   */
+  contentRefusedCount: number;
+  /**
    * Messages the provider reported delivered ÷ messages sent (0–1)
    */
   deliveryRate: number;
@@ -17388,6 +17502,56 @@ export type SiteSmsBroadcastResource = {
    * What the broadcast says, in the shape of its Channel
    */
   content: SiteSmsBroadcastContent;
+  /**
+   * When the broadcast was held for content refusals, if it ever was (ADR 0290)
+   */
+  contentHeldAt?: Timestamp;
+};
+
+/**
+ * SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication.
+ */
+export type SiteSmsHttpConfig = {
+  kind: 'smsHttp';
+  /**
+   * HTTPS translator endpoint
+   */
+  endpoint: string;
+  /**
+   * HTTP Basic account identifier
+   */
+  accountId: SmsHttpAccountId;
+  /**
+   * Configured sender
+   */
+  from: SmsHttpSender;
+  /**
+   * Never read back: always an empty string
+   */
+  secret: string;
+};
+
+/**
+ * SMS over HTTP credentials as an update writes them
+ */
+export type SiteSmsHttpConfigInput = {
+  kind: 'smsHttp';
+  /**
+   * HTTPS translator endpoint without user information or a fragment
+   */
+  endpoint: string;
+  /**
+   * HTTP Basic account identifier, without a colon
+   */
+  accountId: SmsHttpAccountId;
+  /**
+   * Configured sender
+   */
+  from: SmsHttpSender;
+  /**
+   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
+   */
+  secret: KeptSecret;
 };
 
 /**
@@ -18753,6 +18917,10 @@ export type SiteUpdateSmsBroadcastInput = {
    * The resource's `stats` as read: taken and ignored
    */
   stats?: unknown;
+  /**
+   * The resource's `contentHeldAt` as read: taken and ignored
+   */
+  contentHeldAt?: unknown;
 };
 
 /**
@@ -19792,6 +19960,58 @@ export const SmsFromKind = {
  * What an SMS integration's messages go out from
  */
 export type SmsFromKind = typeof SmsFromKind[keyof typeof SmsFromKind];
+
+/**
+ * Non-empty HTTP Basic account identifier without a colon.
+ */
+export type SmsHttpAccountId = string;
+
+/**
+ * SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication.
+ */
+export type SmsHttpConfig = {
+  kind: 'smsHttp';
+  /**
+   * HTTPS translator endpoint
+   */
+  endpoint: string;
+  /**
+   * HTTP Basic account identifier
+   */
+  accountId: SmsHttpAccountId;
+  /**
+   * Configured sender
+   */
+  from: SmsHttpSender;
+};
+
+/**
+ * SMS over HTTP credentials as an update writes them
+ */
+export type SmsHttpConfigInput = {
+  kind: 'smsHttp';
+  /**
+   * HTTPS translator endpoint without user information or a fragment
+   */
+  endpoint: string;
+  /**
+   * HTTP Basic account identifier, without a colon
+   */
+  accountId: SmsHttpAccountId;
+  /**
+   * Configured sender
+   */
+  from: SmsHttpSender;
+  /**
+   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
+   */
+  secret: KeptSecret;
+};
+
+/**
+ * The configured sender of an SMS over HTTP Integration.
+ */
+export type SmsHttpSender = string;
 
 /**
  * The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped

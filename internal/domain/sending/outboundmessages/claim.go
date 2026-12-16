@@ -15,6 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -104,6 +106,9 @@ func (m *Module) placedTargets(ctx context.Context, s *ent.Scoped, req Request, 
 // stop committed meanwhile finds the row and withdraws it; else the claim goes on to its targets, or
 // the Skipped decided under the locks is the Result.
 func (m *Module) decidedNew(ctx context.Context, s *ent.Scoped, req Request, n newRow) (claimed, *Result, error) {
+	if n.stopped != nil {
+		return claimed{}, n.stopped, nil
+	}
 	if !n.until.IsZero() {
 		return claimed{}, &Result{Outcome: Deferral, Cause: deferralcause.FrequencyCap, Until: n.until}, nil
 	}
@@ -130,6 +135,7 @@ type newRow struct {
 	holder  *ent.OutboundMessage
 	targets []target
 	skip    skipreason.Reason
+	stopped *Result
 	until   time.Time
 }
 
@@ -151,6 +157,13 @@ func (m *Module) claimNew(ctx context.Context, s *ent.Scoped, req Request, dest 
 	err := m.caps.Within(ctx, s, in, func(l *ent.DestinationLocked, sts frequencycap.Standings) error {
 		room := lo.Filter(targets, func(t target, _ int) bool { return !sts.Over(t.dest) })
 		if len(room) == 0 {
+			if req.BeforePendingOutcome != nil {
+				stop, err := req.BeforePendingOutcome(ctx, l.Scope())
+				if err != nil || stop != nil {
+					n.stopped = stop
+					return err
+				}
+			}
 			var werr error
 			n, werr = m.decideOverCap(ctx, l.Scope(), req, dest, g, sts, targets)
 			return werr
@@ -265,12 +278,17 @@ func (m *Module) writeClaim(ctx context.Context, l *ent.DestinationLocked, req R
 // asked once the row is written (Request.Stopped), so a stopped source gains no Skipped row.
 func (m *Module) skipUnclaimed(ctx context.Context, s *ent.Scoped, req Request, dest string, g gateResult, existing *ent.OutboundMessage, reason skipreason.Reason) (Result, error) {
 	if existing == nil {
-		id, holder, err := m.insert(ctx, s, req, m.skippedMessage(s, req, dest, g, reason))
-		if err != nil {
-			return Result{}, err
-		}
-		if holder == nil {
-			return decidedSkipped(ctx, s, req, id, reason)
+		var holder *ent.OutboundMessage
+		res, err := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
+			id, found, err := m.insert(ctx, ts, req, m.skippedMessage(ts, req, dest, g, reason))
+			holder = found
+			if err != nil || holder != nil {
+				return Result{}, err
+			}
+			return decidedSkipped(ctx, ts, req, id, reason)
+		})
+		if err != nil || holder == nil {
+			return res, err
 		}
 		existing = holder
 	}
@@ -281,7 +299,31 @@ func (m *Module) skipUnclaimed(ctx context.Context, s *ent.Scoped, req Request, 
 	if err != nil || replay != nil {
 		return lo.FromPtr(replay), err
 	}
-	return m.skip(ctx, s, msg, reason)
+	res, err := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
+		return m.skip(ctx, ts, msg, reason)
+	})
+	if res.Outcome == Held || res.Outcome == Withdrawn {
+		m.release(ctx, s, msg)
+	}
+	return res, err
+}
+
+// beforePendingOutcome fences a pending recipient's decision against its source's Hold.
+func (m *Module) beforePendingOutcome(ctx context.Context, s *ent.Scoped, req Request, decide func(*ent.Scoped) (Result, error)) (Result, error) {
+	if req.BeforePendingOutcome == nil {
+		return decide(s)
+	}
+	var result Result
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		stop, err := req.BeforePendingOutcome(ctx, ts)
+		if stop != nil || err != nil {
+			result = lo.FromPtr(stop)
+			return err
+		}
+		result, err = decide(ts)
+		return err
+	})
+	return result, err
 }
 
 // decidedSkipped is the Result of a Skipped row written before any claim, once written: the source's
@@ -409,14 +451,64 @@ func (m *Module) unconfirmLapsed(ctx context.Context, s *ent.Scoped, claim *ent.
 // attempt hands the message over (ADR 0245), with the Integration it goes through, so an Unconfirmed
 // message counts against that Integration's Provider limit as a Sent one does. A lost fence means the
 // claim was taken over meanwhile.
-func (m *Module) handOver(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, g gateResult) error {
-	return moveOrStale(ctx, s, msg, triggerHandOver, func(u *ent.OutboundMessageScopedUpdate) {
-		u.SetHandedOverAt(m.claimTime())
-		if id := integrationIDOf(g); id != 0 {
-			u.SetIntegrationID(id)
+func (m *Module) handOver(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g *gateResult, finalGate func(*ent.Scoped) (*Result, error)) (*Result, error) {
+	write := func(ts *ent.Scoped) error {
+		return moveOrStale(ctx, ts, msg, triggerHandOver, func(u *ent.OutboundMessageScopedUpdate) {
+			u.SetHandedOverAt(m.claimTime())
+			if id := integrationIDOf(*g); id != 0 {
+				u.SetIntegrationID(id)
+			}
+		})
+	}
+	if req.BeforePendingOutcome == nil && finalGate == nil {
+		return nil, write(s)
+	}
+	var stopped *Result
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		if req.BeforePendingOutcome != nil {
+			var err error
+			stopped, err = req.BeforePendingOutcome(ctx, ts)
+			if err != nil || stopped != nil {
+				return err
+			}
 		}
+		if finalGate == nil {
+			return write(ts)
+		}
+		err := ts.Savepoint(ctx, func() error {
+			var err error
+			stopped, err = finalGate(ts)
+			if err != nil {
+				return err
+			}
+			if stopped != nil {
+				return errHandOverStopped
+			}
+			return write(ts)
+		})
+		// Savepoint joins rollback or release errors to the original error.
+		// Those failures must abort the outer transaction.
+		_, savepointFailed := err.(interface{ Unwrap() []error })
+		if savepointFailed || !errors.Is(err, errHandOverStopped) {
+			return err
+		}
+		var decided Result
+		switch stopped.Outcome {
+		case Skipped:
+			decided, err = m.skip(ctx, ts, msg, stopped.SkippedReason)
+		case Failed:
+			decided, err = m.fail(ctx, ts, msg, stopped.Failure)
+		default:
+			return nil
+		}
+		stopped = &decided
+		return err
 	})
+	return stopped, err
 }
+
+// errHandOverStopped rolls back the reservation when the final gate stops the call.
+var errHandOverStopped = errors.New("outbound: hand-over stopped")
 
 // integrationIDOf is the id of the Integration a send goes through, 0 for a sender with no
 // Integration row.
@@ -566,6 +658,27 @@ func (m *Module) release(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMe
 	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
 		slog.WarnContext(ctx, "outbound: release claim failed", "message_id", msg.ID, "err", err)
 	}
+}
+
+// releaseAfterProviderRefusal makes the returned recipient visible to the content threshold
+// before any worker can hand it over again. The source fence still protects the release when a
+// different recipient already put the Broadcast on Hold.
+func (m *Module) releaseAfterProviderRefusal(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage) error {
+	if req.BeforePendingOutcome == nil || msg.BroadcastID == nil {
+		m.release(ctx, s, msg)
+		return nil
+	}
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		if _, err := req.BeforePendingOutcome(ctx, ts); err != nil {
+			return err
+		}
+		if err := moveOrStale(ctx, ts, msg, triggerRelease, func(u *ent.OutboundMessageScopedUpdate) {
+			u.ClearLeaseEndsAt().ClearHandedOverAt()
+		}); err != nil {
+			return err
+		}
+		return pub.Publish(ctx, &sendingevents.SmsBroadcastContentChanged{WorkspaceID: s.WorkspaceID(), BroadcastID: *msg.BroadcastID, ObservedAt: m.now()})
+	})
 }
 
 // dropClaim deletes the claimed message so the retry of a Held or Deferred send starts clean. It never

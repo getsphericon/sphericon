@@ -93,6 +93,7 @@ class CreateInboundInput implements AdditionalDataHolder, BackedModel, Parsable
             'adapter' => fn(ParseNode $n) => $o->setAdapter($n->getEnumValue(CreateInboundInput_adapter::class)),
             'authToken' => fn(ParseNode $n) => $o->setAuthToken($n->getStringValue()),
             'form' => fn(ParseNode $n) => $o->setForm($n->getObjectValue([CreateSesFormInput::class, 'createFromDiscriminatorValue'])),
+            'receivesReplies' => fn(ParseNode $n) => $o->setReceivesReplies($n->getBooleanValue()),
             'reports' => fn(ParseNode $n) => $o->setReports($n->getCollectionOfEnumValues(GenericReport::class)),
             'secret' => fn(ParseNode $n) => $o->setSecret($n->getStringValue()),
             'signingKey' => fn(ParseNode $n) => $o->setSigningKey($n->getStringValue()),
@@ -110,6 +111,18 @@ class CreateInboundInput implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'form'");
+    }
+
+    /**
+     * Gets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+     * @return bool|null
+    */
+    public function getReceivesReplies(): ?bool {
+        $val = $this->getBackingStore()->get('receivesReplies');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'receivesReplies'");
     }
 
     /**
@@ -170,6 +183,7 @@ class CreateInboundInput implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeEnumValue('adapter', $this->getAdapter());
         $writer->writeStringValue('authToken', $this->getAuthToken());
         $writer->writeObjectValue('form', $this->getForm());
+        $writer->writeBooleanValue('receivesReplies', $this->getReceivesReplies());
         $writer->writeCollectionOfEnumValues('reports', $this->getReports());
         $writer->writeStringValue('secret', $this->getSecret());
         $writer->writeStringValue('signingKey', $this->getSigningKey());
@@ -215,6 +229,14 @@ class CreateInboundInput implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setForm(?CreateSesFormInput $value): void {
         $this->getBackingStore()->set('form', $value);
+    }
+
+    /**
+     * Sets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+     * @param bool|null $value Value to set for the receivesReplies property.
+    */
+    public function setReceivesReplies(?bool $value): void {
+        $this->getBackingStore()->set('receivesReplies', $value);
     }
 
     /**

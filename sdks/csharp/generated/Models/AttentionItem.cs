@@ -54,11 +54,33 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("bounces", value); }
         }
 #endif
+        /// <summary>The figures of an SMS broadcast held for repeated content refusals (ADR 0290).</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.AttentionContentRefusals? ContentRefusals
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionContentRefusals?>("contentRefusals"); }
+            set { BackingStore?.Set("contentRefusals", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.AttentionContentRefusals ContentRefusals
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AttentionContentRefusals>("contentRefusals"); }
+            set { BackingStore?.Set("contentRefusals", value); }
+        }
+#endif
         /// <summary>How many the item stands for: failed runs of an Automation, the estimated audience of a `scheduledBroadcastOverSendCap` Broadcast, the Sender rejections of a `mailboxProviderRejectsSendingDomain` item, 1 for every other kind.</summary>
         public int? Count
         {
             get { return BackingStore?.Get<int?>("count"); }
             set { BackingStore?.Set("count", value); }
+        }
+        /// <summary>The reason a broadcast is held or an automation cannot send.</summary>
+        public global::Sphericon.Generated.Models.HoldReason? HoldReason
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.HoldReason?>("holdReason"); }
+            set { BackingStore?.Set("holdReason", value); }
         }
         /// <summary>What a Needs attention item is about</summary>
         public global::Sphericon.Generated.Models.AttentionKind? Kind
@@ -154,7 +176,9 @@ namespace Sphericon.Generated.Models
             {
                 { "abuse", n => { Abuse = n.GetObjectValue<global::Sphericon.Generated.Models.AbuseWarning>(global::Sphericon.Generated.Models.AbuseWarning.CreateFromDiscriminatorValue); } },
                 { "bounces", n => { Bounces = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionBounces>(global::Sphericon.Generated.Models.AttentionBounces.CreateFromDiscriminatorValue); } },
+                { "contentRefusals", n => { ContentRefusals = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionContentRefusals>(global::Sphericon.Generated.Models.AttentionContentRefusals.CreateFromDiscriminatorValue); } },
                 { "count", n => { Count = n.GetIntValue(); } },
+                { "holdReason", n => { HoldReason = n.GetEnumValue<global::Sphericon.Generated.Models.HoldReason>(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionKind>(); } },
                 { "mailboxProvider", n => { MailboxProvider = n.GetEnumValue<global::Sphericon.Generated.Models.MailboxProvider>(); } },
                 { "object", n => { Object = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionObject>(global::Sphericon.Generated.Models.AttentionObject.CreateFromDiscriminatorValue); } },
@@ -172,7 +196,9 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AbuseWarning>("abuse", Abuse);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionBounces>("bounces", Bounces);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionContentRefusals>("contentRefusals", ContentRefusals);
             writer.WriteIntValue("count", Count);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.HoldReason>("holdReason", HoldReason);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionKind>("kind", Kind);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.MailboxProvider>("mailboxProvider", MailboxProvider);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionObject>("object", Object);

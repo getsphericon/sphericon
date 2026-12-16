@@ -271,6 +271,9 @@ model ContactExportOutboundMessage {
   /** The provider's error code of the undelivered report (Twilio's ErrorCode) */
   undeliveredCode: string | null;
 
+  /** When the SMS provider refused the message for its content, at send time or in a final delivery report */
+  contentRefusedAt: Timestamp | null;
+
   /** When the provider first reported a spam complaint about the message */
   complainedAt: Timestamp | null;
 

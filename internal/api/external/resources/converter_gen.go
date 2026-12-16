@@ -196,6 +196,13 @@ func (c *ConverterImpl) AttentionBroadcastObjectToResource(source needsattention
 	externalapiAttentionBroadcastObject.Channel = c.BroadcastChannelToResource(source.Channel)
 	return externalapiAttentionBroadcastObject
 }
+func (c *ConverterImpl) AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) external.AttentionContentRefusals {
+	var externalapiAttentionContentRefusals external.AttentionContentRefusals
+	externalapiAttentionContentRefusals.Refused = count(source.Refused)
+	externalapiAttentionContentRefusals.Sent = count(source.Sent)
+	externalapiAttentionContentRefusals.Left = count(source.Left)
+	return externalapiAttentionContentRefusals
+}
 func (c *ConverterImpl) AttentionIntegrationObjectToResource(source needsattentionreport.Subject) external.AttentionIntegrationObject {
 	var externalapiAttentionIntegrationObject external.AttentionIntegrationObject
 	externalapiAttentionIntegrationObject.Type = attentionIntegrationType(source.Type)
@@ -212,6 +219,8 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	externalapiAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
 	externalapiAttentionItem.StatusCode = external.NewNilStringFromPtr(source.StatusCode)
 	externalapiAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
+	externalapiAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
+	externalapiAttentionItem.HoldReason = optHoldReason(c, source.HoldReason)
 	externalapiAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	return externalapiAttentionItem
 }
@@ -2191,6 +2200,8 @@ func (c *ConverterImpl) GenericReportsToResource(source []inbound.Report) []exte
 func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.HoldReason {
 	var externalapiHoldReason external.HoldReason
 	switch source {
+	case holdreason.ContentRefused:
+		externalapiHoldReason = external.HoldReasonContentRefused
 	case holdreason.HighBounces:
 		externalapiHoldReason = external.HoldReasonHighBounces
 	case holdreason.NoIntegration:
@@ -2310,6 +2321,8 @@ func (c *ConverterImpl) IntegrationProviderToResource(source providers.Provider)
 		externalapiIntegrationProvider = external.IntegrationProviderInbox
 	case providers.SES:
 		externalapiIntegrationProvider = external.IntegrationProviderSes
+	case providers.SMSHTTP:
+		externalapiIntegrationProvider = external.IntegrationProviderSmsHttp
 	case providers.SMTP:
 		externalapiIntegrationProvider = external.IntegrationProviderSMTP
 	case providers.Telegram:
@@ -2718,6 +2731,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.BouncedAt = nilTimestamp((*source).BouncedAt)
 		externalapiContactExportOutboundMessage.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
 		externalapiContactExportOutboundMessage.UndeliveredCode = external.NewNilStringFromPtr((*source).UndeliveredCode)
+		externalapiContactExportOutboundMessage.ContentRefusedAt = nilTimestamp((*source).ContentRefusedAt)
 		externalapiContactExportOutboundMessage.ComplainedAt = nilTimestamp((*source).ComplainedAt)
 		externalapiContactExportOutboundMessage.OpenedAt = nilTimestamp((*source).OpenedAt)
 		externalapiContactExportOutboundMessage.ClickedAt = nilTimestamp((*source).ClickedAt)
@@ -3587,6 +3601,14 @@ func (c *ConverterImpl) SmsFromKindToResource(source messaging.SMSFromKind) exte
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiSmsFromKind
+}
+func (c *ConverterImpl) SmsHttpConfigToResource(source integrations.RedactedSMSHTTP) external.SmsHttpConfig {
+	var externalapiSmsHttpConfig external.SmsHttpConfig
+	externalapiSmsHttpConfig.Kind = smsHttpConfigKind(source)
+	externalapiSmsHttpConfig.Endpoint = source.Endpoint
+	externalapiSmsHttpConfig.AccountId = external.SmsHttpAccountId(source.AccountID)
+	externalapiSmsHttpConfig.From = external.SmsHttpSender(source.From)
+	return externalapiSmsHttpConfig
 }
 func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) external.SmsStep {
 	var externalapiSmsStep external.SmsStep

@@ -71,7 +71,7 @@ func TestClassifySortsTwilioRefusalsByWhomTheyConcern(t *testing.T) {
 		{"not a mobile number", 400, 21614, messaging.SMSRefusalDeadNumber, ""},
 		{"unknown handset", 400, 30005, messaging.SMSRefusalDeadNumber, ""},
 		{"landline", 400, 30006, messaging.SMSRefusalDeadNumber, ""},
-		{"carrier filter", 400, 30007, messaging.SMSRefusalAmbiguous, ""},
+		{"carrier filter", 400, 30007, "content", ""},
 		{"handset unreachable", 400, 30003, messaging.SMSRefusalAmbiguous, ""},
 		{"an unknown code", 400, 29999, messaging.SMSRefusalAmbiguous, ""},
 		{"a server error", 500, 20500, messaging.SMSRefusalTransient, ""},

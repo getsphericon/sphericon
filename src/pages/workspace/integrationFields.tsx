@@ -70,6 +70,47 @@ export const ConfigFields = withFieldGroup({
             )}
           </group.AppField>
         )
+      case 'smsHttp':
+        return (
+          <>
+            <group.AppField name="config.endpoint">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.endpoint)}
+                  placeholder="https://sms.example.com/send"
+                  withAsterisk
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="config.accountId">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.smsHttpAccount)}
+                  withAsterisk
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="config.secret">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.smsHttpSecret)}
+                  {...secret()}
+                  description={
+                    stored ? t(($) => $.settings.integrations.fields.smsHttpKeep) : undefined
+                  }
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="config.from">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.smsFrom)}
+                  withAsterisk
+                />
+              )}
+            </group.AppField>
+          </>
+        )
       case 'twilioApiKey':
       case 'twilioAuthToken':
         return (
@@ -281,6 +322,7 @@ const HAS_FROM_NAME: Record<ConfigValues['kind'], boolean> = {
   smtp: true,
   ses: true,
   sesCompatible: true,
+  smsHttp: false,
   inbox: false,
   telegram: false,
   twilioApiKey: false,

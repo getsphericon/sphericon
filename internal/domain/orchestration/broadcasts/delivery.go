@@ -90,11 +90,11 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	if stopped, err := cancelledBefore(ctx, s, b, rec); err != nil || stopped {
 		return err
 	}
-	// A Broadcast held for its bounces sends nothing more until a person continues it (ADR 0269),
-	// asked before the claim: a message already claimed or handed over goes on.
+	// A Broadcast waiting for review stops new sends. The SMS gate checks again at hand-over,
+	// so a content Hold that begins after this read can still freeze this recipient.
 	if held, err := heldBeforeClaim(ctx, s, b, rec); err != nil || held {
 		if held {
-			return &HeldError{Reason: holdreason.HighBounces}
+			return &HeldError{Reason: *b.HoldReason}
 		}
 		return err
 	}
@@ -112,6 +112,7 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 		return err
 	}
 	req.Stopped = cancelledAt(b.ID)
+	req.BeforePendingOutcome = contentHoldBeforeDecision(b)
 	res, err := d.out.Send(ctx, s, req)
 	if err != nil {
 		return err
@@ -137,13 +138,16 @@ func cancelledBefore(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *
 	return none, nil
 }
 
-// heldBeforeClaim reports whether the recipient's Broadcast b is held for its bounces (ADR 0269) and
-// nothing was claimed for the recipient yet. It reads b as loaded, as cancelledBefore does.
+// heldBeforeClaim checks the loaded Broadcast for a review Hold. An in-flight send can finish.
 func heldBeforeClaim(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient) (bool, error) {
-	if !heldForBounces(b) {
+	if !heldForReview(b) {
 		return false, nil
 	}
-	none, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), unclaimed()).Exist(ctx)
+	pending := unclaimed()
+	if heldForContent(b) {
+		pending = notHandedOver()
+	}
+	none, err := s.BroadcastRecipient().Query().Where(broadcastrecipient.ID(rec.ID), pending).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("read recipient %d: %w", rec.ID, err)
 	}
@@ -176,9 +180,14 @@ func stillSending(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 // message, on b's Channel (a send that already went out stays sent). outboundmessages.ErrInProgress
 // is a live claim: the caller waits and asks again.
 func (d *Delivery) fail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient, cause error) error {
-	res, err := d.out.FailRecipient(ctx, s, outboundmessages.Failure{Recipient: rec, Channel: b.Channel, Cause: cause, Stopped: cancelledAt(rec.BroadcastID)})
+	failure := outboundmessages.Failure{Recipient: rec, Channel: b.Channel, Cause: cause, Stopped: cancelledAt(rec.BroadcastID)}
+	failure.BeforePendingOutcome = contentHoldBeforeDecision(b)
+	res, err := d.out.FailRecipient(ctx, s, failure)
 	if err != nil {
 		return err
+	}
+	if res.Outcome == outboundmessages.Held {
+		return &HeldError{Reason: res.Hold}
 	}
 	return d.settle(ctx, s, rec, res)
 }
@@ -205,8 +214,10 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	if res.Outcome == outboundmessages.Held {
 		// Best effort: the hold is enforced by the send path and the caller retries on the
 		// HeldError either way, so a failed write only leaves the reason unrecorded.
-		if herr := setHold(ctx, s, b.ID, res.Hold); herr != nil {
-			slog.WarnContext(ctx, "broadcast hold reason not recorded", "error", herr, "broadcast_id", b.ID)
+		if res.Hold != holdreason.ContentRefused {
+			if herr := setHold(ctx, s, b.ID, res.Hold); herr != nil {
+				slog.WarnContext(ctx, "broadcast hold reason not recorded", "error", herr, "broadcast_id", b.ID)
+			}
 		}
 		return &HeldError{Reason: res.Hold}
 	}
@@ -275,6 +286,12 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 	if stopped, err := cancelledBefore(ctx, s, b, rec); err != nil || stopped {
 		return err
 	}
+	if held, err := heldBeforeClaim(ctx, s, b, rec); err != nil || held {
+		if held {
+			return &HeldError{Reason: *b.HoldReason}
+		}
+		return err
+	}
 	if err := d.fail(ctx, s, b, rec, cause); err != nil {
 		return err
 	}
@@ -285,20 +302,18 @@ func (d *Delivery) giveUp(ctx context.Context, s *ent.Scoped, recipientID int64,
 // Workspace-level one (holds.Reason*) or one of its source's own (outboundmessages.Hold*). The update
 // refuses a reason the column does not declare. A cancelled Broadcast is held by nothing: a job
 // that saw the hold before Cancel writes no reason after it. With clearHold it is the only writer
-// of the hold reason.
+// of a transient Hold reason.
 func setHold(ctx context.Context, s *ent.Scoped, broadcastID int64, reason holdreason.Reason) error {
 	_, err := s.Broadcast().Update().
-		Where(broadcast.ID(broadcastID), broadcast.SendStateNEQ(broadcast.SendStateCancelled), notHeldForBounces()).
+		Where(broadcast.ID(broadcastID), broadcast.SendStateNEQ(broadcast.SendStateCancelled), noReviewHold()).
 		SetHoldReason(reason).
 		Save(ctx)
 	return err
 }
 
-// notHeldForBounces fences the writes of the other holds off a Broadcast held for its bounces (ADR
-// 0269): only Continue (and Cancel, which ends the Broadcast) lifts that hold, and another reason
-// that comes and goes leaves it in place.
-func notHeldForBounces() predicate.Broadcast {
-	return broadcast.Or(broadcast.HoldReasonIsNil(), broadcast.HoldReasonNEQ(holdreason.HighBounces))
+// noReviewHold fences the automatic Hold writes off a Broadcast waiting for review.
+func noReviewHold() predicate.Broadcast {
+	return broadcast.Or(broadcast.HoldReasonIsNil(), broadcast.HoldReasonNotIn(holdreason.HighBounces, holdreason.ContentRefused))
 }
 
 // clearHold records that a Broadcast is no longer held. It writes only a Broadcast that holds a
@@ -306,7 +321,7 @@ func notHeldForBounces() predicate.Broadcast {
 // Broadcast row once per recipient.
 func clearHold(ctx context.Context, s *ent.Scoped, broadcastID int64) error {
 	return s.Broadcast().Update().
-		Where(broadcast.ID(broadcastID), broadcast.HoldReasonNotNil(), notHeldForBounces()).
+		Where(broadcast.ID(broadcastID), broadcast.HoldReasonNotNil(), noReviewHold()).
 		ClearHoldReason().
 		Exec(ctx)
 }

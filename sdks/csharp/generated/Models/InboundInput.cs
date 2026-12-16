@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The Inbound adapter an Integration reads its provider&apos;s callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+    /// The Inbound adapter an Integration reads its provider&apos;s callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class InboundInput : IAdditionalDataHolder, IBackedModel, IParsable
@@ -60,6 +60,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("form", value); }
         }
 #endif
+        /// <summary>Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.</summary>
+        public bool? ReceivesReplies
+        {
+            get { return BackingStore?.Get<bool?>("receivesReplies"); }
+            set { BackingStore?.Set("receivesReplies", value); }
+        }
         /// <summary>The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -153,6 +159,7 @@ namespace Sphericon.Generated.Models
                 { "adapter", n => { Adapter = n.GetEnumValue<global::Sphericon.Generated.Models.InboundInput_adapter>(); } },
                 { "authToken", n => { AuthToken = n.GetStringValue(); } },
                 { "form", n => { Form = n.GetObjectValue<global::Sphericon.Generated.Models.SesFormInput>(global::Sphericon.Generated.Models.SesFormInput.CreateFromDiscriminatorValue); } },
+                { "receivesReplies", n => { ReceivesReplies = n.GetBoolValue(); } },
                 { "reports", n => { Reports = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.GenericReport>()?.AsList(); } },
                 { "secret", n => { Secret = n.GetStringValue(); } },
                 { "signingKey", n => { SigningKey = n.GetStringValue(); } },
@@ -169,6 +176,7 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.InboundInput_adapter>("adapter", Adapter);
             writer.WriteStringValue("authToken", AuthToken);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.SesFormInput>("form", Form);
+            writer.WriteBoolValue("receivesReplies", ReceivesReplies);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.GenericReport>("reports", Reports);
             writer.WriteStringValue("secret", Secret);
             writer.WriteStringValue("signingKey", SigningKey);

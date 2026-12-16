@@ -8615,7 +8615,7 @@
     "/workspaces/{workspaceId}/broadcasts/{id}/continue": {
       "post": {
         "operationId": "SiteBroadcasts_continue",
-        "description": "Continue a broadcast held for its hard bounces (`high_bounces`, ADR 0269): the hold is lifted,\nthe broadcast records that the member accepted its bounces and who, an Audit entry is written and\nits pending recipients are sent to. It is not held for its bounces again. It names the\n`revision` the member saw, and a changed one is a 409 revision_changed. A broadcast that is not\nheld for its bounces is a 409. The console's only: `/api` and MCP cannot continue a broadcast.",
+        "description": "Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals\n(`content_refused`, ADR 0290). The operation lifts the hold, records the member's decision in\nthe Audit log, and wakes the existing pending recipients. The broadcast is never held for\nthat reason again. A stale revision or a broadcast without an applicable hold returns 409.\nContinue is available in the console.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
@@ -20780,6 +20780,28 @@
         },
         "description": "The hard bounces behind a Broadcast held for them (ADR 0269), as they stand when it is read"
       },
+      "AttentionContentRefusals": {
+        "type": "object",
+        "required": ["refused", "sent", "left"],
+        "properties": {
+          "refused": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Distinct texts refused for their content, at send time or in a delivery report"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts accepted by the provider"
+          },
+          "left": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Pending recipients"
+          }
+        },
+        "description": "Counts for an SMS broadcast held for content refusals (ADR 0290)."
+      },
       "AttentionKind": {
         "type": "string",
         "enum": [
@@ -24925,6 +24947,7 @@
           "bouncedAt",
           "undeliveredAt",
           "undeliveredCode",
+          "contentRefusedAt",
           "complainedAt",
           "openedAt",
           "clickedAt",
@@ -25087,6 +25110,17 @@
               }
             ],
             "description": "The provider's error code of the undelivered report (Twilio's ErrorCode)"
+          },
+          "contentRefusedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the SMS provider refused the message for its content, at send time or in a final delivery report"
           },
           "complainedAt": {
             "anyOf": [
@@ -26832,6 +26866,10 @@
               "$ref": "#/components/schemas/GenericReport"
             },
             "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
+          },
+          "receivesReplies": {
+            "type": "boolean",
+            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
           }
         },
         "description": "The `generic` Inbound adapter as a create writes it"
@@ -26894,6 +26932,9 @@
           },
           {
             "$ref": "#/components/schemas/CreateTwilioAuthTokenConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/CreateSmsHttpConfigInput"
           }
         ],
         "discriminator": {
@@ -26905,7 +26946,8 @@
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/CreateTelegramConfigInput",
             "twilioApiKey": "#/components/schemas/CreateTwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/CreateTwilioAuthTokenConfigInput"
+            "twilioAuthToken": "#/components/schemas/CreateTwilioAuthTokenConfigInput",
+            "smsHttp": "#/components/schemas/CreateSmsHttpConfigInput"
           }
         },
         "description": "Provider config as a create writes it, discriminated by `kind`: what an update takes, with the secrets a create has no stored one of required (ADR 0234)"
@@ -27271,6 +27313,33 @@
           }
         },
         "description": "Amazon SES's Inbound adapter as a create writes it"
+      },
+      "CreateSmsHttpConfigInput": {
+        "type": "object",
+        "required": ["kind", "endpoint", "accountId", "from", "secret"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["smsHttp"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS translator endpoint without user information or a fragment"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/SmsHttpAccountId",
+            "description": "HTTP Basic account identifier, without a colon"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
+          }
+        },
+        "description": "SMS over HTTP credentials as a create writes them"
       },
       "CreateTelegramConfigInput": {
         "type": "object",
@@ -29414,17 +29483,25 @@
               "$ref": "#/components/schemas/GenericReport"
             },
             "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
+          },
+          "receivesReplies": {
+            "type": "boolean",
+            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
           }
         },
         "description": "The `generic` Inbound adapter as an update writes it"
       },
       "GenericInboundResource": {
         "type": "object",
-        "required": ["adapter", "reports", "secretsSet", "secretsRetiring"],
+        "required": ["adapter", "receivesReplies", "reports", "secretsSet", "secretsRetiring"],
         "properties": {
           "adapter": {
             "type": "string",
             "enum": ["generic"]
+          },
+          "receivesReplies": {
+            "type": "boolean",
+            "description": "Whether the SMS over HTTP translator forwards Inbound messages."
           },
           "reports": {
             "type": "array",
@@ -29594,7 +29671,8 @@
           "unverified_domain",
           "provider_stopped",
           "provider_refused",
-          "high_bounces"
+          "high_bounces",
+          "content_refused"
         ],
         "description": "Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation's email steps wait."
       },
@@ -29847,7 +29925,7 @@
             "telegram": "#/components/schemas/TelegramInboundInput"
           }
         },
-        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes"
+        "description": "The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes"
       },
       "InboundResource": {
         "type": "object",
@@ -29949,6 +30027,9 @@
           },
           {
             "$ref": "#/components/schemas/TwilioAuthTokenConfig"
+          },
+          {
+            "$ref": "#/components/schemas/SmsHttpConfig"
           }
         ],
         "discriminator": {
@@ -29960,7 +30041,8 @@
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/TelegramConfig",
             "twilioApiKey": "#/components/schemas/TwilioApiKeyConfig",
-            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfig"
+            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfig",
+            "smsHttp": "#/components/schemas/SmsHttpConfig"
           }
         },
         "description": "Provider config as returned, discriminated by `kind`. Secrets are omitted."
@@ -29988,6 +30070,9 @@
           },
           {
             "$ref": "#/components/schemas/TwilioAuthTokenConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/SmsHttpConfigInput"
           }
         ],
         "discriminator": {
@@ -29999,14 +30084,15 @@
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/TelegramConfigInput",
             "twilioApiKey": "#/components/schemas/TwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfigInput"
+            "twilioAuthToken": "#/components/schemas/TwilioAuthTokenConfigInput",
+            "smsHttp": "#/components/schemas/SmsHttpConfigInput"
           }
         },
         "description": "Provider config submitted by the caller, discriminated by `kind`."
       },
       "IntegrationProvider": {
         "type": "string",
-        "enum": ["smtp", "ses", "inbox", "telegram", "twilio"],
+        "enum": ["smtp", "ses", "inbox", "telegram", "twilio", "smsHttp"],
         "description": "Concrete sending provider"
       },
       "IssueTelegramStartLinkInput": {
@@ -35931,6 +36017,10 @@
             ],
             "description": "The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,\nset on a `broadcastHeld` item whose `holdReason` is `high_bounces` only"
           },
+          "contentRefusals": {
+            "$ref": "#/components/schemas/AttentionContentRefusals",
+            "description": "The figures of an SMS broadcast held for repeated content refusals (ADR 0290)."
+          },
           "abuse": {
             "anyOf": [
               {
@@ -38325,6 +38415,10 @@
             },
             "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
           },
+          "receivesReplies": {
+            "type": "boolean",
+            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
+          },
           "secretsSet": {},
           "secretsRetiring": {}
         },
@@ -38389,6 +38483,9 @@
           },
           {
             "$ref": "#/components/schemas/SiteCreateTwilioAuthTokenConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/SiteCreateSmsHttpConfigInput"
           }
         ],
         "discriminator": {
@@ -38400,7 +38497,8 @@
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/SiteCreateTelegramConfigInput",
             "twilioApiKey": "#/components/schemas/SiteCreateTwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/SiteCreateTwilioAuthTokenConfigInput"
+            "twilioAuthToken": "#/components/schemas/SiteCreateTwilioAuthTokenConfigInput",
+            "smsHttp": "#/components/schemas/SiteCreateSmsHttpConfigInput"
           }
         },
         "description": "An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234)"
@@ -38789,6 +38887,34 @@
           }
         },
         "description": "Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.",
+        "additionalProperties": false
+      },
+      "SiteCreateSmsHttpConfigInput": {
+        "type": "object",
+        "required": ["kind", "endpoint", "accountId", "from", "secret"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["smsHttp"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS translator endpoint without user information or a fragment"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/SmsHttpAccountId",
+            "description": "HTTP Basic account identifier, without a colon"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/NewSecret",
+            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
+          }
+        },
+        "description": "SMS over HTTP credentials as a create writes them",
         "additionalProperties": false
       },
       "SiteCreateSuppressionInput": {
@@ -40028,7 +40154,14 @@
       },
       "SiteGenericInbound": {
         "type": "object",
-        "required": ["adapter", "secret", "reports", "secretsSet", "secretsRetiring"],
+        "required": [
+          "adapter",
+          "secret",
+          "reports",
+          "receivesReplies",
+          "secretsSet",
+          "secretsRetiring"
+        ],
         "properties": {
           "adapter": {
             "type": "string",
@@ -40044,6 +40177,10 @@
               "$ref": "#/components/schemas/GenericReport"
             },
             "description": "What the sender reports besides bounces, delays and drops"
+          },
+          "receivesReplies": {
+            "type": "boolean",
+            "description": "Whether the SMS over HTTP translator forwards Inbound messages"
           },
           "secretsSet": {
             "type": "array",
@@ -40080,6 +40217,10 @@
               "$ref": "#/components/schemas/GenericReport"
             },
             "description": "The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty"
+          },
+          "receivesReplies": {
+            "type": "boolean",
+            "description": "Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted."
           },
           "secretsSet": {},
           "secretsRetiring": {}
@@ -40333,6 +40474,9 @@
           },
           {
             "$ref": "#/components/schemas/SiteTwilioAuthTokenConfig"
+          },
+          {
+            "$ref": "#/components/schemas/SiteSmsHttpConfig"
           }
         ],
         "discriminator": {
@@ -40344,7 +40488,8 @@
             "inbox": "#/components/schemas/InboxConfig",
             "telegram": "#/components/schemas/SiteTelegramConfig",
             "twilioApiKey": "#/components/schemas/SiteTwilioApiKeyConfig",
-            "twilioAuthToken": "#/components/schemas/SiteTwilioAuthTokenConfig"
+            "twilioAuthToken": "#/components/schemas/SiteTwilioAuthTokenConfig",
+            "smsHttp": "#/components/schemas/SiteSmsHttpConfig"
           }
         },
         "description": "An Integration's config as the console reads it, discriminated by `kind`"
@@ -40372,6 +40517,9 @@
           },
           {
             "$ref": "#/components/schemas/SiteTwilioAuthTokenConfigInput"
+          },
+          {
+            "$ref": "#/components/schemas/SiteSmsHttpConfigInput"
           }
         ],
         "discriminator": {
@@ -40383,7 +40531,8 @@
             "inbox": "#/components/schemas/InboxConfigInput",
             "telegram": "#/components/schemas/SiteTelegramConfigInput",
             "twilioApiKey": "#/components/schemas/SiteTwilioApiKeyConfigInput",
-            "twilioAuthToken": "#/components/schemas/SiteTwilioAuthTokenConfigInput"
+            "twilioAuthToken": "#/components/schemas/SiteTwilioAuthTokenConfigInput",
+            "smsHttp": "#/components/schemas/SiteSmsHttpConfigInput"
           }
         },
         "description": "An Integration's config as the console writes it, discriminated by `kind`"
@@ -44225,6 +44374,7 @@
           "singleZoneCount",
           "deliveredCount",
           "undeliveredCount",
+          "contentRefusedCount",
           "deliveryRate"
         ],
         "properties": {
@@ -44356,6 +44506,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the carrier could not deliver, read from the delivery result stamped on each message"
+          },
+          "contentRefusedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Distinct texts the provider refused for their content (ADR 0290)"
           },
           "deliveryRate": {
             "type": "number",
@@ -44505,9 +44660,68 @@
           "content": {
             "$ref": "#/components/schemas/SiteSmsBroadcastContent",
             "description": "What the broadcast says, in the shape of its Channel"
+          },
+          "contentHeldAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the broadcast was held for content refusals, if it ever was (ADR 0290)"
           }
         },
         "description": "An SMS broadcast as its editor and its report read it (ADR 0210)"
+      },
+      "SiteSmsHttpConfig": {
+        "type": "object",
+        "required": ["kind", "endpoint", "accountId", "from", "secret"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["smsHttp"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS translator endpoint"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/SmsHttpAccountId",
+            "description": "HTTP Basic account identifier"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Never read back: always an empty string"
+          }
+        },
+        "description": "SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication."
+      },
+      "SiteSmsHttpConfigInput": {
+        "type": "object",
+        "required": ["kind", "endpoint", "accountId", "from", "secret"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["smsHttp"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS translator endpoint without user information or a fragment"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/SmsHttpAccountId",
+            "description": "HTTP Basic account identifier, without a colon"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
+          }
+        },
+        "description": "SMS over HTTP credentials as an update writes them",
+        "additionalProperties": false
       },
       "SiteSmsLengthLimit": {
         "type": "object",
@@ -46226,6 +46440,9 @@
           },
           "stats": {
             "description": "The resource's `stats` as read: taken and ignored"
+          },
+          "contentHeldAt": {
+            "description": "The resource's `contentHeldAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a draft SMS broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
@@ -47334,6 +47551,67 @@
         "type": "string",
         "enum": ["number", "alphanumeric", "messagingService"],
         "description": "What an SMS integration's messages go out from"
+      },
+      "SmsHttpAccountId": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^:]+$",
+        "description": "Non-empty HTTP Basic account identifier without a colon."
+      },
+      "SmsHttpConfig": {
+        "type": "object",
+        "required": ["kind", "endpoint", "accountId", "from"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["smsHttp"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS translator endpoint"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/SmsHttpAccountId",
+            "description": "HTTP Basic account identifier"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          }
+        },
+        "description": "SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication."
+      },
+      "SmsHttpConfigInput": {
+        "type": "object",
+        "required": ["kind", "endpoint", "accountId", "from", "secret"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["smsHttp"]
+          },
+          "endpoint": {
+            "type": "string",
+            "description": "HTTPS translator endpoint without user information or a fragment"
+          },
+          "accountId": {
+            "$ref": "#/components/schemas/SmsHttpAccountId",
+            "description": "HTTP Basic account identifier, without a colon"
+          },
+          "from": {
+            "$ref": "#/components/schemas/SmsHttpSender",
+            "description": "Configured sender"
+          },
+          "secret": {
+            "$ref": "#/components/schemas/KeptSecret",
+            "description": "Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint"
+          }
+        },
+        "description": "SMS over HTTP credentials as an update writes them"
+      },
+      "SmsHttpSender": {
+        "type": "string",
+        "minLength": 1,
+        "description": "The configured sender of an SMS over HTTP Integration."
       },
       "SmsOptOut": {
         "type": "object",

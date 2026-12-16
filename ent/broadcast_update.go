@@ -623,6 +623,46 @@ func (_u *BroadcastUpdate) ClearBouncesAcceptedBy() *BroadcastUpdate {
 	return _u
 }
 
+// SetContentHeldAt sets the "content_held_at" field.
+func (_u *BroadcastUpdate) SetContentHeldAt(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetContentHeldAt(v)
+	return _u
+}
+
+// SetNillableContentHeldAt sets the "content_held_at" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableContentHeldAt(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetContentHeldAt(*v)
+	}
+	return _u
+}
+
+// ClearContentHeldAt clears the value of the "content_held_at" field.
+func (_u *BroadcastUpdate) ClearContentHeldAt() *BroadcastUpdate {
+	_u.mutation.ClearContentHeldAt()
+	return _u
+}
+
+// SetContentAcceptedAt sets the "content_accepted_at" field.
+func (_u *BroadcastUpdate) SetContentAcceptedAt(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetContentAcceptedAt(v)
+	return _u
+}
+
+// SetNillableContentAcceptedAt sets the "content_accepted_at" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableContentAcceptedAt(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetContentAcceptedAt(*v)
+	}
+	return _u
+}
+
+// ClearContentAcceptedAt clears the value of the "content_accepted_at" field.
+func (_u *BroadcastUpdate) ClearContentAcceptedAt() *BroadcastUpdate {
+	_u.mutation.ClearContentAcceptedAt()
+	return _u
+}
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (_u *BroadcastUpdate) SetLastScheduledAt(v time.Time) *BroadcastUpdate {
 	_u.mutation.SetLastScheduledAt(v)
@@ -1026,6 +1066,18 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.BouncesAcceptedAtCleared() {
 		_spec.ClearField(broadcast.FieldBouncesAcceptedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ContentHeldAt(); ok {
+		_spec.SetField(broadcast.FieldContentHeldAt, field.TypeTime, value)
+	}
+	if _u.mutation.ContentHeldAtCleared() {
+		_spec.ClearField(broadcast.FieldContentHeldAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ContentAcceptedAt(); ok {
+		_spec.SetField(broadcast.FieldContentAcceptedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ContentAcceptedAtCleared() {
+		_spec.ClearField(broadcast.FieldContentAcceptedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.LastScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldLastScheduledAt, field.TypeTime, value)
@@ -1782,6 +1834,46 @@ func (_u *BroadcastUpdateOne) ClearBouncesAcceptedBy() *BroadcastUpdateOne {
 	return _u
 }
 
+// SetContentHeldAt sets the "content_held_at" field.
+func (_u *BroadcastUpdateOne) SetContentHeldAt(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetContentHeldAt(v)
+	return _u
+}
+
+// SetNillableContentHeldAt sets the "content_held_at" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableContentHeldAt(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetContentHeldAt(*v)
+	}
+	return _u
+}
+
+// ClearContentHeldAt clears the value of the "content_held_at" field.
+func (_u *BroadcastUpdateOne) ClearContentHeldAt() *BroadcastUpdateOne {
+	_u.mutation.ClearContentHeldAt()
+	return _u
+}
+
+// SetContentAcceptedAt sets the "content_accepted_at" field.
+func (_u *BroadcastUpdateOne) SetContentAcceptedAt(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetContentAcceptedAt(v)
+	return _u
+}
+
+// SetNillableContentAcceptedAt sets the "content_accepted_at" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableContentAcceptedAt(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetContentAcceptedAt(*v)
+	}
+	return _u
+}
+
+// ClearContentAcceptedAt clears the value of the "content_accepted_at" field.
+func (_u *BroadcastUpdateOne) ClearContentAcceptedAt() *BroadcastUpdateOne {
+	_u.mutation.ClearContentAcceptedAt()
+	return _u
+}
+
 // SetLastScheduledAt sets the "last_scheduled_at" field.
 func (_u *BroadcastUpdateOne) SetLastScheduledAt(v time.Time) *BroadcastUpdateOne {
 	_u.mutation.SetLastScheduledAt(v)
@@ -2215,6 +2307,18 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	}
 	if _u.mutation.BouncesAcceptedAtCleared() {
 		_spec.ClearField(broadcast.FieldBouncesAcceptedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ContentHeldAt(); ok {
+		_spec.SetField(broadcast.FieldContentHeldAt, field.TypeTime, value)
+	}
+	if _u.mutation.ContentHeldAtCleared() {
+		_spec.ClearField(broadcast.FieldContentHeldAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.ContentAcceptedAt(); ok {
+		_spec.SetField(broadcast.FieldContentAcceptedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ContentAcceptedAtCleared() {
+		_spec.ClearField(broadcast.FieldContentAcceptedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.LastScheduledAt(); ok {
 		_spec.SetField(broadcast.FieldLastScheduledAt, field.TypeTime, value)

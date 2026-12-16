@@ -48,13 +48,18 @@ func setupHooks(t *testing.T) *testhelper.TestEnv {
 // signedPost posts body to the hook of key, signed with secret as Standard Webhooks does.
 func signedPost(t *testing.T, env *testhelper.TestEnv, key, secret, id, body string) *httptest.ResponseRecorder {
 	t.Helper()
+	return signedPostAt(t, env, hookClock, key, secret, id, body)
+}
+
+func signedPostAt(t *testing.T, env *testhelper.TestEnv, at time.Time, key, secret, id, body string) *httptest.ResponseRecorder {
+	t.Helper()
 	wh, err := standardwebhooks.NewWebhook(secret)
 	require.NoError(t, err)
-	sig, err := wh.Sign(id, hookClock, []byte(body))
+	sig, err := wh.Sign(id, at, []byte(body))
 	require.NoError(t, err)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, strings.NewReader(body))
 	req.Header.Set("Webhook-Id", id)
-	req.Header.Set("Webhook-Timestamp", strconv.FormatInt(hookClock.Unix(), 10))
+	req.Header.Set("Webhook-Timestamp", strconv.FormatInt(at.Unix(), 10))
 	req.Header.Set("Webhook-Signature", sig)
 	return env.Serve(req)
 }

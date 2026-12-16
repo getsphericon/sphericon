@@ -9,9 +9,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/ses"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smshttp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/smtp"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio"
+	"github.com/getsphericon/sphericon/internal/infra/webhook"
 )
 
 // FakeSES stands in for the SES account behind every "ses" Integration the server
@@ -124,8 +126,8 @@ func (s quotaSender) MailFrom(ctx context.Context, domain string) (messaging.Mai
 
 // catalogWith is the built-in catalog with SES's quota lookup answered by fake, and Telegram's
 // bots reached at telegramAPIURL (the fake Bot API of the env) and Twilio's accounts at twilioAPIURL
-// (the fake REST API of the env).
-func catalogWith(fake *FakeSES, telegramAPIURL, twilioAPIURL string) *messaging.Catalog {
+// (the fake REST API of the env). The translator goes through smsClient.
+func catalogWith(fake *FakeSES, telegramAPIURL, twilioAPIURL string, smsClient webhook.Doer) *messaging.Catalog {
 	descriptor := ses.Descriptor()
 	descriptor.Build = func(config []byte, deps messaging.Deps) (any, error) {
 		built, err := ses.Descriptor().Build(config, deps)
@@ -138,5 +140,5 @@ func catalogWith(fake *FakeSES, telegramAPIURL, twilioAPIURL string) *messaging.
 		}
 		return quotaSender{EmailSender: sender, fake: fake}, nil
 	}
-	return messaging.NewCatalog(smtp.Descriptor(), descriptor, inbox.Descriptor(), telegram.Descriptor(telegramAPIURL), twilio.Descriptor(twilioAPIURL))
+	return messaging.NewCatalog(smtp.Descriptor(), descriptor, inbox.Descriptor(), telegram.Descriptor(telegramAPIURL), twilio.Descriptor(twilioAPIURL), smshttp.Descriptor(smsClient))
 }

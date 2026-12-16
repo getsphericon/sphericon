@@ -126,3 +126,17 @@ func (*SmsStartObserved) NamesContact()          {}
 func (*SmsDestinationUnreachable) NamesContact() {}
 func (*TelegramStopObserved) NamesContact()      {}
 func (*TelegramResumeObserved) NamesContact()    {}
+
+// SmsBroadcastContentChanged asks the Broadcast owner to reconsider the threshold after a
+// durable content verdict or when a previously in-flight recipient returns to pending.
+type SmsBroadcastContentChanged struct {
+	WorkspaceID int64     `json:"workspaceId"`
+	BroadcastID int64     `json:"broadcastId"`
+	ObservedAt  time.Time `json:"observedAt"`
+}
+
+const NameSmsBroadcastContentChanged = "sms.broadcast_content_changed"
+
+func (*SmsBroadcastContentChanged) EventName() string  { return NameSmsBroadcastContentChanged }
+func (*SmsBroadcastContentChanged) EventVersion() int  { return 1 }
+func (e *SmsBroadcastContentChanged) Workspace() int64 { return e.WorkspaceID }

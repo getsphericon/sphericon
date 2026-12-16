@@ -272,6 +272,7 @@ export default interface Resources {
         "broadcastHeld": {
           "detail": "Nothing is lost: its remaining recipients are sent once the hold lifts" | "Nothing is lost: the remaining recipients of each are sent once its hold lifts",
           "detailBounces": "{{hardBounces, number}} of {{sent, number}} messages sent bounced hard, and {{left, number}} recipients are left. Open the broadcast to continue it or cancel it.",
+          "detailContentRefusals": "{{refused, number}} texts were refused for their content, {{sent, number}} were sent, and {{left, number}} recipients are left. Open the broadcast to continue or cancel it.",
           "title": "{{name}} is on hold" | "{{count, number}} broadcasts are on hold"
         },
         "deliverabilityWarning": {
@@ -1044,8 +1045,15 @@ export default interface Resources {
         "subjectEmpty": "What the inbox shows",
         "to": "To"
       },
+      "contentHold": {
+        "description": "{{refused, number}} texts were refused for their content, {{sent, number}} were sent, and {{left, number}} recipients are left.",
+        "since": "Held since {{date}}",
+        "title": "Held for SMS content refusals"
+      },
       "continue": {
         "confirm": "Continue sending",
+        "contentDescription": "{{count, number}} recipient is left to send to. Continuing will send to that recipient without another hold for content refusals." | "{{count, number}} recipients are left to send to. Continuing will send to those recipients without another hold for content refusals.",
+        "contentTitle": "Continue “{{name}}” despite its content refusals?",
         "description": "{{count, number}} recipient has not been sent it yet. It will be sent now, and the broadcast will not be held for its bounces again." | "{{count, number}} recipients have not been sent it yet. They will be sent now, and the broadcast will not be held for its bounces again.",
         "keep": "Keep it held",
         "title": "Continue “{{name}}” despite its bounces?"
@@ -2398,6 +2406,7 @@ export default interface Resources {
       "createTitle": "New contact"
     },
     "holdReasons": {
+      "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",
       "high_bounces": "At least 10 of its messages bounced hard, and they are at least 5% of what it has sent. Check the list, then continue the broadcast or cancel it.",
       "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
       "provider_refused": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Save the integration again with working ones to resume.",
@@ -3390,6 +3399,9 @@ export default interface Resources {
           "secretKeep": "Leave blank to keep the stored one.",
           "smsFrom": "Send from",
           "smsFromHint": "A number of the account (+15017250604), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (MG…)",
+          "smsHttpAccount": "Account ID",
+          "smsHttpKeep": "Leave blank to keep the saved key. Enter a new key when changing the endpoint.",
+          "smsHttpSecret": "Secret key",
           "token": "Bot token",
           "tokenHint": "The token @BotFather gave you for the bot.",
           "twilioApiKey": "An API key",
@@ -3421,6 +3433,8 @@ export default interface Resources {
           "postmarkSecret": "Basic auth password",
           "postmarkUser": "Basic auth user name",
           "postmarkUserHint": "The user name set in the webhook URL.",
+          "receivesReplies": "Receives SMS replies",
+          "receivesRepliesHint": "Enable when your translator forwards replies such as START and STOP.",
           "regenerate": "Regenerate URL",
           "regenerateConfirm": "The current hook URL stops working at once. Paste the new URL into the provider.",
           "regenerateConfirmTitle": "Regenerate the hook URL?",
@@ -3493,6 +3507,8 @@ export default interface Resources {
           "sesCompatible": "SES-compatible service",
           "sesCompatibleHint": "Any provider with the SES API, such as a self-hosted gateway. Needs its endpoint URL.",
           "sesHint": "AWS SES. Needs a region and an access key.",
+          "smsHttp": "SMS over HTTP",
+          "smsHttpHint": "Send through an SMS provider using your HTTPS translator.",
           "smtpHint": "Any SMTP server",
           "telegram": "Telegram bot",
           "telegramHint": "Your own bot from @BotFather, to message the people who start it",

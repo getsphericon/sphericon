@@ -80,10 +80,11 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
         deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getEnumValue(CreateInboundInputAdapter::forValue)); });
         deserializerMap.put("authToken", (n) -> { this.setAuthToken(n.getStringValue()); });
         deserializerMap.put("form", (n) -> { this.setForm(n.getObjectValue(CreateSesFormInput::createFromDiscriminatorValue)); });
+        deserializerMap.put("receivesReplies", (n) -> { this.setReceivesReplies(n.getBooleanValue()); });
         deserializerMap.put("reports", (n) -> { this.setReports(n.getCollectionOfEnumValues(GenericReport::forValue)); });
         deserializerMap.put("secret", (n) -> { this.setSecret(n.getStringValue()); });
         deserializerMap.put("signingKey", (n) -> { this.setSigningKey(n.getStringValue()); });
@@ -97,6 +98,14 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
     @jakarta.annotation.Nullable
     public CreateSesFormInput getForm() {
         return this.backingStore.get("form");
+    }
+    /**
+     * Gets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getReceivesReplies() {
+        return this.backingStore.get("receivesReplies");
     }
     /**
      * Gets the reports property value. The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
@@ -139,6 +148,7 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
         writer.writeEnumValue("adapter", this.getAdapter());
         writer.writeStringValue("authToken", this.getAuthToken());
         writer.writeObjectValue("form", this.getForm());
+        writer.writeBooleanValue("receivesReplies", this.getReceivesReplies());
         writer.writeCollectionOfEnumValues("reports", this.getReports());
         writer.writeStringValue("secret", this.getSecret());
         writer.writeStringValue("signingKey", this.getSigningKey());
@@ -180,6 +190,13 @@ public class CreateInboundInput implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setForm(@jakarta.annotation.Nullable final CreateSesFormInput value) {
         this.backingStore.set("form", value);
+    }
+    /**
+     * Sets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+     * @param value Value to set for the receivesReplies property.
+     */
+    public void setReceivesReplies(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("receivesReplies", value);
     }
     /**
      * Sets the reports property value. The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty

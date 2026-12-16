@@ -72,9 +72,10 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("adapter", (n) -> { this.setAdapter(n.getEnumValue(InboundResourceAdapter::forValue)); });
         deserializerMap.put("form", (n) -> { this.setForm(n.getObjectValue(SesFormResource::createFromDiscriminatorValue)); });
+        deserializerMap.put("receivesReplies", (n) -> { this.setReceivesReplies(n.getBooleanValue()); });
         deserializerMap.put("reports", (n) -> { this.setReports(n.getCollectionOfEnumValues(GenericReport::forValue)); });
         deserializerMap.put("secretsRetiring", (n) -> { this.setSecretsRetiring(n.getCollectionOfEnumValues(PostmarkSecret::forValue)); });
         deserializerMap.put("secretsSet", (n) -> { this.setSecretsSet(n.getCollectionOfEnumValues(PostmarkSecret::forValue)); });
@@ -88,6 +89,14 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
     @jakarta.annotation.Nullable
     public SesFormResource getForm() {
         return this.backingStore.get("form");
+    }
+    /**
+     * Gets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages.
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getReceivesReplies() {
+        return this.backingStore.get("receivesReplies");
     }
     /**
      * Gets the reports property value. What the sender reports besides bounces, delays and drops
@@ -129,6 +138,7 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
         Objects.requireNonNull(writer);
         writer.writeEnumValue("adapter", this.getAdapter());
         writer.writeObjectValue("form", this.getForm());
+        writer.writeBooleanValue("receivesReplies", this.getReceivesReplies());
         writer.writeCollectionOfEnumValues("reports", this.getReports());
         writer.writeCollectionOfEnumValues("secretsRetiring", this.getSecretsRetiring());
         writer.writeCollectionOfEnumValues("secretsSet", this.getSecretsSet());
@@ -163,6 +173,13 @@ public class InboundResource implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void setForm(@jakarta.annotation.Nullable final SesFormResource value) {
         this.backingStore.set("form", value);
+    }
+    /**
+     * Sets the receivesReplies property value. Whether the SMS over HTTP translator forwards Inbound messages.
+     * @param value Value to set for the receivesReplies property.
+     */
+    public void setReceivesReplies(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("receivesReplies", value);
     }
     /**
      * Sets the reports property value. What the sender reports besides bounces, delays and drops

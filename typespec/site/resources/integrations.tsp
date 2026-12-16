@@ -207,6 +207,47 @@ model SiteTelegramConfigInput is SiteTelegramConfigInputOf<KeptSecret>;
 /** A Telegram bot as a create writes it: its token is required */
 model SiteCreateTelegramConfigInput is SiteTelegramConfigInputOf<NewSecret>;
 
+/** SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication. */
+model SiteSmsHttpConfig {
+  kind: "smsHttp";
+
+  /** HTTPS translator endpoint */
+  endpoint: string;
+
+  /** HTTP Basic account identifier */
+  accountId: SmsHttpAccountId;
+
+  /** Configured sender */
+  from: SmsHttpSender;
+
+  /** Never read back: always an empty string */
+  secret: string;
+}
+
+/** SMS over HTTP credentials */
+@takesTheRead(SiteSmsHttpConfig)
+model SiteSmsHttpConfigInputOf<Secret extends string> {
+  kind: "smsHttp";
+
+  /** HTTPS translator endpoint without user information or a fragment */
+  endpoint: string;
+
+  /** HTTP Basic account identifier, without a colon */
+  accountId: SmsHttpAccountId;
+
+  /** Configured sender */
+  from: SmsHttpSender;
+
+  /** Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint */
+  secret: Secret;
+}
+
+/** SMS over HTTP credentials as an update writes them */
+model SiteSmsHttpConfigInput is SiteSmsHttpConfigInputOf<KeptSecret>;
+
+/** SMS over HTTP credentials as a create writes them */
+model SiteCreateSmsHttpConfigInput is SiteSmsHttpConfigInputOf<NewSecret>;
+
 /** A Workspace's own Twilio account on the `sms` channel, sending with an API key */
 model SiteTwilioApiKeyConfig {
   kind: "twilioApiKey";
@@ -313,6 +354,7 @@ union SiteIntegrationConfig {
   telegram: SiteTelegramConfig,
   twilioApiKey: SiteTwilioApiKeyConfig,
   twilioAuthToken: SiteTwilioAuthTokenConfig,
+  smsHttp: SiteSmsHttpConfig,
 }
 
 /** An Integration's config as the console writes it, discriminated by `kind` */
@@ -325,6 +367,7 @@ union SiteIntegrationConfigInput {
   telegram: SiteTelegramConfigInput,
   twilioApiKey: SiteTwilioApiKeyConfigInput,
   twilioAuthToken: SiteTwilioAuthTokenConfigInput,
+  smsHttp: SiteSmsHttpConfigInput,
 }
 
 /** An Integration's config as a create writes it, discriminated by `kind`: what a save of the credentials takes, with the secrets a create has no stored one of required (ADR 0234) */
@@ -337,6 +380,7 @@ union SiteCreateIntegrationConfigInput {
   telegram: SiteCreateTelegramConfigInput,
   twilioApiKey: SiteCreateTwilioApiKeyConfigInput,
   twilioAuthToken: SiteCreateTwilioAuthTokenConfigInput,
+  smsHttp: SiteCreateSmsHttpConfigInput,
 }
 
 // The console reads an Integration's Inbound adapter in the shape it writes it, as it does its
@@ -436,6 +480,9 @@ model SiteGenericInbound {
 
   /** What the sender reports besides bounces, delays and drops */
   reports: GenericReport[];
+
+  /** Whether the SMS over HTTP translator forwards Inbound messages */
+  receivesReplies: boolean;
 
   /** The secret settings that have a stored value */
   secretsSet: GenericSecret[];

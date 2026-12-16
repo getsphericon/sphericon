@@ -1,0 +1,10 @@
+# The guarded HTTP adapter handles delivery and classifies non-success status codes itself.
+generator:
+  features:
+    enable:
+      - schema/optional_pointers
+    disable:
+      - paths/client
+      - paths/server
+      - webhooks/client
+      - webhooks/server

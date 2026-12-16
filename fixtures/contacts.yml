@@ -6810,3 +6810,66 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # {{end}}
+
+# Contacts whose texts in the SMS content Hold scenario were already accepted by Twilio.
+# {{range $i := seq 1000 1200}}
+- id: '131{{$i}}'
+  source: manual
+  revision: 1
+  phone: '+1202555{{$i}}'
+  workspace_id: 1310000
+  created_at: '{{daysAgo 365}}'
+  updated_at: '{{daysAgo 365}}'
+# {{end}}
+
+# The translator's confirmed SMS audience.
+- id: 1315100 # fixture: ContactTranslatorImmediate
+  source: manual
+  revision: 1
+  phone: '+12025557100'
+  workspace_id: 1315000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 1315101 # fixture: ContactTranslatorUndelivered
+  source: manual
+  revision: 1
+  phone: '+12025557101'
+  workspace_id: 1315000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# {{range $i := seq 102 112}}
+- id: '1315{{$i}}'
+  source: manual
+  revision: 1
+  phone: '+12025557{{$i}}'
+  workspace_id: 1315000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# {{end}}
+
+- id: 1311300 # fixture: ContactSmsContentHoldAda
+  source: manual
+  revision: 1
+  phone: '+12025551300'
+  first_name: Ada
+  workspace_id: 1310000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+- id: 1311301 # fixture: ContactSmsContentHoldBea
+  source: manual
+  revision: 1
+  phone: '+12025551301'
+  first_name: Bea
+  workspace_id: 1310000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+
+- id: 1311302 # fixture: ContactSmsContentHoldCyd
+  source: manual
+  revision: 1
+  phone: '+12025551302'
+  first_name: Cyd
+  workspace_id: 1310000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

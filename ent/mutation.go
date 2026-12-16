@@ -6004,6 +6004,40 @@ func (m *BroadcastMutation) OldBouncesAcceptedBy(ctx context.Context) (v *int64,
 	return oldValue.BouncesAcceptedBy, nil
 }
 
+// OldContentHeldAt returns the old "content_held_at" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldContentHeldAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContentHeldAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContentHeldAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentHeldAt: %w", err)
+	}
+	return oldValue.ContentHeldAt, nil
+}
+
+// OldContentAcceptedAt returns the old "content_accepted_at" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldContentAcceptedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContentAcceptedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContentAcceptedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentAcceptedAt: %w", err)
+	}
+	return oldValue.ContentAcceptedAt, nil
+}
+
 // OldLastScheduledAt returns the old "last_scheduled_at" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -6130,6 +6164,10 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldBouncesAcceptedAt(ctx)
 	case broadcast.FieldBouncesAcceptedBy:
 		return m.OldBouncesAcceptedBy(ctx)
+	case broadcast.FieldContentHeldAt:
+		return m.OldContentHeldAt(ctx)
+	case broadcast.FieldContentAcceptedAt:
+		return m.OldContentAcceptedAt(ctx)
 	case broadcast.FieldLastScheduledAt:
 		return m.OldLastScheduledAt(ctx)
 	case broadcast.FieldFirstDueAt:
@@ -21421,6 +21459,23 @@ func (m *OutboundMessageMutation) OldHardBouncedAt(ctx context.Context) (v *time
 	return oldValue.HardBouncedAt, nil
 }
 
+// OldContentRefusedAt returns the old "content_refused_at" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldContentRefusedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContentRefusedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContentRefusedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentRefusedAt: %w", err)
+	}
+	return oldValue.ContentRefusedAt, nil
+}
+
 // OldComplainedAt returns the old "complained_at" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -21835,6 +21890,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldBouncedAt(ctx)
 	case outboundmessage.FieldHardBouncedAt:
 		return m.OldHardBouncedAt(ctx)
+	case outboundmessage.FieldContentRefusedAt:
+		return m.OldContentRefusedAt(ctx)
 	case outboundmessage.FieldComplainedAt:
 		return m.OldComplainedAt(ctx)
 	case outboundmessage.FieldUndeliveredAt:

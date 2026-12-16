@@ -27,10 +27,12 @@ const (
 	Telegram Provider = "telegram"
 	// Twilio is a Workspace's own Twilio account, on the SMS Channel.
 	Twilio Provider = "twilio"
+	// SMSHTTP reaches a Workspace account through an HTTPS translator.
+	SMSHTTP Provider = "smsHttp"
 )
 
 // order is every Provider, in the order the enum lists them.
-var order = closedset.Order[Provider]{SMTP: 0, SES: 1, Inbox: 2, Telegram: 3, Twilio: 4}
+var order = closedset.Order[Provider]{SMTP: 0, SES: 1, Inbox: 2, Telegram: 3, Twilio: 4, SMSHTTP: 5}
 
 // channelOf is the Channel each Provider sends on. A Provider belongs to exactly one Channel: an
 // Integration's channel is read from here.
@@ -40,6 +42,7 @@ var channelOf = map[Provider]channels.Channel{
 	Inbox:    channels.Email,
 	Telegram: channels.Telegram,
 	Twilio:   channels.SMS,
+	SMSHTTP:  channels.SMS,
 }
 
 // Channel is the Channel the Provider sends on, "" for a value that names no Provider.

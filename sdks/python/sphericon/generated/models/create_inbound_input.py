@@ -26,6 +26,8 @@ class CreateInboundInput(AdditionalDataHolder, BackedModel, Parsable):
     auth_token: Optional[str] = None
     # The form SES's callbacks are read in, as a create writes it
     form: Optional[CreateSesFormInput] = None
+    # Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+    receives_replies: Optional[bool] = None
     # The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
     reports: Optional[list[GenericReport]] = None
     # The basic auth password set in the webhook URL. Rotates as `secret` of SES's event-publishing form does
@@ -63,6 +65,7 @@ class CreateInboundInput(AdditionalDataHolder, BackedModel, Parsable):
             "adapter": lambda n : setattr(self, 'adapter', n.get_enum_value(CreateInboundInput_adapter)),
             "authToken": lambda n : setattr(self, 'auth_token', n.get_str_value()),
             "form": lambda n : setattr(self, 'form', n.get_object_value(CreateSesFormInput)),
+            "receivesReplies": lambda n : setattr(self, 'receives_replies', n.get_bool_value()),
             "reports": lambda n : setattr(self, 'reports', n.get_collection_of_enum_values(GenericReport)),
             "secret": lambda n : setattr(self, 'secret', n.get_str_value()),
             "signingKey": lambda n : setattr(self, 'signing_key', n.get_str_value()),
@@ -81,6 +84,7 @@ class CreateInboundInput(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("adapter", self.adapter)
         writer.write_str_value("authToken", self.auth_token)
         writer.write_object_value("form", self.form)
+        writer.write_bool_value("receivesReplies", self.receives_replies)
         writer.write_collection_of_enum_values("reports", self.reports)
         writer.write_str_value("secret", self.secret)
         writer.write_str_value("signingKey", self.signing_key)

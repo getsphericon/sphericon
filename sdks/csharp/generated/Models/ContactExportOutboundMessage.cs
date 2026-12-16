@@ -146,6 +146,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("complainedAt", value); }
         }
 #endif
+        /// <summary>When the SMS provider refused the message for its content, at send time or in a final delivery report</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.Timestamp? ContentRefusedAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("contentRefusedAt"); }
+            set { BackingStore?.Set("contentRefusedAt", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.Timestamp ContentRefusedAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("contentRefusedAt"); }
+            set { BackingStore?.Set("contentRefusedAt", value); }
+        }
+#endif
         /// <summary>Creation timestamp</summary>
         public DateTimeOffset? CreatedAt
         {
@@ -487,6 +503,7 @@ namespace Sphericon.Generated.Models
                 { "claimedAt", n => { ClaimedAt = n.GetDateTimeOffsetValue(); } },
                 { "clickedAt", n => { ClickedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "complainedAt", n => { ComplainedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "contentRefusedAt", n => { ContentRefusedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "deliveredAt", n => { DeliveredAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "deliveryState", n => { DeliveryState = n.GetStringValue(); } },
@@ -526,6 +543,7 @@ namespace Sphericon.Generated.Models
             writer.WriteDateTimeOffsetValue("claimedAt", ClaimedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("clickedAt", ClickedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("complainedAt", ComplainedAt);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("contentRefusedAt", ContentRefusedAt);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("deliveredAt", DeliveredAt);
             writer.WriteStringValue("deliveryState", DeliveryState);

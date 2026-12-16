@@ -276,6 +276,24 @@ export type AttentionBroadcastObject = {
 };
 
 /**
+ * Counts for an SMS broadcast held for content refusals (ADR 0290).
+ */
+export type AttentionContentRefusals = {
+  /**
+   * Distinct texts refused for their content, at send time or in a delivery report
+   */
+  refused: number;
+  /**
+   * Texts accepted by the provider
+   */
+  sent: number;
+  /**
+   * Pending recipients
+   */
+  left: number;
+};
+
+/**
  * Any other object that needs attention, of the given `type`.
  */
 export type AttentionIntegrationObject = {
@@ -313,6 +331,14 @@ export type AttentionItem = {
    * The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only.
    */
   bounces: AttentionBounces | null;
+  /**
+   * The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
+   */
+  contentRefusals?: AttentionContentRefusals;
+  /**
+   * The reason a broadcast is held or an automation cannot send.
+   */
+  holdReason?: HoldReason;
   /**
    * The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate.
    */
@@ -4454,6 +4480,10 @@ export type ContactExportOutboundMessage = {
    */
   undeliveredCode: string | null;
   /**
+   * When the SMS provider refused the message for its content, at send time or in a final delivery report
+   */
+  contentRefusedAt: Timestamp | null;
+  /**
    * When the provider first reported a spam complaint about the message
    */
   complainedAt: Timestamp | null;
@@ -5177,6 +5207,10 @@ export type CreateGenericInboundInput = {
    * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
    */
   reports: Array<GenericReport>;
+  /**
+   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+   */
+  receivesReplies?: boolean;
 };
 
 /**
@@ -5213,7 +5247,9 @@ export type CreateIntegrationConfigInput = ({
   kind: 'twilioApiKey';
 } & CreateTwilioApiKeyConfigInput) | ({
   kind: 'twilioAuthToken';
-} & CreateTwilioAuthTokenConfigInput);
+} & CreateTwilioAuthTokenConfigInput) | ({
+  kind: 'smsHttp';
+} & CreateSmsHttpConfigInput);
 
 /**
  * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 400. A Twilio account (`twilioApiKey` or `twilioAuthToken`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 400
@@ -5427,6 +5463,29 @@ export type CreateSmsBroadcastInput = {
    * What the broadcast says; omitted is an empty text with link tracking on
    */
   content?: SmsBroadcastContentInput;
+};
+
+/**
+ * SMS over HTTP credentials as a create writes them
+ */
+export type CreateSmsHttpConfigInput = {
+  kind: 'smsHttp';
+  /**
+   * HTTPS translator endpoint without user information or a fragment
+   */
+  endpoint: string;
+  /**
+   * HTTP Basic account identifier, without a colon
+   */
+  accountId: SmsHttpAccountId;
+  /**
+   * Configured sender
+   */
+  from: SmsHttpSender;
+  /**
+   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
+   */
+  secret: NewSecret;
 };
 
 /**
@@ -8140,6 +8199,10 @@ export type GenericInboundInput = {
    * The kinds of notice, besides bounces, delays and drops, that this sender reports: a kind left out is stored but counts in no rate and no run of soft bounces. May be empty
    */
   reports: Array<GenericReport>;
+  /**
+   * Whether the SMS over HTTP translator forwards Inbound messages, independently of its Delivery notices. Defaults to false when omitted.
+   */
+  receivesReplies?: boolean;
 };
 
 /**
@@ -8147,6 +8210,10 @@ export type GenericInboundInput = {
  */
 export type GenericInboundResource = {
   adapter: 'generic';
+  /**
+   * Whether the SMS over HTTP translator forwards Inbound messages.
+   */
+  receivesReplies: boolean;
   /**
    * What the sender reports besides bounces, delays and drops
    */
@@ -8248,7 +8315,8 @@ export const HoldReason = {
   UNVERIFIED_DOMAIN: 'unverified_domain',
   PROVIDER_STOPPED: 'provider_stopped',
   PROVIDER_REFUSED: 'provider_refused',
-  HIGH_BOUNCES: 'high_bounces'
+  HIGH_BOUNCES: 'high_bounces',
+  CONTENT_REFUSED: 'content_refused'
 } as const;
 
 /**
@@ -8499,7 +8567,7 @@ export const InboundAdapterName = {
 export type InboundAdapterName = typeof InboundAdapterName[keyof typeof InboundAdapterName];
 
 /**
- * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
+ * The Inbound adapter an Integration reads its provider's callbacks with, and its settings, as an update writes it, discriminated by `adapter`. Changing the adapter requires its settings in full: no secret carries over. An Amazon SES integration may take `ses`; an SMTP integration may also take `postmark`, `mailgun` or `generic`; an SMS over HTTP integration may take `generic`; a Telegram integration always reads with `telegram`, and a Twilio integration with `twilio`, which no other integration takes
  */
 export type InboundInput = ({
   adapter: 'ses';
@@ -8600,7 +8668,9 @@ export type IntegrationConfig = ({
   kind: 'twilioApiKey';
 } & TwilioApiKeyConfig) | ({
   kind: 'twilioAuthToken';
-} & TwilioAuthTokenConfig);
+} & TwilioAuthTokenConfig) | ({
+  kind: 'smsHttp';
+} & SmsHttpConfig);
 
 /**
  * Provider config submitted by the caller, discriminated by `kind`.
@@ -8619,7 +8689,9 @@ export type IntegrationConfigInput = ({
   kind: 'twilioApiKey';
 } & TwilioApiKeyConfigInput) | ({
   kind: 'twilioAuthToken';
-} & TwilioAuthTokenConfigInput);
+} & TwilioAuthTokenConfigInput) | ({
+  kind: 'smsHttp';
+} & SmsHttpConfigInput);
 
 /**
  * A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
@@ -8640,7 +8712,8 @@ export const IntegrationProvider = {
   SES: 'ses',
   INBOX: 'inbox',
   TELEGRAM: 'telegram',
-  TWILIO: 'twilio'
+  TWILIO: 'twilio',
+  SMS_HTTP: 'smsHttp'
 } as const;
 
 /**
@@ -12834,6 +12907,58 @@ export const SmsFromKind = {
 export type SmsFromKind = typeof SmsFromKind[keyof typeof SmsFromKind];
 
 /**
+ * Non-empty HTTP Basic account identifier without a colon.
+ */
+export type SmsHttpAccountId = string;
+
+/**
+ * SMS over HTTP on the `sms` channel. The configured HTTPS endpoint receives a JSON POST using HTTP Basic authentication.
+ */
+export type SmsHttpConfig = {
+  kind: 'smsHttp';
+  /**
+   * HTTPS translator endpoint
+   */
+  endpoint: string;
+  /**
+   * HTTP Basic account identifier
+   */
+  accountId: SmsHttpAccountId;
+  /**
+   * Configured sender
+   */
+  from: SmsHttpSender;
+};
+
+/**
+ * SMS over HTTP credentials as an update writes them
+ */
+export type SmsHttpConfigInput = {
+  kind: 'smsHttp';
+  /**
+   * HTTPS translator endpoint without user information or a fragment
+   */
+  endpoint: string;
+  /**
+   * HTTP Basic account identifier, without a colon
+   */
+  accountId: SmsHttpAccountId;
+  /**
+   * Configured sender
+   */
+  from: SmsHttpSender;
+  /**
+   * Write-only HTTP Basic secret; blank keeps the stored secret for the same endpoint
+   */
+  secret: KeptSecret;
+};
+
+/**
+ * The configured sender of an SMS over HTTP Integration.
+ */
+export type SmsHttpSender = string;
+
+/**
  * The data of `sms.received`
  */
 export type SmsReceivedWebhookData = {
@@ -12962,6 +13087,157 @@ export type SmsStepInput = {
    * The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default
    */
   integrationId?: EntityId | null;
+};
+
+/**
+ * The provider accepted the message. Reply with a 2xx status to confirm hand-over.
+ */
+export type SmsTranslatorAccepted = {
+  status: 'accepted';
+  /**
+   * Non-empty provider message id. Use it in later delivery reports.
+   */
+  providerMessageId: SmsTranslatorProviderId;
+};
+
+/**
+ * A definite answer. An absent or unusable answer after hand-over leaves a production message Unconfirmed.
+ */
+export type SmsTranslatorAnswer = ({
+  status: 'accepted';
+} & SmsTranslatorAccepted) | ({
+  status: 'refused';
+} & SmsTranslatorRefused);
+
+/**
+ * Final report for a previously accepted SMS. Sign the JSON using Standard Webhooks.
+ */
+export type SmsTranslatorDeliveryNotice = {
+  channel: 'sms';
+  kind: 'delivery' | 'undelivered';
+  /**
+   * Unique provider event id.
+   */
+  id: SmsTranslatorProviderId;
+  /**
+   * The previously returned providerMessageId. The recipient number is read from the matched message.
+   */
+  message_id: SmsTranslatorProviderId;
+  /**
+   * Original provider code when reporting an undelivered SMS.
+   */
+  error_code?: string;
+  /**
+   * Provider explanation when reporting an undelivered SMS.
+   */
+  reason?: string;
+  /**
+   * Normalized refusal reason for an undelivered SMS. An unknown value is treated as ambiguous. Content counts toward the Broadcast Hold while the original send remains Sent.
+   */
+  sms_refusal?: SmsTranslatorRefusalReason;
+};
+
+/**
+ * An SMS reply for an Integration that declares receivesReplies. Sign the JSON using Standard Webhooks.
+ */
+export type SmsTranslatorInboundMessage = {
+  channel: 'sms';
+  kind: 'inbound_message';
+  /**
+   * Unique provider event id, kept the same on retries.
+   */
+  id: SmsTranslatorProviderId;
+  /**
+   * The sender's phone number in E.164.
+   */
+  destination: string;
+  /**
+   * The received text.
+   */
+  text: string;
+  /**
+   * The provider id of the inbound SMS.
+   */
+  message_id: SmsTranslatorProviderId;
+  /**
+   * When the reply occurred.
+   */
+  occurred_at?: Timestamp;
+};
+
+/**
+ * A non-empty provider identifier of at most 255 UTF-8 bytes.
+ */
+export type SmsTranslatorProviderId = string;
+
+/**
+ * Normalized SMS refusal reason. Only rate and transient permit retries of a send.
+ */
+export const SmsTranslatorRefusalReason = {
+  ACCOUNT: 'account',
+  RATE: 'rate',
+  TRANSIENT: 'transient',
+  DESTINATION: 'destination',
+  OPTED_OUT: 'opted_out',
+  DEAD_NUMBER: 'dead_number',
+  AMBIGUOUS: 'ambiguous',
+  CONTENT: 'content'
+} as const;
+
+/**
+ * Normalized SMS refusal reason. Only rate and transient permit retries of a send.
+ */
+export type SmsTranslatorRefusalReason = typeof SmsTranslatorRefusalReason[keyof typeof SmsTranslatorRefusalReason];
+
+/**
+ * Definitive refusal. Reply with a 2xx, 4xx or 5xx status and this body only when the provider definitively refused the message.
+ */
+export type SmsTranslatorRefused = {
+  status: 'refused';
+  /**
+   * An unknown refusal reason is treated as ambiguous. A content refusal fails the send.
+   */
+  reason: SmsTranslatorRefusalReason;
+  /**
+   * Original provider code as a string. Use an empty string when the provider gave no code.
+   */
+  code: string;
+  /**
+   * Provider explanation suitable for the Workspace to read
+   */
+  explanation: string;
+};
+
+/**
+ * One JSON POST to the configured SMS over HTTP translator, authenticated with the configured account id and secret via HTTP Basic authentication. The request's `Sphericon-Version` header identifies the external API version defining this body and the answer. Reply with JSON as defined by `SmsTranslatorAnswer`. This operation is served by the translator.
+ */
+export type SmsTranslatorRequest = {
+  /**
+   * Stable opaque Outbound message id, the same on a retry. Null for a Test send, which records no Outbound message.
+   */
+  outboundMessageId: EntityId | null;
+  /**
+   * Configured sender
+   */
+  sender: SmsHttpSender;
+  /**
+   * Destination phone number in E.164
+   */
+  destination: string;
+  /**
+   * Rendered text to forward
+   */
+  text: string;
+  /**
+   * The Integration's current generic Ingest URL. Use it to post an SmsTranslatorDeliveryNotice or an array of notices signed using Standard Webhooks. Null for a Test send, which requests no report.
+   *
+   * An Integration that declares `receivesReplies` also accepts signed SmsTranslatorInboundMessage items on this URL, alone or in an array with Delivery notices.
+   */
+  reportUrl: string | null;
+  /**
+   * Latest permissible delivery time (RFC 3339). Null for an unrestricted Sending window and for a Test send. Pass the deadline to the provider when present.
+   */
+  latestDeliveryAt: Timestamp | null;
 };
 
 /**

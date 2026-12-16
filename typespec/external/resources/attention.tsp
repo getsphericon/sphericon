@@ -75,6 +75,12 @@ model AttentionItem {
   /** The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, set on a `broadcastHeld` item whose Broadcast is held for them only. */
   bounces: AttentionBounces | null;
 
+  /** The figures of an SMS broadcast held for repeated content refusals (ADR 0290). */
+  contentRefusals?: AttentionContentRefusals;
+
+  /** The reason a broadcast is held or an automation cannot send. */
+  holdReason?: HoldReason;
+
   /** The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate. */
   abuse: AbuseWarning | null;
 }

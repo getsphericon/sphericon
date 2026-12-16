@@ -40,3 +40,15 @@ model AttentionBounces {
   /** The Recipients not sent to yet */
   left: int32;
 }
+
+/** Counts for an SMS broadcast held for content refusals (ADR 0290). */
+model AttentionContentRefusals {
+  /** Distinct texts refused for their content, at send time or in a delivery report */
+  refused: int32;
+
+  /** Texts accepted by the provider */
+  sent: int32;
+
+  /** Pending recipients */
+  left: int32;
+}

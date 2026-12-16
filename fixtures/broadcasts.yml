@@ -5942,3 +5942,69 @@
   updated_at: '{{hoursAgo 1}}'
   link_preview: true
   link_tracking: true
+
+# SMS content Hold thresholds with three pending Recipients.
+- id: 1310000 # fixture: BroadcastSmsContentHoldBelowCount
+  revision: 1
+  name: SMS content BelowCount
+  channel: sms
+  text: 'Hello'
+  integration_id: 1310000
+  send_state: sending
+  sending_started_at: '{{daysAgo 60}}'
+  workspace_id: 1310000
+  segment_id: 1310000
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 61}}'
+  updated_at: '{{daysAgo 60}}'
+  link_preview: true
+  link_tracking: true
+
+# SMS content Hold thresholds with three pending Recipients.
+- id: 1310001 # fixture: BroadcastSmsContentHoldExactShare
+  revision: 1
+  name: SMS content ExactShare
+  channel: sms
+  text: 'Hello'
+  integration_id: 1310000
+  send_state: sending
+  sending_started_at: '{{daysAgo 60}}'
+  workspace_id: 1310000
+  segment_id: 1310000
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 61}}'
+  updated_at: '{{daysAgo 60}}'
+  link_preview: true
+  link_tracking: true
+
+# SMS content Hold thresholds with three pending Recipients.
+- id: 1310002 # fixture: BroadcastSmsContentHoldBelowShare
+  revision: 1
+  name: SMS content BelowShare
+  channel: sms
+  text: 'Hello'
+  integration_id: 1310000
+  send_state: sending
+  sending_started_at: '{{daysAgo 60}}'
+  workspace_id: 1310000
+  segment_id: 1310000
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 61}}'
+  updated_at: '{{daysAgo 60}}'
+  link_preview: true
+  link_tracking: true
+
+- id: 1315000 # fixture: BroadcastTranslatorContent
+  revision: 1
+  name: SMS translator content
+  channel: sms
+  text: '{{`Hello. Stop: {{ unsubscribe_url }}`}}'
+  send_state: sending
+  sending_started_at: '{{hoursAgo 1}}'
+  workspace_id: 1315000
+  segment_id: 1315000
+  condition: '{"kind":"group","combinator":"and","entries":[]}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  link_preview: true
+  link_tracking: true

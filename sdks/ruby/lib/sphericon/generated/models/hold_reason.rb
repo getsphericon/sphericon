@@ -12,7 +12,8 @@ module Sphericon
         Unverified_domain: "unverified_domain",
         Provider_stopped: "provider_stopped",
         Provider_refused: "provider_refused",
-        High_bounces: "high_bounces"
+        High_bounces: "high_bounces",
+        Content_refused: "content_refused"
       }.freeze
     end
   end

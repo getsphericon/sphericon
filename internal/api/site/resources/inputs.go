@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/smshttp"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -1241,6 +1242,9 @@ func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.Co
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.SiteTelegramConfigInputSiteIntegrationConfigInputSum:
 		return telegramConfigIn(string(in.OneOf.SiteTelegramConfigInput.Token)), nil
+	case siteapi.SiteSmsHttpConfigInputSiteIntegrationConfigInputSum:
+		cfg := in.OneOf.SiteSmsHttpConfigInput
+		return integrations.ConfigInput{SMSHTTP: &smshttp.Config{Endpoint: cfg.Endpoint, AccountID: string(cfg.AccountId), Secret: string(cfg.Secret), From: string(cfg.From)}}, nil
 	case siteapi.SiteTwilioApiKeyConfigInputSiteIntegrationConfigInputSum:
 		c := in.OneOf.SiteTwilioApiKeyConfigInput
 		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil
@@ -1270,6 +1274,9 @@ func integrationCreateConfigIn(in siteapi.SiteCreateIntegrationConfigInput) (int
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
 	case siteapi.SiteCreateTelegramConfigInputSiteCreateIntegrationConfigInputSum:
 		return telegramConfigIn(string(in.OneOf.SiteCreateTelegramConfigInput.Token)), nil
+	case siteapi.SiteCreateSmsHttpConfigInputSiteCreateIntegrationConfigInputSum:
+		cfg := in.OneOf.SiteCreateSmsHttpConfigInput
+		return integrations.ConfigInput{SMSHTTP: &smshttp.Config{Endpoint: cfg.Endpoint, AccountID: string(cfg.AccountId), Secret: string(cfg.Secret), From: string(cfg.From)}}, nil
 	case siteapi.SiteCreateTwilioApiKeyConfigInputSiteCreateIntegrationConfigInputSum:
 		c := in.OneOf.SiteCreateTwilioApiKeyConfigInput
 		return twilioConfigIn(c.AccountSid, c.ApiKeySid, string(c.Secret), c.From), nil

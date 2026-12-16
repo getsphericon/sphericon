@@ -3694,3 +3694,48 @@
   workspace_id: 903800
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# The Translator Workspace sends over HTTPS. The tests substitute the HTTP transport only.
+- id: 1315000 # fixture: IntegrationTranslatorSMS
+  revision: 1
+  ingest_key: omik_test_integrationtranslatorsms
+  name: SMS translator
+  channel: sms
+  provider: smsHttp
+  config_encrypted: '{{ encrypt "{\"endpoint\":\"https://sms.example.com/send\",\"account_id\":\"test-account\",\"secret\":\"test-secret\",\"from\":\"Sphericon\"}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3QtZ2VuZXJpYy0wMTIzNDU2Nzg5\"},\"reports\":[\"delivery\"],\"receives_replies\":true}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1315000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 1315001 # fixture: IntegrationTranslatorOther
+  revision: 1
+  ingest_key: omik_test_integrationtranslatorother
+  name: Other SMS translator
+  channel: sms
+  provider: smsHttp
+  config_encrypted: '{{ encrypt "{\"endpoint\":\"https://sms.example.com/other\",\"account_id\":\"test-account\",\"secret\":\"test-secret\",\"from\":\"Sphericon\"}" }}'
+  inbound_adapter: generic
+  inbound_settings_encrypted: '{{ encrypt "{\"secret\":{\"current\":\"whsec_c3BoZXJpY29uLXRlc3QtZ2VuZXJpYy0wMTIzNDU2Nzg5\"},\"reports\":[\"delivery\"]}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 1315000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+
+- id: 1310000 # fixture: IntegrationSmsContentHold
+  revision: 1
+  ingest_key: omik_test_integrationsmscontenthold
+  name: SMS content Hold Twilio
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000001310000\",\"secret\":\"fixturesmscontentholdtwilioauthtoken\",\"from\":\"+15017250604\",\"callbacks_set\":true}" }}'
+  inbound_adapter: twilio
+  inbound_settings_encrypted: '{{ encrypt "{\"authToken\":{\"current\":\"fixturesmscontentholdtwilioauthtoken\"}}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 1310000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

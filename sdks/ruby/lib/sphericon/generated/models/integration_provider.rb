@@ -9,7 +9,8 @@ module Sphericon
         Ses: "ses",
         Inbox: "inbox",
         Telegram: "telegram",
-        Twilio: "twilio"
+        Twilio: "twilio",
+        SmsHttp: "smsHttp"
       }.freeze
     end
   end
