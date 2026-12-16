@@ -81,17 +81,21 @@ export const stepSchemas = {
     }),
   // A Notify names one to ten Members and a text of at most 1,000 characters, as the contract has it.
   notify: zNotifyStepInput.pick({ membershipIds: true, text: true }),
-  // A Record opt-out names its Automation when it leaves one, and only email takes a source narrower
+  // A Record opt-out names its Automation or Topic when it leaves one, and only email takes a source narrower
   // than everything, as the contract has it (the server checks the Automation is the Workspace's).
   record_opt_out: z
     .object({
       channel: z.enum(ChannelStateChannel),
       sourceKind: z.enum(SendingSourceKind),
       automationId: z.string(),
+      topicId: z.string(),
     })
     .superRefine((draft, context) => {
       if (draft.sourceKind === 'automation' && draft.automationId === '') {
         context.addIssue({ code: 'custom', path: ['automationId'], input: '' })
+      }
+      if (draft.sourceKind === 'topic' && draft.topicId === '') {
+        context.addIssue({ code: 'custom', path: ['topicId'], input: '' })
       }
       if (
         draft.channel !== ChannelStateChannel.EMAIL &&
