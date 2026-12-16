@@ -457,6 +457,8 @@ var infraPackage = do.Package(
 		bus.UseSubscribers(stops.Subscribers()...)
 		bus.UseSubscribers(suppressions.Subscribers()...)
 		bus.UseSubscribers(broadcasts.ContentHoldSubscriber())
+		// A Contact leaving a Topic by any route ends its Enrollments in the Topic's Automations (ADR 0276).
+		bus.UseSubscribers(automations.TopicOptOutSubscriber(bus, clock))
 		// The consumers of the domain events: a publish inserts a job for each that wants it.
 		bus.UseConsumers(append(jobs.EventConsumers(), eejobs.EventConsumers()...)...)
 		// A provider's bounce or complaint counts on the send-outcome counter once it is stored.
