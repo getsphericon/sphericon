@@ -175,7 +175,7 @@ func checkStepNamesHeld(ctx context.Context, s *ent.Scoped, automationID int64, 
 // checkAwaitedEndings refuses, naming its matcher, a Wait for event that awaits an action an exit or
 // the goal of the definition matches with no filter (ADR 0124 as amended by ADR 0133): every such
 // Event ends the Enrollment first, so `arrived` could never be taken. One with a filter is allowed,
-// since an Event its filter misses still arrives.
+// since an Event it does not match still arrives. A scoped opt-out exit can also miss an Event.
 func checkAwaitedEndings(def definition) error {
 	ending := slices.Clone(def.exits)
 	if def.goal != nil {
@@ -183,7 +183,7 @@ func checkAwaitedEndings(def definition) error {
 	}
 	unfiltered := map[string]bool{}
 	for _, m := range ending {
-		if m.Filter == nil {
+		if m.Filter == nil && !m.CoversAutomationEmail {
 			unfiltered[m.Action] = true
 		}
 	}

@@ -1,7 +1,6 @@
 package jobs_test
 
 import (
-	"encoding/json"
 	"testing"
 	"time"
 
@@ -12,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
-	"github.com/getsphericon/sphericon/gen/external"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,33 +24,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-const scopedExitEntry = "scoped_exit_entry"
+const (
+	scopedExitDelayedEntry     = "scoped_exit_delayed"
+	scopedExitEligibilityEntry = "scoped_exit_eligibility"
+	scopedExitReturnEntry      = "scoped_exit_return"
+)
 
-func publishOptOutSequence(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, topic *int64, exits []eventmatcher.Matcher, steps ...automationstep.Step) int64 {
+func enrollInOptOutSequence(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, contactID int64, action string, at time.Time) {
 	t.Helper()
-	ctx := t.Context()
-	m := testhelper.Module[*automations.Module](env)
-	// test writes: the sequence whose exit and queued steps are under test.
-	draft, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "Scoped opt-out exit", TopicID: topic,
-		Trigger:    automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: scopedExitEntry}},
-		ExitEvents: exits, Steps: new(automationstep.Root(steps...)),
-	})
-	require.NoError(t, err)
-	// test writes: publish the version that can enroll the Contact.
-	_, err = m.Publish(ctx, s, draft.ID, testhelper.AutomationRevisionIn(ctx, t, s, draft.ID))
-	require.NoError(t, err)
-	return draft.ID
-}
-
-func enrollInOptOutSequence(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, contactID int64, at time.Time) {
-	t.Helper()
-	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: scopedExitEntry, OccurredAt: at}}
+	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: action, OccurredAt: at}}
 	// test writes: evaluate the triggering Event that began the Enrollment under test.
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), s, in))
 }
@@ -63,19 +48,16 @@ func TestScopedEmailExitMatchesTheSourceLeftDuringDelayedEntry(t *testing.T) {
 		want   automationrun.ProgressState
 	}{
 		{"this automation", sendingsource.Automation, automationrun.ProgressStateExited},
-		{"its topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicPromotionsID) }, automationrun.ProgressStateExited},
+		{"its topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicScopedEmailExitID) }, automationrun.ProgressStateExited},
 		{"another automation", func(int64) sendingsource.Source { return sendingsource.Automation(fixtures.AutomationWelcomeSeriesID) }, automationrun.ProgressStateCompleted},
-		{"another topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicProductUpdatesID) }, automationrun.ProgressStateCompleted},
+		{"another topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicScopedEmailExitOtherID) }, automationrun.ProgressStateCompleted},
 		{"broadcasts", func(int64) sendingsource.Source { return sendingsource.Broadcasts() }, automationrun.ProgressStateCompleted},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			now := time.Now()
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 			s := env.DB.Scoped(fixtures.AcmeID)
-			// test writes: publish the scoped exit that will be evaluated at entry.
-			id := publishOptOutSequence(t, env, s, new(int64(fixtures.TopicPromotionsID)),
-				[]eventmatcher.Matcher{{Action: systemevent.EmailUnsubscribed, CoversAutomationEmail: true}},
-				automationstep.New(automationstep.End{}))
+			id := int64(fixtures.AutomationScopedExitDelayedID)
 
 			// Record the opt-out after the Trigger occurred and before entry is evaluated.
 			// The ordinary exit matcher must check Events that arrived during delayed entry.
@@ -90,7 +72,7 @@ func TestScopedEmailExitMatchesTheSourceLeftDuringDelayedEntry(t *testing.T) {
 				"sendingSource": string(src.Kind()), "outboundMessageId": fixtures.OutboundMessageAutomationTrackedID,
 			})
 			// test writes: evaluate the earlier trigger after the new opt-out was recorded.
-			enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, now.Add(-time.Minute))
+			enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, scopedExitDelayedEntry, now.Add(-time.Minute))
 			runSteps(t, env)
 
 			runID := enrollmentOf(t, env, id, fixtures.ContactAliceID)
@@ -102,29 +84,28 @@ func TestScopedEmailExitMatchesTheSourceLeftDuringDelayedEntry(t *testing.T) {
 }
 
 func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
-	email := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Email{
-		IntegrationID: new(int64(fixtures.IntegrationJcSmsEmailID)), Subject: "Email",
-		Doc: json.RawMessage(testhelper.ParagraphBlocks("A queued email.")),
-	}}
-	sms := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.SMS{
-		IntegrationID: new(int64(fixtures.IntegrationJcSmsServiceID)), Text: "A queued text. Stop: {{ unsubscribe_url }}",
-	}}
-	end := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.End{}}
 	for _, tc := range []struct {
 		name    string
-		exits   []eventmatcher.Matcher
+		id      int64
+		action  string
 		state   automationrun.ProgressState
 		texts   []string
-		reached []automationstep.ID
+		reached []int
 		skipped *automationstep.SkipReason
 	}{
 		{
-			name: "with the scoped exit", exits: []eventmatcher.Matcher{{Action: systemevent.EmailUnsubscribed, CoversAutomationEmail: true}},
-			state: automationrun.ProgressStateExited, reached: []automationstep.ID{email.ID},
+			name: "with a matching exit", id: fixtures.AutomationScopedExitStopsQueuedID, action: "scoped_exit_queued",
+			state: automationrun.ProgressStateExited, reached: []int{0},
 		},
 		{
-			name: "without an exit", state: automationrun.ProgressStateCompleted,
-			texts: []string{fixtures.ContactJcSmsTessPhone}, reached: []automationstep.ID{email.ID, sms.ID, end.ID}, skipped: new(automationstep.SkipUnsubscribedEverything),
+			name: "without an exit", id: fixtures.AutomationScopedExitContinuesQueuedID, action: "scoped_exit_unconfigured",
+			state: automationrun.ProgressStateCompleted, reached: []int{0, 1, 2},
+			texts: []string{fixtures.ContactJcSmsTessPhone}, skipped: new(automationstep.SkipUnsubscribedEverything),
+		},
+		{
+			name: "with a filter that misses the opt-out", id: fixtures.AutomationScopedExitContinuesFilteredID, action: "scoped_exit_filtered",
+			state: automationrun.ProgressStateCompleted, reached: []int{0, 1, 2},
+			texts: []string{fixtures.ContactJcSmsTessPhone}, skipped: new(automationstep.SkipUnsubscribedEverything),
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -132,30 +113,31 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 			env.JcSmsServiceTwilio(t)
 			s := env.DB.Scoped(fixtures.JcSmsID)
-			// test writes: publish the exit and the queued Steps that it can stop.
-			id := publishOptOutSequence(t, env, s, nil, tc.exits, email, sms, end)
 			// test writes: start the active Enrollment whose queued work is under test.
-			enrollInOptOutSequence(t, env, s, fixtures.ContactJcSmsTessID, now.Add(-time.Minute))
+			enrollInOptOutSequence(t, env, s, fixtures.ContactJcSmsTessID, tc.action, now.Add(-time.Minute))
 
 			// test writes: record the Channel-wide refusal while the Enrollment has Steps queued.
 			require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(t.Context(), s, linktarget.Unsubscribe{
 				Channel: channels.Email, WorkspaceID: fixtures.JcSmsID, ContactID: fixtures.ContactJcSmsTessID,
 				Destination: fixtures.ContactJcSmsTessEmail, Source: sendingsource.Everything(),
 			}))
-			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+			// The queued Steps can be worked before the asynchronous Event reactions.
 			runSteps(t, env)
+			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 
-			runID := enrollmentOf(t, env, id, fixtures.ContactJcSmsTessID)
+			runID := enrollmentOf(t, env, tc.id, fixtures.ContactJcSmsTessID)
 			m := testhelper.Module[*automations.Module](env)
-			run, err := m.Enrollment(t.Context(), s, id, runID)
+			run, err := m.Enrollment(t.Context(), s, tc.id, runID)
 			require.NoError(t, err)
 			assert.Equal(t, tc.state, run.ProgressState)
 			assert.Empty(t, env.CustomerMail.Messages())
 			assert.ElementsMatch(t, tc.texts, recipientsOf(env.Twilio.Messages()))
-			records, err := m.StepRecords(t.Context(), s, id, runID)
+			records, err := m.StepRecords(t.Context(), s, tc.id, runID)
 			require.NoError(t, err)
-			reached := recordStepIDs(records)
-			require.Equal(t, tc.reached, reached)
+			want := lo.Map(tc.reached, func(pos int, _ int) automationstep.ID {
+				return env.StepIDAt(t, runID, pos)
+			})
+			require.Equal(t, want, recordStepIDs(records))
 			assert.Equal(t, tc.skipped, records[0].SkipReason)
 		})
 	}
@@ -172,7 +154,7 @@ func TestAnEmailOptOutOnlySkipsTheSendingSourcesItCovers(t *testing.T) {
 		refusalBeforeEnrollment     bool
 	}{
 		{"automation", sendingsource.Automation, []string{"Same Topic", "Other Topic", "No Topic"}, source, nil, false},
-		{"topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicPromotionsID) }, []string{"Other Topic", "No Topic"}, source, source, false},
+		{"topic", func(int64) sendingsource.Source { return sendingsource.Topic(fixtures.TopicScopedEmailExitID) }, []string{"Other Topic", "No Topic"}, source, source, false},
 		{"all email before entry", func(int64) sendingsource.Source { return sendingsource.Everything() }, nil, everything, everything, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -180,12 +162,8 @@ func TestAnEmailOptOutOnlySkipsTheSendingSourcesItCovers(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 			s := env.DB.Scoped(fixtures.AcmeID)
 			m := testhelper.Module[*automations.Module](env)
-			topic := new(int64(fixtures.TopicPromotionsID))
-			covered := publishOptOutSequence(t, env, s, topic, nil, testEmailStep("Covered"),
-				setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("pro")))
-			shared := publishOptOutSequence(t, env, s, topic, nil, testEmailStep("Same Topic"))
-			publishOptOutSequence(t, env, s, new(int64(fixtures.TopicProductUpdatesID)), nil, testEmailStep("Other Topic"))
-			publishOptOutSequence(t, env, s, nil, nil, testEmailStep("No Topic"))
+			covered := int64(fixtures.AutomationScopedExitCoveredID)
+			shared := int64(fixtures.AutomationScopedExitSameTopicID)
 
 			recordRefusalAroundEnrollment(t, env, s, &now, tc.source(covered), tc.refusalBeforeEnrollment)
 			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
@@ -212,7 +190,7 @@ func TestAnEmailOptOutOnlySkipsTheSendingSourcesItCovers(t *testing.T) {
 func recordRefusalAroundEnrollment(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, now *time.Time, source sendingsource.Source, before bool) {
 	t.Helper()
 	if !before {
-		enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, *now)
+		enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, scopedExitEligibilityEntry, *now)
 	}
 	*now = now.Add(time.Minute)
 	api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -221,7 +199,7 @@ func recordRefusalAroundEnrollment(t *testing.T, env *testhelper.TestEnv, s *ent
 	require.NoError(t, err)
 	if before {
 		*now = now.Add(time.Minute)
-		enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, *now)
+		enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, scopedExitEligibilityEntry, *now)
 	}
 }
 
@@ -231,17 +209,16 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	topicID := int64(fixtures.TopicPromotionsID)
-	exiting := publishOptOutSequence(t, env, s, &topicID,
-		[]eventmatcher.Matcher{{Action: systemevent.EmailUnsubscribed, CoversAutomationEmail: true}},
-		testEmailStep("Exited email"), setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("unexpected")))
-	earlier := testEmailStep("Earlier email")
-	wait := automationstep.New(automationstep.Wait{Seconds: 600})
-	later := testEmailStep("Later email")
-	continuing := publishOptOutSequence(t, env, s, &topicID, nil, earlier, wait, later)
-	enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, now)
+	topicID := int64(fixtures.TopicScopedEmailExitID)
+	exiting := int64(fixtures.AutomationScopedExitReturnExitedID)
+	continuing := int64(fixtures.AutomationScopedExitReturnContinuingID)
+	// test writes: start both Enrollments before the Contact opts out and returns.
+	enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, scopedExitReturnEntry, now)
 	endedID := enrollmentOf(t, env, exiting, fixtures.ContactAliceID)
 	runningID := enrollmentOf(t, env, continuing, fixtures.ContactAliceID)
+	earlier := env.StepIDAt(t, runningID, 0)
+	wait := env.StepIDAt(t, runningID, 1)
+	later := env.StepIDAt(t, runningID, 2)
 
 	now = now.Add(time.Minute)
 	api := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -259,7 +236,7 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	records, err := m.StepRecords(ctx, s, continuing, runningID)
 	require.NoError(t, err)
 	reached := recordStepIDs(records)
-	require.Equal(t, []automationstep.ID{earlier.ID, wait.ID}, reached)
+	require.Equal(t, []automationstep.ID{earlier, wait}, reached)
 	require.Equal(t, new(automationstep.SkipUnsubscribedSource), records[0].SkipReason)
 	exited, err := m.Enrollment(ctx, s, exiting, endedID)
 	require.NoError(t, err)
@@ -281,12 +258,12 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	records, err = m.StepRecords(ctx, s, continuing, runningID)
 	require.NoError(t, err)
 	reached = recordStepIDs(records)
-	require.Equal(t, []automationstep.ID{earlier.ID, wait.ID, later.ID}, reached)
+	require.Equal(t, []automationstep.ID{earlier, wait, later}, reached)
 	assert.Equal(t, new(automationstep.SkipUnsubscribedSource), records[0].SkipReason, "the earlier skip stays recorded")
 
 	now = now.Add(time.Minute)
 	// test writes: a later real Trigger still has to satisfy the default once Entry policy.
-	publishIn(ctx, t, env, &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Action: scopedExitEntry, OccurredAt: now})
+	publishIn(ctx, t, env, &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Action: scopedExitReturnEntry, OccurredAt: now})
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
 	env.RunQueuedSteps(t, env.Steps())
 	for id, want := range map[int64]struct {
@@ -307,10 +284,6 @@ func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t 
 	}
 	sent = mailSubjects(env)
 	assert.Equal(t, []string{"Later email"}, sent)
-}
-
-func testEmailStep(subject string) automationstep.Step {
-	return automationstep.New(automationstep.Email{Subject: subject, Doc: paragraphDoc(subject)})
 }
 
 func aliceOptOutInput(source sendingsource.Source) *externalapi.CreateUnsubscribeInput {

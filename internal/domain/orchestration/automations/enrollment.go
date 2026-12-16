@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -17,12 +18,16 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -290,12 +295,23 @@ func (m *StepExecution) enroll(ctx context.Context, s *ent.Scoped, pub events.Pu
 	return entered{runID: runID, stepping: true, first: first.ID, due: begun.ResumeAt}, nil
 }
 
+// enrollmentEvents shares the Contact lock and the Firing source lookup between queued
+// evaluations and mandatory enrollment reactions in the publishing transaction.
+type enrollmentEvents struct {
+	locks   *contactlock.Module
+	firings *rules.Firings
+}
+
+func newEnrollmentEvents() enrollmentEvents {
+	return enrollmentEvents{locks: contactlock.New(), firings: rules.NewFirings()}
+}
+
 // lockContact locks the Contact's row to the end of the transaction s is bound to (contactlock):
 // the one point that orders the making of the Contact's Enrollments against the exit and goal
 // Events that end them, and against a tag step's change of its Tags. It comes before any write of
 // an Enrollment in the transaction (the lock order above). false when the Contact is not in the
 // Workspace.
-func (m *StepExecution) lockContact(ctx context.Context, s *ent.Scoped, contactID int64) (contactlock.Locked, bool, error) {
+func (m enrollmentEvents) lockContact(ctx context.Context, s *ent.Scoped, contactID int64) (contactlock.Locked, bool, error) {
 	held, err := m.locks.Lock(ctx, s, contactID)
 	if ent.IsNotFound(err) {
 		return contactlock.Locked{}, false, nil
@@ -413,7 +429,7 @@ func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID
 	if err != nil {
 		return "", time.Time{}, false, err
 	}
-	t, ends, err := endingOf(ctx, s, v, a, first.Action, event.ID(first.ID))
+	t, ends, err := endingOf(ctx, s, v, a, first.Action, event.ID(first.ID), false)
 	if err != nil || !ends {
 		return "", time.Time{}, false, err
 	}
@@ -512,6 +528,27 @@ func exitRun(ctx context.Context, bus *events.Bus, s *ent.Scoped, runID int64, n
 	return bus.PublishIn(end.in(ctx), s, end.change)
 }
 
+// ScopedEmailExitSubscriber applies configured scoped exits in the transaction that records the
+// opt-out, so a queued Step cannot run after the opt-out commits and before the exit is evaluated.
+// The consumer still handles other endings, waits and Triggers.
+func ScopedEmailExitSubscriber() events.Subscriber {
+	react := newEnrollmentEvents()
+	return events.Subscriber{
+		Wants: func(env events.Envelope, ev events.DomainEvent) bool {
+			e, ok := ev.(*contactevents.EmailUnsubscribed)
+			return ok && e.ContactID != 0 && !events.IsHistory(env)
+		},
+		Handle: func(ctx context.Context, s *ent.Scoped, pub events.Publisher, env events.Envelope, ev events.DomainEvent) error {
+			e, _ := ev.(*contactevents.EmailUnsubscribed) // Wants established the type.
+			if env.SendLocked {
+				ctx = events.SendLocked(ctx)
+			}
+			in := Event{Action: systemevent.EmailUnsubscribed, SourceID: env.SourceID(), OccurredAt: env.OccurredAt}
+			return react.endOnEvent(ctx, s, pub, e.ContactID, in, true)
+		},
+	}
+}
+
 // endOnEvent ends the Contact's active Enrollments that the Event ends (#751, ADR 0133, endingOf):
 // one whose version's goal matches it reaches its goal (`goal_reached`), one whose version has an
 // exit matching it leaves early (`exited`). Each Enrollment reads the version it stands on, whatever
@@ -526,7 +563,7 @@ func exitRun(ctx context.Context, bus *events.Bus, s *ent.Scoped, runID int64, n
 // the Contact first, as making an Enrollment does, so s is bound to a transaction: an Enrollment
 // being made meanwhile is either committed before the active ones are read, or made after this
 // transaction and finds the Event among the stored ones.
-func (m *StepExecution) endOnEvent(ctx context.Context, s *ent.Scoped, pub events.Publisher, contactID int64, ev Event) error {
+func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, pub events.Publisher, contactID int64, ev Event, scopedOnly bool) error {
 	_, locked, err := m.lockContact(ctx, s, contactID)
 	if err != nil || !locked {
 		return err // a Contact erased since has no Enrollment left to end
@@ -549,7 +586,7 @@ func (m *StepExecution) endOnEvent(ctx context.Context, s *ent.Scoped, pub event
 	}
 	values := map[string]*string{}
 	for _, run := range runs {
-		t, ends, err := m.endingFor(ctx, s, run, ev, values)
+		t, ends, err := m.endingFor(ctx, s, run, ev, values, scopedOnly)
 		if err != nil {
 			return fmt.Errorf("end enrollment %d on event: %w", run.ID, err)
 		}
@@ -572,11 +609,11 @@ func (m *StepExecution) endOnEvent(ctx context.Context, s *ent.Scoped, pub event
 // none when the Event occurred before the Enrollment began or is the one it began on (begunBy),
 // else its version's ending (endingOf), on a keyed Enrollment only when the Event may act on its
 // key value (endsKey). values caches the Event's key values across the Contact's Enrollments.
-func (m *StepExecution) endingFor(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, ev Event, values map[string]*string) (trigger, bool, error) {
+func (m enrollmentEvents) endingFor(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, ev Event, values map[string]*string, scopedOnly bool) (trigger, bool, error) {
 	if ev.OccurredAt.Before(run.BeganAt) {
 		return "", false, nil
 	}
-	t, ends, err := endingOf(ctx, s, run.Edges.Version, run.Edges.Automation, ev.Action, event.SourceID(ev.SourceID))
+	t, ends, err := endingOf(ctx, s, run.Edges.Version, run.Edges.Automation, ev.Action, event.SourceID(ev.SourceID), scopedOnly)
 	if err != nil || !ends {
 		return "", false, err
 	}
@@ -596,23 +633,37 @@ func (m *StepExecution) endingFor(ctx context.Context, s *ent.Scoped, run *ent.A
 // its exits does, else none. The goal comes first, so an Event matching the goal and an exit reaches
 // the goal (ADR 0133): the one place that order is stated, for an Event handled and for one an
 // Enrollment finds recorded as it is made (endedSince).
-func endingOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, a *ent.Automation, action string, row predicate.Event) (trigger, bool, error) {
+func endingOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, a *ent.Automation, action string, row predicate.Event, scopedOnly bool) (trigger, bool, error) {
+	if scopedOnly {
+		matched, err := matchingExit(ctx, s, v, a, action, row, true)
+		if err != nil || !matched {
+			return "", false, err
+		}
+	}
 	if v.Goal != nil {
 		reached, err := matchesEvent(ctx, s, *v.Goal, action, row)
 		if err != nil || reached {
 			return triggerReachGoal, reached, err
 		}
 	}
+	if scopedOnly {
+		return triggerExit, true, nil // the matching exit admitted this synchronous reaction
+	}
+	exited, err := matchingExit(ctx, s, v, a, action, row, false)
+	return triggerExit, exited, err
+}
+
+func matchingExit(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, a *ent.Automation, action string, row predicate.Event, scopedOnly bool) (bool, error) {
 	for _, exit := range ExitsOf(v) {
-		if exit.CoversAutomationEmail && a == nil {
+		if (scopedOnly && !exit.CoversAutomationEmail) || (exit.CoversAutomationEmail && a == nil) {
 			continue
 		}
 		exited, err := matchesEvent(ctx, s, exit, action, row, exitScope(exit, a)...)
 		if err != nil || exited {
-			return triggerExit, exited, err
+			return exited, err
 		}
 	}
-	return "", false, nil
+	return false, nil
 }
 
 // exitScope adds the Sending source test for a scoped email opt-out exit. The Automation's
@@ -621,7 +672,9 @@ func exitScope(m eventmatcher.Matcher, a *ent.Automation) []predicate.Event {
 	if !m.CoversAutomationEmail {
 		return nil
 	}
-	return []predicate.Event{events.UnsubscribeCoversAutomationEmail(a.ID, a.TopicID)}
+	mode := eligibility.AutomationMarketing(a.ID, lo.FromPtr(a.TopicID))
+	sources := append(mode.Covering(), sendingsource.Everything())
+	return []predicate.Event{events.UnsubscribedFrom(sources...)}
 }
 
 // triggeredBy lists the active Automations whose live version's Trigger the Event matches (ADR

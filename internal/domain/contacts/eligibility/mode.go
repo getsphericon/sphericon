@@ -42,6 +42,16 @@ func Marketing(source sendingsource.Source, alsoCovering ...sendingsource.Source
 	return Mode{kind: ModeMarketing, source: source, alsoCovering: alsoCovering}
 }
 
+// AutomationMarketing sends under the Automation’s Topic when it has one, with both sources
+// covering the send. The unsubscribe link names the primary source (ADR 0276).
+func AutomationMarketing(automationID, topicID int64) Mode {
+	source := sendingsource.Automation(automationID)
+	if topicID != 0 {
+		return Marketing(sendingsource.Topic(topicID), source)
+	}
+	return Marketing(source)
+}
+
 // Transactional is the mode of a Transactional send.
 func Transactional() Mode { return Mode{kind: ModeTransactional} }
 
