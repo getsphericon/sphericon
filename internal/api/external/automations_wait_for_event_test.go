@@ -307,5 +307,7 @@ func TestExternalAutomationKeepsAnAwaitedListTestAfterARefusedEdit(t *testing.T)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/1/awaits/condition/entries/0/of/name")
 	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{ID: created.ID})
 	require.NoError(t, err)
-	assert.JSONEq(t, review("purchase"), testhelper.JSONOf(t, &got.Response.Draft.Value.Steps.Steps[1].OneOf.WaitForEventStep))
+	want := review("purchase")
+	stored := testhelper.JSONOf(t, &got.Response.Draft.Value.Steps.Steps[1].OneOf.WaitForEventStep)
+	assert.JSONEq(t, want, stored)
 }

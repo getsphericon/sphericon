@@ -299,9 +299,12 @@ func TestSiteSegmentCountsMatchingEventsRatherThanMatchingElements(t *testing.T)
 	stored, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: workspace, ID: seg.ID})
 	require.NoError(t, err)
 
-	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`, testhelper.JSONOf(t, &stored.Condition))
-	assert.Equal(t, []string{fixtures.DunderPaidBuyerEmail}, dunderMembers(t, c, seg))
-	assert.EqualValues(t, 1, previewOne(t, c, leaf).Count)
+	storedCondition := testhelper.JSONOf(t, &stored.Condition)
+	members := dunderMembers(t, c, seg)
+	previewTotal := previewOne(t, c, leaf).Count
+	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`, storedCondition)
+	assert.Equal(t, []string{fixtures.DunderPaidBuyerEmail}, members)
+	assert.EqualValues(t, 1, previewTotal)
 	for _, example := range []struct {
 		email string
 		count int32

@@ -179,7 +179,8 @@ func TestExternalSegmentsStoreAnEventCountWithAListFilter(t *testing.T) {
 	stored, err := c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{ID: created.Response.ID})
 	require.NoError(t, err)
 
-	assert.JSONEq(t, def, testhelper.JSONOf(t, &stored.Response.Condition))
+	storedCondition := testhelper.JSONOf(t, &stored.Response.Condition)
+	assert.JSONEq(t, def, storedCondition)
 }
 
 // A number test takes a number custom field, a moment test a datetime one, as on /site: Acme's

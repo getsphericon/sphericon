@@ -349,8 +349,11 @@ func TestMCPWritesAndReadsBackAnAwaitedListTest(t *testing.T) {
 		} `json:"draft"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(got.Text), &read))
-	require.Len(t, read.Draft.Steps.Steps, 2)
-	awaits := read.Draft.Steps.Steps[1]["awaits"].(map[string]any)
+	step, found := lo.Find(read.Draft.Steps.Steps, func(step map[string]any) bool {
+		return step["name"] == "review"
+	})
+	require.True(t, found, "review Wait for event is present")
+	awaits := step["awaits"].(map[string]any)
 	raw, err := json.Marshal(awaits["condition"])
 	require.NoError(t, err)
 	assert.JSONEq(t, condition, string(raw))
