@@ -535,7 +535,13 @@ export function ConditionBuilder({
             enableMountQueryChange={false}
             controlClassnames={withBranches}
             showCombinatorsBetweenRules
-            showNotToggle={place === 'eventFilter' || place === 'elementFilter'}
+            showNotToggle={
+              place === 'eventFilter' ||
+              place === 'elementFilter' ||
+              place === 'rule' ||
+              place === 'branch' ||
+              place === 'waitForEvent'
+            }
             controlElements={controlElements}
             translations={translations}
             context={context}

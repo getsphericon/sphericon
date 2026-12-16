@@ -91,7 +91,7 @@ test('exit, goal, and Wait for event can save and reopen their own list filters'
   await expectAccessible()
   const reopenFilter = async (matcher: typeof exit, sku: string) => {
     await expect.element(matcher.getByLabelText('Event property name')).toHaveValue('products')
-    await matcher.getByRole('button', { name: 'Edit element filter' }).click()
+    await matcher.getByRole('button', { name: 'Element filter (1 test)', exact: true }).click()
     await expect.element(dialog.getByLabelText('Element property name')).toHaveValue('sku')
     await expect.element(dialog.getByRole('textbox', { name: 'Value' })).toHaveValue(sku)
     await expectAccessible()

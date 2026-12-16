@@ -189,6 +189,10 @@ test('a later Wait for event saves and reopens a list test on the saved purchase
   await panel.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Property of awaited.purchase' }).click()
   await panel.getByLabelText('Event property name').fill('products')
+  await panel
+    .getByRole('group', { name: 'Condition', exact: true })
+    .getByRole('switch', { name: 'Negate group' })
+    .click()
   await panel.getByRole('combobox', { name: 'Operator' }).click()
   await screen.getByRole('option', { name: 'has an element matching' }).click()
   await panel.getByRole('button', { name: 'Edit element filter' }).click()
@@ -196,6 +200,7 @@ test('a later Wait for event saves and reopens a list test on the saved purchase
   await dialog.getByRole('button', { name: 'Add rule' }).click()
   await dialog.getByLabelText('Element property name').fill('sku')
   await dialog.getByRole('textbox', { name: 'Value' }).fill('Y')
+  await dialog.getByRole('switch', { name: 'Negate group' }).click()
   await dialog.getByRole('button', { name: 'Done' }).click()
   await save(screen)
 
@@ -206,6 +211,7 @@ test('a later Wait for event saves and reopens a list test on the saved purchase
       condition: {
         kind: 'group',
         combinator: 'and',
+        not: true,
         entries: [
           {
             kind: 'property',
@@ -216,6 +222,7 @@ test('a later Wait for event saves and reopens a list test on the saved purchase
               filter: {
                 kind: 'group',
                 combinator: 'and',
+                not: true,
                 entries: [
                   { kind: 'property', key: 'sku', test: { kind: 'text', operator: 'eq', value } },
                 ],
@@ -232,10 +239,12 @@ test('a later Wait for event saves and reopens a list test on the saved purchase
   const reopened = await editing([purchase(), edited('Y')])
   await nodeButton(reopened.screen, 'Wait for event').last().click()
   await panelOf(reopened.screen, 'Wait for event')
-    .getByRole('button', { name: 'Edit element filter' })
+    .getByRole('button', { name: 'Element filter (1 test)', exact: true })
     .click()
   const element = reopened.screen.getByRole('dialog')
   await expect.element(element.getByRole('textbox', { name: 'Value' })).toHaveValue('Y')
+  await expect.element(element.getByRole('switch', { name: 'Negate group' })).toBeChecked()
+  await expectAccessible()
   await element.getByRole('textbox', { name: 'Value' }).fill('Z')
   await element.getByRole('button', { name: 'Done' }).click()
   await save(reopened.screen)

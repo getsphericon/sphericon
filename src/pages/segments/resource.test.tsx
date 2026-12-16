@@ -782,6 +782,7 @@ test('creates and reopens a Segment counting purchases with a qualifying line, t
   await events.getByRole('button', { name: 'Element filter (2 tests)', exact: true }).click()
   await expect.element(line.getByRole('textbox', { name: 'Value' }).first()).toHaveValue('Y')
   await expect.element(quantity.getByRole('textbox', { name: 'Value' })).toHaveValue('1')
+  await expectAccessible()
   await quantity.getByRole('textbox', { name: 'Value' }).fill('3')
   await line.getByRole('button', { name: 'Done' }).click()
   await events.getByRole('button', { name: 'Done' }).click()

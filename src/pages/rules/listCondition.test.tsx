@@ -160,7 +160,9 @@ test('creating and reopening a rule preserves the triggering event and each list
   await expect
     .element(reopenedCategories.getByLabelText('Event property name'))
     .toHaveValue('categories')
-  await reopenedCategories.getByRole('button', { name: 'Edit element filter' }).click()
+  await reopenedCategories
+    .getByRole('button', { name: 'Element filter (1 test)', exact: true })
+    .click()
   await expect.element(categories.getByRole('textbox', { name: 'Value' })).toHaveValue('outdoors')
   await categories.getByRole('textbox', { name: 'Value' }).fill('camping')
   await categories.getByRole('button', { name: 'Done' }).click()

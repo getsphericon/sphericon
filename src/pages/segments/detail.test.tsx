@@ -302,4 +302,5 @@ test('shows which tests share a list element in the Segment Condition', async ()
       ),
     )
     .toBeVisible()
+  await expectAccessible()
 })
