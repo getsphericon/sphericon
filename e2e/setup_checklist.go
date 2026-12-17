@@ -63,7 +63,7 @@ func (w *Workspace) pauseSetupAccount(name string) {
 	connections, err := w.site.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err)
 	connection, found := lo.Find(connections, func(record siteapi.ConnectionResource) bool {
-		return record.Name == name
+		return string(record.Name) == name
 	})
 	require.True(w.t, found, "find the sending account %q", name)
 	paused, err := w.site.SiteConnectionsSetPause(ctx, &siteapi.SetConnectionPauseInput{Paused: true}, siteapi.SiteConnectionsSetPauseParams{WorkspaceId: w.workspaceID, ID: connection.ID})
