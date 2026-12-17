@@ -26,7 +26,9 @@ async function say(items: SiteAttentionItem[]) {
   }
   return {
     rows,
-    said: KINDS[row.items[0].kind].say(result.current.t, row.items, result.current.format),
+    said: KINDS[row.items[0].kind].say(result.current.t, row.items, {
+      format: result.current.format,
+    }),
   }
 }
 
@@ -171,9 +173,9 @@ test.each<Row>([
     severity: 'degraded',
     names: [''],
     over: { since: '2026-06-02T10:00:00Z' },
-    title: 'No events recorded from Segment for a day',
+    title: 'No events recorded from segment for a day',
     detail: expect.stringMatching(
-      /^No events since .*2026.*, so automations they trigger do not start\. If Segment sends in batches/,
+      /^No events since .*2026.*, so automations they trigger do not start\. If segment sends in batches/,
     ),
   },
   {

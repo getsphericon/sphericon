@@ -49,20 +49,19 @@ const (
 // Channels is every channel.
 var Channels = closedset.Order[Channel]{ChannelSource: 0, ChannelAPI: 1, ChannelTracker: 2}
 
-// Platform is the platform of the Event source an Event came through, or PlatformNone on the other
-// channels. The others are the Event source platforms (ent's eventsource.Platform), which a test
-// holds to this list: this package reads no table of a module (entityaccess, rule 5), so it keeps
-// the words of the schema's enums itself.
+// Platform is a bounded metric label. Third-party platforms share a label so unknown
+// paths and installed adapter IDs cannot increase metric cardinality.
 type Platform string
 
 const (
 	PlatformNone        Platform = "none"
+	PlatformOther       Platform = "other"
 	PlatformSegment     Platform = "segment"
 	PlatformRudderstack Platform = "rudderstack"
 )
 
 // Platforms is every platform label.
-var Platforms = closedset.Order[Platform]{PlatformNone: 0, PlatformSegment: 1, PlatformRudderstack: 2}
+var Platforms = closedset.Order[Platform]{PlatformNone: 0, PlatformSegment: 1, PlatformRudderstack: 2, PlatformOther: 3}
 
 // Reason is why an Event or Identify was refused.
 type Reason string
@@ -122,6 +121,9 @@ type Entry struct {
 
 // SourceEntry is the entry of an Event source of the platform.
 func SourceEntry(platform Platform) Entry {
+	if platform != PlatformSegment && platform != PlatformRudderstack {
+		platform = PlatformOther
+	}
 	return Entry{Channel: ChannelSource, Platform: platform}
 }
 

@@ -20,7 +20,6 @@ import (
 	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	eventsource "github.com/getsphericon/sphericon/ent/eventsource"
 	image "github.com/getsphericon/sphericon/ent/image"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
@@ -505,7 +504,7 @@ func (c *ConverterImpl) AttentionEventSourceSubjectToResource(source needsattent
 	var siteapiSiteAttentionEventSourceSubject site.SiteAttentionEventSourceSubject
 	siteapiSiteAttentionEventSourceSubject.Type = attentionEventSourceType(source.Type)
 	siteapiSiteAttentionEventSourceSubject.ID = EntityID(source.ID)
-	siteapiSiteAttentionEventSourceSubject.Platform = c.EventSourcePlatformToResource(source.Platform)
+	siteapiSiteAttentionEventSourceSubject.Platform = source.Platform
 	return siteapiSiteAttentionEventSourceSubject
 }
 func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionIntegrationSubject {
@@ -3273,23 +3272,11 @@ func (c *ConverterImpl) EventSourceIssuedToResource(source eventsources.Issued) 
 	siteapiSiteEventSourceKeyResponse.Resource = c.EventSourceToResource(source.Source)
 	return siteapiSiteEventSourceKeyResponse
 }
-func (c *ConverterImpl) EventSourcePlatformToResource(source eventsource.Platform) site.EventSourcePlatform {
-	var siteapiEventSourcePlatform site.EventSourcePlatform
-	switch source {
-	case eventsource.PlatformRudderstack:
-		siteapiEventSourcePlatform = site.EventSourcePlatformRudderstack
-	case eventsource.PlatformSegment:
-		siteapiEventSourcePlatform = site.EventSourcePlatformSegment
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiEventSourcePlatform
-}
 func (c *ConverterImpl) EventSourceToResource(source *ent.EventSource) site.SiteEventSourceResource {
 	var siteapiSiteEventSourceResource site.SiteEventSourceResource
 	if source != nil {
 		siteapiSiteEventSourceResource.ID = EntityID((*source).ID)
-		siteapiSiteEventSourceResource.Platform = c.EventSourcePlatformToResource((*source).Platform)
+		siteapiSiteEventSourceResource.Platform = (*source).Platform
 		siteapiSiteEventSourceResource.KeyPrefix = site.NewNilStringFromPtr((*source).KeyPrefix)
 		siteapiSiteEventSourceResource.KeyIssuedAt = nilTimestamp((*source).KeyIssuedAt)
 		siteapiSiteEventSourceResource.ServerOnly = (*source).ServerOnly
@@ -4857,12 +4844,40 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 	}
 	return siteapiPreviewSendVerdict
 }
+func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.Entry) site.SiteProviderCatalogEntry {
+	var siteapiSiteProviderCatalogEntry site.SiteProviderCatalogEntry
+	siteapiSiteProviderCatalogEntry.IconUrl = optNonZeroString(source.IconURL)
+	siteapiSiteProviderCatalogEntry.SetupInstructions = optNonZeroString(source.SetupInstructions)
+	siteapiSiteProviderCatalogEntry.EventSourceAvailable = optTrue(source.EventSourceAvailable)
+	siteapiSiteProviderCatalogEntry.ProviderId = source.ProviderID
+	siteapiSiteProviderCatalogEntry.DisplayName = source.DisplayName
+	siteapiSiteProviderCatalogEntry.Description = source.Description
+	siteapiSiteProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
+	siteapiSiteProviderCatalogEntry.Maturity = source.Maturity
+	if source.Categories != nil {
+		siteapiSiteProviderCatalogEntry.Categories = make([]string, len(source.Categories))
+		for i := 0; i < len(source.Categories); i++ {
+			siteapiSiteProviderCatalogEntry.Categories[i] = source.Categories[i]
+		}
+	}
+	if source.Capabilities != nil {
+		siteapiSiteProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
+		for j := 0; j < len(source.Capabilities); j++ {
+			siteapiSiteProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
+		}
+	}
+	siteapiSiteProviderCatalogEntry.Setup = source.Setup
+	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
+	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
+	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
+	return siteapiSiteProviderCatalogEntry
+}
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []site.SiteProviderCatalogEntry {
 	var siteapiSiteProviderCatalogEntryList []site.SiteProviderCatalogEntry
 	if source != nil {
 		siteapiSiteProviderCatalogEntryList = make([]site.SiteProviderCatalogEntry, len(source))
 		for i := 0; i < len(source); i++ {
-			siteapiSiteProviderCatalogEntryList[i] = c.providercatalogEntryToSiteapiSiteProviderCatalogEntry(source[i])
+			siteapiSiteProviderCatalogEntryList[i] = c.ProviderCatalogEntryToResource(source[i])
 		}
 	}
 	return siteapiSiteProviderCatalogEntryList
@@ -6722,7 +6737,7 @@ func (c *ConverterImpl) TrackingAttempt(source *ent.TrackingAttempt) site.SiteTr
 		siteapiSiteTrackingAttempt.ID = EntityID((*source).ID)
 		siteapiSiteTrackingAttempt.RequestId = (*source).RequestID
 		siteapiSiteTrackingAttempt.ReceivedAt = timestamp((*source).CreatedAt)
-		siteapiSiteTrackingAttempt.Source = site.SiteTrackingSource((*source).Source)
+		siteapiSiteTrackingAttempt.Source = (*source).Source
 		siteapiSiteTrackingAttempt.Call = c.TrackingCallToResource((*source).Call)
 		siteapiSiteTrackingAttempt.Action = (*source).Action
 		siteapiSiteTrackingAttempt.Outcome = site.SiteTrackingOutcome((*source).Outcome)
@@ -6946,18 +6961,6 @@ func (c *ConverterImpl) VerifyEmailResultToResource(source *ent.Workspace) site.
 		siteapiSiteVerifyEmailResult.LandingWorkspaceId = EntityID((*source).ID)
 	}
 	return siteapiSiteVerifyEmailResult
-}
-func (c *ConverterImpl) VisitorNamespaceToResource(source eventsource.Platform) site.VisitorNamespace {
-	var siteapiVisitorNamespace site.VisitorNamespace
-	switch source {
-	case eventsource.PlatformRudderstack:
-		siteapiVisitorNamespace = site.VisitorNamespaceRudderstack
-	case eventsource.PlatformSegment:
-		siteapiVisitorNamespace = site.VisitorNamespaceSegment
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiVisitorNamespace
 }
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) site.ContactExportVisitor {
 	var siteapiContactExportVisitor site.ContactExportVisitor
@@ -7777,31 +7780,6 @@ func (c *ConverterImpl) postaladdressRegionToSiteapiPostalAddressRegion(source p
 	siteapiPostalAddressRegion.Code = source.Code
 	siteapiPostalAddressRegion.Name = source.Name
 	return siteapiPostalAddressRegion
-}
-func (c *ConverterImpl) providercatalogEntryToSiteapiSiteProviderCatalogEntry(source providercatalog.Entry) site.SiteProviderCatalogEntry {
-	var siteapiSiteProviderCatalogEntry site.SiteProviderCatalogEntry
-	siteapiSiteProviderCatalogEntry.ProviderId = source.ProviderID
-	siteapiSiteProviderCatalogEntry.DisplayName = source.DisplayName
-	siteapiSiteProviderCatalogEntry.Description = source.Description
-	siteapiSiteProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
-	siteapiSiteProviderCatalogEntry.Maturity = source.Maturity
-	if source.Categories != nil {
-		siteapiSiteProviderCatalogEntry.Categories = make([]string, len(source.Categories))
-		for i := 0; i < len(source.Categories); i++ {
-			siteapiSiteProviderCatalogEntry.Categories[i] = source.Categories[i]
-		}
-	}
-	if source.Capabilities != nil {
-		siteapiSiteProviderCatalogEntry.Capabilities = make([]string, len(source.Capabilities))
-		for j := 0; j < len(source.Capabilities); j++ {
-			siteapiSiteProviderCatalogEntry.Capabilities[j] = source.Capabilities[j]
-		}
-	}
-	siteapiSiteProviderCatalogEntry.Setup = source.Setup
-	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
-	siteapiSiteProviderCatalogEntry.SmsSendSchema = source.SmsSendSchema
-	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
-	return siteapiSiteProviderCatalogEntry
 }
 func (c *ConverterImpl) providerlimitValueToSiteapiProviderLimitValue(source providerlimit.Value) site.ProviderLimitValue {
 	var siteapiProviderLimitValue site.ProviderLimitValue

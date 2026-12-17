@@ -3123,6 +3123,29 @@ func HasEventSourcesWith(preds ...predicate.EventSource) predicate.Workspace {
 	})
 }
 
+// HasEventSourceIdentifies applies the HasEdge predicate on the "event_source_identifies" edge.
+func HasEventSourceIdentifies() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EventSourceIdentifiesTable, EventSourceIdentifiesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEventSourceIdentifiesWith applies the HasEdge predicate on the "event_source_identifies" edge with a given conditions (other predicates).
+func HasEventSourceIdentifiesWith(preds ...predicate.EventSourceIdentify) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newEventSourceIdentifiesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasKnownHosts applies the HasEdge predicate on the "known_hosts" edge.
 func HasKnownHosts() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

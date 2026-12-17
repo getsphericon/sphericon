@@ -18254,7 +18254,7 @@
             "$ref": "#/components/schemas/EntityId"
           },
           "platform": {
-            "$ref": "#/components/schemas/EventSourcePlatform",
+            "type": "string",
             "description": "The platform it receives from."
           }
         },
@@ -25230,7 +25230,7 @@
             "description": "The anonymous visitor id to erase: an anonymous visitor and its events"
           },
           "visitorNamespace": {
-            "$ref": "#/components/schemas/VisitorNamespace",
+            "type": "string",
             "description": "Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing"
           }
         },
@@ -25690,7 +25690,7 @@
           "visitorNamespace": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/VisitorNamespace"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -26221,7 +26221,7 @@
             "description": "The visitor id the tracker or the platform assigned"
           },
           "namespace": {
-            "$ref": "#/components/schemas/VisitorNamespace",
+            "type": "string",
             "description": "Whose id it is: the tracker's or a customer data platform's"
           },
           "lastSeenAt": {
@@ -28393,7 +28393,7 @@
           "visitorNamespace": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/VisitorNamespace"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -31665,7 +31665,7 @@
             "description": "The visitor id"
           },
           "namespace": {
-            "$ref": "#/components/schemas/VisitorNamespace",
+            "type": "string",
             "description": "Whose id it is: the tracker's or a customer data platform's"
           }
         },
@@ -32081,11 +32081,6 @@
         "type": "string",
         "enum": ["accepted", "failed"],
         "description": "Outcome of one Event of a request"
-      },
-      "EventSourcePlatform": {
-        "type": "string",
-        "enum": ["segment", "rudderstack"],
-        "description": "A customer data platform an Event source receives from (ADR 0236)"
       },
       "EventTrigger": {
         "type": "object",
@@ -36058,6 +36053,18 @@
           "smsSendSchema"
         ],
         "properties": {
+          "iconUrl": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "setupInstructions": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "eventSourceAvailable": {
+            "type": "boolean",
+            "description": "The selected adapter is available and supports Event source intake."
+          },
           "providerId": {
             "type": "string"
           },
@@ -43892,11 +43899,6 @@
       "Versions": {
         "type": "string",
         "enum": ["1.0.0"]
-      },
-      "VisitorNamespace": {
-        "type": "string",
-        "enum": ["tracker", "segment", "rudderstack"],
-        "description": "The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors"
       },
       "WaitForEventAwaits": {
         "type": "object",

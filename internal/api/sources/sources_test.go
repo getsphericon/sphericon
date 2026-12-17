@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -175,11 +174,11 @@ func TestTheSameMessageIdRecordsOneEventAndAnswersSuccessBothTimes(t *testing.T)
 func TestAMessageIdIsDedupedInTheNamespaceOfItsOwnEventSource(t *testing.T) {
 	env := setup(t)
 
-	segment := deliverSegment(t, env, "track_server")
-	rudder := deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "rudderstack", "track_same_message_id")})
-
-	assert.Equal(t, http.StatusOK, segment.Code)
-	assert.Equal(t, http.StatusOK, rudder.Code)
+	rudder := delivery{path: rudderPath, key: rudderKey, body: recorded(t, "rudderstack", "track_same_message_id")}
+	for range 2 {
+		deliverSegmentOK(t, env, "track_server")
+		deliverOK(t, env, rudder)
+	}
 	renewed := storedEvents(t, env, "Subscription Renewed")
 	paid := storedEvents(t, env, "Invoice Paid")
 	assert.Equal(t, []string{`2026-12-11T11:30:00Z {"plan":"pro","seats":3}`}, renewed)
@@ -254,7 +253,6 @@ func TestAMessageThatCanNeverBeValidAnswers400WithItsReason(t *testing.T) {
 	for name, tc := range map[string]struct{ body, reason string }{
 		"malformed JSON": {`{"type":"track",`, "the body is not valid JSON"},
 		"not an object":  {`[1,2]`, "the body is not a JSON object"},
-		"a batch":        {recorded(t, "segment", "batch"), "a batch body is not accepted: send one message per request"},
 		"no one named":   {recorded(t, "segment", "track_nobody"), "the message names no one: it needs a userId or an anonymousId"},
 		"reserved":       {recorded(t, "segment", "track_reserved"), `action "email.opened" is reserved for the system`},
 		"invalid order":  {recorded(t, "segment", "track_order_invalid"), "total has more than 2 decimal places"},
@@ -291,8 +289,8 @@ func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T
 	rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Order(ent.Asc(trackingattempt.FieldID)).All(t.Context())
 	require.NoError(t, err)
 
-	sources := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) siteapi.SiteTrackingSource {
-		return siteapi.SiteTrackingSource(r.Source)
+	sources := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string {
+		return r.Source
 	})
 	for _, r := range rows {
 		stored, err := json.Marshal(r)
@@ -300,8 +298,8 @@ func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T
 		assert.NotContains(t, string(stored), "stark-segment-secret")
 		assert.NotContains(t, string(stored), "stark-rudderstack-secret")
 	}
-	require.Equal(t, []siteapi.SiteTrackingSource{
-		siteapi.SiteTrackingSourceSegment, siteapi.SiteTrackingSourceRudderstack, siteapi.SiteTrackingSourceRudderstack,
+	require.Equal(t, []string{
+		"segment", "rudderstack", "rudderstack",
 	}, sources)
 	assert.Equal(t, "Subscription Renewed", rows[0].Action)
 	assert.Equal(t, "node-5a3e9c21-8d17-4c6b-b0a4-91e3f7d2c5aa", rows[0].ClientEventID)
@@ -315,4 +313,31 @@ func TestABodyOverTheEventCapAnswers413(t *testing.T) {
 	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: big})
 
 	assert.Equal(t, http.StatusRequestEntityTooLarge, rec.Code)
+}
+
+func TestAnEventSourceAuthenticatesBeforeResolvingAnUnavailableAdapter(t *testing.T) {
+	for _, platform := range []struct{ name, path, key, action string }{
+		{"segment", segmentPath, segmentKey, "Subscription Renewed"},
+		{"rudderstack", rudderPath, rudderKey, "Invoice Paid"},
+	} {
+		t.Run(platform.name, func(t *testing.T) {
+			env := setup(t, testhelper.WithConfig(func(c *config.Config) {
+				c.ProviderExecution = `{"allowed":["vonage"]}`
+			}))
+			body := recorded(t, platform.name, "track_server")
+
+			untrusted := deliver(t, env, delivery{path: platform.path, key: "invalid", body: body})
+			unavailable := deliver(t, env, delivery{path: platform.path, key: platform.key, body: body})
+
+			require.Equal(t, http.StatusUnauthorized, untrusted.Code, untrusted.Body.String())
+			require.Equal(t, http.StatusServiceUnavailable, unavailable.Code, unavailable.Body.String())
+			assert.NotEmpty(t, unavailable.Header().Get("Retry-After"))
+			detail := problemOf(t, unavailable)
+			outcomes := attemptOutcomes(t, env, platform.name)
+			stored := storedEvents(t, env, platform.action)
+			assert.Equal(t, "Event source adapter unavailable", detail)
+			assert.Equal(t, []string{"rejected"}, outcomes)
+			assert.Empty(t, stored)
+		})
+	}
 }

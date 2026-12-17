@@ -65,11 +65,21 @@ namespace Sphericon.Generated.Models
         }
 #endif
         /// <summary>Whose id `visitorId` is: the tracker&apos;s (the default) or a customer data platform&apos;s. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing</summary>
-        public global::Sphericon.Generated.Models.VisitorNamespace? VisitorNamespace
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? VisitorNamespace
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.VisitorNamespace?>("visitorNamespace"); }
+            get { return BackingStore?.Get<string?>("visitorNamespace"); }
             set { BackingStore?.Set("visitorNamespace", value); }
         }
+#nullable restore
+#else
+        public string VisitorNamespace
+        {
+            get { return BackingStore?.Get<string>("visitorNamespace"); }
+            set { BackingStore?.Set("visitorNamespace", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactErasureInput"/> and sets the default values.
         /// </summary>
@@ -98,7 +108,7 @@ namespace Sphericon.Generated.Models
                 { "email", n => { Email = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "visitorId", n => { VisitorId = n.GetStringValue(); } },
-                { "visitorNamespace", n => { VisitorNamespace = n.GetEnumValue<global::Sphericon.Generated.Models.VisitorNamespace>(); } },
+                { "visitorNamespace", n => { VisitorNamespace = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -111,7 +121,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("email", Email);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("visitorId", VisitorId);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.VisitorNamespace>("visitorNamespace", VisitorNamespace);
+            writer.WriteStringValue("visitorNamespace", VisitorNamespace);
         }
     }
 }

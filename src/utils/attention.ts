@@ -20,7 +20,12 @@ interface RowText {
 
 type Items = AttentionRow['items']
 
-type Say = (t: TFunction, items: Items, format: Format) => RowText
+interface RowContext {
+  format: Format
+  eventSourceName?: string | undefined
+}
+
+type Say = (t: TFunction, items: Items, context: RowContext) => RowText
 
 type Kinds = CustomTypeOptions['resources']['translation']['attention']['kinds']
 
@@ -146,7 +151,7 @@ export const KINDS = {
   deliverabilityWarning: {
     grouped: false,
     action: 'suppressions',
-    say: (t, [item], format) => {
+    say: (t, [item], { format }) => {
       const metric = item.abuse?.metric ?? 'bounce'
       return {
         title: t(($) => $.attention.kinds.deliverabilityWarning.title, {
@@ -179,7 +184,7 @@ export const KINDS = {
   scheduledBroadcastOverSendCap: {
     grouped: false,
     action: 'broadcast',
-    say: (t, [item], format) => ({
+    say: (t, [item], { format }) => ({
       title: t(($) => $.attention.kinds.scheduledBroadcastOverSendCap.title, {
         name: nameOf(item),
       }),
@@ -267,11 +272,8 @@ export const KINDS = {
   eventSourceQuiet: {
     grouped: false,
     action: 'eventSources',
-    say: (t, [{ subject, since }], format) => {
-      const platform =
-        subject?.type === 'eventSource'
-          ? t(($) => $.settings.eventSources.platforms[subject.platform])
-          : ''
+    say: (t, [{ subject, since }], { format, eventSourceName }) => {
+      const platform = eventSourceName ?? (subject?.type === 'eventSource' ? subject.platform : '')
       return {
         title: t(($) => $.attention.kinds.eventSourceQuiet.title, { platform }),
         detail: t(($) => $.attention.kinds.eventSourceQuiet.detail, {

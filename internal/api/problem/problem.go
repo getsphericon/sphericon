@@ -246,6 +246,10 @@ func Write(ctx context.Context, w http.ResponseWriter, status int, body *siteapi
 		// The generated encoders do not fail on these bodies; a failure still answers the status.
 		slog.WarnContext(ctx, "encode problem", "error", err)
 	}
+	// Hand-written routes have no ogen exchange, so the mapped body carries the retry delay.
+	if after, ok := body.RetryAfter.Get(); ok && w.Header().Get("Retry-After") == "" {
+		w.Header().Set("Retry-After", strconv.FormatInt(int64(after), 10))
+	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(status)
 	if _, err := w.Write(data); err != nil {

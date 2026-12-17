@@ -12602,7 +12602,7 @@ type ContactExportEvent struct {
 	// Visitor id the event was tracked under.
 	VisitorId NilString `json:"visitorId"`
 	// The namespace of that visitor id; null when the event has no visitor.
-	VisitorNamespace NilVisitorNamespace `json:"visitorNamespace"`
+	VisitorNamespace NilString `json:"visitorNamespace"`
 	// Canonical subject identifier.
 	SubjectId string `json:"subjectId"`
 	// Email address associated with the event.
@@ -12637,7 +12637,7 @@ func (s *ContactExportEvent) GetVisitorId() NilString {
 }
 
 // GetVisitorNamespace returns the value of VisitorNamespace.
-func (s *ContactExportEvent) GetVisitorNamespace() NilVisitorNamespace {
+func (s *ContactExportEvent) GetVisitorNamespace() NilString {
 	return s.VisitorNamespace
 }
 
@@ -12697,7 +12697,7 @@ func (s *ContactExportEvent) SetVisitorId(val NilString) {
 }
 
 // SetVisitorNamespace sets the value of VisitorNamespace.
-func (s *ContactExportEvent) SetVisitorNamespace(val NilVisitorNamespace) {
+func (s *ContactExportEvent) SetVisitorNamespace(val NilString) {
 	s.VisitorNamespace = val
 }
 
@@ -13406,7 +13406,7 @@ type ContactExportVisitor struct {
 	// The visitor id the tracker or the platform assigned.
 	VisitorId string `json:"visitorId"`
 	// Whose id it is: the tracker's or a customer data platform's.
-	Namespace VisitorNamespace `json:"namespace"`
+	Namespace string `json:"namespace"`
 	// When the visitor was last seen.
 	LastSeenAt Timestamp `json:"lastSeenAt"`
 	// Creation timestamp.
@@ -13424,7 +13424,7 @@ func (s *ContactExportVisitor) GetVisitorId() string {
 }
 
 // GetNamespace returns the value of Namespace.
-func (s *ContactExportVisitor) GetNamespace() VisitorNamespace {
+func (s *ContactExportVisitor) GetNamespace() string {
 	return s.Namespace
 }
 
@@ -13449,7 +13449,7 @@ func (s *ContactExportVisitor) SetVisitorId(val string) {
 }
 
 // SetNamespace sets the value of Namespace.
-func (s *ContactExportVisitor) SetNamespace(val VisitorNamespace) {
+func (s *ContactExportVisitor) SetNamespace(val string) {
 	s.Namespace = val
 }
 
@@ -23233,49 +23233,6 @@ func NewListTestEventPropertyTestSum(v ListTest) EventPropertyTestSum {
 	return s
 }
 
-// A customer data platform an Event source receives from (ADR 0236).
-// Ref: #/components/schemas/EventSourcePlatform
-type EventSourcePlatform string
-
-const (
-	EventSourcePlatformSegment     EventSourcePlatform = "segment"
-	EventSourcePlatformRudderstack EventSourcePlatform = "rudderstack"
-)
-
-// AllValues returns all EventSourcePlatform values.
-func (EventSourcePlatform) AllValues() []EventSourcePlatform {
-	return []EventSourcePlatform{
-		EventSourcePlatformSegment,
-		EventSourcePlatformRudderstack,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s EventSourcePlatform) MarshalText() ([]byte, error) {
-	switch s {
-	case EventSourcePlatformSegment:
-		return []byte(s), nil
-	case EventSourcePlatformRudderstack:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *EventSourcePlatform) UnmarshalText(data []byte) error {
-	switch EventSourcePlatform(data) {
-	case EventSourcePlatformSegment:
-		*s = EventSourcePlatformSegment
-		return nil
-	case EventSourcePlatformRudderstack:
-		*s = EventSourcePlatformRudderstack
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on that
 // Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders only. An
 // Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
@@ -31014,72 +30971,6 @@ func NewNilTimestampFromPtr(v *Timestamp) NilTimestamp {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilTimestamp) Ptr() *Timestamp {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilVisitorNamespace returns new NilVisitorNamespace with value set to v.
-func NewNilVisitorNamespace(v VisitorNamespace) NilVisitorNamespace {
-	return NilVisitorNamespace{
-		Value: v,
-	}
-}
-
-// NilVisitorNamespace is nullable VisitorNamespace.
-type NilVisitorNamespace struct {
-	Value VisitorNamespace
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilVisitorNamespace) SetTo(v VisitorNamespace) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilVisitorNamespace) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilVisitorNamespace) SetToNull() {
-	o.Null = true
-	var v VisitorNamespace
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilVisitorNamespace) Get() (v VisitorNamespace, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilVisitorNamespace) Or(d VisitorNamespace) VisitorNamespace {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilVisitorNamespaceFromPtr returns new NilVisitorNamespace with value set to *v.
-//
-// A nil v is null.
-func NewNilVisitorNamespaceFromPtr(v *VisitorNamespace) NilVisitorNamespace {
-	if v == nil {
-		return NilVisitorNamespace{
-			Null: true,
-		}
-	}
-	return NewNilVisitorNamespace(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilVisitorNamespace) Ptr() *VisitorNamespace {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -38907,71 +38798,6 @@ func NewOptSiteTrackingOutcomeFromPtr(v *SiteTrackingOutcome) OptSiteTrackingOut
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteTrackingOutcome) Ptr() *SiteTrackingOutcome {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteTrackingSource returns new OptSiteTrackingSource with value set to v.
-func NewOptSiteTrackingSource(v SiteTrackingSource) OptSiteTrackingSource {
-	return OptSiteTrackingSource{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteTrackingSource is optional SiteTrackingSource.
-type OptSiteTrackingSource struct {
-	Value SiteTrackingSource
-	Set   bool
-}
-
-// IsSet returns true if OptSiteTrackingSource was set.
-func (o OptSiteTrackingSource) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteTrackingSource) Reset() {
-	var v SiteTrackingSource
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteTrackingSource) SetTo(v SiteTrackingSource) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteTrackingSource) Get() (v SiteTrackingSource, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteTrackingSource) Or(d SiteTrackingSource) SiteTrackingSource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteTrackingSourceFromPtr returns new OptSiteTrackingSource with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteTrackingSourceFromPtr(v *SiteTrackingSource) OptSiteTrackingSource {
-	if v == nil {
-		return OptSiteTrackingSource{}
-	}
-	return NewOptSiteTrackingSource(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteTrackingSource) Ptr() *SiteTrackingSource {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -52941,7 +52767,7 @@ type SiteAttentionEventSourceSubject struct {
 	// The Event source's id.
 	ID EntityId `json:"id"`
 	// The platform it receives from.
-	Platform EventSourcePlatform `json:"platform"`
+	Platform string `json:"platform"`
 }
 
 // GetType returns the value of Type.
@@ -52955,7 +52781,7 @@ func (s *SiteAttentionEventSourceSubject) GetID() EntityId {
 }
 
 // GetPlatform returns the value of Platform.
-func (s *SiteAttentionEventSourceSubject) GetPlatform() EventSourcePlatform {
+func (s *SiteAttentionEventSourceSubject) GetPlatform() string {
 	return s.Platform
 }
 
@@ -52970,7 +52796,7 @@ func (s *SiteAttentionEventSourceSubject) SetID(val EntityId) {
 }
 
 // SetPlatform sets the value of Platform.
-func (s *SiteAttentionEventSourceSubject) SetPlatform(val EventSourcePlatform) {
+func (s *SiteAttentionEventSourceSubject) SetPlatform(val string) {
 	s.Platform = val
 }
 
@@ -60939,7 +60765,7 @@ type SiteEventSourceResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// The platform it receives from.
-	Platform EventSourcePlatform `json:"platform"`
+	Platform string `json:"platform"`
 	// Public prefix of the Key it holds; null while it is disconnected.
 	KeyPrefix NilString `json:"keyPrefix"`
 	// When the Key it holds was issued; null while it is disconnected.
@@ -60963,7 +60789,7 @@ func (s *SiteEventSourceResource) GetID() EntityId {
 }
 
 // GetPlatform returns the value of Platform.
-func (s *SiteEventSourceResource) GetPlatform() EventSourcePlatform {
+func (s *SiteEventSourceResource) GetPlatform() string {
 	return s.Platform
 }
 
@@ -60998,7 +60824,7 @@ func (s *SiteEventSourceResource) SetID(val EntityId) {
 }
 
 // SetPlatform sets the value of Platform.
-func (s *SiteEventSourceResource) SetPlatform(val EventSourcePlatform) {
+func (s *SiteEventSourceResource) SetPlatform(val string) {
 	s.Platform = val
 }
 
@@ -67644,18 +67470,37 @@ func (s *SitePreviewTelegramResult) SetText(val string) {
 
 // Ref: #/components/schemas/SiteProviderCatalogEntry
 type SiteProviderCatalogEntry struct {
-	ProviderId       string   `json:"providerId"`
-	DisplayName      string   `json:"displayName"`
-	Description      string   `json:"description"`
-	DocumentationUrl string   `json:"documentationUrl"`
-	Maturity         string   `json:"maturity"`
-	Categories       []string `json:"categories"`
-	Capabilities     []string `json:"capabilities"`
-	Setup            string   `json:"setup"`
-	AccountSchema    string   `json:"accountSchema"`
-	SmsSendSchema    string   `json:"smsSendSchema"`
+	IconUrl           OptString `json:"iconUrl"`
+	SetupInstructions OptString `json:"setupInstructions"`
+	// The selected adapter is available and supports Event source intake.
+	EventSourceAvailable OptBool  `json:"eventSourceAvailable"`
+	ProviderId           string   `json:"providerId"`
+	DisplayName          string   `json:"displayName"`
+	Description          string   `json:"description"`
+	DocumentationUrl     string   `json:"documentationUrl"`
+	Maturity             string   `json:"maturity"`
+	Categories           []string `json:"categories"`
+	Capabilities         []string `json:"capabilities"`
+	Setup                string   `json:"setup"`
+	AccountSchema        string   `json:"accountSchema"`
+	SmsSendSchema        string   `json:"smsSendSchema"`
 	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
 	LogoHash string `json:"logoHash"`
+}
+
+// GetIconUrl returns the value of IconUrl.
+func (s *SiteProviderCatalogEntry) GetIconUrl() OptString {
+	return s.IconUrl
+}
+
+// GetSetupInstructions returns the value of SetupInstructions.
+func (s *SiteProviderCatalogEntry) GetSetupInstructions() OptString {
+	return s.SetupInstructions
+}
+
+// GetEventSourceAvailable returns the value of EventSourceAvailable.
+func (s *SiteProviderCatalogEntry) GetEventSourceAvailable() OptBool {
+	return s.EventSourceAvailable
 }
 
 // GetProviderId returns the value of ProviderId.
@@ -67711,6 +67556,21 @@ func (s *SiteProviderCatalogEntry) GetSmsSendSchema() string {
 // GetLogoHash returns the value of LogoHash.
 func (s *SiteProviderCatalogEntry) GetLogoHash() string {
 	return s.LogoHash
+}
+
+// SetIconUrl sets the value of IconUrl.
+func (s *SiteProviderCatalogEntry) SetIconUrl(val OptString) {
+	s.IconUrl = val
+}
+
+// SetSetupInstructions sets the value of SetupInstructions.
+func (s *SiteProviderCatalogEntry) SetSetupInstructions(val OptString) {
+	s.SetupInstructions = val
+}
+
+// SetEventSourceAvailable sets the value of EventSourceAvailable.
+func (s *SiteProviderCatalogEntry) SetEventSourceAvailable(val OptBool) {
+	s.EventSourceAvailable = val
 }
 
 // SetProviderId sets the value of ProviderId.
@@ -76911,10 +76771,11 @@ func (s *SiteTopicsListOK) SetTotalPages(val int32) {
 // A tracking item as received, including unsuccessful submissions (ADR 0199).
 // Ref: #/components/schemas/SiteTrackingAttempt
 type SiteTrackingAttempt struct {
-	ID         EntityId           `json:"id"`
-	RequestId  string             `json:"requestId"`
-	ReceivedAt Timestamp          `json:"receivedAt"`
-	Source     SiteTrackingSource `json:"source"`
+	ID         EntityId  `json:"id"`
+	RequestId  string    `json:"requestId"`
+	ReceivedAt Timestamp `json:"receivedAt"`
+	// Browser, server, backfill or the permanent platform ID of an Event source.
+	Source string `json:"source"`
 	// The call the attempt records.
 	Call SiteTrackingCall `json:"call"`
 	// The Event's action; empty for any other call.
@@ -76942,7 +76803,7 @@ func (s *SiteTrackingAttempt) GetReceivedAt() Timestamp {
 }
 
 // GetSource returns the value of Source.
-func (s *SiteTrackingAttempt) GetSource() SiteTrackingSource {
+func (s *SiteTrackingAttempt) GetSource() string {
 	return s.Source
 }
 
@@ -76997,7 +76858,7 @@ func (s *SiteTrackingAttempt) SetReceivedAt(val Timestamp) {
 }
 
 // SetSource sets the value of Source.
-func (s *SiteTrackingAttempt) SetSource(val SiteTrackingSource) {
+func (s *SiteTrackingAttempt) SetSource(val string) {
 	s.Source = val
 }
 
@@ -77152,69 +77013,6 @@ func (s *SiteTrackingOutcome) UnmarshalText(data []byte) error {
 		return nil
 	case SiteTrackingOutcomeIgnored:
 		*s = SiteTrackingOutcomeIgnored
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/SiteTrackingSource
-type SiteTrackingSource string
-
-const (
-	SiteTrackingSourceBrowser     SiteTrackingSource = "browser"
-	SiteTrackingSourceServer      SiteTrackingSource = "server"
-	SiteTrackingSourceBackfill    SiteTrackingSource = "backfill"
-	SiteTrackingSourceSegment     SiteTrackingSource = "segment"
-	SiteTrackingSourceRudderstack SiteTrackingSource = "rudderstack"
-)
-
-// AllValues returns all SiteTrackingSource values.
-func (SiteTrackingSource) AllValues() []SiteTrackingSource {
-	return []SiteTrackingSource{
-		SiteTrackingSourceBrowser,
-		SiteTrackingSourceServer,
-		SiteTrackingSourceBackfill,
-		SiteTrackingSourceSegment,
-		SiteTrackingSourceRudderstack,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteTrackingSource) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteTrackingSourceBrowser:
-		return []byte(s), nil
-	case SiteTrackingSourceServer:
-		return []byte(s), nil
-	case SiteTrackingSourceBackfill:
-		return []byte(s), nil
-	case SiteTrackingSourceSegment:
-		return []byte(s), nil
-	case SiteTrackingSourceRudderstack:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteTrackingSource) UnmarshalText(data []byte) error {
-	switch SiteTrackingSource(data) {
-	case SiteTrackingSourceBrowser:
-		*s = SiteTrackingSourceBrowser
-		return nil
-	case SiteTrackingSourceServer:
-		*s = SiteTrackingSourceServer
-		return nil
-	case SiteTrackingSourceBackfill:
-		*s = SiteTrackingSourceBackfill
-		return nil
-	case SiteTrackingSourceSegment:
-		*s = SiteTrackingSourceSegment
-		return nil
-	case SiteTrackingSourceRudderstack:
-		*s = SiteTrackingSourceRudderstack
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -86986,57 +86784,6 @@ func (s *UsedByKind) UnmarshalText(data []byte) error {
 }
 
 type UserName string
-
-// The namespace of a visitor id: the tracker's, or that of the customer data platform whose
-// anonymousId it is (ADR 0236). The same text in two namespaces is two visitors.
-// Ref: #/components/schemas/VisitorNamespace
-type VisitorNamespace string
-
-const (
-	VisitorNamespaceTracker     VisitorNamespace = "tracker"
-	VisitorNamespaceSegment     VisitorNamespace = "segment"
-	VisitorNamespaceRudderstack VisitorNamespace = "rudderstack"
-)
-
-// AllValues returns all VisitorNamespace values.
-func (VisitorNamespace) AllValues() []VisitorNamespace {
-	return []VisitorNamespace{
-		VisitorNamespaceTracker,
-		VisitorNamespaceSegment,
-		VisitorNamespaceRudderstack,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s VisitorNamespace) MarshalText() ([]byte, error) {
-	switch s {
-	case VisitorNamespaceTracker:
-		return []byte(s), nil
-	case VisitorNamespaceSegment:
-		return []byte(s), nil
-	case VisitorNamespaceRudderstack:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *VisitorNamespace) UnmarshalText(data []byte) error {
-	switch VisitorNamespace(data) {
-	case VisitorNamespaceTracker:
-		*s = VisitorNamespaceTracker
-		return nil
-	case VisitorNamespaceSegment:
-		*s = VisitorNamespaceSegment
-		return nil
-	case VisitorNamespaceRudderstack:
-		*s = VisitorNamespaceRudderstack
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
 
 // What a Wait for event waits for, by `kind`.
 // Ref: #/components/schemas/WaitForEventAwaits

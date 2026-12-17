@@ -305,7 +305,7 @@ export type AttentionEventSourceObject = {
   /**
    * The platform it receives from.
    */
-  platform: EventSourcePlatform;
+  platform: string;
 };
 
 /**
@@ -4536,7 +4536,7 @@ export type ContactErasureInput = {
   /**
    * Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
    */
-  visitorNamespace?: VisitorNamespace;
+  visitorNamespace?: string;
 };
 
 /**
@@ -4739,7 +4739,7 @@ export type ContactExportEvent = {
   /**
    * The namespace of that visitor id; null when the event has no visitor
    */
-  visitorNamespace: VisitorNamespace | null;
+  visitorNamespace: string | null;
   /**
    * Canonical subject identifier
    */
@@ -5041,7 +5041,7 @@ export type ContactExportVisitor = {
   /**
    * Whose id it is: the tracker's or a customer data platform's
    */
-  namespace: VisitorNamespace;
+  namespace: string;
   /**
    * When the visitor was last seen
    */
@@ -6152,7 +6152,7 @@ export type CustomerEventWebhookData = {
   /**
    * The namespace of that visitor id; null when the Event has no visitor
    */
-  visitorNamespace: VisitorNamespace | null;
+  visitorNamespace: string | null;
   /**
    * The subject id the Event named
    */
@@ -8136,7 +8136,7 @@ export type ErasedVisitor = {
   /**
    * Whose id it is: the tracker's or a customer data platform's
    */
-  namespace: VisitorNamespace;
+  namespace: string;
 };
 
 /**
@@ -8445,16 +8445,6 @@ export const EventResultStatus = { ACCEPTED: 'accepted', FAILED: 'failed' } as c
  * Outcome of one Event of a request
  */
 export type EventResultStatus = typeof EventResultStatus[keyof typeof EventResultStatus];
-
-/**
- * A customer data platform an Event source receives from (ADR 0236)
- */
-export const EventSourcePlatform = { SEGMENT: 'segment', RUDDERSTACK: 'rudderstack' } as const;
-
-/**
- * A customer data platform an Event source receives from (ADR 0236)
- */
-export type EventSourcePlatform = typeof EventSourcePlatform[keyof typeof EventSourcePlatform];
 
 /**
  * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
@@ -11206,6 +11196,12 @@ export type PropertyTestInput = ({
  * Installed Provider metadata independent of any connected account.
  */
 export type ProviderCatalogEntry = {
+  iconUrl?: string;
+  setupInstructions?: string;
+  /**
+   * The selected adapter is available and supports Event source intake.
+   */
+  eventSourceAvailable?: boolean;
   providerId: string;
   displayName: string;
   description: string;
@@ -16000,20 +15996,6 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
 export const Versions = { '1_0_0': '1.0.0' } as const;
 
 export type Versions = typeof Versions[keyof typeof Versions];
-
-/**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export const VisitorNamespace = {
-  TRACKER: 'tracker',
-  SEGMENT: 'segment',
-  RUDDERSTACK: 'rudderstack'
-} as const;
-
-/**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export type VisitorNamespace = typeof VisitorNamespace[keyof typeof VisitorNamespace];
 
 /**
  * What a Wait for event waits for, by `kind`

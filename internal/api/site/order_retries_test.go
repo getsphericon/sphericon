@@ -176,7 +176,7 @@ func TestRevenueUsesTheSelectedFeedForEachStore(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: the key enables a forwarded copy of the order whose revenue the test asserts
 	key, err := owner.SiteEventSourcesIssueKey(t.Context(), siteapi.SiteEventSourcesIssueKeyParams{
-		WorkspaceId: acme(), Platform: siteapi.EventSourcePlatformSegment,
+		WorkspaceId: acme(), Platform: "segment",
 	})
 	require.NoError(t, err)
 	direct := siteapi.SiteOrderFeedRuleInput{System: "storefront", Store: "alpine", Feed: siteapi.OrderFeedDirect}

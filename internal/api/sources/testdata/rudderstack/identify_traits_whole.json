@@ -1,5 +1,6 @@
 {
   "type": "identify",
+  "messageId": "rudderstack-identify-traits-whole",
   "userId": "user-whole-rudderstack",
   "traits": {
     "firstName": "Top"

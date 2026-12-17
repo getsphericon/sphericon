@@ -45,11 +45,21 @@ namespace Sphericon.Generated.Models
         }
 #endif
         /// <summary>The platform it receives from.</summary>
-        public global::Sphericon.Generated.Models.EventSourcePlatform? Platform
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Platform
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.EventSourcePlatform?>("platform"); }
+            get { return BackingStore?.Get<string?>("platform"); }
             set { BackingStore?.Set("platform", value); }
         }
+#nullable restore
+#else
+        public string Platform
+        {
+            get { return BackingStore?.Get<string>("platform"); }
+            set { BackingStore?.Set("platform", value); }
+        }
+#endif
         /// <summary>The type property</summary>
         public global::Sphericon.Generated.Models.AttentionObject_type? Type
         {
@@ -84,7 +94,7 @@ namespace Sphericon.Generated.Models
             {
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "platform", n => { Platform = n.GetEnumValue<global::Sphericon.Generated.Models.EventSourcePlatform>(); } },
+                { "platform", n => { Platform = n.GetStringValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionObject_type>(); } },
             };
         }
@@ -97,7 +107,7 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Sphericon.Generated.Models.BroadcastChannel>("channel", Channel);
             writer.WriteStringValue("id", Id);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.EventSourcePlatform>("platform", Platform);
+            writer.WriteStringValue("platform", Platform);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionObject_type>("type", Type);
             writer.WriteAdditionalData(AdditionalData);
         }

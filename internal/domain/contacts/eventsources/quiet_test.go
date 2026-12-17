@@ -17,7 +17,9 @@ import (
 // Fixtures: both Event sources of Hushed last delivered at one moment, and the RudderStack one was
 // disconnected since, so it is quiet at no age.
 func TestAConnectedEventSourceIsQuietFromADayToAWeekAfterItsLastDelivery(t *testing.T) {
-	env := testhelper.Setup(t)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	sources := testhelper.Module[*eventsources.Module](env)
 	s := env.DB.Scoped(fixtures.HushedID)
 	last := env.Unscoped.EventSource.GetX(t.Context(), fixtures.EventSourceHushedSegmentID).LastDeliveredAt
 	require.NotNil(t, last)
@@ -32,7 +34,7 @@ func TestAConnectedEventSourceIsQuietFromADayToAWeekAfterItsLastDelivery(t *test
 		"just over a week": {7*24*time.Hour + time.Second, []int64{}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			sources := eventsources.New(env.Unscoped, env.Bus, testhelper.NewClock(last.Add(tc.age)).Now)
+			clock.Set(last.Add(tc.age))
 
 			rows, err := sources.Quiet(t.Context(), s)
 

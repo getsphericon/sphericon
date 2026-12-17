@@ -81,7 +81,7 @@ module Sphericon
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::BroadcastChannel)) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
-            "platform" => ->(n) { @backing_store.set("platform", n.get_enum_value(Sphericon::Generated::Models::EventSourcePlatform)) },
+            "platform" => ->(n) { @backing_store.set("platform", n.get_string_value) },
             "type" => ->(n) { @backing_store.set("type", n.get_enum_value(Sphericon::Generated::Models::AttentionObjectType)) }
           }
         end
@@ -94,7 +94,7 @@ module Sphericon
 
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_string_value("id", @backing_store.get("id"))
-          writer.write_enum_value("platform", @backing_store.get("platform"))
+          writer.write_string_value("platform", @backing_store.get("platform"))
           writer.write_enum_value("type", @backing_store.get("type"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

@@ -169,11 +169,21 @@ namespace Sphericon.Generated.Models
         }
 #endif
         /// <summary>The namespace of that visitor id; null when the event has no visitor</summary>
-        public global::Sphericon.Generated.Models.VisitorNamespace? VisitorNamespace
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace? VisitorNamespace
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.VisitorNamespace?>("visitorNamespace"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace?>("visitorNamespace"); }
             set { BackingStore?.Set("visitorNamespace", value); }
         }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace VisitorNamespace
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace>("visitorNamespace"); }
+            set { BackingStore?.Set("visitorNamespace", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactExportEvent"/> and sets the default values.
         /// </summary>
@@ -211,7 +221,7 @@ namespace Sphericon.Generated.Models
                 { "sourceId", n => { SourceId = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_sourceId>(global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_sourceId.CreateFromDiscriminatorValue); } },
                 { "subjectId", n => { SubjectId = n.GetStringValue(); } },
                 { "visitorId", n => { VisitorId = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorId>(global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorId.CreateFromDiscriminatorValue); } },
-                { "visitorNamespace", n => { VisitorNamespace = n.GetEnumValue<global::Sphericon.Generated.Models.VisitorNamespace>(); } },
+                { "visitorNamespace", n => { VisitorNamespace = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace>(global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -232,7 +242,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_sourceId>("sourceId", SourceId);
             writer.WriteStringValue("subjectId", SubjectId);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorId>("visitorId", VisitorId);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.VisitorNamespace>("visitorNamespace", VisitorNamespace);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace>("visitorNamespace", VisitorNamespace);
             writer.WriteAdditionalData(AdditionalData);
         }
         /// <summary>
@@ -604,6 +614,99 @@ namespace Sphericon.Generated.Models
                 }
                 else {
                     writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportEvent_visitorIdMember1>(null, ContactExportEventVisitorIdMember1);
+                }
+            }
+        }
+        /// <summary>
+        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ContactExportEvent_visitorNamespaceMember1"/>, <see cref="string"/>
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class ContactExportEvent_visitorNamespace : IBackedModel, IComposedTypeWrapper, IParsable
+        {
+            /// <summary>Stores model information.</summary>
+            public IBackingStore BackingStore { get; private set; }
+            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ContactExportEvent_visitorNamespaceMember1"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public global::Sphericon.Generated.Models.ContactExportEvent_visitorNamespaceMember1? ContactExportEventVisitorNamespaceMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportEvent_visitorNamespaceMember1?>("ContactExportEvent_visitorNamespaceMember1"); }
+                set { BackingStore?.Set("ContactExportEvent_visitorNamespaceMember1", value); }
+            }
+#nullable restore
+#else
+            public global::Sphericon.Generated.Models.ContactExportEvent_visitorNamespaceMember1 ContactExportEventVisitorNamespaceMember1
+            {
+                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactExportEvent_visitorNamespaceMember1>("ContactExportEvent_visitorNamespaceMember1"); }
+                set { BackingStore?.Set("ContactExportEvent_visitorNamespaceMember1", value); }
+            }
+#endif
+            /// <summary>Composed type representation for type <see cref="string"/></summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            public string? String
+            {
+                get { return BackingStore?.Get<string?>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#nullable restore
+#else
+            public string String
+            {
+                get { return BackingStore?.Get<string>("string"); }
+                set { BackingStore?.Set("string", value); }
+            }
+#endif
+            /// <summary>
+            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace"/> and sets the default values.
+            /// </summary>
+            public ContactExportEvent_visitorNamespace()
+            {
+                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
+            }
+            /// <summary>
+            /// Creates a new instance of the appropriate class based on discriminator value
+            /// </summary>
+            /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace"/></returns>
+            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
+            public static global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace CreateFromDiscriminatorValue(IParseNode parseNode)
+            {
+                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
+                var result = new global::Sphericon.Generated.Models.ContactExportEvent.ContactExportEvent_visitorNamespace();
+                if(parseNode.GetStringValue() is string stringValue)
+                {
+                    result.String = stringValue;
+                }
+                else {
+                    result.ContactExportEventVisitorNamespaceMember1 = new global::Sphericon.Generated.Models.ContactExportEvent_visitorNamespaceMember1();
+                }
+                return result;
+            }
+            /// <summary>
+            /// The deserialization information for the current model
+            /// </summary>
+            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
+            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
+            {
+                if(ContactExportEventVisitorNamespaceMember1 != null)
+                {
+                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ContactExportEventVisitorNamespaceMember1);
+                }
+                return new Dictionary<string, Action<IParseNode>>();
+            }
+            /// <summary>
+            /// Serializes information the current object
+            /// </summary>
+            /// <param name="writer">Serialization writer to use to serialize this model</param>
+            public virtual void Serialize(ISerializationWriter writer)
+            {
+                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+                if(String != null)
+                {
+                    writer.WriteStringValue(null, String);
+                }
+                else {
+                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportEvent_visitorNamespaceMember1>(null, ContactExportEventVisitorNamespaceMember1);
                 }
             }
         }

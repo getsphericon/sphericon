@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -1138,6 +1139,21 @@ func (_c *WorkspaceCreate) AddEventSources(v ...*EventSource) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddEventSourceIDs(ids...)
+}
+
+// AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by IDs.
+func (_c *WorkspaceCreate) AddEventSourceIdentifyIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddEventSourceIdentifyIDs(ids...)
+	return _c
+}
+
+// AddEventSourceIdentifies adds the "event_source_identifies" edges to the EventSourceIdentify entity.
+func (_c *WorkspaceCreate) AddEventSourceIdentifies(v ...*EventSourceIdentify) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEventSourceIdentifyIDs(ids...)
 }
 
 // AddKnownHostIDs adds the "known_hosts" edge to the KnownHost entity by IDs.
@@ -2950,6 +2966,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EventSourceIdentifiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceIdentifiesTable,
+			Columns: []string{workspace.EventSourceIdentifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceidentify.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -32,6 +32,14 @@ import (
 // claim leaves a Visitor of another Contact with that Contact, and a proven identify moves it.
 func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
+	seen, err := u.sources.Identified(ctx, s, in.SourceID, m.MessageID)
+	if err != nil {
+		return Result{}, err
+	}
+	if seen {
+		trackingintake.Duplicate(ctx)
+		return Result{Outcome: Stored}, nil
+	}
 	proven := in.ServerOnly
 	email, phone := traitText(m.Traits, "email"), traitText(m.Traits, "phone")
 	if m.UserID == "" && email == nil && phone == nil {
@@ -53,6 +61,14 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, in Input) (Result
 	}
 	var reason string
 	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		claimed, err := u.sources.ClaimIdentifyIn(ctx, ts, in.SourceID, m.MessageID)
+		if err != nil {
+			return err
+		}
+		if !claimed {
+			trackingintake.Duplicate(ctx)
+			return nil
+		}
 		res, err := u.contacts.UpsertIn(ctx, ts, contact.SourceEventSource, asserted)
 		if err != nil {
 			return err

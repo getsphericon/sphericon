@@ -50,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -443,6 +444,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"visitors", "event_source_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"visitors", "event_source_id"}]["EventSource"] = edgeRef{edge: "visitors", entity: "Visitor"}
+	if serves[column{"event_source_identifies", "event_source_id"}] == nil {
+		serves[column{"event_source_identifies", "event_source_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"event_source_identifies", "event_source_id"}]["EventSourceIdentify"] = edgeRef{edge: "event_source", entity: "EventSource"}
 	if serves[column{"frequency_counts", "outbound_message_id"}] == nil {
 		serves[column{"frequency_counts", "outbound_message_id"}] = map[string]edgeRef{}
 	}
@@ -44439,7 +44444,7 @@ func (x *EventSourceScopedCreate) SetNillableUpdatedAt(v *time.Time) *EventSourc
 const RoleOf_EventSourceScopedCreate_SetNillableUpdatedAt = RoleStep
 
 // SetPlatform sets the "platform" field.
-func (x *EventSourceScopedCreate) SetPlatform(v eventsource.Platform) *EventSourceScopedCreate {
+func (x *EventSourceScopedCreate) SetPlatform(v string) *EventSourceScopedCreate {
 	x.set = append(x.set, func(b *EventSourceCreate) { b.SetPlatform(v) })
 	return x
 }
@@ -45437,6 +45442,666 @@ const (
 	RoleOf_EventSourceScopedUpdate_Modify = RoleStep
 	RoleOf_EventSourceScopedUpdate_Save   = RoleStep
 	RoleOf_EventSourceScopedUpdate_Exec   = RoleStep
+)
+
+// EventSourceIdentifyScoped reaches EventSourceIdentify entities of one Workspace.
+type EventSourceIdentifyScoped struct{ s *Scoped }
+
+// EventSourceIdentify returns the EventSourceIdentify entities of the Workspace.
+func (s *Scoped) EventSourceIdentify() *EventSourceIdentifyScoped {
+	return &EventSourceIdentifyScoped{s: s}
+}
+
+const (
+	TypeOf_EventSourceIdentifyScoped             = TypeWrapper
+	EntityOf_EventSourceIdentifyScoped           = "EventSourceIdentify"
+	RoleOf_Scoped_EventSourceIdentify            = RoleNone
+	RoleOf_EventSourceIdentifyScoped_Query       = RoleRead
+	RoleOf_EventSourceIdentifyScoped_Get         = RoleRead
+	RoleOf_EventSourceIdentifyScoped_DeleteOneID = RoleStart
+	RoleOf_EventSourceIdentifyScoped_UpdateOneID = RoleStart
+	RoleOf_EventSourceIdentifyScoped_Delete      = RoleStart
+	RoleOf_EventSourceIdentifyScoped_Create      = RoleStart
+	RoleOf_EventSourceIdentifyScoped_CreateBulk  = RoleStart
+	RoleOf_EventSourceIdentifyScoped_Update      = RoleStart
+)
+
+// inEventSourceIdentify confines predicates of EventSourceIdentify rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inEventSourceIdentify(ps ...predicate.EventSourceIdentify) []predicate.EventSourceIdentify {
+	return append([]predicate.EventSourceIdentify{eventsourceidentify.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a EventSourceIdentify query already confined to the Workspace.
+func (t *EventSourceIdentifyScoped) Query() *EventSourceIdentifyQuery {
+	return t.s.c.EventSourceIdentify.Query().Where(t.s.inEventSourceIdentify()...)
+}
+
+// Get returns the EventSourceIdentify with the id; a row of another Workspace is not found.
+func (t *EventSourceIdentifyScoped) Get(ctx context.Context, id int64) (*EventSourceIdentify, error) {
+	return t.Query().Where(eventsourceidentify.ID(id)).Only(ctx)
+}
+
+// writeEventSourceIdentify runs a write of EventSourceIdentify rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeEventSourceIdentify(ctx context.Context, verb string, where []predicate.EventSourceIdentify, unchanged unchangedRows, run func(s *Scoped) (wrote[EventSourceIdentify], error)) error {
+	return refusedReference(s.unrefusedWriteEventSourceIdentify(ctx, verb, where, unchanged, run), "EventSourceIdentify")
+}
+
+// refusedParentsEventSourceIdentify is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// EventSourceIdentify rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsEventSourceIdentify(ctx context.Context, err error, ms ...*EventSourceIdentifyMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteEventSourceIdentify is writeEventSourceIdentify before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteEventSourceIdentify(ctx context.Context, verb string, where []predicate.EventSourceIdentify, unchanged unchangedRows, run func(s *Scoped) (wrote[EventSourceIdentify], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// EventSourceIdentifyScopedDeleteOne deletes one EventSourceIdentify: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type EventSourceIdentifyScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.EventSourceIdentify
+}
+
+// DeleteOneID deletes the EventSourceIdentify with the id; a row of another Workspace is not found.
+func (t *EventSourceIdentifyScoped) DeleteOneID(id int64) *EventSourceIdentifyScopedDeleteOne {
+	return &EventSourceIdentifyScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *EventSourceIdentifyScopedDeleteOne) Where(ps ...predicate.EventSourceIdentify) *EventSourceIdentifyScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_EventSourceIdentifyScopedDeleteOne       = TypeScopedDelete
+	EntityOf_EventSourceIdentifyScopedDeleteOne     = "EventSourceIdentify"
+	RoleOf_EventSourceIdentifyScopedDeleteOne_Where = RoleStep
+	RoleOf_EventSourceIdentifyScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *EventSourceIdentifyScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inEventSourceIdentify(x.where...)
+	return x.s.writeEventSourceIdentify(ctx, "delete", append([]predicate.EventSourceIdentify{eventsourceidentify.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[EventSourceIdentify], error) {
+		return wrote[EventSourceIdentify]{gone: true}, s.c.EventSourceIdentify.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// EventSourceIdentifyScopedDelete deletes the EventSourceIdentify rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type EventSourceIdentifyScopedDelete struct {
+	s     *Scoped
+	where []predicate.EventSourceIdentify
+}
+
+// Delete deletes the EventSourceIdentify entities of the Workspace that match the predicates.
+func (t *EventSourceIdentifyScoped) Delete() *EventSourceIdentifyScopedDelete {
+	return &EventSourceIdentifyScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *EventSourceIdentifyScopedDelete) Where(ps ...predicate.EventSourceIdentify) *EventSourceIdentifyScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_EventSourceIdentifyScopedDelete       = TypeScopedDelete
+	EntityOf_EventSourceIdentifyScopedDelete     = "EventSourceIdentify"
+	RoleOf_EventSourceIdentifyScopedDelete_Where = RoleStep
+	RoleOf_EventSourceIdentifyScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *EventSourceIdentifyScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inEventSourceIdentify(x.where...)
+	var n int
+	err := x.s.writeEventSourceIdentify(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[EventSourceIdentify], error) {
+		var err error
+		n, err = s.c.EventSourceIdentify.Delete().Where(where...).Exec(ctx)
+		return wrote[EventSourceIdentify]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// EventSourceIdentifyScopedCreate creates a EventSourceIdentify of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type EventSourceIdentifyScopedCreate struct {
+	s   *Scoped
+	set []func(*EventSourceIdentifyCreate)
+}
+
+// Create starts a EventSourceIdentify in the Workspace.
+func (t *EventSourceIdentifyScoped) Create() *EventSourceIdentifyScopedCreate {
+	return &EventSourceIdentifyScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *EventSourceIdentifyScopedCreate) raw(s *Scoped) *EventSourceIdentifyCreate {
+	b := s.c.EventSourceIdentify.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *EventSourceIdentifyScopedCreate) build(s *Scoped) *EventSourceIdentifyCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *EventSourceIdentifyScopedCreate) SetCreatedAt(v time.Time) *EventSourceIdentifyScopedCreate {
+	x.set = append(x.set, func(b *EventSourceIdentifyCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_EventSourceIdentifyScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *EventSourceIdentifyScopedCreate) SetNillableCreatedAt(v *time.Time) *EventSourceIdentifyScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceIdentifyScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EventSourceIdentifyScopedCreate) SetUpdatedAt(v time.Time) *EventSourceIdentifyScopedCreate {
+	x.set = append(x.set, func(b *EventSourceIdentifyCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EventSourceIdentifyScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *EventSourceIdentifyScopedCreate) SetNillableUpdatedAt(v *time.Time) *EventSourceIdentifyScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_EventSourceIdentifyScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetEventSourceID sets the "event_source_id" field.
+func (x *EventSourceIdentifyScopedCreate) SetEventSourceID(v int64) *EventSourceIdentifyScopedCreate {
+	x.set = append(x.set, func(b *EventSourceIdentifyCreate) { b.SetEventSourceID(v) })
+	return x
+}
+
+const RoleOf_EventSourceIdentifyScopedCreate_SetEventSourceID = RoleStep
+
+// SetMessageIDHash sets the "message_id_hash" field.
+func (x *EventSourceIdentifyScopedCreate) SetMessageIDHash(v []byte) *EventSourceIdentifyScopedCreate {
+	x.set = append(x.set, func(b *EventSourceIdentifyCreate) { b.SetMessageIDHash(v) })
+	return x
+}
+
+const RoleOf_EventSourceIdentifyScopedCreate_SetMessageIDHash = RoleStep
+
+// SetEventSource sets the "event_source" edge to the EventSource entity.
+func (x *EventSourceIdentifyScopedCreate) SetEventSource(v *EventSource) *EventSourceIdentifyScopedCreate {
+	x.set = append(x.set, func(b *EventSourceIdentifyCreate) { b.SetEventSource(v) })
+	return x
+}
+
+const RoleOf_EventSourceIdentifyScopedCreate_SetEventSource = RoleStep
+
+const (
+	TypeOf_EventSourceIdentifyScopedCreate                        = TypeScopedCreate
+	EntityOf_EventSourceIdentifyScopedCreate                      = "EventSourceIdentify"
+	RoleOf_EventSourceIdentifyScopedCreate_Save                   = RoleStep
+	RoleOf_EventSourceIdentifyScopedCreate_Exec                   = RoleStep
+	RoleOf_EventSourceIdentifyScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_EventSourceIdentifyScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the EventSourceIdentify.
+func (x *EventSourceIdentifyScopedCreate) Save(ctx context.Context) (*EventSourceIdentify, error) {
+	var created *EventSourceIdentify
+	err := x.s.writeEventSourceIdentify(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EventSourceIdentify], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsEventSourceIdentify(ctx, err, b.Mutation())
+			return wrote[EventSourceIdentify]{}, err
+		}
+		return wrote[EventSourceIdentify]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *EventSourceIdentifyScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// EventSourceIdentifyScopedCreateBulk creates several EventSourceIdentify entities of one Workspace at once.
+type EventSourceIdentifyScopedCreateBulk struct {
+	s  *Scoped
+	xs []*EventSourceIdentifyScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *EventSourceIdentifyScoped) CreateBulk(xs ...*EventSourceIdentifyScopedCreate) *EventSourceIdentifyScopedCreateBulk {
+	return &EventSourceIdentifyScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *EventSourceIdentifyScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("EventSourceIdentify: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *EventSourceIdentifyScopedCreateBulk) build(s *Scoped) *EventSourceIdentifyCreateBulk {
+	builders := make([]*EventSourceIdentifyCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.EventSourceIdentify.CreateBulk(builders...)
+}
+
+// Save creates the EventSourceIdentify entities.
+func (b *EventSourceIdentifyScopedCreateBulk) Save(ctx context.Context) ([]*EventSourceIdentify, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*EventSourceIdentify
+	err := b.s.writeEventSourceIdentify(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EventSourceIdentify], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsEventSourceIdentify(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[EventSourceIdentify]{}, err
+		}
+		return wrote[EventSourceIdentify]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *EventSourceIdentifyScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EventSourceIdentifyScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_EventSourceIdentifyScopedCreateBulk                 = "EventSourceIdentify"
+	RoleOf_EventSourceIdentifyScopedCreateBulk_Save              = RoleStep
+	RoleOf_EventSourceIdentifyScopedCreateBulk_Exec              = RoleStep
+	RoleOf_EventSourceIdentifyScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// EventSourceIdentifyScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type EventSourceIdentifyScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_EventSourceIdentifyScopedUpsert   = TypeScopedUpsert
+	EntityOf_EventSourceIdentifyScopedUpsert = "EventSourceIdentify"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *EventSourceIdentifyScopedUpsert) SetUpdatedAt(v time.Time) *EventSourceIdentifyScopedUpsert {
+	u.u.Set(eventsourceidentify.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_EventSourceIdentifyScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *EventSourceIdentifyScopedUpsert) UpdateUpdatedAt() *EventSourceIdentifyScopedUpsert {
+	u.u.SetExcluded(eventsourceidentify.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_EventSourceIdentifyScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// EventSourceIdentifyScopedUpsertOne is the "upsert" of one EventSourceIdentify: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type EventSourceIdentifyScopedUpsertOne struct {
+	x        *EventSourceIdentifyScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*EventSourceIdentifyUpsertOne)
+}
+
+const (
+	TypeOf_EventSourceIdentifyScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_EventSourceIdentifyScopedUpsertOne               = "EventSourceIdentify"
+	RoleOf_EventSourceIdentifyScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpsertOne_Update          = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpsertOne_Exec            = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *EventSourceIdentifyScopedCreate) OnConflictColumns(columns ...string) *EventSourceIdentifyScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *EventSourceIdentifyScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EventSourceIdentifyScopedUpsertOne {
+	return &EventSourceIdentifyScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EventSourceIdentifyScopedUpsertOne) UpdateNewValues() *EventSourceIdentifyScopedUpsertOne {
+	u.set = append(u.set, func(r *EventSourceIdentifyUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EventSourceIdentifyScopedUpsertOne) Ignore() *EventSourceIdentifyScopedUpsertOne {
+	u.set = append(u.set, func(r *EventSourceIdentifyUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EventSourceIdentifyScopedUpsertOne) DoNothing() *EventSourceIdentifyScopedUpsertOne {
+	u.set = append(u.set, func(r *EventSourceIdentifyUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EventSourceIdentifyScopedUpsertOne) Update(set func(*EventSourceIdentifyScopedUpsert)) *EventSourceIdentifyScopedUpsertOne {
+	u.set = append(u.set, func(r *EventSourceIdentifyUpsertOne) {
+		r.Update(func(s *EventSourceIdentifyUpsert) { set(&EventSourceIdentifyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *EventSourceIdentifyScopedUpsertOne) build(s *Scoped) (*EventSourceIdentifyUpsertOne, *EventSourceIdentifyMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *EventSourceIdentifyScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *EventSourceIdentifyScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeEventSourceIdentify(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EventSourceIdentify], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsEventSourceIdentify(ctx, err, m)
+			return wrote[EventSourceIdentify]{}, err
+		}
+		return wrote[EventSourceIdentify]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// EventSourceIdentifyScopedUpsertBulk is the "upsert" of several EventSourceIdentify entities.
+type EventSourceIdentifyScopedUpsertBulk struct {
+	b        *EventSourceIdentifyScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*EventSourceIdentifyUpsertBulk)
+}
+
+const (
+	TypeOf_EventSourceIdentifyScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_EventSourceIdentifyScopedUpsertBulk               = "EventSourceIdentify"
+	RoleOf_EventSourceIdentifyScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpsertBulk_Update          = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *EventSourceIdentifyScopedCreateBulk) OnConflictColumns(columns ...string) *EventSourceIdentifyScopedUpsertBulk {
+	return &EventSourceIdentifyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *EventSourceIdentifyScopedUpsertBulk) UpdateNewValues() *EventSourceIdentifyScopedUpsertBulk {
+	u.set = append(u.set, func(r *EventSourceIdentifyUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *EventSourceIdentifyScopedUpsertBulk) Ignore() *EventSourceIdentifyScopedUpsertBulk {
+	u.set = append(u.set, func(r *EventSourceIdentifyUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *EventSourceIdentifyScopedUpsertBulk) DoNothing() *EventSourceIdentifyScopedUpsertBulk {
+	u.set = append(u.set, func(r *EventSourceIdentifyUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *EventSourceIdentifyScopedUpsertBulk) Update(set func(*EventSourceIdentifyScopedUpsert)) *EventSourceIdentifyScopedUpsertBulk {
+	u.set = append(u.set, func(r *EventSourceIdentifyUpsertBulk) {
+		r.Update(func(s *EventSourceIdentifyUpsert) { set(&EventSourceIdentifyScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *EventSourceIdentifyScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeEventSourceIdentify(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[EventSourceIdentify], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[EventSourceIdentify]{}, s.refusedParentsEventSourceIdentify(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// EventSourceIdentifyScopedUpdateOne updates one EventSourceIdentify. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type EventSourceIdentifyScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.EventSourceIdentify
+	set   []func(*EventSourceIdentifyUpdateOne)
+}
+
+// UpdateOneID updates the EventSourceIdentify with the id; a row of another Workspace is not found.
+func (t *EventSourceIdentifyScoped) UpdateOneID(id int64) *EventSourceIdentifyScopedUpdateOne {
+	return &EventSourceIdentifyScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *EventSourceIdentifyScopedUpdateOne) Where(ps ...predicate.EventSourceIdentify) *EventSourceIdentifyScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EventSourceIdentifyScopedUpdateOne) SetUpdatedAt(v time.Time) *EventSourceIdentifyScopedUpdateOne {
+	x.set = append(x.set, func(b *EventSourceIdentifyUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EventSourceIdentifyScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save updates the EventSourceIdentify.
+func (x *EventSourceIdentifyScopedUpdateOne) Save(ctx context.Context) (*EventSourceIdentify, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *EventSourceIdentifyScopedUpdateOne) build(s *Scoped) *EventSourceIdentifyUpdateOne {
+	b := s.c.EventSourceIdentify.UpdateOneID(x.id).Where(s.inEventSourceIdentify(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *EventSourceIdentifyScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*EventSourceIdentify, error) {
+	where := x.s.inEventSourceIdentify(x.where...)
+	var updated *EventSourceIdentify
+	err := x.s.writeEventSourceIdentify(ctx, verb, append([]predicate.EventSourceIdentify{eventsourceidentify.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[EventSourceIdentify], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsEventSourceIdentify(ctx, err, b.Mutation())
+		return wrote[EventSourceIdentify]{rows: []*EventSourceIdentify{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *EventSourceIdentifyScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EventSourceIdentifyScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_EventSourceIdentifyScopedUpdateOne     = "EventSourceIdentify"
+	RoleOf_EventSourceIdentifyScopedUpdateOne_Where = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpdateOne_Save  = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpdateOne_Exec  = RoleStep
+)
+
+// EventSourceIdentifyScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type EventSourceIdentifyScopedUpdate struct {
+	s     *Scoped
+	where []predicate.EventSourceIdentify
+	set   []func(*EventSourceIdentifyUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the EventSourceIdentify entities of the Workspace that match the predicates.
+func (t *EventSourceIdentifyScoped) Update() *EventSourceIdentifyScopedUpdate {
+	return &EventSourceIdentifyScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *EventSourceIdentifyScopedUpdate) Where(ps ...predicate.EventSourceIdentify) *EventSourceIdentifyScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *EventSourceIdentifyScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *EventSourceIdentifyScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(eventsourceidentify.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *EventSourceIdentifyUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *EventSourceIdentifyScopedUpdate) SetUpdatedAt(v time.Time) *EventSourceIdentifyScopedUpdate {
+	x.set = append(x.set, func(b *EventSourceIdentifyUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_EventSourceIdentifyScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *EventSourceIdentifyScopedUpdate) build(s *Scoped) *EventSourceIdentifyUpdate {
+	b := s.c.EventSourceIdentify.Update().Where(s.inEventSourceIdentify(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *EventSourceIdentifyScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inEventSourceIdentify(x.where...)
+	var n int
+	err := x.s.writeEventSourceIdentify(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[EventSourceIdentify], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsEventSourceIdentify(ctx, err, b.Mutation())
+		return wrote[EventSourceIdentify]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *EventSourceIdentifyScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_EventSourceIdentifyScopedUpdate        = TypeScopedUpdate
+	EntityOf_EventSourceIdentifyScopedUpdate      = "EventSourceIdentify"
+	RoleOf_EventSourceIdentifyScopedUpdate_Where  = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpdate_Modify = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpdate_Save   = RoleStep
+	RoleOf_EventSourceIdentifyScopedUpdate_Exec   = RoleStep
 )
 
 // FrequencyCapScoped reaches FrequencyCap entities of one Workspace.

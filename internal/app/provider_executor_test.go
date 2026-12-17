@@ -30,36 +30,14 @@ import (
 
 func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	recorder := testhelper.RecordSpans(t)
-	listener := listen(t)
-	host, _, err := net.SplitHostPort(listener.Addr().String())
-	require.NoError(t, err)
-	cert, _ := testhelper.SelfSignedCert(t, host)
-	dir := t.TempDir()
-	certFile, keyFile := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem")
-	key, err := x509.MarshalPKCS8PrivateKey(cert.PrivateKey)
-	require.NoError(t, err)
-	require.NoError(t, os.WriteFile(certFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Certificate[0]}), 0o600))
-	require.NoError(t, os.WriteFile(keyFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: key}), 0o600))
-
-	registry := providerexec.NewRegistry()
-	require.NoError(t, registry.Register(senderOptionFixture{}))
-	server := grpc.NewServer(
-		grpc.StatsHandler(otelgrpc.NewServerHandler(otelgrpc.WithPropagators(propagation.TraceContext{}))),
-		grpc.Creds(credentials.NewTLS(&tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12})),
-	)
-	providerexec.RegisterServer(server, registry)
-	done := make(chan error, 1)
-	go func() { done <- server.Serve(listener) }()
-	t.Cleanup(func() {
-		server.Stop()
-		require.NoError(t, <-done)
-	})
+	transport, _ := providerExecutorServer(t, senderOptionFixture{},
+		grpc.StatsHandler(otelgrpc.NewServerHandler(otelgrpc.WithPropagators(propagation.TraceContext{}))))
 
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	cfg.DatabaseURL = testhelper.RealDBURL(t)
 	cfg.ProviderExecution = ""
-	cfg.VonageExecutor = config.VonageExecutor{Address: listener.Addr().String(), CAFile: certFile, CertFile: certFile, KeyFile: keyFile}
+	cfg.VonageExecutor = transport
 	injector := app.Container(cfg)
 	t.Cleanup(func() { app.ReportShutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
 	executor, err := do.Invoke[providerexec.Executor](injector)
@@ -89,6 +67,33 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 	require.Equal(t, trace.SpanKindServer, rpcServer.SpanKind())
 	rpcClient := testhelper.RequireClientSpan(t, recorder, rpcServer.Parent(), caller.SpanContext())
 	require.Equal(t, caller.SpanContext().TraceID(), rpcClient.SpanContext().TraceID())
+}
+
+func providerExecutorServer(t *testing.T, provider providerexec.Provider, options ...grpc.ServerOption) (clientConfig config.VonageExecutor, stop func()) {
+	t.Helper()
+	listener := listen(t)
+	host, _, err := net.SplitHostPort(listener.Addr().String())
+	require.NoError(t, err)
+	cert, _ := testhelper.SelfSignedCert(t, host)
+	dir := t.TempDir()
+	certFile, keyFile := filepath.Join(dir, "cert.pem"), filepath.Join(dir, "key.pem")
+	key, err := x509.MarshalPKCS8PrivateKey(cert.PrivateKey)
+	require.NoError(t, err)
+	require.NoError(t, os.WriteFile(certFile, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: cert.Certificate[0]}), 0o600))
+	require.NoError(t, os.WriteFile(keyFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: key}), 0o600))
+
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(provider))
+	server := grpc.NewServer(append(options, grpc.Creds(credentials.NewTLS(&tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12})))...)
+	providerexec.RegisterServer(server, registry)
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(listener) }()
+	t.Cleanup(func() {
+		server.Stop()
+		require.NoError(t, <-done)
+	})
+
+	return config.VonageExecutor{Address: listener.Addr().String(), CAFile: certFile, CertFile: certFile, KeyFile: keyFile}, server.Stop
 }
 
 type senderOptionFixture struct{}

@@ -35,12 +35,13 @@ var (
 
 // The unique constraints of the table this package writes (ADR 0106).
 var constraints = db.Declare(
+	db.Fault("event_source_identifies_source_message_key", "Identify intake claims the message ID with ON CONFLICT DO NOTHING"),
 	db.Fault("eventsource_workspace_id_platform", "the first connect claims the row with ON CONFLICT DO NOTHING (IssueKey), and the row that holds the platform is updated"),
 	db.Fault("event_sources_key_prefix_key", "the prefix is drawn at random (credentials.EventSourceKey.Generate)"),
 )
 
 // Platform is a customer data platform an Event source receives from.
-type Platform = eventsource.Platform
+type Platform = string
 
 // A Quiet Event source (GLOSSARY) delivered within quietMemory and has delivered nothing for
 // quietAfter.
@@ -62,14 +63,15 @@ type Issued struct {
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	unscoped *ent.Unscoped
-	bus      *events.Bus
-	now      func() time.Time
+	unscoped      *ent.Unscoped
+	bus           *events.Bus
+	now           func() time.Time
+	checkPlatform func(context.Context, Platform) error
 }
 
 // New builds the module.
-func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time) *Module {
-	return &Module{unscoped: unscoped, bus: bus, now: now}
+func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time, checkPlatform func(context.Context, Platform) error) *Module {
+	return &Module{unscoped: unscoped, bus: bus, now: now, checkPlatform: checkPlatform}
 }
 
 // List returns the Workspace's Event sources, oldest first: every platform that was connected,
@@ -82,40 +84,54 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.EventSource, e
 // the Event source, a later call replaces the Key it holds (the old one stops working at once) or
 // gives a disconnected one a Key again, the same row with its Visitors.
 func (m *Module) IssueKey(ctx context.Context, s *ent.Scoped, platform Platform) (Issued, error) {
+	platformErr := m.checkPlatform(ctx, platform)
 	var out Issued
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		return constraints.Write(ctx, ts, func() error {
 			issued := credentials.EventSourceKey.Generate()
 			hash := credentials.HashSecret(issued.Secret)
-			// The first connect claims the platform's row with its Key; a row already there (an earlier
-			// connect, a concurrent one that won the claim) takes the Key by an update, so two
-			// concurrent connects are two regenerations in a row and the later Key holds.
-			id, err := ts.EventSource().Create().
-				SetPlatform(platform).
-				SetKeyPrefix(issued.Prefix).
-				SetKeyHash(hash).
-				SetKeyIssuedAt(m.now()).
-				OnConflictColumns(eventsource.FieldWorkspaceID, eventsource.FieldPlatform).
-				DoNothing().
-				ID(ctx)
-			claimed, err := db.Inserted(err)
-			if err != nil {
-				return err
-			}
-			if claimed {
-				row, err := ts.EventSource().Get(ctx, id)
-				out = Issued{Source: row, Key: issued.Value}
-				return err
+			if platformErr == nil {
+				// The first connect claims the platform's row with its Key; a row already there (an earlier
+				// connect, a concurrent one that won the claim) takes the Key by an update, so two
+				// concurrent connects are two regenerations in a row and the later Key holds.
+				id, err := ts.EventSource().Create().
+					SetPlatform(platform).
+					SetKeyPrefix(issued.Prefix).
+					SetKeyHash(hash).
+					SetKeyIssuedAt(m.now()).
+					OnConflictColumns(eventsource.FieldWorkspaceID, eventsource.FieldPlatform).
+					DoNothing().
+					ID(ctx)
+				claimed, err := db.Inserted(err)
+				if err != nil {
+					return err
+				}
+				if claimed {
+					row, err := ts.EventSource().Get(ctx, id)
+					out = Issued{Source: row, Key: issued.Value}
+					return err
+				}
 			}
 			row, err := ts.EventSource().Query().Where(eventsource.PlatformEQ(platform)).Only(ctx)
+			if ent.IsNotFound(err) && platformErr != nil {
+				return platformErr
+			}
 			if err != nil {
 				return err
 			}
-			row, err = ts.EventSource().UpdateOneID(row.ID).
+			update := ts.EventSource().UpdateOneID(row.ID)
+			// Rotation of a connected source is local. A new connection needs an available adapter.
+			if platformErr != nil {
+				update.Where(eventsource.KeyPrefixNotNil())
+			}
+			row, err = update.
 				SetKeyPrefix(issued.Prefix).
 				SetKeyHash(hash).
 				SetKeyIssuedAt(m.now()).
 				Save(ctx)
+			if ent.IsNotFound(err) && platformErr != nil {
+				return platformErr
+			}
 			out = Issued{Source: row, Key: issued.Value}
 			return err
 		})

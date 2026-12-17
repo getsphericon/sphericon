@@ -77,6 +77,24 @@ module Sphericon
           @backing_store.set("documentationUrl", value)
         end
 
+        # The selected adapter is available and supports Event source intake.
+        def event_source_available
+          @backing_store.get("eventSourceAvailable")
+        end
+
+        def event_source_available=(value)
+          @backing_store.set("eventSourceAvailable", value)
+        end
+
+        # The iconUrl property
+        def icon_url
+          @backing_store.get("iconUrl")
+        end
+
+        def icon_url=(value)
+          @backing_store.set("iconUrl", value)
+        end
+
         # The maturity property
         def maturity
           @backing_store.get("maturity")
@@ -102,6 +120,15 @@ module Sphericon
 
         def setup=(value)
           @backing_store.set("setup", value)
+        end
+
+        # The setupInstructions property
+        def setup_instructions
+          @backing_store.get("setupInstructions")
+        end
+
+        def setup_instructions=(value)
+          @backing_store.set("setupInstructions", value)
         end
 
         # The smsSendSchema property
@@ -139,9 +166,12 @@ module Sphericon
             "description" => ->(n) { @backing_store.set("description", n.get_string_value) },
             "displayName" => ->(n) { @backing_store.set("displayName", n.get_string_value) },
             "documentationUrl" => ->(n) { @backing_store.set("documentationUrl", n.get_string_value) },
+            "eventSourceAvailable" => ->(n) { @backing_store.set("eventSourceAvailable", n.get_boolean_value) },
+            "iconUrl" => ->(n) { @backing_store.set("iconUrl", n.get_string_value) },
             "maturity" => ->(n) { @backing_store.set("maturity", n.get_string_value) },
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
             "setup" => ->(n) { @backing_store.set("setup", n.get_string_value) },
+            "setupInstructions" => ->(n) { @backing_store.set("setupInstructions", n.get_string_value) },
             "smsSendSchema" => ->(n) { @backing_store.set("smsSendSchema", n.get_string_value) }
           }
         end
@@ -158,9 +188,12 @@ module Sphericon
           writer.write_string_value("description", @backing_store.get("description"))
           writer.write_string_value("displayName", @backing_store.get("displayName"))
           writer.write_string_value("documentationUrl", @backing_store.get("documentationUrl"))
+          writer.write_boolean_value("eventSourceAvailable", @backing_store.get("eventSourceAvailable"))
+          writer.write_string_value("iconUrl", @backing_store.get("iconUrl"))
           writer.write_string_value("maturity", @backing_store.get("maturity"))
           writer.write_string_value("providerId", @backing_store.get("providerId"))
           writer.write_string_value("setup", @backing_store.get("setup"))
+          writer.write_string_value("setupInstructions", @backing_store.get("setupInstructions"))
           writer.write_string_value("smsSendSchema", @backing_store.get("smsSendSchema"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

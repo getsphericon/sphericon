@@ -25,7 +25,7 @@ type EventSource struct {
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// Platform holds the value of the "platform" field.
-	Platform eventsource.Platform `json:"platform,omitempty"`
+	Platform string `json:"platform,omitempty"`
 	// KeyPrefix holds the value of the "key_prefix" field.
 	KeyPrefix *string `json:"key_prefix,omitempty"`
 	// KeyHash holds the value of the "key_hash" field.
@@ -129,7 +129,7 @@ func (_m *EventSource) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field platform", values[i])
 			} else if value.Valid {
-				_m.Platform = eventsource.Platform(value.String)
+				_m.Platform = value.String
 			}
 		case eventsource.FieldKeyPrefix:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -221,7 +221,7 @@ func (_m *EventSource) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
 	builder.WriteString(", ")
 	builder.WriteString("platform=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Platform))
+	builder.WriteString(_m.Platform)
 	builder.WriteString(", ")
 	if v := _m.KeyPrefix; v != nil {
 		builder.WriteString("key_prefix=")

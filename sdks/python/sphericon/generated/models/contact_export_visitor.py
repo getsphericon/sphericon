@@ -6,9 +6,6 @@ from kiota_abstractions.serialization import AdditionalDataHolder, Parsable, Par
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
-if TYPE_CHECKING:
-    from .visitor_namespace import VisitorNamespace
-
 @dataclass
 class ContactExportVisitor(AdditionalDataHolder, BackedModel, Parsable):
     """
@@ -26,7 +23,7 @@ class ContactExportVisitor(AdditionalDataHolder, BackedModel, Parsable):
     # When the visitor was last seen
     last_seen_at: Optional[datetime.datetime] = None
     # Whose id it is: the tracker's or a customer data platform's
-    namespace: Optional[VisitorNamespace] = None
+    namespace: Optional[str] = None
     # The visitor id the tracker or the platform assigned
     visitor_id: Optional[str] = None
     
@@ -46,15 +43,11 @@ class ContactExportVisitor(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .visitor_namespace import VisitorNamespace
-
-        from .visitor_namespace import VisitorNamespace
-
         fields: dict[str, Callable[[Any], None]] = {
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "lastSeenAt": lambda n : setattr(self, 'last_seen_at', n.get_datetime_value()),
-            "namespace": lambda n : setattr(self, 'namespace', n.get_enum_value(VisitorNamespace)),
+            "namespace": lambda n : setattr(self, 'namespace', n.get_str_value()),
             "visitorId": lambda n : setattr(self, 'visitor_id', n.get_str_value()),
         }
         return fields
@@ -70,7 +63,7 @@ class ContactExportVisitor(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_str_value("id", self.id)
         writer.write_datetime_value("lastSeenAt", self.last_seen_at)
-        writer.write_enum_value("namespace", self.namespace)
+        writer.write_str_value("namespace", self.namespace)
         writer.write_str_value("visitorId", self.visitor_id)
         writer.write_additional_data_value(self.additional_data)
     

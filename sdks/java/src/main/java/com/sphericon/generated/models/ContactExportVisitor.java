@@ -77,7 +77,7 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("lastSeenAt", (n) -> { this.setLastSeenAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("namespace", (n) -> { this.setNamespace(n.getEnumValue(VisitorNamespace::forValue)); });
+        deserializerMap.put("namespace", (n) -> { this.setNamespace(n.getStringValue()); });
         deserializerMap.put("visitorId", (n) -> { this.setVisitorId(n.getStringValue()); });
         return deserializerMap;
     }
@@ -99,10 +99,10 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
     }
     /**
      * Gets the namespace property value. Whose id it is: the tracker&apos;s or a customer data platform&apos;s
-     * @return a {@link VisitorNamespace}
+     * @return a {@link String}
      */
     @jakarta.annotation.Nullable
-    public VisitorNamespace getNamespace() {
+    public String getNamespace() {
         return this.backingStore.get("namespace");
     }
     /**
@@ -122,7 +122,7 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeStringValue("id", this.getId());
         writer.writeOffsetDateTimeValue("lastSeenAt", this.getLastSeenAt());
-        writer.writeEnumValue("namespace", this.getNamespace());
+        writer.writeStringValue("namespace", this.getNamespace());
         writer.writeStringValue("visitorId", this.getVisitorId());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -166,7 +166,7 @@ public class ContactExportVisitor implements AdditionalDataHolder, BackedModel, 
      * Sets the namespace property value. Whose id it is: the tracker&apos;s or a customer data platform&apos;s
      * @param value Value to set for the namespace property.
      */
-    public void setNamespace(@jakarta.annotation.Nullable final VisitorNamespace value) {
+    public void setNamespace(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("namespace", value);
     }
     /**

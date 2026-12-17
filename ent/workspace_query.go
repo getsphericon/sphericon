@@ -50,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -150,6 +151,7 @@ type WorkspaceQuery struct {
 	withJoinDomains                    *JoinDomainQuery
 	withTrackingDomains                *TrackingDomainQuery
 	withEventSources                   *EventSourceQuery
+	withEventSourceIdentifies          *EventSourceIdentifyQuery
 	withKnownHosts                     *KnownHostQuery
 	withProviderLimiters               *ProviderLimiterQuery
 	withConnectionLimiters             *ConnectionLimiterQuery
@@ -986,6 +988,28 @@ func (_q *WorkspaceQuery) QueryEventSources() *EventSourceQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(eventsource.Table, eventsource.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EventSourcesTable, workspace.EventSourcesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEventSourceIdentifies chains the current query on the "event_source_identifies" edge.
+func (_q *WorkspaceQuery) QueryEventSourceIdentifies() *EventSourceIdentifyQuery {
+	query := (&EventSourceIdentifyClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(eventsourceidentify.Table, eventsourceidentify.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EventSourceIdentifiesTable, workspace.EventSourceIdentifiesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2495,6 +2519,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withJoinDomains:                    _q.withJoinDomains.Clone(),
 		withTrackingDomains:                _q.withTrackingDomains.Clone(),
 		withEventSources:                   _q.withEventSources.Clone(),
+		withEventSourceIdentifies:          _q.withEventSourceIdentifies.Clone(),
 		withKnownHosts:                     _q.withKnownHosts.Clone(),
 		withProviderLimiters:               _q.withProviderLimiters.Clone(),
 		withConnectionLimiters:             _q.withConnectionLimiters.Clone(),
@@ -2931,6 +2956,17 @@ func (_q *WorkspaceQuery) WithEventSources(opts ...func(*EventSourceQuery)) *Wor
 		opt(query)
 	}
 	_q.withEventSources = query
+	return _q
+}
+
+// WithEventSourceIdentifies tells the query-builder to eager-load the nodes that are connected to
+// the "event_source_identifies" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithEventSourceIdentifies(opts ...func(*EventSourceIdentifyQuery)) *WorkspaceQuery {
+	query := (&EventSourceIdentifyClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEventSourceIdentifies = query
 	return _q
 }
 
@@ -3650,7 +3686,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [92]bool{
+		loadedTypes = [93]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3685,6 +3721,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withJoinDomains != nil,
 			_q.withTrackingDomains != nil,
 			_q.withEventSources != nil,
+			_q.withEventSourceIdentifies != nil,
 			_q.withKnownHosts != nil,
 			_q.withProviderLimiters != nil,
 			_q.withConnectionLimiters != nil,
@@ -4009,6 +4046,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadEventSources(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.EventSources = []*EventSource{} },
 			func(n *Workspace, e *EventSource) { n.Edges.EventSources = append(n.Edges.EventSources, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEventSourceIdentifies; query != nil {
+		if err := _q.loadEventSourceIdentifies(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.EventSourceIdentifies = []*EventSourceIdentify{} },
+			func(n *Workspace, e *EventSourceIdentify) {
+				n.Edges.EventSourceIdentifies = append(n.Edges.EventSourceIdentifies, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -5467,6 +5513,36 @@ func (_q *WorkspaceQuery) loadEventSources(ctx context.Context, query *EventSour
 	}
 	query.Where(predicate.EventSource(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.EventSourcesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadEventSourceIdentifies(ctx context.Context, query *EventSourceIdentifyQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *EventSourceIdentify)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(eventsourceidentify.FieldWorkspaceID)
+	}
+	query.Where(predicate.EventSourceIdentify(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.EventSourceIdentifiesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

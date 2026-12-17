@@ -6432,24 +6432,6 @@ func (s *ContactExportEvent) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if value, ok := s.VisitorNamespace.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "visitorNamespace",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -6702,17 +6684,6 @@ func (s *ContactExportVisitor) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Namespace.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "namespace",
 			Error: err,
 		})
 	}
@@ -12632,17 +12603,6 @@ func (s EventPropertyTestSum) Validate() error {
 		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
-	}
-}
-
-func (s EventSourcePlatform) Validate() error {
-	switch s {
-	case "segment":
-		return nil
-	case "rudderstack":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
 	}
 }
 
@@ -22105,17 +22065,6 @@ func (s *SiteAttentionEventSourceSubject) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		if err := s.Platform.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "platform",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -27195,17 +27144,6 @@ func (s *SiteEventSourceResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Platform.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "platform",
 			Error: err,
 		})
 	}
@@ -35673,17 +35611,6 @@ func (s *SiteTrackingAttempt) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Source.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "source",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := s.Call.Validate(); err != nil {
 			return err
 		}
@@ -35737,23 +35664,6 @@ func (s SiteTrackingOutcome) Validate() error {
 	case "rejected":
 		return nil
 	case "ignored":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SiteTrackingSource) Validate() error {
-	switch s {
-	case "browser":
-		return nil
-	case "server":
-		return nil
-	case "backfill":
-		return nil
-	case "segment":
-		return nil
-	case "rudderstack":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -39923,19 +39833,6 @@ func (s UserName) Validate() error {
 		return errors.Wrap(err, "string")
 	}
 	return nil
-}
-
-func (s VisitorNamespace) Validate() error {
-	switch s {
-	case "tracker":
-		return nil
-	case "segment":
-		return nil
-	case "rudderstack":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *WaitForEventAwaits) Validate() error {

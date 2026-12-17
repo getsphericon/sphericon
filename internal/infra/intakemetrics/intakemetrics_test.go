@@ -3,17 +3,15 @@ package intakemetrics_test
 import (
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/eventsource"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
 
-// Every combination of labels reports 0 from the start, so an idle Instance shows its four series
-// as zeros rather than as no series (ADR 0260).
+// Every combination of labels reports 0 from the start, so an idle Instance shows its series
+// as zeros (ADR 0260).
 func TestEverySeriesStartsAtZero(t *testing.T) {
 	metricstest.StartMetrics(t)
 	value := metricstest.ScrapeMetrics(t).Reader(t)
@@ -35,10 +33,10 @@ func TestEverySeriesStartsAtZero(t *testing.T) {
 	}
 }
 
-// The platform and origin labels name the closed enums of the schema, so a platform the Event
-// sources accept, and a Contact source, can never be missing from the counters.
-func TestEnumsFollowTheirSources(t *testing.T) {
-	platforms := lo.Without(intakemetrics.Platforms.Values(), string(intakemetrics.PlatformNone))
-	assert.ElementsMatch(t, eventsource.Platform("").Values(), platforms)
+func TestThirdPartyPlatformMetricsShareABoundedLabel(t *testing.T) {
+	assert.Equal(t, intakemetrics.PlatformOther, intakemetrics.SourceEntry("example-cdp").Platform)
+}
+
+func TestContactOriginLabelsFollowTheSchema(t *testing.T) {
 	assert.ElementsMatch(t, contact.Source("").Values(), intakemetrics.Origins.Values())
 }

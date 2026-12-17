@@ -1,5 +1,6 @@
 {
   "type": "identify",
+  "messageId": "segment-identify-traits-whole",
   "userId": "user-whole-segment",
   "traits": {
     "firstName": "Top"

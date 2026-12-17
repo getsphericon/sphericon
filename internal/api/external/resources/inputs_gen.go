@@ -42,7 +42,6 @@ import (
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
-	visitornamespace "github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 type InputsImpl struct{}
@@ -347,7 +346,7 @@ func (c *InputsImpl) ContactErasureIdentifier(source *external.ContactErasureInp
 		contacterasureIdentifier.ContactID = entityIDIn((*source).ID)
 		contacterasureIdentifier.Email = emailPtrIn((*source).Email)
 		contacterasureIdentifier.VisitorID = stringPtrIn((*source).VisitorId)
-		contacterasureIdentifier.VisitorNamespace = visitorNamespaceIn(c, (*source).VisitorNamespace)
+		contacterasureIdentifier.VisitorNamespace = visitorNamespaceIn((*source).VisitorNamespace)
 		// contacterasureIdentifier.UserID: ignore
 	}
 	return contacterasureIdentifier
@@ -1248,20 +1247,6 @@ func (c *InputsImpl) TransactionalRequest(source *external.SendTransactionalEmai
 		outboundmessagesTransactionalRequest.Track = boolIn((*source).Track)
 	}
 	return outboundmessagesTransactionalRequest
-}
-func (c *InputsImpl) VisitorNamespace(source external.VisitorNamespace) visitornamespace.Namespace {
-	var visitornamespaceNamespace visitornamespace.Namespace
-	switch source {
-	case external.VisitorNamespaceRudderstack:
-		visitornamespaceNamespace = visitornamespace.Rudderstack
-	case external.VisitorNamespaceSegment:
-		visitornamespaceNamespace = visitornamespace.Segment
-	case external.VisitorNamespaceTracker:
-		visitornamespaceNamespace = visitornamespace.Tracker
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return visitornamespaceNamespace
 }
 func (c *InputsImpl) WaitStepIn(source external.WaitStepInput) automationstep.Wait {
 	var automationstepWait automationstep.Wait

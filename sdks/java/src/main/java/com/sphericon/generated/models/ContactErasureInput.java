@@ -61,7 +61,7 @@ public class ContactErasureInput implements BackedModel, Parsable {
         deserializerMap.put("email", (n) -> { this.setEmail(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("visitorId", (n) -> { this.setVisitorId(n.getStringValue()); });
-        deserializerMap.put("visitorNamespace", (n) -> { this.setVisitorNamespace(n.getEnumValue(VisitorNamespace::forValue)); });
+        deserializerMap.put("visitorNamespace", (n) -> { this.setVisitorNamespace(n.getStringValue()); });
         return deserializerMap;
     }
     /**
@@ -82,10 +82,10 @@ public class ContactErasureInput implements BackedModel, Parsable {
     }
     /**
      * Gets the visitorNamespace property value. Whose id `visitorId` is: the tracker&apos;s (the default) or a customer data platform&apos;s. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
-     * @return a {@link VisitorNamespace}
+     * @return a {@link String}
      */
     @jakarta.annotation.Nullable
-    public VisitorNamespace getVisitorNamespace() {
+    public String getVisitorNamespace() {
         return this.backingStore.get("visitorNamespace");
     }
     /**
@@ -97,7 +97,7 @@ public class ContactErasureInput implements BackedModel, Parsable {
         writer.writeStringValue("email", this.getEmail());
         writer.writeStringValue("id", this.getId());
         writer.writeStringValue("visitorId", this.getVisitorId());
-        writer.writeEnumValue("visitorNamespace", this.getVisitorNamespace());
+        writer.writeStringValue("visitorNamespace", this.getVisitorNamespace());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -132,7 +132,7 @@ public class ContactErasureInput implements BackedModel, Parsable {
      * Sets the visitorNamespace property value. Whose id `visitorId` is: the tracker&apos;s (the default) or a customer data platform&apos;s. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
      * @param value Value to set for the visitorNamespace property.
      */
-    public void setVisitorNamespace(@jakarta.annotation.Nullable final VisitorNamespace value) {
+    public void setVisitorNamespace(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("visitorNamespace", value);
     }
 }

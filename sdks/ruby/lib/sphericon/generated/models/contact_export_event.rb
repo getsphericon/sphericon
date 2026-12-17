@@ -163,7 +163,7 @@ module Sphericon
             "sourceId" => ->(n) { @backing_store.set("sourceId", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventSourceId.create_from_discriminator_value(pn) })) },
             "subjectId" => ->(n) { @backing_store.set("subjectId", n.get_string_value) },
             "visitorId" => ->(n) { @backing_store.set("visitorId", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventVisitorId.create_from_discriminator_value(pn) })) },
-            "visitorNamespace" => ->(n) { @backing_store.set("visitorNamespace", n.get_enum_value(Sphericon::Generated::Models::VisitorNamespace)) }
+            "visitorNamespace" => ->(n) { @backing_store.set("visitorNamespace", n.get_object_value(->(pn) { Sphericon::Generated::Models::ContactExportEventVisitorNamespace.create_from_discriminator_value(pn) })) }
           }
         end
 
@@ -184,7 +184,7 @@ module Sphericon
           writer.write_object_value("sourceId", @backing_store.get("sourceId"))
           writer.write_string_value("subjectId", @backing_store.get("subjectId"))
           writer.write_object_value("visitorId", @backing_store.get("visitorId"))
-          writer.write_enum_value("visitorNamespace", @backing_store.get("visitorNamespace"))
+          writer.write_object_value("visitorNamespace", @backing_store.get("visitorNamespace"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

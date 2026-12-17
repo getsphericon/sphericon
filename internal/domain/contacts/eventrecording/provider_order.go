@@ -62,5 +62,5 @@ func (m *Module) RecordProviderOrderIn(ctx context.Context, ts *ent.Scoped, in P
 			return err
 		}
 	}
-	return m.accept(ctx, ts, input, collected)
+	return m.accept(ctx, ts, input, collected, nil)
 }

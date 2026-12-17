@@ -1,25 +1,17 @@
 package sources
 
-import (
-	"encoding/json"
-	"strings"
+import "github.com/getsphericon/sphericon/internal/usecase/eventsourceintake"
 
-	"github.com/getsphericon/sphericon/internal/kernel/segmentspec"
-)
-
-// item is the request as a tracking attempt stores it: the body, with the facts Live Events reads
-// under their own names (action, subjectId, visitorId, clientEventId, email, phone). A body that is
-// no JSON object is stored as nothing.
-func item(m segmentspec.Message, body []byte) map[string]any {
-	payload := m.Raw
-	if payload == nil {
-		decoder := json.NewDecoder(strings.NewReader(string(body)))
-		decoder.UseNumber()
-		if decoder.Decode(&payload) != nil {
+// item is the normalized facts and, for a single result, the original body Live Events reads.
+func item(m eventsourceintake.Message, body []byte) map[string]any {
+	payload, err := decodeObject(body)
+	if err != nil || payload == nil {
+		if m.Kind == 0 {
 			return nil
 		}
+		payload = make(map[string]any)
 	}
-	payload["action"] = m.Action()
+	payload["action"] = m.Action
 	payload["subjectId"] = m.UserID
 	payload["visitorId"] = m.AnonymousID
 	payload["clientEventId"] = m.MessageID

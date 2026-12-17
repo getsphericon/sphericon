@@ -192,7 +192,9 @@ model SiteTrackingAttempt {
   id: EntityId;
   requestId: string;
   receivedAt: Timestamp;
-  source: SiteTrackingSource;
+
+  /** Browser, server, backfill or the permanent platform ID of an Event source. */
+  source: string;
 
   /** The call the attempt records. */
   call: SiteTrackingCall;
@@ -207,13 +209,6 @@ model SiteTrackingAttempt {
   identityVerification: string;
 }
 
-enum SiteTrackingSource {
-  browser,
-  server,
-  backfill,
-  segment,
-  rudderstack,
-}
 enum SiteTrackingCall {
   event,
   identify,
@@ -237,7 +232,7 @@ namespace SiteLiveEvents {
   op list(
     @path workspaceId: EntityId,
     ...PageQuery,
-    @query source?: SiteTrackingSource,
+    @query source?: string,
     @query call?: SiteTrackingCall,
     @query action?: string,
     @query outcome?: SiteTrackingOutcome,

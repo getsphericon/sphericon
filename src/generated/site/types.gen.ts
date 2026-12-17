@@ -3375,7 +3375,7 @@ export type ContactExportEvent = {
   /**
    * The namespace of that visitor id; null when the event has no visitor
    */
-  visitorNamespace: VisitorNamespace | null;
+  visitorNamespace: string | null;
   /**
    * Canonical subject identifier
    */
@@ -3656,7 +3656,7 @@ export type ContactExportVisitor = {
   /**
    * Whose id it is: the tracker's or a customer data platform's
    */
-  namespace: VisitorNamespace;
+  namespace: string;
   /**
    * When the visitor was last seen
    */
@@ -6340,16 +6340,6 @@ export type EventPropertyTestInput = ({
 } & ListTestInput);
 
 /**
- * A customer data platform an Event source receives from (ADR 0236)
- */
-export const EventSourcePlatform = { SEGMENT: 'segment', RUDDERSTACK: 'rudderstack' } as const;
-
-/**
- * A customer data platform an Event source receives from (ADR 0236)
- */
-export type EventSourcePlatform = typeof EventSourcePlatform[keyof typeof EventSourcePlatform];
-
-/**
  * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
  * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
@@ -8901,6 +8891,12 @@ export type PropertyTestInput = ({
  * Installed Provider metadata independent of any connected account.
  */
 export type ProviderCatalogEntry = {
+  iconUrl?: string;
+  setupInstructions?: string;
+  /**
+   * The selected adapter is available and supports Event source intake.
+   */
+  eventSourceAvailable?: boolean;
   providerId: string;
   displayName: string;
   description: string;
@@ -11754,7 +11750,7 @@ export type SiteAttentionEventSourceSubject = {
   /**
    * The platform it receives from
    */
-  platform: EventSourcePlatform;
+  platform: string;
 };
 
 /**
@@ -14331,7 +14327,7 @@ export type SiteEventSourceResource = {
   /**
    * The platform it receives from
    */
-  platform: EventSourcePlatform;
+  platform: string;
   /**
    * Public prefix of the Key it holds; null while it is disconnected
    */
@@ -16028,6 +16024,12 @@ export type SitePreviewTelegramResult = {
 };
 
 export type SiteProviderCatalogEntry = {
+  iconUrl?: string;
+  setupInstructions?: string;
+  /**
+   * The selected adapter is available and supports Event source intake.
+   */
+  eventSourceAvailable?: boolean;
   providerId: string;
   displayName: string;
   description: string;
@@ -19042,7 +19044,10 @@ export type SiteTrackingAttempt = {
   id: EntityId;
   requestId: string;
   receivedAt: Timestamp;
-  source: SiteTrackingSource;
+  /**
+   * Browser, server, backfill or the permanent platform ID of an Event source.
+   */
+  source: string;
   /**
    * The call the attempt records.
    */
@@ -19076,16 +19081,6 @@ export const SiteTrackingOutcome = {
 } as const;
 
 export type SiteTrackingOutcome = typeof SiteTrackingOutcome[keyof typeof SiteTrackingOutcome];
-
-export const SiteTrackingSource = {
-  BROWSER: 'browser',
-  SERVER: 'server',
-  BACKFILL: 'backfill',
-  SEGMENT: 'segment',
-  RUDDERSTACK: 'rudderstack'
-} as const;
-
-export type SiteTrackingSource = typeof SiteTrackingSource[keyof typeof SiteTrackingSource];
 
 /**
  * The channel a transactional send went out on (email today; sms reserved)
@@ -22446,20 +22441,6 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
  * by the handler (400), which applies the same limit to a Sign-in provider's name.
  */
 export type UserName = string;
-
-/**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export const VisitorNamespace = {
-  TRACKER: 'tracker',
-  SEGMENT: 'segment',
-  RUDDERSTACK: 'rudderstack'
-} as const;
-
-/**
- * The namespace of a visitor id: the tracker's, or that of the customer data platform whose anonymousId it is (ADR 0236). The same text in two namespaces is two visitors
- */
-export type VisitorNamespace = typeof VisitorNamespace[keyof typeof VisitorNamespace];
 
 /**
  * What a Wait for event waits for, by `kind`
@@ -30827,7 +30808,7 @@ export type SiteEventSourcesUpdateData = {
   body: SiteUpdateEventSourceInput;
   path: {
     workspaceId: EntityId;
-    platform: EventSourcePlatform;
+    platform: string;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/event-sources/{platform}';
@@ -30860,7 +30841,7 @@ export type SiteEventSourcesRevokeKeyData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    platform: EventSourcePlatform;
+    platform: string;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/event-sources/{platform}/key';
@@ -30893,7 +30874,7 @@ export type SiteEventSourcesIssueKeyData = {
   body?: never;
   path: {
     workspaceId: EntityId;
-    platform: EventSourcePlatform;
+    platform: string;
   };
   query?: never;
   url: '/workspaces/{workspaceId}/event-sources/{platform}/key';
@@ -31879,7 +31860,7 @@ export type SiteLiveEventsListData = {
      * Page size
      */
     pageSize?: number;
-    source?: SiteTrackingSource;
+    source?: string;
     call?: SiteTrackingCall;
     action?: string;
     outcome?: SiteTrackingOutcome;

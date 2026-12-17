@@ -3603,6 +3603,7 @@ export default interface Resources {
         "disconnectConfirmDescription": "Its Key stops working and the platform's messages are refused. Its people and settings are kept, and connecting again gives a new Key.",
         "disconnectConfirmTitle": "Disconnect {{platform}}?",
         "disconnectError": "Failed to disconnect the Event source",
+        "executorUnavailable": "Ask your instance operator to restore a compatible adapter.",
         "issueError": "Failed to issue the Key",
         "keyNotice": "Copy this Key now. It will not be shown again.",
         "keyPrefix": "Key starting omes_{{prefix}}",
@@ -3610,10 +3611,6 @@ export default interface Resources {
         "loadError": "Failed to load the Event sources",
         "neverDelivered": "Nothing delivered yet",
         "notConnected": "Not connected",
-        "platforms": {
-          "rudderstack": "RudderStack",
-          "segment": "Segment"
-        },
         "regenerate": "Regenerate Key",
         "regenerateConfirmDescription": "The current Key stops working at once. Update the platform with the new one.",
         "regenerateConfirmTitle": "Regenerate the {{platform}} Key?",
@@ -3622,6 +3619,7 @@ export default interface Resources {
         "serverOnlyError": "Failed to change the Event source",
         "setupGuide": "How to set up the webhook in {{platform}}",
         "title": "Customer data platforms",
+        "unavailable": "Unavailable",
         "url": "URL to paste into the platform"
       },
       "identitySecret": {
@@ -3987,7 +3985,6 @@ export default interface Resources {
         "email": "Email",
         "emailSend": "Send email",
         "empty": "No matching integrations",
-        "eventSourceHint": "Receive events from a customer data platform.",
         "eventSources": "Event sources",
         "executorUnavailable": "The selected executor is unavailable. Showing the last known provider details.",
         "executorUnconfigured": "An operator must select an executor for this provider.",

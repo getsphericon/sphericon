@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteConnectionsCatalog,
   handleSiteEventSourcesList,
   handleSiteWorkspacesGet,
   handleSiteWorkspacesList,
@@ -29,14 +30,35 @@ function serveWorkspace(served: SiteWorkspaceResource = workspace) {
 
 test('the customer data platforms are offered with event_sources:manage', async () => {
   serveWorkspace({ ...workspace, permissions: ['event_sources:manage'] })
-  worker.use(handleSiteEventSourcesList({ body: [] }))
+  worker.use(
+    handleSiteEventSourcesList({ body: [] }),
+    handleSiteConnectionsCatalog({
+      body: [
+        {
+          providerId: 'example-cdp',
+          logoHash: '',
+          displayName: 'Example CDP',
+          description: '',
+          documentationUrl: '',
+          maturity: 'stable',
+          categories: ['eventSources'],
+          capabilities: ['eventSource'],
+          setup: 'eventSource',
+          accountSchema: '',
+          smsSendSchema: '',
+        },
+      ],
+    }),
+  )
 
   const { screen } = await renderWithRouter(<EventSourcesPage />, SOURCES_ROUTE)
 
   await expect
     .element(screen.getByRole('heading', { name: 'Customer data platforms' }))
     .toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Connect Segment' })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Connect Example CDP' }))
+    .toBeInTheDocument()
   await expectAccessible()
 })
 

@@ -159,6 +159,15 @@ model ConnectionAccountBalance {
 
 /** Installed Provider metadata independent of any connected account. */
 model ProviderCatalogEntry {
+  @untrusted
+  iconUrl?: string;
+
+  @untrusted
+  setupInstructions?: string;
+
+  /** The selected adapter is available and supports Event source intake. */
+  eventSourceAvailable?: boolean;
+
   providerId: string;
   displayName: string;
   description: string;

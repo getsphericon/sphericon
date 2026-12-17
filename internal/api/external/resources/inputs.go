@@ -419,8 +419,6 @@ type Inputs interface {
 	AutomationReportInput(source externalapi.AutomationsReportParams) automations.ReportInput
 	// goverter:enum:transform value
 	BroadcastChannel(source externalapi.BroadcastChannel) channels.Channel
-	// goverter:enum:transform value
-	VisitorNamespace(source externalapi.VisitorNamespace) visitornamespace.Namespace
 	// The contract's members are named as ent's: goverter matches them by name (ent's Default
 	// constant beside EntryPolicyOnce keeps the value transform from telling them apart).
 	EntryPolicy(source externalapi.EntryPolicy) automationversion.EntryPolicy
@@ -1213,12 +1211,8 @@ func broadcastChannelPtrIn(c Inputs, o externalapi.OptBroadcastChannel) *channel
 // broadcastChannelsIn is the Channels a list is narrowed to: none for every Channel.
 // visitorNamespaceIn is whose id an Erasure's visitor id is: empty when the request names none, which
 // the use case reads as the tracker's.
-func visitorNamespaceIn(c Inputs, o externalapi.OptVisitorNamespace) visitornamespace.Namespace {
-	v, ok := o.Get()
-	if !ok {
-		return ""
-	}
-	return c.VisitorNamespace(v)
+func visitorNamespaceIn(o externalapi.OptString) visitornamespace.Namespace {
+	return visitornamespace.Namespace(o.Or(""))
 }
 
 func broadcastChannelsIn(c Inputs, o externalapi.OptBroadcastChannel) []channels.Channel {

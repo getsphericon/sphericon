@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
@@ -1360,6 +1361,21 @@ func (_u *WorkspaceUpdate) AddEventSources(v ...*EventSource) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddEventSourceIDs(ids...)
+}
+
+// AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by IDs.
+func (_u *WorkspaceUpdate) AddEventSourceIdentifyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddEventSourceIdentifyIDs(ids...)
+	return _u
+}
+
+// AddEventSourceIdentifies adds the "event_source_identifies" edges to the EventSourceIdentify entity.
+func (_u *WorkspaceUpdate) AddEventSourceIdentifies(v ...*EventSourceIdentify) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEventSourceIdentifyIDs(ids...)
 }
 
 // AddKnownHostIDs adds the "known_hosts" edge to the KnownHost entity by IDs.
@@ -2936,6 +2952,27 @@ func (_u *WorkspaceUpdate) RemoveEventSources(v ...*EventSource) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventSourceIDs(ids...)
+}
+
+// ClearEventSourceIdentifies clears all "event_source_identifies" edges to the EventSourceIdentify entity.
+func (_u *WorkspaceUpdate) ClearEventSourceIdentifies() *WorkspaceUpdate {
+	_u.mutation.ClearEventSourceIdentifies()
+	return _u
+}
+
+// RemoveEventSourceIdentifyIDs removes the "event_source_identifies" edge to EventSourceIdentify entities by IDs.
+func (_u *WorkspaceUpdate) RemoveEventSourceIdentifyIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveEventSourceIdentifyIDs(ids...)
+	return _u
+}
+
+// RemoveEventSourceIdentifies removes "event_source_identifies" edges to EventSourceIdentify entities.
+func (_u *WorkspaceUpdate) RemoveEventSourceIdentifies(v ...*EventSourceIdentify) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEventSourceIdentifyIDs(ids...)
 }
 
 // ClearKnownHosts clears all "known_hosts" edges to the KnownHost entity.
@@ -5988,6 +6025,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventSourceIdentifiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceIdentifiesTable,
+			Columns: []string{workspace.EventSourceIdentifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceidentify.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEventSourceIdentifiesIDs(); len(nodes) > 0 && !_u.mutation.EventSourceIdentifiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceIdentifiesTable,
+			Columns: []string{workspace.EventSourceIdentifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceidentify.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceIdentifiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceIdentifiesTable,
+			Columns: []string{workspace.EventSourceIdentifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceidentify.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -9834,6 +9916,21 @@ func (_u *WorkspaceUpdateOne) AddEventSources(v ...*EventSource) *WorkspaceUpdat
 	return _u.AddEventSourceIDs(ids...)
 }
 
+// AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by IDs.
+func (_u *WorkspaceUpdateOne) AddEventSourceIdentifyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddEventSourceIdentifyIDs(ids...)
+	return _u
+}
+
+// AddEventSourceIdentifies adds the "event_source_identifies" edges to the EventSourceIdentify entity.
+func (_u *WorkspaceUpdateOne) AddEventSourceIdentifies(v ...*EventSourceIdentify) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEventSourceIdentifyIDs(ids...)
+}
+
 // AddKnownHostIDs adds the "known_hosts" edge to the KnownHost entity by IDs.
 func (_u *WorkspaceUpdateOne) AddKnownHostIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddKnownHostIDs(ids...)
@@ -11408,6 +11505,27 @@ func (_u *WorkspaceUpdateOne) RemoveEventSources(v ...*EventSource) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventSourceIDs(ids...)
+}
+
+// ClearEventSourceIdentifies clears all "event_source_identifies" edges to the EventSourceIdentify entity.
+func (_u *WorkspaceUpdateOne) ClearEventSourceIdentifies() *WorkspaceUpdateOne {
+	_u.mutation.ClearEventSourceIdentifies()
+	return _u
+}
+
+// RemoveEventSourceIdentifyIDs removes the "event_source_identifies" edge to EventSourceIdentify entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveEventSourceIdentifyIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveEventSourceIdentifyIDs(ids...)
+	return _u
+}
+
+// RemoveEventSourceIdentifies removes "event_source_identifies" edges to EventSourceIdentify entities.
+func (_u *WorkspaceUpdateOne) RemoveEventSourceIdentifies(v ...*EventSourceIdentify) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEventSourceIdentifyIDs(ids...)
 }
 
 // ClearKnownHosts clears all "known_hosts" edges to the KnownHost entity.
@@ -14490,6 +14608,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(eventsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EventSourceIdentifiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceIdentifiesTable,
+			Columns: []string{workspace.EventSourceIdentifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceidentify.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEventSourceIdentifiesIDs(); len(nodes) > 0 && !_u.mutation.EventSourceIdentifiesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceIdentifiesTable,
+			Columns: []string{workspace.EventSourceIdentifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceidentify.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EventSourceIdentifiesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.EventSourceIdentifiesTable,
+			Columns: []string{workspace.EventSourceIdentifiesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(eventsourceidentify.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

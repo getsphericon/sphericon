@@ -71,7 +71,7 @@ func AttentionSubjectOf(s siteapi.SiteAttentionSubject) AttentionSubjectRef {
 	case siteapi.SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum:
 		return AttentionSubjectRef{ID: sum.SiteAttentionWebhookEndpointSubject.ID, Name: sum.SiteAttentionWebhookEndpointSubject.Name}
 	case siteapi.SiteAttentionEventSourceSubjectSiteAttentionSubjectSum:
-		return AttentionSubjectRef{ID: sum.SiteAttentionEventSourceSubject.ID, Name: string(sum.SiteAttentionEventSourceSubject.Platform)}
+		return AttentionSubjectRef{ID: sum.SiteAttentionEventSourceSubject.ID, Name: sum.SiteAttentionEventSourceSubject.Platform}
 	}
 	return AttentionSubjectRef{}
 }

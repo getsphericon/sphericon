@@ -1,14 +1,11 @@
-// Package eventsourceintake is the use case that turns a message a customer data platform forwards
-// through an Event source into what the external API already performs (ADR 0236): a `track` is an
-// Event recorded on the Contact its `userId` names, an `identify` creates or fills a Contact, a
-// `page` and a `screen` are views. It composes the Contacts, the Visitors and the Event recording,
-// which belong to no one of them, and it is the one place a call type of the Segment spec is
-// dispatched: a call type that has no entry in `calls` is answered as ignored.
+// Package eventsourceintake applies normalized Event source messages using the
+// Contacts, Visitors and Event recording modules.
 package eventsourceintake
 
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -20,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
-	"github.com/getsphericon/sphericon/internal/kernel/segmentspec"
 )
 
 // Outcome is what became of a message that was not refused.
@@ -44,7 +40,29 @@ type Input struct {
 	// ServerOnly is the Event source's declaration that it receives only from server-side sources:
 	// its Identify is then proven, not a claim (ADR 0236).
 	ServerOnly bool
-	Message    segmentspec.Message
+	Message    Message
+}
+
+// Kind is the operation an Event source adapter found.
+type Kind uint8
+
+const (
+	Track Kind = iota + 1
+	Identify
+	Ignore
+	Refusal
+)
+
+// Message contains the normalized input. Identity and trust are applied during intake.
+type Message struct {
+	Kind                Kind
+	MessageID           string
+	UserID, AnonymousID string
+	Email, Phone        string
+	Action              string
+	Properties, Traits  map[string]any
+	OccurredAt          time.Time
+	Reason              string
 }
 
 // Result is the outcome of a message and its reason: why an ignored one was, or what a stored one
@@ -61,45 +79,43 @@ type UseCase struct {
 	visitors  *visitors.Module
 	sources   *eventsources.Module
 	bus       *events.Bus
-	calls     map[string]call
 }
-
-type call func(ctx context.Context, s *ent.Scoped, in Input) (Result, error)
 
 // New builds the use case over the Contacts, the Event recording and the Visitors, in the
 // transaction the bus opens; sources keeps when each Event source last delivered.
 func New(bus *events.Bus, people *contacts.Module, recording *eventrecording.Module, visits *visitors.Module, sources *eventsources.Module) *UseCase {
-	u := &UseCase{bus: bus, contacts: people, recording: recording, visitors: visits, sources: sources}
-	u.calls = map[string]call{
-		segmentspec.TypeTrack:    u.track,
-		segmentspec.TypeIdentify: u.identify,
-		segmentspec.TypePage:     u.page,
-		segmentspec.TypeScreen:   u.screen,
-		segmentspec.TypeGroup:    ignore("a group call is not recorded"),
-		segmentspec.TypeAlias:    ignore("an alias call is not recorded"),
-	}
-	return u
+	return &UseCase{bus: bus, contacts: people, recording: recording, visitors: visits, sources: sources}
 }
 
-// Receive handles the message in.Message as its call type says. A refusal is a message that can never
-// be valid (a reserved action, an invalid order Event); a call type without a handler is ignored.
-//
+// receive applies the normalized operation and validates it against app rules.
 // Every message is counted as it is read, and as stored or refused where that happens (ADR 0260), under
 // the platform of the Event source; an ignored one is received and neither.
 //
 // A stored message is a delivery of the Event source, recorded after the message's own transaction so
 // that the messages of one source do not wait for each other. A failure to record it is logged and
 // never fails the message, which is stored already: the next delivery records itself.
-func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *UseCase) receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	var res Result
 	err := eventintake.Intake(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(in.Platform)), 1, func(ctx context.Context) error {
-		handle, ok := u.calls[in.Message.Type]
-		if !ok {
-			res = Result{Outcome: Ignored, Reason: "the call type " + in.Message.Type + " is not recorded"}
+		if in.Message.Kind == Ignore {
+			res = Result{Outcome: Ignored, Reason: in.Message.Reason}
 			return nil
 		}
+		if in.Message.Kind == Refusal {
+			return eventintake.Reject(in.Message.Reason)
+		}
+		if err := eventintake.CheckSourceMessageID(in.Message.MessageID); err != nil {
+			return err
+		}
 		var err error
-		res, err = handle(ctx, s, in)
+		switch in.Message.Kind {
+		case Track:
+			res, err = u.track(ctx, s, in)
+		case Identify:
+			res, err = u.identify(ctx, s, in)
+		default:
+			return eventintake.Reject("the message has no operation")
+		}
 		return err
 	})
 	if err != nil {
@@ -117,46 +133,33 @@ func (u *UseCase) Receive(ctx context.Context, s *ent.Scoped, in Input) (Result,
 }
 
 // CountUnreadable counts a request of an Event source whose body could not be read as a message:
-// received, and refused as invalid. The request has no message to Receive.
+// received, and refused as invalid. The request has no message to receive.
 func (*UseCase) CountUnreadable(ctx context.Context, platform eventsources.Platform) {
 	eventintake.Unread(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(platform)), 1)
 }
 
-// track records the Event on the Contact the userId names, which a userId the Workspace does not
-// know creates (ensureContact). A message with an anonymousId alone is the Event of the Event
-// source's Visitor.
+// track records the Event on the Contact the userId names or on the Event source's
+// Visitor when the message supplies an anonymousId alone.
 func (u *UseCase) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
-	if m.Event == "" {
+	if m.Action == "" {
 		return Result{}, eventintake.Reject("a track needs the name of its event")
 	}
-	if err := eventintake.CheckAction(m.Event); err != nil {
+	if err := eventintake.CheckAction(m.Action); err != nil {
 		return Result{}, err
 	}
-	return u.record(ctx, s, in, m.Event, m.Properties)
-}
-
-// record records the Event action of the message on the Contact its userId names, which a userId the
-// Workspace does not know creates (ensureContact). A message with an anonymousId alone is the Event
-// of the Event source's Visitor, made on first sight and anonymous until an identify binds it (ADR 0236).
-func (u *UseCase) record(ctx context.Context, s *ent.Scoped, in Input, action string, props map[string]any) (Result, error) {
-	m := in.Message
 	if m.UserID == "" {
-		return u.recordAnonymous(ctx, s, in, action, props)
+		return u.recordAnonymous(ctx, s, in)
 	}
-	if err := u.ensureContact(ctx, s, m); err != nil {
-		return Result{}, err
-	}
-	err := u.recording.Record(ctx, s, []eventrecording.Input{{
+	err := u.recording.RecordFromSource(ctx, s, in.SourceID, eventrecording.Input{
 		SubjectID:     m.UserID,
 		Email:         lo.EmptyableToPtr(m.Email),
 		Phone:         lo.EmptyableToPtr(m.Phone),
-		Action:        action,
-		OccurredAt:    m.At(),
-		Properties:    props,
+		Action:        m.Action,
+		OccurredAt:    m.OccurredAt,
+		Properties:    m.Properties,
 		ClientEventID: m.MessageID,
-		Door:          eventrecording.EventSourceDoor(in.SourceID),
-	}})
+	})
 	if err != nil {
 		return Result{}, err
 	}
@@ -165,14 +168,14 @@ func (u *UseCase) record(ctx context.Context, s *ent.Scoped, in Input, action st
 
 // recordAnonymous records the Event of a message with an anonymousId alone on the Event source's
 // Visitor of that id.
-func (u *UseCase) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input, action string, props map[string]any) (Result, error) {
+func (u *UseCase) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
 	err := u.recording.RecordAnonymous(ctx, s, eventrecording.AnonymousInput{
 		EventSourceID: in.SourceID,
 		VisitorID:     m.AnonymousID,
-		Action:        action,
-		OccurredAt:    m.At(),
-		Properties:    props,
+		Action:        m.Action,
+		OccurredAt:    m.OccurredAt,
+		Properties:    m.Properties,
 		ClientEventID: m.MessageID,
 	})
 	if err != nil {

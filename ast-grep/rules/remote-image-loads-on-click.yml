@@ -1,11 +1,12 @@
 id: remote-image-loads-on-click
 language: Tsx
 severity: error
-message: "rule 20: an image whose URL someone outside the Workspace wrote reaches an image or a frame directly; fix: render a Contact's avatar with RemoteAvatar and a message's HTML with MessageFrame (src/components), which load it only after a click"
+message: "rule 20: an image whose URL someone outside the Workspace wrote reaches an image or a frame directly; fix: render the remote image with RemoteAvatar and a message's HTML with MessageFrame (src/components), which load it only after a click"
 note: >-
   ADR 0132: opening a page must not tell a stranger's server that a Member looked. The image URLs
   someone outside the Workspace writes are the contract's untrusted image fields (a Contact's
-  `avatar`, the `ImageUrl` that Identify and an import write); a `src` or `srcSet` that reads one
+  `avatar` that Identify and an import write, and the `iconUrl` from a Provider manifest); a
+  `src` or `srcSet` that reads one
   is refused here. A frame's `srcDoc` holds a message's HTML, whose images and styles would load as
   it opens, so every one is MessageFrame's. The names below are held to the contract by
   `mise run check:copies` (internal/contractcopy, CheckImages): every untrusted image field of the
@@ -33,9 +34,9 @@ rule:
               stopBy: end
               any:
                 - kind: identifier
-                  regex: ^avatar$
+                  regex: ^(avatar|iconUrl)$
                 - kind: property_identifier
-                  regex: ^avatar$
+                  regex: ^(avatar|iconUrl)$
     - has:
         kind: property_identifier
         regex: ^srcDoc$

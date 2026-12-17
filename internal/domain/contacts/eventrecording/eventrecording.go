@@ -32,7 +32,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
-	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
 // Module records a customer's Events.
@@ -186,65 +185,11 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []Input, offs
 			}
 			collected.ContactID = contactID
 			trackingintake.Attribute(itemCtx, contactID)
-			if err := m.accept(itemCtx, ts, in, collected); err != nil {
+			if err := m.accept(itemCtx, ts, in, collected, nil); err != nil {
 				return err
 			}
 		}
 		return nil
-	})
-}
-
-// AnonymousInput is one Event of an anonymousId an Event source forwarded (ADR 0236): the Event of a
-// Visitor of that Event source, not of a Contact the caller names.
-type AnonymousInput struct {
-	// EventSourceID is the Event source, the namespace of the Visitor id and of ClientEventID.
-	EventSourceID int64
-	VisitorID     string
-	Action        string
-	OccurredAt    time.Time // zero => publish time
-	Properties    map[string]any
-	ClientEventID string
-}
-
-// RecordAnonymous records the Event of the Visitor an Event source's anonymousId is, made on first
-// sight. The Event is anonymous until an identify binds the Visitor to a Contact and stitches it
-// (visitors.BindIn); a Visitor bound already records it on its Contact. It takes the rules of the
-// Event source's door as Record does with its Door: a late live Event is a Backfill, and the client
-// event id is deduped in the Event source's namespace.
-func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, in AnonymousInput) error {
-	visitorID, err := visitors.VisitorID(in.VisitorID)
-	if err != nil {
-		return err
-	}
-	door := EventSourceDoor(in.EventSourceID)
-	input := m.settled(Input{
-		Action: in.Action, OccurredAt: in.OccurredAt, Properties: in.Properties, ClientEventID: in.ClientEventID, Door: door,
-	})
-	if err := m.validateEvent(input); err != nil {
-		return err
-	}
-	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
-		if orders.IsOrderAction(in.Action) {
-			if err := m.orders.LockIntake(ctx, ts); err != nil {
-				return err
-			}
-		}
-		ref := visitors.Ref{EventSourceID: &in.EventSourceID, VisitorID: visitorID}
-		who, err := m.visitors.SeeIn(ctx, ts, ref)
-		if err != nil {
-			return err
-		}
-		source, err := ts.EventSource().Get(ctx, in.EventSourceID)
-		if err != nil {
-			return err
-		}
-		collected := m.collected(ts, input, door.Namespace)
-		collected.VisitorID, collected.EventSourceID = visitorID, in.EventSourceID
-		collected.VisitorNamespace = visitornamespace.OfPlatform(string(source.Platform))
-		collected.ContactID, collected.SubjectID, collected.Email, collected.Phone = who.ContactID, who.SubjectID, who.Email, who.Phone
-		itemCtx := trackingintake.At(ctx, 0)
-		trackingintake.Attribute(itemCtx, who.ContactID)
-		return m.accept(itemCtx, ts, input, collected)
 	})
 }
 
@@ -279,11 +224,16 @@ func (m *Module) collected(ts *ent.Scoped, in Input, source string) *events.Coll
 }
 
 // accept publishes collected through the order check, which holds the one rule of an Event's
-// identity: a repeat of a ClientEventID is not published again.
-func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent) error {
+// identity. complete supplies any Track-specific effects after the identity is reserved.
+func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, complete func() error) error {
 	return m.orders.AcceptIn(causedBy(ctx, in), ts, collected, func(context.Context) error {
 		if orders.IsOrderAction(in.Action) {
-			return m.validateTime(in)
+			if err := m.validateTime(in); err != nil {
+				return err
+			}
+		}
+		if complete != nil {
+			return complete()
 		}
 		return nil
 	})
@@ -298,7 +248,7 @@ func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected
 func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64, in Input) error {
 	collected := m.collected(ts, in, events.SourceInstance)
 	collected.ContactID = contactID
-	return m.accept(ctx, ts, in, collected)
+	return m.accept(ctx, ts, in, collected, nil)
 }
 
 // RecordEach records each Event in its own transaction, so an invalid or failing item

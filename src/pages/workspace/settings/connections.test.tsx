@@ -291,13 +291,28 @@ test('discovers and filters a remote provider alongside other integration flows'
           smsSendSchema: '',
         },
         {
+          providerId: 'example-cdp',
+          displayName: 'Example CDP',
+          description: '',
+          documentationUrl: '',
+          iconUrl: 'https://example.com/cdp.svg',
+          logoHash: '',
+          maturity: 'stable',
+          categories: ['eventSources'],
+          capabilities: ['eventSource'],
+          setup: 'eventSource',
+          accountSchema: '',
+          smsSendSchema: '',
+        },
+        {
           providerId: 'smtp',
           displayName: 'SMTP',
           description: 'SMTP alone reports no delivery, bounce or complaint feedback.',
           documentationUrl: '',
           maturity: 'stable',
-          categories: ['messaging', 'email'],
-          capabilities: ['emailSend'],
+          categories: ['messaging', 'email', 'eventSources'],
+          capabilities: ['emailSend', 'eventSource'],
+          eventSourceAvailable: true,
           setup: 'smtp',
           logoHash: '',
           accountSchema: '',
@@ -312,7 +327,7 @@ test('discovers and filters a remote provider alongside other integration flows'
   )
   await screen.getByRole('button', { name: 'Browse catalog' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Browse catalog' })
-  await expect.element(dialog.getByRole('heading', { name: 'Segment' })).toBeVisible()
+  await expect.element(dialog.getByRole('heading', { name: 'Example CDP' })).toBeVisible()
   await expect.element(dialog.getByRole('heading', { name: 'Webhooks' })).toBeVisible()
 
   await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('shopify')
@@ -349,6 +364,9 @@ test('discovers and filters a remote provider alongside other integration flows'
   await expect
     .element(dialog.getByRole('link', { name: 'Configure' }))
     .toHaveAttribute('href', `/workspaces/${workspace.id}/settings/email`)
+  await expect
+    .element(dialog.getByRole('link', { name: 'Customer data platforms' }))
+    .toHaveAttribute('href', `/workspaces/${workspace.id}/settings/tracking/sources`)
 
   await expect.element(dialog.getByText('Stable', { exact: true })).not.toBeInTheDocument()
   await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('')
@@ -356,7 +374,7 @@ test('discovers and filters a remote provider alongside other integration flows'
   await screen.getByRole('option', { name: 'Messaging', exact: true }).click()
   await screen.getByRole('option', { name: 'SMS', exact: true }).click()
   await expect.element(dialog.getByRole('heading', { name: 'Fixture SMS' })).toBeVisible()
-  await expect.element(dialog.getByRole('heading', { name: 'Segment' })).not.toBeInTheDocument()
+  await expect.element(dialog.getByRole('heading', { name: 'Example CDP' })).not.toBeInTheDocument()
 })
 
 test('opens credential replacement when account access has been revoked', async () => {

@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
@@ -140,7 +141,9 @@ type Deps struct {
 	Segments       *segments.Module
 	// CapturedMessages prunes the Captured messages past the Test inbox's retention (ADR 0058).
 	CapturedMessages *capturedmessages.Module
-	Deletion         *workspacedeletion.UseCase
+	// EventSources prunes expired replay protection for Identify.
+	EventSources *eventsources.Module
+	Deletion     *workspacedeletion.UseCase
 	// Workspaces tells the job runner that a job's Workspace is erased (WorkerConfig).
 	Workspaces *workspaces.Module
 	Attention  *needsattentionreport.UseCase
@@ -447,6 +450,7 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled(dailyUTC(4), NewPruneWorker[PruneUnverifiedUsersArgs](deps)),
 		// Delete Captured messages past the Test inbox's retention window (ADR 0058).
 		scheduled(dailyUTC(6), NewPruneWorker[PruneCapturedMessagesArgs](deps)),
+		scheduled(dailyUTC(6), NewPruneWorker[PruneEventSourceIdentifiesArgs](deps)),
 		// Delete the Idempotency-Keys past their 24 hours (ADR 0222).
 		scheduled(dailyUTC(5), NewPruneWorker[PruneIdempotencyKeysArgs](deps)),
 		// Delete spent Passkey challenges (ADR 0051).

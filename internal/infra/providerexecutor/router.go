@@ -23,6 +23,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
+// EventSourceSettingsVersion is the Event source adapter settings version this app supports.
+const EventSourceSettingsVersion = 1
+
 const (
 	Embedded = "embedded"
 
@@ -303,6 +306,12 @@ func (r *Router) Availability(id string) string {
 	return Unavailable
 }
 
+// ResolutionStatus reports why the selected executor cannot run a Provider, if known.
+func (r *Router) ResolutionStatus(ctx context.Context, providerID string) string {
+	_, status := r.resolve(ctx, providerID)
+	return status
+}
+
 func (r *Router) resolve(ctx context.Context, providerID string) (executor providerexec.Executor, status string) {
 	item, known := r.snapshot(ctx)[providerID]
 	if !known {
@@ -469,6 +478,19 @@ func (r *Router) ListCustomers(ctx context.Context, request *integrationv1.ListC
 func (r *Router) ListOrders(ctx context.Context, req *integrationv1.ListOrdersRequest) (*integrationv1.ListOrdersResponse, error) {
 	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OrderReader); ok {
 		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccount(), executor.ListOrders, req)
+	}
+	return nil, errUnavailable
+}
+
+// NormalizeEventSource sends an authenticated body through the selected executor.
+func (r *Router) NormalizeEventSource(ctx context.Context, req *integrationv1.NormalizeEventSourceRequest) (*integrationv1.NormalizeEventSourceResponse, error) {
+	selected := r.snapshot(ctx)[req.GetProviderId()]
+	if selected.status != "" || selected.manifest.GetSettingsVersion() != req.GetSettingsVersion() ||
+		!slices.Contains(selected.manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
+		return nil, errUnavailable
+	}
+	if executor, ok := r.sources[selected.source].(providerexec.EventSourceNormalizer); ok {
+		return executor.NormalizeEventSource(ctx, req)
 	}
 	return nil, errUnavailable
 }
