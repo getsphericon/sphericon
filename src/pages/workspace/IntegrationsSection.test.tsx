@@ -99,7 +99,7 @@ async function addSender(
 
 async function connectTestInbox(screen: Screen, check?: (dialog: Locator) => Promise<void>) {
   const dialog = await openProviders(screen, 'Email')
-  await dialog.getByRole('button', { name: 'Test inbox' }).click()
+  await dialog.getByRole('button', { name: /^Test inbox/ }).click()
   await check?.(dialog)
   await dialog.getByRole('button', { name: 'Connect provider' }).click()
 }
