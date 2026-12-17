@@ -94,7 +94,7 @@ minimumReleaseAgeExclude:
   - '@tanstack/virtual-core@3.20.0 || 3.22.0'
   - '@xyflow/react@13.1.0'
   - '@xyflow/system@1.0.2'
-# BlockNote 0.57.1 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
+# BlockNote 0.58.0 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
 # (#2279): the Email blocks editor takes BlockNote's Mantine view on 10 all the same (`-0` takes in
 # 10's pre-releases). Drop these once BlockNote's range covers Mantine 10.
 peerDependencyRules:

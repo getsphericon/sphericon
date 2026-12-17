@@ -170,14 +170,14 @@ const Variable = createReactInlineContentSpec(
 )
 
 // The schema of the Email blocks. All three spec maps are given: one left out falls back to every
-// default. BlockNote 0.57.1's heading spec and boolean style specs fail its own constraints under
+// default. BlockNote 0.58.0's heading spec and boolean style specs fail its own constraints under
 // the repository's `exactOptionalPropertyTypes` (an optional prop, an `undefined` member), so the
 // schema's inferred types widen; this module is the one place that knows, and it works with the
 // generic schema types below.
 const schema = BlockNoteSchema.create({
   blockSpecs: {
     paragraph: defaultBlockSpecs.paragraph,
-    // @ts-expect-error -- BlockNote 0.57.1's spec under exactOptionalPropertyTypes, see above.
+    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     heading: createHeadingBlockSpec({ levels: [1, 2, 3], allowToggleHeadings: false }),
     bulletListItem: defaultBlockSpecs.bulletListItem,
     numberedListItem: defaultBlockSpecs.numberedListItem,
@@ -192,13 +192,13 @@ const schema = BlockNoteSchema.create({
     variable: Variable,
   },
   styleSpecs: {
-    // @ts-expect-error -- BlockNote 0.57.1's spec under exactOptionalPropertyTypes, see above.
+    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     bold: defaultStyleSpecs.bold,
-    // @ts-expect-error -- BlockNote 0.57.1's spec under exactOptionalPropertyTypes, see above.
+    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     italic: defaultStyleSpecs.italic,
-    // @ts-expect-error -- BlockNote 0.57.1's spec under exactOptionalPropertyTypes, see above.
+    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     underline: defaultStyleSpecs.underline,
-    // @ts-expect-error -- BlockNote 0.57.1's spec under exactOptionalPropertyTypes, see above.
+    // @ts-expect-error -- BlockNote 0.58.0's spec under exactOptionalPropertyTypes, see above.
     strike: defaultStyleSpecs.strike,
     textColor: defaultStyleSpecs.textColor,
     backgroundColor: defaultStyleSpecs.backgroundColor,
@@ -252,7 +252,7 @@ function fitBlocks(editor: Editor, blocks: Editor['document'] = editor.document)
     const content = Array.isArray(block.content) ? fitContent(block.content) : null
     if (Object.keys(props).length > 0 || content !== null) {
       const update = { props, ...(content !== null && { content }) }
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.57.1 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.58.0 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
       editor.updateBlock(block, update as unknown as EditorPartialBlock)
     }
     fitBlocks(editor, block.children)
@@ -314,38 +314,44 @@ function fitNode(node: unknown): unknown[] {
   return [kept.length === styles.length ? node : { ...node, styles: Object.fromEntries(kept) }]
 }
 
-// The editor's colors are the app's (Mantine's variables, in the app's scheme) but for the sheet,
-// which is the message as its style draws it, light whatever the app's scheme (ADR 0201): an email
-// is light, and the nine named colors are the light ones the email sends.
+// Named colors use the email's light palette even when the editor menus are dark (ADR 0218).
+const highlights = Object.fromEntries(
+  Object.entries(COLORS_DEFAULT).flatMap(([name, { text, background }]) => [
+    [`${name}Text`, text],
+    [`${name}Background`, background],
+  ]),
+)
+
 function theme(style: MessageStyle): Theme {
   return {
-    colors: {
-      editor: { text: style.textColor, background: style.backgroundColor },
-      menu: { text: 'var(--mantine-color-text)', background: 'var(--mantine-color-body)' },
-      tooltip: {
-        text: 'var(--mantine-color-text)',
-        background: 'var(--mantine-color-default-hover)',
-      },
-      hovered: {
-        text: 'var(--mantine-color-text)',
-        background: 'var(--mantine-color-default-hover)',
-      },
-      selected: {
-        text: 'var(--mantine-primary-color-contrast)',
-        background: 'var(--mantine-primary-color-filled)',
-      },
-      disabled: {
-        text: 'var(--mantine-color-dimmed)',
-        background: 'var(--mantine-color-default-hover)',
-      },
-      shadow: 'var(--mantine-color-default-border)',
-      border: 'var(--mantine-color-default-border)',
-      sideMenu: 'var(--mantine-color-dimmed)',
-      highlights: COLORS_DEFAULT,
+    textColor: {
+      primary: 'var(--mantine-color-text)',
+      menu: 'var(--mantine-color-text)',
+      tooltip: 'var(--mantine-color-text)',
+      hovered: 'var(--mantine-color-text)',
+      selected: 'var(--mantine-primary-color-contrast)',
+      disabled: 'var(--mantine-color-dimmed)',
+      muted: 'var(--mantine-color-dimmed)',
     },
-    // Mantine's default radius (sm, 0.25rem); the Theme takes a number of pixels.
-    borderRadius: 4,
-    fontFamily: style.bodyFont,
+    backgroundColor: {
+      editor: style.backgroundColor,
+      menu: 'var(--mantine-color-body)',
+      tooltip: 'var(--mantine-color-default-hover)',
+      hovered: 'var(--mantine-color-default-hover)',
+      selected: 'var(--mantine-primary-color-filled)',
+      disabled: 'var(--mantine-color-default-hover)',
+    },
+    border: { color: 'var(--mantine-color-default-border)' },
+    shadow: { default: 'var(--mantine-shadow-sm)', subtle: 'var(--mantine-shadow-xs)' },
+    fontFamily: { default: 'var(--mantine-font-family)' },
+    elements: {
+      editor: {
+        fontFamily: style.bodyFont,
+        color: style.textColor,
+        radius: 'var(--mantine-radius-sm)',
+      },
+      highlight: highlights,
+    },
   }
 }
 
@@ -418,7 +424,7 @@ export function EmailBlocksEditor({
     }
   }, [t, i18n.language])
   // Under `exactOptionalPropertyTypes` the hook infers the default schema; the editor is this one.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.57.1 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.58.0 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
   const editor = useCreateBlockNote({
     schema,
     dictionary,
@@ -467,7 +473,7 @@ export function EmailBlocksEditor({
           type: 'button',
           props: { text: t(($) => $.emailEditor.buttonDefaultText) },
         }
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.57.1 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.58.0 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
         insertOrUpdateBlockForSlashMenu(editor, block as unknown as EditorPartialBlock)
       },
     }
@@ -478,7 +484,7 @@ export function EmailBlocksEditor({
       title: name,
       onItemClick: () => {
         editor.insertInlineContent([
-          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.57.1 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
+          // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- BlockNote 0.58.0 types this schema's blocks as never under exactOptionalPropertyTypes (see the schema)
           { type: 'variable', props: { name } } as unknown as string,
           ' ',
         ])
