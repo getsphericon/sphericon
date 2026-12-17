@@ -32,6 +32,18 @@ import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/
 import { docsLink } from '../../../utils/docs.ts'
 import { usesConnectionSettings } from '../providerSetup.ts'
 
+const providerDocs = new Map([
+  ['mailgun', docsLink('integration-mailgun')],
+  ['plivo', docsLink('integration-plivo')],
+  ['postmark', docsLink('integration-postmark')],
+  ['ses', docsLink('integration-ses')],
+  ['shopify', docsLink('integration-shopify')],
+  ['smtp', docsLink('integration-smtp')],
+  ['telegram', docsLink('integration-telegram')],
+  ['twilio', docsLink('integration-twilio')],
+  ['vonage', docsLink('integration-vonage')],
+])
+
 type CardEntry = ProviderCatalogEntry & { route?: WorkspacePage }
 
 function toolEntry(
@@ -132,6 +144,7 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
       description: t(($) => $.settings.providerCatalog.apiHint),
       categories: ['externalTools'],
       route: apiKeysRoute.to,
+      documentationUrl: docsLink('guide-api'),
     }),
     toolEntry({
       providerId: 'webhooks',
@@ -139,6 +152,7 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
       description: t(($) => $.settings.providerCatalog.webhooksHint),
       categories: ['externalTools'],
       route: webhooksRoute.to,
+      documentationUrl: docsLink('guide-webhooks'),
     }),
   ]
   const setupRoutes: Record<string, WorkspacePage> = {
@@ -146,7 +160,11 @@ function ProviderCatalogResults({ workspaceId, canManage, onConnect }: ProviderC
   }
   const providers: CardEntry[] = catalog.map((entry) => {
     const route = setupRoutes[entry.setup]
-    return route ? { ...entry, route } : entry
+    return {
+      ...entry,
+      documentationUrl: providerDocs.get(entry.providerId) ?? entry.documentationUrl,
+      ...(route && { route }),
+    }
   })
   const entries = [...providers, ...tools]
   const found = entries.filter((entry) => {

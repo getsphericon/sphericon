@@ -21,6 +21,7 @@ import { testId, workspace as workspacePayload } from '../../../test/payloads.ts
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { docsLink } from '../../../utils/docs.ts'
 import { ConnectionsPage } from './connections.tsx'
 
 test('validates and reviews manifest fields before adding an account without a sender', async () => {
@@ -305,6 +306,9 @@ test('discovers and filters a remote provider alongside other integration flows'
   await expect.element(dialog.getByRole('heading', { name: 'Webhooks' })).toBeVisible()
 
   await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('shopify')
+  await expect
+    .element(dialog.getByRole('link', { name: 'Documentation' }))
+    .toHaveAttribute('href', docsLink('integration-shopify'))
   await expect.element(dialog.getByRole('button', { name: 'Connect', exact: true })).toBeDisabled()
   const reason = 'Ask the Instance operator to configure the Shopify app.'
   await dialog.getByRole('button', { name: reason }).hover()
@@ -325,6 +329,9 @@ test('discovers and filters a remote provider alongside other integration flows'
     .not.toBeInTheDocument()
 
   await dialog.getByRole('textbox', { name: 'Search catalog' }).fill('smtp')
+  await expect
+    .element(dialog.getByRole('link', { name: 'Documentation' }))
+    .toHaveAttribute('href', docsLink('integration-smtp'))
   await expect
     .element(dialog.getByText('SMTP alone reports no delivery, bounce or complaint feedback.'))
     .toBeVisible()
