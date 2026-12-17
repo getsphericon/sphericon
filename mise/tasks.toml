@@ -1171,7 +1171,7 @@ run = [
   "go run ./tools/db drop",
   "go run ./tools/db create",
   "go run ./cmd/sphericon migrate",
-  "go run ./tools/seed",
+  "SPHERICON_SMTP_PORT=$CONTRACTSMTP_PORT go run ./tools/seed",
   "go build -o .bin/contract-server ./cmd/sphericon",
 ]
 
@@ -1179,7 +1179,7 @@ run = [
 description = "Stop the contract daemon; a 500 tells the client nothing, so show what the server logged for failed requests"
 run = '''
 mise daemons logs contract | grep '"msg":"request failed"' | sort -u | head -20 || true
-mise daemons stop contract
+mise daemons stop contract contractsmtp
 '''
 
 ["check:links"]

@@ -263,11 +263,19 @@ port = { auto = true, base = 5373 }
 ready_cmd = "nc -z 127.0.0.1 $DEMO_PORT"
 proxy = false
 
+# Keep contract mail out of the dev inbox and stop the relay with the test server.
+[daemons.contractsmtp]
+run = "exec mailpit --listen 127.0.0.1:0 --smtp 127.0.0.1:$CONTRACTSMTP_PORT"
+port = { auto = true, base = 3025 }
+ready_cmd = "nc -z 127.0.0.1 $CONTRACTSMTP_PORT"
+proxy = false
+
 # The server `mise run check:contract` fuzzes: the binary check:contract:prepare builds, on the
 # seeded e2e database. The rate limits are off (the failed-authentication one too: the fuzzer sends
 # bad credentials on purpose) so a 429 does not stand in for an answer.
 [daemons.contract]
-run = "exec env SPHERICON_ENV=production SPHERICON_DATABASE_URL=$SPHERICON_E2E_DATABASE_URL SPHERICON_METRICS_ADDR= PORT=$CONTRACT_PORT SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND=0 SPHERICON_RATE_LIMIT_API_PER_MINUTE=0 SPHERICON_RATE_LIMIT_FAILED_AUTH_PER_MINUTE=0 .bin/contract-server"
+depends = ["contractsmtp"]
+run = "exec env SPHERICON_ENV=production SPHERICON_LOG_FORMAT=json SPHERICON_DATABASE_URL=$SPHERICON_E2E_DATABASE_URL SPHERICON_METRICS_ADDR= PORT=$CONTRACT_PORT SPHERICON_RATE_LIMIT_API_BURST_PER_SECOND=0 SPHERICON_RATE_LIMIT_API_PER_MINUTE=0 SPHERICON_RATE_LIMIT_FAILED_AUTH_PER_MINUTE=0 .bin/contract-server"
 port = { auto = true, base = 3990 }
 ready_cmd = "curl -fsS http://localhost:$CONTRACT_PORT/healthz"
 proxy = false
