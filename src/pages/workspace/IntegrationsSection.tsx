@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { InboundModal } from '../../components/sending-setup/InboundModal.tsx'
@@ -24,7 +24,6 @@ import {
   missingSenderFeedback,
   senderSetupOptions,
 } from '../../components/sending-setup/senderSetup.ts'
-import { SenderSetupModal } from '../../components/sending-setup/SenderSetupModal.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteIntegrationsDeleteMutation,
@@ -106,7 +105,6 @@ function IntegrationsList({
   const records = senderId ? data.filter((record) => record.id === senderId) : data
   const [editingSender, setEditingSender] = useState<SiteIntegrationResource>()
   const [issuesId, setIssuesId] = useState<string | null>(null)
-  const [setup, setSetup] = useState<{ senderId: string; testOnly: boolean }>()
   const selected = records.find((record) => record.id === issuesId)
   // A row opens the form of its credentials, which a manager reaches; the Test inbox has none, so its
   // row opens its page, which anyone reads.
@@ -279,8 +277,8 @@ function IntegrationsList({
                         {canManage && account && !account.connection.paused && (
                           <ContinueSenderSetupButton
                             workspaceId={workspaceId}
+                            connectionId={account.connection.id}
                             sender={record}
-                            onClick={(testOnly) => setSetup({ senderId: record.id, testOnly })}
                           />
                         )}
                         <RowActionsMenu>
@@ -350,14 +348,6 @@ function IntegrationsList({
           )}
         </Stack>
       ))}
-      {setup && (
-        <SenderSetupModal
-          workspaceId={workspaceId}
-          senderId={setup.senderId}
-          testOnly={setup.testOnly}
-          onClose={() => setSetup(undefined)}
-        />
-      )}
       {selected ? (
         <ProviderIssuesModal record={selected} onClose={() => setIssuesId(null)} />
       ) : null}
@@ -383,14 +373,16 @@ function AccountAuthorizationStatus({ refused, paused }: { refused: boolean; pau
   )
 }
 
+// Continue setup leads to the account's page, where the sender's setup is finished in any order; a
+// ready email sender offers its test send there.
 function ContinueSenderSetupButton({
   workspaceId,
+  connectionId,
   sender,
-  onClick,
 }: {
   workspaceId: string
+  connectionId: string
   sender: SiteIntegrationResource
-  onClick: (testOnly: boolean) => void
 }) {
   const { t } = useTranslation()
   const domain = senderDomain(sender)
@@ -402,13 +394,17 @@ function ContinueSenderSetupButton({
   if (!readiness || readiness.status === 'unavailable') {
     return null
   }
-  const ready = readiness.status === 'ready'
   return (
-    <Button size="compact-sm" variant="default" onClick={() => onClick(ready)}>
-      {ready
+    <ButtonLink
+      size="compact-sm"
+      variant="default"
+      to={accountRoute.to}
+      params={{ workspaceId, connectionId }}
+    >
+      {readiness.status === 'ready'
         ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
         : t(($) => $.settings.sendingProviders.continueSetup)}
-    </Button>
+    </ButtonLink>
   )
 }
 

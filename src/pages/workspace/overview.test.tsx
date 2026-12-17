@@ -9,6 +9,7 @@ import {
   handleSiteBroadcastsList,
   handleSiteConnectionsCatalog,
   handleSiteConnectionsList,
+  handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistDismiss,
@@ -39,7 +40,7 @@ import {
   workspace,
 } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { formatDate, formatLocalTime } from '../../utils/datetime.ts'
@@ -194,16 +195,21 @@ const pendingSender = {
 
 const pending = { completedAt: null, dismissed: false, senders: [pendingSender] }
 
-test('a pending sender can be resumed on Overview while draft actions stay available', async () => {
+test('Continue setup on Overview opens the account page of a pending sender', async () => {
+  const sender = emailIntegration(pendingSender.id, pendingSender.name, {
+    config: {
+      kind: 'connectedSmtp',
+      connectionId: testId(10),
+      from: 'news@acme.com',
+      fromName: '',
+    },
+  })
   worker.use(
     handleSiteSetupChecklistGet({ body: pending }),
     handleSiteWorkspacesList({
       body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
     }),
-    handleSiteConnectionsCatalog({ body: [] }),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteIntegrationsList({ body: [emailIntegration(pendingSender.id, pendingSender.name)] }),
-    handleSiteSendingDomainsList({ body: page([]) }),
+    handleSiteIntegrationsList({ body: [sender] }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
@@ -215,10 +221,9 @@ test('a pending sender can be resumed on Overview while draft actions stay avail
   await expect
     .element(screen.getByRole('progressbar', { name: 'Workspace setup progress' }))
     .toHaveAttribute('aria-valuetext', '0 of 2 complete')
-  await screen.getByRole('button', { name: 'Continue setup' }).click()
-  const modal = screen.getByRole('dialog', { name: 'Continue setup' })
-  await expect.element(modal.getByRole('button', { name: 'Finish later' })).toBeVisible()
-  await modal.getByRole('button', { name: 'Finish later' }).click()
+  await expect
+    .poll(() => linkTarget(screen.getByRole('link', { name: 'Continue setup' }).element()))
+    .toMatchObject({ path: '/workspaces/101/settings/sending-providers/accounts/10' })
   await screen.getByRole('button', { name: 'Choose a message type' }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
@@ -226,6 +231,29 @@ test('a pending sender can be resumed on Overview while draft actions stay avail
   await expect
     .element(screen.getByRole('menuitem', { name: 'Transactional email API access' }))
     .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
+})
+
+test('a sender with no Connection still finishes its setup from Overview', async () => {
+  const bare = emailIntegration(pendingSender.id, pendingSender.name)
+  worker.use(
+    handleSiteSetupChecklistGet({ body: pending }),
+    handleSiteWorkspacesList({
+      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
+    }),
+    handleSiteConnectionsCatalog({ body: [] }),
+    handleSiteConnectionsList({ body: [] }),
+    handleSiteIntegrationsList({ body: [bare] }),
+    handleSiteIntegrationsGet({ body: bare }),
+    handleSiteSendingDomainsList({ body: page([]) }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  await screen.getByRole('button', { name: 'Continue setup' }).click()
+  const modal = screen.getByRole('dialog', { name: 'Continue setup' })
+  await expect.element(modal.getByRole('button', { name: 'Add sending domain' })).toBeVisible()
+  await modal.getByRole('button', { name: 'Finish' }).click()
+  await expect.element(modal).not.toBeInTheDocument()
 })
 
 test('a Transactional route counts as ready while its marketing details are missing', async () => {

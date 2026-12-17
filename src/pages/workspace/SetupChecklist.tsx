@@ -11,20 +11,24 @@ import {
   Title,
 } from '@mantine/core'
 import { IconChevronDown, IconX } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
-import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { SenderSetupModal } from '../../components/sending-setup/SenderSetupModal.tsx'
-import { siteSetupChecklistDismissMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  siteIntegrationsListOptions,
+  siteSetupChecklistDismissMutation,
+} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteSetupProgress } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as apiAccessRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 
@@ -57,6 +61,36 @@ function FirstMessageMenu({ workspaceId }: { workspaceId: string }) {
   )
 }
 
+function ContinueSetup({
+  workspaceId,
+  connectionId,
+  label,
+  onClick,
+}: {
+  workspaceId: string
+  connectionId: string | undefined
+  label: string
+  onClick: () => void
+}) {
+  if (connectionId === undefined) {
+    return (
+      <Button {...headerControl} variant="default" onClick={onClick}>
+        {label}
+      </Button>
+    )
+  }
+  return (
+    <ButtonLink
+      {...headerControl}
+      variant="default"
+      to={accountRoute.to}
+      params={{ workspaceId, connectionId }}
+    >
+      {label}
+    </ButtonLink>
+  )
+}
+
 export function SetupChecklist({
   workspaceId,
   checklist,
@@ -67,7 +101,17 @@ export function SetupChecklist({
   const { t } = useTranslation()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   const canManage = can(workspace, 'integrations:manage')
-  const [setup, setSetup] = useState<{ senderId?: string; testOnly?: boolean }>()
+  const [setup, setSetup] = useState<{ senderId?: string }>()
+  // A sender on an account is finished on the account's page; one with no Connection has none, so
+  // it keeps the setup dialog.
+  const { data: records } = useQuery({
+    ...siteIntegrationsListOptions({ path: { workspaceId } }),
+    enabled: canManage,
+  })
+  const connectionOf = (senderId: string) => {
+    const config = records?.find(({ id }) => id === senderId)?.config
+    return config && 'connectionId' in config ? config.connectionId : undefined
+  }
   const dismiss = useResourceMutation({
     mutation: siteSetupChecklistDismissMutation(),
     errorTitle: t(($) => $.setupChecklist.dismissError),
@@ -161,15 +205,16 @@ export function SetupChecklist({
                   </AnchorLink>
                 ) : (
                   (status !== 'ready' || channel === 'email') && (
-                    <Button
-                      {...headerControl}
-                      variant="default"
-                      onClick={() => setSetup({ senderId: id, testOnly: status === 'ready' })}
-                    >
-                      {status === 'ready'
-                        ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
-                        : t(($) => $.settings.sendingProviders.continueSetup)}
-                    </Button>
+                    <ContinueSetup
+                      workspaceId={workspaceId}
+                      connectionId={connectionOf(id)}
+                      label={
+                        status === 'ready'
+                          ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
+                          : t(($) => $.settings.sendingProviders.continueSetup)
+                      }
+                      onClick={() => setSetup({ senderId: id })}
+                    />
                   )
                 ))}
             </Group>

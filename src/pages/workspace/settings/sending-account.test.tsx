@@ -7,14 +7,34 @@ import {
   handleSiteConnectionsCheck,
   handleSiteConnectionsGet,
   handleSiteIntegrationsCreate,
+  handleSiteIntegrationsGet,
   handleSiteIntegrationsList,
+  handleSiteIntegrationsTestSend,
+  handleSiteIntegrationsUpdate,
+  handleSiteSendingDomainsCreate,
+  handleSiteSendingDomainsList,
+  handleSiteSendingDomainsVerify,
+  handleSiteSetupChecklistGet,
   handleSiteWorkspacesList,
+  handleSiteWorkspacesStateConsent,
 } from '../../../generated/site/msw.gen.ts'
-import type { ConnectionResource, Permission } from '../../../generated/site/types.gen.ts'
+import type {
+  ConnectionResource,
+  Permission,
+  SendingDomainResource,
+  SiteIntegrationResource,
+  SiteSetupSender,
+} from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { emailIntegration, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import {
+  emailIntegration,
+  page,
+  testId,
+  TIMESTAMPS,
+  workspace as workspacePayload,
+} from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -69,12 +89,17 @@ const available = {
   features: [],
 }
 
+interface MountOptions {
+  record?: ConnectionResource
+  workspaceFields?: Parameters<typeof workspacePayload>[0]
+}
+
 async function mount(
   permissions: Permission[],
   extra: Parameters<typeof worker.use> = [],
-  record: ConnectionResource = account,
+  { record = account, workspaceFields = {} }: MountOptions = {},
 ) {
-  const workspace = workspacePayload({ permissions })
+  const workspace = workspacePayload({ ...workspaceFields, permissions })
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteConnectionsGet(({ params }) =>
@@ -83,6 +108,8 @@ async function mount(
     handleSiteAuditList(() => problem(402)),
     catalog,
     ...extra,
+    handleSiteSetupChecklistGet({ body: checklist() }),
+    handleSiteSendingDomainsList({ body: page([]) }),
   )
   return renderWithRouter(
     <SendingAccountPage />,
@@ -95,6 +122,9 @@ test('shows the Provider, the working access and the senders of the account', as
     ['integrations:manage'],
     [
       handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsGet(({ params }) =>
+        HttpResponse.json({ ...sender(Number(params.id), 'Newsletter', 'news@example.com') }),
+      ),
       handleSiteIntegrationsList({
         body: [
           { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true },
@@ -160,6 +190,7 @@ test('says that an account without senders has none and adds a sender on the acc
     [
       handleSiteConnectionsCheck({ body: available }),
       handleSiteIntegrationsList(() => HttpResponse.json(records)),
+      handleSiteIntegrationsGet(() => HttpResponse.json(records[0])),
       handleSiteIntegrationsCreate(async ({ request }) => {
         bodies.push(await request.json())
         const added = { ...sender(3, 'sales@example.com', 'sales@example.com'), isDefault: true }
@@ -215,7 +246,7 @@ test('a Managed Connection offers only the controls the Workspace is granted', a
   const { screen } = await mount(
     ['integrations:manage'],
     [handleSiteConnectionsCheck({ body: available }), handleSiteIntegrationsList({ body: [] })],
-    managed,
+    { record: managed },
   )
   await expect.element(screen.getByText('Operator-managed')).toBeVisible()
   await screen.getByRole('button', { name: 'Account actions' }).click()
@@ -239,4 +270,260 @@ test('a Connection that is not in the Workspace is not found', async () => {
     routeMount(Route, { workspaceId: workspace.id, connectionId: testId(77) }),
   )
   await expect.element(screen.getByText('404')).toBeVisible()
+})
+
+const dns: SendingDomainResource = {
+  ...TIMESTAMPS,
+  id: testId(40),
+  domain: 'example.com',
+  dkimSelector: 'dk1',
+  dkimRecord: { type: 'TXT', host: 'dk1._domainkey.example.com', value: 'v=DKIM1; p=KEY' },
+  dmarcRecord: { type: 'TXT', host: '_dmarc.example.com', value: 'v=DMARC1; p=none' },
+  defaultReplyTo: null,
+  verified: false,
+  verifiedAt: null,
+  verificationLostAt: null,
+  lastCheckedAt: null,
+  dmarcCheckedAt: null,
+  dmarcFoundAt: null,
+  discardedAt: null,
+  envelopes: [],
+}
+const verifiedDns = { ...dns, verified: true, verifiedAt: TIMESTAMPS.updatedAt }
+
+function readiness(record: SiteIntegrationResource, over: Partial<SiteSetupSender>) {
+  return {
+    id: record.id,
+    name: record.name,
+    channel: record.channel,
+    status: 'pendingDns' as const,
+    routeReady: false,
+    routeHold: 'unverified_domain' as const,
+    needsPostalAddress: false,
+    needsConsent: false,
+    transactionalReady: false,
+    ...over,
+  }
+}
+
+function checklist(...senders: SiteSetupSender[]) {
+  return { dismissed: false, completedAt: null, senders }
+}
+
+const mailgunNotices = {
+  adapter: 'mailgun' as const,
+  signingKey: '',
+  secretsSet: ['signingKey' as const],
+  secretsRetiring: [],
+}
+
+const manager: Permission[] = ['integrations:manage', 'sending_domains:manage', 'workspace:update']
+
+test('shows every part of the setup together while DNS is pending, and each can be finished', async () => {
+  const news = { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true }
+  let stored = news
+  let domains: SendingDomainResource[] = []
+  let stated = false
+  const { screen } = await mount(
+    manager,
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList(() => HttpResponse.json([stored])),
+      handleSiteIntegrationsGet(() => HttpResponse.json(stored)),
+      handleSiteIntegrationsUpdate(() => {
+        stored = { ...news, inbound: mailgunNotices }
+        return HttpResponse.json(stored)
+      }),
+      handleSiteSetupChecklistGet(() =>
+        HttpResponse.json(checklist(readiness(stored, { needsConsent: !stated }))),
+      ),
+      handleSiteSendingDomainsList(() => HttpResponse.json(page(domains))),
+      handleSiteSendingDomainsCreate(() => {
+        domains = [dns]
+        return HttpResponse.json(dns, { status: 201 })
+      }),
+      handleSiteSendingDomainsVerify(() => {
+        domains = [{ ...dns, lastCheckedAt: TIMESTAMPS.updatedAt }]
+        return HttpResponse.json(domains[0])
+      }),
+      handleSiteWorkspacesStateConsent(() => {
+        stated = true
+        return HttpResponse.json(workspacePayload({ permissions: manager }))
+      }),
+    ],
+    { workspaceFields: { consentStatementRequired: true } },
+  )
+  const domain = screen.getByRole('region', { name: 'Sending domain example.com' })
+  const notices = screen.getByRole('region', { name: 'Delivery notifications of Newsletter' })
+  const business = screen.getByRole('region', { name: 'Business details for marketing email' })
+  await expect.element(domain.getByText('To do', { exact: true })).toBeVisible()
+  await expect.element(notices.getByText('To do', { exact: true })).toBeVisible()
+  await expect.element(business.getByText('To do', { exact: true })).toBeVisible()
+
+  await domain.getByRole('button', { name: 'Add sending domain' }).click()
+  await expect.element(domain.getByText('dk1._domainkey.example.com')).toBeVisible()
+  await domain.getByRole('button', { name: 'Verify now' }).click()
+  await expect.element(domain.getByText(/The DKIM record was not found/)).toBeVisible()
+
+  await notices.getByRole('combobox', { name: 'Inbound adapter' }).click()
+  await screen.getByRole('option', { name: 'Mailgun' }).click()
+  await notices.getByLabelText(/^HTTP webhook signing key/).fill('key-123')
+  await notices.getByRole('button', { name: 'Save delivery notifications' }).click()
+  await expect.element(notices.getByText('Done', { exact: true })).toBeVisible()
+
+  await business.getByRole('button', { name: 'State that the list agreed' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'State', exact: true }).click()
+  await expect.element(business.getByText('Done', { exact: true })).toBeVisible()
+  await expect.element(domain.getByText('To do', { exact: true })).toBeVisible()
+  await expectAccessible()
+})
+
+function noticed(record: SiteIntegrationResource) {
+  return { ...record, inbound: mailgunNotices }
+}
+
+test('a finished section is one line, a verified domain is shared, and a part that does not apply is absent', async () => {
+  const news = { ...noticed(sender(1, 'Newsletter', 'news@example.com')), isDefault: true }
+  const updates = noticed(sender(2, 'Announcements', 'updates@example.com'))
+  // Its Provider takes no Inbound adapter and it sends SMS: no domain, no delivery notifications.
+  const texts = emailIntegration(testId(3), 'Alerts', {
+    channel: 'sms',
+    inboundAdapters: [],
+    config: {
+      kind: 'connectedSms',
+      connectionId: account.id,
+      from: '+15550100',
+      callbacksSet: false,
+    },
+  })
+  const requests: string[] = []
+  const { screen } = await mount(
+    ['integrations:manage', 'sending_domains:manage', 'workspace:update'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList({ body: [news, updates, texts] }),
+      handleSiteSetupChecklistGet({
+        body: checklist(
+          readiness(news, {
+            status: 'ready',
+            routeReady: true,
+            routeHold: null,
+            transactionalReady: true,
+          }),
+          readiness(updates, { status: 'ready', routeReady: true, routeHold: null }),
+        ),
+      }),
+      handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
+      handleSiteIntegrationsTestSend(({ params }) => {
+        requests.push(params.id)
+        return HttpResponse.json({
+          from: 'news@example.com',
+          sender: 'integration',
+          captured: false,
+        })
+      }),
+    ],
+  )
+  const domain = screen.getByRole('region', { name: 'Sending domain example.com' })
+  await expect.element(domain.getByText('Done', { exact: true })).toBeVisible()
+  await expect
+    .element(domain.getByText('example.com is verified. Every sender on it shares it.'))
+    .toBeVisible()
+  await expect.element(domain.getByRole('button')).not.toBeInTheDocument()
+  const notices = screen.getByRole('region', { name: 'Delivery notifications of Newsletter' })
+  await expect.element(notices.getByText('Delivery notifications are set up.')).toBeVisible()
+  await expect
+    .element(screen.getByRole('region', { name: 'Delivery notifications of Alerts' }))
+    .not.toBeInTheDocument()
+  const business = screen.getByRole('region', { name: 'Business details for marketing email' })
+  await expect.element(business.getByText('Done', { exact: true })).toBeVisible()
+  const readyNow = screen.getByRole('region', { name: 'Readiness' })
+  await expect.element(readyNow.getByText('Ready for marketing email')).toBeVisible()
+  await expect.element(readyNow.getByText('Ready for transactional email')).toBeVisible()
+  await readyNow.getByRole('button', { name: 'Send a test email from Newsletter' }).click()
+  await expect.element(readyNow.getByText('Test email sent from news@example.com')).toBeVisible()
+  expect(requests).toEqual([news.id])
+  await expectAccessible()
+})
+
+test('a domain whose verification was lost is to do again, and leaving delivery notifications keeps the warning', async () => {
+  const news = sender(1, 'Newsletter', 'news@example.com')
+  const lost = { ...verifiedDns, verified: false, verificationLostAt: TIMESTAMPS.updatedAt }
+  const { screen } = await mount(
+    ['integrations:manage', 'sending_domains:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList({ body: [news] }),
+      handleSiteIntegrationsGet({ body: news }),
+      handleSiteSetupChecklistGet({ body: checklist(readiness(news, {})) }),
+      handleSiteSendingDomainsList({ body: page([lost]) }),
+    ],
+  )
+  const domain = screen.getByRole('region', { name: 'Sending domain example.com' })
+  await expect.element(domain.getByText('To do', { exact: true })).toBeVisible()
+  await expect.element(domain.getByText('Verification lost')).toBeVisible()
+  await expect.element(domain.getByText('dk1._domainkey.example.com')).toBeVisible()
+  const notices = screen.getByRole('region', { name: 'Delivery notifications of Newsletter' })
+  await notices.getByRole('button', { name: 'Skip delivery notifications' }).click()
+  await expect.element(notices.getByText('Bounces and complaints are not configured')).toBeVisible()
+  await expect
+    .element(notices.getByRole('button', { name: 'Set up delivery notifications' }))
+    .toBeVisible()
+})
+
+test('the postal address and the Consent statement are asked for marketing email only', async () => {
+  const alerts = emailIntegration(testId(3), 'Alerts', {
+    channel: 'sms',
+    inboundAdapters: [],
+    config: {
+      kind: 'connectedSms',
+      connectionId: account.id,
+      from: '+15550100',
+      callbacksSet: true,
+    },
+  })
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList({ body: [alerts] }),
+      handleSiteSetupChecklistGet({
+        body: checklist(readiness(alerts, { needsPostalAddress: true, needsConsent: true })),
+      }),
+    ],
+  )
+  await expect.element(screen.getByRole('region', { name: 'Senders' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('region', { name: 'Business details for marketing email' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('region', { name: 'Readiness' })).not.toBeInTheDocument()
+})
+
+test('a Member without the permission to manage Sending domains or the Workspace is told whom to ask', async () => {
+  const news = noticed(sender(1, 'Newsletter', 'news@example.com'))
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList({ body: [news] }),
+      handleSiteSetupChecklistGet({
+        body: checklist(readiness(news, { needsPostalAddress: true, needsConsent: true })),
+      }),
+      handleSiteSendingDomainsList({ body: page([dns]) }),
+    ],
+    { workspaceFields: { postalAddress: null, consentStatementRequired: true } },
+  )
+  const domain = screen.getByRole('region', { name: 'Sending domain example.com' })
+  await expect
+    .element(domain.getByText('Ask a Workspace admin to add or verify this sending domain'))
+    .toBeVisible()
+  await expect.element(domain.getByRole('button', { name: 'Verify now' })).not.toBeInTheDocument()
+  const business = screen.getByRole('region', { name: 'Business details for marketing email' })
+  await expect
+    .element(business.getByText('Ask an Owner or Admin to add the Workspace’s postal address.'))
+    .toBeVisible()
+  await expect
+    .element(business.getByText('Only an owner or admin of this workspace can state it.'))
+    .toBeVisible()
+  await expectAccessible()
 })

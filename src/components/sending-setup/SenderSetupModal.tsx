@@ -1,5 +1,5 @@
 import { Button, Group, Modal, Stack, Text } from '@mantine/core'
-import { useSuspenseQueries } from '@tanstack/react-query'
+import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +17,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { Route as testInboxRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/test-inbox.tsx'
+import { workspaceOptions } from '../../utils/workspace.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { ConnectionForm } from './ConnectionForm.tsx'
@@ -26,9 +27,7 @@ import { ProviderPicker } from './ProviderPicker.tsx'
 import { CONNECTED_SENDER_CHANNEL, sendingProviderTile } from './providerSetup.ts'
 import { RecoverSetupSave } from './RecoverSetupSave.tsx'
 import { senderDomain } from './senderDomain.ts'
-import { SenderFeedbackStep } from './SenderFeedbackStep.tsx'
-import type { EmailSendingUse } from './senderSetup.ts'
-import { SenderSetupProgress } from './SenderSetupProgress.tsx'
+import { SenderSetupSections } from './SenderSetupSections.tsx'
 
 interface SenderSetupProps {
   workspaceId: string
@@ -36,8 +35,6 @@ interface SenderSetupProps {
   connection?: ConnectionResource
   senderId?: string
   includeInbox?: boolean
-  intendedUse?: EmailSendingUse
-  testOnly?: boolean
   onClose: () => void
   onDone?: (sender: SiteIntegrationResource) => void
 }
@@ -48,9 +45,7 @@ export function SenderSetupModal(props: SenderSetupProps) {
   const { t } = useTranslation()
   const { connection } = props
   let title: string = t(($) => $.settings.integrations.create)
-  if (props.testOnly) {
-    title = t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
-  } else if (props.senderId) {
+  if (props.senderId) {
     title = t(($) => $.settings.sendingProviders.continueSetup)
   } else if (connection) {
     title = t(($) => $.settings.sendingProviders.addSenderTo, { name: connection.name })
@@ -72,8 +67,6 @@ function SenderSetup({
   channel,
   connection,
   includeInbox,
-  intendedUse,
-  testOnly,
   senderId,
   onClose,
   onDone = onClose,
@@ -184,15 +177,7 @@ function SenderSetup({
     if (sender === undefined) {
       return <Text>{t(($) => $.settings.sendingProviders.senderUnavailable)}</Text>
     }
-    return (
-      <SavedSenderSetup
-        workspaceId={workspaceId}
-        sender={sender}
-        intendedUse={intendedUse}
-        testOnly={testOnly}
-        onDone={onDone}
-      />
-    )
+    return <SavedSenderSetup workspaceId={workspaceId} sender={sender} onDone={onDone} />
   }
 
   if (account && selected) {
@@ -260,38 +245,30 @@ function SenderSetup({
   )
 }
 
+// The saved sender's setup is the sections of the account's page, over this one sender: a sender
+// with no Connection has no page of its own, so this is where it is finished.
 function SavedSenderSetup({
   workspaceId,
   sender,
-  intendedUse,
-  testOnly,
   onDone,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource
-  intendedUse: EmailSendingUse | undefined
-  testOnly: boolean | undefined
   onDone: (sender: SiteIntegrationResource) => void
 }) {
   const { t } = useTranslation()
-  const domain = senderDomain(sender)
-  return domain ? (
-    <QueryBoundary
-      fallback={<BlockSkeleton />}
-      errorTitle={t(($) => $.settings.sendingDomains.loadError)}
-    >
-      <SenderSetupProgress
-        key={sender.id}
-        workspaceId={workspaceId}
-        sender={sender}
-        domain={domain}
-        intendedUse={intendedUse}
-        testOnly={testOnly}
-        onDone={onDone}
-      />
-    </QueryBoundary>
-  ) : (
-    <SenderFeedbackStep workspaceId={workspaceId} sender={sender} onDone={onDone} />
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  return (
+    <Stack>
+      {workspace && (
+        <SenderSetupSections workspace={workspace} senders={[sender]} headingOrder={3} />
+      )}
+      <Group justify="flex-end">
+        <Button onClick={() => onDone(sender)}>
+          {t(($) => $.settings.sendingProviders.finishSetup)}
+        </Button>
+      </Group>
+    </Stack>
   )
 }
 

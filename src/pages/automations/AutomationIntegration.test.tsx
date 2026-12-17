@@ -242,7 +242,7 @@ test('returns to the same unsaved Automation send step through DNS and business 
   await dialog.getByRole('button', { name: 'Add sender' }).click()
   await dialog.getByRole('button', { name: 'Add sending domain' }).click()
   await expect.element(dialog.getByText('dk1._domainkey.example.com')).toBeVisible()
-  await dialog.getByRole('button', { name: 'Finish later' }).click()
+  await dialog.getByRole('button', { name: 'Finish' }).click()
 
   expect(saved()).toEqual([])
   await expect.element(subject).toHaveValue('Unsaved second step')
@@ -257,11 +257,11 @@ test('returns to the same unsaved Automation send step through DNS and business 
   await resumed.getByRole('button', { name: 'Verify now' }).click()
   await expect.element(resumed.getByText('Bounces and complaints are not configured')).toBeVisible()
   await expect.element(resumed.getByRole('heading', { name: 'Postal address' })).toBeVisible()
-  await resumed.getByRole('button', { name: 'Finish later' }).click()
+  await resumed.getByRole('button', { name: 'Finish' }).click()
 
   await screen.getByRole('button', { name: 'Continue setup' }).click()
   await expect.element(resumed.getByRole('heading', { name: 'Postal address' })).toBeVisible()
-  await resumed.getByRole('button', { name: 'Finish later' }).click()
+  await resumed.getByRole('button', { name: 'Finish' }).click()
 
   expect(saved()).toEqual([])
   await expect.element(subject).toHaveValue('Edited while DNS is pending')

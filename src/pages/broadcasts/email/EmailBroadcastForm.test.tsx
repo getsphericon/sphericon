@@ -400,7 +400,7 @@ test('resumes business setup for the sender on the same unsaved Broadcast draft'
   await resume.click()
   const dialog = screen.getByRole('dialog', { name: 'Continue setup' })
   await expect.element(dialog.getByRole('heading', { name: 'Postal address' })).toBeVisible()
-  await dialog.getByRole('button', { name: 'Finish later' }).click()
+  await dialog.getByRole('button', { name: 'Finish' }).click()
   await expect.element(resume).toBeVisible()
   await openRow(screen, 'Subject')
   await expect

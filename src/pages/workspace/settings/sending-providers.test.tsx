@@ -249,41 +249,27 @@ test('resumes DNS verification, skips feedback and then repairs it from the send
   const dialog = screen.getByRole('dialog', { name: 'Add sender to Backup relay' })
   await dialog.getByRole('textbox', { name: 'From address' }).fill('sales@example.com')
   await dialog.getByRole('button', { name: 'Add sender' }).click()
-  await expect.element(dialog.getByText('example.com', { exact: true })).toBeVisible()
+  await expect
+    .element(dialog.getByRole('heading', { name: 'Sending domain example.com' }))
+    .toBeVisible()
   await dialog.getByRole('button', { name: 'Add sending domain' }).click()
   await expect.element(dialog.getByText('dk1._domainkey.example.com')).toBeVisible()
   await expect.element(dialog.getByText('Pending', { exact: true })).toBeVisible()
   await expect
-    .element(dialog.getByRole('button', { name: 'Send me a test email' }))
+    .element(dialog.getByRole('button', { name: /^Send a test email/ }))
     .not.toBeInTheDocument()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Verify now' }).click()
   await expect.element(dialog.getByText(/The DKIM record was not found/)).toBeVisible()
-  await dialog.getByRole('button', { name: 'Finish later' }).click()
+  await dialog.getByRole('button', { name: 'Finish' }).click()
 
   const row = group.getByRole('row', { name: /sales@example.com/ })
-  await row.getByRole('button', { name: 'Continue setup' }).click()
-  const resumed = screen.getByRole('dialog', { name: 'Continue setup' })
-  await expect.element(resumed.getByText('sales@example.com', { exact: true })).toBeVisible()
-  await expect.element(resumed.getByText('dk1._domainkey.example.com')).toBeVisible()
-  checkedDomain = { ...verifiedDns, lastCheckedAt: TIMESTAMPS.updatedAt }
-  await resumed.getByRole('button', { name: 'Verify now' }).click()
-  await expect.element(resumed.getByText('Verified', { exact: true })).toBeVisible()
-  await expect.element(resumed.getByText(added.hookUrl)).toBeVisible()
-  await expect.element(resumed.getByText('No delivery notice has arrived yet')).toBeVisible()
-  await resumed.getByRole('button', { name: 'Skip delivery notifications' }).click()
-  await expect.element(resumed.getByText('Ready for marketing email')).toBeVisible()
-  await expect.element(resumed.getByText('Bounces and complaints are not configured')).toBeVisible()
-  await resumed.getByRole('button', { name: 'Send me a test email' }).click()
-  await expect.element(resumed.getByText('Test email sent from sales@example.com')).toBeVisible()
-  await resumed.getByRole('button', { name: 'Finish', exact: true }).click()
-  await expect.element(row.getByText('Bounces and complaints are not configured')).toBeVisible()
-  await row.getByRole('button', { name: 'Test sender' }).click()
-  const testSender = screen.getByRole('dialog', { name: 'Test sender' })
   await expect
-    .element(testSender.getByRole('button', { name: 'Send me a test email' }))
-    .toBeVisible()
-  await testSender.getByRole('button', { name: 'Finish', exact: true }).click()
+    .poll(() => linkTarget(row.getByRole('link', { name: 'Continue setup' }).element()))
+    .toMatchObject({
+      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${backup.id}`,
+    })
+  await expect.element(row.getByText('Bounces and complaints are not configured')).toBeVisible()
 
   const repair = row.getByRole('button', { name: 'Set up delivery notifications' })
   await repair.click()
@@ -341,7 +327,10 @@ test('reuses the verified domain for another sender and reopens DNS if verificat
   const dialog = screen.getByRole('dialog')
   await dialog.getByRole('textbox', { name: 'From address' }).fill('updates@example.com')
   await dialog.getByRole('button', { name: 'Add sender' }).click()
-  await expect.element(dialog.getByText('Verified', { exact: true })).toBeVisible()
+  await expect.element(dialog.getByText('Done', { exact: true }).first()).toBeVisible()
+  await expect
+    .element(dialog.getByText('example.com is verified. Every sender on it shares it.'))
+    .toBeVisible()
   await expect
     .element(dialog.getByRole('button', { name: 'Add sending domain' }))
     .not.toBeInTheDocument()
@@ -355,10 +344,11 @@ test('reuses the verified domain for another sender and reopens DNS if verificat
     routeMount(Route, { workspaceId: workspace.id }),
   )
   const row = reopened.screen.getByRole('row', { name: /Announcements/ })
-  await row.getByRole('button', { name: 'Continue setup' }).click()
-  const resumed = reopened.screen.getByRole('dialog', { name: 'Continue setup' })
-  await expect.element(resumed.getByText('Verification lost')).toBeVisible()
-  await expect.element(resumed.getByText('dk1._domainkey.example.com')).toBeVisible()
+  await expect
+    .poll(() => linkTarget(row.getByRole('link', { name: 'Continue setup' }).element()))
+    .toMatchObject({
+      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${account.id}`,
+    })
 })
 
 test('a read-only Member can see channel settings and an empty account list', async () => {
@@ -451,6 +441,7 @@ test('connects SMTP and resumes the saved account after cancelling sender setup'
       return answerOf(authorizationAnswers, body.authorization.host ?? '')()
     }),
     handleSiteIntegrationsList(() => HttpResponse.json(senders)),
+    handleSiteIntegrationsGet(() => HttpResponse.json(added)),
     handleSiteIntegrationsCreate(() => {
       senders.push(added)
       return HttpResponse.json(added, { status: 201 })
@@ -487,7 +478,7 @@ test('connects SMTP and resumes the saved account after cancelling sender setup'
   await dialog.getByRole('textbox', { name: 'From address' }).fill('news@example.com')
   await dialog.getByRole('textbox', { name: 'From name' }).fill('News')
   await dialog.getByRole('button', { name: 'Add sender' }).click()
-  await dialog.getByRole('button', { name: 'Finish later' }).click()
+  await dialog.getByRole('button', { name: 'Finish' }).click()
   await expect.element(saved.getByRole('row', { name: /News/ }).getByText('Default')).toBeVisible()
 })
 
@@ -575,6 +566,9 @@ test('resumes a saved account and sender after both save responses are lost', as
       },
       { once: true },
     ),
+    handleSiteIntegrationsGet(({ params }) =>
+      HttpResponse.json(senders.find(({ id }) => id === params.id)),
+    ),
     handleSiteIntegrationsList(() => HttpResponse.json(senders)),
     handleSiteIntegrationsCreate(
       () => {
@@ -603,48 +597,8 @@ test('resumes a saved account and sender after both save responses are lost', as
   await dialog.getByRole('textbox', { name: 'From name' }).fill('News')
   await dialog.getByRole('button', { name: 'Add sender' }).click()
   await dialog.getByRole('button', { name: /news@example.com/ }).click()
-  await dialog.getByRole('button', { name: 'Finish later' }).click()
+  await dialog.getByRole('button', { name: 'Finish' }).click()
   await expect.element(screen.getByRole('row', { name: /News/ })).toBeVisible()
-})
-
-test('asks for business details for marketing from the sender account and skips them for Transactional email', async () => {
-  const workspace = workspacePayload({
-    permissions: ['integrations:manage'],
-    postalAddress: null,
-    consentStatementRequired: true,
-  })
-  const configured = { ...sender(1, 'Newsletter', 'news@example.com'), isDefault: true }
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteConnectionsList({ body: [account] }),
-    handleSiteIntegrationsList({ body: [configured] }),
-    handleSiteSendingDomainsList({ body: page([verifiedDns]) }),
-    handleSiteSetupChecklistGet({ body: checklist([configured], 'missingBusinessDetails') }),
-    handleSiteIntegrationsGet({ body: configured }),
-    handleSiteAuditList(() => problem(402)),
-    catalog,
-  )
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    routeMount(Route, { workspaceId: workspace.id }),
-  )
-  const row = screen.getByRole('row', { name: /Newsletter/ })
-  await row.getByRole('button', { name: 'Continue setup' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Continue setup' })
-  await dialog.getByRole('button', { name: 'Skip delivery notifications' }).click()
-  await expect
-    .element(dialog.getByText('Ask an Owner or Admin to add the Workspace’s postal address.'))
-    .toBeVisible()
-  await expect.element(dialog.getByRole('heading', { name: 'Consent statement' })).toBeVisible()
-  await expect
-    .element(dialog.getByRole('button', { name: 'Send me a test email' }))
-    .not.toBeInTheDocument()
-  await dialog.getByText('Transactional email', { exact: true }).click()
-  await expect.element(dialog.getByText('Ready for transactional email')).toBeVisible()
-  await expect.element(dialog.getByRole('button', { name: 'Send me a test email' })).toBeVisible()
-  await expect
-    .element(dialog.getByRole('heading', { name: 'Consent statement' }))
-    .not.toBeInTheDocument()
 })
 
 test('offers a route test for an Amazon SES sender without a custom endpoint', async () => {
@@ -677,5 +631,9 @@ test('offers a route test for an Amazon SES sender without a custom endpoint', a
   )
 
   const row = screen.getByRole('row', { name: /Amazon SES sender/ })
-  await expect.element(row.getByRole('button', { name: 'Test sender' })).toBeVisible()
+  await expect
+    .poll(() => linkTarget(row.getByRole('link', { name: 'Test sender' }).element()))
+    .toMatchObject({
+      path: `/workspaces/${workspace.id}/settings/sending-providers/accounts/${connection.id}`,
+    })
 })

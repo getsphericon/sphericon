@@ -67,7 +67,6 @@ export function EditorSenderSetup({
           workspaceId={workspaceId}
           channel={channel}
           {...setup}
-          intendedUse="marketing"
           onClose={() => setSetup(null)}
           onDone={(configured) => {
             onSelect(configured.id)

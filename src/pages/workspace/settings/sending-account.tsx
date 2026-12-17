@@ -9,6 +9,7 @@ import {
   ProviderAbout,
   SendingProviderLogo,
 } from '../../../components/sending-setup/ProviderHeader.tsx'
+import { SenderSetupSections } from '../../../components/sending-setup/SenderSetupSections.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
 import {
@@ -16,6 +17,7 @@ import {
   siteConnectionsGetOptions,
   siteIntegrationsListOptions,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/accounts/$connectionId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
@@ -92,9 +94,7 @@ function SendingAccount() {
           workspace={workspace}
           connection={connection}
           provider={provider}
-          refused={accountSenders(senders, connection.id).some(
-            (record) => record.authorizationRefused,
-          )}
+          senders={accountSenders(senders, connection.id)}
         />
       )}
     </SettingsFrame>
@@ -107,12 +107,13 @@ function AccountSections({
   workspace,
   connection,
   provider,
-  refused,
-}: Omit<SendingAccountSectionProps, 'canManage'> & { refused: boolean }) {
+  senders,
+}: Omit<SendingAccountSectionProps, 'canManage'> & { senders: SiteIntegrationResource[] }) {
   const { t } = useTranslation()
   const canManage = can(workspace, 'integrations:manage')
   const access = useAccountAccess(workspace.id, connection.id, canManage)
   const section = { workspace, connection, provider, canManage }
+  const refused = senders.some((record) => record.authorizationRefused)
   return (
     <Stack gap="lg">
       <StatusLine
@@ -134,6 +135,12 @@ function AccountSections({
       />
       {provider && <ProviderAbout workspaceId={workspace.id} provider={provider} />}
       <SendingAccountAccess access={access} canManage={canManage} refused={refused} />
+      <QueryBoundary
+        fallback={<TableSkeleton />}
+        errorTitle={t(($) => $.settings.integrations.loadError)}
+      >
+        <SenderSetupSections workspace={workspace} senders={senders} />
+      </QueryBoundary>
       <SendingAccountSenders {...section} />
     </Stack>
   )
