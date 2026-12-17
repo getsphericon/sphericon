@@ -101,6 +101,9 @@ test('groups the available ways to add a data source', async () => {
   await expect
     .element(catalog.getByRole('link', { name: 'Shopify' }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/connect-store/shopify')
+  await expect
+    .element(catalog.getByRole('link', { name: 'Make' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/make')
   await expectAccessible()
 
   await catalog.getByRole('link', { name: 'HTTP API' }).click()

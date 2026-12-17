@@ -1,6 +1,5 @@
 import { Stack } from '@mantine/core'
 import {
-  IconApps,
   IconArrowLeft,
   IconHistory,
   IconKey,
@@ -19,7 +18,6 @@ import { useTranslation } from 'react-i18next'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as aiAgentsRoute } from '../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as apiKeysRoute } from '../routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as appsRoute } from '../routes/workspaces/$workspaceId/settings/apps.tsx'
 import { Route as auditLogRoute } from '../routes/workspaces/$workspaceId/settings/audit-log.tsx'
 import { Route as dataSourcesRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as domainsRoute } from '../routes/workspaces/$workspaceId/settings/domains.tsx'
@@ -29,7 +27,6 @@ import { Route as securityRoute } from '../routes/workspaces/$workspaceId/settin
 import { Route as sendingProvidersRoute } from '../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { Route as webhooksRoute } from '../routes/workspaces/$workspaceId/settings/webhooks.tsx'
-import { hasDocumentedApps } from '../utils/appsCatalog.ts'
 import { can } from '../utils/permissions.ts'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
@@ -68,12 +65,6 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
       route: dataSourcesRoute,
       label: t(($) => $.settings.dataSources.title),
       icon: <IconRadar size={18} />,
-    },
-    {
-      route: appsRoute,
-      label: t(($) => $.settings.nav.apps),
-      icon: <IconApps size={18} />,
-      visible: hasDocumentedApps(),
     },
     {
       route: aiAgentsRoute,

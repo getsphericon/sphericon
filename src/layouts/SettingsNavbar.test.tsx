@@ -1,4 +1,4 @@
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import { handleSiteWorkspacesList } from '../generated/site/msw.gen.ts'
 import type { Permission } from '../generated/site/types.gen.ts'
@@ -9,10 +9,7 @@ import { workspace as workspacePayload } from '../test/payloads.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
-import { hasDocumentedApps } from '../utils/appsCatalog.ts'
 import { SettingsNavbar } from './SettingsNavbar.tsx'
-
-vi.mock(import('../utils/appsCatalog.ts'), { spy: true })
 
 const workspace = (permissions: Permission[]) =>
   workspacePayload({
@@ -24,7 +21,6 @@ const workspace = (permissions: Permission[]) =>
   })
 
 beforeEach(() => {
-  vi.mocked(hasDocumentedApps).mockRestore()
   worker.use(
     handleSiteWorkspacesList({
       body: [workspace(['audit:read', 'webhooks:manage', 'contacts:erase'])],
@@ -52,7 +48,6 @@ test('Settings exposes the available tasks in order', async () => {
     ['Sending providers', '/workspaces/1/settings/sending-providers'],
     ['Domains', '/workspaces/1/settings/domains'],
     ['Data sources', '/workspaces/1/settings/data-sources'],
-    ['Apps', '/workspaces/1/settings/apps'],
     ['AI agents', '/workspaces/1/settings/ai-agents'],
     ['API access', '/workspaces/1/settings/api-keys'],
     ['Webhooks', '/workspaces/1/settings/webhooks'],
@@ -71,16 +66,6 @@ test('Website highlights Data sources in Settings', async () => {
   await expect
     .element(screen.getByRole('link', { name: 'Data sources', exact: true }))
     .toHaveAttribute('aria-current', 'page')
-})
-
-test('Settings omits Apps without a documented integration', async () => {
-  vi.mocked(hasDocumentedApps).mockReturnValue(false)
-  const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="1" />)
-
-  await expect.element(screen.getByRole('link', { name: 'Privacy requests' })).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Apps', exact: true }))
-    .not.toBeInTheDocument()
 })
 
 test('General is not current on a page under settings', async () => {

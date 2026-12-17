@@ -23,7 +23,6 @@ credentials and authorization callbacks.
 | Sending providers | Configure senders, defaults, credentials, routing, limits, replies and delivery notices |
 | Domains           | Manage Sending domains and the Tracking domain                                          |
 | Data sources      | Bring in customer data and inspect source activity                                      |
-| Apps              | Connect external applications such as Zapier and Make                                   |
 | AI agents         | Connect MCP clients and manage agent access                                             |
 | API access        | Issue and revoke API tokens                                                             |
 | Webhooks          | Subscribe external endpoints to outgoing events                                         |
@@ -50,8 +49,10 @@ relevant Provider with actions to resume setup, add a use or remove the account.
   sources. HTTP API leads to instructions and API access. CSV import stays in Contacts.
   Preserve Event source keys and diagnostics for platforms such as Segment. Give each store
   one page with independent Data sync and live Business event controls (ADRs 0294–0296).
-- **Apps** appears once a working, documented integration exists. An external setup guide
-  with a working API or webhook path qualifies. Show the setup action, supported triggers
-  and actions and available examples. Claim a connection status only when observable.
-  A service may appear here and under Data sources. Keep delivery feedback with its sender
-  and one-off HTTP calls in the Automation that makes them (ADR 0039).
+  Make is a custom source beside HTTP API: a guide to a scenario that sends Events through
+  that API. It shows no status, since its Events are not told apart from other API calls.
+- **Apps** has no entry. A guide that only brings in data is a data source, and a second
+  entry for it leaves a person guessing which one to open. Add the entry once an
+  application does what no other entry covers, such as an account connected here that works
+  in both directions. Claim a connection status only when observable. Keep delivery feedback
+  with its sender and one-off HTTP calls in the Automation that makes them (ADR 0039).

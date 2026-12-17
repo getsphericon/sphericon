@@ -164,7 +164,7 @@ func TestExternalEventsCreate(t *testing.T) {
 	assert.Equal(t, "login", erin.Action)
 }
 
-// The Apps guide publishes a sample request body that Make can send unchanged.
+// The guide of the Make data source publishes a sample request body that Make can send unchanged.
 func TestExternalEventsMakeExample(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
 	body, err := os.ReadFile("../../../src/examples/make-event.json")

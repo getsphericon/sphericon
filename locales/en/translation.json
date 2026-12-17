@@ -3389,27 +3389,6 @@
       "description": "MCP lets an AI agent work in this workspace for you: read contacts, draft broadcasts, build segments and author automations. Add this address as a connector in any AI client that speaks MCP.",
       "guideLink": "Other ways to connect"
     },
-    "apps": {
-      "action": "Supported action",
-      "catalog": {
-        "make": {
-          "action": "Record a customer event in Sphericon",
-          "credentials": "Select API key authentication and create a keychain. Place the key in the Authorization header. Enter the token value with the Bearer prefix and a space.",
-          "name": "Make",
-          "request": "Add the HTTP > Make a request action and select POST. Enter your instance’s public HTTPS API URL followed by /events. On a standard installation the full path is /api/events. Select application/json and JSON string for the body.",
-          "scenario": "In Make, start a scenario with Google Sheets > Watch New Rows and choose a sheet that has a Customer ID column.",
-          "setup": "Set up Make",
-          "test": "Paste the example body and run the scenario once with a new row. Once the test passes, map subjectId to the Customer ID column and use a stable, unique clientEventId for each row so retries do not duplicate events.",
-          "trigger": "Google Sheets · Watch New Rows",
-          "verify": "Look for status accepted in the first item in the HTTP response’s results array. Then open Activity to find the example event."
-        }
-      },
-      "copyExample": "Copy example body",
-      "createToken": "Create a Workspace API token with the events:write scope in API access.",
-      "empty": "No external apps are available.",
-      "exampleBody": "Example JSON body",
-      "trigger": "Supported trigger"
-    },
     "auditLog": {
       "action": "Action",
       "actor": "Actor",
@@ -3664,6 +3643,27 @@
       "httpApiGuide": "Read the API guide",
       "installation": "Installation",
       "lastActivity": "Last activity",
+      "make": {
+        "addRequest": "Add HTTP > Make a request, choose API key authentication and JSON string for the body, then fill in the request values",
+        "body": "Body",
+        "contentType": "Content type",
+        "copyBody": "Copy body",
+        "createToken": "Create an API token with the <code>events:write</code> scope",
+        "keyHeader": "API key header",
+        "keyValue": "API key value",
+        "mapAction": "<code>action</code> is the name of the event in Sphericon",
+        "mapBody": "Map the body to the fields of your trigger",
+        "mapClientEventId": "<code>clientEventId</code> is unique for each event, so a retry adds no duplicate",
+        "mapSubjectId": "<code>subjectId</code> is your ID of the customer, such as a Customer ID column",
+        "method": "Method",
+        "openActivity": "Open Activity",
+        "openApiAccess": "Open API access",
+        "requestTitle": "Request values",
+        "runOnce": "Run the scenario once. The response shows <code>accepted</code>, and the event appears in Activity.",
+        "startScenario": "In Make, start a scenario with any trigger, such as Google Sheets > Watch New Rows",
+        "title": "Make",
+        "url": "URL"
+      },
       "title": "Data sources",
       "website": "Website",
       "websiteAndApps": "Websites and apps",
@@ -3962,7 +3962,6 @@
     "nav": {
       "aiAgents": "AI agents",
       "apiKeys": "API access",
-      "apps": "Apps",
       "auditLog": "Audit log",
       "domains": "Domains",
       "general": "General",

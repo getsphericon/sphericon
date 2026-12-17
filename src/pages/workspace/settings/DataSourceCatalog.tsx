@@ -8,6 +8,7 @@ import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as connectStoreRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/connect-store/$providerId.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
+import { Route as makeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/make.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { docsLink } from '../../../utils/docs.ts'
@@ -51,6 +52,9 @@ export function DataSourceCatalog({
           <Title order={3}>{t(($) => $.settings.dataSources.custom)}</Title>
           <AnchorLink to={httpApiRoute.to} params={params} onClick={onClose}>
             {t(($) => $.settings.dataSources.httpApi)}
+          </AnchorLink>
+          <AnchorLink to={makeRoute.to} params={params} onClick={onClose}>
+            {t(($) => $.settings.dataSources.make.title)}
           </AnchorLink>
         </Stack>
       </Stack>

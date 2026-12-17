@@ -429,11 +429,6 @@ func WorkspacesWorkspaceIdSettingsApiKeys(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/api-keys").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdSettingsApps is the link of the app's page /workspaces/$workspaceId/settings/apps.
-func WorkspacesWorkspaceIdSettingsApps(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/apps").Link(workspaceId)
-}
-
 // WorkspacesWorkspaceIdSettingsAuditLog is the link of the app's page /workspaces/$workspaceId/settings/audit-log.
 func WorkspacesWorkspaceIdSettingsAuditLog(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/audit-log").Link(workspaceId)
@@ -452,6 +447,11 @@ func WorkspacesWorkspaceIdSettingsDataSourcesConnectStoreProviderId(workspaceId,
 // WorkspacesWorkspaceIdSettingsDataSourcesHttpApi is the link of the app's page /workspaces/$workspaceId/settings/data-sources/http-api.
 func WorkspacesWorkspaceIdSettingsDataSourcesHttpApi(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/http-api").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdSettingsDataSourcesMake is the link of the app's page /workspaces/$workspaceId/settings/data-sources/make.
+func WorkspacesWorkspaceIdSettingsDataSourcesMake(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/data-sources/make").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsDataSourcesPlatformsPlatform is the link of the app's page /workspaces/$workspaceId/settings/data-sources/platforms/$platform.

@@ -78,7 +78,6 @@ import { Route as WorkspacesWorkspaceIdSegmentsNewRouteImport } from './routes/w
 import { Route as WorkspacesWorkspaceIdSettingsIndexRouteImport } from './routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsAiAgentsRouteImport } from './routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsApiKeysRouteImport } from './routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as WorkspacesWorkspaceIdSettingsAppsRouteImport } from './routes/workspaces/$workspaceId/settings/apps.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsAuditLogRouteImport } from './routes/workspaces/$workspaceId/settings/audit-log.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDomainsRouteImport } from './routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsPrivacyRouteImport } from './routes/workspaces/$workspaceId/settings/privacy.tsx'
@@ -112,6 +111,7 @@ import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdIndexRouteImport } from 
 import { Route as WorkspacesWorkspaceIdSegmentsSegmentIdEditRouteImport } from './routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesIndexRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsDataSourcesMakeRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/make.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport } from './routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
@@ -690,16 +690,6 @@ const WorkspacesWorkspaceIdSettingsApiKeysRoute =
       (d) => d.Route,
     ),
   )
-const WorkspacesWorkspaceIdSettingsAppsRoute =
-  WorkspacesWorkspaceIdSettingsAppsRouteImport.update({
-    id: '/apps',
-    path: '/apps',
-    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/settings/apps.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
 const WorkspacesWorkspaceIdSettingsAuditLogRoute =
   WorkspacesWorkspaceIdSettingsAuditLogRouteImport.update({
     id: '/audit-log',
@@ -1030,6 +1020,16 @@ const WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute =
+  WorkspacesWorkspaceIdSettingsDataSourcesMakeRouteImport.update({
+    id: '/data-sources/make',
+    path: '/data-sources/make',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/data-sources/make.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute =
   WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRouteImport.update({
     id: '/data-sources/website',
@@ -1223,7 +1223,6 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
-  '/workspaces/$workspaceId/settings/apps': typeof WorkspacesWorkspaceIdSettingsAppsRoute
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
   '/workspaces/$workspaceId/settings/domains': typeof WorkspacesWorkspaceIdSettingsDomainsRoute
   '/workspaces/$workspaceId/settings/privacy': typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
@@ -1260,6 +1259,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
+  '/workspaces/$workspaceId/settings/data-sources/make': typeof WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
@@ -1332,7 +1332,6 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
-  '/workspaces/$workspaceId/settings/apps': typeof WorkspacesWorkspaceIdSettingsAppsRoute
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
   '/workspaces/$workspaceId/settings/domains': typeof WorkspacesWorkspaceIdSettingsDomainsRoute
   '/workspaces/$workspaceId/settings/privacy': typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
@@ -1369,6 +1368,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
+  '/workspaces/$workspaceId/settings/data-sources/make': typeof WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/webhooks/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
@@ -1451,7 +1451,6 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
-  '/workspaces/$workspaceId/settings/apps': typeof WorkspacesWorkspaceIdSettingsAppsRoute
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
   '/workspaces/$workspaceId/settings/domains': typeof WorkspacesWorkspaceIdSettingsDomainsRoute
   '/workspaces/$workspaceId/settings/privacy': typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
@@ -1488,6 +1487,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/rules/$ruleId/edit': typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   '/workspaces/$workspaceId/segments/$segmentId/edit': typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
   '/workspaces/$workspaceId/settings/data-sources/http-api': typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
+  '/workspaces/$workspaceId/settings/data-sources/make': typeof WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute
   '/workspaces/$workspaceId/settings/data-sources/website': typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   '/workspaces/$workspaceId/settings/webhooks_/$webhookId': typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   '/workspaces/$workspaceId/templates/$templateId/edit': typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute
@@ -1569,7 +1569,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/new'
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
-    | '/workspaces/$workspaceId/settings/apps'
     | '/workspaces/$workspaceId/settings/audit-log'
     | '/workspaces/$workspaceId/settings/domains'
     | '/workspaces/$workspaceId/settings/privacy'
@@ -1606,6 +1605,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
+    | '/workspaces/$workspaceId/settings/data-sources/make'
     | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
@@ -1678,7 +1678,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/new'
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
-    | '/workspaces/$workspaceId/settings/apps'
     | '/workspaces/$workspaceId/settings/audit-log'
     | '/workspaces/$workspaceId/settings/domains'
     | '/workspaces/$workspaceId/settings/privacy'
@@ -1715,6 +1714,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
+    | '/workspaces/$workspaceId/settings/data-sources/make'
     | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/webhooks/$webhookId'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
@@ -1796,7 +1796,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/new'
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
-    | '/workspaces/$workspaceId/settings/apps'
     | '/workspaces/$workspaceId/settings/audit-log'
     | '/workspaces/$workspaceId/settings/domains'
     | '/workspaces/$workspaceId/settings/privacy'
@@ -1833,6 +1832,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/edit'
     | '/workspaces/$workspaceId/segments/$segmentId/edit'
     | '/workspaces/$workspaceId/settings/data-sources/http-api'
+    | '/workspaces/$workspaceId/settings/data-sources/make'
     | '/workspaces/$workspaceId/settings/data-sources/website'
     | '/workspaces/$workspaceId/settings/webhooks_/$webhookId'
     | '/workspaces/$workspaceId/templates/$templateId/edit'
@@ -2367,13 +2367,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsApiKeysRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
-    '/workspaces/$workspaceId/settings/apps': {
-      id: '/workspaces/$workspaceId/settings/apps'
-      path: '/apps'
-      fullPath: '/workspaces/$workspaceId/settings/apps'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsAppsRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
-    }
     '/workspaces/$workspaceId/settings/audit-log': {
       id: '/workspaces/$workspaceId/settings/audit-log'
       path: '/audit-log'
@@ -2603,6 +2596,13 @@ declare module '@tanstack/react-router' {
       path: '/data-sources/http-api'
       fullPath: '/workspaces/$workspaceId/settings/data-sources/http-api'
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
+    '/workspaces/$workspaceId/settings/data-sources/make': {
+      id: '/workspaces/$workspaceId/settings/data-sources/make'
+      path: '/data-sources/make'
+      fullPath: '/workspaces/$workspaceId/settings/data-sources/make'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesMakeRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
     '/workspaces/$workspaceId/settings/data-sources/website': {
@@ -2836,7 +2836,6 @@ const WorkspacesWorkspaceIdAnalyticsRouteRouteWithChildren =
 interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsAiAgentsRoute: typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   WorkspacesWorkspaceIdSettingsApiKeysRoute: typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
-  WorkspacesWorkspaceIdSettingsAppsRoute: typeof WorkspacesWorkspaceIdSettingsAppsRoute
   WorkspacesWorkspaceIdSettingsAuditLogRoute: typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
   WorkspacesWorkspaceIdSettingsDomainsRoute: typeof WorkspacesWorkspaceIdSettingsDomainsRoute
   WorkspacesWorkspaceIdSettingsPrivacyRoute: typeof WorkspacesWorkspaceIdSettingsPrivacyRoute
@@ -2846,6 +2845,7 @@ interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsWebhooksRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksRoute
   WorkspacesWorkspaceIdSettingsIndexRoute: typeof WorkspacesWorkspaceIdSettingsIndexRoute
   WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute
+  WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute
   WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute
   WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute: typeof WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute
   WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute: typeof WorkspacesWorkspaceIdSettingsDataSourcesIndexRoute
@@ -2860,8 +2860,6 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsAiAgentsRoute,
     WorkspacesWorkspaceIdSettingsApiKeysRoute:
       WorkspacesWorkspaceIdSettingsApiKeysRoute,
-    WorkspacesWorkspaceIdSettingsAppsRoute:
-      WorkspacesWorkspaceIdSettingsAppsRoute,
     WorkspacesWorkspaceIdSettingsAuditLogRoute:
       WorkspacesWorkspaceIdSettingsAuditLogRoute,
     WorkspacesWorkspaceIdSettingsDomainsRoute:
@@ -2880,6 +2878,8 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsIndexRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesHttpApiRoute,
+    WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute:
+      WorkspacesWorkspaceIdSettingsDataSourcesMakeRoute,
     WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute:
       WorkspacesWorkspaceIdSettingsDataSourcesWebsiteRoute,
     WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRoute:
