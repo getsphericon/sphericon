@@ -4,6 +4,9 @@ status: superseded in part by ADR 0071 (the Tracking domain is the Workspace's o
 
 # A Tracking domain also serves the first-party tracker
 
+> **Amended by [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]]:**
+> The Form host serves the SDK and the Tracking domain receives tracking calls.
+
 ADR 0038 left the first-party tracker (`/t.js`, `/collect`) as a separate decision and made the
 customer's Tracking host serve link paths only. A customer who installs the snippet on their site
 loads the script from and posts events to the Instance's host, a name a blocklist can list by

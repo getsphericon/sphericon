@@ -4,6 +4,9 @@ status: accepted
 
 # On-site forms load from a host of their own, and the audience answer names only forms
 
+> **Amended by [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]]:**
+> The Form host serves the SDK and accepts submissions. The public list and version content load separately.
+
 Display rules split the work: the browser decides when, the server decides whom (ADR 0089). The
 tracker today is one script, `t.js`, and `/collect`, both on the Workspace's Tracking domain, a CNAME
 to the Instance's edge (ADR 0059, ADR 0071). uBlock Origin on Firefox and Brave resolve a CNAME and

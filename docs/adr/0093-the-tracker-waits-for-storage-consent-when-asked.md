@@ -6,6 +6,9 @@ terms: [Tracker consent]
 
 # The tracker waits for Tracker consent when asked, and forms show without it
 
+> **Amended by [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]]:**
+> The live Workspace default replaces the snippet setting. The site reports its choice through the SDK.
+
 > **Amended by [[0179-a-web-push-binding-reaches-a-contact-only-by-proof]]:**
 > while Tracker consent is not `granted`, `subscribeToPush()` resolves `unavailable` without asking
 > the browser; `denied` stops the push reports and leaves the browser's subscription alone.

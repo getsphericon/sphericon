@@ -131,11 +131,11 @@ belongs to another Contact, carries no personal data, and is ignored 7 days afte
 _Avoid_: Magic link (that signs a person in), auto-login, click identity
 
 **Tracker consent**:
-Whether the tracker may store and send what it keeps in a visitor's browser: `granted`, `pending`
-(waiting for the site's consent banner) or `denied`. Until it is granted the tracker keeps no
-Visitor, records no Event and remembers only what the visitor asked it to, for the session; On-site
-forms still show. Set by the site, or by the Workspace's choice to wait for consent. It is about a
-browser on the customer's site, never about a message: that is **Engagement tracking consent**.
+The site's decision about whether a browser may be recognized and its activity tracked.
+The Workspace supplies the default until the site gives a decision. While waiting (`pending`),
+tracking pauses. Permission (`granted`) allows tracking. Refusal (`denied`) also clears local
+tracking history. On-site forms can still collect a response in all three states.
+**Engagement tracking consent** concerns activity on a message separately.
 _Avoid_: Storage consent, cookie consent, tracking consent (it does not say which tracking), opt-in
 (that is a Confirmation)
 
@@ -1439,7 +1439,7 @@ _Avoid_: Inbox message, email log
 A hostname of the Workspace's own choosing (e.g. `t.example.com`), a CNAME to the Instance's edge
 with a TXT record beside it naming the Workspace's row (its ownership token), on which the Workspace's tracking is served instead of the Instance's host once it serves: the links
 in its mail (open, click, unsubscribe, confirm), the short tracked links of its Telegram messages, SMS and web
-push notifications, the first-party tracker and its **Push worker**, for its own collect key only. A Workspace uses at most one; it belongs to the Workspace, not to a Sending domain, so a
+push notifications, browser tracking requests and its **Push worker**, for its own collect key only. A Workspace uses at most one; it belongs to the Workspace, not to a Sending domain, so a
 Workspace that sends no mail can have one. Another host is another Tracking domain: a replacement
 takes over only once it serves, and the one it replaces, or one removed, is **retired**: it serves
 no new mail or snippet but keeps serving the links already sent, the snippet already installed
@@ -2394,7 +2394,8 @@ _Avoid_: On-site message, site message (a message shown to a known Contact by an
 built), campaign, widget, popup (as the umbrella term)
 
 **Form submit**:
-A visitor sending an On-site form: one `onsite_form.submitted` Event per filling, at the step that
+A visitor sending the displayed version of an On-site form. Archive ends acceptance immediately.
+Replacement or deactivation allows an hour to finish. There is one `onsite_form.submitted` Event per filling, at the step that
 names the person (or at the last step of a form that names no one). Unlike Identify it is typed by
 anyone, so it binds only an anonymous Visitor to the Contact it names, never moves a Visitor that
 belongs to another Contact, and only fills a known Contact's empty attributes. A ticked tracking
@@ -2440,10 +2441,8 @@ change some of its properties there. The author sees a block exactly as the site
 _Avoid_: Element, widget, component
 
 **Form host**:
-The Instance's own hostname that the tracker loads On-site forms from: their display code, the
-Workspace's live forms and which of them a Visitor's audience admits. Kept apart from the Tracking
-domain, so a blocker that stops forms leaves tracking, clicks and Identify working; a Form submit
-still goes to the Tracking domain.
+The Instance hostname from which a customer site loads the browser tracker and On-site forms.
+It also accepts Form submits, so visitors can respond even when the Tracking domain is blocked.
 _Avoid_: CDN, widget host, forms domain
 
 **Placement**:

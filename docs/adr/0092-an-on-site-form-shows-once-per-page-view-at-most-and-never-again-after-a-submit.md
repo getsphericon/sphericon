@@ -4,6 +4,9 @@ status: accepted
 
 # An On-site form shows once per page view at most, and never again after a submit
 
+> **Amended by [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]]:**
+> History follows the form across versions. Without a grant, closes and submits last only for the tab session.
+
 Several live On-site forms (ADR 0085) may qualify on one page, and one may qualify on every page.
 The vendors read for the map keep frequency in the browser, per form (Klaviyo, OptinMonster, Mautic,
 Sumo), and Braze allows one triggered message per 30 seconds; none applies a cross-channel cap to
