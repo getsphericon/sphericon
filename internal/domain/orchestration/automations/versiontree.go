@@ -74,10 +74,10 @@ type runVersion struct {
 	index         *automationstep.Index
 }
 
-// of reads the version id for a step: its tree from the kept ones when the version was not
+// loadByID reads the version id for a step: its tree from the kept ones when the version was not
 // written since, else read with the steps, decoded and kept under the updated_at of the same read,
 // so a rewrite that lands between the two reads is read again by the next step.
-func (t *versionTrees) of(ctx context.Context, s *ent.Scoped, id int64) (runVersion, error) {
+func (t *versionTrees) loadByID(ctx context.Context, s *ent.Scoped, id int64) (runVersion, error) {
 	head, err := s.AutomationVersion().Query().
 		Where(automationversion.ID(id)).
 		Select(versionHead...).
@@ -85,15 +85,15 @@ func (t *versionTrees) of(ctx context.Context, s *ent.Scoped, id int64) (runVers
 	if err != nil {
 		return runVersion{}, err
 	}
-	return t.ofHead(ctx, s, head)
+	return t.loadFromHead(ctx, s, head)
 }
 
-// versionHead is the columns ofHead reads of a version, besides its id.
+// versionHead is the columns loadFromHead reads of a version, besides its id.
 var versionHead = []string{automationversion.FieldVersion, automationversion.FieldUpdatedAt, automationversion.FieldEnrollmentKey}
 
-// ofHead is of for a version whose head (versionHead) is read already, as an eager load of the runs
+// loadFromHead loads a version whose head (versionHead) is read already, as an eager load of the runs
 // standing on it reads it.
-func (t *versionTrees) ofHead(ctx context.Context, s *ent.Scoped, head *ent.AutomationVersion) (runVersion, error) {
+func (t *versionTrees) loadFromHead(ctx context.Context, s *ent.Scoped, head *ent.AutomationVersion) (runVersion, error) {
 	id := head.ID
 	if tree, ok := t.cache.GetIfPresent(treeKey{id: id, updated: head.UpdatedAt.UnixMicro()}); ok {
 		return runVersion{id: id, number: head.Version, enrollmentKey: head.EnrollmentKey, index: tree.index}, nil

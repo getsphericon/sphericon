@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -16,6 +17,7 @@ import (
 
 // PreviewSend is the rendered message and the result of the checks before the claim.
 type PreviewSend struct {
+	places        []string
 	Verdict       PreviewVerdict
 	StopsPath     bool
 	Tracked       bool
@@ -37,8 +39,12 @@ const (
 	PreviewDeferred PreviewVerdict = "deferred"
 )
 
+// PreviewCounts holds the places taken by earlier sends in one path preview.
+type PreviewCounts map[channels.Channel]map[string][]time.Time
+
 // PreviewAutomationStepInput describes the send and the conditions projected at that Step.
 type PreviewAutomationStepInput struct {
+	Counts  PreviewCounts
 	Request Request
 	At      time.Time
 	OptOuts []ruleaction.OptOutMember
@@ -57,7 +63,7 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 		return PreviewSend{}, err
 	}
 	dest := destination(req.Destination)
-	out, err := m.previewVerdict(ctx, s, req, ch, ws, dest, in.At, in.OptOuts)
+	out, err := m.previewVerdict(ctx, s, ch, ws, dest, in)
 	if err != nil {
 		return out, err
 	}
@@ -87,10 +93,24 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 			out.ImageURL = &message.imageURL
 		}
 	}
+	if in.Counts != nil && len(out.places) > 0 {
+		at := in.At
+		if out.DeferredUntil != nil {
+			at = *out.DeferredUntil
+		}
+		channel := req.Channel()
+		if in.Counts[channel] == nil {
+			in.Counts[channel] = map[string][]time.Time{}
+		}
+		for _, target := range out.places {
+			in.Counts[channel][target] = append(in.Counts[channel][target], at)
+		}
+	}
 	return out, nil
 }
 
-func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, req Request, ch channel, ws *ent.Workspace, dest string, at time.Time, optOuts []ruleaction.OptOutMember) (PreviewSend, error) {
+func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, ws *ent.Workspace, dest string, in PreviewAutomationStepInput) (PreviewSend, error) {
+	req, at := in.Request, in.At
 	g, err := m.gate(ctx, s, ws, req.Content, req.IntegrationID)
 	if err != nil {
 		return PreviewSend{}, err
@@ -105,7 +125,7 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, req Request,
 	case len(targets) == 0:
 		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(skip))}, nil
 	}
-	skip = projectedOptOut(req, optOuts)
+	skip = projectedOptOut(req, in.OptOuts)
 	if skip != "" {
 		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(skip))}, nil
 	}
@@ -117,10 +137,10 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, req Request,
 		return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(stop.SkippedReason))}, nil
 	case stop != nil:
 		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), targets)
-		return PreviewSend{Verdict: PreviewDeferred, Reason: new(string(stop.Cause)), DeferredUntil: &stop.Until, Tracked: tracked}, err
+		return PreviewSend{places: destinationsOf(targets), Verdict: PreviewDeferred, Reason: new(string(stop.Cause)), DeferredUntil: &stop.Until, Tracked: tracked}, err
 	}
 
-	stands, err := m.caps.Probe(ctx, s, frequencycap.ProbeInput{Channel: req.Channel(), Destinations: destinationsOf(targets), At: at})
+	stands, err := m.caps.Probe(ctx, s, frequencycap.ProbeInput{Channel: req.Channel(), Destinations: destinationsOf(targets), At: at, Projected: in.Counts[req.Channel()]})
 	if err != nil {
 		return PreviewSend{}, err
 	}
@@ -132,7 +152,7 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, req Request,
 	}
 	if len(room) != 0 {
 		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), room)
-		return PreviewSend{Verdict: PreviewSent, Tracked: tracked}, err
+		return PreviewSend{places: destinationsOf(room), Verdict: PreviewSent, Tracked: tracked}, err
 	}
 	over, err := overCap(req, stands, targets, at)
 	if err != nil {
@@ -140,7 +160,14 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, req Request,
 	}
 	if !over.until.IsZero() {
 		tracked, err := m.trackingAllowed(ctx, s, req, ch.tracks(req), targets)
-		return PreviewSend{Verdict: PreviewDeferred, Reason: new(string(deferralcause.FrequencyCap)), DeferredUntil: &over.until, Tracked: tracked}, err
+		var places []string
+		for _, candidate := range targets {
+			release := stands[candidate.dest].Release
+			if !release.IsZero() && !release.After(over.until) {
+				places = append(places, candidate.dest)
+			}
+		}
+		return PreviewSend{places: places, Verdict: PreviewDeferred, Reason: new(string(deferralcause.FrequencyCap)), DeferredUntil: &over.until, Tracked: tracked}, err
 	}
 	return PreviewSend{Verdict: PreviewSkipped, Reason: new(string(over.skip))}, nil
 }

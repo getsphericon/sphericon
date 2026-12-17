@@ -72,7 +72,8 @@ func guardedSteps(c *ent.Unscoped, id int64) secrets.Guarded[automationstep.Path
 			if took, err := events.TryLockWorkspace(ctx, u, workspace); err != nil || !took {
 				return false, err
 			}
-			if held, err := u.Automation.Query().Where(automation.ID(owner), automation.Revision(revision)).Exist(ctx); err != nil || !held {
+			held, err := u.Automation.Query().Where(automation.ID(owner), automation.Revision(revision)).Exist(ctx)
+			if err != nil || !held {
 				return false, err
 			}
 			if err := u.AutomationVersion.UpdateOneID(id).SetSteps(steps).Exec(ctx); err != nil {

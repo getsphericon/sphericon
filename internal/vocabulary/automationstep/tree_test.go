@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"testing"
 
+	"pgregory.net/rapid"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"
 
 	"github.com/stretchr/testify/assert"
@@ -222,4 +224,36 @@ func tagsOf(p automationstep.Path) map[automationstep.ID]string {
 		}
 	}
 	return tags
+}
+
+func TestBranchChoiceIgnoresEveryTruthAfterTheFirstDecision(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		b, truths, want := drawBranchDecision(rt)
+		got := b.Choose(truths)
+		assert.Equal(rt, want, got)
+	})
+}
+
+func drawBranchDecision(rt *rapid.T) (automationstep.Branch, []conditiontree.Truth, automationstep.ID) {
+	n := rapid.IntRange(1, 12).Draw(rt, "paths")
+	decisive := rapid.IntRange(0, n).Draw(rt, "first non-false")
+	b := automationstep.Branch{Otherwise: automationstep.Path{ID: steptest.ID("otherwise")}, Unknown: &automationstep.Path{ID: steptest.ID("unknown")}}
+	truths := make([]conditiontree.Truth, n)
+	for i := range n {
+		b.Paths = append(b.Paths, automationstep.BranchPath{ID: steptest.ID(strconv.Itoa(i))})
+		truths[i] = conditiontree.TruthFalse
+	}
+	want := b.Otherwise.ID
+	if decisive < n {
+		truths[decisive] = conditiontree.TruthTrue
+		want = b.Paths[decisive].ID
+		if rapid.Bool().Draw(rt, "unknown") {
+			truths[decisive] = conditiontree.TruthUnknown
+			want = b.Unknown.ID
+		}
+		for i := decisive + 1; i < n; i++ {
+			truths[i] = rapid.SampledFrom([]conditiontree.Truth{conditiontree.TruthFalse, conditiontree.TruthTrue, conditiontree.TruthUnknown}).Draw(rt, "later")
+		}
+	}
+	return b, truths, want
 }

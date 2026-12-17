@@ -193,3 +193,32 @@ func TestAnEventEnrollsOnlyWhileTheAutomationIsActiveOnThatTrigger(t *testing.T)
 	triggers := lo.Map(onItsTrigger, func(r *ent.AutomationRun, _ int) string { return lo.FromPtr(r.EventAction) })
 	assert.Equal(t, []string{"hold_demo_moved"}, triggers, "active on that Trigger, it enrolls the Contact the refusals left alone")
 }
+
+func TestRuleCannotEnrollIntoDateTrigger(t *testing.T) {
+	env := testhelper.Setup(t)
+	made, err := enrollNow(t, env, env.DB.Scoped(fixtures.OrDatedID), fixtures.AutomationOrDatedBirthdayID, fixtures.ContactOrDatedLocalID)
+	require.ErrorIs(t, err, automations.ErrDateTriggerEnrolledInto)
+	assert.False(t, made)
+}
+
+func TestReportDoesNotCountOldHTTPAsDraftEnroll(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.EnrollingID)
+	m := testhelper.Module[*automations.Module](env)
+	id := int64(fixtures.AutomationEnrollingCouponID)
+	v := liveVersionOf(t, env, id)
+	step := v.Steps.Steps[0]
+	step.Payload = automationstep.Enroll{AutomationID: fixtures.AutomationEnrollingPurchaseID}
+	path := automationstep.Root(step)
+	revision := testhelper.AutomationRevisionIn(ctx, t, s, id)
+	// test writes: reusing the HTTP Step id in an edited draft must preserve the report.
+	a, err := m.Update(ctx, s, id, automations.UpdateInput{Revision: &revision, Steps: &path})
+	require.NoError(t, err)
+	draft := a.DraftVersion()
+	require.NotNil(t, draft)
+	assert.Equal(t, step.ID, draft.Steps.Steps[0].ID)
+	report, err := m.ReportOf(ctx, s, id, automations.ReportInput{Period: automations.ReportPeriod7Days})
+	require.NoError(t, err)
+	assert.Empty(t, report.EnrollSteps)
+}

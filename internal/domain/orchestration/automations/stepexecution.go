@@ -272,7 +272,7 @@ func (m *StepExecution) standing(ctx context.Context, s *ent.Scoped, runID int64
 	// The steps are the ones of the version the Enrollment began on, whatever the Automation
 	// holds now (ADR 0049). The tree is indexed once, as it is decoded: where each Step stands and
 	// what follows it.
-	version, err := m.trees.of(ctx, s, run.VersionID)
+	version, err := m.trees.loadByID(ctx, s, run.VersionID)
 	if err != nil {
 		return ctx, nil, runVersion{}, fmt.Errorf("load version %d of run %d: %w", run.VersionID, run.ID, err)
 	}
@@ -458,29 +458,13 @@ func sentMessageOf(msg *ent.OutboundMessage) condition.SentMessage {
 	}
 }
 
-// chosen is the path of the Branch its paths' truths send the Enrollment down (ADR 0124), with each
-// listed path's truth: the first whose truth is not false decides, true taking it and unknown the
-// unknown path; none takes otherwise. Publish refuses a Branch whose Conditions can be unknown
-// without an unknown path, so a version that runs has one wherever a truth is unknown; were it
-// missing, otherwise is taken.
+// chosen records every outcome, including the Conditions after the deciding one.
 func chosen(b automationstep.Branch, truths []conditiontree.Truth) *pathTaken {
-	taken := &pathTaken{id: b.Otherwise.ID, outcomes: make(map[automationstep.ID]conditiontree.Truth, len(b.Paths))}
-	decided := false
+	outcomes := make(map[automationstep.ID]conditiontree.Truth, len(b.Paths))
 	for i, p := range b.Paths {
-		truth := truths[i]
-		taken.outcomes[p.ID] = truth
-		if decided || truth == conditiontree.TruthFalse {
-			continue
-		}
-		decided = true
-		switch {
-		case truth == conditiontree.TruthTrue:
-			taken.id = p.ID
-		case b.Unknown != nil:
-			taken.id = b.Unknown.ID
-		}
+		outcomes[p.ID] = truths[i]
 	}
-	return taken
+	return &pathTaken{id: b.Choose(truths), outcomes: outcomes}
 }
 
 // enrollStep runs an Enroll step (ADR 0125): the Contact enters the target Automation's live
@@ -497,21 +481,18 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 			Action: lo.FromPtr(run.EventAction), OccurredAt: now, Properties: run.EventProperties,
 			Cause: byStep{runID: run.ID, step: at.step}, Chain: run.Chain, BegunOnRunID: run.ID,
 		}
-		inactive, dated := false, false
+		var reason automationstep.SkipReason
 		e, err := m.enroll(ctx, ts, pub, p.AutomationID, run.ContactID, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
-			inactive = !active(a)
-			dated = a.LiveVersion().TriggerDate != nil
-			return !inactive && !dated, nil
+			reason = enrollmentTargetSkip(a)
+			return reason == "", nil
 		})
-		if errors.Is(err, ErrNoVersion) || inactive {
-			// An Automation never published is as inactive as a deactivated one.
-			return leaving{skipped: automationstep.SkipInactiveTarget}, nil
-		}
-		if dated {
-			return leaving{skipped: automationstep.SkipDateTrigger}, nil
-		}
-		if err != nil {
+		if errors.Is(err, ErrNoVersion) {
+			reason = automationstep.SkipInactiveTarget
+		} else if err != nil {
 			return leaving{}, err
+		}
+		if reason != "" {
+			return leaving{skipped: reason}, nil
 		}
 		if e.skipped != "" {
 			reason, ok := entrySkip(e.skipped)

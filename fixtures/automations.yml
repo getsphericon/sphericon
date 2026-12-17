@@ -3276,3 +3276,19 @@
   topic_id: 971001
   created_at: '{{daysAgo 90}}'
   updated_at: '{{daysAgo 20}}'
+- id: 971004 # fixture: AutomationArchivedTopicDraft
+  revision: 1
+  name: Draft of an archived topic
+  activity_state: inactive
+  workspace_id: 971000
+  topic_id: 971003
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 998004 # fixture: AutomationCapEmailPair
+  revision: 1
+  name: Two emails under one cap
+  public_name: Pair
+  activity_state: inactive
+  workspace_id: 998000
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

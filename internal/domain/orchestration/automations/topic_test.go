@@ -2,7 +2,6 @@ package automations_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -13,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
@@ -99,18 +97,10 @@ func TestAnArchivedOrUnknownTopicIsNotAssigned(t *testing.T) {
 
 func TestAnAutomationOfAnArchivedTopicIsNotPublished(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	steps := automationstep.Root(emailStep(emailID))
-	// test writes: the Create under test: a draft with a Topic that is archived afterwards
-	a, err := testhelper.Module[*automations.Module](env).Create(t.Context(), s, automations.CreateInput{
-		Name: "Of a Topic", TopicID: new(int64(fixtures.TopicPromotionsID)), Steps: &steps,
-		Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signed_up"}},
-	})
-	require.NoError(t, err)
-	// test writes: the Topic is archived behind the Automation: a draft holds no Topic against it
-	env.Unscoped.Topic.UpdateOneID(fixtures.TopicPromotionsID).SetArchivedAt(time.Now()).ExecX(t.Context())
-
-	_, err = testhelper.Module[*automations.Module](env).Publish(t.Context(), s, a.ID, testhelper.AutomationRevisionIn(t.Context(), t, s, a.ID))
+	s := env.DB.Scoped(fixtures.BcTopicID)
+	id := int64(fixtures.AutomationArchivedTopicDraftID)
+	revision := testhelper.AutomationRevisionIn(t.Context(), t, s, id)
+	_, err := testhelper.Module[*automations.Module](env).Publish(t.Context(), s, id, revision)
 	require.ErrorIs(t, err, automations.ErrOfArchivedTopic)
 	assert.Equal(t, validation.CodeTopicArchived, automations.ErrOfArchivedTopic.Code(), "the refusal has its own code, as a fixed Topic has")
 }

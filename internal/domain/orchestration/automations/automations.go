@@ -1120,15 +1120,10 @@ type UpdateInput struct {
 	Steps *automationstep.Path
 }
 
-// withVersions loads the live version and the draft of the Automations a query returns.
-func withVersions(q *ent.AutomationQuery) *ent.AutomationQuery {
-	return q.WithLiveAndDraftVersions()
-}
-
 // Get returns one Automation of the Workspace, archived or not: an archived Automation is
 // still addressable (viewed, unarchived, its Enrollments listed).
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
-	a, err := withVersions(s.Automation().QueryWithArchived().Where(automation.ID(id))).Only(ctx)
+	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).WithLiveAndDraftVersions().Only(ctx)
 	return a, db.NotFoundAs(err, ErrNotFound)
 }
 

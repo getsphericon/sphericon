@@ -363,3 +363,21 @@ func TestTheReportCountsTheKeyedSkips(t *testing.T) {
 	assert.Equal(t, 2, current.Contacts)
 	assert.Equal(t, automations.SkippedCounts{NoEnrollmentKey: 1, EnrollmentCeiling: 1}, current.Skipped)
 }
+
+func TestRemovingKeyKeepsEarlierEnrollmentsInEntryChecks(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.OrScenariosID)
+	m := testhelper.Module[*automations.Module](env)
+	id := keyedAutomation(automationversion.EntryPolicyOnce)
+	contact := int64(fixtures.ContactOrScenariosKeyedHolderID)
+	revision := testhelper.AutomationRevisionIn(ctx, t, s, id)
+	// test writes: removing the key changes which prior Enrollments the next entry sees.
+	a, err := m.Update(ctx, s, id, automations.UpdateInput{Revision: &revision, Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: orderPlaced}}, Entry: &automations.Entry{}})
+	require.NoError(t, err)
+	_, err = m.Publish(ctx, s, id, a.Revision)
+	require.NoError(t, err)
+	order(t, env, contact, orderPlaced, moment(10), nil)
+	reasons := reasonsOf(t, env, id, contact)
+	assert.Equal(t, []automationskippedentry.Reason{automationskippedentry.ReasonActiveEnrollment}, reasons)
+}

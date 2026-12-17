@@ -45,7 +45,8 @@ func (m *Module) EnrollmentsPage(ctx context.Context, s *ent.Scoped, p paginatio
 // enrollmentsQuery is the Enrollments f lets through. ErrNotFound when the Workspace has no such
 // Automation.
 func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f EnrollmentsFilter) (*ent.AutomationRunQuery, error) {
-	if _, err := s.Automation().Get(ctx, f.AutomationID); err != nil {
+	_, err := s.Automation().Get(ctx, f.AutomationID)
+	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	q := withTimeline(s.AutomationRun().Query().Where(automationrun.AutomationID(f.AutomationID)))

@@ -232,7 +232,7 @@ func (m *StepExecution) wakeOnMessage(ctx context.Context, s *ent.Scoped, contac
 	if err != nil {
 		return err
 	}
-	version, err := m.trees.of(ctx, s, run.VersionID)
+	version, err := m.trees.loadByID(ctx, s, run.VersionID)
 	if err != nil {
 		return err
 	}

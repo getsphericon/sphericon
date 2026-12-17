@@ -194,29 +194,50 @@ func judgeEntry(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 		return entry{}, err
 	}
 	all := lo.Reject(runs, func(run *ent.AutomationRun, _ int) bool { return o.Cause.made(run) })
-	others := lo.Filter(all, func(run *ent.AutomationRun, _ int) bool { return optional.Equal(run.KeyValue, o.KeyValue) })
+	next := entry{ordinal: 1}
+	if len(runs) > 0 {
+		next.ordinal = lo.MaxBy(runs, func(a, b *ent.AutomationRun) bool { return a.Ordinal > b.Ordinal }).Ordinal + 1
+	}
+	if len(all) < len(runs) {
+		// The entry's Event or Firing made an Enrollment already: handled again, it is no new
+		// entry to judge, and the insert makes nothing.
+		return next, nil
+	}
+	attempt := EntryAttempt{At: o.OccurredAt, KeyValue: o.KeyValue, Chain: o.Chain}
+	if reason := attempt.SkipReason(v, all); reason != "" {
+		return entry{reason: reason, skipped: true}, nil
+	}
+	return next, nil
+}
+
+// EntryAttempt is the input to a version's entry policy, after trigger matching and deduplication.
+type EntryAttempt struct {
+	At       time.Time
+	KeyValue *string
+	Chain    []int64
+}
+
+// SkipReason judges an attempt against the Contact's prior Enrollments in the Automation.
+// An empty reason admits the entry.
+func (attempt EntryAttempt) SkipReason(v *ent.AutomationVersion, all []*ent.AutomationRun) automationskippedentry.Reason {
+	// Removing a key restores automation-wide checks, including earlier keyed runs.
+	others := all
+	if v.EnrollmentKey != nil {
+		others = lo.Filter(all, func(run *ent.AutomationRun, _ int) bool { return optional.Equal(run.KeyValue, attempt.KeyValue) })
+	}
 	c := entryCase{
 		automationID: v.AutomationID,
 		policy:       v.EntryPolicy,
 		cooldown:     time.Duration(v.CooldownSeconds) * time.Second,
 		keyed:        v.EnrollmentKey != nil,
-		keyValue:     o.KeyValue,
-		chain:        o.Chain,
-		at:           o.OccurredAt,
+		keyValue:     attempt.KeyValue,
+		chain:        attempt.Chain,
+		at:           attempt.At,
 		others:       others,
 		all:          all,
 	}
-	next := entry{ordinal: 1}
-	if len(runs) > 0 {
-		next.ordinal = lo.MaxBy(runs, func(a, b *ent.AutomationRun) bool { return a.Ordinal > b.Ordinal }).Ordinal + 1
-	}
-	if len(c.all) < len(runs) {
-		// The entry's Event or Firing made an Enrollment already: handled again, it is no new
-		// entry to judge, and the insert makes nothing.
-		return next, nil
-	}
 	checks := entryChecks
-	if _, ok := o.Cause.(byOccurrence); ok {
+	if v.TriggerDate != nil {
 		// An occurrence of a date Trigger (ADR 0126) has no key, no chain before it and no Entry
 		// policy: its uniqueness stands in for `once`, so only an Enrollment active at its moment
 		// skips it.
@@ -225,10 +246,10 @@ func judgeEntry(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 	for _, check := range checks {
 		reason, skipped := check(c)
 		if skipped {
-			return entry{reason: reason, skipped: true}, nil
+			return reason
 		}
 	}
-	return next, nil
+	return ""
 }
 
 // recordSkip records the Contact's entry into the Automation of the origin o as skipped for the
@@ -311,7 +332,8 @@ func (m *Module) SkippedEntriesPage(ctx context.Context, s *ent.Scoped, p pagina
 // skippedEntriesQuery is the skipped entries f lets through. ErrNotFound when the Workspace has no
 // such Automation.
 func (m *Module) skippedEntriesQuery(ctx context.Context, s *ent.Scoped, f SkippedEntriesFilter) (*ent.AutomationSkippedEntryQuery, error) {
-	if _, err := s.Automation().Get(ctx, f.AutomationID); err != nil {
+	_, err := s.Automation().Get(ctx, f.AutomationID)
+	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	q := s.AutomationSkippedEntry().Query().Where(automationskippedentry.AutomationID(f.AutomationID))

@@ -61,6 +61,15 @@ func (e Enum) Decls(doc Document) (string, error) {
 	return b.String(), nil
 }
 
+// AutomationWarnings keeps the diagnostics and their editor settings on the contract.
+var AutomationWarnings = Table{
+	Spec: siteSpec, Out: "internal/domain/orchestration/automations/warnings_gen.go", Package: "automations",
+	Decls: Enums(
+		Enum{Schema: "AutomationStructuralWarningCode", Prefix: "warning"},
+		Enum{Schema: "AutomationWarningSetting", Prefix: "setting"},
+	),
+}
+
 // AttentionReportKinds and AttentionWebhookKinds keep the report and events tied to their public contract.
 var AttentionReportKinds = Table{
 	Spec: externalSpec, Out: "internal/usecase/needsattentionreport/kinds_gen.go", Package: "needsattentionreport",

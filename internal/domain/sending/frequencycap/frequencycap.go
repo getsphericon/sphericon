@@ -148,7 +148,7 @@ func (sts Standings) Over(dest string) bool { return sts[dest].Over() }
 // transaction that holds their locks for a claim, or outside any for a probe. A probe reads only the
 // rows counted up to at (upTo), so a moment past reads as it stood; a claim counts every place in the
 // period, so a row another worker wrote by a clock a little ahead of this one's still holds.
-func standingsAt(ctx context.Context, s *ent.Scoped, rule Rule, dests []string, at time.Time, upTo bool) (Standings, error) {
+func standingsAt(ctx context.Context, s *ent.Scoped, rule Rule, dests []string, at time.Time, upTo bool, projected map[string][]time.Time) (Standings, error) {
 	sts := Standings{}
 	var capped []string
 	var longest time.Duration
@@ -172,20 +172,30 @@ func standingsAt(ctx context.Context, s *ent.Scoped, rule Rule, dests []string, 
 		return nil, fmt.Errorf("frequencycap: read the counts: %w", err)
 	}
 	for _, dest := range capped {
-		sts[dest] = standingOf(sts[dest], rows, dest, at)
+		sts[dest] = standingOf(sts[dest], rows, dest, at, projected[dest])
 	}
 	return sts, nil
 }
 
 // standingOf is st with the count of dest's rows (oldest first) inside its cap's period up to at,
 // and its release moment when the count is at or over the cap.
-func standingOf(st Standing, rows []*ent.FrequencyCount, dest string, at time.Time) Standing {
+func standingOf(st Standing, rows []*ent.FrequencyCount, dest string, at time.Time, projected []time.Time) Standing {
 	since := at.Add(-st.Cap.Period)
 	var counted []time.Time
 	for _, r := range rows {
 		if r.Destination == dest && r.CountedAt.After(since) {
 			counted = append(counted, r.CountedAt)
 		}
+	}
+	// Projected sends may fall between persisted counts. Order both together
+	// before choosing the place whose expiry frees the next send.
+	for _, sent := range projected {
+		if sent.After(since) && !sent.After(at) {
+			counted = append(counted, sent)
+		}
+	}
+	if len(projected) > 0 {
+		slices.SortFunc(counted, time.Time.Compare)
 	}
 	st.Count = len(counted)
 	if st.Over() && st.Cap.Max > 0 {
@@ -207,6 +217,8 @@ func holdingPlaces(ch channels.Channel, since time.Time) []predicate.FrequencyCo
 
 // ProbeInput is a set of Destinations on Channel, and the moment At they are read at.
 type ProbeInput struct {
+	// Projected holds earlier sends on this Channel in a read-only path preview, by Destination.
+	Projected    map[string][]time.Time
 	Channel      channels.Channel
 	Destinations []string
 	At           time.Time
@@ -220,7 +232,7 @@ func (m *Module) Probe(ctx context.Context, s *ent.Scoped, in ProbeInput) (Stand
 	if err != nil {
 		return nil, err
 	}
-	return standingsAt(ctx, s, rule, in.Destinations, in.At, true)
+	return standingsAt(ctx, s, rule, in.Destinations, in.At, true, in.Projected)
 }
 
 // Claim is a message about to be claimed on Channel: Destinations are the ones it counts at (none
@@ -252,7 +264,7 @@ func (m *Module) Within(ctx context.Context, s *ent.Scoped, in Claim, fn func(l 
 		}
 	}
 	return m.bus.WithinDestinationLockTx(ctx, s, keys, func(l *ent.DestinationLocked) error {
-		sts, err := standingsAt(ctx, l.Scope(), rule, in.Destinations, m.now(), false)
+		sts, err := standingsAt(ctx, l.Scope(), rule, in.Destinations, m.now(), false, nil)
 		if err != nil {
 			return err
 		}

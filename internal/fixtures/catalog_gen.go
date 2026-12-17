@@ -165,6 +165,10 @@ const (
 	AutomationArchivedID = 107
 	// AutomationArchivedName is from fixtures/automations.
 	AutomationArchivedName = "Old referral nudge"
+	// AutomationArchivedTopicDraftID is from fixtures/automations.
+	AutomationArchivedTopicDraftID = 971004
+	// AutomationArchivedTopicDraftName is from fixtures/automations.
+	AutomationArchivedTopicDraftName = "Draft of an archived topic"
 	// AutomationArchivedVersionID is from fixtures/automation_versions.
 	AutomationArchivedVersionID = 107
 	// AutomationArchivingWelcomeID is from fixtures/automations.
@@ -273,6 +277,10 @@ const (
 	AutomationCapEmail3WelcomeRunID = 998010
 	// AutomationCapEmail3WelcomeVersionID is from fixtures/automation_versions.
 	AutomationCapEmail3WelcomeVersionID = 998010
+	// AutomationCapEmailPairID is from fixtures/automations.
+	AutomationCapEmailPairID = 998004
+	// AutomationCapEmailPairName is from fixtures/automations.
+	AutomationCapEmailPairName = "Two emails under one cap"
 	// AutomationCappedPaidOrdersID is from fixtures/automations.
 	AutomationCappedPaidOrdersID = 910201
 	// AutomationCappedPaidOrdersName is from fixtures/automations.

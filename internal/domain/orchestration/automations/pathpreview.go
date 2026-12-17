@@ -2,7 +2,6 @@ package automations
 
 import (
 	"context"
-	"errors"
 	"maps"
 	"net/http"
 	"net/url"
@@ -117,7 +116,8 @@ func (m *Module) PathPreview(ctx context.Context, s *ent.Scoped, automationID in
 		EventProperties: props, EventAction: new(v.TriggerAction), KeyValue: out.KeyValue,
 	}
 	walk := previewWalk{
-		input: in, automation: a, contact: c, calendar: calendar, run: &run, version: v.Version,
+		counts: outboundmessages.PreviewCounts{},
+		input:  in, automation: a, contact: c, calendar: calendar, run: &run, version: v.Version,
 		round: round, at: now, kept: outboundmessages.Kept{HTTP: map[string]outboundmessages.KeptResponse{}},
 		http: map[string]map[string]any{}, messages: map[automationstep.ID]condition.SentMessage{},
 		projected: condition.ProjectedContact{Tags: map[string]bool{}},
@@ -142,6 +142,7 @@ func (m *Module) PathPreview(ctx context.Context, s *ent.Scoped, automationID in
 }
 
 type previewWalk struct {
+	counts     outboundmessages.PreviewCounts
 	input      PathPreviewInput
 	automation *ent.Automation
 	contact    *ent.Contact
@@ -214,7 +215,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		}
 		req := outboundmessages.AutomationStep(walk.automation, walk.run, walk.version, walk.kept, st.ID, st.Integration(), walk.contact, content, outboundmessages.Waited{})
 		message, err := m.out.PreviewAutomationStep(ctx, s, outboundmessages.PreviewAutomationStepInput{
-			Request: req, At: walk.at, OptOuts: walk.optOuts,
+			Request: req, At: walk.at, OptOuts: walk.optOuts, Counts: walk.counts,
 		})
 		if err != nil {
 			return out, err
@@ -290,22 +291,12 @@ func (m *Module) previewField(ctx context.Context, s *ent.Scoped, p automationst
 	case conditiontree.SourceTrigger, "":
 	}
 	write := contacts.FieldWrite{Set: ruleaction.SetFieldMember(p), Source: props}
-	value, err := write.Value()
-	if errors.Is(err, contacts.ErrNoSuchProperty) {
-		return nil, new(string(automationstep.SkipNoProperty)), nil
+	value, err := m.people.PreviewFieldWrite(ctx, s, write)
+	if reason, skipped := contacts.FieldWriteSkip(err); skipped {
+		return nil, new(string(reason)), nil
 	}
 	if err != nil {
 		return nil, nil, err
-	}
-	field, err := m.people.CustomFieldByKey(ctx, s, p.Field)
-	if err != nil {
-		return nil, nil, err
-	}
-	if field == nil {
-		return nil, new(string(automationstep.SkipNoField)), nil
-	}
-	if value != nil && !contacts.TypeReads(field.Type, *value) {
-		return nil, new(string(automationstep.SkipTypeMismatch)), nil
 	}
 	if walk.projected.Fields == nil {
 		walk.projected.Fields = maps.Clone(walk.contact.CustomFields)
@@ -330,13 +321,11 @@ func (m *Module) previewEntry(ctx context.Context, s *ent.Scoped, walk *previewW
 	if err != nil {
 		return "", err
 	}
+	reason := enrollmentTargetSkip(a)
+	if reason != "" {
+		return string(reason), nil
+	}
 	v := a.LiveVersion()
-	if v == nil || !active(a) {
-		return string(automationstep.SkipInactiveTarget), nil
-	}
-	if v.TriggerDate != nil {
-		return string(automationstep.SkipDateTrigger), nil
-	}
 	key, err := previewKey(ctx, s, walk.contact.ID, v.EnrollmentKey, walk.run.EventProperties)
 	if err != nil {
 		return "", err
