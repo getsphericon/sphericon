@@ -78,6 +78,7 @@ import { Route as WorkspacesWorkspaceIdSegmentsNewRouteImport } from './routes/w
 import { Route as WorkspacesWorkspaceIdSettingsIndexRouteImport } from './routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsAiAgentsRouteImport } from './routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsApiKeysRouteImport } from './routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as WorkspacesWorkspaceIdSettingsAppsRouteImport } from './routes/workspaces/$workspaceId/settings/apps.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsAuditLogRouteImport } from './routes/workspaces/$workspaceId/settings/audit-log.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsConnectionsRouteImport } from './routes/workspaces/$workspaceId/settings/connections.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsDomainsRouteImport } from './routes/workspaces/$workspaceId/settings/domains.tsx'
@@ -693,6 +694,16 @@ const WorkspacesWorkspaceIdSettingsApiKeysRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdSettingsAppsRoute =
+  WorkspacesWorkspaceIdSettingsAppsRouteImport.update({
+    id: '/apps',
+    path: '/apps',
+    getParentRoute: () => WorkspacesWorkspaceIdSettingsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/settings/apps.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsAuditLogRoute =
   WorkspacesWorkspaceIdSettingsAuditLogRouteImport.update({
     id: '/audit-log',
@@ -1256,6 +1267,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
+  '/workspaces/$workspaceId/settings/apps': typeof WorkspacesWorkspaceIdSettingsAppsRoute
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
   '/workspaces/$workspaceId/settings/connections': typeof WorkspacesWorkspaceIdSettingsConnectionsRoute
   '/workspaces/$workspaceId/settings/domains': typeof WorkspacesWorkspaceIdSettingsDomainsRoute
@@ -1368,6 +1380,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
+  '/workspaces/$workspaceId/settings/apps': typeof WorkspacesWorkspaceIdSettingsAppsRoute
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
   '/workspaces/$workspaceId/settings/connections': typeof WorkspacesWorkspaceIdSettingsConnectionsRoute
   '/workspaces/$workspaceId/settings/domains': typeof WorkspacesWorkspaceIdSettingsDomainsRoute
@@ -1490,6 +1503,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   '/workspaces/$workspaceId/settings/api-keys': typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
+  '/workspaces/$workspaceId/settings/apps': typeof WorkspacesWorkspaceIdSettingsAppsRoute
   '/workspaces/$workspaceId/settings/audit-log': typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
   '/workspaces/$workspaceId/settings/connections': typeof WorkspacesWorkspaceIdSettingsConnectionsRoute
   '/workspaces/$workspaceId/settings/domains': typeof WorkspacesWorkspaceIdSettingsDomainsRoute
@@ -1611,6 +1625,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/new'
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
+    | '/workspaces/$workspaceId/settings/apps'
     | '/workspaces/$workspaceId/settings/audit-log'
     | '/workspaces/$workspaceId/settings/connections'
     | '/workspaces/$workspaceId/settings/domains'
@@ -1723,6 +1738,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/new'
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
+    | '/workspaces/$workspaceId/settings/apps'
     | '/workspaces/$workspaceId/settings/audit-log'
     | '/workspaces/$workspaceId/settings/connections'
     | '/workspaces/$workspaceId/settings/domains'
@@ -1844,6 +1860,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/new'
     | '/workspaces/$workspaceId/settings/ai-agents'
     | '/workspaces/$workspaceId/settings/api-keys'
+    | '/workspaces/$workspaceId/settings/apps'
     | '/workspaces/$workspaceId/settings/audit-log'
     | '/workspaces/$workspaceId/settings/connections'
     | '/workspaces/$workspaceId/settings/domains'
@@ -2418,6 +2435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsApiKeysRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
     }
+    '/workspaces/$workspaceId/settings/apps': {
+      id: '/workspaces/$workspaceId/settings/apps'
+      path: '/apps'
+      fullPath: '/workspaces/$workspaceId/settings/apps'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdSettingsAppsRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdSettingsRouteRoute
+    }
     '/workspaces/$workspaceId/settings/audit-log': {
       id: '/workspaces/$workspaceId/settings/audit-log'
       path: '/audit-log'
@@ -2908,6 +2932,7 @@ const WorkspacesWorkspaceIdAnalyticsRouteRouteWithChildren =
 interface WorkspacesWorkspaceIdSettingsRouteRouteChildren {
   WorkspacesWorkspaceIdSettingsAiAgentsRoute: typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
   WorkspacesWorkspaceIdSettingsApiKeysRoute: typeof WorkspacesWorkspaceIdSettingsApiKeysRoute
+  WorkspacesWorkspaceIdSettingsAppsRoute: typeof WorkspacesWorkspaceIdSettingsAppsRoute
   WorkspacesWorkspaceIdSettingsAuditLogRoute: typeof WorkspacesWorkspaceIdSettingsAuditLogRoute
   WorkspacesWorkspaceIdSettingsConnectionsRoute: typeof WorkspacesWorkspaceIdSettingsConnectionsRoute
   WorkspacesWorkspaceIdSettingsDomainsRoute: typeof WorkspacesWorkspaceIdSettingsDomainsRoute
@@ -2935,6 +2960,8 @@ const WorkspacesWorkspaceIdSettingsRouteRouteChildren: WorkspacesWorkspaceIdSett
       WorkspacesWorkspaceIdSettingsAiAgentsRoute,
     WorkspacesWorkspaceIdSettingsApiKeysRoute:
       WorkspacesWorkspaceIdSettingsApiKeysRoute,
+    WorkspacesWorkspaceIdSettingsAppsRoute:
+      WorkspacesWorkspaceIdSettingsAppsRoute,
     WorkspacesWorkspaceIdSettingsAuditLogRoute:
       WorkspacesWorkspaceIdSettingsAuditLogRoute,
     WorkspacesWorkspaceIdSettingsConnectionsRoute:
