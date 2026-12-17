@@ -9,6 +9,7 @@ import {
   siteAutomationsListOptions,
   siteTopicsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteTopicResource } from '../../generated/site/types.gen.ts'
 import { ChannelStateChannel, SendingSourceKind } from '../../generated/site/types.gen.ts'
 import {
   zSiteAutomationsListQuery,
@@ -23,10 +24,14 @@ import { blankRule } from './ruleValues.ts'
 // The Action of the form these fields are for, by its place in the form's Actions.
 const firstAction: { index: number } = { index: 0 }
 
+type Named = Pick<SiteTopicResource, 'id' | 'name'>
+
 // The fields of a record_opt_out Action: the Channel whose Destination opts out and what the
 // Contact leaves. SMS and Telegram take `everything` alone, as the API's unsubscribe does, so only
 // that is offered there; on email an Automation of the Workspace may be named, archived or not. A
-// write reads the Automation only for the `automation` kind (ADR 0206).
+// write reads the Automation only for the `automation` kind (ADR 0206). The list of each source
+// hides the archived rows, so the archived ones are read too, marked, while its kind is selected: a
+// saved Action may name one.
 export const RecordOptOutActionFields = withForm({
   defaultValues: blankRule,
   validators: { onDynamic: zSiteUpdateRuleInput, onSubmitAsync: submitRefusals },
@@ -36,21 +41,32 @@ export const RecordOptOutActionFields = withForm({
     const { workspaceId } = workspaceRoute.useParams()
     const channel = useSelector(form.store, (state) => state.values.actions[index]?.optOutChannel)
     const kind = useSelector(form.store, (state) => state.values.actions[index]?.optOutSourceKind)
-    const automations = useQuery({
+    const automationQuery = (archived: boolean) => ({
       ...siteAutomationsListOptions({
         path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteAutomationsListQuery) },
+        query: { pageSize: maxPageSize(zSiteAutomationsListQuery), archived },
       }),
       enabled: kind === SendingSourceKind.AUTOMATION,
     })
-    // Every Topic is offered, archived ones included: an opt-out of one is accepted (ADR 0276).
-    const topics = useQuery({
+    const topicQuery = (archived: boolean) => ({
       ...siteTopicsListOptions({
         path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteTopicsListQuery) },
+        query: { pageSize: maxPageSize(zSiteTopicsListQuery), archived },
       }),
       enabled: kind === SendingSourceKind.TOPIC,
     })
+    const automations = useQuery(automationQuery(false))
+    const oldAutomations = useQuery(automationQuery(true))
+    const topics = useQuery(topicQuery(false))
+    const oldTopics = useQuery(topicQuery(true))
+    // The kept rows, then the archived ones marked, which a saved Action may still name.
+    const named = (kept: Named[] = [], old: Named[] = []) => [
+      ...kept.map(({ id, name }) => ({ value: id, label: name })),
+      ...old.map(({ id, name }) => ({
+        value: id,
+        label: t(($) => $.conditions.archivedSender, { name }),
+      })),
+    ]
     const narrowSource = channel !== undefined && takesNarrowSource[channel]
     // One name per value of the contract, so that a value it gains fails the type until it is named.
     const channelNames: Record<ChannelStateChannel, string> = {
@@ -115,10 +131,7 @@ export const RecordOptOutActionFields = withForm({
                 label={t(($) => $.rules.recordOptOut.automationLabel)}
                 searchable
                 allowDeselect={false}
-                data={(automations.data?.items ?? []).map((automation) => ({
-                  value: automation.id,
-                  label: automation.name,
-                }))}
+                data={named(automations.data?.items, oldAutomations.data?.items)}
               />
             )}
           </form.AppField>
@@ -130,10 +143,7 @@ export const RecordOptOutActionFields = withForm({
                 label={t(($) => $.rules.recordOptOut.topicLabel)}
                 searchable
                 allowDeselect={false}
-                data={(topics.data?.items ?? []).map((topic) => ({
-                  value: topic.id,
-                  label: topic.name,
-                }))}
+                data={named(topics.data?.items, oldTopics.data?.items)}
               />
             )}
           </form.AppField>

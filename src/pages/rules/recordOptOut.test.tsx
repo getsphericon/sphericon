@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -7,6 +8,7 @@ import {
   handleSiteEventsList,
   handleSiteRulesGet,
   handleSiteRulesUpdate,
+  handleSiteTopicsList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
@@ -15,6 +17,7 @@ import {
   EMPTY_CONDITION,
   eventActions,
   page,
+  liveAutomation,
   ruleAction,
   ruleRead,
   testId,
@@ -113,4 +116,64 @@ test('a record opt-out action on SMS takes everything only', async () => {
         actions: [{ type: 'record_opt_out', optOutChannel: 'sms', optOutSourceKind: 'everything' }],
       },
     ])
+})
+
+// The lists serve the kept rows, and with `archived=true` the archived ones, as the API does.
+function serveLists(kept: object[], archived: object[]) {
+  const answer = ({ request }: { request: Request }) =>
+    HttpResponse.json(
+      page(new URL(request.url).searchParams.get('archived') === 'true' ? archived : kept),
+    )
+  worker.use(handleSiteAutomationsList(answer), handleSiteTopicsList(answer))
+}
+
+test('a saved record opt-out of an archived Topic shows its name', async () => {
+  serve(
+    ruleRead({
+      ...STORED,
+      draft: {
+        ...DRAFT,
+        actions: [
+          ruleAction({
+            type: 'record_opt_out',
+            optOutSourceKind: 'topic',
+            optOutTopicId: testId(31),
+          }),
+        ],
+      },
+    }),
+  )
+  serveLists([], [{ id: testId(31), name: 'Old promotions', archivedAt: TIMESTAMPS.createdAt }])
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Topic' }))
+    .toHaveValue('Old promotions (archived)')
+})
+
+test('a saved record opt-out of an archived Automation shows its name', async () => {
+  serve(
+    ruleRead({
+      ...STORED,
+      draft: {
+        ...DRAFT,
+        actions: [
+          ruleAction({
+            type: 'record_opt_out',
+            optOutSourceKind: 'automation',
+            optOutAutomationId: testId(9),
+          }),
+        ],
+      },
+    }),
+  )
+  serveLists(
+    [],
+    [liveAutomation({ id: testId(9), name: 'Old flow', archivedAt: TIMESTAMPS.createdAt })],
+  )
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Automation' }))
+    .toHaveValue('Old flow (archived)')
 })
