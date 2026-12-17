@@ -42,10 +42,11 @@ func TemplateFuncs(cipher *secrets.Cipher, now time.Time) template.FuncMap {
 	at := func(d time.Duration) string { return base.Add(d).Format(timeLayout) }
 	day := 24 * time.Hour
 	return template.FuncMap{
-		"dataset":   slices.Contains[[]string],
-		"now":       func() string { return base.Format(timeLayout) },
-		"daysAgo":   func(n int) string { return at(-time.Duration(n) * day) },
-		"daysAhead": func(n int) string { return at(time.Duration(n) * day) },
+		"mailpitPort": func() int { return 1025 },
+		"dataset":     slices.Contains[[]string],
+		"now":         func() string { return base.Format(timeLayout) },
+		"daysAgo":     func(n int) string { return at(-time.Duration(n) * day) },
+		"daysAhead":   func(n int) string { return at(time.Duration(n) * day) },
 		// isoDaysAgo and isoDaysAhead write the moment in the ISO form a JSON value of a datetime Custom
 		// field takes (RFC 3339), where daysAgo writes the form of a column.
 		"isoDaysAgo":   func(n int) string { return base.Add(-time.Duration(n) * day).Format(time.RFC3339) },

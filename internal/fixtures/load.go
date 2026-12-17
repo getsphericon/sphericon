@@ -58,12 +58,15 @@ func DatabaseNow(ctx context.Context, sqlDB *sql.DB) (time.Time, error) {
 
 // Seed is Load into a database that is not a test one (the development database), which the
 // fixture library refuses otherwise.
-func Seed(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string) error {
+func Seed(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, mailpitPort int) error {
 	now, err := DatabaseNow(ctx, sqlDB)
 	if err != nil {
 		return err
 	}
-	return load(ctx, sqlDB, cipher, dir, now, nil, testfixtures.DangerousSkipTestDatabaseCheck())
+	// A linked checkout runs its own Mailpit on a port assigned by mise.
+	funcs := TemplateFuncs(cipher, now)
+	funcs["mailpitPort"] = func() int { return mailpitPort }
+	return load(ctx, sqlDB, cipher, dir, now, nil, testfixtures.TemplateFuncs(funcs), testfixtures.DangerousSkipTestDatabaseCheck())
 }
 
 // load is LoadAt with the extra options of the fixture library opts.

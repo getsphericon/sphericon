@@ -12,7 +12,7 @@
   name: Mailpit (dev SMTP)
   channel: email
   provider: smtp
-  config_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":1025,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" }}'
+  config_encrypted: '{{ encrypt (printf "{\"host\":\"127.0.0.1\",\"port\":%d,\"from\":\"hello@codebasics.dev\",\"fromName\":\"CodeBasics\"}" mailpitPort) }}'
   enabled: true
   is_default: true
   workspace_id: 1

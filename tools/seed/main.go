@@ -39,7 +39,7 @@ func run() error {
 		return fmt.Errorf("init cipher: %w", err)
 	}
 
-	if err := fixtures.Seed(context.Background(), sqlDB, cipher, "fixtures"); err != nil {
+	if err := fixtures.Seed(context.Background(), sqlDB, cipher, "fixtures", cfg.SMTPPort); err != nil {
 		return fmt.Errorf("load fixtures: %w", err)
 	}
 	return nil
